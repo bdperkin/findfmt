@@ -1,7 +1,6 @@
 //! Unit tests for `walker`, `walker_descent`, `walker_prune*`, `walker_sort`, and `walker_step` (#590).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::env;
 use std::fs;
 use std::io;
 use std::sync::Arc;
@@ -10,6 +9,7 @@ use super::*;
 use crate::gitignore::GitignoreMatcher;
 use crate::patterns::PatternMatcher;
 use crate::tags::{FilterCriteria, TagRegistry};
+use crate::walker_prune::tests::TestDirGuard;
 use crate::walker_prune::{PruneFrame, PrunePoll, PruneSearch};
 use crate::walker_prune_inspect::inspect_prune_dir;
 use crate::walker_sort::{
@@ -64,9 +64,9 @@ fn make_root(resolved_root: Option<PathBuf>, initial_error: Option<WalkOsError>)
 #[test]
 fn walker_overflow_single_file_root_errors_and_drain_noop() -> Result<(), Box<dyn std::error::Error>>
 {
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wk1_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
-    fs::create_dir_all(&tmp)?;
+    let guard = TestDirGuard::new("findfmt_rs_wk1");
+    let tmp = &guard.path;
+    fs::create_dir_all(tmp)?;
     let f1 = tmp.join("a.py");
     let f2 = tmp.join("b.txt");
     fs::write(&f1, b"print(1)\n")?;
@@ -125,15 +125,13 @@ fn walker_overflow_single_file_root_errors_and_drain_noop() -> Result<(), Box<dy
     }));
     let drained = walker.next_batch(4);
     assert_eq!(drained.len(), 2);
-
-    let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }
 
 #[test]
 fn walker_single_file_roots_du_sort_and_portable_prune() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wk1b_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
+    let guard = TestDirGuard::new("findfmt_rs_wk1b");
+    let tmp = &guard.path;
     let sub_match = tmp.join("b_match").join("inner");
     fs::create_dir_all(&sub_match)?;
     let f1 = sub_match.join("hit.py");
@@ -180,34 +178,26 @@ fn walker_single_file_roots_du_sort_and_portable_prune() -> Result<(), Box<dyn s
             .values()
             .all(|&v| v > 0)
     );
-    assert!(calculate_accumulated_sizes_nogil(&tmp, false, false).contains_key(&tmp));
+    assert!(calculate_accumulated_sizes_nogil(tmp, false, false).contains_key(tmp));
 
-    let mid_err = collect_scanned_entries(
-        &tmp,
-        vec![Err(io::Error::other("mid-read"))],
-        None,
-        &mut evs,
-    );
+    let mid_err =
+        collect_scanned_entries(tmp, vec![Err(io::Error::other("mid-read"))], None, &mut evs);
     assert!(mid_err.is_none());
     assert!(collect_and_sort_entries(&f1, &cfg, &mut evs).is_none());
-
-    let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }
 
 #[test]
 fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::error::Error>> {
-    use crate::walker_prune::tests::{lock_unreadable_dir, unlock_unreadable_dir};
-
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wkp_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
+    let mut guard = TestDirGuard::new("findfmt_rs_wkp");
+    let tmp = guard.path.clone();
     let sub_a = tmp.join("a_sub");
     let locked_init = sub_a.join("a_locked");
     let peer_hit_dir = sub_a.join("z_ok");
     fs::create_dir_all(&locked_init)?;
     fs::create_dir_all(&peer_hit_dir)?;
     fs::write(peer_hit_dir.join("ok.py"), b"1\n")?;
-    lock_unreadable_dir(&locked_init)?;
+    guard.lock_dir(&locked_init)?;
 
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
     let mut pcfg = base_walk_cfg();
@@ -289,9 +279,6 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
         &mut memo,
         &mut pevs,
     );
-
-    unlock_unreadable_dir(&locked_init);
-    let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }
 
@@ -299,10 +286,10 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
 #[test]
 fn walker_unix_cycles_fifo_broken_symlink_and_locked_du() -> Result<(), Box<dyn std::error::Error>>
 {
-    use std::os::unix::fs::{PermissionsExt, symlink};
+    use std::os::unix::fs::symlink;
 
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wku_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
+    let mut guard = TestDirGuard::new("findfmt_rs_wku");
+    let tmp = guard.path.clone();
     let locked_dir = tmp.join("locked");
     fs::create_dir_all(&locked_dir)?;
     let fifo = tmp.join("pipe.fifo");
@@ -314,7 +301,7 @@ fn walker_unix_cycles_fifo_broken_symlink_and_locked_du() -> Result<(), Box<dyn 
     );
     symlink(&tmp, tmp.join("loop_dir"))?;
     symlink(tmp.join("vanished_target"), tmp.join("broken_sort.py"))?;
-    fs::set_permissions(&locked_dir, fs::Permissions::from_mode(0o000))?;
+    guard.lock_dir(&locked_dir)?;
 
     let cycle_du = calculate_accumulated_sizes_nogil(&tmp, true, false);
     assert!(cycle_du.contains_key(&tmp));
@@ -324,8 +311,5 @@ fn walker_unix_cycles_fifo_broken_symlink_and_locked_du() -> Result<(), Box<dyn 
     cfg.sort.sort_by = WalkSortKey::Size;
     let mut evs = Vec::new();
     assert!(collect_and_sort_entries(&tmp, &cfg, &mut evs).is_some());
-
-    let _ = fs::set_permissions(&locked_dir, fs::Permissions::from_mode(0o755));
-    let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }

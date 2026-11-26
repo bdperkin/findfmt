@@ -206,24 +206,24 @@ def test_mimetypes_reinit_classify_batch_prefix_and_toctou_edges(
     finally:
         sample.chmod(0o644)
 
-    # Mid-stream TOCTOU refresh: dir replaced with file under dirs_only & shebang removed
+    # Mid-stream TOCTOU refresh within WALK_BATCH_SIZE: Windows re-stats on yield; POSIX yields batch snapshot
     d_dirs = tmp_path / "toctou_dirs"
     (d_dirs / "a_dir").mkdir(parents=True)
     (d_dirs / "b_dir").mkdir(parents=True)
     it_dirs = _rust_ext.find_files_rs(TraversalConfig(root_paths=(d_dirs,), dirs_only=True))
-    _ = next(it_dirs)
+    assert next(it_dirs).path.name == "a_dir"
     (d_dirs / "b_dir").rmdir()
     (d_dirs / "b_dir").write_text("swapped\n", encoding="utf-8")
-    _ = list(it_dirs)
+    assert [f.path.name for f in it_dirs] == ([] if sys.platform == "win32" else ["b_dir"])
 
     d_sb = tmp_path / "toctou_sb"
     d_sb.mkdir()
     (d_sb / "a_run").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
     (d_sb / "b_run").write_text("#!/usr/bin/env python3\n", encoding="utf-8")
     it_sb = _rust_ext.find_files_rs(TraversalConfig(root_paths=(d_sb,), shebang_filter="python"))
-    _ = next(it_sb)
+    assert next(it_sb).path.name == "a_run"
     (d_sb / "b_run").write_text("plain text\n", encoding="utf-8")
-    _ = list(it_sb)
+    assert [f.path.name for f in it_sb] == ([] if sys.platform == "win32" else ["b_run"])
 
 
 def test_root_probing_symlinks_global_ignore_and_walk_error_callbacks(

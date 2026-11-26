@@ -91,9 +91,10 @@ toolchain, strict static analysis, and `pre-commit` hooks.
 Install Python `>=3.11`, `uv`, and a stable Rust `>=1.88` toolchain (`rustup`, `rustfmt`, `clippy`):
 
 ```bash
-# Install stable Rust toolchain and lint components
+# Install stable Rust toolchain, lint components, and coverage prerequisites
 rustup toolchain install stable
-rustup component add rustfmt clippy
+rustup component add rustfmt clippy llvm-tools-preview
+cargo install cargo-llvm-cov --locked
 
 # Sync virtual environment, Python groups, and editable findfmt._rust_ext build
 uv sync --all-groups

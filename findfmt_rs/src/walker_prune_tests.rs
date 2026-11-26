@@ -52,6 +52,37 @@ pub(crate) fn unlock_unreadable_dir(path: &Path) {
     }
 }
 
+pub(crate) struct TestDirGuard {
+    pub path: PathBuf,
+    locked: Vec<PathBuf>,
+}
+
+impl TestDirGuard {
+    pub(crate) fn new(prefix: &str) -> Self {
+        let path = env::temp_dir().join(format!("{prefix}_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&path);
+        Self {
+            path,
+            locked: Vec::new(),
+        }
+    }
+
+    pub(crate) fn lock_dir(&mut self, dir: &Path) -> io::Result<()> {
+        lock_unreadable_dir(dir)?;
+        self.locked.push(dir.to_path_buf());
+        Ok(())
+    }
+}
+
+impl Drop for TestDirGuard {
+    fn drop(&mut self) {
+        for dir in self.locked.drain(..).rev() {
+            unlock_unreadable_dir(&dir);
+        }
+        let _ = fs::remove_dir_all(&self.path);
+    }
+}
+
 fn make_prune_cfg() -> WalkConfig {
     WalkConfig {
         respect_gitignore: false,
@@ -85,8 +116,8 @@ fn make_prune_cfg() -> WalkConfig {
 
 #[test]
 fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wp1_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
+    let guard = TestDirGuard::new("findfmt_rs_wp1");
+    let tmp = &guard.path;
     let sub = tmp.join("sub");
     let ok_dir = sub.join("c_ok");
     fs::create_dir_all(sub.join(".git"))?;
@@ -97,9 +128,9 @@ fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std
     mcfg.scope.follow_symlinks = true;
     let dk = DirKey::from_dir(&sub).ok_or("dk")?;
     let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
-    assert!(make_memo_key(&dk, &sub, &tmp, &specs, &mcfg).1.is_none());
+    assert!(make_memo_key(&dk, &sub, tmp, &specs, &mcfg).1.is_none());
     mcfg.custom_gitignore_file = Some(tmp.join("c.ign"));
-    assert!(make_memo_key(&dk, &sub, &tmp, &specs, &mcfg).1.is_some());
+    assert!(make_memo_key(&dk, &sub, tmp, &specs, &mcfg).1.is_some());
 
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
     let mut memo = HashMap::new();
@@ -112,7 +143,7 @@ fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std
     let mut pre_vis = PruneSearch::new(cyc_root.clone(), Arc::clone(&specs), 1, false);
     pre_vis.visited.insert(cyc_dk.clone());
     assert!(matches!(
-        pre_vis.poll(&tmp, None, &mcfg, reg, &mut memo, &mut evs),
+        pre_vis.poll(tmp, None, &mcfg, reg, &mut memo, &mut evs),
         PrunePoll::Empty
     ));
 
@@ -131,7 +162,7 @@ fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std
         }],
     };
     assert!(matches!(
-        framed_cyc.poll(&tmp, None, &mcfg, reg, &mut memo, &mut evs),
+        framed_cyc.poll(tmp, None, &mcfg, reg, &mut memo, &mut evs),
         PrunePoll::Empty
     ));
 
@@ -165,15 +196,13 @@ fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std
     drain_candidate_batch(&pcfg, reg, &mut st, &mut evs, 4);
     st.pending_batch = None;
     let _ = advance_active_root(&pcfg, reg, st, &mut evs, 4);
-
-    let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }
 
 #[test]
 fn prune_portable_bounded_multi_error_resume() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wp2_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
+    let mut guard = TestDirGuard::new("findfmt_rs_wp2");
+    let tmp = guard.path.clone();
 
     let a_empty = tmp.join("a_err_then_empty");
     let a_l1 = a_empty.join("c1_locked");
@@ -194,7 +223,7 @@ fn prune_portable_bounded_multi_error_resume() -> Result<(), Box<dyn std::error:
     fs::create_dir_all(tmp.join("c_pure_empty"))?;
 
     for d in [&a_l1, &a_l2, &b_l1, &b_l2] {
-        lock_unreadable_dir(d)?;
+        guard.lock_dir(d)?;
     }
 
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
@@ -227,10 +256,6 @@ fn prune_portable_bounded_multi_error_resume() -> Result<(), Box<dyn std::error:
             }
         }
     }
-    for d in [&a_l1, &a_l2, &b_l1, &b_l2] {
-        unlock_unreadable_dir(d);
-    }
-    let _ = fs::remove_dir_all(&tmp);
     assert!(saw_err >= 4);
     assert!(saw_item >= 2);
     Ok(())
@@ -238,8 +263,8 @@ fn prune_portable_bounded_multi_error_resume() -> Result<(), Box<dyn std::error:
 
 #[test]
 fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = env::temp_dir().join(format!("findfmt_rs_wp3_{}", std::process::id()));
-    let _ = fs::remove_dir_all(&tmp);
+    let mut guard = TestDirGuard::new("findfmt_rs_wp3");
+    let tmp = guard.path.clone();
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
     let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
     let mut memo = HashMap::new();
@@ -254,7 +279,7 @@ fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn s
     let b_mut = d0.join("b_mut");
     fs::create_dir_all(&locked_d2)?;
     fs::create_dir_all(&b_mut)?;
-    lock_unreadable_dir(&locked_d2)?;
+    guard.lock_dir(&locked_d2)?;
 
     let mut deep_search = PruneSearch::new(d0, Arc::clone(&specs), 1, false);
     assert!(matches!(
@@ -268,8 +293,6 @@ fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn s
         PrunePoll::Empty
     ));
 
-    unlock_unreadable_dir(&locked_d2);
-    let _ = fs::remove_dir_all(&tmp);
     let _ = WalkOsError {
         raw_errno: None,
         path: tmp,

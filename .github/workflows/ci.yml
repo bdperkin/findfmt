@@ -77,10 +77,10 @@ jobs:
         run: uv sync --locked --only-group lint
       - name: Build sdist and wheel
         run: uv build --out-dir "$RUNNER_TEMP/dist"
-      - name: Check distribution metadata
-        run: uv run twine check --strict "$RUNNER_TEMP"/dist/*
-      - name: Check wheel contents
-        run: uv run check-wheel-contents --no-config "$RUNNER_TEMP/dist"
+      - name: Check distribution metadata and wheel contents
+        run: |
+          uv run twine check --strict "$RUNNER_TEMP"/dist/*
+          uv run check-wheel-contents --no-config "$RUNNER_TEMP/dist"
       - name: Verify pure-Python wheel build when Maturin is disabled
         env:
           HATCH_MATURIN_DISABLE: '1'
@@ -133,10 +133,8 @@ jobs:
         run: uv build
       - name: Install and Smoke-Test the Installed Wheel
         run: |
-          uv venv --python "$PYTHON_VERSION" smoke_env
-          uv pip install --python smoke_env dist/*.whl
-          python=smoke_env/bin/python
-          [ -x "$python" ] || python=smoke_env/Scripts/python.exe
+          uv venv --python "$PYTHON_VERSION" smoke_env && uv pip install --python smoke_env dist/*.whl
+          python=smoke_env/bin/python; [ -x "$python" ] || python=smoke_env/Scripts/python.exe
           "$python" tools/smoke_wheel.py --wheel dist/*.whl
       - name: Install and Smoke-Test the Source Distribution
         if: runner.os == 'Linux'
@@ -148,10 +146,7 @@ jobs:
         if: runner.os == 'Linux' && matrix.python-version == '3.11'
         run: |
           uv venv --seed --python 3.10 py310_env
-          if py310_env/bin/python -m pip install --disable-pip-version-check dist/*.whl 2>refused.txt; then
-            echo "::error::pip installed findfmt on Python 3.10"
-            exit 1
-          fi
+          ! py310_env/bin/python -m pip install --disable-pip-version-check dist/*.whl 2>refused.txt
           cat refused.txt
           grep -qE "requires a different Python|is not a supported wheel" refused.txt
   container-smoke-test:
@@ -217,24 +212,18 @@ jobs:
       - name: Create Clean Virtual Environment
         run: uv venv --python 3.11 smoke_env
       - name: Install Dependencies (${{ matrix.resolution }} / ${{ matrix.prerelease }})
-        run: |
-          uv pip install --python smoke_env --group test -e . \
-            --resolution ${{ matrix.resolution }} \
-            --prerelease ${{ matrix.prerelease }}
+        run: >-
+          uv pip install --python smoke_env --group test -e .
+          --resolution ${{ matrix.resolution }} --prerelease ${{ matrix.prerelease }}
       - name: Populate Global Gitignore to Verify Hermeticity
-        run: |
-          mkdir -p ~/.config/git
-          echo '*' > ~/.config/git/ignore
+        run: mkdir -p ~/.config/git && echo '*' > ~/.config/git/ignore
       - name: Run Pytest
         run: ./smoke_env/bin/pytest
       - name: Capture Dependency Tree on Failure
         if: failure()
         run: |
-          echo "### Dependency Tree (${{ matrix.resolution }} / ${{ matrix.prerelease }})" \
-            >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          uv pip tree --python smoke_env >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Dependency Tree (${{ matrix.resolution }} / ${{ matrix.prerelease }})"; echo '```';
+            uv pip tree --python smoke_env 2>&1 || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   test-matrix:
     name: Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
     needs: quality-gate
@@ -290,29 +279,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: ${{ matrix.experimental || false }}
         continue-on-error: ${{ matrix.experimental || false }}
-      # Experimental entries can request interpreters that have no runner build yet. Report that
-      # instead of silently testing the runner's system Python under the experimental job name.
+      # Report when an experimental interpreter has no runner build yet instead of using system Python.
       - name: Report Unavailable Python Interpreter
         if: ${{ steps.setup-python.outcome != 'success' }}
         shell: bash
         env:
           PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
-          msg="No Python ${PYTHON_VERSION} build is available on this runner yet;"
-          skip_msg="dependency installation and tests were skipped."
-          echo "::warning title=Python ${PYTHON_VERSION} unavailable::${msg} ${skip_msg}"
-          echo "Python ${PYTHON_VERSION} was not tested: no runner build is available yet." \
-            >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning title=Python ${PYTHON_VERSION} unavailable::No Python ${PYTHON_VERSION} runner build yet."
+          echo "Python ${PYTHON_VERSION} was not tested: no runner build yet." >> "$GITHUB_STEP_SUMMARY"
       - name: Cache Rust dependencies
         if: ${{ steps.setup-python.outcome == 'success' }}
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
         with:
           workspaces: findfmt_rs
           shared-key: llvm-cov
-        continue-on-error: ${{ matrix.experimental || false }}
-      - name: Install llvm-tools-preview
-        if: ${{ steps.setup-python.outcome == 'success' }}
-        run: rustup component add llvm-tools-preview
         continue-on-error: ${{ matrix.experimental || false }}
       - name: Install cargo-llvm-cov
         if: ${{ steps.setup-python.outcome == 'success' }}
@@ -325,11 +306,13 @@ jobs:
         env:
           # Pin uv to the interpreter installed above so no job falls back to the system Python.
           UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
-        run: uv sync --locked --all-groups
+        run: |
+          rustup component add llvm-tools-preview
+          uv sync --locked --all-groups
         continue-on-error: ${{ matrix.experimental || false }}
       - name: Populate Global Gitignore to Verify Hermeticity
         if: ${{ steps.setup-python.outcome == 'success' }}
-        run: |
+        run: >-
           uv run python -c "from pathlib import Path; p = Path.home() / '.config' / 'git';
           p.mkdir(parents=True, exist_ok=True); (p / 'ignore').write_text('*\n', encoding='utf-8')"
         continue-on-error: ${{ matrix.experimental || false }}

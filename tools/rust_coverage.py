@@ -22,27 +22,32 @@ except ModuleNotFoundError:
 
 DEFAULT_LCOV_OUTPUT = "rust-lcov.info"
 DEFAULT_MIN_LINES = 100.0
-DEFAULT_IGNORE_REGEX = r"(^|[\\/])(fuzz|tests)[\\/]|_tests\.rs$"
+DEFAULT_IGNORE_REGEX = r"findfmt_rs[\\/](fuzz|tests)[\\/]|_tests\.rs$"
 
 
 def parse_llvm_cov_env(stdout: str) -> dict[str, str]:
-    """Parse `cargo llvm-cov show-env` (`--cmd` or `--sh`) output into an environment mapping."""
+    """Parse `cargo llvm-cov show-env --sh` (or `--cmd`) output into an environment mapping."""
     parsed: dict[str, str] = {}
     for raw_line in stdout.splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
 
-        if line.startswith("set "):
-            assignment = line[4:]
-        elif line.startswith("export "):
+        if line.startswith("export "):
             tokens = shlex.split(line, posix=True)
             assignment = tokens[1] if len(tokens) > 1 else tokens[0]
-        else:
-            assignment = line
+            if "=" in assignment:
+                key, val = assignment.split("=", 1)
+                parsed[key] = val
 
+            continue
+
+        assignment = line.removeprefix("set ")
         if "=" in assignment:
             key, val = assignment.split("=", 1)
+            if len(val) > 1 and val.startswith('"') and val.endswith('"'):
+                val = val[1:-1]
+
             parsed[key] = val
 
     return parsed
@@ -94,12 +99,8 @@ def _run_step(label: str, cmd: Sequence[str], env: Mapping[str, str]) -> int:
     return result.returncode
 
 
-def verify_lcov_line_coverage(lcov_path: Path, fail_under_lines: float) -> int:
-    """Normalize LF/LH summaries from merged DA records and enforce minimum line coverage."""
-    if not lcov_path.is_file():
-        sys.stderr.write(f"[-] Missing expected LCOV report: {lcov_path}\n")
-        return 1
-
+def _normalize_lcov_records(raw_text: str) -> tuple[str, int, int, dict[str, list[int]]]:
+    """Recompute per-file LF/LH counters from merged DA records in LCOV text."""
     normalized_lines: list[str] = []
     current_sf = ""
     file_da: dict[int, int] = {}
@@ -107,7 +108,7 @@ def verify_lcov_line_coverage(lcov_path: Path, fail_under_lines: float) -> int:
     covered_lines = 0
     uncovered_by_file: dict[str, list[int]] = {}
 
-    for raw in lcov_path.read_text(encoding="utf-8").splitlines():
+    for raw in raw_text.splitlines():
         if raw.startswith("SF:"):
             current_sf = raw[3:]
             file_da = {}
@@ -129,14 +130,28 @@ def verify_lcov_line_coverage(lcov_path: Path, fail_under_lines: float) -> int:
 
             total_lines += lf
             covered_lines += lh
-            normalized_lines.append(f"LF:{lf}")
-            normalized_lines.append(f"LH:{lh}")
-            normalized_lines.append(raw)
+            normalized_lines.extend((f"LF:{lf}", f"LH:{lh}", raw))
         else:
             normalized_lines.append(raw)
 
-    lcov_path.write_text("\n".join(normalized_lines) + "\n", encoding="utf-8")
-    pct = 100.0 if total_lines == 0 else (covered_lines / total_lines) * 100.0
+    return "\n".join(normalized_lines) + "\n", total_lines, covered_lines, uncovered_by_file
+
+
+def verify_lcov_line_coverage(lcov_path: Path, fail_under_lines: float) -> int:
+    """Normalize LF/LH summaries from merged DA records and enforce minimum line coverage."""
+    if not lcov_path.is_file():
+        sys.stderr.write(f"[-] Missing expected LCOV report: {lcov_path}\n")
+        return 1
+
+    normalized_text, total_lines, covered_lines, uncovered_by_file = _normalize_lcov_records(
+        lcov_path.read_text(encoding="utf-8"),
+    )
+    lcov_path.write_text(normalized_text, encoding="utf-8")
+    if total_lines == 0:
+        sys.stderr.write(f"[-] LCOV report contains 0 measured lines: {lcov_path}\n")
+        return 1
+
+    pct = (covered_lines / total_lines) * 100.0
     sys.stdout.write(
         f"\n[+] Unified LCOV Line Coverage: {covered_lines}/{total_lines} lines "
         f"({pct:.2f}%, threshold: {fail_under_lines:g}%)\n",
@@ -168,7 +183,7 @@ def collect_rust_coverage(
     target_dir = Path(manifest_path).resolve().parent / "target" / "llvm-cov-target"
     base_env.setdefault("CARGO_TARGET_DIR", str(target_dir))
     show_env_cmd, _ = prepare_step_execution(
-        ("cargo", "llvm-cov", "show-env", "--cmd", "--no-cfg-coverage", "--manifest-path", manifest_path),
+        ("cargo", "llvm-cov", "show-env", "--sh", "--no-cfg-coverage", "--manifest-path", manifest_path),
         base_env=base_env,
     )
     proc = subprocess.run(show_env_cmd, env=base_env, capture_output=True, text=True, check=False)

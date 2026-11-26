@@ -81,10 +81,10 @@ def test_ci_test_matrix_integrates_cross_os_dual_python_and_rust_coverage() -> N
         assert os_name in os_expr
 
     steps = job["steps"]
-    install_llvm = next(s for s in steps if s.get("name") == "Install llvm-tools-preview")
-    assert "rustup component add llvm-tools-preview" in str(install_llvm["run"])
-    assert install_llvm["if"] == "${{ steps.setup-python.outcome == 'success' }}"
-    assert install_llvm["continue-on-error"] == "${{ matrix.experimental || false }}"
+    install_deps = next(s for s in steps if s.get("name") == "Install Dependencies")
+    assert "rustup component add llvm-tools-preview" in str(install_deps["run"])
+    assert install_deps["if"] == "${{ steps.setup-python.outcome == 'success' }}"
+    assert install_deps["continue-on-error"] == "${{ matrix.experimental || false }}"
 
     install_cov = next(s for s in steps if s.get("name") == "Install cargo-llvm-cov")
     assert re.fullmatch(r"taiki-e/install-action@[0-9a-f]{40}", str(install_cov["uses"]))
@@ -111,26 +111,29 @@ def test_default_ignore_regex_keeps_fuzz_entrypoints_and_skips_tests() -> None:
     """Verify DEFAULT_IGNORE_REGEX excludes tests/fuzz/inline _tests.rs while keeping fuzz_entrypoints.rs."""
     pattern = re.compile(DEFAULT_IGNORE_REGEX)
     assert pattern.search("findfmt_rs/tests/proptest_classifier.rs")
-    assert pattern.search("findfmt_rs/fuzz/fuzz_targets/fuzz_shebang_header.rs")
+    assert pattern.search("/tmp/tests/findfmt/findfmt_rs/tests/proptest_classifier.rs")
+    assert pattern.search(r"C:\work\findfmt_rs\fuzz\fuzz_targets\fuzz_shebang_header.rs")
     assert pattern.search("findfmt_rs/src/classifier_tests.rs")
     assert pattern.search(r"findfmt_rs\src\tags_tests.rs")
 
     assert not pattern.search("findfmt_rs/src/fuzz_entrypoints.rs")
-    assert not pattern.search("findfmt_rs/src/lib.rs")
-    assert not pattern.search("findfmt_rs/src/walker.rs")
+    assert not pattern.search("/tmp/tests/findfmt/findfmt_rs/src/lib.rs")
+    assert not pattern.search("/tmp/fuzz/findfmt/findfmt_rs/src/walker.rs")
 
 
 def test_parse_llvm_cov_env_and_build_base_env(tmp_path: Path) -> None:
-    """Verify parse_llvm_cov_env handles Windows/POSIX formats and build_base_env sets PyO3 paths."""
+    """Verify parse_llvm_cov_env handles quoted spaces/Windows paths and build_base_env sets PyO3 paths."""
     sample = r"""
     # comment line
-    set LLVM_PROFILE_FILE=C:\Users\runneradmin\findfmt_rs\target\findfmt-%p-%16m.profraw
+    export LLVM_PROFILE_FILE='C:\Users\runner admin\findfmt_rs\target\findfmt-%p-%16m.profraw'
+    set CARGO_LLVM_COV_TARGET_DIR="C:\Users\runner admin\findfmt_rs\target"
     export RUSTFLAGS='-C instrument-coverage'
     CARGO_LLVM_COV=1
     """
     parsed = parse_llvm_cov_env(sample)
     assert parsed == {
-        "LLVM_PROFILE_FILE": r"C:\Users\runneradmin\findfmt_rs\target\findfmt-%p-%16m.profraw",
+        "LLVM_PROFILE_FILE": r"C:\Users\runner admin\findfmt_rs\target\findfmt-%p-%16m.profraw",
+        "CARGO_LLVM_COV_TARGET_DIR": r"C:\Users\runner admin\findfmt_rs\target",
         "RUSTFLAGS": "-C instrument-coverage",
         "CARGO_LLVM_COV": "1",
     }
@@ -195,6 +198,10 @@ def test_collect_rust_coverage_pipeline_and_failure_modes(
     assert not any("maturin" in c for c in recorded_cmds)
 
     assert verify_lcov_line_coverage(tmp_path / "missing.info", 100.0) == 1
+    empty_lcov = tmp_path / "empty.info"
+    empty_lcov.write_text("TN:\n", encoding="utf-8")
+    assert verify_lcov_line_coverage(empty_lcov, 100.0) == 1
+    assert "0 measured lines" in capsys.readouterr().err
     partial_lcov = tmp_path / "partial.info"
     partial_lcov.write_text(
         "SF:findfmt_rs/src/walker.rs\nDA:1,3\nDA:2,0\nLF:2\nLH:1\nend_of_record\n",

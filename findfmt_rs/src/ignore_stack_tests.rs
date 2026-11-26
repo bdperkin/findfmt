@@ -1,16 +1,12 @@
 //! Unit tests for `findfmt_rs::ignore_stack` (#582, #590).
 
 use std::fs;
-use std::sync::Mutex;
 
 use super::*;
-
-static ENV_LOCK: Mutex<()> = Mutex::new(());
 
 #[test]
 fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
 -> Result<(), Box<dyn std::error::Error>> {
-    let _guard = ENV_LOCK.lock().map_err(|_| "poisoned")?;
     let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_stack_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let common_git = tmp.join("  main_repo_git");
@@ -24,6 +20,7 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
     fs::create_dir_all(&fake_home)?;
 
     fs::write(fake_home.join("glob.ign"), "*.cfg_ign\n")?;
+    fs::write(fake_home.join("explicit.ign"), "*.exp_ign\n")?;
     fs::write(
         common_git.join("config"),
         "# header\n; comment\n[other]\nkey = 1\n[core]\n\texcludesFile = \"~/glob.ign\"\n",
@@ -46,9 +43,16 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
     let root_specs = resolve_root_specs(
         &canon_repo,
         true,
-        Some(Path::new("~/glob.ign")),
+        None,
         Some(&fake_home),
         &GlobalIgnoreResolution::Unresolved,
+    );
+    let tilde_specs = resolve_root_specs(
+        &canon_repo,
+        false,
+        Some(Path::new("~/explicit.ign")),
+        Some(&fake_home),
+        &GlobalIgnoreResolution::ResolvedNone,
     );
     let no_glob = resolve_root_specs(
         &canon_repo,
@@ -74,6 +78,11 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
         false,
         &sub_specs
     ));
+    assert!(is_path_ignored(
+        &canon_repo.join("item.exp_ign"),
+        false,
+        &tilde_specs
+    ));
     assert!(!is_path_ignored(
         &canon_repo.join("item.cfg_ign"),
         false,
@@ -97,7 +106,6 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
 #[test]
 fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
 -> Result<(), Box<dyn std::error::Error>> {
-    let _guard = ENV_LOCK.lock().map_err(|_| "poisoned")?;
     let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_fb_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let base = tmp.join("plain_dir");
@@ -133,7 +141,7 @@ fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
     fs::write(home.join(".gitconfig"), "[core]\nexcludesfile = rel.ign\n")?;
     let prev_xdg = std::env::var_os("XDG_CONFIG_HOME");
     assert_eq!(
-        find_global_gitignore_path(&base, Some(&home)),
+        find_git_config_excludes_with_xdg(&base, Some(&home), None),
         Some(base.join("rel.ign"))
     );
 
@@ -145,8 +153,18 @@ fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
     assert!(find_git_config_excludes_with_xdg(&base, Some(&home), None).is_none());
     fs::write(home.join(".config").join("git").join("ignore"), "*.std\n")?;
     assert_eq!(
-        find_standard_global_gitignore(Some(&home)),
+        find_standard_global_gitignore_with_xdg(None, Some(&home)),
         Some(home.join(".config").join("git").join("ignore"))
+    );
+    assert_eq!(
+        find_standard_global_gitignore(Some(&home)),
+        find_standard_global_gitignore_with_xdg(prev_xdg.as_deref(), Some(&home))
+    );
+    assert_eq!(
+        find_global_gitignore_path(&base, Some(&home)),
+        find_git_config_excludes_with_xdg(&base, Some(&home), prev_xdg.as_deref()).or_else(|| {
+            find_standard_global_gitignore_with_xdg(prev_xdg.as_deref(), Some(&home))
+        })
     );
 
     let xdg_dir = tmp.join("xdg");
