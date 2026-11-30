@@ -56,6 +56,23 @@ pub(crate) struct ActiveRootState {
     pub pending_subdir_prune: Option<PendingSubdirPrune>,
 }
 
+pub(crate) fn partition_filtered_entry(
+    subdirs: &mut Vec<PathBuf>,
+    files: &mut Vec<(PathBuf, bool)>,
+    file_name: &std::ffi::OsStr,
+    include_hidden: bool,
+    filtered: (PathBuf, bool, bool, bool),
+) {
+    let (entry_path, is_dir, is_cand_file, is_symlink) = filtered;
+    if is_dir {
+        if !should_skip_dir(file_name, include_hidden) {
+            subdirs.push(entry_path);
+        }
+    } else if is_cand_file {
+        files.push((entry_path, is_symlink));
+    }
+}
+
 pub(crate) fn enter_directory_state(
     config: &WalkConfig,
     state: &mut ActiveRootState,
@@ -72,18 +89,18 @@ pub(crate) fn enter_directory_state(
     let mut files = Vec::new();
 
     for entry in entries {
-        let Some((entry_path, is_dir, is_cand_file, is_symlink)) =
+        let Some(filtered) =
             filter_entry_nogil(&entry, config, &specs, state.root_dev, &state.base_root)
         else {
             continue;
         };
-        if is_dir {
-            if !should_skip_dir(&entry.file_name, config.scope.include_hidden) {
-                subdirs.push(entry_path);
-            }
-        } else if is_cand_file {
-            files.push((entry_path, is_symlink));
-        }
+        partition_filtered_entry(
+            &mut subdirs,
+            &mut files,
+            &entry.file_name,
+            config.scope.include_hidden,
+            filtered,
+        );
     }
 
     let raw_targets: VecDeque<(PathBuf, bool)> = if config.scope.dirs_only {
