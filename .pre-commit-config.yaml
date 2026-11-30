@@ -542,7 +542,7 @@ repos:
     hooks:
       - id: check-no-absolute-locale-paths
         name: Check no absolute paths in message catalogs
-        entry: '^#: (\S+\s+)*(/|\\\\|[A-Za-z]:[\\/])'
+        entry: '^#:\s+(?:\xe2\x81\xa8(?:(?!\xe2\x81\xa9).)*\xe2\x81\xa9(?::\d+)?\s+|(?!\xe2\x81\xa8)\S+\s+)*(?:\xe2\x81\xa8)?(/|\\\\|[A-Za-z]:[\\/])'
         language: pygrep
         files: ^src/findfmt/locale/.*\.(po|pot)$
       - id: file-line-length-check

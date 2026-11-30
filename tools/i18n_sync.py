@@ -41,7 +41,8 @@ DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 COMPLETE_LOCALES: tuple[str, ...] = ("de", "en", "es", "fr", "ja")
 _NGETTEXT_MIN_ARGS = 2
-_ABS_PO_LOCATION_RE = re.compile(r"^#: (\S+\s+)*(/|\\\\|[A-Za-z]:[\\/])")
+_ABS_PATH_PREFIX_RE = re.compile(r"^(/|\\\\|[A-Za-z]:[\\/])")
+_GETTEXT_ISOLATED_REF_RE = re.compile(r"\u2068([^\u2069]*)\u2069(?::\d+)?")
 
 
 def _extract_call_msgid(node: ast.Call) -> str | None:
@@ -93,6 +94,21 @@ def find_fuzzy_entries(po_text: str) -> list[tuple[int, str]]:
     return fuzzy
 
 
+def _has_absolute_po_location(raw_line: str) -> bool:
+    """Return True if a `#:` PO location comment contains an absolute path reference."""
+    if not raw_line.startswith("#:"):
+        return False
+
+    body = raw_line[2:].strip()
+    if not body:
+        return False
+
+    isolated_paths = _GETTEXT_ISOLATED_REF_RE.findall(body)
+    remaining = _GETTEXT_ISOLATED_REF_RE.sub(" ", body)
+    plain_tokens = [tok.lstrip("\u2068").rstrip("\u2069") for tok in remaining.split()]
+    return any(_ABS_PATH_PREFIX_RE.match(ref) is not None for ref in [*isolated_paths, *plain_tokens])
+
+
 def check_relative_po_locations(catalog_path: Path) -> list[str]:
     """Check that `#:` source location comments in a `.po`/`.pot` catalog contain no absolute paths."""
     if not catalog_path.is_file():
@@ -101,7 +117,7 @@ def check_relative_po_locations(catalog_path: Path) -> list[str]:
     return [
         f"{catalog_path}:{line_no}: absolute location path in comment: {raw_line.strip()}"
         for line_no, raw_line in enumerate(catalog_path.read_text(encoding="utf-8").splitlines(), start=1)
-        if _ABS_PO_LOCATION_RE.match(raw_line)
+        if _has_absolute_po_location(raw_line)
     ]
 
 

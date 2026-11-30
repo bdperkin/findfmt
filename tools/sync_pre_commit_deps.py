@@ -21,6 +21,7 @@ _REPO_LINE_RE = re.compile(r"^\s*-\s*repo:\s*(\S+)")
 _REV_LINE_RE = re.compile(r"^(\s*rev:\s*)(\S+)(.*)$")
 _ADD_DEP_LINE_RE = re.compile(r"^(\s*-\s*)([A-Za-z0-9_.-]+)==(\S+)(.*)$")
 _UVX_SPEC_RE = re.compile(r'"([A-Za-z0-9_.-]+)==([^"]+)"')
+_SAFE_VER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
 
 
 def _normalize_pkg_name(name: str) -> str:
@@ -160,9 +161,12 @@ def _apply_rev_updates(
 def _expected_uvx_versions(pre_commit_data: dict[str, Any]) -> dict[str, str]:
     """Map normalized uvx PyPI package names to expected versions from .pre-commit-config.yaml."""
     revs_by_repo = {
-        str(entry["repo"]): str(entry["rev"]).lstrip("v")
+        str(entry["repo"]): ver
         for entry in pre_commit_data.get("repos", [])
-        if isinstance(entry, dict) and "repo" in entry and "rev" in entry
+        if isinstance(entry, dict)
+        and "repo" in entry
+        and "rev" in entry
+        and _SAFE_VER_RE.match(ver := str(entry["rev"]).lstrip("v")) is not None
     }
     return {
         _normalize_pkg_name(pkg): revs_by_repo[repo_url]
@@ -293,7 +297,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--write",
+        "--sync",
         action="store_true",
+        dest="write",
         help="Update .pre-commit-config.yaml and tools/quality_steps.py in place.",
     )
     parser.add_argument(

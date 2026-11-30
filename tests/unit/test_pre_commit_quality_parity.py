@@ -17,6 +17,7 @@ from tools.quality_parity import (
     hook_registry_key,
 )
 from tools.quality_steps import QUALITY_STEPS
+from tools.sync_pre_commit_deps import main as sync_main
 from tools.sync_pre_commit_deps import sync_deps
 
 _WORKFLOW_REF_RE = re.compile(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml")
@@ -207,7 +208,7 @@ def test_uvx_pinned_versions_match_pre_commit_revs_and_sync_round_trip(tmp_path:
     target_qs.write_text(drifted_qs, encoding="utf-8")
 
     assert sync_deps(tmp_path, write=False) == 1
-    assert sync_deps(tmp_path, write=True) == 0
+    assert sync_main(["--sync", "--root", str(tmp_path)]) == 0
     assert target_qs.read_text(encoding="utf-8") == orig_qs
     assert sync_deps(tmp_path, write=False) == 0
 
@@ -235,14 +236,17 @@ def test_i18n_validate_enforces_no_absolute_locale_paths(tmp_path: Path) -> None
 
     clean_catalog = (
         'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n\n'
-        '#: src/findfmt/cli/main.py:12\nmsgid "Hello"\nmsgstr "Hello"\n'
+        "#: src/findfmt/cli/main.py:12\n"
+        "#: \u2068src/findfmt/my dir/helper.py\u2069:4\n"
+        "#:   \n"
+        'msgid "Hello"\nmsgstr "Hello"\n'
     )
     pot_file.write_text(clean_catalog, encoding="utf-8")
     po_file.write_text(clean_catalog, encoding="utf-8")
     assert check_catalog_completeness(locale_dir, "findfmt", complete_locales=("en",)) == []
 
     pot_file.write_text(
-        clean_catalog.replace("#: src/findfmt/cli/main.py:12", "#: /home/user/src/findfmt/cli/main.py:12"),
+        clean_catalog.replace("#: src/findfmt/cli/main.py:12", "#:   /home/user/src/findfmt/cli/main.py:12"),
         encoding="utf-8",
     )
     po_file.write_text(
@@ -257,10 +261,11 @@ def test_i18n_validate_enforces_no_absolute_locale_paths(tmp_path: Path) -> None
     unc_file.write_text(
         clean_catalog.replace(
             "#: src/findfmt/cli/main.py:12",
+            "#: \u2068/home/user/my project/main.py\u2069:12\n"
             r"#: \\server\share\src\findfmt\cli\main.py:12",
         ),
         encoding="utf-8",
     )
     unc_errs = check_relative_po_locations(unc_file)
-    assert len(unc_errs) == 1
-    assert "absolute location path in comment" in unc_errs[0]
+    assert len(unc_errs) == 2
+    assert all("absolute location path in comment" in err for err in unc_errs)
