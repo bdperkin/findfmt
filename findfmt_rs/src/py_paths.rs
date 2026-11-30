@@ -275,7 +275,7 @@ pub(crate) fn deliver_walk_os_error(
                 .and_then(|v| v.extract::<String>())
                 .map(|s| s.trim_end_matches(['\r', '\n', ' ', '.']).to_owned())
                 .ok()
-                .filter(|s| !s.is_empty());
+                .filter(|s| !s.is_empty() && s != "<no description>");
             if let Some(msg) = win_msg {
                 pyo3::exceptions::PyOSError::new_err((0_i32, msg, filename_py.unbind(), code))
             } else {
