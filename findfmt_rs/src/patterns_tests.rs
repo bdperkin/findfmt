@@ -75,4 +75,13 @@ fn default_matcher_and_tag_prefilter_cover_all_tags_and_empty_criteria() {
         &reg,
         Some("text/x-python"),
     ));
+    assert!(!can_skip_entry_by_tags(
+        "runner.rs",
+        false,
+        false,
+        Some(true),
+        &all_crit,
+        &reg,
+        None,
+    ));
 }

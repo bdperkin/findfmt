@@ -42,4 +42,13 @@ fn natural_sort_handles_ascii_leading_zeros_unicode_digits_surrogates_and_sigma(
         let key_exact_case = natural_sort_key_osstr(OsStr::from_bytes(b"Abc\xff12"), false, 16);
         assert_ne!(key_ignore_case, key_exact_case);
     }
+    #[cfg(windows)]
+    {
+        use std::ffi::OsString;
+        use std::os::windows::ffi::OsStringExt;
+        let raw = OsString::from_wide(&[u16::from(b'A'), u16::from(b'b'), 0xD800, u16::from(b'1')]);
+        let key_ignore_case = natural_sort_key_osstr(&raw, true, 16);
+        let key_exact_case = natural_sort_key_osstr(&raw, false, 16);
+        assert_ne!(key_ignore_case, key_exact_case);
+    }
 }

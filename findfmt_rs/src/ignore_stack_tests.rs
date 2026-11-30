@@ -57,7 +57,7 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
     let no_glob = resolve_root_specs(
         &canon_repo,
         true,
-        None,
+        Some(Path::new("~/missing_custom.ign")),
         Some(&fake_home),
         &GlobalIgnoreResolution::ResolvedNone,
     );
@@ -198,6 +198,13 @@ fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
     let excl_only = load_child_specs(&nested, &empty_arc, true);
     assert_eq!(excl_only.len(), 1);
 
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}
+
+#[test]
+fn non_utf8_custom_gitignore_fallback() {
+    let base = std::env::temp_dir();
     #[cfg(unix)]
     {
         use std::ffi::OsStr;
@@ -210,9 +217,19 @@ fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
             None,
             &GlobalIgnoreResolution::ResolvedNone,
         );
-        assert!(specs.is_empty());
+        assert_eq!(specs.len(), 0);
     }
-
-    let _ = fs::remove_dir_all(&tmp);
-    Ok(())
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStringExt;
+        let non_utf16 = PathBuf::from(std::ffi::OsString::from_wide(&[0xD800]));
+        let specs = resolve_root_specs(
+            &base,
+            false,
+            Some(&non_utf16),
+            None,
+            &GlobalIgnoreResolution::ResolvedNone,
+        );
+        assert_eq!(specs.len(), 0);
+    }
 }

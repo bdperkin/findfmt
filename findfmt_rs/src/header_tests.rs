@@ -84,6 +84,16 @@ fn regular_and_missing_header_reads() -> Result<(), Box<dyn std::error::Error>> 
     let dir_res = read_header_nonblocking(&dir, MAX_HEADER_BYTES).ok_or("dir header")?;
     assert_eq!(dir_res.buffer.len(), 0);
     assert!(dir_res.opened_meta.as_ref().is_some_and(Metadata::is_dir));
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir_handle = OpenOptions::new()
+            .read(true)
+            .custom_flags(0x0200_0000)
+            .open(&dir)?;
+        let dir_open = inspect_open_file(dir_handle, MAX_HEADER_BYTES).ok_or("dir open")?;
+        assert!(dir_open.buffer.is_empty());
+    }
 
     assert!(read_header_nonblocking(&dir.join("missing.py"), MAX_HEADER_BYTES).is_none());
     let _ = fs::remove_dir_all(&dir);

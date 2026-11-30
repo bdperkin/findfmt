@@ -281,7 +281,7 @@ fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn s
     fs::create_dir_all(&b_mut)?;
     guard.lock_dir(&locked_d2)?;
 
-    let mut deep_search = PruneSearch::new(d0, Arc::clone(&specs), 1, false);
+    let mut deep_search = PruneSearch::new(d0.clone(), Arc::clone(&specs), 1, false);
     assert!(matches!(
         deep_search.poll(&tmp, None, &pcfg, reg, &mut memo, &mut evs),
         PrunePoll::YieldedError
@@ -290,6 +290,27 @@ fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn s
     fs::write(&b_mut, b"replaced_with_file")?;
     assert!(matches!(
         deep_search.poll(&tmp, None, &pcfg, reg, &mut memo, &mut evs),
+        PrunePoll::Empty
+    ));
+
+    // Top-level unreadable initial_target (empty frames) and max_depth cutoff (empty + framed)
+    let mut top_locked = PruneSearch::new(locked_d2, Arc::clone(&specs), 1, false);
+    assert!(matches!(
+        top_locked.poll(&tmp, None, &pcfg, reg, &mut HashMap::new(), &mut evs),
+        PrunePoll::YieldedError
+    ));
+    fs::remove_file(&b_mut)?;
+    let mut d1_cfg = make_prune_cfg();
+    d1_cfg.bounds.max_depth = Some(1);
+    let mut shallow = PruneSearch::new(d0.clone(), Arc::clone(&specs), 1, false);
+    assert!(matches!(
+        shallow.poll(&tmp, None, &d1_cfg, reg, &mut memo, &mut evs),
+        PrunePoll::Empty
+    ));
+    d1_cfg.bounds.max_depth = Some(2);
+    let mut shallow2 = PruneSearch::new(d0, Arc::clone(&specs), 1, false);
+    assert!(matches!(
+        shallow2.poll(&tmp, None, &d1_cfg, reg, &mut memo, &mut evs),
         PrunePoll::Empty
     ));
 

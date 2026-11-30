@@ -211,9 +211,11 @@ pub(crate) fn fetch_windows_pre_stat(
 
 #[cfg(windows)]
 pub(crate) fn windows_pathext_upper() -> Option<Vec<String>> {
-    let raw = std::env::var("PATHEXT")
-        .unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC".to_owned());
-    Some(crate::metadata::parse_pathext_upper(&raw))
+    const DEFAULT_PATHEXT: &str = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC";
+    let env_val = std::env::var("PATHEXT").ok();
+    Some(crate::metadata::parse_pathext_upper(
+        env_val.as_deref().unwrap_or(DEFAULT_PATHEXT),
+    ))
 }
 
 #[cfg(not(windows))]
@@ -270,10 +272,6 @@ pub(crate) fn deliver_walk_os_error(
             let win_msg = py
                 .import("_winapi")
                 .and_then(|m| m.call_method1("FormatMessage", (code,)))
-                .or_else(|_| {
-                    py.import("ctypes")
-                        .and_then(|m| m.call_method1("FormatError", (code,)))
-                })
                 .and_then(|v| v.extract::<String>())
                 .map(|s| s.trim_end_matches(['\r', '\n', ' ', '.']).to_owned())
                 .ok()

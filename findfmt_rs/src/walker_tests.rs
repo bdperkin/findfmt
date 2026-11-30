@@ -1,8 +1,7 @@
-//! Unit tests for `walker`, `walker_descent`, `walker_prune*`, `walker_sort`, and `walker_step` (#590).
+//! Unit tests for `walker`, `walker_descent`, `walker_prune_inspect`, and `walker_step` (#590).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
-use std::io;
 use std::sync::Arc;
 
 use super::*;
@@ -12,16 +11,13 @@ use crate::tags::{FilterCriteria, TagRegistry};
 use crate::walker_prune::tests::TestDirGuard;
 use crate::walker_prune::{PruneFrame, PrunePoll, PruneSearch};
 use crate::walker_prune_inspect::inspect_prune_dir;
-use crate::walker_sort::{
-    calculate_accumulated_sizes_nogil, collect_and_sort_entries, collect_scanned_entries,
-};
-use crate::walker_step::{ActiveRootState, drain_candidate_batch};
+use crate::walker_step::{ActiveRootState, drain_candidate_batch, partition_filtered_entry};
 use crate::walker_types::{
     GlobalIgnoreResolution, MimeSnapshot, PruneCache, WalkBounds, WalkConfig, WalkOsError,
     WalkScope, WalkSort, WalkSortKey,
 };
 
-fn base_walk_cfg() -> WalkConfig {
+pub(crate) fn base_walk_cfg() -> WalkConfig {
     WalkConfig {
         respect_gitignore: false,
         custom_gitignore_file: None,
@@ -129,14 +125,13 @@ fn walker_overflow_single_file_root_errors_and_drain_noop() -> Result<(), Box<dy
 }
 
 #[test]
-fn walker_single_file_roots_du_sort_and_portable_prune() -> Result<(), Box<dyn std::error::Error>> {
+fn walker_single_file_roots_and_non_candidate_partition() -> Result<(), Box<dyn std::error::Error>>
+{
     let guard = TestDirGuard::new("findfmt_rs_wk1b");
-    let tmp = &guard.path;
-    let sub_match = tmp.join("b_match").join("inner");
-    fs::create_dir_all(&sub_match)?;
-    let f1 = sub_match.join("hit.py");
+    let tmp = guard.path.clone();
+    fs::create_dir_all(&tmp)?;
+    let f1 = tmp.join("hit.py");
     fs::write(&f1, b"print(1)\n")?;
-    fs::write(tmp.join(".hidden"), b"h")?;
 
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
     let mut cfg = base_walk_cfg();
@@ -166,24 +161,15 @@ fn walker_single_file_roots_du_sort_and_portable_prune() -> Result<(), Box<dyn s
     drain_candidate_batch(&cfg, reg, &mut empty_state, &mut evs, 4);
     assert_eq!(evs.len(), 0);
 
-    let missing_du = calculate_accumulated_sizes_nogil(&tmp.join("nope"), false, false);
-    assert_eq!(missing_du.get(&tmp.join("nope")), Some(&0));
-    assert!(
-        calculate_accumulated_sizes_nogil(&f1, false, false)
-            .values()
-            .all(|&v| v > 0)
+    let mut non_cand_files = Vec::new();
+    partition_filtered_entry(
+        &mut Vec::new(),
+        &mut non_cand_files,
+        std::ffi::OsStr::new("pipe"),
+        true,
+        (tmp.join("pipe"), false, false, false),
     );
-    assert!(
-        calculate_accumulated_sizes_nogil(&f1, true, false)
-            .values()
-            .all(|&v| v > 0)
-    );
-    assert!(calculate_accumulated_sizes_nogil(tmp, false, false).contains_key(tmp));
-
-    let mid_err =
-        collect_scanned_entries(tmp, vec![Err(io::Error::other("mid-read"))], None, &mut evs);
-    assert!(mid_err.is_none());
-    assert!(collect_and_sort_entries(&f1, &cfg, &mut evs).is_none());
+    assert_eq!(non_cand_files.len(), 0);
     Ok(())
 }
 
@@ -279,37 +265,5 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
         &mut memo,
         &mut pevs,
     );
-    Ok(())
-}
-
-#[cfg(unix)]
-#[test]
-fn walker_unix_cycles_fifo_broken_symlink_and_locked_du() -> Result<(), Box<dyn std::error::Error>>
-{
-    use std::os::unix::fs::symlink;
-
-    let mut guard = TestDirGuard::new("findfmt_rs_wku");
-    let tmp = guard.path.clone();
-    let locked_dir = tmp.join("locked");
-    fs::create_dir_all(&locked_dir)?;
-    let fifo = tmp.join("pipe.fifo");
-    assert!(
-        std::process::Command::new("mkfifo")
-            .arg(&fifo)
-            .status()?
-            .success()
-    );
-    symlink(&tmp, tmp.join("loop_dir"))?;
-    symlink(tmp.join("vanished_target"), tmp.join("broken_sort.py"))?;
-    guard.lock_dir(&locked_dir)?;
-
-    let cycle_du = calculate_accumulated_sizes_nogil(&tmp, true, false);
-    assert!(cycle_du.contains_key(&tmp));
-
-    let mut cfg = base_walk_cfg();
-    cfg.scope.follow_symlinks = true;
-    cfg.sort.sort_by = WalkSortKey::Size;
-    let mut evs = Vec::new();
-    assert!(collect_and_sort_entries(&tmp, &cfg, &mut evs).is_some());
     Ok(())
 }

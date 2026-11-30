@@ -73,6 +73,15 @@ fn splitext_tag_and_data_uri_lookup_parity() {
         case_reg.guess_mime_type("README"),
         Some("application/x-extensionless".into())
     );
+    pyo3::Python::initialize();
+    pyo3::Python::attach(|py| {
+        if let Ok(cache) = crate::mime::LiveMimeDb::from_python(py) {
+            assert_eq!(
+                cache.guess_mime_type("data:text/plain,hello"),
+                Some("text/plain".into())
+            );
+        }
+    });
 }
 
 #[test]

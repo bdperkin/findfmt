@@ -159,7 +159,15 @@ pub fn calculate_accumulated_sizes_nogil(
     follow_symlinks: bool,
     include_hidden: bool,
 ) -> HashMap<PathBuf, u64> {
-    let mut visited: HashSet<DirKey> = HashSet::new();
+    accumulate_sizes_with_visited(root, follow_symlinks, include_hidden, HashSet::new())
+}
+
+fn accumulate_sizes_with_visited(
+    root: &Path,
+    follow_symlinks: bool,
+    include_hidden: bool,
+    mut visited: HashSet<DirKey>,
+) -> HashMap<PathBuf, u64> {
     let mut sizes: HashMap<PathBuf, u64> = HashMap::new();
     let mut stack: Vec<(PathBuf, bool, u64, Vec<PathBuf>)> =
         vec![(root.to_path_buf(), false, 0, Vec::new())];
@@ -224,3 +232,7 @@ pub fn calculate_accumulated_sizes_nogil(
     }
     sizes
 }
+
+#[cfg(test)]
+#[path = "walker_sort_tests.rs"]
+mod tests;
