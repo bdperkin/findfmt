@@ -78,11 +78,34 @@ fn indicator_and_portable_metadata_cover_all_entry_kinds() -> Result<(), Box<dyn
     let reg_stat = RawStat::from_portable_metadata(&fs::metadata(&reg)?);
     assert!(reg_stat.is_reg());
 
-    let mut ro_perms = fs::metadata(&reg)?.permissions();
-    ro_perms.set_readonly(true);
-    fs::set_permissions(&reg, ro_perms)?;
-    let ro_stat = RawStat::from_portable_metadata(&fs::metadata(&reg)?);
-    assert_eq!(ro_stat.mode & 0o777, 0o444);
+    assert_eq!(
+        portable_mode_bits((true, false, false), true),
+        S_IFDIR | 0o555
+    );
+    assert_eq!(
+        portable_mode_bits((true, false, false), false),
+        S_IFDIR | 0o777
+    );
+    assert_eq!(
+        portable_mode_bits((false, true, false), false),
+        S_IFLNK | 0o777
+    );
+    assert_eq!(
+        portable_mode_bits((false, false, true), true),
+        S_IFREG | 0o444
+    );
+    assert_eq!(
+        portable_mode_bits((false, false, true), false),
+        S_IFREG | 0o666
+    );
+    assert_eq!(
+        portable_mode_bits((false, false, false), true),
+        S_IFCHR | 0o444
+    );
+    assert_eq!(
+        portable_mode_bits((false, false, false), false),
+        S_IFCHR | 0o666
+    );
 
     #[cfg(unix)]
     {

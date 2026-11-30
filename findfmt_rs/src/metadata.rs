@@ -81,16 +81,10 @@ impl RawStat {
     /// Build a consistent `RawStat` snapshot from portable `std::fs::Metadata` fields.
     #[must_use]
     pub fn from_portable_metadata(meta: &Metadata) -> Self {
-        let readonly = meta.permissions().readonly();
-        let mode = if meta.is_dir() {
-            S_IFDIR | if readonly { 0o555 } else { 0o777 }
-        } else if meta.file_type().is_symlink() {
-            S_IFLNK | 0o777
-        } else if meta.is_file() {
-            S_IFREG | if readonly { 0o444 } else { 0o666 }
-        } else {
-            S_IFCHR | if readonly { 0o444 } else { 0o666 }
-        };
+        let mode = portable_mode_bits(
+            (meta.is_dir(), meta.file_type().is_symlink(), meta.is_file()),
+            meta.permissions().readonly(),
+        );
         let to_epoch = |res: std::io::Result<SystemTime>| -> Option<f64> {
             res.ok()
                 .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
@@ -226,6 +220,21 @@ pub fn classification_indicator(
         Some("*")
     } else {
         None
+    }
+}
+
+/// Map `(is_dir, is_symlink, is_file)` and `readonly` flags to POSIX mode bits.
+#[must_use]
+pub const fn portable_mode_bits(kind: (bool, bool, bool), readonly: bool) -> u32 {
+    let (is_dir, is_symlink, is_file) = kind;
+    if is_dir {
+        S_IFDIR | if readonly { 0o555 } else { 0o777 }
+    } else if is_symlink {
+        S_IFLNK | 0o777
+    } else if is_file {
+        S_IFREG | if readonly { 0o444 } else { 0o666 }
+    } else {
+        S_IFCHR | if readonly { 0o444 } else { 0o666 }
     }
 }
 

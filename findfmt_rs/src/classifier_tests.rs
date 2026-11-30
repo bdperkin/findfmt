@@ -62,6 +62,7 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
     assert!(all[1].1.is_executable);
 
     assert!(identify_tags_without_buffer(&plain, "notes.rs", false, true, &reg).contains("rust"));
+    assert!(identify_tags_without_buffer(&plain, "notes.rs", true, true, &reg).contains("rust"));
     assert!(
         identify_tags_without_buffer(&dir.join("missing.rs"), "missing.rs", true, true, &reg)
             .contains("rust")
@@ -100,6 +101,8 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
         None,
     );
     assert!(swapped.is_dir);
+    assert!(!swapped.is_symlink());
+    assert!(swapped.symlink_target().is_none());
     assert_eq!(swapped.indicator, Some("/"));
 
     let _ = fs::remove_dir_all(&dir);

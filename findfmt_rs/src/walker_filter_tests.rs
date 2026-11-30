@@ -82,6 +82,13 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
     let filtered = filter_entry_nogil(&untyped_file, &cfg, &[], None, &tmp);
     assert!(filtered.is_some_and(|(_, is_dir, is_file, is_sym)| !is_dir && is_file && !is_sym));
 
+    let actual_dev = resolve_device_id(&reg_file, false, false).ok_or("dev")?;
+    let mut xdev_cfg = cfg.clone();
+    xdev_cfg.bounds.one_file_system = true;
+    assert!(
+        filter_entry_nogil(&untyped_file, &xdev_cfg, &[], Some(actual_dev ^ 1), &tmp).is_none()
+    );
+
     assert!(resolve_device_id(&reg_file, false, false).is_some());
     assert!(resolve_device_id(&reg_file, true, false).is_some());
     assert!(executable_hint_for_skip(&tmp, "dir", false, false).is_some());
@@ -89,13 +96,70 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
     assert!(executable_hint_for_skip(&reg_file, "a.py", true, false).is_some());
     let missing_in = build_raw_classify_input(tmp.join("missing.py"), false, None, &cfg);
     assert_eq!(missing_in.filename, "missing.py");
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}
+
+#[test]
+fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
+    let guard = crate::walker_prune::tests::TestDirGuard::new("findfmt_rs_wfs");
+    let tmp = &guard.path;
+    fs::create_dir_all(tmp)?;
+    let reg_file = tmp.join("a.py");
+    fs::write(&reg_file, b"x = 1\n")?;
+    let cfg = WalkConfig {
+        respect_gitignore: false,
+        custom_gitignore_file: None,
+        scope: crate::walker_types::WalkScope {
+            include_hidden: true,
+            follow_symlinks: false,
+            dirs_only: false,
+        },
+        bounds: crate::walker_types::WalkBounds {
+            one_file_system: false,
+            prune_empty: false,
+            accumulate_size: false,
+            max_depth: None,
+            file_limit: None,
+        },
+        sort: crate::walker_types::WalkSort {
+            sort_by: crate::walker_types::WalkSortKey::Name,
+            reverse_sort: false,
+            dirs_first: false,
+            ignore_case: false,
+        },
+        filter: crate::tags::FilterCriteria::default(),
+        matcher: crate::patterns::PatternMatcher::default(),
+        home_dir: None,
+        pathext_upper: None,
+        unicode_major: 16,
+        mime_snapshot: crate::walker_types::MimeSnapshot::default(),
+    };
 
     #[cfg(windows)]
     {
         let broken = tmp.join("broken_win.py");
         if std::os::windows::fs::symlink_file(tmp.join("no_target.py"), &broken).is_ok() {
-            let broken_in = build_raw_classify_input(broken, true, None, &cfg);
+            let broken_in = build_raw_classify_input(broken.clone(), true, None, &cfg);
             assert!(broken_in.pre_stat.is_some_and(|s| s.0 && !s.1));
+            let mut follow_cfg = cfg.clone();
+            follow_cfg.scope.follow_symlinks = true;
+            let untyped_broken = ScannedEntry {
+                path: broken,
+                file_name: OsString::from("broken_win.py"),
+                file_type: None,
+            };
+            assert!(filter_entry_nogil(&untyped_broken, &follow_cfg, &[], None, tmp).is_none());
+        }
+        let sym_ok = tmp.join("sym_ok.py");
+        if std::os::windows::fs::symlink_file(&reg_file, &sym_ok).is_ok() {
+            let untyped_sym = ScannedEntry {
+                path: sym_ok,
+                file_name: OsString::from("sym_ok.py"),
+                file_type: None,
+            };
+            let sym_res = filter_entry_nogil(&untyped_sym, &cfg, &[], None, tmp);
+            assert!(sym_res.is_some_and(|(_, _, _, is_sym)| is_sym));
         }
     }
 
@@ -110,10 +174,8 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
             file_name: OsString::from("sym.py"),
             file_type: None,
         };
-        let sym_res = filter_entry_nogil(&untyped_sym, &cfg, &[], None, &tmp);
+        let sym_res = filter_entry_nogil(&untyped_sym, &cfg, &[], None, tmp);
         assert!(sym_res.is_some_and(|(_, _, _, is_sym)| is_sym));
     }
-
-    let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }
