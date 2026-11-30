@@ -147,6 +147,7 @@ cargo fmt --manifest-path findfmt_rs/Cargo.toml --check
 cargo check --manifest-path findfmt_rs/Cargo.toml --locked
 cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --lib -- -D warnings
 cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features --all-targets -- -D warnings
+cargo fetch --manifest-path findfmt_rs/Cargo.toml --locked
 cargo deny --manifest-path findfmt_rs/Cargo.toml --offline check licenses bans sources
 cargo machete findfmt_rs
 cargo package --list --manifest-path findfmt_rs/Cargo.toml --allow-dirty
