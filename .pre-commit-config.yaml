@@ -93,7 +93,7 @@ repos:
 
   # Canonicalize and format pyproject.toml tables and PEP 621 metadata
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: v2.31.2
+    rev: v2.31.3
     hooks:
       - id: pyproject-fmt
         name: pyproject-fmt (format pyproject.toml)
@@ -122,7 +122,7 @@ repos:
 
   # Verify uv.lock consistency and export hashed ClusterFuzzLite requirements
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.9
+    rev: 0.13.10
     hooks:
       - id: uv-lock
         name: uv-lock (sync uv.lock)
@@ -355,7 +355,7 @@ repos:
 
   # Format and lint Sphinx HTML/Jinja2 sidebar templates under docs/source/_templates/
   - repo: https://github.com/djlint/djLint
-    rev: v1.54.0
+    rev: v1.54.2
     hooks:
       - id: djlint-reformat-jinja
         files: ^docs/source/_templates/  # Restrict to Sphinx Jinja2 templates (not test fixtures)
@@ -510,12 +510,12 @@ repos:
 
   # Vale prose, code-comment, and commit-message style linter (after Stage 1-7 formatters)
   - repo: https://github.com/vale-cli/vale
-    rev: v3.28.1
+    rev: v3.29.0
     hooks:
       - id: vale
         alias: vale-sync
         name: vale-sync (download prose styles & grammars)
-        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.28.1 vale "$@"' --
+        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.29.0 vale "$@"' --
         stages:  # Manual bootstrap for gitignored .github/styles/Google & grammar assets
           - manual
         pass_filenames: false
