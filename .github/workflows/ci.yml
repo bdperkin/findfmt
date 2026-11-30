@@ -233,6 +233,7 @@ jobs:
     needs: quality-gate
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: true
       matrix:
@@ -361,3 +362,42 @@ jobs:
           report_type: test_results
           name: ${{ matrix.os }}-py${{ matrix.python-version }}-tests
         if: ${{ !cancelled() && !matrix.experimental }}
+  ci-gate:
+    name: CI Gate
+    if: always()
+    needs:
+      - quality-gate
+      - package-check
+      - packaging-smoke-test
+      - container-smoke-test
+      - dependency-smoke-matrix
+      - test-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify All Upstream CI Jobs Succeeded
+        env:
+          QUALITY_GATE_RESULT: ${{ needs.quality-gate.result }}
+          PACKAGE_CHECK_RESULT: ${{ needs.package-check.result }}
+          PACKAGING_SMOKE_RESULT: ${{ needs.packaging-smoke-test.result }}
+          CONTAINER_SMOKE_RESULT: ${{ needs.container-smoke-test.result }}
+          DEPENDENCY_SMOKE_RESULT: ${{ needs.dependency-smoke-matrix.result }}
+          TEST_MATRIX_RESULT: ${{ needs.test-matrix.result }}
+        run: |-
+          failed=0
+          for entry in \
+            "quality-gate:${QUALITY_GATE_RESULT}" \
+            "package-check:${PACKAGE_CHECK_RESULT}" \
+            "packaging-smoke-test:${PACKAGING_SMOKE_RESULT}" \
+            "container-smoke-test:${CONTAINER_SMOKE_RESULT}" \
+            "dependency-smoke-matrix:${DEPENDENCY_SMOKE_RESULT}" \
+            "test-matrix:${TEST_MATRIX_RESULT}"; do
+            job="${entry%%:*}"
+            result="${entry#*:}"
+            echo "${job}: ${result}"
+            if [ "${result}" != "success" ]; then
+              echo "::error title=CI Gate failed::Upstream job '${job}' finished with result '${result}'."
+              failed=1
+            fi
+          done
+          exit "${failed}"

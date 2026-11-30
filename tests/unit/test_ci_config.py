@@ -289,7 +289,7 @@ def test_ci_draft_pr_fast_path_and_coderabbit_draft_reviews() -> None:
 
 
 def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
-    """Verify macOS/Windows run Python 3.11+3.15, macOS cap <= 4, and .mergify.yml parity (#729)."""
+    """Verify macOS/Windows run Python 3.11+3.15, macOS cap <= 4, and CI Gate Mergify fan-in (#729, #731)."""
     ci_jobs = _load_ci_workflow()["jobs"]
     cells, total_macos_jobs = _expand_test_matrix_cells(ci_jobs)
     assert total_macos_jobs <= 4
@@ -303,16 +303,16 @@ def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
     assert gating_cells == expected_gating
     assert ("ubuntu-latest", "3.16-dev", True) in cells
 
-    expected_checks = {f"Test ({os_name} - Python {py_ver})" for os_name, py_ver in expected_gating}
-    mergify = _load_yaml_mapping(Path(".mergify.yml"))
-    rule = mergify["queue_rules"][0]
+    assert {"packaging-smoke-test", "test-matrix"} <= set(ci_jobs["ci-gate"]["needs"])
+    rule = _load_yaml_mapping(Path(".mergify.yml"))["queue_rules"][0]
     for cond_key in ("queue_conditions", "merge_conditions"):
-        actual_test_checks = {
-            cond.removeprefix("check-success = ")
+        assert "check-success = CI Gate" in rule[cond_key]
+        assert not [
+            cond
             for cond in rule[cond_key]
-            if isinstance(cond, str) and cond.startswith("check-success = Test (")
-        }
-        assert actual_test_checks == expected_checks
+            if isinstance(cond, str)
+            and cond.startswith(("check-success = Test (", "check-success = Packaging Smoke Test ("))
+        ]
 
 
 def test_ci_rust_cache_pinned_by_sha_across_rust_jobs() -> None:

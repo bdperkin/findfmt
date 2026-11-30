@@ -193,7 +193,9 @@ def test_mergify_queue_and_pull_request_rules() -> None:
         assert "#review-threads-unresolved = 0" in conds
         assert "check-success = pre-commit.ci - pr" in conds
         assert "check-success = codecov/project" in conds
-        assert "check-success = Code Quality & Gatekeeping" in conds
+        assert "check-success = CI Gate" in conds
+        assert "check-success = Performance Benchmarks" in conds
+        assert "check-success = Rust Proptest & Fuzz Targets" in conds
 
     # CodeRabbit skips Mergify queue draft PRs (.coderabbit.yaml ignore filters), gating queue entry (#730).
     assert "check-success = CodeRabbit" in default_queue["queue_conditions"]
