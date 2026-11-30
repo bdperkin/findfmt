@@ -10,11 +10,20 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from tools.dep_matrix import VALID_FORK_STRATEGIES, VALID_PRERELEASES, VALID_RESOLUTIONS
+from tools.quality_targets import (
+    BLOCKLINT_SKIP_FILES,
+    BLOCKLINT_TARGETS,
+    CARGO_MANIFEST,
+    ISSUE_FORM_FILES,
+    MARKDOWN_TARGETS,
+    RUST_TOML_FILES,
+    SHELL_TARGETS,
+    TRACKED_YAML_TARGETS,
+    WORKFLOW_FILES,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
-
-CARGO_MANIFEST = "findfmt_rs/Cargo.toml"
 
 QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Ruff Linter", ("uv", "run", "ruff", "check")),
@@ -42,15 +51,125 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
     ("Pytest & Coverage", ("uv", "run", "pytest")),
+    ("UV Lockfile Check", ("uv", "lock", "--check")),
+    ("Validate Pyproject Schema", ("uv", "run", "validate-pyproject", "pyproject.toml")),
+    (
+        "Pyproject TOML Format Check",
+        (
+            "uvx",
+            "--from",
+            "pyproject-fmt==2.31.2",
+            "pyproject-fmt",
+            "--check",
+            "--max-supported-python",
+            "3.15",
+            "pyproject.toml",
+        ),
+    ),
+    (
+        "Taplo Rust TOML Format Check",
+        ("uvx", "--from", "taplo==0.9.3", "taplo", "fmt", "--check", *RUST_TOML_FILES),
+    ),
+    (
+        "Taplo Rust TOML Linter",
+        ("uvx", "--from", "taplo==0.9.3", "taplo", "lint", "--no-schema", *RUST_TOML_FILES),
+    ),
+    ("Pyroma Package Metadata", ("uv", "run", "pyroma", "-d", "--min=10", ".")),
+    (
+        "Ssort Statement Order Check",
+        ("uvx", "--from", "ssort==0.19.0", "ssort", "--check", "src", "tests", "tools"),
+    ),
     ("Interrogate Docstrings", ("uv", "run", "interrogate", "src")),
     ("Pylint Duplicate Code", ("uv", "run", "pylint", "src", "tools")),
     ("Radon Cyclomatic Complexity", ("uv", "run", "radon", "cc", "src", "-s", "-a")),
     ("Xenon Complexity Assertions", ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src")),
     ("Deptry Dependencies", ("uv", "run", "deptry", ".")),
     ("Vulture Dead Code", ("uv", "run", "vulture", "src")),
-    ("Codespell Spelling", ("uv", "run", "codespell")),
-    ("Pre-Commit Dependency Sync", ("uv", "run", "python", "tools/sync_pre_commit_deps.py")),
-    ("CLI & Markdown Docs SoT Sync", ("uv", "run", "python", "tools/sync_cli_docs.py")),
+    (
+        "YAML Formatter Check",
+        ("uvx", "--from", "yamlfix==1.19.1", "yamlfix", "--check", *TRACKED_YAML_TARGETS),
+    ),
+    ("YAML Linter", ("uv", "run", "yamllint", "-c", ".yamllint.yaml", ".")),
+    (
+        "Validate Codecov Schema",
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.codecov", "codecov.yml"),
+    ),
+    (
+        "Validate Dependabot Schema",
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.dependabot", ".github/dependabot.yml"),
+    ),
+    (
+        "Validate GitHub Issue Config Schema",
+        (
+            "uv",
+            "run",
+            "check-jsonschema",
+            "--builtin-schema",
+            "vendor.github-issue-config",
+            ".github/ISSUE_TEMPLATE/config.yml",
+        ),
+    ),
+    (
+        "Validate GitHub Issue Forms Schema",
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.github-issue-forms", *ISSUE_FORM_FILES),
+    ),
+    (
+        "Validate GitHub Workflows Schema",
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.github-workflows", *WORKFLOW_FILES),
+    ),
+    (
+        "Validate Workflow Timeouts Schema",
+        (
+            "uv",
+            "run",
+            "check-jsonschema",
+            "--builtin-schema",
+            "custom.github-workflows-require-timeout",
+            *WORKFLOW_FILES,
+        ),
+    ),
+    (
+        "Validate Mergify Schema",
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.mergify", ".mergify.yml"),
+    ),
+    (
+        "Validate ReadTheDocs Schema",
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.readthedocs", ".readthedocs.yaml"),
+    ),
+    (
+        "Validate Renovate Schema",
+        (
+            "uv",
+            "run",
+            "check-jsonschema",
+            "--builtin-schema",
+            "vendor.renovate",
+            "--regex-variant",
+            "nonunicode",
+            "renovate.json",
+        ),
+    ),
+    (
+        "DjLint Jinja Format Check",
+        ("uvx", "--from", "djlint==1.54.0", "djlint", "--profile=jinja", "--check", "docs/source/_templates"),
+    ),
+    (
+        "DjLint Jinja Linter",
+        ("uvx", "--from", "djlint==1.54.0", "djlint", "--profile=jinja", "--lint", "docs/source/_templates"),
+    ),
+    ("Markdown Format Check", ("uv", "run", "mdformat", "--check", *MARKDOWN_TARGETS)),
+    (
+        "PyMarkdown Linter",
+        ("uvx", "--from", "pymarkdownlnt==0.9.42", "pymarkdown", "scan", "--recurse", *MARKDOWN_TARGETS),
+    ),
+    (
+        "ShellCheck Static Analysis",
+        ("uvx", "--from", "shellcheck-py==0.11.0.1", "shellcheck", *SHELL_TARGETS),
+    ),
+    (
+        "Zizmor Workflow & Pre-Commit Security",
+        ("uvx", "--from", "zizmor==1.33.1", "zizmor", "--no-progress", ".github", ".pre-commit-config.yaml"),
+    ),
     (
         "Semgrep Hybrid Security & Boundary Audit",
         (
@@ -71,6 +190,29 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "findfmt_rs",
         ),
     ),
+    ("Codespell Spelling", ("uv", "run", "codespell")),
+    (
+        "Blocklint Inclusive Language",
+        (
+            "uv",
+            "run",
+            "blocklint",
+            "--max-issue-threshold",
+            "1",
+            "--skip-files",
+            BLOCKLINT_SKIP_FILES,
+            *BLOCKLINT_TARGETS,
+        ),
+    ),
+    (
+        "EditorConfig Compliance",
+        ("uvx", "--from", "editorconfig-checker==3.11.1", "ec", "-disable-indent-size"),
+    ),
+    ("File Line Length Check", ("uv", "run", "python", "tools/line_linter.py")),
+    ("Gettext Catalog Validation", ("uv", "run", "python", "-m", "tools.i18n", "validate")),
+    ("Suppression Audit", ("uv", "run", "python", "tools/suppression_auditor.py")),
+    ("Pre-Commit Dependency Sync", ("uv", "run", "python", "tools/sync_pre_commit_deps.py")),
+    ("CLI & Markdown Docs SoT Sync", ("uv", "run", "python", "tools/sync_cli_docs.py")),
     ("UV Dependency Audit", ("uv", "audit", "--preview-features", "audit-command")),
 )
 

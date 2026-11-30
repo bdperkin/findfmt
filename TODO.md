@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 276 Closed Issues | 79 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 277 Closed Issues | 78 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -36,7 +36,7 @@
 > quality-parity, and workflow issues `#741`, `#742`, and `#748`-`#751`, closed `#716`, `#717`, `#718`,
 > `#719`, `#720`, `#721`, `#722`, `#723`, `#724`, `#725`, epic `#715`, `#741`, and `#748`, assigned `#671` to
 > Future Features, and rebalanced v1.4.2-v1.4.4 by shifting `#742` and `#751` to v1.4.3 and `#750` to v1.4.4;
-> 2026-11-26 closed `#590`)
+> 2026-11-26 closed `#590`; 2026-11-30 closed `#749`)
 
 ______________________________________________________________________
 
@@ -835,6 +835,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#590](https://github.com/bdperkin/findfmt/issues/590)** - test(coverage): configure dual Python
   (pytest-cov) and Rust (cargo-llvm-cov / cargo-tarpaulin) coverage reporting for Codecov (Closed: 2026-11-26
   via PR [#756](https://github.com/bdperkin/findfmt/pull/756))
+- [x] **[#749](https://github.com/bdperkin/findfmt/issues/749)** - ci(quality): enforce parity between
+  `.pre-commit-config.yaml` hooks and `tools/quality_steps.py` with mapping and allow/skip tests (Closed:
+  2026-11-30 via PR [#766](https://github.com/bdperkin/findfmt/pull/766))
 
 ______________________________________________________________________
 
@@ -863,11 +866,6 @@ when picking up work.
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
   | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.1)* - **Value:** Medium |
   **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases.
-- [ ] **[#749](https://github.com/bdperkin/findfmt/issues/749)** - ci(quality): enforce parity between
-  `.pre-commit-config.yaml` hooks and `tools/quality_steps.py` with mapping and allow/skip tests *(Milestone:
-  v1.4.2)* - **Value:** High | **Effort:** M - **Rationale:** Closes `ci.skip` and first-party local-hook gaps
-  in `QUALITY_STEPS` (`pyroma`, `line_linter.py`, `suppression_auditor.py`, and `i18n validate`) and enforces
-  bidirectional pre-commit/quality-suite parity via unit tests.
 - [ ] **[#596](https://github.com/bdperkin/findfmt/issues/596)** - ci(matrix): update .github/workflows/ci.yml
   to test both compiled Rust extension and pure-Python fallback (HATCH_MATURIN_DISABLE=1) across OS matrix
   *(Rank: 29 | Epic:
@@ -1480,7 +1478,7 @@ consolidation and sorting (#742, #751) to v1.4.3 and dedicated GitHub Actions ev
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.2          | Hybrid Quality Assurance: Dual Python/Rust Linters, Coverage & Pre-Commit                                          | 3           |
+| v1.4.2          | Hybrid Quality Assurance: Dual Python/Rust Linters, Coverage & Pre-Commit                                          | 2           |
 | v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 5           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 5           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 4           |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -26,6 +27,7 @@ __all__ = [
     "COMPLETE_LOCALES",
     "add_translation_cli_args",
     "check_catalog_completeness",
+    "check_relative_po_locations",
     "find_fuzzy_entries",
     "populate_english_identity",
     "scan_source_msgids",
@@ -39,6 +41,7 @@ DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 COMPLETE_LOCALES: tuple[str, ...] = ("de", "en", "es", "fr", "ja")
 _NGETTEXT_MIN_ARGS = 2
+_ABS_PO_LOCATION_RE = re.compile(r"^#: (\S+\s+)*(/|\\\\|[A-Za-z]:[\\/])")
 
 
 def _extract_call_msgid(node: ast.Call) -> str | None:
@@ -90,17 +93,33 @@ def find_fuzzy_entries(po_text: str) -> list[tuple[int, str]]:
     return fuzzy
 
 
+def check_relative_po_locations(catalog_path: Path) -> list[str]:
+    """Check that `#:` source location comments in a `.po`/`.pot` catalog contain no absolute paths."""
+    if not catalog_path.is_file():
+        return []
+
+    return [
+        f"{catalog_path}:{line_no}: absolute location path in comment: {raw_line.strip()}"
+        for line_no, raw_line in enumerate(catalog_path.read_text(encoding="utf-8").splitlines(), start=1)
+        if _ABS_PO_LOCATION_RE.match(raw_line)
+    ]
+
+
 def _check_pot_and_po_sync(
     locale_dir: Path,
     domain: str,
     source_dir: Path | None,
 ) -> list[str]:
-    """Check that `findfmt.pot` matches Python sources and `.po` catalogs match `findfmt.pot`."""
+    """Check POT/PO sync and verify all `#:` location comments use relative paths."""
+    errors = [
+        err
+        for cat_path in sorted(locale_dir.rglob("*.pot")) + sorted(locale_dir.rglob("*.po"))
+        for err in check_relative_po_locations(cat_path)
+    ]
     pot_path = locale_dir / f"{domain}.pot"
     if not pot_path.is_file():
-        return []
+        return errors
 
-    errors: list[str] = []
     pot_ids = {e.msgid for e in parse_po_catalog(pot_path.read_text(encoding="utf-8"))}
     if source_dir is not None and source_dir.is_dir():
         missing_in_pot = sorted(scan_source_msgids(source_dir) - pot_ids)

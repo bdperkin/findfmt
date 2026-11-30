@@ -1,4 +1,4 @@
-"""Synchronize dependency versions between uv.lock and .pre-commit-config.yaml."""
+"""Synchronize dependency versions across uv.lock, .pre-commit-config.yaml, and tools/quality_steps.py."""
 
 from __future__ import annotations
 
@@ -11,9 +11,16 @@ from typing import Any
 
 import yaml
 
+try:
+    from tools.quality_parity import UVX_PACKAGE_TO_PRE_COMMIT_REPO
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from tools.quality_parity import UVX_PACKAGE_TO_PRE_COMMIT_REPO
+
 _REPO_LINE_RE = re.compile(r"^\s*-\s*repo:\s*(\S+)")
 _REV_LINE_RE = re.compile(r"^(\s*rev:\s*)(\S+)(.*)$")
 _ADD_DEP_LINE_RE = re.compile(r"^(\s*-\s*)([A-Za-z0-9_.-]+)==(\S+)(.*)$")
+_UVX_SPEC_RE = re.compile(r'"([A-Za-z0-9_.-]+)==([^"]+)"')
 
 
 def _normalize_pkg_name(name: str) -> str:
@@ -150,55 +157,153 @@ def _apply_rev_updates(
     pre_commit_file.write_text("".join(updated_lines), encoding="utf-8")
 
 
+def _expected_uvx_versions(pre_commit_data: dict[str, Any]) -> dict[str, str]:
+    """Map normalized uvx PyPI package names to expected versions from .pre-commit-config.yaml."""
+    revs_by_repo = {
+        str(entry["repo"]): str(entry["rev"]).lstrip("v")
+        for entry in pre_commit_data.get("repos", [])
+        if isinstance(entry, dict) and "repo" in entry and "rev" in entry
+    }
+    return {
+        _normalize_pkg_name(pkg): revs_by_repo[repo_url]
+        for pkg, repo_url in UVX_PACKAGE_TO_PRE_COMMIT_REPO.items()
+        if repo_url in revs_by_repo
+    }
+
+
+def _sync_quality_steps_uvx(
+    quality_steps_file: Path,
+    expected_uvx: dict[str, str],
+    *,
+    write: bool,
+) -> list[tuple[str, str, str]]:
+    """Find and optionally update drifted uvx `<pkg>==<ver>` specs in tools/quality_steps.py."""
+    if not quality_steps_file.is_file():
+        return []
+
+    raw_text = quality_steps_file.read_text(encoding="utf-8")
+    mismatches: list[tuple[str, str, str]] = []
+    seen_specs: set[tuple[str, str, str]] = set()
+
+    def _replace_spec(match: re.Match[str]) -> str:
+        raw_name, current_ver = match.groups()
+        norm_name = _normalize_pkg_name(raw_name)
+        expected_ver = expected_uvx.get(norm_name)
+        if expected_ver is not None and current_ver != expected_ver:
+            record = (norm_name, current_ver, expected_ver)
+            if record not in seen_specs:
+                seen_specs.add(record)
+                mismatches.append(record)
+
+            if write:
+                return f'"{raw_name}=={expected_ver}"'
+
+        return match.group(0)
+
+    updated_text = _UVX_SPEC_RE.sub(_replace_spec, raw_text)
+    if write and mismatches:
+        quality_steps_file.write_text(updated_text, encoding="utf-8")
+
+    return mismatches
+
+
+def _report_sync_result(
+    mismatches: list[tuple[str, str, str, str]],
+    uvx_mismatches: list[tuple[str, str, str]],
+    *,
+    write: bool,
+) -> int:
+    """Emit sync summary or mismatch diagnostics and return exit status."""
+    if write:
+        for pkg_name, current_ver, expected_ver in uvx_mismatches:
+            sys.stdout.write(f"Synchronized uvx {pkg_name}: {current_ver} -> {expected_ver}\n")
+
+        if not mismatches and not uvx_mismatches:
+            sys.stdout.write("All pre-commit hook versions match uv.lock and quality_steps.py.\n")
+
+        return 0
+
+    if not mismatches and not uvx_mismatches:
+        sys.stdout.write("All pre-commit hook versions match uv.lock and quality_steps.py.\n")
+        return 0
+
+    for pkg_name, repo_url, current_rev, expected_rev in mismatches:
+        sys.stderr.write(
+            f"Version mismatch for {pkg_name} ({repo_url}): "
+            f"pre-commit has {current_rev}, uv.lock expects {expected_rev}\n",
+        )
+
+    for pkg_name, current_ver, expected_ver in uvx_mismatches:
+        sys.stderr.write(
+            f"Version mismatch for uvx {pkg_name} (tools/quality_steps.py): "
+            f"quality_steps.py has {current_ver}, .pre-commit-config.yaml expects {expected_ver}\n",
+        )
+
+    sys.stderr.write("Run 'uv run python tools/sync_pre_commit_deps.py --write' to fix.\n")
+    return 1
+
+
+def _load_pre_commit_mapping(path: Path) -> dict[str, Any] | None:
+    """Load .pre-commit-config.yaml as a string-keyed mapping, or return None on invalid root."""
+    with path.open(encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
+
+    if raw is None:
+        return {}
+
+    if not isinstance(raw, dict):
+        sys.stderr.write("Invalid .pre-commit-config.yaml root (expected mapping)\n")
+        return None
+
+    return {str(k): v for k, v in raw.items()}
+
+
 def sync_deps(project_root: Path, *, write: bool = False) -> int:
-    """Verify and optionally synchronize versions between uv.lock and .pre-commit-config.yaml."""
+    """Verify and optionally synchronize versions across uv.lock, pre-commit, and quality_steps.py."""
     lock_file = project_root / "uv.lock"
     pre_commit_file = project_root / ".pre-commit-config.yaml"
+    quality_steps_file = project_root / "tools" / "quality_steps.py"
 
     if not lock_file.is_file() or not pre_commit_file.is_file():
         sys.stderr.write("Missing uv.lock or .pre-commit-config.yaml\n")
         return 1
 
     locked_versions = _load_locked_versions(lock_file)
-    with pre_commit_file.open("r", encoding="utf-8") as f:
-        pre_commit_data = yaml.safe_load(f)
-
-    if not isinstance(pre_commit_data, dict):
-        sys.stderr.write("Invalid .pre-commit-config.yaml structure\n")
+    pre_commit_data = _load_pre_commit_mapping(pre_commit_file)
+    if pre_commit_data is None:
         return 1
 
     mismatches = _find_mismatches(pre_commit_data, locked_versions)
-    if not mismatches:
-        return 0
-
-    if write:
+    if write and mismatches:
         _apply_rev_updates(pre_commit_file, mismatches)
         for pkg_name, _, current_rev, expected_rev in mismatches:
             sys.stdout.write(f"Synchronized {pkg_name}: {current_rev} -> {expected_rev}\n")
 
-        return 0
+        pre_commit_data = _load_pre_commit_mapping(pre_commit_file)
+        if pre_commit_data is None:
+            return 1
 
-    for pkg_name, repo_url, current_rev, expected_rev in mismatches:
-        sys.stderr.write(
-            f"Version mismatch for {pkg_name} ({repo_url}): "
-            f"pre-commit rev={current_rev} != expected {expected_rev}\n",
-        )
-
-    return 1
+    expected_uvx = _expected_uvx_versions(pre_commit_data)
+    uvx_mismatches = _sync_quality_steps_uvx(quality_steps_file, expected_uvx, write=write)
+    return _report_sync_result(mismatches, uvx_mismatches, write=write)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for checking or synchronizing pre-commit hook versions."""
+    """CLI entry point for synchronizing pre-commit and uvx hook versions."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--write",
-        "--sync",
         action="store_true",
-        dest="write",
-        help="Rewrite .pre-commit-config.yaml in place to match uv.lock versions.",
+        help="Update .pre-commit-config.yaml and tools/quality_steps.py in place.",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=Path(__file__).resolve().parent.parent,
+        help="Repository root directory.",
     )
     args = parser.parse_args(argv)
-    return sync_deps(Path(__file__).resolve().parent.parent, write=args.write)
+    return sync_deps(args.root, write=args.write)
 
 
 if __name__ == "__main__":
