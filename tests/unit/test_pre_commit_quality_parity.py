@@ -212,8 +212,18 @@ def test_uvx_pinned_versions_match_pre_commit_revs_and_sync_round_trip(tmp_path:
     assert target_qs.read_text(encoding="utf-8") == orig_qs
     assert sync_deps(tmp_path, write=False) == 0
 
-    # Verify falsy non-dict YAML roots (e.g. [], false) fail while an empty YAML file succeeds.
+    # Verify non-PEP-440 revisions (e.g. commit SHAs) fail and leave quality_steps.py intact.
     pc_copy = tmp_path / ".pre-commit-config.yaml"
+    orig_pc = pc_copy.read_text(encoding="utf-8")
+    pc_copy.write_text(
+        orig_pc.replace("rev: v0.9.3", "rev: 5b347735947a217678618f756aeee4ab9f3d1ee9", 1),
+        encoding="utf-8",
+    )
+    assert sync_deps(tmp_path, write=False) == 1
+    assert sync_deps(tmp_path, write=True) == 1
+    assert target_qs.read_text(encoding="utf-8") == orig_qs
+
+    # Verify falsy non-dict YAML roots (e.g. [], false) fail while an empty YAML file succeeds.
     target_qs.unlink()
     for invalid_yaml in ("[]\n", "false\n", "0\n", '""\n'):
         pc_copy.write_text(invalid_yaml, encoding="utf-8")

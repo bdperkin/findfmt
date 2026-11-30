@@ -21,7 +21,15 @@ _REPO_LINE_RE = re.compile(r"^\s*-\s*repo:\s*(\S+)")
 _REV_LINE_RE = re.compile(r"^(\s*rev:\s*)(\S+)(.*)$")
 _ADD_DEP_LINE_RE = re.compile(r"^(\s*-\s*)([A-Za-z0-9_.-]+)==(\S+)(.*)$")
 _UVX_SPEC_RE = re.compile(r'"([A-Za-z0-9_.-]+)==([^"]+)"')
-_SAFE_VER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]*$")
+_PEP440_VER_RE = re.compile(
+    r"^(?:[0-9]+!)?"
+    r"[0-9]+(?:\.[0-9]+)+"
+    r"(?:[-_.]?(?:a|b|c|rc|alpha|beta|pre|preview)[-_.]?[0-9]*)?"
+    r"(?:-[0-9]+|[-_.]?(?:post|rev|r)[-_.]?[0-9]*)?"
+    r"(?:[-_.]?dev[-_.]?[0-9]*)?"
+    r"(?:\+[a-z0-9]+(?:[-_.][a-z0-9]+)*)?$",
+    re.IGNORECASE,
+)
 
 
 def _normalize_pkg_name(name: str) -> str:
@@ -158,21 +166,30 @@ def _apply_rev_updates(
     pre_commit_file.write_text("".join(updated_lines), encoding="utf-8")
 
 
-def _expected_uvx_versions(pre_commit_data: dict[str, Any]) -> dict[str, str]:
-    """Map normalized uvx PyPI package names to expected versions from .pre-commit-config.yaml."""
-    revs_by_repo = {
-        str(entry["repo"]): ver
+def _expected_uvx_versions(
+    pre_commit_data: dict[str, Any],
+) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
+    """Return valid PEP 440 uvx package versions and any invalid `(pkg, repo_url, raw_rev)` entries."""
+    raw_revs = {
+        str(entry["repo"]): str(entry["rev"])
         for entry in pre_commit_data.get("repos", [])
-        if isinstance(entry, dict)
-        and "repo" in entry
-        and "rev" in entry
-        and _SAFE_VER_RE.match(ver := str(entry["rev"]).lstrip("v")) is not None
+        if isinstance(entry, dict) and "repo" in entry and "rev" in entry
     }
-    return {
-        _normalize_pkg_name(pkg): revs_by_repo[repo_url]
-        for pkg, repo_url in UVX_PACKAGE_TO_PRE_COMMIT_REPO.items()
-        if repo_url in revs_by_repo
-    }
+    valid: dict[str, str] = {}
+    invalid: list[tuple[str, str, str]] = []
+    for pkg, repo_url in UVX_PACKAGE_TO_PRE_COMMIT_REPO.items():
+        raw_rev = raw_revs.get(repo_url)
+        if raw_rev is None:
+            continue
+
+        candidate = raw_rev[1:] if raw_rev[:1] in {"v", "V"} else raw_rev
+        norm_pkg = _normalize_pkg_name(pkg)
+        if _PEP440_VER_RE.match(candidate) is not None:
+            valid[norm_pkg] = candidate
+        else:
+            invalid.append((norm_pkg, repo_url, raw_rev))
+
+    return valid, invalid
 
 
 def _sync_quality_steps_uvx(
@@ -287,9 +304,15 @@ def sync_deps(project_root: Path, *, write: bool = False) -> int:
         if pre_commit_data is None:
             return 1
 
-    expected_uvx = _expected_uvx_versions(pre_commit_data)
+    expected_uvx, invalid_uvx_revs = _expected_uvx_versions(pre_commit_data)
     uvx_mismatches = _sync_quality_steps_uvx(quality_steps_file, expected_uvx, write=write)
-    return _report_sync_result(mismatches, uvx_mismatches, write=write)
+    for pkg_name, repo_url, raw_rev in invalid_uvx_revs:
+        sys.stderr.write(
+            f"Invalid PEP 440 version for uvx {pkg_name} ({repo_url}): {raw_rev!r}\n",
+        )
+
+    rc = _report_sync_result(mismatches, uvx_mismatches, write=write)
+    return 1 if invalid_uvx_revs else rc
 
 
 def main(argv: list[str] | None = None) -> int:
