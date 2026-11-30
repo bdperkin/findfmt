@@ -30,11 +30,11 @@ jobs:
             .github/styles/proselint
             .github/styles/config/grammars
             .github/styles/models
-          key: vale-styles-v3.28.1-${{ hashFiles('.vale.ini') }}
+          key: vale-styles-v3.29.0-${{ hashFiles('.vale.ini') }}
       - name: Run Vale Prose Linter
         uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff  # v3.0.0
         with:
-          version: 3.28.1
+          version: 3.29.0
           files: all
           sync: ${{ steps.cache-vale-styles.outputs.cache-hit != 'true' }}
           fail_on_error: true
