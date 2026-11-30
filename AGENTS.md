@@ -63,8 +63,8 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   `suppression_auditor.py`, `api_surface.py`, `i18n.py`, `i18n_sync.py`, `i18n_translate.py`,
   `i18n_validation.py`, `i18n_prompts.py`, `i18n_benchmark.py`, `hatch_build.py`, `smoke_wheel.py`,
   `release_notes.py`, `verify_release_version.py`, `sync_cli_docs.py`, `sync_codecov_components.py`,
-  `codecov_component_rules.py`, `sync_labels.py`, `sync_pre_commit_deps.py`, `generate_assets.py`,
-  `benchmark.py`, `benchmark_backends.py`, `benchmark_models.py`, `benchmark_render.py`,
+  `codecov_component_rules.py`, `codecov_yaml_updater.py`, `sync_labels.py`, `sync_pre_commit_deps.py`,
+  `generate_assets.py`, `benchmark.py`, `benchmark_backends.py`, `benchmark_models.py`, `benchmark_render.py`,
   `benchmark_runner.py`, `benchmark_topologies.py`).
 - `tests/`: Comprehensive `pytest` suites mirroring the source layout (`tests/unit/`, `tests/integration/`,
   `tests/fuzz/`, `tests/test_parity.py`).

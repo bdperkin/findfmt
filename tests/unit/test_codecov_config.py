@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import pytest
 import yaml
 from tools.sync_codecov_components import (
     REQUIRED_PY_COMPONENTS,
@@ -63,7 +64,7 @@ def test_sync_codecov_components_detects_unmapped_orphaned_stale_and_overlapping
     tmp_path: Path,
 ) -> None:
     """Verify audit catches unmapped modules, stale patterns, overlapping paths, and monolithic IDs (#767)."""
-    assert sync_codecov_components(tmp_path, write=False) == 1
+    assert sync_codecov_components(tmp_path, write=False) == 2
     assert audit_codecov_components(tmp_path) == [f"Missing codecov.yml at {tmp_path / 'codecov.yml'}"]
 
     _seed_minimal_repo(tmp_path)
@@ -152,5 +153,61 @@ def test_sync_codecov_components_detects_unmapped_orphaned_stale_and_overlapping
     assert "stale_removed.py" not in repaired_text
     repaired_data = yaml.safe_load(repaired_text)
     assert repaired_data["component_management"]["default_rules"] == {
+        "statuses": [{"type": "project", "target": "100%"}],
+    }
+
+
+def test_codecov_sync_error_branches_and_flow_mappings(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Verify non-mapping root, duplicate IDs, malformed YAML exit code 2, and flow-style expansion."""
+    _seed_minimal_repo(tmp_path)
+    codecov_path = tmp_path / "codecov.yml"
+
+    # 1. Duplicate component_id in individual_components is reported by audit_codecov_components.
+    with codecov_path.open(encoding="utf-8") as fh:
+        dup_cfg = yaml.safe_load(fh)
+
+    dup_cfg["component_management"]["individual_components"].append(
+        dict(dup_cfg["component_management"]["individual_components"][0]),
+    )
+    codecov_path.write_text(yaml.safe_dump(dup_cfg, sort_keys=False), encoding="utf-8")
+    dup_errs = audit_codecov_components(tmp_path)
+    assert any("Duplicate component_id in codecov.yml: 'py_classifier'" in e for e in dup_errs)
+
+    # 2. Non-mapping YAML root returns validation error and exit code 2 without corrupting the file.
+    codecov_path.write_text("- not\n- a mapping\n", encoding="utf-8")
+    assert audit_codecov_components(tmp_path) == ["Invalid codecov.yml root (expected YAML mapping)"]
+    assert main(["--write", "--root", str(tmp_path)]) == 2
+    assert codecov_path.read_text(encoding="utf-8") == "- not\n- a mapping\n"
+
+    # 3. Malformed YAML reports file + line/column to stderr and returns exit code 2 without traceback.
+    codecov_path.write_text("component_management: [\n", encoding="utf-8")
+    assert any("YAML syntax error" in e for e in audit_codecov_components(tmp_path))
+    assert main(["--root", str(tmp_path)]) == 2
+    assert main(["--write", "--root", str(tmp_path)]) == 2
+    err_out = capsys.readouterr().err
+    assert str(codecov_path) in err_out
+    assert "YAML syntax error" in err_out
+
+    # 4. Flow-style component_management mappings expand cleanly while preserving sibling settings.
+    codecov_path.write_text(
+        "codecov:\n  require_ci_to_pass: true\ncomponent_management: {}\n",
+        encoding="utf-8",
+    )
+    assert sync_codecov_components(tmp_path, write=True) == 0
+    assert audit_codecov_components(tmp_path) == []
+
+    flow_with_siblings = (
+        "codecov:\n"
+        "  require_ci_to_pass: true\n"
+        "component_management: {default_rules: {statuses: [{type: project, target: 100%}]}}\n"
+    )
+    codecov_path.write_text(flow_with_siblings, encoding="utf-8")
+    assert sync_codecov_components(tmp_path, write=True) == 0
+    assert audit_codecov_components(tmp_path) == []
+    expanded = yaml.safe_load(codecov_path.read_text(encoding="utf-8"))
+    assert expanded["component_management"]["default_rules"] == {
         "statuses": [{"type": "project", "target": "100%"}],
     }

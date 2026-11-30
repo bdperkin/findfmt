@@ -18,6 +18,11 @@ try:
         discover_coverable_modules,
         matches_codecov_path,
     )
+    from tools.codecov_yaml_updater import (
+        format_yaml_error,
+        update_individual_components_yaml,
+        write_validated_codecov_yaml,
+    )
 except ModuleNotFoundError:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from tools.codecov_component_rules import (
@@ -27,6 +32,11 @@ except ModuleNotFoundError:
         build_expected_components,
         discover_coverable_modules,
         matches_codecov_path,
+    )
+    from tools.codecov_yaml_updater import (
+        format_yaml_error,
+        update_individual_components_yaml,
+        write_validated_codecov_yaml,
     )
 
 __all__ = [
@@ -110,8 +120,11 @@ def audit_codecov_components(repo_root: Path) -> list[str]:
     if not codecov_file.is_file():
         return [f"Missing codecov.yml at {codecov_file}"]
 
-    with codecov_file.open(encoding="utf-8") as fh:
-        data = yaml.safe_load(fh)
+    try:
+        with codecov_file.open(encoding="utf-8") as fh:
+            data = yaml.safe_load(fh)
+    except yaml.YAMLError as exc:
+        return [format_yaml_error(codecov_file, exc)]
 
     if not isinstance(data, dict):
         return ["Invalid codecov.yml root (expected YAML mapping)"]
@@ -137,79 +150,34 @@ def audit_codecov_components(repo_root: Path) -> list[str]:
     return errors
 
 
-def _render_individual_components_lines(components: list[dict[str, Any]], indent: int = 2) -> list[str]:
-    """Render `individual_components:` lines in repository `yamlfix` style."""
-    pad = " " * indent
-    lines = [f"{pad}individual_components:"]
-    for comp in components:
-        lines.append(f"{pad}  - component_id: {comp['component_id']}")
-        lines.append(f"{pad}    name: {comp['name']}")
-        lines.append(f"{pad}    paths:")
-        lines.extend(f"{pad}      - {pat}" for pat in comp["paths"])
+def _load_codecov_mapping(codecov_file: Path) -> tuple[str, dict[str, Any]] | None:
+    """Read and parse `codecov.yml` as a root mapping, emitting diagnostics to stderr on error."""
+    if not codecov_file.is_file():
+        sys.stderr.write(f"Missing codecov.yml at {codecov_file}\n")
+        return None
 
-    return lines
+    raw_text = codecov_file.read_text(encoding="utf-8")
+    try:
+        parsed_root = yaml.safe_load(raw_text)
+    except yaml.YAMLError as exc:
+        sys.stderr.write(f"{format_yaml_error(codecov_file, exc)}\n")
+        return None
 
+    if not isinstance(parsed_root, dict):
+        sys.stderr.write(f"Invalid codecov.yml root in {codecov_file} (expected YAML mapping)\n")
+        return None
 
-def _find_yaml_block_end(
-    lines: list[str],
-    header_idx: int,
-    header_indent: int,
-    *,
-    allow_indentless_seq: bool = False,
-) -> int:
-    """Return exclusive end line index of a YAML block, spanning blank, comment, and sequence lines."""
-    end_idx = header_idx + 1
-    for idx in range(header_idx + 1, len(lines)):
-        stripped = lines[idx].lstrip(" \t")
-        if not stripped or stripped.startswith("#"):
-            continue
-
-        line_indent = len(lines[idx]) - len(stripped)
-        is_indentless_seq = allow_indentless_seq and (stripped == "-" or stripped.startswith("- "))
-        if line_indent > header_indent or (is_indentless_seq and line_indent == header_indent):
-            end_idx = idx + 1
-        else:
-            break
-
-    return end_idx
-
-
-def _update_individual_components_yaml(raw_text: str, components: list[dict[str, Any]]) -> str:
-    """Surgically replace or insert `component_management.individual_components` while preserving siblings."""
-    lines = raw_text.splitlines()
-    cm_idx = next((i for i, ln in enumerate(lines) if ln.startswith("component_management:")), None)
-    if cm_idx is None:
-        while lines and not lines[-1].strip():
-            lines.pop()
-
-        rendered = _render_individual_components_lines(components, indent=2)
-        return "\n".join([*lines, "", "component_management:", *rendered]) + "\n"
-
-    cm_end = _find_yaml_block_end(lines, cm_idx, header_indent=0)
-    for idx in range(cm_idx + 1, cm_end):
-        stripped = lines[idx].lstrip(" \t")
-        if stripped.startswith("individual_components:"):
-            ic_indent = len(lines[idx]) - len(stripped)
-            ic_end = _find_yaml_block_end(
-                lines,
-                idx,
-                header_indent=ic_indent,
-                allow_indentless_seq=True,
-            )
-            rendered = _render_individual_components_lines(components, indent=ic_indent)
-            return "\n".join([*lines[:idx], *rendered, *lines[ic_end:]]) + "\n"
-
-    rendered = _render_individual_components_lines(components, indent=2)
-    return "\n".join([*lines[:cm_end], *rendered, *lines[cm_end:]]) + "\n"
+    return raw_text, parsed_root
 
 
 def sync_codecov_components(repo_root: Path, *, write: bool = False) -> int:
     """Check or synchronize `component_management` in `codecov.yml` against repository modules."""
     codecov_file = repo_root / "codecov.yml"
-    if not codecov_file.is_file():
-        sys.stderr.write(f"Missing codecov.yml at {codecov_file}\n")
-        return 1
+    loaded = _load_codecov_mapping(codecov_file)
+    if loaded is None:
+        return 2
 
+    raw_text, parsed_root = loaded
     expected_components, unmapped = build_expected_components(repo_root)
     if unmapped:
         for mod in unmapped:
@@ -218,11 +186,14 @@ def sync_codecov_components(repo_root: Path, *, write: bool = False) -> int:
         return 1
 
     if write:
-        raw_text = codecov_file.read_text(encoding="utf-8")
-        updated_text = _update_individual_components_yaml(raw_text, expected_components)
-        if updated_text != raw_text:
-            codecov_file.write_text(updated_text, encoding="utf-8")
-            sys.stdout.write("Synchronized component_management in codecov.yml.\n")
+        try:
+            updated_text = update_individual_components_yaml(raw_text, parsed_root, expected_components)
+            if updated_text != raw_text:
+                write_validated_codecov_yaml(codecov_file, updated_text)
+                sys.stdout.write("Synchronized component_management in codecov.yml.\n")
+        except yaml.YAMLError as exc:
+            sys.stderr.write(f"{format_yaml_error(codecov_file, exc)}\n")
+            return 2
 
     errors = audit_codecov_components(repo_root)
     if errors:
