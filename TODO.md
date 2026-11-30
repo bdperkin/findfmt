@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 277 Closed Issues | 78 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 277 Closed Issues | 81 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -36,7 +36,8 @@
 > quality-parity, and workflow issues `#741`, `#742`, and `#748`-`#751`, closed `#716`, `#717`, `#718`,
 > `#719`, `#720`, `#721`, `#722`, `#723`, `#724`, `#725`, epic `#715`, `#741`, and `#748`, assigned `#671` to
 > Future Features, and rebalanced v1.4.2-v1.4.4 by shifting `#742` and `#751` to v1.4.3 and `#750` to v1.4.4;
-> 2026-11-26 closed `#590`; 2026-11-30 closed `#749`)
+> 2026-11-26 closed `#590`; 2026-11-30 closed `#749`, added `#761`, `#762`, and `#767` under `#587` in v1.4.2,
+> and audited all 107 open issues across v1.4.2-v1.8.1 and Future Features)
 
 ______________________________________________________________________
 
@@ -851,6 +852,12 @@ when picking up work.
 
 ### 2.1. High Priority / Quick Wins
 
+- [ ] **[#767](https://github.com/bdperkin/findfmt/issues/767)** - ci(codecov): fix incomplete Codecov
+  reporting for Flags, Components, and Test Analytics *(Epic:
+  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
+  | Milestone: v1.4.2)* - **Value:** Medium | **Effort:** S - **Rationale:** Resolves missing `rust` flag and
+  `findfmt_rs`/`core`/`formatters` component reporting on Codecov, aligns `after_n_builds` with the CI matrix,
+  and separates Test Analytics upload names.
 - [ ] **[#597](https://github.com/bdperkin/findfmt/issues/597)** - sec(ci): integrate cargo-audit, cargo-deny,
   pip-audit, and Dependabot Cargo ecosystem updates into CI workflows *(Rank: 17 | Epic:
   [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
@@ -874,6 +881,21 @@ when picking up work.
   Rust extension nor the pure-Python fallback regresses on any OS or Python version.
 
 ### 2.2. Medium Priority / Core Deliverables
+
+- [ ] **[#761](https://github.com/bdperkin/findfmt/issues/761)** - chore(rust): evaluate and adopt Rust-native
+  code quality, formatting, linting, and dependency hygiene tooling *(Epic:
+  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
+  | Milestone: v1.4.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Evaluates and standardizes
+  Rust-native compiler and Clippy lints (`[lints.rust]`, `clippy::pedantic`, `cognitive_complexity`),
+  toolchain pinning, and unused-dependency checks ahead of `v1.4.3` Rust suppression auditing and config
+  consolidation.
+
+- [ ] **[#762](https://github.com/bdperkin/findfmt/issues/762)** - chore(lint): expand vulture, xenon, and
+  interrogate static analysis scope to include tools/ *(Epic:
+  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
+  | Milestone: v1.4.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns dead-code (`vulture`),
+  cyclomatic complexity (`xenon`), and docstring (`interrogate`) enforcement on `tools/` with existing `ruff`,
+  `ty`, and `pylint` coverage while keeping `tests/` excluded.
 
 - [ ] **[#593](https://github.com/bdperkin/findfmt/issues/593)** - build(docker): update multi-stage
   Dockerfile and container smoke tests for hybrid uv + rustup wheel builds *(Rank: 35 | Epic:
@@ -1022,8 +1044,8 @@ when picking up work.
   [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
   | Milestone: v1.4.2)* - **Value:** Low | **Effort:** S - **Rationale:** Evaluates replacing hardcoded matrix
   check names in branch protection and `.mergify.yml` with a single `CI Gate` job and assesses two-tier queue
-  trade-offs once [#729](https://github.com/bdperkin/findfmt/issues/729) and
-  [#730](https://github.com/bdperkin/findfmt/issues/730) land.
+  trade-offs now that [#729](https://github.com/bdperkin/findfmt/issues/729) and
+  [#730](https://github.com/bdperkin/findfmt/issues/730) have landed.
 
 - [ ] **[#445](https://github.com/bdperkin/findfmt/issues/445)** - feat(cli): add --ignore-file /
   --ignore-type options and matching config keys *(Rank: 63 | Epic:
@@ -1325,7 +1347,10 @@ natively on GitHub.
 
 - [ ] **[#587](https://github.com/bdperkin/findfmt/issues/587)** - [Epic] Hybrid Quality Assurance: Unified
   Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation *(Milestone: v1.4.2 | Open
-  sub-issues: 1)* - [#731](https://github.com/bdperkin/findfmt/issues/731)
+  sub-issues: 4)* - [#731](https://github.com/bdperkin/findfmt/issues/731),
+  [#761](https://github.com/bdperkin/findfmt/issues/761),
+  [#762](https://github.com/bdperkin/findfmt/issues/762),
+  [#767](https://github.com/bdperkin/findfmt/issues/767)
 - [ ] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
   Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts *(Milestone: v1.4.3 | Open
   sub-issues: 2)* - [#593](https://github.com/bdperkin/findfmt/issues/593),
@@ -1476,9 +1501,15 @@ Future Features so zero open issues lack a milestone, added follow-up QA/config/
 rebalanced v1.4.2-v1.4.4 within the 3-8 issues-per-release band by shifting repository-wide config
 consolidation and sorting (#742, #751) to v1.4.3 and dedicated GitHub Actions evaluation (#750) to v1.4.4.
 
+Re-audited on 2026-11-30 across all 107 open issues following closure of #590 and #749: verified zero open
+issues lack a milestone (49 standing/backlog issues in Future Features and 58 scheduled across v1.4.2-v1.8.1),
+added #761, #762, and #767 under Epic #587 in v1.4.2, and confirmed no milestone shifts are needed—keeping
+v1.4.2 (5), v1.4.3 (5), and v1.4.4 (5) evenly balanced with #761/#762/#767/#731 landing before v1.4.3 Rust
+suppression auditing and config consolidation (#594, #742, #751) and v1.4.4 CI matrix expansion (#596, #750).
+
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.2          | Hybrid Quality Assurance: Dual Python/Rust Linters, Coverage & Pre-Commit                                          | 2           |
+| v1.4.2          | Hybrid Quality Assurance: Dual Python/Rust Linters, Coverage & Pre-Commit                                          | 5           |
 | v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 5           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 5           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 4           |
