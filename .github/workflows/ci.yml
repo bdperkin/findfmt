@@ -77,10 +77,10 @@ jobs:
         run: uv sync --locked --only-group lint
       - name: Build sdist and wheel
         run: uv build --out-dir "$RUNNER_TEMP/dist"
-      - name: Check distribution metadata and wheel contents
-        run: |
-          uv run twine check --strict "$RUNNER_TEMP"/dist/*
-          uv run check-wheel-contents --no-config "$RUNNER_TEMP/dist"
+      - name: Check distribution metadata
+        run: uv run twine check --strict "$RUNNER_TEMP"/dist/*
+      - name: Check wheel contents
+        run: uv run check-wheel-contents --no-config "$RUNNER_TEMP/dist"
       - name: Verify pure-Python wheel build when Maturin is disabled
         env:
           HATCH_MATURIN_DISABLE: '1'
