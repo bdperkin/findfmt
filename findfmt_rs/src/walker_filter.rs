@@ -10,7 +10,7 @@ use crate::ignore_stack::is_path_ignored;
 use crate::walker_types::{ScannedEntry, WalkConfig};
 
 /// Return `true` when `name` starts with `'.'`.
-pub fn is_hidden_name(name: &OsStr) -> bool {
+pub(crate) fn is_hidden_name(name: &OsStr) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;
@@ -23,7 +23,7 @@ pub fn is_hidden_name(name: &OsStr) -> bool {
 }
 
 /// Mirror `src/findfmt/traversal/_pruning.py:should_skip_dir`.
-pub fn should_skip_dir(dir_name: &OsStr, include_hidden: bool) -> bool {
+pub(crate) fn should_skip_dir(dir_name: &OsStr, include_hidden: bool) -> bool {
     dir_name == OsStr::new(".git") || (!include_hidden && is_hidden_name(dir_name))
 }
 
@@ -32,7 +32,7 @@ pub fn should_skip_dir(dir_name: &OsStr, include_hidden: bool) -> bool {
 /// When `follow_symlinks` is `false`, rejects paths replaced with symlinks or non-directories
 /// after parent enumeration while allowing unreadable real directories (`chmod 000`) to proceed
 /// so `read_dir` reports `PermissionError` via `on_error`.
-pub fn is_valid_descent_dir(dir: &Path, follow_symlinks: bool) -> bool {
+pub(crate) fn is_valid_descent_dir(dir: &Path, follow_symlinks: bool) -> bool {
     if follow_symlinks {
         return true;
     }
@@ -43,7 +43,11 @@ pub fn is_valid_descent_dir(dir: &Path, follow_symlinks: bool) -> bool {
 }
 
 /// Compute `relative_path` mirroring `classifier.py:_resolve_relative`.
-pub fn resolve_relative_pathbuf(path: &Path, base_root: &Path, prefix: Option<&Path>) -> PathBuf {
+pub(crate) fn resolve_relative_pathbuf(
+    path: &Path,
+    base_root: &Path,
+    prefix: Option<&Path>,
+) -> PathBuf {
     let Ok(rel) = path.strip_prefix(base_root) else {
         return path.to_path_buf();
     };
@@ -59,7 +63,11 @@ pub fn resolve_relative_pathbuf(path: &Path, base_root: &Path, prefix: Option<&P
 }
 
 /// Resolve platform filesystem device ID (`st_dev`) mirroring `src/findfmt/traversal/devices.py`.
-pub fn resolve_device_id(path: &Path, is_symlink: bool, follow_symlinks: bool) -> Option<u64> {
+pub(crate) fn resolve_device_id(
+    path: &Path,
+    is_symlink: bool,
+    follow_symlinks: bool,
+) -> Option<u64> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
@@ -112,7 +120,7 @@ fn check_entry_device(
 /// Filter a directory entry by hidden status, `-x` device boundary, gitignore, and `-I` patterns.
 ///
 /// Returns `Some((entry_path, is_dir, is_candidate_file, is_symlink))` or `None` if excluded.
-pub fn filter_entry_nogil(
+pub(crate) fn filter_entry_nogil(
     entry: &ScannedEntry,
     config: &WalkConfig,
     specs: &[GitignoreMatcher],
@@ -166,7 +174,7 @@ pub fn filter_entry_nogil(
 }
 
 /// Compute `(st_mode & 0o111) != 0` hint for early interpreter-tag skipping (`_pruning.py` parity).
-pub fn executable_hint_for_skip(
+pub(crate) fn executable_hint_for_skip(
     entry_path: &Path,
     filename: &str,
     is_symlink: bool,
@@ -203,7 +211,7 @@ pub fn executable_hint_for_skip(
 }
 
 /// Build a `RawClassifyInput` for a filesystem path during GIL-free traversal.
-pub fn build_raw_classify_input(
+pub(crate) fn build_raw_classify_input(
     path: PathBuf,
     follow_symlinks: bool,
     accumulated_size: Option<u64>,

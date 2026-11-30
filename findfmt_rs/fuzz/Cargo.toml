@@ -10,6 +10,10 @@ publish = false
 [package.metadata]
 cargo-fuzz = true
 
+# `findfmt_rs` declares `[lib] name = "_rust_ext"`, imported as `_rust_ext` in fuzz targets (#761).
+[package.metadata.cargo-machete]
+ignored = ["findfmt_rs"]
+
 [dependencies]
 findfmt_rs = { path = "..", default-features = false }
 libfuzzer-sys = "0.4"

@@ -104,14 +104,11 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
 }
 
 #[test]
-fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
--> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_fb_{}", std::process::id()));
+fn tilde_verbatim_and_empty_commondir_helpers() -> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_helpers_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
-    let base = tmp.join("plain_dir");
     let home = tmp.join("home");
-    fs::create_dir_all(&base)?;
-    fs::create_dir_all(home.join(".config").join("git"))?;
+    fs::create_dir_all(&home)?;
 
     assert_eq!(expand_tilde("~", Some(&home)), home);
     assert_eq!(expand_tilde("rel.ign", None), PathBuf::from("rel.ign"));
@@ -136,6 +133,19 @@ fn global_fallbacks_tilde_empty_commondir_and_nested_git_exclude()
     fs::create_dir_all(&empty_cd_git)?;
     fs::write(empty_cd_git.join("commondir"), "\r\n")?;
     assert_eq!(resolve_common_git_dir(&empty_cd_git), empty_cd_git);
+
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}
+
+#[test]
+fn global_fallbacks_and_nested_git_exclude() -> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_fb_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    let base = tmp.join("plain_dir");
+    let home = tmp.join("home");
+    fs::create_dir_all(&base)?;
+    fs::create_dir_all(home.join(".config").join("git"))?;
 
     fs::write(base.join("rel.ign"), "*.rel\n")?;
     fs::write(home.join(".gitconfig"), "[core]\nexcludesfile = rel.ign\n")?;

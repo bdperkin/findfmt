@@ -24,7 +24,7 @@ fn align_path_form(candidate: PathBuf, reference: &Path) -> PathBuf {
 }
 
 /// Locate the nearest enclosing Git repository root containing a `.git` directory or pointer file.
-pub fn find_git_repo_root(start_dir: &Path) -> Option<PathBuf> {
+pub(crate) fn find_git_repo_root(start_dir: &Path) -> Option<PathBuf> {
     let resolved = fs::canonicalize(start_dir).map_or_else(
         |_| start_dir.to_path_buf(),
         |p| align_path_form(p, start_dir),
@@ -198,20 +198,23 @@ fn find_standard_global_gitignore(home_dir: Option<&Path>) -> Option<PathBuf> {
 }
 
 /// Resolve the user's global gitignore path without spawning blocking child processes (`#323`, `#582`).
-pub fn find_global_gitignore_path(base_dir: &Path, home_dir: Option<&Path>) -> Option<PathBuf> {
+pub(crate) fn find_global_gitignore_path(
+    base_dir: &Path,
+    home_dir: Option<&Path>,
+) -> Option<PathBuf> {
     find_git_config_excludes_file(base_dir, home_dir)
         .or_else(|| find_standard_global_gitignore(home_dir))
 }
 
 /// Load `.git/info/exclude` supporting `.git/` directories, submodules, and linked worktrees (`commondir`).
-pub fn load_git_exclude_spec(repo_root: &Path) -> Option<GitignoreMatcher> {
+pub(crate) fn load_git_exclude_spec(repo_root: &Path) -> Option<GitignoreMatcher> {
     let resolved_gitdir = resolve_repo_git_dir(repo_root)?;
     let effective_dir = resolve_common_git_dir(&resolved_gitdir);
     GitignoreMatcher::from_spec_file(repo_root, &effective_dir.join("info").join("exclude"))
 }
 
 /// Discover and compile initial root ignore specifications (`resolve_active_specs` parity).
-pub fn resolve_root_specs(
+pub(crate) fn resolve_root_specs(
     root: &Path,
     respect_gitignore: bool,
     custom_gitignore_file: Option<&Path>,
@@ -256,7 +259,7 @@ pub fn resolve_root_specs(
 }
 
 /// Load child `.git/info/exclude` and `.gitignore` specs during downward directory descent.
-pub fn load_child_specs(
+pub(crate) fn load_child_specs(
     child_dir: &Path,
     active_specs: &Arc<[GitignoreMatcher]>,
     respect_gitignore: bool,
@@ -285,7 +288,7 @@ pub fn load_child_specs(
 }
 
 /// Evaluate hierarchical gitignore rules in reverse order (deepest to shallowest).
-pub fn is_path_ignored(entry_path: &Path, is_dir: bool, specs: &[GitignoreMatcher]) -> bool {
+pub(crate) fn is_path_ignored(entry_path: &Path, is_dir: bool, specs: &[GitignoreMatcher]) -> bool {
     for spec in specs.iter().rev() {
         if let Some(decision) = spec.check_scoped(entry_path, is_dir) {
             return decision;

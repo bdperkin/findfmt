@@ -60,7 +60,7 @@ where
 }
 
 /// Read and sort directory entries honoring `file_limit` and `sort_by` (`sorting.py` parity).
-pub fn collect_and_sort_entries(
+pub(crate) fn collect_and_sort_entries(
     dir: &Path,
     config: &WalkConfig,
     events: &mut Vec<WalkEvent>,
@@ -154,7 +154,7 @@ pub fn collect_and_sort_entries(
 }
 
 /// Calculate accumulated directory disk usage iteratively (`src/findfmt/sizes.py` parity).
-pub fn calculate_accumulated_sizes_nogil(
+pub(crate) fn calculate_accumulated_sizes_nogil(
     root: &Path,
     follow_symlinks: bool,
     include_hidden: bool,

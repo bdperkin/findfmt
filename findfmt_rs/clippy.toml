@@ -1,0 +1,3 @@
+# Clippy static analysis thresholds for findfmt_rs (#761).
+# Cap per-function cognitive complexity at 15 (aligned with Python Xenon Grade B <= 15).
+cognitive-complexity-threshold = 15

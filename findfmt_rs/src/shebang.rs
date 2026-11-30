@@ -38,11 +38,8 @@ fn is_shlex_whitespace(ch: char) -> bool {
 /// Parse a shebang command line using POSIX `shlex.split` rules, falling back to whitespace split.
 #[must_use]
 pub fn shebang_split(line: &str) -> Vec<String> {
-    posix_shlex_split(line).unwrap_or_else(|()| {
-        line.split_whitespace()
-            .map(std::borrow::ToOwned::to_owned)
-            .collect()
-    })
+    posix_shlex_split(line)
+        .unwrap_or_else(|()| line.split_whitespace().map(ToOwned::to_owned).collect())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

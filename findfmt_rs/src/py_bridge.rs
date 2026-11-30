@@ -105,7 +105,7 @@ pub(crate) fn build_py_file_info<'py>(
 
 /// Execute single-file native classification (`classify_file` and `classify_file_rs`).
 #[allow(clippy::too_many_arguments)]
-pub fn classify_single_py<'py>(
+pub(crate) fn classify_single_py<'py>(
     py: Python<'py>,
     path: &Bound<'py, PyAny>,
     root_path: Option<&Bound<'py, PyAny>>,
@@ -172,7 +172,7 @@ pub(crate) fn extract_tag_set(opt: Option<&Bound<'_, PyAny>>) -> PyResult<BTreeS
 
 /// Execute combined batch header classification + tag/shebang filtering in a single GIL-released pass.
 #[allow(clippy::too_many_arguments)]
-pub fn classify_batch_py<'py>(
+pub(crate) fn classify_batch_py<'py>(
     py: Python<'py>,
     candidates: &Bound<'py, PyAny>,
     root_path: Option<&Bound<'py, PyAny>>,

@@ -101,16 +101,16 @@ repos:
           - --max-supported-python
           - '3.15'  # Generate Trove Python version classifiers through 3.15
 
-  # Format and lint Rust/Cargo TOML manifests under findfmt_rs/
+  # Format and lint Rust/Cargo TOML manifests under findfmt_rs/ and rust-toolchain.toml
   - repo: https://github.com/ComPWA/taplo-pre-commit
     rev: v0.9.3
     hooks:
       - id: taplo-format
         name: taplo-format (Rust TOML)
-        files: ^findfmt_rs/.*\.toml$  # Scope to Rust TOML to avoid conflicting with pyproject-fmt
+        files: ^(rust-toolchain\.toml|findfmt_rs/.*\.toml)$  # Scope to Rust TOML to avoid pyproject-fmt
       - id: taplo-lint
         name: taplo-lint (Rust TOML)
-        files: ^findfmt_rs/.*\.toml$  # Scope to Rust TOML manifests
+        files: ^(rust-toolchain\.toml|findfmt_rs/.*\.toml)$  # Scope to Rust TOML manifests
         args:
           - --no-schema  # Disable remote SchemaStore fetches for offline pre-commit.ci runs
 

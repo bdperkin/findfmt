@@ -13,7 +13,7 @@ use crate::walker_types::{DirKey, PruneCache, PruneMemoKey, WalkConfig, WalkEven
 
 /// Outcome of advancing a resumable `PruneSearch` up to the next completion or `on_error` pause.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum PrunePoll {
+pub(crate) enum PrunePoll {
     Matched,
     Empty,
     YieldedError,
@@ -33,7 +33,7 @@ pub(crate) struct PruneFrame {
 
 /// Resumable iterative descendant search state that pauses immediately at any directory error.
 #[derive(Clone, Debug)]
-pub struct PruneSearch {
+pub(crate) struct PruneSearch {
     initial_target: Option<(PathBuf, Arc<[GitignoreMatcher]>, usize, bool)>,
     pub(crate) visited: HashSet<DirKey>,
     pub(crate) frames: Vec<PruneFrame>,
@@ -57,7 +57,7 @@ pub(crate) fn make_memo_key(
 
 impl PruneSearch {
     /// Create a new resumable `--prune` search rooted at `directory`.
-    pub fn new(
+    pub(crate) fn new(
         directory: PathBuf,
         specs: Arc<[GitignoreMatcher]>,
         current_depth: usize,
@@ -71,7 +71,7 @@ impl PruneSearch {
     }
 
     /// Advance the search without holding the GIL, pausing immediately if an I/O error is emitted.
-    pub fn poll(
+    pub(crate) fn poll(
         &mut self,
         base_root: &Path,
         root_dev: Option<u64>,

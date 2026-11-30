@@ -229,6 +229,21 @@ PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
 }
 
 QUALITY_ONLY_STEPS: dict[str, str] = {
+    "Cargo Fetch Dependencies": (
+        "Populates all target crates from Cargo.lock into the local Cargo cache so offline cargo-deny "
+        "succeeds on cold CI runners."
+    ),
+    "Cargo Deny Policy": (
+        "Offline license, ban, and registry source check requiring external cargo-deny binary; "
+        "runs in verify_quality.py and CI quality-gate."
+    ),
+    "Cargo Machete Dependencies": (
+        "Crate-wide unused Cargo dependency scan requiring external cargo-machete binary; "
+        "runs in verify_quality.py and CI quality-gate."
+    ),
+    "Cargo Package Manifest": (
+        "Read-only Cargo package file-list and manifest completeness check verified in verify_quality.py."
+    ),
     "Pytest & Coverage": (
         "Full test suite with 100% branch coverage is too slow for per-commit git hooks; "
         "runs in verify_quality.py and .github/workflows/ci.yml."

@@ -7,28 +7,31 @@ use super::*;
 
 #[test]
 fn filemode_matches_python_stat_filemode() {
-    assert_eq!(format_filemode(S_IFREG | 0o644), "-rw-r--r--");
-    assert_eq!(format_filemode(S_IFREG | 0o755), "-rwxr-xr-x");
-    assert_eq!(format_filemode(S_IFDIR | 0o755), "drwxr-xr-x");
-    assert_eq!(format_filemode(S_IFLNK | 0o777), "lrwxrwxrwx");
-    assert_eq!(format_filemode(S_IFIFO | 0o640), "prw-r-----");
-    assert_eq!(format_filemode(S_IFSOCK | 0o660), "srw-rw----");
-    assert_eq!(format_filemode(S_IFREG | S_ISUID | 0o755), "-rwsr-xr-x");
-    assert_eq!(format_filemode(S_IFREG | S_ISUID | 0o644), "-rwSr--r--");
-    assert_eq!(format_filemode(S_IFDIR | S_ISGID | 0o775), "drwxrwsr-x");
-    assert_eq!(format_filemode(S_IFDIR | S_ISGID | 0o765), "drwxrwSr-x");
-    assert_eq!(format_filemode(S_IFDIR | S_ISVTX | 0o777), "drwxrwxrwt");
-    assert_eq!(format_filemode(S_IFDIR | S_ISVTX | 0o776), "drwxrwxrwT");
-    assert_eq!(format_filemode(S_IFBLK | 0o660), "brw-rw----");
-    assert_eq!(format_filemode(S_IFCHR | 0o660), "crw-rw----");
-    assert_eq!(format_filemode(S_IFDOOR | 0o644), "Drw-r--r--");
-    assert_eq!(format_filemode(S_IFPORT | 0o644), "Prw-r--r--");
-    assert_eq!(format_filemode(0o644), "?rw-r--r--");
+    for (mode, expected) in [
+        (S_IFREG | 0o644, "-rw-r--r--"),
+        (S_IFREG | 0o755, "-rwxr-xr-x"),
+        (S_IFDIR | 0o755, "drwxr-xr-x"),
+        (S_IFLNK | 0o777, "lrwxrwxrwx"),
+        (S_IFIFO | 0o640, "prw-r-----"),
+        (S_IFSOCK | 0o660, "srw-rw----"),
+        (S_IFREG | S_ISUID | 0o755, "-rwsr-xr-x"),
+        (S_IFREG | S_ISUID | 0o644, "-rwSr--r--"),
+        (S_IFDIR | S_ISGID | 0o775, "drwxrwsr-x"),
+        (S_IFDIR | S_ISGID | 0o765, "drwxrwSr-x"),
+        (S_IFDIR | S_ISVTX | 0o777, "drwxrwxrwt"),
+        (S_IFDIR | S_ISVTX | 0o776, "drwxrwxrwT"),
+        (S_IFBLK | 0o660, "brw-rw----"),
+        (S_IFCHR | 0o660, "crw-rw----"),
+        (S_IFDOOR | 0o644, "Drw-r--r--"),
+        (S_IFPORT | 0o644, "Prw-r--r--"),
+        (0o644, "?rw-r--r--"),
+    ] {
+        assert_eq!(format_filemode(mode), expected);
+    }
 }
 
 #[test]
-fn indicator_and_portable_metadata_cover_all_entry_kinds() -> Result<(), Box<dyn std::error::Error>>
-{
+fn classification_indicators_cover_special_and_regular_entries() {
     let fifo_stat = RawStat {
         mode: S_IFIFO | 0o644,
         size: 0,
@@ -66,7 +69,11 @@ fn indicator_and_portable_metadata_cover_all_entry_kinds() -> Result<(), Box<dyn
         Some("*")
     );
     assert_eq!(classification_indicator(false, false, false, None), None);
+}
 
+#[test]
+fn portable_metadata_and_mode_bits_cover_all_entry_kinds() -> Result<(), Box<dyn std::error::Error>>
+{
     let tmp = env::temp_dir().join(format!("findfmt_rs_meta_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(&tmp)?;
@@ -78,34 +85,17 @@ fn indicator_and_portable_metadata_cover_all_entry_kinds() -> Result<(), Box<dyn
     let reg_stat = RawStat::from_portable_metadata(&fs::metadata(&reg)?);
     assert!(reg_stat.is_reg());
 
-    assert_eq!(
-        portable_mode_bits((true, false, false), true),
-        S_IFDIR | 0o555
-    );
-    assert_eq!(
-        portable_mode_bits((true, false, false), false),
-        S_IFDIR | 0o777
-    );
-    assert_eq!(
-        portable_mode_bits((false, true, false), false),
-        S_IFLNK | 0o777
-    );
-    assert_eq!(
-        portable_mode_bits((false, false, true), true),
-        S_IFREG | 0o444
-    );
-    assert_eq!(
-        portable_mode_bits((false, false, true), false),
-        S_IFREG | 0o666
-    );
-    assert_eq!(
-        portable_mode_bits((false, false, false), true),
-        S_IFCHR | 0o444
-    );
-    assert_eq!(
-        portable_mode_bits((false, false, false), false),
-        S_IFCHR | 0o666
-    );
+    for (flags, readonly, expected) in [
+        ((true, false, false), true, S_IFDIR | 0o555),
+        ((true, false, false), false, S_IFDIR | 0o777),
+        ((false, true, false), false, S_IFLNK | 0o777),
+        ((false, false, true), true, S_IFREG | 0o444),
+        ((false, false, true), false, S_IFREG | 0o666),
+        ((false, false, false), true, S_IFCHR | 0o444),
+        ((false, false, false), false, S_IFCHR | 0o666),
+    ] {
+        assert_eq!(portable_mode_bits(flags, readonly), expected);
+    }
 
     #[cfg(unix)]
     {

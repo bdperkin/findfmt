@@ -236,7 +236,7 @@ fn step_native_driver<'py>(
 }
 
 /// Construct a lazy `RustFileIterator` for `find_files_rs` and `find_files`.
-pub fn find_files_py(
+pub(crate) fn find_files_py(
     config: &Bound<'_, PyAny>,
     on_error: Option<&Bound<'_, PyAny>>,
 ) -> RustFileIterator {

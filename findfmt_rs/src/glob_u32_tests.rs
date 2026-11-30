@@ -30,7 +30,7 @@ fn ignore_case_equivalences_wide_ranges_unclosed_brackets_and_final_newline() {
 }
 
 #[test]
-fn glob_spec_defaults_empty_inputs_epsilon_convergence_and_path_segments() -> Result<(), String> {
+fn glob_spec_defaults_and_comment_inputs() -> Result<(), String> {
     let def = GlobSpecU32::default();
     assert_eq!(def.check_segments(&[], false), None);
     assert_eq!(build_target_u32(&[], true), vec![u32::from('/')]);
@@ -52,7 +52,11 @@ fn glob_spec_defaults_empty_inputs_epsilon_convergence_and_path_segments() -> Re
     assert!(star.matches_segments(&segs("\n"), false));
     assert!(star.matches_segments(&segs("]"), false));
     assert!(eval_rule(&RuleKind::Nfa(vec![Inst::Match]), &[], false, 16));
+    Ok(())
+}
 
+#[test]
+fn glob_spec_epsilon_convergence_and_path_segments() {
     assert!(!eval_step_inst(
         &Inst::Match,
         u32::from('a'),
@@ -88,5 +92,4 @@ fn glob_spec_defaults_empty_inputs_epsilon_convergence_and_path_segments() -> Re
         path_to_u32_segments(Path::new("/root/item.rs"), Some(Path::new("/root/item.rs")));
     assert_eq!(dot_segs.len(), 0);
     assert!(fallback_name.is_some());
-    Ok(())
 }
