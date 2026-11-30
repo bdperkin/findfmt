@@ -1,6 +1,18 @@
 ---
 extends: default
 
+ignore: |
+  .git/
+  .github/styles/
+  .mypy_cache/
+  .pytest_cache/
+  .ruff_cache/
+  .venv/
+  build/
+  dist/
+  docs/build/
+  findfmt_rs/target/
+
 rules:
   line-length:
     max: 110

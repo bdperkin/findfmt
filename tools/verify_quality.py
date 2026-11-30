@@ -46,7 +46,7 @@ def run_step(name: str, cmd: Sequence[str]) -> bool:
 
 
 def run_quality_suite() -> int:
-    """Execute the standard 17-step Python and Rust verification suite."""
+    """Execute the standard Python, Rust, and repository verification suite."""
     for name, cmd in QUALITY_STEPS:
         if not run_step(name, cmd):
             return 1

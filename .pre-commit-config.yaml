@@ -12,7 +12,7 @@ ci:
     - clippy  # Requires rustup + clippy component; enforced in CI & verify_quality.py
     - deptry  # Inspects project .venv against pyproject.toml; enforced in verify_quality.py
     - fmt  # Requires rustfmt component; enforced in CI & verify_quality.py
-    - pyroma  # Audits local build metadata in project env; enforced in CI packaging checks
+    - pyroma  # Audits local build metadata in project env; enforced in verify_quality.py
     - semgrep  # ~280 MB OCaml wheel exceeds pre-commit.ci limits; run in verify_quality.py
     - sync-pre-commit-deps  # Local rev-sync helper; verified by tools/sync_pre_commit_deps.py
     - ty  # Resolves imports against project .venv (--group lint); run in verify_quality.py
@@ -338,7 +338,7 @@ repos:
 
   # Offline JSON Schema validation for GitHub Actions and service config files
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-codecov
       - id: check-dependabot
@@ -542,7 +542,7 @@ repos:
     hooks:
       - id: check-no-absolute-locale-paths
         name: Check no absolute paths in message catalogs
-        entry: '^#: (\S+\s+)*(/|[A-Za-z]:[\\/])'
+        entry: '^#:\s+(?:\xe2\x81\xa8(?:(?!\xe2\x81\xa9).)*\xe2\x81\xa9(?::\d+)?\s+|(?!\xe2\x81\xa8)\S+\s+)*(?:\xe2\x81\xa8)?(/|\\\\|[A-Za-z]:[\\/])'
         language: pygrep
         files: ^src/findfmt/locale/.*\.(po|pot)$
       - id: file-line-length-check
