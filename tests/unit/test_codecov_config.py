@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from typing import Self
 
 import pytest
 import yaml
+from tools import codecov_yaml_updater
+from tools.codecov_yaml_updater import write_validated_codecov_yaml
 from tools.sync_codecov_components import (
     REQUIRED_PY_COMPONENTS,
     REQUIRED_RS_COMPONENTS,
@@ -211,3 +214,81 @@ def test_codecov_sync_error_branches_and_flow_mappings(
     assert expanded["component_management"]["default_rules"] == {
         "statuses": [{"type": "project", "target": "100%"}],
     }
+
+
+def test_duplicate_yaml_keys_aliased_mappings_and_atomic_writer_failures(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify duplicate keys fail with exit 2, aliases expand in place, and atomic writes clean up."""
+    _seed_minimal_repo(tmp_path)
+    codecov_path = tmp_path / "codecov.yml"
+
+    # 1. Duplicate mapping keys return exit code 2 and leave codecov.yml completely unchanged.
+    dup_key_yaml = "component_management:\n  individual_components: []\n  individual_components: []\n"
+    codecov_path.write_text(dup_key_yaml, encoding="utf-8")
+    assert any("duplicate key" in e for e in audit_codecov_components(tmp_path))
+    assert main(["--root", str(tmp_path)]) == 2
+    assert main(["--write", "--root", str(tmp_path)]) == 2
+    assert codecov_path.read_text(encoding="utf-8") == dup_key_yaml
+
+    # 2. Aliased component_management (*cm) expands at component_management without mutating shared (&cm).
+    aliased_yaml = (
+        "shared: &cm\n"
+        "  default_rules:\n"
+        "    statuses: []\n"
+        "  individual_components: []\n\n"
+        "component_management: *cm\n"
+    )
+    codecov_path.write_text(aliased_yaml, encoding="utf-8")
+    assert sync_codecov_components(tmp_path, write=True) == 0
+    assert audit_codecov_components(tmp_path) == []
+    aliased_after = codecov_path.read_text(encoding="utf-8")
+    assert "shared: &cm\n  default_rules:\n    statuses: []\n  individual_components: []\n" in aliased_after
+    parsed_after = yaml.safe_load(aliased_after)
+    assert parsed_after["shared"]["individual_components"] == []
+    assert parsed_after["component_management"]["default_rules"] == {"statuses": []}
+
+    # 3. Direct tests for write_validated_codecov_yaml failure branches and temp-file cleanup.
+    baseline = codecov_path.read_text(encoding="utf-8")
+    with pytest.raises(yaml.YAMLError, match="not a YAML mapping"):
+        write_validated_codecov_yaml(codecov_path, "- not\n- a mapping\n")
+
+    assert codecov_path.read_text(encoding="utf-8") == baseline
+    assert list(tmp_path.glob(".codecov.yml.*")) == []
+
+    class _FailingWriteTempFile:
+        def __init__(self, _mode: str, **kwargs) -> None:
+            path = Path(kwargs["dir"]) / f"{kwargs['prefix']}simulated"
+            path.write_text("", encoding="utf-8")
+            self.name = str(path)
+
+        def __enter__(self) -> Self:
+            return self
+
+        def __exit__(self, *_exc_info) -> None:
+            return None
+
+        def write(self, _data: str) -> int:
+            msg = "simulated disk full"
+            raise OSError(msg)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(codecov_yaml_updater.tempfile, "NamedTemporaryFile", _FailingWriteTempFile)
+        with pytest.raises(OSError, match="simulated disk full"):
+            write_validated_codecov_yaml(codecov_path, "codecov:\n  require_ci_to_pass: true\n")
+
+    assert codecov_path.read_text(encoding="utf-8") == baseline
+    assert list(tmp_path.glob(".codecov.yml.*")) == []
+
+    def _failing_replace(_self: Path, _target: Path) -> Path:
+        msg = "simulated replace failure"
+        raise OSError(msg)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "replace", _failing_replace)
+        with pytest.raises(OSError, match="simulated replace failure"):
+            write_validated_codecov_yaml(codecov_path, "codecov:\n  require_ci_to_pass: true\n")
+
+    assert codecov_path.read_text(encoding="utf-8") == baseline
+    assert list(tmp_path.glob(".codecov.yml.*")) == []

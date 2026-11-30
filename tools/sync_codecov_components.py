@@ -20,6 +20,7 @@ try:
     )
     from tools.codecov_yaml_updater import (
         format_yaml_error,
+        safe_load_unique,
         update_individual_components_yaml,
         write_validated_codecov_yaml,
     )
@@ -35,6 +36,7 @@ except ModuleNotFoundError:
     )
     from tools.codecov_yaml_updater import (
         format_yaml_error,
+        safe_load_unique,
         update_individual_components_yaml,
         write_validated_codecov_yaml,
     )
@@ -121,8 +123,7 @@ def audit_codecov_components(repo_root: Path) -> list[str]:
         return [f"Missing codecov.yml at {codecov_file}"]
 
     try:
-        with codecov_file.open(encoding="utf-8") as fh:
-            data = yaml.safe_load(fh)
+        data = safe_load_unique(codecov_file.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return [format_yaml_error(codecov_file, exc)]
 
@@ -158,7 +159,7 @@ def _load_codecov_mapping(codecov_file: Path) -> tuple[str, dict[str, Any]] | No
 
     raw_text = codecov_file.read_text(encoding="utf-8")
     try:
-        parsed_root = yaml.safe_load(raw_text)
+        parsed_root = safe_load_unique(raw_text)
     except yaml.YAMLError as exc:
         sys.stderr.write(f"{format_yaml_error(codecov_file, exc)}\n")
         return None

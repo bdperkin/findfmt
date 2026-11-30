@@ -1,4 +1,4 @@
-"""AST-guided YAML updater and atomic writer for `codecov.yml` components (#767)."""
+"""AST-guided YAML updater, duplicate-key validator, and atomic writer for `codecov.yml` (#767)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,50 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from yaml.nodes import CollectionNode, MappingNode
+from yaml.constructor import ConstructorError
+from yaml.nodes import CollectionNode, MappingNode, ScalarNode, SequenceNode
+
+
+class _DuplicateKeyError(ConstructorError):
+    """Raised when a YAML mapping contains duplicate scalar keys."""
+
+    def __init__(self, map_mark: yaml.Mark | None, key_name: str, key_mark: yaml.Mark | None) -> None:
+        """Initialize with mapping and duplicate-key source coordinates."""
+        super().__init__(
+            "while constructing a mapping",
+            map_mark,
+            f"found duplicate key {key_name!r}",
+            key_mark,
+        )
+
+
+def _check_no_duplicate_keys(node: yaml.Node | None, visited: set[int]) -> None:
+    """Walk a composed YAML AST and raise `_DuplicateKeyError` on duplicate mapping keys."""
+    if node is None or id(node) in visited:
+        return
+
+    visited.add(id(node))
+    if isinstance(node, MappingNode):
+        seen_keys: set[tuple[str, str]] = set()
+        for key_node, val_node in node.value:
+            if isinstance(key_node, ScalarNode) and key_node.value != "<<":
+                signature = (key_node.tag, key_node.value)
+                if signature in seen_keys:
+                    raise _DuplicateKeyError(node.start_mark, key_node.value, key_node.start_mark)
+
+                seen_keys.add(signature)
+
+            _check_no_duplicate_keys(key_node, visited)
+            _check_no_duplicate_keys(val_node, visited)
+    elif isinstance(node, SequenceNode):
+        for item in node.value:
+            _check_no_duplicate_keys(item, visited)
+
+
+def safe_load_unique(raw_text: str) -> dict[str, Any] | list[Any] | str | float | bool | None:
+    """Parse YAML safely while rejecting duplicate mapping keys."""
+    _check_no_duplicate_keys(yaml.compose(raw_text), set())
+    return yaml.safe_load(raw_text)
 
 
 def format_yaml_error(codecov_file: Path, exc: yaml.YAMLError) -> str:
@@ -67,7 +110,7 @@ def _expand_flow_component_management(
     components: list[dict[str, Any]],
     base_indent: int,
 ) -> list[str]:
-    """Expand a flow-style or null `component_management` node into block YAML preserving siblings."""
+    """Expand a flow-style, aliased, or null `component_management` node into block YAML."""
     pad = " " * base_indent
     block = [f"{pad}component_management:"]
     siblings = (
@@ -94,7 +137,8 @@ def _update_block_component_management(
         if getattr(ic_key_node, "value", None) == "individual_components":
             ic_start = ic_key_node.start_mark.line
             ic_indent = ic_key_node.start_mark.column
-            if isinstance(ic_val_node, CollectionNode) and ic_val_node.flow_style:
+            ic_is_alias = ic_val_node.start_mark.index < ic_key_node.end_mark.index
+            if isinstance(ic_val_node, CollectionNode) and ic_val_node.flow_style and not ic_is_alias:
                 ic_end = _node_end_line_exclusive(ic_start, ic_val_node)
             else:
                 ic_end = _find_yaml_block_end(
@@ -138,15 +182,21 @@ def update_individual_components_yaml(
 
     for key_node, val_node in root_node.value:
         if getattr(key_node, "value", None) == "component_management":
-            if isinstance(val_node, MappingNode) and not val_node.flow_style:
+            is_alias = val_node.start_mark.index < key_node.end_mark.index
+            if isinstance(val_node, MappingNode) and not val_node.flow_style and not is_alias:
                 return _update_block_component_management(lines, key_node, val_node, components)
 
             cm_start = key_node.start_mark.line
-            cm_end = _node_end_line_exclusive(cm_start, val_node)
+            cm_indent = key_node.start_mark.column
+            cm_end = (
+                _find_yaml_block_end(lines, cm_start, header_indent=cm_indent)
+                if is_alias
+                else _node_end_line_exclusive(cm_start, val_node)
+            )
             cm_block = _expand_flow_component_management(
                 parsed_root.get("component_management"),
                 components,
-                base_indent=key_node.start_mark.column,
+                base_indent=cm_indent,
             )
             return "\n".join([*lines[:cm_start], *cm_block, *lines[cm_end:]]) + "\n"
 
@@ -158,8 +208,8 @@ def update_individual_components_yaml(
 
 
 def write_validated_codecov_yaml(codecov_file: Path, updated_text: str) -> None:
-    """Validate candidate YAML as a mapping and atomically replace `codecov_file`."""
-    validated = yaml.safe_load(updated_text)
+    """Validate candidate YAML as a duplicate-free mapping and atomically replace `codecov_file`."""
+    validated = safe_load_unique(updated_text)
     if not isinstance(validated, dict):
         msg = f"Generated content for {codecov_file} is not a YAML mapping"
         raise yaml.YAMLError(msg)
