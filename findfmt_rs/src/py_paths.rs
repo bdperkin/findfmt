@@ -270,8 +270,8 @@ pub(crate) fn deliver_walk_os_error(
         #[cfg(windows)]
         {
             let win_msg = py
-                .import("_winapi")
-                .and_then(|m| m.call_method1("FormatMessage", (code,)))
+                .import("ctypes")
+                .and_then(|m| m.call_method1("FormatError", (code,)))
                 .and_then(|v| v.extract::<String>())
                 .map(|s| s.trim_end_matches(['\r', '\n', ' ', '.']).to_owned())
                 .ok()

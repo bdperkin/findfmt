@@ -31,6 +31,14 @@ fn natural_sort_handles_ascii_leading_zeros_unicode_digits_surrogates_and_sigma(
     assert_eq!(decimal_digit_value_for_unicode('\u{11F52}', 14), None);
     assert_eq!(decimal_digit_value_for_unicode('\u{11F52}', 15), Some(2));
 
+    let cp_raw = vec![u32::from(b'A'), u32::from(b'b'), 0xDCFF, u32::from(b'1')];
+    let cp_low = vec![u32::from(b'a'), u32::from(b'b'), 0xDCFF, u32::from(b'1')];
+    let cp_ignore_case = natural_sort_key_codepoints(cp_raw.clone(), cp_low, true, 16);
+    let cp_exact_case = natural_sort_key_codepoints(cp_raw.clone(), cp_raw, false, 16);
+    assert_ne!(cp_ignore_case, cp_exact_case);
+    let cp_lone = natural_sort_key_codepoints(vec![0xDC80], vec![0xDC80], false, 16);
+    assert_eq!(cp_lone.chunks, vec![SortChunkU32::Text(vec![0xDC80])]);
+
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;

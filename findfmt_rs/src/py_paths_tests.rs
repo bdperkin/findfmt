@@ -39,7 +39,7 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
         let captured = PyList::empty(py);
         let append_cb = captured.getattr("append")?.unbind();
 
-        for code in [None, Some(2), Some(-999_999)] {
+        for code in [None, Some(2), Some(999_999_999), Some(-999_999)] {
             deliver_walk_os_error(
                 py,
                 &handles,
@@ -82,7 +82,7 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
                 path: PathBuf::from("/tmp/broken_strerror"),
             },
         )?;
-        assert_eq!(captured.len(), 4);
+        assert_eq!(captured.len(), 5);
 
         #[cfg(not(unix))]
         {

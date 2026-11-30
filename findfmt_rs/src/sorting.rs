@@ -185,7 +185,15 @@ pub(crate) fn natural_sort_key_osstr(
 ) -> NaturalSortKeyU32 {
     let raw_cps = surrogateescape_codepoints(name, false);
     let normalized = surrogateescape_codepoints(name, ignore_case);
+    natural_sort_key_codepoints(raw_cps, normalized, ignore_case, unicode_major)
+}
 
+fn natural_sort_key_codepoints(
+    raw_cps: Vec<u32>,
+    normalized: Vec<u32>,
+    ignore_case: bool,
+    unicode_major: u8,
+) -> NaturalSortKeyU32 {
     let mut chunks = Vec::new();
     let mut valid_text = String::new();
     let mut text_cps: Vec<u32> = Vec::new();
