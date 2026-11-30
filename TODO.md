@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 278 Closed Issues | 82 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 279 Closed Issues | 82 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -37,8 +37,8 @@
 > `#719`, `#720`, `#721`, `#722`, `#723`, `#724`, `#725`, epic `#715`, `#741`, and `#748`, assigned `#671` to
 > Future Features, and rebalanced v1.4.2-v1.4.4 by shifting `#742` and `#751` to v1.4.3 and `#750` to v1.4.4;
 > 2026-11-26 closed `#590`; 2026-11-30 closed `#749`, added `#761`, `#762`, and `#767` under `#587` in v1.4.2,
-> audited all 107 open issues across v1.4.2-v1.8.1 and Future Features, closed `#767`, and added `#770` and
-> `#771` under `#595` in v1.4.4)
+> audited all 107 open issues across v1.4.2-v1.8.1 and Future Features, closed `#767`, added `#770`, `#771`,
+> and `#773` under `#595` in v1.4.4, and closed `#761`)
 
 ______________________________________________________________________
 
@@ -843,6 +843,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#767](https://github.com/bdperkin/findfmt/issues/767)** - ci(codecov): fix incomplete Codecov
   reporting for Flags, Components, and Test Analytics (Closed: 2026-11-30 via PR
   [#769](https://github.com/bdperkin/findfmt/pull/769))
+- [x] **[#761](https://github.com/bdperkin/findfmt/issues/761)** - chore(rust): evaluate and adopt Rust-native
+  code quality, formatting, linting, and dependency hygiene tooling (Closed: 2026-11-30 via PR
+  [#774](https://github.com/bdperkin/findfmt/pull/774))
 
 ______________________________________________________________________
 
@@ -879,14 +882,6 @@ when picking up work.
   Rust extension nor the pure-Python fallback regresses on any OS or Python version.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#761](https://github.com/bdperkin/findfmt/issues/761)** - chore(rust): evaluate and adopt Rust-native
-  code quality, formatting, linting, and dependency hygiene tooling *(Epic:
-  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
-  | Milestone: v1.4.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Evaluates and standardizes
-  Rust-native compiler and Clippy lints (`[lints.rust]`, `clippy::pedantic`, `cognitive_complexity`),
-  toolchain pinning, and unused-dependency checks ahead of `v1.4.3` Rust suppression auditing and config
-  consolidation.
 
 - [ ] **[#762](https://github.com/bdperkin/findfmt/issues/762)** - chore(lint): expand vulture, xenon, and
   interrogate static analysis scope to include tools/ *(Epic:
@@ -1059,6 +1054,13 @@ when picking up work.
   check names in branch protection and `.mergify.yml` with a single `CI Gate` job and assesses two-tier queue
   trade-offs now that [#729](https://github.com/bdperkin/findfmt/issues/729) and
   [#730](https://github.com/bdperkin/findfmt/issues/730) have landed.
+
+- [ ] **[#773](https://github.com/bdperkin/findfmt/issues/773)** - chore(rust): remove unused ignore crate
+  dependency and regenerate THIRD_PARTY_LICENSES.md *(Epic:
+  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
+  | Milestone: v1.4.4)* - **Value:** Low | **Effort:** S - **Rationale:** Prunes the leftover `ignore = "0.4"`
+  placeholder dependency surfaced during [#761](https://github.com/bdperkin/findfmt/issues/761) and
+  regenerates `THIRD_PARTY_LICENSES.md` via `cargo-about`.
 
 - [ ] **[#445](https://github.com/bdperkin/findfmt/issues/445)** - feat(cli): add --ignore-file /
   --ignore-type options and matching config keys *(Rank: 63 | Epic:
@@ -1360,8 +1362,7 @@ natively on GitHub.
 
 - [ ] **[#587](https://github.com/bdperkin/findfmt/issues/587)** - [Epic] Hybrid Quality Assurance: Unified
   Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation *(Milestone: v1.4.2 | Open
-  sub-issues: 3)* - [#731](https://github.com/bdperkin/findfmt/issues/731),
-  [#761](https://github.com/bdperkin/findfmt/issues/761),
+  sub-issues: 2)* - [#731](https://github.com/bdperkin/findfmt/issues/731),
   [#762](https://github.com/bdperkin/findfmt/issues/762)
 - [ ] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
   Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts *(Milestone: v1.4.3 | Open
@@ -1369,11 +1370,12 @@ natively on GitHub.
   [#594](https://github.com/bdperkin/findfmt/issues/594)
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 5)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
+  sub-issues: 6)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
   [#597](https://github.com/bdperkin/findfmt/issues/597),
   [#598](https://github.com/bdperkin/findfmt/issues/598),
   [#770](https://github.com/bdperkin/findfmt/issues/770),
-  [#771](https://github.com/bdperkin/findfmt/issues/771)
+  [#771](https://github.com/bdperkin/findfmt/issues/771),
+  [#773](https://github.com/bdperkin/findfmt/issues/773)
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
   Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 3)* -
   [#112](https://github.com/bdperkin/findfmt/issues/112),

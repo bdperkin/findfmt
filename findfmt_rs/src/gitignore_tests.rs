@@ -18,7 +18,7 @@ fn trim_gitignore_preserves_leading_and_escaped_trailing_spaces() {
 }
 
 #[test]
-fn gitignore_matcher_handles_wildcard_dirs_slashes_and_scoped_checks() {
+fn gitignore_matcher_handles_wildcard_dirs_and_negations() {
     let root = Path::new("/repo");
     let (star_dir, errs0) = GitignoreMatcher::from_text(root, "*/  \n");
     assert_eq!(errs0, 0);
@@ -49,7 +49,11 @@ fn gitignore_matcher_handles_wildcard_dirs_slashes_and_scoped_checks() {
         neg_dir.check_scoped(Path::new("/repo/sub/file.py"), false),
         Some(false)
     );
+}
 
+#[test]
+fn gitignore_matcher_handles_slashes_crlf_and_invalid_globs() {
+    let root = Path::new("/repo");
     let (double_slash, _) = GitignoreMatcher::from_text(root, "//\n");
     assert_eq!(double_slash.check_scoped(Path::new("/repo/a"), false), None);
     assert_eq!(double_slash.check_scoped(Path::new("/repo/a"), true), None);

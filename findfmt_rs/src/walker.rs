@@ -14,7 +14,7 @@ use crate::walker_step::{ActiveRootState, enter_directory_state};
 use crate::walker_types::{DirKey, RootTarget, WalkConfig, WalkEvent, WalkYieldItem};
 
 /// Streaming GIL-free directory traversal state machine.
-pub struct NativeWalker {
+pub(crate) struct NativeWalker {
     config: WalkConfig,
     registry: &'static TagRegistry,
     roots: VecDeque<RootTarget>,
@@ -24,7 +24,11 @@ pub struct NativeWalker {
 
 impl NativeWalker {
     /// Construct a new `NativeWalker` over pre-resolved `RootTarget`s.
-    pub fn new(config: WalkConfig, registry: &'static TagRegistry, roots: Vec<RootTarget>) -> Self {
+    pub(crate) fn new(
+        config: WalkConfig,
+        registry: &'static TagRegistry,
+        roots: Vec<RootTarget>,
+    ) -> Self {
         Self {
             config,
             registry,
@@ -35,7 +39,7 @@ impl NativeWalker {
     }
 
     /// Advance traversal without the GIL up to `max_events`, pausing immediately at any error boundary.
-    pub fn next_batch(&mut self, max_events: usize) -> Vec<WalkEvent> {
+    pub(crate) fn next_batch(&mut self, max_events: usize) -> Vec<WalkEvent> {
         let cap = max_events.max(1);
         let mut out = Vec::new();
 

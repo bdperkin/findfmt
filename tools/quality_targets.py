@@ -10,9 +10,11 @@ CARGO_MANIFEST = "findfmt_rs/Cargo.toml"
 RUST_TOML_FILES: tuple[str, ...] = (
     "findfmt_rs/Cargo.toml",
     "findfmt_rs/about.toml",
+    "findfmt_rs/clippy.toml",
     "findfmt_rs/deny.toml",
     "findfmt_rs/rustfmt.toml",
     "findfmt_rs/fuzz/Cargo.toml",
+    "rust-toolchain.toml",
 )
 
 WORKFLOW_FILES: tuple[str, ...] = tuple(

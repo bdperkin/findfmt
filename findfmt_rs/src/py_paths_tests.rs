@@ -94,7 +94,7 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
                 .call1(("nonexistent_findfmt_win_stat_target.py",))?;
             assert!(!fetch_windows_pre_stat(py, &missing, None, false).1);
 
-            let bad_ent_kw = pyo3::types::PyDict::new(py);
+            let bad_ent_kw = PyDict::new(py);
             bad_ent_kw.set_item("is_symlink", builtins.getattr("bool")?)?;
             bad_ent_kw.set_item("stat", builtins.getattr("int")?)?;
             let bad_ent = sns.call((), Some(&bad_ent_kw))?;

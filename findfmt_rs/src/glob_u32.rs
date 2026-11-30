@@ -118,7 +118,7 @@ fn eval_rule(kind: &RuleKind, text: &[u32], ignore_case: bool, unicode_major: u8
 }
 
 /// Build a `/`‑joined PEP 383 `u32` buffer from `segs`, appending `/` when `is_dir` is `true`.
-pub fn build_target_u32(segs: &[Vec<u32>], is_dir: bool) -> Vec<u32> {
+pub(crate) fn build_target_u32(segs: &[Vec<u32>], is_dir: bool) -> Vec<u32> {
     if segs.is_empty() {
         return if is_dir {
             vec![u32::from('/')]
@@ -142,7 +142,7 @@ pub fn build_target_u32(segs: &[Vec<u32>], is_dir: bool) -> Vec<u32> {
 
 /// Compiled sequence of `GitIgnoreBasicPattern` rules operating on PEP 383 `u32` codepoints.
 #[derive(Clone, Debug)]
-pub struct GlobSpecU32 {
+pub(crate) struct GlobSpecU32 {
     rules: Vec<CompiledRuleU32>,
     ignore_case: bool,
     unicode_major: u8,
@@ -160,7 +160,7 @@ impl Default for GlobSpecU32 {
 
 impl GlobSpecU32 {
     /// Compile trimmed pattern lines gated to `unicode_major` case equivalences (`#581`).
-    pub fn try_from_lines_with_unicode(
+    pub(crate) fn try_from_lines_with_unicode(
         lines: &[String],
         ignore_case: bool,
         unicode_major: u8,
@@ -182,7 +182,7 @@ impl GlobSpecU32 {
     }
 
     /// Compile lines leniently for fuzzing / `GitignoreMatcher::from_text`, counting invalid lines.
-    pub fn from_lines_lenient<'a, I>(lines: I, ignore_case: bool) -> (Self, usize)
+    pub(crate) fn from_lines_lenient<'a, I>(lines: I, ignore_case: bool) -> (Self, usize)
     where
         I: IntoIterator<Item = &'a str>,
     {
@@ -206,7 +206,7 @@ impl GlobSpecU32 {
     }
 
     /// Evaluate `spec.check_file` tri-state semantics (`None`, `Some(true)`, `Some(false)`).
-    pub fn check_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> Option<bool> {
+    pub(crate) fn check_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> Option<bool> {
         let target = build_target_u32(segs, is_dir);
         if target.is_empty() {
             return None;
@@ -221,13 +221,13 @@ impl GlobSpecU32 {
     }
 
     /// Evaluate `spec.match_file` boolean semantics on `segs` with `is_dir` trailing-slash parity.
-    pub fn matches_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> bool {
+    pub(crate) fn matches_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> bool {
         self.check_segments(segs, is_dir) == Some(true)
     }
 }
 
 /// Extract lossless PEP 383 `(rel_segments, basename_opt)` preserving Unix `C:` directories.
-pub fn path_to_u32_segments(
+pub(crate) fn path_to_u32_segments(
     path: &Path,
     base_root: Option<&Path>,
 ) -> (Vec<Vec<u32>>, Option<Vec<u32>>) {

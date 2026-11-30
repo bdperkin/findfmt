@@ -109,8 +109,8 @@ fn walker_overflow_single_file_root_errors_and_drain_noop() -> Result<(), Box<dy
             follow_symlinks: false,
             #[cfg(not(unix))]
             inherited_match: false,
-            classified: crate::classifier::classify_one_nogil(
-                &crate::walker_filter::build_raw_classify_input(f1, false, None, &cfg),
+            classified: classify_one_nogil(
+                &build_raw_classify_input(f1, false, None, &cfg),
                 reg,
                 None,
             ),

@@ -18,10 +18,11 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
 - `src/findfmt/__init__.py` & `src/findfmt/__main__.py`: Package root exporting the public Python API
   (`FileInfo`, `TraversalConfig`, `find_files`, `classify_file`, `get_formatter`, `is_rust_extension_loaded`,
   `is_rust_backend_active`, `get_active_backend`) and `python -m findfmt` execution entry point.
-- `findfmt_rs/` & `src/findfmt/_rust_ext.pyi`: Rust 2024 edition (`>=1.88`) PyO3 crate (`abi3-py311`, `cdylib`
-  \+ `rlib`) compiled to `findfmt._rust_ext` via `hatch-maturin-build`, paired with strict PEP 484 type stubs,
-  `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and Cargo license and
-  supply chain configuration files (`deny.toml`, `about.toml`).
+- `findfmt_rs/`, `rust-toolchain.toml`, & `src/findfmt/_rust_ext.pyi`: Rust 2024 edition (`>=1.88`) PyO3 crate
+  (`abi3-py311`, `cdylib` + `rlib`) compiled to `findfmt._rust_ext` via `hatch-maturin-build`, paired with
+  strict PEP 484 type stubs, `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets
+  (`findfmt_rs/fuzz/`), formatting and complexity configurations (`rustfmt.toml`, `clippy.toml`), and Cargo
+  license and supply chain configuration files (`deny.toml`, `about.toml`).
 - `src/findfmt/core.py` & `src/findfmt/_fallback.py`: Unified runtime dispatch gateway and pure-Python
   fallback module. Honors `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException`
   cleanly to the pure-Python traversal and classification engines.
@@ -93,10 +94,10 @@ toolchain, strict static analysis, and `pre-commit` hooks.
 Install Python `>=3.11`, `uv`, and a stable Rust `>=1.88` toolchain (`rustup`, `rustfmt`, `clippy`):
 
 ```bash
-# Install stable Rust toolchain, lint components, and coverage prerequisites
+# Provision stable Rust toolchain/components (also pinned via rust-toolchain.toml) and Cargo quality binaries
 rustup toolchain install stable
 rustup component add rustfmt clippy llvm-tools-preview
-cargo install cargo-llvm-cov --locked
+cargo install --locked cargo-llvm-cov cargo-deny cargo-machete
 
 # Sync virtual environment, Python groups, and editable findfmt._rust_ext build
 uv sync --all-groups
@@ -146,7 +147,10 @@ cargo fmt --manifest-path findfmt_rs/Cargo.toml --check
 cargo check --manifest-path findfmt_rs/Cargo.toml --locked
 cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --lib -- -D warnings
 cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features --all-targets -- -D warnings
-cargo deny --manifest-path findfmt_rs/Cargo.toml check licenses bans sources
+cargo fetch --manifest-path findfmt_rs/Cargo.toml --locked
+cargo deny --manifest-path findfmt_rs/Cargo.toml --offline check licenses bans sources
+cargo machete findfmt_rs
+cargo package --list --manifest-path findfmt_rs/Cargo.toml --allow-dirty
 ```
 
 When modifying public symbols in `__all__` or translatable strings wrapped in `_()` / `ngettext()`:

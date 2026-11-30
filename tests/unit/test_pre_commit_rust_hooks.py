@@ -44,7 +44,7 @@ def test_taplo_hooks_scoped_to_findfmt_rs_and_enabled_in_pre_commit_ci() -> None
     hooks_by_id = {h["id"]: h for h in taplo_repo["hooks"]}
     assert set(hooks_by_id) == {"taplo-format", "taplo-lint"}
     for hook_id, hook in hooks_by_id.items():
-        assert hook.get("files") == r"^findfmt_rs/.*\.toml$"
+        assert hook.get("files") == r"^(rust-toolchain\.toml|findfmt_rs/.*\.toml)$"
         assert hook_id not in ci_skip
 
     assert hooks_by_id["taplo-lint"].get("args") == ["--no-schema"]

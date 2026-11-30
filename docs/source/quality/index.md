@@ -28,7 +28,8 @@ procedures.
 `findfmt` pairs its strictly typed Python CLI and serializer suite with the `findfmt_rs` PyO3 native extension
 (`findfmt._rust_ext`), coordinated by `src/findfmt/core.py` and backed by automatic `ImportError`,
 `FINDFMT_NO_EXTENSIONS=1`, and `pyo3_runtime.PanicException` fallback to `src/findfmt/_fallback.py` (see
-[Hybrid Python-Rust Architecture & Fallback FAQ](hybrid_architecture.md)).
+[Hybrid Python-Rust Architecture & Fallback FAQ](hybrid_architecture.md) and
+[Rust Code Quality & Dependency Hygiene ADR](rust_tooling.md)).
 
 ## 4. Python Runtime Compatibility
 
@@ -46,5 +47,6 @@ compatibility
 dependency_matrix
 hybrid_architecture
 performance
+rust_tooling
 sidebar_navigation
 ```

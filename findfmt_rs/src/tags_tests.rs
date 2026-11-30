@@ -3,7 +3,7 @@
 use super::*;
 
 #[test]
-fn splitext_tag_and_data_uri_lookup_parity() {
+fn splitext_and_tag_registry_lookup_parity() {
     assert_eq!(py_splitext(".bashrc"), (".bashrc".into(), String::new()));
     assert_eq!(py_splitext(".hidden.py"), (".hidden".into(), ".py".into()));
     assert_eq!(
@@ -21,44 +21,34 @@ fn splitext_tag_and_data_uri_lookup_parity() {
         reg.tags_from_interpreter("/usr/bin/python3.12.1")
             .contains("python3")
     );
-    assert_eq!(reg.guess_mime_type("https://example.com"), None);
-    assert_eq!(
-        reg.guess_mime_type("http://example.com/pkg/app.py;type=a"),
-        Some("text/x-python".into())
-    );
-    assert_eq!(
-        reg.guess_mime_type("bundle.tgz"),
-        Some("application/x-tar".into())
-    );
-    assert_eq!(
-        reg.guess_mime_type("data:,hello"),
-        Some("text/plain".into())
-    );
-    assert_eq!(
-        reg.guess_mime_type("data:image/png;base64,iVBORw0KGgo="),
-        Some("image/png".into())
-    );
-    assert_eq!(reg.guess_mime_type("data:hello"), None);
-    assert_eq!(
-        reg.guess_mime_type("https://example.com/pkg/app.py?v=1#top"),
-        Some("text/x-python".into())
-    );
-    assert_eq!(
-        reg.guess_mime_type("http:report.py;v=1"),
-        Some("text/x-python".into())
-    );
-    assert_eq!(
-        reg.guess_mime_type(" https:report.py?download=1"),
-        Some("text/x-python".into())
-    );
-    assert_eq!(
-        reg.guess_mime_type("file:///pkg/report.py"),
-        Some("text/x-python".into())
-    );
+
+    for (input, expected) in [
+        ("https://example.com", None),
+        (
+            "http://example.com/pkg/app.py;type=a",
+            Some("text/x-python"),
+        ),
+        ("bundle.tgz", Some("application/x-tar")),
+        ("data:,hello", Some("text/plain")),
+        ("data:image/png;base64,iVBORw0KGgo=", Some("image/png")),
+        ("data:hello", None),
+        (
+            "https://example.com/pkg/app.py?v=1#top",
+            Some("text/x-python"),
+        ),
+        ("http:report.py;v=1", Some("text/x-python")),
+        (" https:report.py?download=1", Some("text/x-python")),
+        ("file:///pkg/report.py", Some("text/x-python")),
+    ] {
+        assert_eq!(reg.guess_mime_type(input), expected.map(String::from));
+    }
     let _ = reg.guess_mime_type(r"C:\pkg\report.py");
     let _ = reg.guess_mime_type(r"C:\pkg\report.py:ads");
+}
 
-    let mut case_reg = reg;
+#[test]
+fn mime_case_fallback_and_live_python_db_lookup() {
+    let mut case_reg = TagRegistry::sample_registry();
     case_reg
         .mime_types_strict
         .insert(".PY".into(), "text/x-upper-py".into());
@@ -73,9 +63,9 @@ fn splitext_tag_and_data_uri_lookup_parity() {
         case_reg.guess_mime_type("README"),
         Some("application/x-extensionless".into())
     );
-    pyo3::Python::initialize();
-    pyo3::Python::attach(|py| {
-        if let Ok(cache) = crate::mime::LiveMimeDb::from_python(py) {
+    Python::initialize();
+    Python::attach(|py| {
+        if let Ok(cache) = LiveMimeDb::from_python(py) {
             assert_eq!(
                 cache.guess_mime_type("data:text/plain,hello"),
                 Some("text/plain".into())

@@ -45,7 +45,7 @@ const GENERIC_TAGS: [&str; 7] = [
 ];
 
 /// Split a glob pattern by `|` alternation outside `[...]` bracket classes (`patterns.py` parity).
-pub fn split_pattern_alternations(pattern: &str) -> Vec<String> {
+pub(crate) fn split_pattern_alternations(pattern: &str) -> Vec<String> {
     let mut parts = Vec::new();
     let mut current = String::new();
     let mut in_bracket = false;
@@ -109,7 +109,7 @@ fn match_spec_u32(
 
 /// Compiled include (`-P`) and exclude (`-I`) pattern matcher mirroring `PatternMatcher` in `patterns.py`.
 #[derive(Clone, Debug, Default)]
-pub struct PatternMatcher {
+pub(crate) struct PatternMatcher {
     include_spec: Option<GlobSpecU32>,
     exclude_spec: Option<GlobSpecU32>,
     pub match_dirs: bool,
@@ -117,7 +117,7 @@ pub struct PatternMatcher {
 
 impl PatternMatcher {
     /// Fallible constructor gated to `unicode_major` `ignore_case` equivalences (`#581`).
-    pub fn try_new_for_unicode(
+    pub(crate) fn try_new_for_unicode(
         include_patterns: &[String],
         exclude_patterns: &[String],
         ignore_case: bool,
@@ -131,11 +131,16 @@ impl PatternMatcher {
         })
     }
 
-    pub fn is_active(&self) -> bool {
+    pub(crate) fn is_active(&self) -> bool {
         self.include_spec.is_some() || self.exclude_spec.is_some()
     }
 
-    pub fn should_exclude(&self, path: &Path, is_dir: bool, base_root: Option<&Path>) -> bool {
+    pub(crate) fn should_exclude(
+        &self,
+        path: &Path,
+        is_dir: bool,
+        base_root: Option<&Path>,
+    ) -> bool {
         let Some(ref spec) = self.exclude_spec else {
             return false;
         };
@@ -143,7 +148,7 @@ impl PatternMatcher {
         match_spec_u32(spec, &rel_segs, name_opt.as_ref(), is_dir)
     }
 
-    pub fn matches_file(
+    pub(crate) fn matches_file(
         &self,
         path: &Path,
         base_root: Option<&Path>,
@@ -162,7 +167,7 @@ impl PatternMatcher {
         match_spec_u32(spec, &rel_segs, name_opt.as_ref(), false)
     }
 
-    pub fn matches_dir(&self, path: &Path, base_root: Option<&Path>) -> bool {
+    pub(crate) fn matches_dir(&self, path: &Path, base_root: Option<&Path>) -> bool {
         let Some(ref spec) = self.include_spec else {
             return true;
         };
@@ -170,7 +175,7 @@ impl PatternMatcher {
         match_spec_u32(spec, &rel_segs, name_opt.as_ref(), true)
     }
 
-    pub fn should_inherit_match(
+    pub(crate) fn should_inherit_match(
         &self,
         dir_path: &Path,
         base_root: Option<&Path>,
@@ -185,7 +190,7 @@ impl PatternMatcher {
         self.matches_dir(dir_path, base_root)
     }
 
-    pub fn matches_classified_item(
+    pub(crate) fn matches_classified_item(
         &self,
         target_rel_or_abs: &Path,
         is_dir_item: bool,
@@ -208,7 +213,7 @@ impl PatternMatcher {
 }
 
 /// Inspect active tag criteria to skip prefilter stat and MIME lookups when unused (`_pruning.py` parity).
-pub fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bool, bool) {
+pub(crate) fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bool, bool) {
     let active = !criteria.include_tags.is_empty() || !criteria.exclude_tags.is_empty();
     if !active {
         return (false, false, false);
@@ -225,7 +230,7 @@ pub fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bool, boo
 }
 
 /// Early tag-based file rejection mirroring `src/findfmt/traversal/tags.py:can_skip_file_by_tags`.
-pub fn can_skip_entry_by_tags(
+pub(crate) fn can_skip_entry_by_tags(
     filename: &str,
     is_symlink: bool,
     follow_symlinks: bool,

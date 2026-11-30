@@ -26,19 +26,24 @@ def test_cargo_toml_rust_and_clippy_lints() -> None:
 
     lints = data["lints"]
     assert lints["rust"] == {
+        "missing_docs": "deny",
+        "unreachable_pub": "deny",
         "unsafe_code": "deny",
-        "missing_docs": "warn",
+        "unused": {"level": "deny", "priority": -1},
+        "unused_qualifications": "deny",
     }
     clippy = lints["clippy"]
     assert clippy["all"] == {"level": "warn", "priority": -1}
+    assert clippy["cargo"] == {"level": "warn", "priority": -1}
     assert clippy["pedantic"] == {"level": "warn", "priority": -1}
+    assert clippy["cognitive_complexity"] == "warn"
     assert clippy["unwrap_used"] == "deny"
     assert clippy["expect_used"] == "deny"
     assert clippy["dbg_macro"] == "deny"
 
 
 def test_rustfmt_toml_configuration() -> None:
-    """Verify findfmt_rs/rustfmt.toml sets edition 2024 and max_width 100 (#588)."""
+    """Verify findfmt_rs/rustfmt.toml sets stable 2024 edition and style rules (#588, #761)."""
     rustfmt_toml = _repo_root() / "findfmt_rs" / "rustfmt.toml"
     assert rustfmt_toml.is_file()
     with rustfmt_toml.open("rb") as f:
@@ -47,6 +52,12 @@ def test_rustfmt_toml_configuration() -> None:
     assert data == {
         "edition": "2024",
         "max_width": 100,
+        "newline_style": "Unix",
+        "reorder_imports": True,
+        "reorder_modules": True,
+        "style_edition": "2024",
+        "use_field_init_shorthand": True,
+        "use_try_shorthand": True,
     }
 
 

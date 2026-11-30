@@ -1,2 +1,12 @@
+# Stable rustfmt configuration for findfmt_rs (#761).
+# Note: nightly-only options (`imports_granularity`, `group_imports`, explicit `trailing_comma`)
+# are intentionally omitted so `cargo fmt` runs warning-free on stable Rust (`style_edition = "2024"`
+# already enforces vertical trailing commas on multi-line lists, calls, and struct literals).
 edition = "2024"
 max_width = 100
+newline_style = "Unix"
+reorder_imports = true
+reorder_modules = true
+style_edition = "2024"
+use_field_init_shorthand = true
+use_try_shorthand = true

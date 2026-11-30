@@ -13,7 +13,7 @@ use crate::tags::FilterCriteria;
 
 /// Canonical sort key variants mirroring `findfmt.models.SortKey`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum WalkSortKey {
+pub(crate) enum WalkSortKey {
     Name,
     Version,
     Time,
@@ -24,7 +24,7 @@ pub enum WalkSortKey {
 
 /// Owned, GIL-free snapshot of Python's live `mimetypes._db` maps.
 #[derive(Clone, Debug, Default)]
-pub struct MimeSnapshot {
+pub(crate) struct MimeSnapshot {
     pub strict: HashMap<String, String>,
     pub suffixes: HashMap<String, String>,
     pub encodings: HashSet<String>,
@@ -32,7 +32,7 @@ pub struct MimeSnapshot {
 
 impl MimeSnapshot {
     /// Guess MIME type for `str_path` without holding the Python GIL.
-    pub fn guess_mime_type(&self, str_path: &str) -> Option<String> {
+    pub(crate) fn guess_mime_type(&self, str_path: &str) -> Option<String> {
         guess_mime_with_lookup(
             str_path,
             |k| self.suffixes.get(k).cloned(),
@@ -44,7 +44,7 @@ impl MimeSnapshot {
 
 /// Portable directory identity key for cycle detection and `--prune` memoization (`#318`, `#345`).
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
-pub enum DirKey {
+pub(crate) enum DirKey {
     #[cfg(unix)]
     Inode(u64, u64),
     #[cfg(not(unix))]
@@ -53,7 +53,7 @@ pub enum DirKey {
 
 impl DirKey {
     /// Resolve the canonical directory identity (following symlinks) or `None` on `OSError`.
-    pub fn from_dir(path: &Path) -> Option<Self> {
+    pub(crate) fn from_dir(path: &Path) -> Option<Self> {
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;
@@ -68,11 +68,11 @@ impl DirKey {
 }
 
 /// Scoped memoization key for `--prune` descendant discovery.
-pub type PruneMemoKey = (DirKey, Option<PathBuf>);
+pub(crate) type PruneMemoKey = (DirKey, Option<PathBuf>);
 
 /// Depth-aware memoization entry for `--prune` descendant discovery.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum PruneCache {
+pub(crate) enum PruneCache {
     Matched {
         searched_from_depth: usize,
     },
@@ -84,7 +84,7 @@ pub enum PruneCache {
 
 /// Tri-state outcome for pre-resolved global gitignore discovery (`#582`).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub enum GlobalIgnoreResolution {
+pub(crate) enum GlobalIgnoreResolution {
     /// No Python lookup was performed; fall back to native INI/XDG discovery.
     #[default]
     Unresolved,
@@ -96,7 +96,7 @@ pub enum GlobalIgnoreResolution {
 
 /// Pre-resolved root target passed into `NativeWalker`.
 #[derive(Clone, Debug)]
-pub struct RootTarget {
+pub(crate) struct RootTarget {
     pub resolved_root: Option<PathBuf>,
     pub prefix: Option<PathBuf>,
     pub global_gitignore: GlobalIgnoreResolution,
@@ -105,7 +105,7 @@ pub struct RootTarget {
 
 /// Entry visibility, symlink dereferencing, and directory-only emission flags.
 #[derive(Clone, Copy, Debug)]
-pub struct WalkScope {
+pub(crate) struct WalkScope {
     pub include_hidden: bool,
     pub follow_symlinks: bool,
     pub dirs_only: bool,
@@ -113,7 +113,7 @@ pub struct WalkScope {
 
 /// Traversal depth, filesystem boundary, pruning, and disk-usage flags.
 #[derive(Clone, Copy, Debug)]
-pub struct WalkBounds {
+pub(crate) struct WalkBounds {
     pub one_file_system: bool,
     pub prune_empty: bool,
     pub accumulate_size: bool,
@@ -123,7 +123,7 @@ pub struct WalkBounds {
 
 /// Entry ordering options for directory enumeration.
 #[derive(Clone, Copy, Debug)]
-pub struct WalkSort {
+pub(crate) struct WalkSort {
     pub sort_by: WalkSortKey,
     pub reverse_sort: bool,
     pub dirs_first: bool,
@@ -132,7 +132,7 @@ pub struct WalkSort {
 
 /// Pure-Rust traversal configuration mirroring `TraversalConfig`.
 #[derive(Clone, Debug)]
-pub struct WalkConfig {
+pub(crate) struct WalkConfig {
     pub respect_gitignore: bool,
     pub custom_gitignore_file: Option<PathBuf>,
     pub scope: WalkScope,
@@ -148,13 +148,13 @@ pub struct WalkConfig {
 
 /// OS error captured during GIL-free traversal for chronological `on_error` delivery.
 #[derive(Clone, Debug)]
-pub struct WalkOsError {
+pub(crate) struct WalkOsError {
     pub raw_errno: Option<i32>,
     pub path: PathBuf,
 }
 
 impl WalkOsError {
-    pub fn from_io(err: &io::Error, path: &Path) -> Self {
+    pub(crate) fn from_io(err: &io::Error, path: &Path) -> Self {
         Self {
             raw_errno: err.raw_os_error(),
             path: path.to_path_buf(),
@@ -164,7 +164,7 @@ impl WalkOsError {
 
 /// Classified item emitted by `NativeWalker` ready for `FileInfo` construction.
 #[derive(Clone, Debug)]
-pub struct WalkYieldItem {
+pub(crate) struct WalkYieldItem {
     pub path: PathBuf,
     pub str_path: String,
     pub filename: String,
@@ -179,21 +179,21 @@ pub struct WalkYieldItem {
 
 /// Chronological event produced by `NativeWalker::next_batch`.
 #[derive(Clone, Debug)]
-pub enum WalkEvent {
+pub(crate) enum WalkEvent {
     Error(WalkOsError),
     Item(Box<WalkYieldItem>),
 }
 
 /// Lightweight directory entry snapshot produced by `read_dir`.
 #[derive(Clone, Debug)]
-pub struct ScannedEntry {
+pub(crate) struct ScannedEntry {
     pub path: PathBuf,
     pub file_name: OsString,
     pub file_type: Option<fs::FileType>,
 }
 
 /// Convert `OsStr` into PEP 383 `surrogateescape` codepoints (`u32`) for exact Python `str` ordering.
-pub fn surrogateescape_codepoints(name: &OsStr, ignore_case: bool) -> Vec<u32> {
+pub(crate) fn surrogateescape_codepoints(name: &OsStr, ignore_case: bool) -> Vec<u32> {
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;
