@@ -236,6 +236,10 @@ QUALITY_ONLY_STEPS: dict[str, str] = {
     "Radon Cyclomatic Complexity": (
         "Diagnostic per-function complexity summary paired with Xenon grade assertions in verify_quality.py."
     ),
+    "Codecov Component Sync": (
+        "Whole-repository Python and Rust module partition check for codecov.yml "
+        "verified in verify_quality.py."
+    ),
     "CLI & Markdown Docs SoT Sync": (
         "Whole-repository CLI help and README Source-of-Truth check verified in verify_quality.py."
     ),

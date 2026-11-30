@@ -99,8 +99,27 @@ def _run_step(label: str, cmd: Sequence[str], env: Mapping[str, str]) -> int:
     return result.returncode
 
 
-def _normalize_lcov_records(raw_text: str) -> tuple[str, int, int, dict[str, list[int]]]:
-    """Recompute per-file LF/LH counters from merged DA records in LCOV text."""
+def _normalize_sf_path(raw_sf: str, repo_root: Path | None = None) -> str:
+    """Normalize an LCOV `SF:` path (POSIX or Windows) to a portable POSIX repo-relative path."""
+    posix_sf = raw_sf.strip().replace("\\", "/")
+    if repo_root is not None:
+        root_prefix = repo_root.resolve().as_posix().rstrip("/") + "/"
+        if posix_sf.startswith(root_prefix):
+            return posix_sf[len(root_prefix) :]
+
+    marker = "/findfmt_rs/"
+    marker_idx = posix_sf.find(marker)
+    if marker_idx != -1:
+        return posix_sf[marker_idx + 1 :]
+
+    return posix_sf
+
+
+def _normalize_lcov_records(
+    raw_text: str,
+    repo_root: Path | None = None,
+) -> tuple[str, int, int, dict[str, list[int]]]:
+    """Normalize `SF:` paths and recompute per-file LF/LH counters from merged DA records."""
     normalized_lines: list[str] = []
     current_sf = ""
     file_da: dict[int, int] = {}
@@ -110,9 +129,9 @@ def _normalize_lcov_records(raw_text: str) -> tuple[str, int, int, dict[str, lis
 
     for raw in raw_text.splitlines():
         if raw.startswith("SF:"):
-            current_sf = raw[3:]
+            current_sf = _normalize_sf_path(raw[3:], repo_root=repo_root)
             file_da = {}
-            normalized_lines.append(raw)
+            normalized_lines.append(f"SF:{current_sf}")
         elif raw.startswith("DA:"):
             parts = raw[3:].split(",")
             line_no = int(parts[0])
@@ -145,6 +164,7 @@ def verify_lcov_line_coverage(lcov_path: Path, fail_under_lines: float) -> int:
 
     normalized_text, total_lines, covered_lines, uncovered_by_file = _normalize_lcov_records(
         lcov_path.read_text(encoding="utf-8"),
+        repo_root=Path(__file__).resolve().parent.parent,
     )
     lcov_path.write_text(normalized_text, encoding="utf-8")
     if total_lines == 0:

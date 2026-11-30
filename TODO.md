@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 277 Closed Issues | 81 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 278 Closed Issues | 80 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -37,7 +37,7 @@
 > `#719`, `#720`, `#721`, `#722`, `#723`, `#724`, `#725`, epic `#715`, `#741`, and `#748`, assigned `#671` to
 > Future Features, and rebalanced v1.4.2-v1.4.4 by shifting `#742` and `#751` to v1.4.3 and `#750` to v1.4.4;
 > 2026-11-26 closed `#590`; 2026-11-30 closed `#749`, added `#761`, `#762`, and `#767` under `#587` in v1.4.2,
-> and audited all 107 open issues across v1.4.2-v1.8.1 and Future Features)
+> audited all 107 open issues across v1.4.2-v1.8.1 and Future Features, and closed `#767`)
 
 ______________________________________________________________________
 
@@ -839,6 +839,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#749](https://github.com/bdperkin/findfmt/issues/749)** - ci(quality): enforce parity between
   `.pre-commit-config.yaml` hooks and `tools/quality_steps.py` with mapping and allow/skip tests (Closed:
   2026-11-30 via PR [#766](https://github.com/bdperkin/findfmt/pull/766))
+- [x] **[#767](https://github.com/bdperkin/findfmt/issues/767)** - ci(codecov): fix incomplete Codecov
+  reporting for Flags, Components, and Test Analytics (Closed: 2026-11-30 via PR
+  [#769](https://github.com/bdperkin/findfmt/pull/769))
 
 ______________________________________________________________________
 
@@ -852,12 +855,6 @@ when picking up work.
 
 ### 2.1. High Priority / Quick Wins
 
-- [ ] **[#767](https://github.com/bdperkin/findfmt/issues/767)** - ci(codecov): fix incomplete Codecov
-  reporting for Flags, Components, and Test Analytics *(Epic:
-  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
-  | Milestone: v1.4.2)* - **Value:** Medium | **Effort:** S - **Rationale:** Resolves missing `rust` flag and
-  `findfmt_rs`/`core`/`formatters` component reporting on Codecov, aligns `after_n_builds` with the CI matrix,
-  and separates Test Analytics upload names.
 - [ ] **[#597](https://github.com/bdperkin/findfmt/issues/597)** - sec(ci): integrate cargo-audit, cargo-deny,
   pip-audit, and Dependabot Cargo ecosystem updates into CI workflows *(Rank: 17 | Epic:
   [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
@@ -1347,10 +1344,9 @@ natively on GitHub.
 
 - [ ] **[#587](https://github.com/bdperkin/findfmt/issues/587)** - [Epic] Hybrid Quality Assurance: Unified
   Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation *(Milestone: v1.4.2 | Open
-  sub-issues: 4)* - [#731](https://github.com/bdperkin/findfmt/issues/731),
+  sub-issues: 3)* - [#731](https://github.com/bdperkin/findfmt/issues/731),
   [#761](https://github.com/bdperkin/findfmt/issues/761),
-  [#762](https://github.com/bdperkin/findfmt/issues/762),
-  [#767](https://github.com/bdperkin/findfmt/issues/767)
+  [#762](https://github.com/bdperkin/findfmt/issues/762)
 - [ ] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
   Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts *(Milestone: v1.4.3 | Open
   sub-issues: 2)* - [#593](https://github.com/bdperkin/findfmt/issues/593),
@@ -1509,7 +1505,7 @@ suppression auditing and config consolidation (#594, #742, #751) and v1.4.4 CI m
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.2          | Hybrid Quality Assurance: Dual Python/Rust Linters, Coverage & Pre-Commit                                          | 5           |
+| v1.4.2          | Hybrid Quality Assurance: Dual Python/Rust Linters, Coverage & Pre-Commit                                          | 4           |
 | v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 5           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 5           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 4           |

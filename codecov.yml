@@ -3,7 +3,6 @@
 codecov:
   require_ci_to_pass: true
   notify:
-    after_n_builds: 15
     wait_for_ci: true
 
 coverage:
@@ -47,47 +46,91 @@ comment:
 
 component_management:
   individual_components:
-    - component_id: findfmt_rs
-      name: findfmt_rs
+    - component_id: py_classifier
+      name: py_classifier
       paths:
-        - findfmt_rs/src/**
-    - component_id: core
-      name: core
+        - src/findfmt/classifier.py
+        - src/findfmt/metadata.py
+        - src/findfmt/sizes.py
+    - component_id: py_cli
+      name: py_cli
+      paths:
+        - src/findfmt/__main__.py
+        - src/findfmt/cli/**
+        - src/findfmt/diagnostics.py
+        - src/findfmt/entrypoints.py
+        - src/findfmt/summary.py
+        - src/findfmt/terminal.py
+    - component_id: py_core
+      name: py_core
       paths:
         - src/findfmt/__init__.py
         - src/findfmt/_fallback.py
         - src/findfmt/core.py
         - src/findfmt/exceptions.py
         - src/findfmt/i18n.py
-    - component_id: classifier
-      name: classifier
-      paths:
-        - src/findfmt/classifier.py
-        - src/findfmt/metadata.py
-        - src/findfmt/sizes.py
-        - src/findfmt/utils/**
-    - component_id: traversal
-      name: traversal
-      paths:
-        - src/findfmt/traversal/**
-        - src/findfmt/parsers/**
-    - component_id: formatters
-      name: formatters
+    - component_id: py_formatters
+      name: py_formatters
       paths:
         - src/findfmt/formatters/**
-    - component_id: cli
-      name: cli
-      paths:
-        - src/findfmt/cli/**
-        - src/findfmt/__main__.py
-        - src/findfmt/diagnostics.py
-        - src/findfmt/entrypoints.py
-        - src/findfmt/summary.py
-        - src/findfmt/terminal.py
-    - component_id: models
-      name: models
+    - component_id: py_models
+      name: py_models
       paths:
         - src/findfmt/models.py
+    - component_id: py_parsers
+      name: py_parsers
+      paths:
+        - src/findfmt/parsers/**
+    - component_id: py_traversal
+      name: py_traversal
+      paths:
+        - src/findfmt/traversal/**
+    - component_id: py_utils
+      name: py_utils
+      paths:
+        - src/findfmt/utils/**
+    - component_id: rs_classifier
+      name: rs_classifier
+      paths:
+        - findfmt_rs/src/classifier.rs
+        - findfmt_rs/src/classifier_helpers.rs
+        - findfmt_rs/src/header.rs
+        - findfmt_rs/src/metadata.rs
+        - findfmt_rs/src/mime.rs
+        - findfmt_rs/src/shebang.rs
+        - findfmt_rs/src/tags.rs
+    - component_id: rs_core
+      name: rs_core
+      paths:
+        - findfmt_rs/src/fuzz_entrypoints.rs
+        - findfmt_rs/src/lib.rs
+        - findfmt_rs/src/py_bridge.rs
+        - findfmt_rs/src/py_paths.rs
+    - component_id: rs_glob
+      name: rs_glob
+      paths:
+        - findfmt_rs/src/gitignore.rs
+        - findfmt_rs/src/glob_case.rs
+        - findfmt_rs/src/glob_nfa.rs
+        - findfmt_rs/src/glob_u32.rs
+        - findfmt_rs/src/ignore_stack.rs
+        - findfmt_rs/src/patterns.rs
+    - component_id: rs_walker
+      name: rs_walker
+      paths:
+        - findfmt_rs/src/py_walker.rs
+        - findfmt_rs/src/py_walker_config.rs
+        - findfmt_rs/src/py_walker_item.rs
+        - findfmt_rs/src/py_walker_root.rs
+        - findfmt_rs/src/sorting.rs
+        - findfmt_rs/src/walker.rs
+        - findfmt_rs/src/walker_descent.rs
+        - findfmt_rs/src/walker_filter.rs
+        - findfmt_rs/src/walker_prune.rs
+        - findfmt_rs/src/walker_prune_inspect.rs
+        - findfmt_rs/src/walker_sort.rs
+        - findfmt_rs/src/walker_step.rs
+        - findfmt_rs/src/walker_types.rs
 
 ignore:
   - tests/**/*
