@@ -173,6 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     def _expected_version() -> str | None:
+        """Extract the expected package version from --wheel or --sdist when given."""
         if args.wheel is not None:
             return wheel_version(args.wheel)
 

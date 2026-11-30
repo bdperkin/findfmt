@@ -76,13 +76,37 @@ def extract_documented_config_table(repo: Path = REPO_ROOT) -> dict[str, str]:
     }
 
 
+def _check_wrapper_scripts_parity(
+    repo: Path,
+    help_all_text: str,
+    readme_text: str,
+    cli_ref_text: str,
+) -> list[str]:
+    """Verify every `[project.scripts]` wrapper command appears in help, README, and CLI docs."""
+    with (repo / "pyproject.toml").open("rb") as f:
+        scripts = set(tomllib.load(f)["project"]["scripts"]) - {"findfmt"}
+
+    errors: list[str] = []
+    for doc_name, full_text in (
+        ("--help-all", help_all_text),
+        ("README.md", readme_text),
+        ("docs/source/cli/index.md", cli_ref_text),
+    ):
+        missing_scripts = sorted(s for s in scripts if s not in full_text)
+        if missing_scripts:
+            errors.append(f"{doc_name}: missing wrapper commands {missing_scripts}")
+
+    return errors
+
+
 def _check_cli_options_parity(repo: Path, options: dict[str, set[str]]) -> list[str]:
     """Verify every registered CLI option is documented across help, README, and CLI docs."""
     readme_text = (repo / "README.md").read_text(encoding="utf-8")
     readme_table = readme_text.split("## 4. CLI Options", 1)[1].split("\n## ", 1)[0]
     cli_ref_text = (repo / "docs" / "source" / "cli" / "index.md").read_text(encoding="utf-8")
+    help_all_text = get_help_all()
     documents = {
-        "--help-all": get_help_all(),
+        "--help-all": help_all_text,
         "README.md (## 4. CLI Options)": readme_table,
         "docs/source/cli/index.md": cli_ref_text,
     }
@@ -101,18 +125,7 @@ def _check_cli_options_parity(repo: Path, options: dict[str, set[str]]) -> list[
         if unknown:
             errors.append(f"{doc_name}: names unregistered flags {unknown}")
 
-    with (repo / "pyproject.toml").open("rb") as f:
-        scripts = set(tomllib.load(f)["project"]["scripts"]) - {"findfmt"}
-
-    for doc_name, full_text in (
-        ("--help-all", documents["--help-all"]),
-        ("README.md", readme_text),
-        ("docs/source/cli/index.md", cli_ref_text),
-    ):
-        missing_scripts = sorted(s for s in scripts if s not in full_text)
-        if missing_scripts:
-            errors.append(f"{doc_name}: missing wrapper commands {missing_scripts}")
-
+    errors.extend(_check_wrapper_scripts_parity(repo, help_all_text, readme_text, cli_ref_text))
     return errors
 
 
@@ -172,8 +185,8 @@ def _check_top_level_markdown_flags(repo: Path, options: dict[str, set[str]]) ->
     return errors
 
 
-def _check_module_paths_and_tools_inventory(repo: Path) -> list[str]:
-    """Verify referenced module paths exist on disk and ``tools/*.py`` is cataloged in AGENTS.md."""
+def _check_referenced_repo_paths(repo: Path) -> list[str]:
+    """Verify code-span repository paths in AGENTS.md and SECURITY.md exist on disk."""
     errors: list[str] = []
     for filename in ("AGENTS.md", "SECURITY.md"):
         text = (repo / filename).read_text(encoding="utf-8")
@@ -188,6 +201,12 @@ def _check_module_paths_and_tools_inventory(repo: Path) -> list[str]:
             elif not (repo / normalized).exists():
                 errors.append(f"{filename}: referenced path `{candidate}` does not exist")
 
+    return errors
+
+
+def _check_module_paths_and_tools_inventory(repo: Path) -> list[str]:
+    """Verify referenced module paths exist on disk and ``tools/*.py`` is cataloged in AGENTS.md."""
+    errors = _check_referenced_repo_paths(repo)
     agents_text = (repo / "AGENTS.md").read_text(encoding="utf-8")
     tools_section = agents_text.split("- `tools/`:", 1)[1].split("\n- `tests/`:", 1)[0]
     documented_tools = {span for span in CODE_SPAN_PATTERN.findall(tools_section) if span.endswith(".py")}

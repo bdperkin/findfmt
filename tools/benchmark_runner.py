@@ -133,6 +133,7 @@ def _run_single_traversal(  # noqa: PLR0913 - wide CLI/config signature
         formatter = fmt_factories.get(output_format, TextFormatter)()
 
         def _counting_stream() -> Iterator[FileInfo]:
+            """Yield classified records while counting matched files."""
             nonlocal files_count
             for item in find_fn(config):
                 files_count += 1
@@ -164,6 +165,15 @@ def _run_single_traversal(  # noqa: PLR0913 - wide CLI/config signature
         rss_mb,
         backend_label,
     )
+
+
+def _average_field(results: list[BenchmarkMetric], attr: str) -> float:
+    """Compute arithmetic mean of a numeric BenchmarkMetric field."""
+    total = 0.0
+    for item in results:
+        total += float(getattr(item, attr))
+
+    return total / len(results)
 
 
 def measure_traversal(  # noqa: PLR0913 - wide CLI/config signature
@@ -203,19 +213,18 @@ def measure_traversal(  # noqa: PLR0913 - wide CLI/config signature
         )
         for _ in range(max(1, runs))
     ]
-    cnt = len(results)
     first = results[0]
     return BenchmarkMetric(
         tier_name,
         first.target_path,
         first.files_count,
         first.dirs_count,
-        sum(r.duration_seconds for r in results) / cnt,
-        sum(r.files_per_sec for r in results) / cnt,
-        sum(r.dirs_per_sec for r in results) / cnt,
-        sum(r.first_file_latency_ms for r in results) / cnt,
-        int(sum(r.peak_memory_bytes for r in results) / cnt),
-        sum(r.peak_memory_mb for r in results) / cnt,
-        sum(r.peak_rss_mb for r in results) / cnt,
+        _average_field(results, "duration_seconds"),
+        _average_field(results, "files_per_sec"),
+        _average_field(results, "dirs_per_sec"),
+        _average_field(results, "first_file_latency_ms"),
+        int(_average_field(results, "peak_memory_bytes")),
+        _average_field(results, "peak_memory_mb"),
+        _average_field(results, "peak_rss_mb"),
         first.backend,
     )

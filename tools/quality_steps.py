@@ -102,12 +102,12 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "Ssort Statement Order Check",
         ("uvx", "--from", "ssort==0.19.0", "ssort", "--check", "src", "tests", "tools"),
     ),
-    ("Interrogate Docstrings", ("uv", "run", "interrogate", "src")),
+    ("Interrogate Docstrings", ("uv", "run", "interrogate", "src", "tools")),
     ("Pylint Duplicate Code", ("uv", "run", "pylint", "src", "tools")),
-    ("Radon Cyclomatic Complexity", ("uv", "run", "radon", "cc", "src", "-s", "-a")),
-    ("Xenon Complexity Assertions", ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src")),
+    ("Radon Cyclomatic Complexity", ("uv", "run", "radon", "cc", "src", "tools", "-s", "-a")),
+    ("Xenon Complexity Assertions", ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src", "tools")),
     ("Deptry Dependencies", ("uv", "run", "deptry", ".")),
-    ("Vulture Dead Code", ("uv", "run", "vulture", "src")),
+    ("Vulture Dead Code", ("uv", "run", "vulture", "src", "tools")),
     (
         "YAML Formatter Check",
         ("uvx", "--from", "yamlfix==1.19.1", "yamlfix", "--check", *TRACKED_YAML_TARGETS),
@@ -241,6 +241,13 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+def _prepend_cargo_bin_to_path(current_path: str, cargo_bin_dir: Path) -> str:
+    """Ensure `cargo_bin_dir` leads `current_path` without duplicate entries."""
+    cargo_bin_str = str(cargo_bin_dir)
+    path_parts = [p for p in current_path.split(os.pathsep) if p and p != cargo_bin_str]
+    return os.pathsep.join([cargo_bin_str, *path_parts])
+
+
 def prepare_step_execution(
     cmd: Sequence[str],
     *,
@@ -254,13 +261,8 @@ def prepare_step_execution(
 
     env = dict(base_env) if base_env is not None else dict(os.environ)
     cargo_bin_dir = (home_dir or Path.home()) / ".cargo" / "bin"
-    current_path = env.get("PATH", "")
     if cargo_bin_dir.is_dir():
-        cargo_bin_str = str(cargo_bin_dir)
-        path_parts = [p for p in current_path.split(os.pathsep) if p]
-        if not path_parts or path_parts[0] != cargo_bin_str:
-            deduped = [p for p in path_parts if p != cargo_bin_str]
-            env["PATH"] = os.pathsep.join([cargo_bin_str, *deduped])
+        env["PATH"] = _prepend_cargo_bin_to_path(env.get("PATH", ""), cargo_bin_dir)
 
     resolved_cargo = shutil.which("cargo", path=env.get("PATH"))
     if resolved_cargo is not None:

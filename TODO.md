@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 279 Closed Issues | 82 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 280 Closed Issues | 81 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -38,7 +38,7 @@
 > Future Features, and rebalanced v1.4.2-v1.4.4 by shifting `#742` and `#751` to v1.4.3 and `#750` to v1.4.4;
 > 2026-11-26 closed `#590`; 2026-11-30 closed `#749`, added `#761`, `#762`, and `#767` under `#587` in v1.4.2,
 > audited all 107 open issues across v1.4.2-v1.8.1 and Future Features, closed `#767`, added `#770`, `#771`,
-> and `#773` under `#595` in v1.4.4, and closed `#761`)
+> and `#773` under `#595` in v1.4.4, and closed `#761` and `#762`)
 
 ______________________________________________________________________
 
@@ -846,6 +846,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#761](https://github.com/bdperkin/findfmt/issues/761)** - chore(rust): evaluate and adopt Rust-native
   code quality, formatting, linting, and dependency hygiene tooling (Closed: 2026-11-30 via PR
   [#774](https://github.com/bdperkin/findfmt/pull/774))
+- [x] **[#762](https://github.com/bdperkin/findfmt/issues/762)** - chore(lint): expand vulture, xenon, and
+  interrogate static analysis scope to include tools/ (Closed: 2026-11-30 via PR
+  [#775](https://github.com/bdperkin/findfmt/pull/775))
 
 ______________________________________________________________________
 
@@ -882,13 +885,6 @@ when picking up work.
   Rust extension nor the pure-Python fallback regresses on any OS or Python version.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#762](https://github.com/bdperkin/findfmt/issues/762)** - chore(lint): expand vulture, xenon, and
-  interrogate static analysis scope to include tools/ *(Epic:
-  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
-  | Milestone: v1.4.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns dead-code (`vulture`),
-  cyclomatic complexity (`xenon`), and docstring (`interrogate`) enforcement on `tools/` with existing `ruff`,
-  `ty`, and `pylint` coverage while keeping `tests/` excluded.
 
 - [ ] **[#593](https://github.com/bdperkin/findfmt/issues/593)** - build(docker): update multi-stage
   Dockerfile and container smoke tests for hybrid uv + rustup wheel builds *(Rank: 35 | Epic:
@@ -1362,8 +1358,7 @@ natively on GitHub.
 
 - [ ] **[#587](https://github.com/bdperkin/findfmt/issues/587)** - [Epic] Hybrid Quality Assurance: Unified
   Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation *(Milestone: v1.4.2 | Open
-  sub-issues: 2)* - [#731](https://github.com/bdperkin/findfmt/issues/731),
-  [#762](https://github.com/bdperkin/findfmt/issues/762)
+  sub-issues: 1)* - [#731](https://github.com/bdperkin/findfmt/issues/731)
 - [ ] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
   Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts *(Milestone: v1.4.3 | Open
   sub-issues: 2)* - [#593](https://github.com/bdperkin/findfmt/issues/593),

@@ -115,6 +115,7 @@ def _sanitize_po_locations(file_path: Path, root: Path = PROJECT_ROOT) -> None:
     pattern = re.compile(r"(^#: |\s)(?:[A-Za-z]:[\\/]|/)[^\s:]*?[\\/](src[\\/][^\s:]+:\d+)")
 
     def _repl(m: re.Match[str]) -> str:
+        """Normalize matched absolute source path prefixes to POSIX relative paths."""
         prefix = str(m.group(1))
         rel = str(m.group(2)).replace("\\", "/")
         return f"{prefix}{rel}"
@@ -250,6 +251,34 @@ def prune_untranslated_obsolete(po_path: Path) -> int:
     return len(blocks) - len(kept)
 
 
+def _sanitize_and_prune_locale_pos(locale_dir: Path, domain: str, *, prune: bool = True) -> None:
+    """Normalize relative locations and optionally prune empty obsolete entries across PO files."""
+    for po_path in locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"):
+        _sanitize_po_locations(po_path, root=PROJECT_ROOT)
+        if prune:
+            prune_untranslated_obsolete(po_path)
+
+
+def _update_catalogs_with_msgmerge(
+    msgmerge_bin: str,
+    locale_dir: Path,
+    domain: str,
+    cmd_pot: str,
+    cwd: Path | None,
+) -> int:
+    """Update existing PO catalogs sequentially using GNU msgmerge."""
+    for po_path in locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"):
+        cmd_target = _to_rel_path_str(po_path) if cwd else str(po_path)
+        proc = subprocess.run([msgmerge_bin, "--update", cmd_target, cmd_pot], cwd=cwd, check=False)
+        if proc.returncode != 0:
+            return proc.returncode
+
+        _sanitize_po_locations(po_path, root=PROJECT_ROOT)
+        prune_untranslated_obsolete(po_path)
+
+    return 0
+
+
 def update_catalogs(
     pot_file: Path = DEFAULT_POT_FILE,
     locale_dir: Path = DEFAULT_LOCALE_DIR,
@@ -269,29 +298,15 @@ def update_catalogs(
         cmd = [pybabel_bin, "update", "-i", cmd_pot, "-d", cmd_locale, "-D", domain]
         proc = subprocess.run(cmd, cwd=cwd, check=False)
         if proc.returncode == 0:
-            for po_path in locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"):
-                _sanitize_po_locations(po_path, root=PROJECT_ROOT)
-                prune_untranslated_obsolete(po_path)
+            _sanitize_and_prune_locale_pos(locale_dir, domain)
 
         return proc.returncode
 
     msgmerge_bin = shutil.which("msgmerge")
     if msgmerge_bin is not None:
-        for po_path in locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"):
-            cmd_target = _to_rel_path_str(po_path) if cwd else str(po_path)
-            cmd = [msgmerge_bin, "--update", cmd_target, cmd_pot]
-            proc = subprocess.run(cmd, cwd=cwd, check=False)
-            if proc.returncode != 0:
-                return proc.returncode
+        return _update_catalogs_with_msgmerge(msgmerge_bin, locale_dir, domain, cmd_pot, cwd)
 
-            _sanitize_po_locations(po_path, root=PROJECT_ROOT)
-            prune_untranslated_obsolete(po_path)
-
-        return 0
-
-    for po_path in locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"):
-        _sanitize_po_locations(po_path, root=PROJECT_ROOT)
-
+    _sanitize_and_prune_locale_pos(locale_dir, domain, prune=False)
     sys.stderr.write("Warning: Neither 'pybabel' nor 'msgmerge' found for catalog updates.\n")
     return 0
 
