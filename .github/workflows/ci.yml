@@ -263,6 +263,10 @@ jobs:
           - os: ubuntu-latest
             python-version: 3.16-dev
             experimental: true
+    env:
+      CODECOV_FAIL_CI: >-
+        ${{ github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -324,7 +328,9 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
         with:
           files: ./coverage.xml
-          fail_ci_if_error: false
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: unittests
           name: ${{ matrix.os }}-py${{ matrix.python-version }}
@@ -333,7 +339,9 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
         with:
           files: ./rust-lcov.info
-          fail_ci_if_error: false
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: rust
           name: ${{ matrix.os }}-py${{ matrix.python-version }}-rust
@@ -342,9 +350,10 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
         with:
           files: ./junit.xml
-          fail_ci_if_error: false
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
-          flags: unittests
-          name: ${{ matrix.os }}-py${{ matrix.python-version }}
+          name: ${{ matrix.os }}-py${{ matrix.python-version }}-tests
         if: ${{ !cancelled() && !matrix.experimental }}

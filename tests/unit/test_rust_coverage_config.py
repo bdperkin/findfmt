@@ -39,8 +39,9 @@ def _load_yaml(rel_path: str) -> dict[str, Any]:
 
 
 def test_codecov_yml_enforces_100_percent_python_and_rust_coverage() -> None:
-    """Verify codecov.yml tracks findfmt_rs, defines rust flag, and enforces 100% targets (#590)."""
+    """Verify codecov.yml tracks py_*/rs_* components, rust flag, and 100% targets (#590, #767)."""
     cfg = _load_yaml("codecov.yml")
+    assert cfg["codecov"]["notify"] == {"wait_for_ci": True}
 
     status = cfg["coverage"]["status"]
     for proj_key in ("default", "python", "rust"):
@@ -53,8 +54,21 @@ def test_codecov_yml_enforces_100_percent_python_and_rust_coverage() -> None:
     assert status["patch"]["default"]["threshold"] == "0%"
 
     components = {c["component_id"]: c for c in cfg["component_management"]["individual_components"]}
-    assert "findfmt_rs" in components
-    assert components["findfmt_rs"]["paths"] == ["findfmt_rs/src/**"]
+    assert "findfmt_rs" not in components
+    assert {
+        "py_classifier",
+        "py_cli",
+        "py_core",
+        "py_formatters",
+        "py_models",
+        "py_parsers",
+        "py_traversal",
+        "py_utils",
+        "rs_classifier",
+        "rs_core",
+        "rs_glob",
+        "rs_walker",
+    } == set(components)
 
     flags = cfg["flags"]
     assert flags["unittests"]["paths"] == ["src/findfmt"]
@@ -96,15 +110,35 @@ def test_ci_test_matrix_integrates_cross_os_dual_python_and_rust_coverage() -> N
     assert collect_step["run"] == "uv run python tools/rust_coverage.py --pytest-cov"
     assert collect_step["if"] == "${{ steps.setup-python.outcome == 'success' }}"
 
+    expected_fail_expr = (
+        "${{ github.event_name != 'pull_request' || "
+        "github.event.pull_request.head.repo.full_name == github.repository }}"
+    )
+    assert " ".join(str(job["env"]["CODECOV_FAIL_CI"]).split()) == expected_fail_expr
     py_upload = next(s for s in steps if s.get("name") == "Upload Coverage to Codecov")
     assert py_upload["with"]["files"] == "./coverage.xml"
     assert py_upload["with"]["flags"] == "unittests"
+    assert py_upload["with"]["disable_search"] is True
+    assert py_upload["with"]["handle_no_reports_found"] is True
+    assert py_upload["with"]["fail_ci_if_error"] == "${{ env.CODECOV_FAIL_CI == 'true' }}"
 
     rs_upload = next(s for s in steps if s.get("name") == "Upload Rust Coverage to Codecov")
     assert re.fullmatch(r"codecov/codecov-action@[0-9a-f]{40}", str(rs_upload["uses"]))
     assert rs_upload["with"]["files"] == "./rust-lcov.info"
     assert rs_upload["with"]["flags"] == "rust"
+    assert rs_upload["with"]["disable_search"] is True
+    assert rs_upload["with"]["handle_no_reports_found"] is True
+    assert rs_upload["with"]["fail_ci_if_error"] == "${{ env.CODECOV_FAIL_CI == 'true' }}"
     assert rs_upload["if"] == "${{ !matrix.experimental }}"
+
+    tr_upload = next(s for s in steps if s.get("name") == "Upload Test Results to Codecov (Test Analytics)")
+    assert tr_upload["with"]["files"] == "./junit.xml"
+    assert tr_upload["with"]["report_type"] == "test_results"
+    assert tr_upload["with"]["disable_search"] is True
+    assert tr_upload["with"]["handle_no_reports_found"] is True
+    assert tr_upload["with"]["fail_ci_if_error"] == "${{ env.CODECOV_FAIL_CI == 'true' }}"
+    assert "flags" not in tr_upload["with"]
+    assert tr_upload["with"]["name"] == "${{ matrix.os }}-py${{ matrix.python-version }}-tests"
 
 
 def test_default_ignore_regex_keeps_fuzz_entrypoints_and_skips_tests() -> None:
@@ -156,7 +190,11 @@ def test_collect_rust_coverage_pipeline_and_failure_modes(
     """Verify collect_rust_coverage orchestrates commands, --pytest-cov, and LCOV line thresholds."""
     lcov_out = tmp_path / "rust-lcov.info"
     lcov_out.write_text(
-        "TN:\nSF:findfmt_rs/src/lib.rs\nDA:10,4\nDA:11,2\nLF:5\nLH:3\nend_of_record\n",
+        "TN:\n"
+        "SF:/home/runner/work/findfmt/findfmt/findfmt_rs/src/lib.rs\n"
+        "DA:10,4\nDA:11,2\nLF:5\nLH:3\nend_of_record\n"
+        r"SF:D:\a\findfmt\findfmt\findfmt_rs\src\walker.rs" + "\n"
+        "DA:20,1\nLF:9\nLH:0\nend_of_record\n",
         encoding="utf-8",
     )
     recorded_cmds: list[list[str]] = []
@@ -181,6 +219,8 @@ def test_collect_rust_coverage_pipeline_and_failure_modes(
     pytest_cmd = next(c for c in recorded_cmds if "pytest" in c)
     assert "--no-cov" not in pytest_cmd
     normalized = lcov_out.read_text(encoding="utf-8")
+    assert "SF:findfmt_rs/src/lib.rs\n" in normalized
+    assert "SF:findfmt_rs/src/walker.rs\n" in normalized
     assert "LF:2\nLH:2\nend_of_record" in normalized
 
     recorded_cmds.clear()

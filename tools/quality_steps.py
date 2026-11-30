@@ -212,6 +212,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Gettext Catalog Validation", ("uv", "run", "python", "-m", "tools.i18n", "validate")),
     ("Suppression Audit", ("uv", "run", "python", "tools/suppression_auditor.py")),
     ("Pre-Commit Dependency Sync", ("uv", "run", "python", "tools/sync_pre_commit_deps.py")),
+    ("Codecov Component Sync", ("uv", "run", "python", "tools/sync_codecov_components.py")),
     ("CLI & Markdown Docs SoT Sync", ("uv", "run", "python", "tools/sync_cli_docs.py")),
     ("UV Dependency Audit", ("uv", "audit", "--preview-features", "audit-command")),
 )
