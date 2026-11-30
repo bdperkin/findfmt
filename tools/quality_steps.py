@@ -81,7 +81,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "pyproject-fmt==2.31.2",
+            "pyproject-fmt==2.31.3",
             "pyproject-fmt",
             "--check",
             "--max-supported-python",
@@ -174,11 +174,11 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "DjLint Jinja Format Check",
-        ("uvx", "--from", "djlint==1.54.0", "djlint", "--profile=jinja", "--check", "docs/source/_templates"),
+        ("uvx", "--from", "djlint==1.54.2", "djlint", "--profile=jinja", "--check", "docs/source/_templates"),
     ),
     (
         "DjLint Jinja Linter",
-        ("uvx", "--from", "djlint==1.54.0", "djlint", "--profile=jinja", "--lint", "docs/source/_templates"),
+        ("uvx", "--from", "djlint==1.54.2", "djlint", "--profile=jinja", "--lint", "docs/source/_templates"),
     ),
     ("Markdown Format Check", ("uv", "run", "mdformat", "--check", *MARKDOWN_TARGETS)),
     (
