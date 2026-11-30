@@ -115,7 +115,9 @@ def test_classifiers_match_required_ci_matrix() -> None:
     experimental = {str(e["python-version"]) for e in matrix.get("include", []) if e.get("experimental")}
     gating = {str(v) for v in matrix["python-version"]} - experimental
 
-    assert "continue-on-error" not in job, "test-matrix must not set job-level continue-on-error"
+    assert job.get("continue-on-error") == NON_GATING_EXPR, (
+        "test-matrix job-level continue-on-error must isolate experimental entries only (#731)"
+    )
     for step in job["steps"]:
         if "continue-on-error" in step:
             assert step["continue-on-error"] == NON_GATING_EXPR, (

@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 280 Closed Issues | 81 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 282 Closed Issues | 80 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -38,7 +38,7 @@
 > Future Features, and rebalanced v1.4.2-v1.4.4 by shifting `#742` and `#751` to v1.4.3 and `#750` to v1.4.4;
 > 2026-11-26 closed `#590`; 2026-11-30 closed `#749`, added `#761`, `#762`, and `#767` under `#587` in v1.4.2,
 > audited all 107 open issues across v1.4.2-v1.8.1 and Future Features, closed `#767`, added `#770`, `#771`,
-> and `#773` under `#595` in v1.4.4, and closed `#761` and `#762`)
+> and `#773` under `#595` in v1.4.4, and closed `#761`, `#762`, `#731`, and epic `#587`)
 
 ______________________________________________________________________
 
@@ -849,6 +849,12 @@ Note: Ordered chronologically by completion date.
 - [x] **[#762](https://github.com/bdperkin/findfmt/issues/762)** - chore(lint): expand vulture, xenon, and
   interrogate static analysis scope to include tools/ (Closed: 2026-11-30 via PR
   [#775](https://github.com/bdperkin/findfmt/pull/775))
+- [x] **[#731](https://github.com/bdperkin/findfmt/issues/731)** - ci(mergify): evaluate single ci-gate fan-in
+  status check and two-tier merge queue (Closed: 2026-11-30 via PR
+  [#776](https://github.com/bdperkin/findfmt/pull/776))
+- [x] **[#587](https://github.com/bdperkin/findfmt/issues/587)** - [Epic] Hybrid Quality Assurance: Unified
+  Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation (Closed: 2026-11-30 via PR
+  [#776](https://github.com/bdperkin/findfmt/pull/776))
 
 ______________________________________________________________________
 
@@ -1042,14 +1048,6 @@ when picking up work.
   [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
   | Milestone: v1.4.4)* - **Value:** High | **Effort:** L - **Rationale:** Automates building and publishing
   pre-compiled binary wheels for Linux, macOS, and Windows plus sdist/fallback.
-
-- [ ] **[#731](https://github.com/bdperkin/findfmt/issues/731)** - ci(mergify): evaluate single ci-gate fan-in
-  status check and two-tier merge queue *(Epic:
-  [[Epic] Hybrid Quality Assurance: Unified Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation](https://github.com/bdperkin/findfmt/issues/587)
-  | Milestone: v1.4.2)* - **Value:** Low | **Effort:** S - **Rationale:** Evaluates replacing hardcoded matrix
-  check names in branch protection and `.mergify.yml` with a single `CI Gate` job and assesses two-tier queue
-  trade-offs now that [#729](https://github.com/bdperkin/findfmt/issues/729) and
-  [#730](https://github.com/bdperkin/findfmt/issues/730) have landed.
 
 - [ ] **[#773](https://github.com/bdperkin/findfmt/issues/773)** - chore(rust): remove unused ignore crate
   dependency and regenerate THIRD_PARTY_LICENSES.md *(Epic:
@@ -1356,9 +1354,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#587](https://github.com/bdperkin/findfmt/issues/587)** - [Epic] Hybrid Quality Assurance: Unified
-  Python/Rust Static Analysis, Dual Code Coverage & Pre-Commit Automation *(Milestone: v1.4.2 | Open
-  sub-issues: 1)* - [#731](https://github.com/bdperkin/findfmt/issues/731)
 - [ ] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
   Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts *(Milestone: v1.4.3 | Open
   sub-issues: 2)* - [#593](https://github.com/bdperkin/findfmt/issues/593),

@@ -15,32 +15,14 @@ queue_rules:
       - check-success = pre-commit.ci - pr
       - check-success = CodeRabbit
       - check-success = codecov/project
-      - check-success = Code Quality & Gatekeeping
+      - check-success = CI Gate
       - check-success = Validate Conventional Commit PR Title
       - check-success = Build Documentation
       - check-success = CodeQL Security Analysis
       - check-success = Dependency Review
       - check-success = Lint Prose (Vale)
-      - check-success = Package Metadata & Wheel Contents
-      - check-success = Container Smoke Test
       - check-success = Performance Benchmarks
-      - check-success = Dependency Smoke Matrix (lowest-direct - disallow)
-      - check-success = Dependency Smoke Matrix (highest - allow)
-      - check-success = Test (ubuntu-latest - Python 3.11)
-      - check-success = Test (ubuntu-latest - Python 3.12)
-      - check-success = Test (ubuntu-latest - Python 3.13)
-      - check-success = Test (ubuntu-latest - Python 3.14)
-      - check-success = Test (ubuntu-latest - Python 3.15)
-      - check-success = Test (macos-latest - Python 3.11)
-      - check-success = Test (macos-latest - Python 3.15)
-      - check-success = Test (windows-latest - Python 3.11)
-      - check-success = Test (windows-latest - Python 3.15)
-      - check-success = Packaging Smoke Test (ubuntu-latest - Python 3.11)
-      - check-success = Packaging Smoke Test (ubuntu-latest - Python 3.15)
-      - check-success = Packaging Smoke Test (macos-latest - Python 3.11)
-      - check-success = Packaging Smoke Test (macos-latest - Python 3.15)
-      - check-success = Packaging Smoke Test (windows-latest - Python 3.11)
-      - check-success = Packaging Smoke Test (windows-latest - Python 3.15)
+      - check-success = Rust Proptest & Fuzz Targets
     merge_conditions:
       - base = main
       - -draft
@@ -49,31 +31,13 @@ queue_rules:
       - '#review-threads-unresolved = 0'
       - check-success = pre-commit.ci - pr
       - check-success = codecov/project
-      - check-success = Code Quality & Gatekeeping
+      - check-success = CI Gate
       - check-success = Build Documentation
       - check-success = CodeQL Security Analysis
       - check-success = Dependency Review
       - check-success = Lint Prose (Vale)
-      - check-success = Package Metadata & Wheel Contents
-      - check-success = Container Smoke Test
       - check-success = Performance Benchmarks
-      - check-success = Dependency Smoke Matrix (lowest-direct - disallow)
-      - check-success = Dependency Smoke Matrix (highest - allow)
-      - check-success = Test (ubuntu-latest - Python 3.11)
-      - check-success = Test (ubuntu-latest - Python 3.12)
-      - check-success = Test (ubuntu-latest - Python 3.13)
-      - check-success = Test (ubuntu-latest - Python 3.14)
-      - check-success = Test (ubuntu-latest - Python 3.15)
-      - check-success = Test (macos-latest - Python 3.11)
-      - check-success = Test (macos-latest - Python 3.15)
-      - check-success = Test (windows-latest - Python 3.11)
-      - check-success = Test (windows-latest - Python 3.15)
-      - check-success = Packaging Smoke Test (ubuntu-latest - Python 3.11)
-      - check-success = Packaging Smoke Test (ubuntu-latest - Python 3.15)
-      - check-success = Packaging Smoke Test (macos-latest - Python 3.11)
-      - check-success = Packaging Smoke Test (macos-latest - Python 3.15)
-      - check-success = Packaging Smoke Test (windows-latest - Python 3.11)
-      - check-success = Packaging Smoke Test (windows-latest - Python 3.15)
+      - check-success = Rust Proptest & Fuzz Targets
 
 pull_request_rules:
   - name: Automatic merge queue for Renovate and pre-commit.ci bot PRs
@@ -91,7 +55,7 @@ pull_request_rules:
       - check-success = pre-commit.ci - pr
       - check-success = CodeRabbit
       - check-success = codecov/project
-      - check-success = Code Quality & Gatekeeping
+      - check-success = CI Gate
       - check-success = Validate Conventional Commit PR Title
     actions:
       queue:
@@ -113,7 +77,7 @@ pull_request_rules:
       - check-success = pre-commit.ci - pr
       - check-success = CodeRabbit
       - check-success = codecov/project
-      - check-success = Code Quality & Gatekeeping
+      - check-success = CI Gate
       - check-success = Validate Conventional Commit PR Title
     actions:
       queue:
