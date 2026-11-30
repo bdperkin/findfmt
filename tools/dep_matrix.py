@@ -9,7 +9,7 @@ import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -113,6 +113,22 @@ def is_prerelease_version(version: str) -> bool:
     return bool(_PRERELEASE_RE.search(version))
 
 
+def _collect_raw_dep_specs(data: dict[str, Any]) -> list[object]:
+    """Extract raw dependency specifier lists from project, test group, and uv constraints."""
+    raw_specs: list[object] = []
+    tool = data.get("tool")
+    uv_section = tool.get("uv") if isinstance(tool, dict) else None
+    for section, key in (
+        (data.get("project"), "dependencies"),
+        (data.get("dependency-groups"), "test"),
+        (uv_section, "constraint-dependencies"),
+    ):
+        if isinstance(section, dict) and isinstance(section.get(key), list):
+            raw_specs.extend(section[key])
+
+    return raw_specs
+
+
 def load_declared_bounds(pyproject_path: Path) -> dict[str, str]:
     """Load declared direct, test, and uv constraint specifiers from pyproject.toml."""
     if not pyproject_path.is_file():
@@ -121,22 +137,8 @@ def load_declared_bounds(pyproject_path: Path) -> dict[str, str]:
     with pyproject_path.open("rb") as f:
         data = tomllib.load(f)
 
-    raw_specs: list[object] = []
-    project = data.get("project", {})
-    if isinstance(project, dict) and isinstance(project.get("dependencies"), list):
-        raw_specs.extend(project["dependencies"])
-
-    groups = data.get("dependency-groups", {})
-    if isinstance(groups, dict) and isinstance(groups.get("test"), list):
-        raw_specs.extend(groups["test"])
-
-    tool = data.get("tool", {})
-    uv_cfg = tool.get("uv", {}) if isinstance(tool, dict) else {}
-    if isinstance(uv_cfg, dict) and isinstance(uv_cfg.get("constraint-dependencies"), list):
-        raw_specs.extend(uv_cfg["constraint-dependencies"])
-
     bounds: dict[str, str] = {}
-    for entry in raw_specs:
+    for entry in _collect_raw_dep_specs(data):
         if isinstance(entry, str):
             spec_no_marker = entry.split(";")[0].strip()
             match = _REQ_NAME_RE.match(spec_no_marker)
@@ -177,6 +179,46 @@ def extract_failed_modules(error_output: str) -> list[str]:
     return found
 
 
+def _collect_prerelease_warnings(installed: dict[str, str]) -> list[str]:
+    """Build Stage 3 warnings for any pre-release packages present in `installed`."""
+    warnings: list[str] = []
+    for pkg, inst_ver in sorted(installed.items()):
+        if is_prerelease_version(inst_ver):
+            warnings.append(
+                f"  - Pre-release package detected: {pkg}=={inst_ver} "
+                f"(add upper bound in pyproject.toml or report upstream breakage)",
+            )
+
+    return warnings
+
+
+def _build_bound_recommendations(
+    cell: MatrixCell,
+    snapshot: DiagnosticSnapshot,
+    failed_mods: list[str],
+) -> list[str]:
+    """Generate actionable Stage 3 pyproject.toml bound recommendations for a failed cell."""
+    recommendations: list[str] = []
+    is_low_mode = cell.resolution in {"lowest-direct", "lowest"}
+    for pkg, spec in sorted(snapshot.declared_bounds.items()):
+        inst_ver = snapshot.installed.get(pkg)
+        lock_ver = snapshot.locked_versions.get(pkg)
+        if inst_ver is None:
+            continue
+
+        if pkg in failed_mods or (is_low_mode and lock_ver is not None and inst_ver != lock_ver):
+            target = f">={lock_ver}" if lock_ver is not None else f">{inst_ver}"
+            recommendations.append(
+                f"  - Update '{spec}' in pyproject.toml (resolved {pkg}=={inst_ver}; "
+                f"recommend '{pkg}{target}')",
+            )
+
+    if cell.prerelease != "disallow":
+        recommendations.extend(_collect_prerelease_warnings(snapshot.installed))
+
+    return recommendations
+
+
 def format_failure_diagnostics(cell: MatrixCell, snapshot: DiagnosticSnapshot) -> str:
     """Format the 3-stage failure diagnostic report for a failed matrix cell."""
     lines: list[str] = [
@@ -197,31 +239,7 @@ def format_failure_diagnostics(cell: MatrixCell, snapshot: DiagnosticSnapshot) -
     if failed_mods:
         lines.append(f"  Implicated modules from traceback: {', '.join(failed_mods)}")
 
-    recommendations: list[str] = []
-    for pkg, spec in sorted(snapshot.declared_bounds.items()):
-        inst_ver = snapshot.installed.get(pkg)
-        lock_ver = snapshot.locked_versions.get(pkg)
-        if inst_ver is None:
-            continue
-
-        is_lower_drift = (
-            cell.resolution in {"lowest-direct", "lowest"} and lock_ver is not None and inst_ver != lock_ver
-        )
-        if pkg in failed_mods or is_lower_drift:
-            target = f">={lock_ver}" if lock_ver is not None else f">{inst_ver}"
-            recommendations.append(
-                f"  - Update '{spec}' in pyproject.toml (resolved {pkg}=={inst_ver}; "
-                f"recommend '{pkg}{target}')",
-            )
-
-    if cell.prerelease != "disallow":
-        for pkg, inst_ver in sorted(snapshot.installed.items()):
-            if is_prerelease_version(inst_ver):
-                recommendations.append(
-                    f"  - Pre-release package detected: {pkg}=={inst_ver} "
-                    f"(add upper bound in pyproject.toml or report upstream breakage)",
-                )
-
+    recommendations = _build_bound_recommendations(cell, snapshot, failed_mods)
     lines.append("\n[Stage 3] Actionable pyproject.toml Bound Remediation:")
     fallback = "  - Inspect the dependency tree above and bump the offending floor in pyproject.toml."
     lines.extend(recommendations or [fallback])

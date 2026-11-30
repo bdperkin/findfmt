@@ -55,6 +55,7 @@ def render_metrics_table(metrics: list[BenchmarkMetric], console: Console | None
 
 
 def _format_pct_delta(val: float, *, invert: bool = False) -> str:
+    """Format a percentage delta with Rich green/red polarity markup."""
     color = "green" if (val <= 0 if invert else val >= 0) else "red"
     sign = "+" if val >= 0 else ""
     return f"[{color}]{sign}{val:.1f}%[/{color}]"
@@ -94,11 +95,13 @@ def render_comparison_table(
 
 
 def _format_speedup(multiplier: float) -> str:
+    """Format a relative throughput speedup multiplier with Rich color markup."""
     color = "green" if multiplier >= 1.0 else "red"
     return f"[{color}]{multiplier:.2f}x[/{color}]"
 
 
 def _format_rss_delta(py_rss: float, rust_rss: float, delta_mb: float, delta_pct: float) -> str:
+    """Format peak RSS delta in MiB and percentage with Rich color markup."""
     if py_rss <= 0.0 and rust_rss <= 0.0:
         return "N/A"
 

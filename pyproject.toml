@@ -234,7 +234,7 @@ ignore-nested-functions = false
 ignore-nested-classes = false
 ignore-setters = false
 ignore-overloaded-functions = false
-exclude = [ "build", "dist", "docs", "tests", "tools" ]
+exclude = [ "build", "dist", "docs", "tests" ]
 color = true
 whitelist-regex = []
 
@@ -244,7 +244,7 @@ per_rule_ignores = { DEP002 = [ "typing-extensions" ] }
 known_first_party = [ "findfmt" ]
 
 [tool.vulture]
-exclude = [ "docs", "tests", "tools" ]
+exclude = [ "docs", "tests" ]
 ignore_names = [ "diagnostics", "generate_config", "help_all", "known_tags", "relative_paths", "verbose" ]
 min_confidence = 80
 
@@ -295,7 +295,7 @@ average = true
 max_absolute = "B"
 max_modules = "B"
 max_average = "A"
-exclude = "tests/*,docs/*,tools/*"
+exclude = "tests/*,docs/*"
 
 [tool.pymarkdown]
 plugins.MD013.enabled = false

@@ -8,6 +8,7 @@ import math
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 try:
     from tools.i18n_validation import (
@@ -29,6 +30,9 @@ except ImportError:
         validate_message_pair,
         validate_po_file,
     )
+
+if TYPE_CHECKING:
+    from tools.i18n_validation import PoCatalogEntry
 
 __all__ = [
     "BASELINE_LOCALES",
@@ -189,6 +193,41 @@ _PROVIDER_SPECS: tuple[tuple[str, str, bool, float, float, float, float], ...] =
 )
 
 
+def _count_translated_entries(po_path: Path) -> tuple[int, int]:
+    """Return `(total_entries, translated_entries)` for a single locale PO catalog."""
+    if not po_path.is_file():
+        return 0, 0
+
+    raw_text = po_path.read_text(encoding="utf-8")
+    entries = parse_po_catalog(raw_text) if raw_text else []
+    translated = 0
+    for entry in entries:
+        if any(s.strip() for s in entry.msgstrs):
+            translated += 1
+
+    return len(entries), translated
+
+
+def _count_entry_features(entries: list[PoCatalogEntry]) -> tuple[int, int, int, int, int, int]:
+    """Accumulate character, word, placeholder, markup, plural, and multiline counts."""
+    total_chars = 0
+    total_words = 0
+    brace_count = 0
+    rich_count = 0
+    plural_count = 0
+    multiline_count = 0
+    for entry in entries:
+        plural = entry.msgid_plural or ""
+        total_chars += len(entry.msgid) + len(plural)
+        total_words += len(entry.msgid.split()) + len(plural.split())
+        brace_count += int(bool(extract_brace_placeholders(entry.msgid)))
+        rich_count += int(bool(extract_rich_tags(entry.msgid)))
+        plural_count += int(entry.msgid_plural is not None)
+        multiline_count += int("\n" in entry.msgid)
+
+    return total_chars, total_words, brace_count, rich_count, plural_count, multiline_count
+
+
 def analyze_catalog(
     pot_file: Path = DEFAULT_POT_FILE,
     locale_dir: Path = DEFAULT_LOCALE_DIR,
@@ -196,24 +235,19 @@ def analyze_catalog(
 ) -> CatalogMetrics:
     """Compute structural and token metrics for the POT template and baseline locales."""
     entries = parse_po_catalog(pot_file.read_text(encoding="utf-8")) if pot_file.is_file() else []
-    total_chars = sum(len(e.msgid) + len(e.msgid_plural or "") for e in entries)
-    total_words = sum(len(e.msgid.split()) + len((e.msgid_plural or "").split()) for e in entries)
+    total_chars, total_words, brace_cnt, rich_cnt, plural_cnt, multi_cnt = _count_entry_features(entries)
     est_tokens = max(1, round(total_chars / 3.8)) + (len(entries) * 6) if entries else 0
-    baseline_counts: dict[str, int] = {}
-    for loc in locales:
-        po_path = locale_dir / loc / "LC_MESSAGES" / "findfmt.po"
-        raw_text = po_path.read_text(encoding="utf-8") if po_path.is_file() else ""
-        loc_entries = parse_po_catalog(raw_text) if raw_text else []
-        baseline_counts[loc] = sum(1 for e in loc_entries if any(s.strip() for s in e.msgstrs))
-
+    baseline_counts = {
+        loc: _count_translated_entries(locale_dir / loc / "LC_MESSAGES" / "findfmt.po")[1] for loc in locales
+    }
     return CatalogMetrics(
         total_entries=len(entries),
         total_chars=total_chars,
         total_words=total_words,
-        brace_placeholder_entries=sum(1 for e in entries if extract_brace_placeholders(e.msgid)),
-        rich_markup_entries=sum(1 for e in entries if extract_rich_tags(e.msgid)),
-        plural_entries=sum(1 for e in entries if e.msgid_plural is not None),
-        multiline_entries=sum(1 for e in entries if "\n" in e.msgid),
+        brace_placeholder_entries=brace_cnt,
+        rich_markup_entries=rich_cnt,
+        plural_entries=plural_cnt,
+        multiline_entries=multi_cnt,
         estimated_source_tokens=est_tokens,
         baseline_translated=baseline_counts,
     )
@@ -314,6 +348,22 @@ def evaluate_candidate_tools() -> tuple[ToolEvaluation, ...]:
     )
 
 
+def _evaluate_sample_pass_rates(samples: tuple[tuple[str, str, str], ...]) -> tuple[float, float]:
+    """Compute masked and unmasked validation pass rates across sample pairs."""
+    masked_ok = 0
+    unmasked_ok = 0
+    for src, masked_out, unmasked_out in samples:
+        restored = unmask_placeholders(masked_out, mask_placeholders(src)[1])
+        if not validate_message_pair(src, restored):
+            masked_ok += 1
+
+        if not validate_message_pair(src, unmasked_out):
+            unmasked_ok += 1
+
+    total = max(1, len(samples))
+    return round((masked_ok / total) * 100.0, 1), round((unmasked_ok / total) * 100.0, 1)
+
+
 def benchmark_baseline_locales(
     locale_dir: Path = DEFAULT_LOCALE_DIR,
     locales: tuple[str, ...] = BASELINE_LOCALES,
@@ -322,29 +372,18 @@ def benchmark_baseline_locales(
     results: list[LocaleQualityResult] = []
     for loc in locales:
         po_path = locale_dir / loc / "LC_MESSAGES" / "findfmt.po"
-        entries = parse_po_catalog(po_path.read_text(encoding="utf-8")) if po_path.is_file() else []
+        total_entries, translated = _count_translated_entries(po_path)
         samples = _SAMPLE_MASKED_TRANSLATIONS.get(loc, _SAMPLE_MASKED_TRANSLATIONS["de"])
-        masked_ok = sum(
-            1
-            for src, masked_out, _ in samples
-            if not validate_message_pair(
-                src,
-                unmask_placeholders(masked_out, mask_placeholders(src)[1]),
-            )
-        )
-        unmasked_ok = sum(
-            1 for src, _, unmasked_out in samples if not validate_message_pair(src, unmasked_out)
-        )
-        total = max(1, len(samples))
+        masked_rate, unmasked_rate = _evaluate_sample_pass_rates(samples)
         val_errs = len(validate_po_file(po_path)) if po_path.is_file() else 0
         results.append(
             LocaleQualityResult(
                 locale=loc,
-                catalog_entries=len(entries),
-                translated_entries=sum(1 for e in entries if any(s.strip() for s in e.msgstrs)),
+                catalog_entries=total_entries,
+                translated_entries=translated,
                 catalog_validation_errors=val_errs,
-                masked_pipeline_pass_rate=round((masked_ok / total) * 100.0, 1),
-                unmasked_nmt_pass_rate=round((unmasked_ok / total) * 100.0, 1),
+                masked_pipeline_pass_rate=masked_rate,
+                unmasked_nmt_pass_rate=unmasked_rate,
             ),
         )
 

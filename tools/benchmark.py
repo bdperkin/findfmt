@@ -36,6 +36,7 @@ except ModuleNotFoundError:
         run_compare_mode,
     )
 
+from tools.benchmark_backends import build_tier_labels
 from tools.benchmark_models import (
     BackendComparisonReport,
     BackendComparisonRow,
@@ -146,66 +147,74 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _measure_custom_target(
+    target: Path,
+    selected_formats: list[str],
+    args: argparse.Namespace,
+    backend_choice: str,
+) -> list[BenchmarkMetric]:
+    """Run benchmark formats against a user-supplied target directory."""
+    if not target.exists():
+        sys.stderr.write(f"Error: Target directory does not exist: {target}\n")
+        return []
+
+    return [
+        measure_traversal(
+            target,
+            tier_name=f"custom [{fmt}]" if len(selected_formats) > 1 else "custom",
+            runs=args.runs,
+            warmup=args.warmup,
+            tag_filter=args.tag,
+            output_format=fmt,
+            show_tags=args.show_tags,
+            backend=backend_choice,
+        )
+        for fmt in selected_formats
+    ]
+
+
+def _allocate_tree_dir(
+    tier: str,
+    top: str,
+    *,
+    keep_temp: bool,
+    cleanups: list[tempfile.TemporaryDirectory[str]],
+) -> Path:
+    """Allocate an ephemeral or preserved synthetic benchmark directory."""
+    if keep_temp:  # mkdtemp has no finalizer, so the tree survives (#489)
+        root_path = Path(tempfile.mkdtemp(prefix=f"findfmt_bench_{tier}_{top}_"))
+        sys.stderr.write(f"Keeping benchmark tree: {root_path}\n")
+        return root_path
+
+    td = tempfile.TemporaryDirectory(prefix=f"findfmt_bench_{tier}_{top}_")
+    cleanups.append(td)
+    return Path(td.name)
+
+
 def _collect_metrics(
     args: argparse.Namespace,
 ) -> tuple[list[BenchmarkMetric], list[tempfile.TemporaryDirectory[str]]]:
     """Execute benchmark measurements across selected targets, topologies, or tiers."""
     backend_choice = str(getattr(args, "backend", "auto"))
     selected_formats = list(ALL_FORMATS) if args.format == "all" else [str(args.format)]
-
     if args.target_dir is not None:
-        target = args.target_dir.resolve()
-        if not target.exists():
-            sys.stderr.write(f"Error: Target directory does not exist: {target}\n")
-            return [], []
-
-        metrics: list[BenchmarkMetric] = []
-        for fmt in selected_formats:
-            tier_label = f"custom [{fmt}]" if len(selected_formats) > 1 else "custom"
-            metrics.append(
-                measure_traversal(
-                    target,
-                    tier_name=tier_label,
-                    runs=args.runs,
-                    warmup=args.warmup,
-                    tag_filter=args.tag,
-                    output_format=fmt,
-                    show_tags=args.show_tags,
-                    backend=backend_choice,
-                ),
-            )
-
-        return metrics, []
+        return _measure_custom_target(args.target_dir.resolve(), selected_formats, args, backend_choice), []
 
     selected_tiers = list(ALL_TIERS) if args.tier == "all" else [str(args.tier)]
     selected_topologies = list(ALL_TOPOLOGIES) if args.topology == "all" else [str(args.topology)]
     cleanups: list[tempfile.TemporaryDirectory[str]] = []
-    metrics = []
+    metrics: list[BenchmarkMetric] = []
 
     for top in selected_topologies:
         for tier in selected_tiers:
             target_files = args.files if args.files is not None else TIER_FILE_COUNTS[tier]
-            if args.keep_temp:  # mkdtemp has no finalizer, so the tree survives (#489)
-                root_path = Path(tempfile.mkdtemp(prefix=f"findfmt_bench_{tier}_{top}_"))
-                sys.stderr.write(f"Keeping benchmark tree: {root_path}\n")
-            else:
-                td = tempfile.TemporaryDirectory(prefix=f"findfmt_bench_{tier}_{top}_")
-                cleanups.append(td)
-                root_path = Path(td.name)
-
+            root_path = _allocate_tree_dir(tier, top, keep_temp=args.keep_temp, cleanups=cleanups)
             _, total_dirs = generate_synthetic_tree(root_path, target_files, seed=args.seed, topology=top)
-            for fmt in selected_formats:
-                tier_parts = [tier]
-                if len(selected_topologies) > 1 or top != "standard":
-                    tier_parts.append(top)
-
-                if len(selected_formats) > 1 or fmt != "traversal":
-                    tier_parts.append(fmt)
-
+            for fmt, tier_label in build_tier_labels(tier, top, selected_topologies, selected_formats):
                 metrics.append(
                     measure_traversal(
                         root_path,
-                        tier_name=" ".join(tier_parts),
+                        tier_name=tier_label,
                         runs=args.runs,
                         warmup=args.warmup,
                         tag_filter=args.tag,
@@ -282,6 +291,50 @@ def _run_compare_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_comparisons(
+    baseline_path: Path | None,
+    metrics: list[BenchmarkMetric],
+    threshold_pct: float | None,
+) -> list[ComparisonRow] | None:
+    """Load baseline metrics and compute deltas, returning None if baseline is missing."""
+    if baseline_path is None:
+        return []
+
+    if not baseline_path.exists():
+        sys.stderr.write(f"Error: Baseline file not found: {baseline_path}\n")
+        return None
+
+    base_metrics = load_baseline_report(baseline_path)
+    return compute_comparisons(base_metrics, metrics, threshold_pct=threshold_pct)
+
+
+def _emit_report_and_check_regressions(args: argparse.Namespace, metrics: list[BenchmarkMetric]) -> int:
+    """Build BenchmarkReport, compare against baseline if given, and emit formatted output."""
+    active_backend = metrics[0].backend if metrics else str(args.backend)
+    report = BenchmarkReport(
+        datetime.now(UTC).isoformat(),
+        get_version(),
+        platform.python_version(),
+        f"{platform.system()}-{platform.machine()}",
+        args.seed,
+        metrics,
+        backend=active_backend,
+    )
+    comparisons = _load_comparisons(args.baseline, metrics, args.threshold)
+    if comparisons is None:
+        return 1
+
+    if args.save_baseline is not None:
+        save_baseline_report(report, args.save_baseline)
+
+    _handle_output(report, comparisons, args)
+    if any(c.regressed for c in comparisons):
+        sys.stderr.write("Error: Performance regression detected!\n")
+        return 1
+
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Execute benchmarking harness."""
     args = build_parser().parse_args(argv)
@@ -298,36 +351,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        active_backend = metrics[0].backend if metrics else str(args.backend)
-        report = BenchmarkReport(
-            datetime.now(UTC).isoformat(),
-            get_version(),
-            platform.python_version(),
-            f"{platform.system()}-{platform.machine()}",
-            args.seed,
-            metrics,
-            backend=active_backend,
-        )
-
-        comparisons: list[ComparisonRow] = []
-        if args.baseline is not None:
-            if not args.baseline.exists():
-                sys.stderr.write(f"Error: Baseline file not found: {args.baseline}\n")
-                return 1
-
-            base_metrics = load_baseline_report(args.baseline)
-            comparisons = compute_comparisons(base_metrics, metrics, threshold_pct=args.threshold)
-
-        if args.save_baseline is not None:
-            save_baseline_report(report, args.save_baseline)
-
-        _handle_output(report, comparisons, args)
-
-        if any(c.regressed for c in comparisons):
-            sys.stderr.write("Error: Performance regression detected!\n")
-            return 1
-
-        return 0
+        return _emit_report_and_check_regressions(args, metrics)
     finally:
         for td in cleanups:
             td.cleanup()

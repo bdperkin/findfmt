@@ -4,22 +4,29 @@ from __future__ import annotations
 
 import json
 import math
-import os
-import re
 import sys
-import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from tools.i18n_prompts import (
     build_plural_prompt,
     build_system_prompt,
     get_plural_rule_spec,
     validate_cli_flags_preserved,
+)
+from tools.i18n_transport import (
+    DEFAULT_API_URLS,
+    DEFAULT_BATCH_SIZE,
+    DEFAULT_MODELS,
+    DEFAULT_TEMPERATURE,
+    SUPPORTED_BACKENDS,
+    TranslationConfig,
+    TransportFn,
+    _call_with_retry,
+    _default_transport,
+    _mock_transport,
+    _post_json,
 )
 from tools.i18n_validation import (
     PoCatalogEntry,
@@ -30,11 +37,18 @@ from tools.i18n_validation import (
 )
 
 __all__ = [
+    "DEFAULT_API_URLS",
     "DEFAULT_BATCH_SIZE",
+    "DEFAULT_MODELS",
     "DEFAULT_TEMPERATURE",
     "SUPPORTED_BACKENDS",
     "TranslationConfig",
     "TranslationResult",
+    "TransportFn",
+    "_call_with_retry",
+    "_default_transport",
+    "_mock_transport",
+    "_post_json",
     "translate_catalogs",
     "translate_po_file",
 ]
@@ -42,48 +56,6 @@ __all__ = [
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DOMAIN = "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
-SUPPORTED_BACKENDS: tuple[str, ...] = ("openai", "anthropic", "ollama", "mock")
-DEFAULT_MODELS: dict[str, str] = {
-    "openai": "gpt-4o-mini",
-    "anthropic": "claude-3-5-haiku-latest",
-    "ollama": "qwen2.5:14b",
-    "mock": "mock-deterministic-v1",
-}
-DEFAULT_API_URLS: dict[str, str] = {
-    "openai": "https://api.openai.com/v1/chat/completions",
-    "anthropic": "https://api.anthropic.com/v1/messages",
-    "ollama": "http://localhost:11434/api/chat",
-}
-DEFAULT_BATCH_SIZE = 25
-DEFAULT_TEMPERATURE = 0.0
-_HTTP_TOO_MANY_REQUESTS = 429
-_HTTP_INTERNAL_ERROR = 500
-_MOCK_PLURAL_COUNT_RE = re.compile(r"JSON array of exactly (\d+) strings")
-_SINGULAR_PREFIX = "Source singular (msgid): "
-
-
-@dataclass(frozen=True)
-class TranslationConfig:
-    """Configuration parameters for AI PO catalog translation."""
-
-    backend: str = "openai"
-    model: str | None = None
-    batch_size: int = DEFAULT_BATCH_SIZE
-    temperature: float = DEFAULT_TEMPERATURE
-    dry_run: bool = False
-    api_url: str | None = None
-    api_key: str | None = None
-    max_retries: int = 3
-    retry_delay: float = 0.5
-    transport: TransportFn | None = None
-    sanitize_fn: Callable[[Path], None] | None = None
-
-    def resolved_model(self) -> str:
-        """Return explicit model name or the default model for the configured backend."""
-        if self.model is not None and self.model.strip():
-            return self.model.strip()
-
-        return DEFAULT_MODELS.get(self.backend, "gpt-4o-mini")
 
 
 @dataclass(frozen=True)
@@ -99,7 +71,6 @@ class TranslationResult:
     dry_run: bool
 
 
-TransportFn = Callable[[str, str, TranslationConfig], str]
 _InvokeFn = Callable[[str], str]
 
 
@@ -152,13 +123,18 @@ def update_block_msgstrs(block: str, msgstrs: tuple[str, ...], *, is_plural: boo
     return "\n".join([*lines[:idx0], *tail])
 
 
+def _is_candidate_active_block(block: str) -> bool:
+    """Return True if `block` is non-empty, non-obsolete, and not marked fuzzy."""
+    lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+    if not lines:
+        return False
+
+    return all(not (ln.startswith("#~") or (ln.startswith("#,") and "fuzzy" in ln)) for ln in lines)
+
+
 def is_untranslated_block(block: str) -> PoCatalogEntry | None:
     """Return the parsed `PoCatalogEntry` if `block` is an active untranslated PO entry."""
-    lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
-    if not lines or any(ln.startswith("#~") for ln in lines):
-        return None
-
-    if any(ln.startswith("#,") and "fuzzy" in ln for ln in lines):
+    if not _is_candidate_active_block(block):
         return None
 
     entries = parse_po_catalog(block)
@@ -218,123 +194,6 @@ def _validate_and_unmask(
     return unmasked
 
 
-def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
-    """Send an HTTP POST request with a JSON body and return the decoded JSON dictionary."""
-    if not url.startswith(("https://", "http://")):
-        msg = f"Unsupported URL scheme in translation endpoint: {url}"
-        raise ValueError(msg)
-
-    req_headers = {"Content-Type": "application/json", **headers}
-    body_bytes = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=body_bytes, headers=req_headers, method="POST")
-    with urllib.request.urlopen(req, timeout=60.0) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-
-    if not isinstance(data, dict):
-        msg = "Expected JSON object response from translation provider"
-        raise TypeError(msg)
-
-    return data
-
-
-def _mock_transport(system_prompt: str, user_prompt: str, _config: TranslationConfig) -> str:
-    """Deterministic offline transport for unit tests and local dry verification."""
-    loc_match = re.search(r"locale '([^']+)'", system_prompt)
-    locale = loc_match.group(1) if loc_match is not None else "xx"
-    plural_match = _MOCK_PLURAL_COUNT_RE.search(user_prompt)
-    if plural_match is not None:
-        count = int(plural_match.group(1))
-        raw_src = next(
-            (
-                ln.removeprefix(_SINGULAR_PREFIX).strip()
-                for ln in user_prompt.splitlines()
-                if ln.startswith(_SINGULAR_PREFIX)
-            ),
-            "",
-        )
-        src = raw_src.strip("'\"").replace("\\n", "\n")
-        return json.dumps([f"[{locale}:{i}] {src}" for i in range(count)], ensure_ascii=False)
-
-    start = user_prompt.find("[")
-    end = user_prompt.rfind("]")
-    items = json.loads(user_prompt[start : end + 1]) if 0 <= start < end else []
-    return json.dumps([f"[{locale}] {item['source']}" for item in items], ensure_ascii=False)
-
-
-def _default_transport(system_prompt: str, user_prompt: str, config: TranslationConfig) -> str:
-    """Execute a chat completion request against the configured LLM backend."""
-    model = config.resolved_model()
-    chat_msgs = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": user_prompt},
-    ]
-    if config.backend == "mock":
-        return _mock_transport(system_prompt, user_prompt, config)
-
-    if config.backend == "openai":
-        api_key = config.api_key or os.environ.get("OPENAI_API_KEY", "")
-        if not api_key:
-            msg = "OPENAI_API_KEY environment variable is required for 'openai' backend"
-            raise RuntimeError(msg)
-
-        url = config.api_url or os.environ.get("OPENAI_BASE_URL") or DEFAULT_API_URLS["openai"]
-        body = {"model": model, "temperature": config.temperature, "messages": chat_msgs}
-        resp = _post_json(url, body, {"Authorization": f"Bearer {api_key}"})
-        return str(resp["choices"][0]["message"]["content"])
-
-    if config.backend == "anthropic":
-        api_key = config.api_key or os.environ.get("ANTHROPIC_API_KEY", "")
-        if not api_key:
-            msg = "ANTHROPIC_API_KEY environment variable is required for 'anthropic' backend"
-            raise RuntimeError(msg)
-
-        url = config.api_url or DEFAULT_API_URLS["anthropic"]
-        user_msgs = [{"role": "user", "content": user_prompt}]
-        body = {
-            "model": model,
-            "max_tokens": 4096,
-            "temperature": config.temperature,
-            "system": system_prompt,
-            "messages": user_msgs,
-        }
-        headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
-        return str(_post_json(url, body, headers)["content"][0]["text"])
-
-    if config.backend == "ollama":
-        url = config.api_url or os.environ.get("OLLAMA_HOST") or DEFAULT_API_URLS["ollama"]
-        opts = {"temperature": config.temperature}
-        body = {"model": model, "stream": False, "options": opts, "messages": chat_msgs}
-        return str(_post_json(url, body, {})["message"]["content"])
-
-    msg = f"Unsupported translation backend: {config.backend!r}"
-    raise ValueError(msg)
-
-
-def _call_with_retry(
-    transport: TransportFn,
-    sys_prompt: str,
-    user_prompt: str,
-    cfg: TranslationConfig,
-    sleep_fn: Callable[[float], None] = time.sleep,
-) -> str:
-    """Invoke `transport` with exponential backoff on transient HTTP or network errors."""
-    attempts = max(1, cfg.max_retries)
-    attempt = 0
-    while True:
-        try:
-            return transport(sys_prompt, user_prompt, cfg)
-        except urllib.error.HTTPError as err:
-            is_retryable = err.code == _HTTP_TOO_MANY_REQUESTS or err.code >= _HTTP_INTERNAL_ERROR
-            if not is_retryable or attempt + 1 >= attempts:
-                raise
-        except (urllib.error.URLError, TimeoutError):
-            if attempt + 1 >= attempts:
-                raise
-
-        sleep_fn(cfg.retry_delay * (2**attempt))
-        attempt += 1
-
-
 def _translate_plural_entry(
     ent: PoCatalogEntry,
     locale: str,
@@ -381,6 +240,54 @@ def _translate_singular_batch(
     ]
 
 
+def _apply_chunk_translations(
+    chunk: list[tuple[int, PoCatalogEntry]],
+    blocks: list[str],
+    locale: str,
+    po_text: str,
+    invoke: _InvokeFn,
+) -> int:
+    """Translate one mixed singular/plural chunk and update `blocks` in place."""
+    singular = [(b_idx, ent) for b_idx, ent in chunk if ent.msgid_plural is None]
+    plural = [(b_idx, ent) for b_idx, ent in chunk if ent.msgid_plural is not None]
+    done = 0
+    if singular:
+        for b_idx, msgstrs in _translate_singular_batch(singular, locale, invoke):
+            blocks[b_idx] = update_block_msgstrs(blocks[b_idx], msgstrs, is_plural=False)
+            done += 1
+
+    for b_idx, ent in plural:
+        msgstrs = _translate_plural_entry(ent, locale, po_text, invoke)
+        blocks[b_idx] = update_block_msgstrs(blocks[b_idx], msgstrs, is_plural=True)
+        done += 1
+
+    return done
+
+
+def _write_checkpoint(
+    po_path: Path,
+    blocks: list[str],
+    backend: str,
+    model_name: str,
+    sanitize_fn: Callable[[Path], None] | None,
+) -> None:
+    """Update header attribution, flush PO blocks to disk, and run location sanitization."""
+    if blocks and 'msgid ""' in blocks[0]:
+        blocks[0] = apply_header_attribution(blocks[0], backend, model_name)
+
+    po_path.write_text("\n\n".join(blocks), encoding="utf-8")
+    if sanitize_fn is not None:
+        sanitize_fn(po_path)
+
+
+def _select_transport(cfg: TranslationConfig, override: TransportFn | None) -> TransportFn:
+    """Return the first configured transport callback or fall back to `_default_transport`."""
+    if override is not None:
+        return override
+
+    return cfg.transport if cfg.transport is not None else _default_transport
+
+
 def translate_po_file(
     po_path: Path,
     locale: str,
@@ -391,8 +298,8 @@ def translate_po_file(
 ) -> TranslationResult:
     """Translate untranslated entries in po_path with batching, checkpointing, and sanitization."""
     cfg = config or TranslationConfig()
-    active_transport = transport or cfg.transport or _default_transport
-    active_sanitize = sanitize_fn or cfg.sanitize_fn
+    active_transport = _select_transport(cfg, transport)
+    active_sanitize = sanitize_fn if sanitize_fn is not None else cfg.sanitize_fn
     po_text = po_path.read_text(encoding="utf-8")
     total = len(parse_po_catalog(po_text))
     blocks = po_text.split("\n\n")
@@ -402,7 +309,7 @@ def translate_po_file(
     untrans = len(pending)
     batch_size = max(1, cfg.batch_size)
     if cfg.dry_run or not pending:
-        planned = math.ceil(untrans / batch_size) if pending and cfg.dry_run else 0
+        planned = math.ceil(untrans / batch_size) if pending else 0
         return TranslationResult(locale, po_path, total, untrans, 0, planned, dry_run=cfg.dry_run)
 
     sys_prompt = build_system_prompt(locale)
@@ -411,32 +318,45 @@ def translate_po_file(
     batches = 0
 
     def _invoke(user_prompt: str) -> str:
+        """Send one prompt through retry-wrapped transport using locale system instructions."""
         return _call_with_retry(active_transport, sys_prompt, user_prompt, cfg)
 
     for start in range(0, untrans, batch_size):
         chunk = pending[start : start + batch_size]
-        singular = [(b_idx, ent) for b_idx, ent in chunk if ent.msgid_plural is None]
-        plural = [(b_idx, ent) for b_idx, ent in chunk if ent.msgid_plural is not None]
-        if singular:
-            for b_idx, msgstrs in _translate_singular_batch(singular, locale, _invoke):
-                blocks[b_idx] = update_block_msgstrs(blocks[b_idx], msgstrs, is_plural=False)
-                done += 1
-
-        for b_idx, ent in plural:
-            msgstrs = _translate_plural_entry(ent, locale, po_text, _invoke)
-            blocks[b_idx] = update_block_msgstrs(blocks[b_idx], msgstrs, is_plural=True)
-            done += 1
-
-        if blocks and 'msgid ""' in blocks[0]:
-            blocks[0] = apply_header_attribution(blocks[0], cfg.backend, model_name)
-
-        po_path.write_text("\n\n".join(blocks), encoding="utf-8")
-        if active_sanitize is not None:
-            active_sanitize(po_path)
-
+        done += _apply_chunk_translations(chunk, blocks, locale, po_text, _invoke)
+        _write_checkpoint(po_path, blocks, cfg.backend, model_name, active_sanitize)
         batches += 1
 
     return TranslationResult(locale, po_path, total, untrans, done, batches, dry_run=False)
+
+
+def _resolve_catalog_targets(
+    locale: str | None,
+    *,
+    all_locales: bool,
+    locale_dir: Path,
+    domain: str,
+) -> list[tuple[str, Path]] | None:
+    """Resolve `(locale, po_path)` targets or report CLI validation errors to stderr."""
+    if all_locales:
+        targets = [(p.parent.parent.name, p) for p in sorted(locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"))]
+        if not targets:
+            sys.stderr.write(f"Error: No PO catalogs found under {locale_dir}.\n")
+            return None
+
+        return targets
+
+    if locale is not None and locale.strip():
+        loc = locale.strip()
+        po_path = locale_dir / loc / "LC_MESSAGES" / f"{domain}.po"
+        if not po_path.is_file():
+            sys.stderr.write(f"Error: Catalog {po_path} not found. Run 'init {loc}' first.\n")
+            return None
+
+        return [(loc, po_path)]
+
+    sys.stderr.write("Error: Specify a <locale> (or --locale <locale>) or --all.\n")
+    return None
 
 
 def translate_catalogs(
@@ -448,21 +368,8 @@ def translate_catalogs(
     config: TranslationConfig | None = None,
 ) -> int:
     """Translate one or all locale PO catalogs under `locale_dir`."""
-    if all_locales:
-        targets = [(p.parent.parent.name, p) for p in sorted(locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"))]
-        if not targets:
-            sys.stderr.write(f"Error: No PO catalogs found under {locale_dir}.\n")
-            return 1
-    elif locale is not None and locale.strip():
-        loc = locale.strip()
-        po_path = locale_dir / loc / "LC_MESSAGES" / f"{domain}.po"
-        if not po_path.is_file():
-            sys.stderr.write(f"Error: Catalog {po_path} not found. Run 'init {loc}' first.\n")
-            return 1
-
-        targets = [(loc, po_path)]
-    else:
-        sys.stderr.write("Error: Specify a <locale> (or --locale <locale>) or --all.\n")
+    targets = _resolve_catalog_targets(locale, all_locales=all_locales, locale_dir=locale_dir, domain=domain)
+    if targets is None:
         return 1
 
     cfg = config or TranslationConfig()

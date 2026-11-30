@@ -76,6 +76,7 @@ class _CatalogParser:
         self._msgstrs = {}
 
     def _append_continuation(self, val: str) -> None:
+        """Append an unescaped continuation line to the active PO field."""
         if self._field == "msgid":
             self._msgid += val
         elif self._field == "msgid_plural" and self._msgid_plural is not None:
@@ -168,6 +169,7 @@ def mask_placeholders(text: str) -> tuple[str, dict[str, str]]:
     mapping: dict[str, str] = {}
 
     def _replace(match: re.Match[str]) -> str:
+        """Substitute a single placeholder or Rich tag match with a sequential token."""
         esc = match.group("esc")
         if esc is not None:
             return str(esc)

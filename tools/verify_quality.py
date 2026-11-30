@@ -225,6 +225,14 @@ def run_multi_python(
     return 0
 
 
+def _resolve_python_versions(pythons_arg: str | None, root: Path) -> list[str]:
+    """Parse explicit comma-separated Python versions or load all supported versions."""
+    if pythons_arg is not None and pythons_arg != "":
+        return [v.strip() for v in pythons_arg.split(",") if v.strip()]
+
+    return list(load_supported_pythons(root / "pyproject.toml"))
+
+
 def main(argv: Sequence[str] | None = None, repo_root: Path | None = None) -> int:
     """Execute standard verification suite, multi-Python matrix, or dependency matrix."""
     args = build_parser().parse_args(list(argv) if argv is not None else None)
@@ -233,17 +241,9 @@ def main(argv: Sequence[str] | None = None, repo_root: Path | None = None) -> in
         return list_sessions(root)
 
     if args.all_pythons or args.pythons:
-        versions = (
-            [v.strip() for v in args.pythons.split(",") if v.strip()]
-            if args.pythons
-            else list(load_supported_pythons(root / "pyproject.toml"))
-        )
-        return run_multi_python(versions, root)
+        return run_multi_python(_resolve_python_versions(args.pythons, root), root)
 
-    is_matrix_mode = bool(
-        args.smoke or args.full or args.resolution or args.prerelease or args.fork_strategy,
-    )
-    if not is_matrix_mode:
+    if not any((args.smoke, args.full, args.resolution, args.prerelease, args.fork_strategy)):
         return run_quality_suite()
 
     cells = select_cells(

@@ -83,24 +83,28 @@ def _parse_str_tuple(raw_val: object, default: tuple[str, ...]) -> tuple[str, ..
     return tuple(str(item) for item in raw_val) if isinstance(raw_val, list | tuple) else default
 
 
+def _parse_single_allowed_entry(item: object) -> AllowedSuppression | None:
+    """Convert one raw TOML table dictionary into an AllowedSuppression if valid."""
+    if not isinstance(item, dict):
+        return None
+
+    file_val = item.get("file")
+    if not isinstance(file_val, str) or not file_val:
+        return None
+
+    raw_line, raw_code, raw_reason = item.get("line"), item.get("code"), item.get("reason")
+    line_int = raw_line if isinstance(raw_line, int) and not isinstance(raw_line, bool) else None
+    code_str = str(raw_code) if isinstance(raw_code, str) and raw_code else None
+    reason_str = str(raw_reason).strip() if isinstance(raw_reason, str) else ""
+    return AllowedSuppression(file_val, line_int, code_str, reason_str)
+
+
 def _parse_allowed_entries(raw_allowed: object) -> tuple[AllowedSuppression, ...]:
     """Parse allowed suppression table entries from TOML configuration."""
     if not isinstance(raw_allowed, list):
         return ()
 
-    entries: list[AllowedSuppression] = []
-    for item in raw_allowed:
-        file_val = item.get("file") if isinstance(item, dict) else None
-        if not isinstance(item, dict) or not isinstance(file_val, str) or not file_val:
-            continue
-
-        raw_line, raw_code, raw_reason = item.get("line"), item.get("code"), item.get("reason")
-        line_int = raw_line if isinstance(raw_line, int) and not isinstance(raw_line, bool) else None
-        code_str = str(raw_code) if isinstance(raw_code, str) and raw_code else None
-        reason_str = str(raw_reason).strip() if isinstance(raw_reason, str) else ""
-        entries.append(AllowedSuppression(file_val, line_int, code_str, reason_str))
-
-    return tuple(entries)
+    return tuple(parsed for item in raw_allowed if (parsed := _parse_single_allowed_entry(item)) is not None)
 
 
 def load_config(config_path: Path | None = None) -> AuditorConfig:
@@ -212,6 +216,34 @@ def audit_file(
     return checked, violations
 
 
+def _expand_explicit_py_files(explicit_files: Sequence[Path]) -> list[Path]:
+    """Expand explicit file or directory paths into existing `.py` files."""
+    candidates: list[Path] = []
+    for item in explicit_files:
+        expanded = sorted(item.rglob("*.py")) if item.is_dir() else [item]
+        candidates.extend(p for p in expanded if p.is_file() and p.suffix == ".py")
+
+    return candidates
+
+
+def _collect_candidate_py_files(
+    explicit_files: Sequence[Path] | None,
+    include_patterns: tuple[str, ...],
+    root: Path,
+) -> list[Path]:
+    """Collect candidate `.py` files from explicit CLI paths or configured include globs."""
+    if explicit_files is not None and len(explicit_files) > 0:
+        return _expand_explicit_py_files(explicit_files)
+
+    seen: dict[Path, None] = {}
+    for pattern in include_patterns:
+        for p in sorted(root.glob(pattern)):
+            if p.is_file() and p.suffix == ".py":
+                seen[p] = None
+
+    return list(seen)
+
+
 def discover_files(
     explicit_files: Sequence[Path] | None,
     config: AuditorConfig,
@@ -219,23 +251,7 @@ def discover_files(
 ) -> list[Path]:
     """Resolve target Python files from explicit arguments or repository globs."""
     ignore_spec = pathspec.PathSpec.from_lines("gitignore", config.ignore_paths)
-    if explicit_files is not None and len(explicit_files) > 0:
-        candidates = [
-            p
-            for item in explicit_files
-            for p in (sorted(item.rglob("*.py")) if item.is_dir() else [item])
-            if p.is_file() and p.suffix == ".py"
-        ]
-    else:
-        candidates = list(
-            dict.fromkeys(
-                p
-                for pattern in config.include
-                for p in sorted(root.glob(pattern))
-                if p.is_file() and p.suffix == ".py"
-            ),
-        )
-
+    candidates = _collect_candidate_py_files(explicit_files, config.include, root)
     return [
         p
         for p in candidates

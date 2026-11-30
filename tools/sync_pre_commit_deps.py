@@ -124,6 +124,35 @@ def _find_mismatches(
     return mismatches
 
 
+def _rewrite_add_dep_line(line: str, dep_updates: dict[str, str]) -> str | None:
+    """Rewrite an `additional_dependencies` pin line when its package version drifted."""
+    add_dep_match = _ADD_DEP_LINE_RE.match(line)
+    if add_dep_match is None:
+        return None
+
+    prefix, raw_name, _, suffix = add_dep_match.groups()
+    norm_name = _normalize_pkg_name(raw_name)
+    if norm_name not in dep_updates:
+        return None
+
+    newline = "\n" if line.endswith("\n") else ""
+    return f"{prefix}{raw_name}=={dep_updates[norm_name]}{suffix}{newline}"
+
+
+def _rewrite_rev_line(line: str, active_repo: str, updates_by_repo: dict[str, str]) -> str | None:
+    """Rewrite a repository `rev:` line when `active_repo` has a pending version update."""
+    if active_repo not in updates_by_repo:
+        return None
+
+    rev_match = _REV_LINE_RE.match(line)
+    if rev_match is None:
+        return None
+
+    prefix, _, suffix = rev_match.groups()
+    newline = "\n" if line.endswith("\n") else ""
+    return f"{prefix}{updates_by_repo[active_repo]}{suffix}{newline}"
+
+
 def _apply_rev_updates(
     pre_commit_file: Path,
     mismatches: list[tuple[str, str, str, str]],
@@ -133,35 +162,24 @@ def _apply_rev_updates(
     dep_updates = {
         pkg_name: expected_ver for pkg_name, target, _, expected_ver in mismatches if "#" in target
     }
-    lines = pre_commit_file.read_text(encoding="utf-8").splitlines(keepends=True)
-    active_repo: str = ""
+    active_repo = ""
     updated_lines: list[str] = []
 
-    for line in lines:
+    for line in pre_commit_file.read_text(encoding="utf-8").splitlines(keepends=True):
         repo_match = _REPO_LINE_RE.match(line)
         if repo_match is not None:
             active_repo = str(repo_match.group(1))
             updated_lines.append(line)
             continue
 
-        rev_match = _REV_LINE_RE.match(line)
-        if rev_match is not None and active_repo in updates_by_repo:
-            prefix, _, suffix = rev_match.groups()
-            newline = "\n" if line.endswith("\n") else ""
-            updated_lines.append(f"{prefix}{updates_by_repo[active_repo]}{suffix}{newline}")
+        rewritten_rev = _rewrite_rev_line(line, active_repo, updates_by_repo)
+        if rewritten_rev is not None:
+            updated_lines.append(rewritten_rev)
             active_repo = ""
             continue
 
-        add_dep_match = _ADD_DEP_LINE_RE.match(line)
-        if add_dep_match is not None:
-            prefix, raw_name, _, suffix = add_dep_match.groups()
-            norm_name = _normalize_pkg_name(raw_name)
-            if norm_name in dep_updates:
-                newline = "\n" if line.endswith("\n") else ""
-                updated_lines.append(f"{prefix}{raw_name}=={dep_updates[norm_name]}{suffix}{newline}")
-                continue
-
-        updated_lines.append(line)
+        rewritten_dep = _rewrite_add_dep_line(line, dep_updates)
+        updated_lines.append(rewritten_dep if rewritten_dep is not None else line)
 
     pre_commit_file.write_text("".join(updated_lines), encoding="utf-8")
 
@@ -207,6 +225,7 @@ def _sync_quality_steps_uvx(
     seen_specs: set[tuple[str, str, str]] = set()
 
     def _replace_spec(match: re.Match[str]) -> str:
+        """Record any drifted uvx version specifier and rewrite when `write` is True."""
         raw_name, current_ver = match.groups()
         norm_name = _normalize_pkg_name(raw_name)
         expected_ver = expected_uvx.get(norm_name)

@@ -124,6 +124,7 @@ class BackendComparisonReport(_DictMixin):
 
 
 def _pct_delta(base: float, curr: float) -> float:
+    """Compute percentage delta relative to a positive baseline."""
     return ((curr - base) / base * 100.0) if base > 0 else 0.0
 
 

@@ -183,10 +183,10 @@ def test_stage4_python_type_dependency_and_static_quality_hooks() -> None:
     ]
 
     assert stage4_slice[0]["hooks"][0].get("args") == ["--group", "lint"]
-    assert stage4_slice[2]["hooks"][0].get("args") == ["src"]
-    assert stage4_slice[3]["hooks"][0].get("args") == ["-b", "B", "-m", "B", "-a", "A", "src"]
+    assert stage4_slice[2]["hooks"][0].get("args") == ["src", "tools"]
+    assert stage4_slice[3]["hooks"][0].get("args") == ["-b", "B", "-m", "B", "-a", "A", "src", "tools"]
     assert stage4_slice[3]["hooks"][0].get("pass_filenames") is False
-    assert stage4_slice[4]["hooks"][0].get("args") == ["src"]
+    assert stage4_slice[4]["hooks"][0].get("args") == ["src", "tools"]
     assert stage4_slice[4]["hooks"][0].get("pass_filenames") is False
     pylint_hook = stage4_slice[5]["hooks"][0]
     assert pylint_hook.get("name") == "pylint (duplicate code)"
@@ -200,12 +200,16 @@ def test_stage4_python_type_dependency_and_static_quality_hooks() -> None:
     quality_cmds = {cmd for _, cmd in QUALITY_STEPS}
     assert ("uv", "run", "ty", "check") in quality_cmds
     assert ("uv", "run", "deptry", ".") in quality_cmds
-    assert ("uv", "run", "vulture", "src") in quality_cmds
-    assert ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src") in quality_cmds
-    assert ("uv", "run", "interrogate", "src") in quality_cmds
+    assert ("uv", "run", "vulture", "src", "tools") in quality_cmds
+    assert ("uv", "run", "radon", "cc", "src", "tools", "-s", "-a") in quality_cmds
+    assert ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src", "tools") in quality_cmds
+    assert ("uv", "run", "interrogate", "src", "tools") in quality_cmds
     assert ("uv", "run", "pylint", "src", "tools") in quality_cmds
 
     pyproject = tomllib.loads((_repo_root() / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["tool"]["interrogate"]["exclude"] == ["build", "dist", "docs", "tests"]
+    assert pyproject["tool"]["vulture"]["exclude"] == ["docs", "tests"]
+    assert pyproject["tool"]["xenon"]["exclude"] == "tests/*,docs/*"
     pylint_cfg = pyproject["tool"]["pylint"]
     assert pylint_cfg["messages_control"] == {
         "disable": ["all"],

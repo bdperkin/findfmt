@@ -157,6 +157,51 @@ def _update_block_component_management(
     return "\n".join([*lines[:cm_end], *rendered, *lines[cm_end:]]) + "\n"
 
 
+def _replace_existing_cm_node(
+    lines: list[str],
+    key_node: yaml.Node,
+    val_node: yaml.Node,
+    parsed_root: dict[str, Any],
+    components: list[dict[str, Any]],
+) -> str:
+    """Replace an existing `component_management` mapping, flow block, or alias in `lines`."""
+    is_alias = val_node.start_mark.index < key_node.end_mark.index
+    if isinstance(val_node, MappingNode) and not val_node.flow_style and not is_alias:
+        return _update_block_component_management(lines, key_node, val_node, components)
+
+    cm_start = key_node.start_mark.line
+    cm_indent = key_node.start_mark.column
+    cm_end = (
+        _find_yaml_block_end(lines, cm_start, header_indent=cm_indent)
+        if is_alias
+        else _node_end_line_exclusive(cm_start, val_node)
+    )
+    cm_block = _expand_flow_component_management(
+        parsed_root.get("component_management"),
+        components,
+        base_indent=cm_indent,
+    )
+    return "\n".join([*lines[:cm_start], *cm_block, *lines[cm_end:]]) + "\n"
+
+
+def _render_flow_root_fallback(
+    parsed_root: dict[str, Any],
+    components: list[dict[str, Any]],
+) -> str:
+    """Expand a flow-style root mapping into block YAML with updated individual_components."""
+    base_keys = {k: v for k, v in parsed_root.items() if k != "component_management"}
+    prefix_lines = (
+        yaml.safe_dump(base_keys, sort_keys=False, default_flow_style=False).splitlines() if base_keys else []
+    )
+    cm_lines = _expand_flow_component_management(
+        parsed_root.get("component_management"),
+        components,
+        base_indent=0,
+    )
+    merged = [*prefix_lines, "", *cm_lines] if prefix_lines else cm_lines
+    return "\n".join(merged) + "\n"
+
+
 def update_individual_components_yaml(
     raw_text: str,
     parsed_root: dict[str, Any],
@@ -166,39 +211,11 @@ def update_individual_components_yaml(
     lines = raw_text.splitlines()
     root_node = yaml.compose(raw_text)
     if not isinstance(root_node, MappingNode) or root_node.flow_style:
-        base_keys = {k: v for k, v in parsed_root.items() if k != "component_management"}
-        prefix_lines = (
-            yaml.safe_dump(base_keys, sort_keys=False, default_flow_style=False).splitlines()
-            if base_keys
-            else []
-        )
-        cm_lines = _expand_flow_component_management(
-            parsed_root.get("component_management"),
-            components,
-            base_indent=0,
-        )
-        merged = [*prefix_lines, "", *cm_lines] if prefix_lines else cm_lines
-        return "\n".join(merged) + "\n"
+        return _render_flow_root_fallback(parsed_root, components)
 
     for key_node, val_node in root_node.value:
         if getattr(key_node, "value", None) == "component_management":
-            is_alias = val_node.start_mark.index < key_node.end_mark.index
-            if isinstance(val_node, MappingNode) and not val_node.flow_style and not is_alias:
-                return _update_block_component_management(lines, key_node, val_node, components)
-
-            cm_start = key_node.start_mark.line
-            cm_indent = key_node.start_mark.column
-            cm_end = (
-                _find_yaml_block_end(lines, cm_start, header_indent=cm_indent)
-                if is_alias
-                else _node_end_line_exclusive(cm_start, val_node)
-            )
-            cm_block = _expand_flow_component_management(
-                parsed_root.get("component_management"),
-                components,
-                base_indent=cm_indent,
-            )
-            return "\n".join([*lines[:cm_start], *cm_block, *lines[cm_end:]]) + "\n"
+            return _replace_existing_cm_node(lines, key_node, val_node, parsed_root, components)
 
     while lines and not lines[-1].strip():
         lines.pop()

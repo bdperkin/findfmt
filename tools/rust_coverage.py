@@ -25,6 +25,28 @@ DEFAULT_MIN_LINES = 100.0
 DEFAULT_IGNORE_REGEX = r"findfmt_rs[\\/](fuzz|tests)[\\/]|_tests\.rs$"
 
 
+def _parse_env_assignment(line: str) -> tuple[str, str] | None:
+    """Parse one `export KEY=VAL` or `set KEY="VAL"` line into `(key, val)`."""
+    if line.startswith("export "):
+        tokens = shlex.split(line, posix=True)
+        assignment = tokens[1] if len(tokens) > 1 else tokens[0]
+        if "=" in assignment:
+            key, val = assignment.split("=", 1)
+            return key, val
+
+        return None
+
+    assignment = line.removeprefix("set ")
+    if "=" not in assignment:
+        return None
+
+    key, val = assignment.split("=", 1)
+    if len(val) > 1 and val.startswith('"') and val.endswith('"'):
+        val = val[1:-1]
+
+    return key, val
+
+
 def parse_llvm_cov_env(stdout: str) -> dict[str, str]:
     """Parse `cargo llvm-cov show-env --sh` (or `--cmd`) output into an environment mapping."""
     parsed: dict[str, str] = {}
@@ -33,22 +55,9 @@ def parse_llvm_cov_env(stdout: str) -> dict[str, str]:
         if not line or line.startswith("#"):
             continue
 
-        if line.startswith("export "):
-            tokens = shlex.split(line, posix=True)
-            assignment = tokens[1] if len(tokens) > 1 else tokens[0]
-            if "=" in assignment:
-                key, val = assignment.split("=", 1)
-                parsed[key] = val
-
-            continue
-
-        assignment = line.removeprefix("set ")
-        if "=" in assignment:
-            key, val = assignment.split("=", 1)
-            if len(val) > 1 and val.startswith('"') and val.endswith('"'):
-                val = val[1:-1]
-
-            parsed[key] = val
+        pair = _parse_env_assignment(line)
+        if pair is not None:
+            parsed[pair[0]] = pair[1]
 
     return parsed
 
@@ -115,6 +124,19 @@ def _normalize_sf_path(raw_sf: str, repo_root: Path | None = None) -> str:
     return posix_sf
 
 
+def _summarize_file_da(file_da: dict[int, int]) -> tuple[int, int, list[int]]:
+    """Return `(lf, lh, missed_lines)` for a single LCOV source file record."""
+    covered = 0
+    missed: list[int] = []
+    for line_no, hits in sorted(file_da.items()):
+        if hits > 0:
+            covered += 1
+        else:
+            missed.append(line_no)
+
+    return len(file_da), covered, missed
+
+
 def _normalize_lcov_records(
     raw_text: str,
     repo_root: Path | None = None,
@@ -133,24 +155,19 @@ def _normalize_lcov_records(
             file_da = {}
             normalized_lines.append(f"SF:{current_sf}")
         elif raw.startswith("DA:"):
-            parts = raw[3:].split(",")
-            line_no = int(parts[0])
-            hit_count = int(parts[1])
-            file_da[line_no] = max(file_da.get(line_no, 0), hit_count)
+            line_str, hit_str, *_ = raw[3:].split(",")
+            line_no = int(line_str)
+            file_da[line_no] = max(file_da.get(line_no, 0), int(hit_str))
             normalized_lines.append(raw)
-        elif raw.startswith(("LF:", "LH:")):
-            continue
         elif raw == "end_of_record":
-            lf = len(file_da)
-            lh = sum(1 for hits in file_da.values() if hits > 0)
-            missed = sorted(ln for ln, hits in file_da.items() if hits == 0)
+            lf, lh, missed = _summarize_file_da(file_da)
             if missed:
                 uncovered_by_file[current_sf] = missed
 
             total_lines += lf
             covered_lines += lh
             normalized_lines.extend((f"LF:{lf}", f"LH:{lh}", raw))
-        else:
+        elif not raw.startswith(("LF:", "LH:")):
             normalized_lines.append(raw)
 
     return "\n".join(normalized_lines) + "\n", total_lines, covered_lines, uncovered_by_file

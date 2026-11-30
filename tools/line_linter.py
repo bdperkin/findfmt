@@ -180,6 +180,15 @@ def load_config(config_path: Path | None = None) -> LinterConfig:
     )
 
 
+def _exceeded_threshold(length: int, threshold: Threshold) -> tuple[int, bool] | None:
+    """Return `(active_threshold, is_error)` when `length` exceeds warning or error limits."""
+    if length <= threshold.error and length <= threshold.warning:
+        return None
+
+    is_err = length > threshold.error
+    return (threshold.error if is_err else threshold.warning), is_err
+
+
 def check_file(path: Path, config: LinterConfig) -> list[Violation]:
     """Check line lengths and total line count for a single file."""
     if not path.is_file() or "binary" in classify_file(path).tags:
@@ -196,31 +205,23 @@ def check_file(path: Path, config: LinterConfig) -> list[Violation]:
             for line_no, raw_line in enumerate(f, 1):
                 total_lines = line_no
                 line_len = len(raw_line.rstrip("\r\n"))
-                if line_len > threshold.error or line_len > threshold.warning:
-                    is_err = line_len > threshold.error
+                hit = _exceeded_threshold(line_len, threshold)
+                if hit is not None:
                     violations.append(
-                        Violation(
-                            file_path=path,
-                            line_number=line_no,
-                            length=line_len,
-                            threshold=threshold.error if is_err else threshold.warning,
-                            is_error=is_err,
-                            format_name=format_name,
-                            violation_type="line_length",
-                        ),
+                        Violation(path, line_no, line_len, hit[0], hit[1], format_name, "line_length"),
                     )
 
-        if total_lines > file_threshold.error or total_lines > file_threshold.warning:
-            is_err = total_lines > file_threshold.error
+        file_hit = _exceeded_threshold(total_lines, file_threshold)
+        if file_hit is not None:
             violations.append(
                 Violation(
-                    file_path=path,
-                    line_number=total_lines,
-                    length=total_lines,
-                    threshold=file_threshold.error if is_err else file_threshold.warning,
-                    is_error=is_err,
-                    format_name=format_name,
-                    violation_type="file_line_count",
+                    path,
+                    total_lines,
+                    total_lines,
+                    file_hit[0],
+                    file_hit[1],
+                    format_name,
+                    "file_line_count",
                 ),
             )
     except OSError:

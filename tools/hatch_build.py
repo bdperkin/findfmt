@@ -54,12 +54,14 @@ def install_maturin_disable_guard(hook_cls: type[Any] | None = None) -> bool:
     orig_clean = target_cls.clean
 
     def _guarded_initialize(hook_self: object, version: str, build_data: dict[str, Any]) -> None:
+        """Skip Maturin hook initialization when HATCH_MATURIN_DISABLE is active."""
         if is_maturin_disabled():
             return
 
         orig_initialize(hook_self, version, build_data)
 
     def _guarded_clean(hook_self: object, versions: list[str]) -> None:
+        """Skip Maturin hook cleanup when HATCH_MATURIN_DISABLE is active."""
         if is_maturin_disabled():
             return
 
@@ -106,6 +108,7 @@ class _PoEntryBuilder:
         self.current_key = None
 
     def _append_string(self, line: str) -> None:
+        """Append a continuation PO string token to the active field."""
         val = _unescape_po_str(line)
         if self.current_key in ("msgid", "msgid_plural"):
             self.current_msgid += val

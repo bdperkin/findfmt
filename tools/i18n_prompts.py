@@ -229,21 +229,24 @@ def parse_plural_forms_header(po_text_or_header: str) -> tuple[int, str]:
     return int(match.group(1)), str(match.group(2)).strip()
 
 
+def _spec_from_po_header(norm: str, base_lang: str, po_text: str) -> PluralRuleSpec:
+    """Match a PO Plural-Forms header against known specs or synthesize a custom spec."""
+    nplurals, expr = parse_plural_forms_header(po_text)
+    for spec in PLURAL_RULE_SPECS.values():
+        matches_locale = norm in spec.locales or base_lang in spec.locales
+        if spec.nplurals == nplurals and (matches_locale or expr == spec.plural_expr):
+            return spec
+
+    forms = tuple(f"msgstr[{i}]: plural form index {i}" for i in range(nplurals))
+    return PluralRuleSpec(f"custom-{nplurals}-form", nplurals, expr, (norm,), forms)
+
+
 def get_plural_rule_spec(locale: str, po_text: str | None = None) -> PluralRuleSpec:
     """Resolve the `PluralRuleSpec` for `locale` and optional PO header text."""
     norm = locale.partition(".")[0].partition("@")[0]
     base_lang = norm.partition("_")[0]
-
     if po_text is not None and "Plural-Forms:" in po_text:
-        nplurals, expr = parse_plural_forms_header(po_text)
-        for spec in PLURAL_RULE_SPECS.values():
-            if spec.nplurals == nplurals and (
-                norm in spec.locales or base_lang in spec.locales or expr == spec.plural_expr
-            ):
-                return spec
-
-        forms = tuple(f"msgstr[{i}]: plural form index {i}" for i in range(nplurals))
-        return PluralRuleSpec(f"custom-{nplurals}-form", nplurals, expr, (norm,), forms)
+        return _spec_from_po_header(norm, base_lang, po_text)
 
     for candidate in (norm, base_lang):
         for spec in PLURAL_RULE_SPECS.values():

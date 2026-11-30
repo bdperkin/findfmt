@@ -77,18 +77,20 @@ def scan_source_msgids(source_dir: Path = DEFAULT_SOURCE_DIR) -> set[str]:
     return msgids
 
 
+def _is_fuzzy_active_block(block: str) -> bool:
+    """Return True if a PO block is active (non-obsolete) and carries a fuzzy flag."""
+    lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+    if not lines or any(ln.startswith("#~") for ln in lines):
+        return False
+
+    return any(ln.startswith("#,") and "fuzzy" in {tok.strip() for tok in ln[2:].split(",")} for ln in lines)
+
+
 def find_fuzzy_entries(po_text: str) -> list[tuple[int, str]]:
     """Return `(line_number, msgid)` for active PO blocks carrying a `#, fuzzy` flag."""
     fuzzy: list[tuple[int, str]] = []
     for block in po_text.split("\n\n"):
-        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
-        if not lines or any(ln.startswith("#~") for ln in lines):
-            continue
-
-        is_fuzzy = any(
-            ln.startswith("#,") and "fuzzy" in {tok.strip() for tok in ln[2:].split(",")} for ln in lines
-        )
-        if is_fuzzy:
+        if _is_fuzzy_active_block(block):
             fuzzy.extend((entry.line_number, entry.msgid) for entry in parse_po_catalog(block))
 
     return fuzzy
@@ -121,36 +123,39 @@ def check_relative_po_locations(catalog_path: Path) -> list[str]:
     ]
 
 
+def _collect_location_errors(locale_dir: Path) -> list[str]:
+    """Collect absolute-path location errors across all POT and PO files under `locale_dir`."""
+    errors: list[str] = []
+    for cat_path in sorted(locale_dir.rglob("*.pot")) + sorted(locale_dir.rglob("*.po")):
+        errors.extend(check_relative_po_locations(cat_path))
+
+    return errors
+
+
 def _check_pot_and_po_sync(
     locale_dir: Path,
     domain: str,
     source_dir: Path | None,
 ) -> list[str]:
     """Check POT/PO sync and verify all `#:` location comments use relative paths."""
-    errors = [
-        err
-        for cat_path in sorted(locale_dir.rglob("*.pot")) + sorted(locale_dir.rglob("*.po"))
-        for err in check_relative_po_locations(cat_path)
-    ]
+    errors = _collect_location_errors(locale_dir)
     pot_path = locale_dir / f"{domain}.pot"
     if not pot_path.is_file():
         return errors
 
     pot_ids = {e.msgid for e in parse_po_catalog(pot_path.read_text(encoding="utf-8"))}
     if source_dir is not None and source_dir.is_dir():
-        missing_in_pot = sorted(scan_source_msgids(source_dir) - pot_ids)
-        errors.extend(
-            f"{pot_path}: missing source string {msgid!r} (run 'uv run python -m tools.i18n extract')"
-            for msgid in missing_in_pot
-        )
+        for msgid in sorted(scan_source_msgids(source_dir) - pot_ids):
+            errors.append(
+                f"{pot_path}: missing source string {msgid!r} (run 'uv run python -m tools.i18n extract')",
+            )
 
     for po_path in sorted(locale_dir.glob(f"*/LC_MESSAGES/{domain}.po")):
         po_ids = {e.msgid for e in parse_po_catalog(po_path.read_text(encoding="utf-8"))}
-        missing_in_po = sorted(pot_ids - po_ids)
-        errors.extend(
-            f"{po_path}: missing POT entry {msgid!r} (run 'uv run python -m tools.i18n update')"
-            for msgid in missing_in_po
-        )
+        for msgid in sorted(pot_ids - po_ids):
+            errors.append(
+                f"{po_path}: missing POT entry {msgid!r} (run 'uv run python -m tools.i18n update')",
+            )
 
     return errors
 
@@ -252,6 +257,33 @@ def add_translation_cli_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--dry-run", action="store_true", help="Preview without modifying files.")
 
 
+def _resolve_sync_locales(
+    locale_dir: Path,
+    domain: str,
+    *,
+    all_locales: bool,
+    complete_locales: Sequence[str],
+) -> list[str]:
+    """Return non-English target locale codes to inspect during pending sync."""
+    if not all_locales:
+        return [loc for loc in complete_locales if loc != "en"]
+
+    return [
+        p.parent.parent.name
+        for p in sorted(locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"))
+        if p.parent.parent.name != "en"
+    ]
+
+
+def _catalog_has_untranslated(po_path: Path) -> bool:
+    """Return True if `po_path` contains at least one active untranslated entry."""
+    for blk in po_path.read_text(encoding="utf-8").split("\n\n"):
+        if is_untranslated_block(blk) is not None:
+            return True
+
+    return False
+
+
 def sync_pending_locales(
     locale_dir: Path = DEFAULT_LOCALE_DIR,
     domain: str = DEFAULT_DOMAIN,
@@ -266,25 +298,15 @@ def sync_pending_locales(
         en_po = locale_dir / "en" / "LC_MESSAGES" / f"{domain}.po"
         populate_english_identity(en_po, sanitize_fn=cfg.sanitize_fn)
 
-    target_locales = (
-        [
-            p.parent.parent.name
-            for p in sorted(locale_dir.glob(f"*/LC_MESSAGES/{domain}.po"))
-            if p.parent.parent.name != "en"
-        ]
-        if all_locales
-        else [loc for loc in complete_locales if loc != "en"]
+    target_locales = _resolve_sync_locales(
+        locale_dir,
+        domain,
+        all_locales=all_locales,
+        complete_locales=complete_locales,
     )
     for loc in target_locales:
         po_path = locale_dir / loc / "LC_MESSAGES" / f"{domain}.po"
-        if not po_path.is_file():
-            continue
-
-        has_pending = any(
-            is_untranslated_block(blk) is not None
-            for blk in po_path.read_text(encoding="utf-8").split("\n\n")
-        )
-        if has_pending:
+        if po_path.is_file() and _catalog_has_untranslated(po_path):
             tr_code = translate_catalogs(loc, locale_dir=locale_dir, domain=domain, config=cfg)
             if tr_code != 0:
                 return tr_code

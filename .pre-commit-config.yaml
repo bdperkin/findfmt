@@ -207,22 +207,23 @@ repos:
       - id: deptry
         name: deptry (Python dependency hygiene)
 
-  # Detect unreachable and unused dead Python code under src/
+  # Detect unreachable and unused dead Python code under src/ and tools/
   - repo: https://github.com/jendrikseipp/vulture
     rev: v2.16
     hooks:
       - id: vulture
         name: vulture (Python dead code)
         args:
-          - src  # Scan runtime package; tests and tools use dynamic pytest fixtures
+          - src  # Scan runtime package and maintenance utilities; tests use dynamic fixtures
+          - tools
 
-  # Enforce cyclomatic complexity thresholds across src/ (block B, module B, average A)
+  # Enforce cyclomatic complexity thresholds across src/ and tools/ (block B, module B, average A)
   - repo: https://github.com/rubik/xenon
     rev: v0.9.3
     hooks:
       - id: xenon
         name: xenon (cyclomatic complexity)
-        pass_filenames: false  # Evaluate aggregate average complexity across all of src/
+        pass_filenames: false  # Evaluate aggregate average complexity across src/ and tools/
         args:  # Thresholds: max block=B, max module=B, max average=A
           - -b
           - B
@@ -231,16 +232,18 @@ repos:
           - -a
           - A
           - src
+          - tools
 
-  # Enforce 100% Python docstring coverage across src/
+  # Enforce 100% Python docstring coverage across src/ and tools/
   - repo: https://github.com/econchick/interrogate
     rev: 1.7.0
     hooks:
       - id: interrogate
         name: interrogate (docstring coverage)
-        pass_filenames: false  # Compute package-wide 100% docstring coverage across src/
+        pass_filenames: false  # Compute package-wide 100% docstring coverage across src/ and tools/
         args:
           - src
+          - tools
 
   # Detect cross-file duplicate Python code blocks (Pylint R0801 similarities only)
   - repo: https://github.com/pylint-dev/pylint

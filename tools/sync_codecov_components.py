@@ -54,6 +54,15 @@ __all__ = [
 ]
 
 
+def _find_stale_patterns(cid: str, str_paths: list[str], all_coverable: list[str]) -> list[str]:
+    """Return error diagnostics for component path patterns that match zero coverable files."""
+    return [
+        f"Stale path pattern {pat!r} in component {cid!r} matches no source files"
+        for pat in str_paths
+        if not any(matches_codecov_path(f, pat) for f in all_coverable)
+    ]
+
+
 def _validate_component_entries(
     configured: list[dict[str, Any]],
     all_coverable: list[str],
@@ -80,11 +89,7 @@ def _validate_component_entries(
 
         str_paths = [str(p) for p in raw_paths]
         normalized_entries.append((cid, str_paths))
-        errors.extend(
-            f"Stale path pattern {pat!r} in component {cid!r} matches no source files"
-            for pat in str_paths
-            if not any(matches_codecov_path(f, pat) for f in all_coverable)
-        )
+        errors.extend(_find_stale_patterns(cid, str_paths, all_coverable))
 
     return normalized_entries, seen_ids, errors
 
@@ -116,6 +121,25 @@ def _audit_partition_and_patterns(
     return errors
 
 
+def _extract_individual_components(data: object) -> tuple[list[dict[str, Any]] | None, str | None]:
+    """Extract `component_management.individual_components` mapping list or return an error."""
+    if not isinstance(data, dict):
+        return None, "Invalid codecov.yml root (expected YAML mapping)"
+
+    comp_mgmt = data.get("component_management")
+    raw_components = comp_mgmt.get("individual_components") if isinstance(comp_mgmt, dict) else None
+    if not isinstance(raw_components, list):
+        return None, "Missing component_management.individual_components list in codecov.yml"
+
+    configured: list[dict[str, Any]] = [
+        {str(k): v for k, v in c.items()} for c in raw_components if isinstance(c, dict)
+    ]
+    if len(configured) != len(raw_components):
+        return None, "Non-mapping entry found in component_management.individual_components"
+
+    return configured, None
+
+
 def audit_codecov_components(repo_root: Path) -> list[str]:
     """Audit `codecov.yml` component completeness, mutual exclusivity, and canonical ordering."""
     codecov_file = repo_root / "codecov.yml"
@@ -127,17 +151,9 @@ def audit_codecov_components(repo_root: Path) -> list[str]:
     except yaml.YAMLError as exc:
         return [format_yaml_error(codecov_file, exc)]
 
-    if not isinstance(data, dict):
-        return ["Invalid codecov.yml root (expected YAML mapping)"]
-
-    comp_mgmt = data.get("component_management")
-    raw_components = comp_mgmt.get("individual_components") if isinstance(comp_mgmt, dict) else None
-    if not isinstance(raw_components, list):
-        return ["Missing component_management.individual_components list in codecov.yml"]
-
-    configured = [c for c in raw_components if isinstance(c, dict)]
-    if len(configured) != len(raw_components):
-        return ["Non-mapping entry found in component_management.individual_components"]
+    configured, schema_err = _extract_individual_components(data)
+    if schema_err is not None or configured is None:
+        return [schema_err or "Invalid component_management configuration"]
 
     py_files, rs_files = discover_coverable_modules(repo_root)
     expected_components, unmapped = build_expected_components(repo_root)
