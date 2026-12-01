@@ -116,7 +116,10 @@ fn prune_candidate_matches(
             .matches_classified_item(&rel_pb, is_dir_item, inherited_match)
 }
 
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Resumable prune-frame step threads borrow-split walker state"
+)]
 pub(crate) fn inspect_prune_dir(
     search: &mut PruneSearch,
     directory: &Path,

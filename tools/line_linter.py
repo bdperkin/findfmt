@@ -55,6 +55,7 @@ class Violation:
 _t = Threshold
 DEFAULT_LIMITS: dict[str, Threshold] = {
     "python": _t(110, 150),
+    "rust": _t(110, 150),
     "markdown": _t(110, 500),
     "yaml": _t(110, 150),
     "json": _t(110, 250),
@@ -71,6 +72,7 @@ DEFAULT_LIMITS: dict[str, Threshold] = {
 DEFAULT_FALLBACK_THRESHOLD = Threshold(warning=110, error=250)
 DEFAULT_FILE_LINE_LIMITS: dict[str, Threshold] = {
     "python": _t(300, 500),
+    "rust": _t(300, 500),
     "markdown": _t(300, 600),
     "yaml": _t(300, 500),
 }
@@ -84,6 +86,10 @@ DEFAULT_EXCLUDE: tuple[str, ...] = (
     ".clusterfuzzlite/**",
     ".github/styles/**",
     "docs/_build/**",
+    "findfmt_rs/target/**",
+    "findfmt_rs/fuzz/target/**",
+    "findfmt_rs/fuzz/corpus/**",
+    "findfmt_rs/fuzz/artifacts/**",
     ".pytest_cache/**",
     ".mypy_cache/**",
     ".ruff_cache/**",
@@ -94,6 +100,7 @@ DEFAULT_EXCLUDE: tuple[str, ...] = (
 
 TAG_FORMAT_MAPPINGS: tuple[tuple[str, frozenset[str]], ...] = (
     ("python", frozenset({"python"})),
+    ("rust", frozenset({"rust"})),
     ("markdown", frozenset({"markdown"})),
     ("yaml", frozenset({"yaml"})),
     ("json", frozenset({"json"})),

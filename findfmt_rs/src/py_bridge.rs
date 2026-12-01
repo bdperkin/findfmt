@@ -17,7 +17,10 @@ use crate::py_paths::{
 };
 use crate::tags::{FilterCriteria, LiveMimeDb, TagRegistry};
 
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "FileInfo constructor borrows decoded Python handles and UID/GID caches"
+)]
 pub(crate) fn build_py_file_info<'py>(
     py: Python<'py>,
     handles: &PyHandles,
@@ -104,7 +107,10 @@ pub(crate) fn build_py_file_info<'py>(
 }
 
 /// Execute single-file native classification (`classify_file` and `classify_file_rs`).
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Single-file bridge matches Python classify_file parameter list"
+)]
 pub(crate) fn classify_single_py<'py>(
     py: Python<'py>,
     path: &Bound<'py, PyAny>,
@@ -171,7 +177,10 @@ pub(crate) fn extract_tag_set(opt: Option<&Bound<'_, PyAny>>) -> PyResult<BTreeS
 }
 
 /// Execute combined batch header classification + tag/shebang filtering in a single GIL-released pass.
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Batch bridge matches Python classify_batch_rs keyword parameters"
+)]
 pub(crate) fn classify_batch_py<'py>(
     py: Python<'py>,
     candidates: &Bound<'py, PyAny>,

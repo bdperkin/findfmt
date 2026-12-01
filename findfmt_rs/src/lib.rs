@@ -69,7 +69,17 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 
 /// Classify a single file path via the GIL-released native Rust inspection engine (#583).
 #[pyfunction]
-#[pyo3(signature = (path, root_path=None, prefix=None, accumulated_size=None, *, entry=None, follow_symlinks=false))]
+#[pyo3(
+    signature = (
+        path,
+        root_path=None,
+        prefix=None,
+        accumulated_size=None,
+        *,
+        entry=None,
+        follow_symlinks=false,
+    )
+)]
 fn classify_file_rs<'py>(
     py: Python<'py>,
     path: &Bound<'py, PyAny>,
@@ -92,7 +102,17 @@ fn classify_file_rs<'py>(
 
 /// Gateway alias for `classify_file_rs` dispatched by `src/findfmt/core.py` (#578, #583).
 #[pyfunction]
-#[pyo3(signature = (path, root_path=None, prefix=None, accumulated_size=None, *, entry=None, follow_symlinks=false))]
+#[pyo3(
+    signature = (
+        path,
+        root_path=None,
+        prefix=None,
+        accumulated_size=None,
+        *,
+        entry=None,
+        follow_symlinks=false,
+    )
+)]
 fn classify_file<'py>(
     py: Python<'py>,
     path: &Bound<'py, PyAny>,
@@ -113,10 +133,25 @@ fn classify_file<'py>(
     )
 }
 
-/// Classify and filter a batch of `(path, has_entry, accumulated_size)` items in a single GIL-released pass.
+/// Classify and filter a batch of `(path, has_entry, accumulated_size)` items in one GIL-free pass.
 #[pyfunction]
-#[allow(clippy::too_many_arguments)]
-#[pyo3(signature = (candidates, *, root_path=None, prefix=None, follow_symlinks=false, include_tags=None, exclude_tags=None, all_tags=false, shebang_filter=None))]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "PyO3 batch entry point mirrors Python gateway keyword parameters"
+)]
+#[pyo3(
+    signature = (
+        candidates,
+        *,
+        root_path=None,
+        prefix=None,
+        follow_symlinks=false,
+        include_tags=None,
+        exclude_tags=None,
+        all_tags=false,
+        shebang_filter=None,
+    )
+)]
 fn classify_batch_rs<'py>(
     py: Python<'py>,
     candidates: &Bound<'py, PyAny>,

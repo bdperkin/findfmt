@@ -329,6 +329,7 @@ include = [
   "src/**/*.py",
   "tools/**/*.py",
   "tests/**/*.py",
+  "findfmt_rs/**/*.rs",
   "*.md",
   "docs/**/*.md",
   "*.yaml",
@@ -360,9 +361,11 @@ exclude = [
 ]
 overrides.markdown = { warning = 110, error = 500 }
 overrides.python = { warning = 110, error = 150 }
+overrides.rust = { warning = 110, error = 150 }
 overrides.yaml = { warning = 110, error = 150 }
 file_line_overrides.markdown = { warning = 300, error = 600 }
 file_line_overrides.python = { warning = 300, error = 500 }
+file_line_overrides.rust = { warning = 300, error = 500 }
 file_line_overrides.yaml = { warning = 300, error = 600 }
 
 [tool.suppression-auditor]
@@ -371,6 +374,7 @@ include = [
   "src/**/*.py",
   "tests/**/*.py",
   "tools/**/*.py",
+  "findfmt_rs/**/*.rs",
 ]
 ignore_paths = [
   "dist/**",
@@ -379,6 +383,8 @@ ignore_paths = [
   ".venv/**",
   ".git/**",
   "__pycache__/**",
+  "findfmt_rs/target/**",
+  "findfmt_rs/fuzz/target/**",
 ]
 allowed = [
   { file = "tests/integration/test_security_hardening.py", line = 29, code = "noqa: SLF001", reason = "White-box verification of internal ANSI escape regex" },
