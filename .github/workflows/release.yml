@@ -52,6 +52,10 @@ jobs:
           open_issues="$(gh api --paginate "$endpoint" |
             jq -r --arg tag "$RELEASE_TAG" '.[] | select(.title == $tag) | .open_issues')"
           test -z "$open_issues" || test "$open_issues" -eq 0
+      - name: Install Rust Quality Tools
+        uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e  # v2.90.10
+        with:
+          tool: cargo-deny,cargo-machete
       - name: Install dependencies
         run: uv sync --locked --all-groups
       - name: Verify Complete Quality Suite
