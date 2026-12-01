@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 285 Closed Issues | 104 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 286 Closed Issues | 103 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -41,10 +41,10 @@
 > and `#773` under `#595` in v1.4.4, closed `#761`, `#762`, `#731`, and epic `#587`, released v1.4.2 and
 > closed its milestone, and added pre-localization functional analysis, hardening, and polish milestone v1.5.2
 > with epics `#781`, `#785`, `#788`, `#792`, `#798`, and `#801` and issues `#782`-`#784`, `#786`-`#787`,
-> `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`, `#594`, and epic
-> `#592`, added `#807` and `#815` in v1.4.3, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier
-> backends `#810`-`#814` alongside updated Python counterparts `#112`-`#114`, and reconciled all 134 open
-> issues against `TODO.md`)
+> `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`, `#594`, epic
+> `#592`, and `#742`, added `#807` and `#815` in v1.4.3, expanded Epic `#382` in v1.5.0 with hybrid Rust
+> classifier backends `#810`-`#814` alongside updated Python counterparts `#112`-`#114`, and reconciled all
+> 133 open issues against `TODO.md`)
 
 ______________________________________________________________________
 
@@ -870,6 +870,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
   Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts (Closed: 2026-12-01 via PR
   [#809](https://github.com/bdperkin/findfmt/pull/809))
+- [x] **[#742](https://github.com/bdperkin/findfmt/issues/742)** - chore(config): evaluate schema-aware
+  auto-sorting fixers and unit-test enforcement across repository configs (Closed: 2026-12-01 via PR
+  [#817](https://github.com/bdperkin/findfmt/pull/817))
 
 ______________________________________________________________________
 
@@ -958,11 +961,6 @@ when picking up work.
   and extracted first.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#742](https://github.com/bdperkin/findfmt/issues/742)** - chore(config): evaluate schema-aware
-  auto-sorting fixers and unit-test enforcement across repository configs *(Milestone: v1.4.3)* - **Value:**
-  Medium | **Effort:** M - **Rationale:** Evaluates schema-aware TOML/YAML/JSON auto-sorters (`taplo`,
-  `tombi`, `google/keep-sorted`, `yamllint`) across repository configs with unit-test fallback where needed.
 
 - [ ] **[#751](https://github.com/bdperkin/findfmt/issues/751)** - chore(config): evaluate consolidating
   standalone tool configs into `pyproject.toml` and `Cargo.toml` *(Milestone: v1.4.3)* - **Value:** Medium |
@@ -1739,15 +1737,15 @@ functional analysis, Rust/Python parity verification, security & fuzz hardening,
 decomposition, documentation synchronization, i18n catalog audit, packaging audit, and Go/No-Go release
 readiness check (#781-#805).
 
-Reconciled on 2026-12-01 across all 134 open issues following closure of #593, #594, and Epic #592: added CI
-shell-extraction evaluation (#807) and container wheel `--require-hashes` hardening (#815) to v1.4.3 (4 open),
-synced v1.4.4 count (8 open: Epic #595 + 6 sub-issues + #750), and expanded Epic #382 in v1.5.0 with hybrid
-Rust classifier backends (#810-#814) alongside updated Python counterparts (#112-#114, 9 open), confirming
-zero open issues lack a milestone (85 scheduled across v1.4.3-v1.8.1 and 49 in Future Features).
+Reconciled on 2026-12-01 across all 133 open issues following closure of #593, #594, Epic #592, and #742:
+added CI shell-extraction evaluation (#807) and container wheel `--require-hashes` hardening (#815) to v1.4.3
+(3 open), synced v1.4.4 count (8 open: Epic #595 + 6 sub-issues + #750), and expanded Epic #382 in v1.5.0 with
+hybrid Rust classifier backends (#810-#814) alongside updated Python counterparts (#112-#114, 9 open),
+confirming zero open issues lack a milestone (84 scheduled across v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 4           |
+| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 3           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 8           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |

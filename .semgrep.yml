@@ -49,8 +49,8 @@ rules:
       include:
         - /src/findfmt/**
       exclude:
-        - /src/findfmt/core.py
         - /src/findfmt/_rust_ext.pyi
+        - /src/findfmt/core.py
     pattern-either:
       - pattern: import findfmt._rust_ext
       - pattern: from findfmt import _rust_ext

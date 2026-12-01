@@ -5,8 +5,8 @@ version: 2
 
 secret:
   ignored_paths:
-    - tests/**
-    - docs/**
-    - tools/**
     - .venv/**
+    - docs/**
+    - tests/**
+    - tools/**
     - uv.lock

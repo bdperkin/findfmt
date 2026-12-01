@@ -19,11 +19,11 @@ from tools.dep_matrix import load_supported_pythons
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_ALLOWED_LICENSES = [
-    "MIT",
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "MIT",
     "Unicode-3.0",
     "Zlib",
 ]

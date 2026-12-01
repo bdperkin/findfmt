@@ -12,32 +12,32 @@ queue_rules:
       - -conflict
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
-      - check-success = pre-commit.ci - pr
-      - check-success = CodeRabbit
-      - check-success = codecov/project
-      - check-success = CI Gate
-      - check-success = Validate Conventional Commit PR Title
       - check-success = Build Documentation
+      - check-success = CI Gate
       - check-success = CodeQL Security Analysis
+      - check-success = CodeRabbit
       - check-success = Dependency Review
       - check-success = Lint Prose (Vale)
       - check-success = Performance Benchmarks
       - check-success = Rust Proptest & Fuzz Targets
+      - check-success = Validate Conventional Commit PR Title
+      - check-success = codecov/project
+      - check-success = pre-commit.ci - pr
     merge_conditions:
       - base = main
       - -draft
       - -conflict
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
-      - check-success = pre-commit.ci - pr
-      - check-success = codecov/project
-      - check-success = CI Gate
       - check-success = Build Documentation
+      - check-success = CI Gate
       - check-success = CodeQL Security Analysis
       - check-success = Dependency Review
       - check-success = Lint Prose (Vale)
       - check-success = Performance Benchmarks
       - check-success = Rust Proptest & Fuzz Targets
+      - check-success = codecov/project
+      - check-success = pre-commit.ci - pr
 
 pull_request_rules:
   - name: Automatic merge queue for Renovate and pre-commit.ci bot PRs
@@ -50,13 +50,13 @@ pull_request_rules:
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
       - or:
-          - author = renovate[bot]
           - author = pre-commit-ci[bot]
-      - check-success = pre-commit.ci - pr
-      - check-success = CodeRabbit
-      - check-success = codecov/project
+          - author = renovate[bot]
       - check-success = CI Gate
+      - check-success = CodeRabbit
       - check-success = Validate Conventional Commit PR Title
+      - check-success = codecov/project
+      - check-success = pre-commit.ci - pr
     actions:
       queue:
         name: default
@@ -71,14 +71,14 @@ pull_request_rules:
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
       - or:
+          - '#approved-reviews-by >= 1'
           - label = automerge
           - label = status:ready-to-merge
-          - '#approved-reviews-by >= 1'
-      - check-success = pre-commit.ci - pr
-      - check-success = CodeRabbit
-      - check-success = codecov/project
       - check-success = CI Gate
+      - check-success = CodeRabbit
       - check-success = Validate Conventional Commit PR Title
+      - check-success = codecov/project
+      - check-success = pre-commit.ci - pr
     actions:
       queue:
         name: default
