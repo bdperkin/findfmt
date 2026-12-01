@@ -7,6 +7,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-11-30
+
+### Features
+
+- *(cli,a11y)* Route Rust-originated filesystem and classification errors through localized `gettext`
+  diagnostics and terminal control-character sanitization, enforcing `NO_COLOR`, `FORCE_COLOR`, and
+  `TERM=dumb` accessibility parity across both hybrid backends (#589, #735).
+
+### Testing
+
+- *(coverage)* Configure cross-platform unified `100%` Python (`pytest-cov`) and Rust (`cargo-llvm-cov`)
+  coverage collection (`tools/rust_coverage.py`), isolated `unittests`/`rust` Codecov flag and Test Analytics
+  uploads, and 12-component module sync (`tools/sync_codecov_components.py`) (#590, #756, #767, #769).
+
+### Changed
+
+- *(lint,rust)* Integrate `rustfmt` (`findfmt_rs/rustfmt.toml`), `clippy` (`all`, `pedantic`, `cargo`, and
+  `cognitive_complexity` via `findfmt_rs/clippy.toml`), `rustc` lints, pinned `rust-toolchain.toml`,
+  `cargo-deny`, `cargo-machete`, and `taplo` into `tools/verify_quality.py` and `.pre-commit-config.yaml`
+  (#588, #591, #732, #736, #761, #774).
+- *(pre-commit)* Reorganize `.pre-commit-config.yaml` into a standardized 9-stage pipeline adding official
+  `vale-cli/vale` prose and commit-message linting, `.editorconfig` compliance, `pylint` duplicate-code
+  detection (`R0801`), expanded `vulture`/`xenon`/`interrogate` static analysis across `tools/`, enforced hook
+  ordering and inline rationales, and bidirectional `tools/quality_steps.py` parity checks (#587, #715, #724,
+  `#716`–`#725`, #727, #728, #741, #748, #749, #753, #754, #755, #762, #766, #775).
+- *(ci)* Trim `macos-latest` and `windows-latest` test matrices to supported Python extremes (`3.11` and
+  `3.15`), add `Swatinem/rust-cache`, enable the Linux-only Draft PR fast path and CodeRabbit draft reviews,
+  and consolidate `main` branch protection and `.mergify.yml` status checks behind a single `CI Gate` fan-in
+  job (#729, #730, #731, #733, #734, #776).
+- *(deps)* Update `globset` to `v0.4.22`, `cargo-fuzz` Cargo lockfile dependencies, GitHub Actions pins, and
+  pre-commit hook revisions (`pyproject-fmt` `v2.31.3`, `uv-pre-commit` `0.13.10`, `djLint` `v1.54.2`, and
+  `vale` `v3.29.0`) (#757, #758, #760, #764, #772).
+
 ## [1.4.1] - 2026-11-24
 
 ### Performance
@@ -920,4 +953,5 @@ future 1.x releases.
 [1.3.3]: https://github.com/bdperkin/findfmt/compare/v1.3.2...v1.3.3
 [1.4.0]: https://github.com/bdperkin/findfmt/compare/v1.3.3...v1.4.0
 [1.4.1]: https://github.com/bdperkin/findfmt/compare/v1.4.0...v1.4.1
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.1...HEAD
+[1.4.2]: https://github.com/bdperkin/findfmt/compare/v1.4.1...v1.4.2
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.2...HEAD

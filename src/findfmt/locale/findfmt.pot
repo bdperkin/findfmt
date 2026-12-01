@@ -8,48 +8,48 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-11-24 21:22-0500\n"
+"POT-Creation-Date: 2026-11-30 19:10-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: src/findfmt/exceptions.py:52
+#: src/findfmt/exceptions.py:53
 #, python-brace-format
 msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:70
+#: src/findfmt/exceptions.py:71
 #, python-brace-format
 msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
 msgstr ""
 
-#: src/findfmt/exceptions.py:89
+#: src/findfmt/exceptions.py:90
 #, python-brace-format
 msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:108
+#: src/findfmt/exceptions.py:109
 #, python-brace-format
 msgid ""
 "Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
 "mtime, ctime, size, none."
 msgstr ""
 
-#: src/findfmt/exceptions.py:129 src/findfmt/models.py:23
+#: src/findfmt/exceptions.py:130 src/findfmt/models.py:23
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:136
+#: src/findfmt/exceptions.py:137
 #, python-brace-format
 msgid "{field} exceeds platform limit"
 msgstr ""
 
-#: src/findfmt/exceptions.py:144
+#: src/findfmt/exceptions.py:145
 #, python-brace-format
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr ""
@@ -716,78 +716,78 @@ msgstr ""
 msgid "Error opening output file '{path}': {error}"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:70
+#: src/findfmt/formatters/visual.py:67
 #, python-brace-format
 msgid "[bold]Matched file:[/] [cyan]{count}[/]"
 msgid_plural "[bold]Matched files:[/] [cyan]{count}[/]"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/findfmt/formatters/visual.py:77
+#: src/findfmt/formatters/visual.py:74
 msgid "Total size:"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:81
+#: src/findfmt/formatters/visual.py:78
 msgid "[bold]Top tags:[/]"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:90
+#: src/findfmt/formatters/visual.py:87
 msgid "--- findfmt summary ---"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:189
+#: src/findfmt/formatters/visual.py:173
 msgid "Inode"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:192
+#: src/findfmt/formatters/visual.py:176
 msgid "Device"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:195
+#: src/findfmt/formatters/visual.py:179
 msgid "Permissions"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:198
+#: src/findfmt/formatters/visual.py:182
 msgid "User"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:201
+#: src/findfmt/formatters/visual.py:185
 msgid "Group"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:204
+#: src/findfmt/formatters/visual.py:188
 msgid "Modified"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:206
+#: src/findfmt/formatters/visual.py:190
 msgid "Status Changed"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:208
+#: src/findfmt/formatters/visual.py:192
 msgid "Path"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:209
+#: src/findfmt/formatters/visual.py:193
 msgid "Tags"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:210
+#: src/findfmt/formatters/visual.py:194
 msgid "MIME Type"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:211
+#: src/findfmt/formatters/visual.py:195
 msgid "Size"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:212
+#: src/findfmt/formatters/visual.py:196
 msgid "Executable"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:213
+#: src/findfmt/formatters/visual.py:197
 msgid "Symlink"
 msgstr ""
 
-#: src/findfmt/formatters/visual.py:214
+#: src/findfmt/formatters/visual.py:198
 msgid "Shebang"
 msgstr ""
 
