@@ -1,14 +1,21 @@
-"""Container image build: locked dependencies, the release wheel, and no build tooling (#328)."""
+"""Container image build: hybrid uv + Rust builder, helper script, and clean runtime (#328, #593)."""
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
+from tools.quality_targets import SHELL_TARGETS
 
 ROOT = Path(__file__).resolve().parents[2]
+INSTALL_SCRIPT = ROOT / "tools" / "container_install_wheel.sh"
+IMAGE_DIGEST_RE = re.compile(r"^FROM\s+\S+@sha256:[0-9a-f]{64}\s+AS\s+(\w+)$")
 
 
 def _stages() -> dict[str, str]:
@@ -23,41 +30,82 @@ def _containerize_steps() -> list[dict[str, Any]]:
         return yaml.safe_load(f)["jobs"]["containerize"]["steps"]
 
 
-def test_dockerfile_uses_locked_install() -> None:
-    """Dependencies come from uv.lock, and findfmt from the built wheel without re-resolving."""
+def test_dockerfile_all_stages_are_digest_pinned_and_share_debian_release() -> None:
+    """Every stage in Dockerfile is pinned by sha256 digest, with no unpinned curl|sh (#86, #593)."""
+    text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    from_lines = [line.strip() for line in text.splitlines() if line.strip().upper().startswith("FROM ")]
+    stage_names: list[str] = []
+    for line in from_lines:
+        match = IMAGE_DIGEST_RE.match(line)
+        assert match is not None, f"Unpinned or unnamed Dockerfile stage: {line!r}"
+        stage_names.append(match.group(1))
+        assert "bookworm" in line, f"Stage must share Debian bookworm glibc baseline: {line!r}"
+
+    assert stage_names == ["rust_toolchain", "builder", "runtime"]
+    assert "sh.rustup.rs" not in text
+    assert "curl " not in text
+    assert "wget " not in text
+
+
+def test_dockerfile_uses_locked_install_and_wheel_helper_script() -> None:
+    """Dependencies come from uv.lock and Cargo.lock, and builder delegates to container_install_wheel.sh."""
     builder = _stages()["builder"]
+    assert "COPY --from=rust_toolchain /usr/local/cargo /usr/local/cargo" in builder
+    assert "COPY --from=rust_toolchain /usr/local/rustup /usr/local/rustup" in builder
     assert "COPY pyproject.toml uv.lock ./" in builder
     assert "uv sync --locked --no-dev --no-install-project" in builder
-    assert "uv pip install --python /opt/findfmt --no-deps" in builder
-    assert "/tmp/dist/findfmt-*.whl" in builder
-    assert not re.search(r"uv pip install[^\n]*\s\.(\s|$)", builder), "must not build from source"
+    assert "COPY findfmt_rs/Cargo.toml findfmt_rs/Cargo.lock ./findfmt_rs/" in builder
+    assert "cargo fetch --locked --manifest-path findfmt_rs/Cargo.toml" in builder
+    assert "RUN /src/tools/container_install_wheel.sh" in builder
+    assert not re.search(r"uv pip install[^\n]*\s\.(\s|$)", builder), "must install built wheel --no-deps"
+
+    assert INSTALL_SCRIPT.is_file()
+    assert "tools/container_install_wheel.sh" in SHELL_TARGETS
+    script_text = INSTALL_SCRIPT.read_text(encoding="utf-8")
+    assert "--only-binary findfmt" in script_text
+    assert "--no-deps" in script_text
+    assert "import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in script_text
 
 
-def test_dockerfile_runtime_stage_excludes_uv() -> None:
-    """The runtime stage copies only the virtual environment, not /usr/local with uv in it."""
+def test_dockerfile_runtime_stage_excludes_uv_and_rust_toolchains() -> None:
+    """The runtime stage copies only /opt/findfmt, excluding uv, cargo, rustc, and rustup (#328, #593)."""
     runtime = _stages()["runtime"]
     copies = re.findall(r"^COPY .*$", runtime, flags=re.MULTILINE)
     assert copies == ["COPY --from=builder /opt/findfmt /opt/findfmt"]
+    assert "rust_toolchain" not in runtime
+    assert "/usr/local/cargo" not in runtime
+    assert "/usr/local/rustup" not in runtime
     assert 'ENV PATH="/opt/findfmt/bin:${PATH}"' in runtime
     assert "USER appuser" in runtime
 
 
-def test_dockerignore_sends_only_wheels_from_dist() -> None:
-    """The build context includes dist/*.whl (the image's source) but nothing else from dist/."""
+def test_dockerignore_includes_rust_crate_and_filters_artifacts() -> None:
+    """The build context keeps findfmt_rs sources, container helper scripts, and dist artifacts (#593)."""
     lines = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    assert "findfmt_rs" not in lines
+    assert "findfmt_rs/src" not in lines
+    assert "findfmt_rs/target" in lines
+    assert "findfmt_rs/fuzz" in lines
+    assert "**/*.so" in lines
+    assert "**/*.dylib" in lines
+    assert lines.index("tools/*") < lines.index("!tools/container_install_wheel.sh")
+    assert lines.index("tools/*") < lines.index("!tools/hatch_build.py")
     assert "dist" not in lines
     assert lines.index("dist/*") < lines.index("!dist/*.whl")
+    assert lines.index("dist/*") < lines.index("!dist/*.tar.gz")
 
 
 def test_release_container_installs_and_verifies_the_release_wheel() -> None:
-    """The release image is built from the dist artifact and verified before it is pushed."""
+    """The release image is built, verified for version, no toolchains, and active Rust (#328, #593)."""
     steps = _containerize_steps()
     names = [step.get("name") for step in steps]
     download = steps[names.index("Download Distribution Artifacts")]
     assert download["with"] == {"name": "dist", "path": "dist"}
     verify = steps[names.index("Verify Image Version and Contents")]["run"]
     assert 'expected="findfmt ${RELEASE_TAG#v}"' in verify
-    assert "command -v uv" in verify
+    assert "for tool in uv uvx cargo rustc rustup; do" in verify
+    assert 'if command -v "$tool"; then exit 1; fi' in verify
+    assert "import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in verify
     assert (
         names.index("Download Distribution Artifacts")
         < names.index("Build Image for Verification")
@@ -75,3 +123,88 @@ def test_release_container_publishes_sbom_and_provenance() -> None:
     attest = next(s for s in steps if "actions/attest@" in str(s.get("uses")))
     assert attest["with"]["subject-digest"] == "${{ steps.push.outputs.digest }}"
     assert attest["with"]["push-to-registry"] is True
+
+
+def _setup_mock_builder_env(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, str]]:
+    """Create stub uv and venv python3 binaries recording invocations for container_install_wheel.sh."""
+    src_dir = tmp_path / "src"
+    (src_dir / "dist").mkdir(parents=True)
+    venv_dir = tmp_path / "venv"
+    (venv_dir / "bin").mkdir(parents=True)
+    work_dir = tmp_path / "work"
+    log_file = tmp_path / "calls.log"
+
+    venv_py = venv_dir / "bin" / "python3"
+    venv_py.write_text('#!/bin/sh\necho "py:$*" >> "$MOCK_LOG"\n', encoding="utf-8")
+    venv_py.chmod(0o755)
+
+    uv_stub = tmp_path / "uv-stub"
+    uv_stub.write_text(
+        "#!/bin/sh\n"
+        'echo "uv:$*:pretend=${SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FINDFMT:-}" >> "$MOCK_LOG"\n'
+        'if [ "$1" = "build" ]; then\n'
+        '  prev=""\n'
+        '  for arg in "$@"; do\n'
+        '    if [ "$prev" = "--out-dir" ]; then\n'
+        '      touch "$arg/findfmt-1.4.3-cp311-abi3-linux_x86_64.whl"\n'
+        "    fi\n"
+        '    prev="$arg"\n'
+        "  done\n"
+        "fi\n",
+        encoding="utf-8",
+    )
+    uv_stub.chmod(0o755)
+
+    env = dict(os.environ)
+    env.update(
+        {
+            "FINDFMT_CONTAINER_SRC_DIR": str(src_dir),
+            "UV_PROJECT_ENVIRONMENT": str(venv_dir),
+            "UV_PYTHON": "/usr/local/bin/python3",
+            "FINDFMT_CONTAINER_UV_BIN": str(uv_stub),
+            "FINDFMT_CONTAINER_WORK_DIR": str(work_dir),
+            "MOCK_LOG": str(log_file),
+        },
+    )
+    env.pop("FINDFMT_VERSION", None)
+    return src_dir, work_dir, log_file, env
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX container helper script")
+def test_container_install_script_prefers_native_wheel_and_cleans_work_dir(tmp_path: Path) -> None:
+    """When dist/ contains both pure and native wheels, only native wheels are passed to --find-links."""
+    src_dir, work_dir, log_file, env = _setup_mock_builder_env(tmp_path)
+    (src_dir / "dist" / "findfmt-1.4.3-py3-none-any.whl").write_text("pure", encoding="utf-8")
+    (src_dir / "dist" / "findfmt-1.4.3-cp311-abi3-linux_x86_64.whl").write_text("native", encoding="utf-8")
+
+    proc = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    assert not work_dir.exists(), "cleanup trap must remove temporary work directory"
+
+    calls = log_file.read_text(encoding="utf-8")
+    assert "--only-binary findfmt findfmt" in calls
+    assert "uv:build " not in calls
+    assert "uv:pip check" in calls
+    assert "py:-c import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in calls
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX container helper script")
+def test_container_install_script_skips_pure_wheel_and_builds_sdist_or_source(tmp_path: Path) -> None:
+    """Pure wheels are ignored; sdist or source builds run cleanly and reject multiple sdists."""
+    # Case 1: Only pure wheel + FINDFMT_VERSION -> compiles workspace source with pretend version.
+    src_dir, work_dir, log_file, env = _setup_mock_builder_env(tmp_path / "src_mode")
+    (src_dir / "dist" / "findfmt-1.4.3-py3-none-any.whl").write_text("pure", encoding="utf-8")
+    env["FINDFMT_VERSION"] = "1.4.3a1"
+    proc = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    assert not work_dir.exists()
+    assert f"{src_dir}:pretend=1.4.3a1" in log_file.read_text(encoding="utf-8")
+
+    # Case 2: Multiple sdists in dist/ -> fails fast with descriptive message.
+    src_dir2, work_dir2, _, env2 = _setup_mock_builder_env(tmp_path / "multi_sdist")
+    (src_dir2 / "dist" / "findfmt-1.4.2.tar.gz").write_text("a", encoding="utf-8")
+    (src_dir2 / "dist" / "findfmt-1.4.3.tar.gz").write_text("b", encoding="utf-8")
+    proc2 = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env2, capture_output=True, text=True, check=False)
+    assert proc2.returncode == 1
+    assert "expected at most one findfmt sdist in dist/" in proc2.stderr
+    assert not work_dir2.exists()

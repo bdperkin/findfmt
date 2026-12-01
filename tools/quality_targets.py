@@ -95,5 +95,6 @@ BLOCKLINT_TARGETS: tuple[str, ...] = (
 
 SHELL_TARGETS: tuple[str, ...] = (
     ".clusterfuzzlite/build.sh",
+    "tools/container_install_wheel.sh",
     "tools/vale_commit_msg.sh",
 )
