@@ -80,12 +80,16 @@ def test_dockerfile_runtime_stage_excludes_uv_and_rust_toolchains() -> None:
 
 
 def test_dockerignore_includes_rust_crate_and_filters_artifacts() -> None:
-    """The build context keeps findfmt_rs sources, container helper scripts, and dist artifacts (#593)."""
+    """The build context keeps findfmt_rs sources, container/fuzz scripts, and dist artifacts (#593)."""
     lines = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     assert "findfmt_rs" not in lines
     assert "findfmt_rs/src" not in lines
     assert "findfmt_rs/target" in lines
     assert "findfmt_rs/fuzz" in lines
+    assert ".clusterfuzzlite" not in lines
+    assert "tests" not in lines
+    assert lines.index("tests/*") < lines.index("!tests/__init__.py")
+    assert lines.index("tests/*") < lines.index("!tests/fuzz")
     assert "**/*.so" in lines
     assert "**/*.dylib" in lines
     assert lines.index("tools/*") < lines.index("!tools/container_install_wheel.sh")

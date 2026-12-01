@@ -21,13 +21,15 @@ rust-lcov.info
 findfmt_rs/target
 findfmt_rs/fuzz
 findfmt_rs/tests
-# Exclude non-build repository directories to keep the Docker build context minimal.
-.clusterfuzzlite
+# Exclude non-build repository directories to keep the Docker build context minimal
+# while preserving .clusterfuzzlite/ and tests/fuzz/ for .clusterfuzzlite/Dockerfile.
 .local
 assets
 docs
 examples
-tests
+tests/*
+!tests/__init__.py
+!tests/fuzz
 # Only tools/hatch_build.py and tools/container_install_wheel.sh are needed during image builds.
 tools/*
 !tools/container_install_wheel.sh
