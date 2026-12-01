@@ -19,12 +19,14 @@ from tools.sync_codecov_components import audit_codecov_components, sync_codecov
 
 
 def _seed_repo(tmp_path: Path) -> Path:
-    """Copy repository `codecov.yml`, Python package, and Rust crate into `tmp_path`."""
+    """Copy repository `.github/codecov.yml`, Python package, and Rust crate into `tmp_path`."""
     root = Path(__file__).resolve().parents[2]
-    shutil.copy2(root / "codecov.yml", tmp_path / "codecov.yml")
+    gh_dir = tmp_path / ".github"
+    gh_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(root / ".github" / "codecov.yml", gh_dir / "codecov.yml")
     shutil.copytree(root / "src" / "findfmt", tmp_path / "src" / "findfmt")
     shutil.copytree(root / "findfmt_rs" / "src", tmp_path / "findfmt_rs" / "src")
-    return tmp_path / "codecov.yml"
+    return gh_dir / "codecov.yml"
 
 
 def test_rules_subpackage_unmapped_and_wildcard_matching(tmp_path: Path) -> None:
@@ -111,7 +113,7 @@ def test_audit_schema_errors_canonical_order_and_write_yaml_error(
     reversed_cfg = {"component_management": {"individual_components": list(reversed(expected))}}
     codecov_path.write_text(yaml.safe_dump(reversed_cfg, sort_keys=False), encoding="utf-8")
     assert audit_codecov_components(tmp_path) == [
-        "component_management.individual_components in codecov.yml differs from canonical order/paths",
+        "component_management.individual_components in .github/codecov.yml is not canonical",
     ]
     assert sync_codecov_components(tmp_path, write=False) == 1
 

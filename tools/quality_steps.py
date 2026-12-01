@@ -115,7 +115,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("YAML Linter", ("uv", "run", "yamllint", "-c", ".yamllint.yaml", ".")),
     (
         "Validate Codecov Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.codecov", "codecov.yml"),
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.codecov", ".github/codecov.yml"),
     ),
     (
         "Validate Dependabot Schema",
@@ -153,7 +153,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "Validate Mergify Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.mergify", ".mergify.yml"),
+        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.mergify", ".github/mergify.yml"),
     ),
     (
         "Validate ReadTheDocs Schema",
@@ -169,7 +169,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "vendor.renovate",
             "--regex-variant",
             "nonunicode",
-            "renovate.json",
+            ".github/renovate.json",
         ),
     ),
     (

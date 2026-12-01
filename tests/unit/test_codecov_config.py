@@ -29,13 +29,15 @@ def _repo_root() -> Path:
 def _seed_minimal_repo(tmp_path: Path) -> None:
     """Create a minimal synthetic repository tree with all 12 required py_*/rs_* subsystems."""
     root = _repo_root()
-    shutil.copy2(root / "codecov.yml", tmp_path / "codecov.yml")
+    gh_dir = tmp_path / ".github"
+    gh_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(root / ".github" / "codecov.yml", gh_dir / "codecov.yml")
     shutil.copytree(root / "src" / "findfmt", tmp_path / "src" / "findfmt")
     shutil.copytree(root / "findfmt_rs" / "src", tmp_path / "findfmt_rs" / "src")
 
 
 def test_live_codecov_components_form_exhaustive_disjoint_partition() -> None:
-    """Verify repository codecov.yml covers every Python and non-test Rust module exactly once (#767)."""
+    """Verify repository .github/codecov.yml covers every Python and non-test Rust module once (#767)."""
     root = _repo_root()
     assert audit_codecov_components(root) == []
     assert sync_codecov_components(root, write=False) == 0
@@ -45,7 +47,7 @@ def test_live_codecov_components_form_exhaustive_disjoint_partition() -> None:
     assert rs_files
     assert not any(f.endswith("_tests.rs") for f in rs_files)
 
-    with (root / "codecov.yml").open(encoding="utf-8") as fh:
+    with (root / ".github" / "codecov.yml").open(encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
 
     comps = cfg["component_management"]["individual_components"]
@@ -68,7 +70,9 @@ def test_sync_codecov_components_detects_unmapped_orphaned_stale_and_overlapping
 ) -> None:
     """Verify audit catches unmapped modules, stale patterns, overlapping paths, and monolithic IDs (#767)."""
     assert sync_codecov_components(tmp_path, write=False) == 2
-    assert audit_codecov_components(tmp_path) == [f"Missing codecov.yml at {tmp_path / 'codecov.yml'}"]
+    assert audit_codecov_components(tmp_path) == [
+        f"Missing .github/codecov.yml at {tmp_path / '.github' / 'codecov.yml'}",
+    ]
 
     _seed_minimal_repo(tmp_path)
     assert sync_codecov_components(tmp_path, write=False) == 0
@@ -93,9 +97,11 @@ def test_sync_codecov_components_detects_unmapped_orphaned_stale_and_overlapping
     assert any("Orphaned source module" in e and "walker_metrics.rs" in e for e in orphan_errs)
     assert main(["--sync", "--root", str(tmp_path)]) == 0
     assert main(["--root", str(tmp_path)]) == 0
-    assert "findfmt_rs/src/walker_metrics.rs" in (tmp_path / "codecov.yml").read_text(encoding="utf-8")
+    assert "findfmt_rs/src/walker_metrics.rs" in (tmp_path / ".github" / "codecov.yml").read_text(
+        encoding="utf-8",
+    )
 
-    # 3. Deleting that file leaves a stale path in codecov.yml until --write repairs it.
+    # 3. Deleting that file leaves a stale path in .github/codecov.yml until --write repairs it.
     new_walker_rs.unlink()
     stale_errs = audit_codecov_components(tmp_path)
     assert any("Stale path pattern" in e and "walker_metrics.rs" in e for e in stale_errs)
@@ -103,7 +109,7 @@ def test_sync_codecov_components_detects_unmapped_orphaned_stale_and_overlapping
     assert audit_codecov_components(tmp_path) == []
 
     # 4. Overlapping component patterns and monolithic findfmt_rs are rejected.
-    codecov_path = tmp_path / "codecov.yml"
+    codecov_path = tmp_path / ".github" / "codecov.yml"
     with codecov_path.open(encoding="utf-8") as fh:
         mutated = yaml.safe_load(fh)
 
@@ -166,7 +172,7 @@ def test_codecov_sync_error_branches_and_flow_mappings(
 ) -> None:
     """Verify non-mapping root, duplicate IDs, malformed YAML exit code 2, and flow-style expansion."""
     _seed_minimal_repo(tmp_path)
-    codecov_path = tmp_path / "codecov.yml"
+    codecov_path = tmp_path / ".github" / "codecov.yml"
 
     # 1. Duplicate component_id in individual_components is reported by audit_codecov_components.
     with codecov_path.open(encoding="utf-8") as fh:
@@ -177,11 +183,11 @@ def test_codecov_sync_error_branches_and_flow_mappings(
     )
     codecov_path.write_text(yaml.safe_dump(dup_cfg, sort_keys=False), encoding="utf-8")
     dup_errs = audit_codecov_components(tmp_path)
-    assert any("Duplicate component_id in codecov.yml: 'py_classifier'" in e for e in dup_errs)
+    assert any("Duplicate component_id in .github/codecov.yml: 'py_classifier'" in e for e in dup_errs)
 
     # 2. Non-mapping YAML root returns validation error and exit code 2 without corrupting the file.
     codecov_path.write_text("- not\n- a mapping\n", encoding="utf-8")
-    assert audit_codecov_components(tmp_path) == ["Invalid codecov.yml root (expected YAML mapping)"]
+    assert audit_codecov_components(tmp_path) == ["Invalid .github/codecov.yml root (expected YAML mapping)"]
     assert main(["--write", "--root", str(tmp_path)]) == 2
     assert codecov_path.read_text(encoding="utf-8") == "- not\n- a mapping\n"
 
@@ -222,9 +228,9 @@ def test_duplicate_yaml_keys_aliased_mappings_and_atomic_writer_failures(
 ) -> None:
     """Verify duplicate keys fail with exit 2, aliases expand in place, and atomic writes clean up."""
     _seed_minimal_repo(tmp_path)
-    codecov_path = tmp_path / "codecov.yml"
+    codecov_path = tmp_path / ".github" / "codecov.yml"
 
-    # 1. Duplicate mapping keys return exit code 2 and leave codecov.yml completely unchanged.
+    # 1. Duplicate mapping keys return exit code 2 and leave .github/codecov.yml completely unchanged.
     dup_key_yaml = "component_management:\n  individual_components: []\n  individual_components: []\n"
     codecov_path.write_text(dup_key_yaml, encoding="utf-8")
     assert any("duplicate key" in e for e in audit_codecov_components(tmp_path))
@@ -255,7 +261,7 @@ def test_duplicate_yaml_keys_aliased_mappings_and_atomic_writer_failures(
         write_validated_codecov_yaml(codecov_path, "- not\n- a mapping\n")
 
     assert codecov_path.read_text(encoding="utf-8") == baseline
-    assert list(tmp_path.glob(".codecov.yml.*")) == []
+    assert list((tmp_path / ".github").glob(".codecov.yml.*")) == []
 
     class _FailingWriteTempFile:
         def __init__(self, _mode: str, **kwargs) -> None:
@@ -279,7 +285,7 @@ def test_duplicate_yaml_keys_aliased_mappings_and_atomic_writer_failures(
             write_validated_codecov_yaml(codecov_path, "codecov:\n  require_ci_to_pass: true\n")
 
     assert codecov_path.read_text(encoding="utf-8") == baseline
-    assert list(tmp_path.glob(".codecov.yml.*")) == []
+    assert list((tmp_path / ".github").glob(".codecov.yml.*")) == []
 
     def _failing_replace(_self: Path, _target: Path) -> Path:
         msg = "simulated replace failure"
@@ -291,4 +297,4 @@ def test_duplicate_yaml_keys_aliased_mappings_and_atomic_writer_failures(
             write_validated_codecov_yaml(codecov_path, "codecov:\n  require_ci_to_pass: true\n")
 
     assert codecov_path.read_text(encoding="utf-8") == baseline
-    assert list(tmp_path.glob(".codecov.yml.*")) == []
+    assert list((tmp_path / ".github").glob(".codecov.yml.*")) == []

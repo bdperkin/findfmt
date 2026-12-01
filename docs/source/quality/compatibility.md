@@ -169,8 +169,8 @@ matrix:
 A terminal `ci-gate` (`CI Gate`) job in `.github/workflows/ci.yml` runs with `if: always()` and verifies that
 every upstream job (`quality-gate`, `package-check`, `packaging-smoke-test`, `container-smoke-test`,
 `dependency-smoke-matrix`, and `test-matrix`) finishes with `result == 'success'`. Both `main` branch
-protection and `.mergify.yml` require `CI Gate` rather than individual per-OS or per-Python matrix cell names,
-preventing status-check drift when supported Python versions change.
+protection and `.github/mergify.yml` require `CI Gate` rather than individual per-OS or per-Python matrix cell
+names, preventing status-check drift when supported Python versions change.
 
 Draft pull requests run `ubuntu-latest` cells only for fast iteration (`#730`), while marking a pull request
 ready for review triggers a full three-OS run (`ubuntu-latest`, `macos-latest`, and `windows-latest`) with at
@@ -197,8 +197,8 @@ by `tests/unit/test_python_support_policy.py`, so a partial update fails CI.
    and `windows-latest` test the new minimum and maximum versions), and remove compatibility code that only
    the old version needed (`sys.version_info` guards and fallback imports). In `packaging-smoke-test` and
    `dependency-smoke-matrix`, raise the minimum `python-version` and the Python that `pip` must refuse.
-   Because `main` branch protection and `.mergify.yml` gate on `CI Gate` (`#731`), no manual check-name edits
-   are needed in `.mergify.yml` or branch protection.
+   Because `main` branch protection and `.github/mergify.yml` gate on `CI Gate` (`#731`), no manual check-name
+   edits are needed in `.github/mergify.yml` or branch protection.
 3. Update the supported range in this guide, `docs/source/quality/index.md`, `CONTRIBUTING.md`, `SECURITY.md`,
    and `assets/social-preview.svg` (then regenerate the PNG), regenerate the documentation catalogs
    (`make -C docs intl-update`), and record the change as breaking in the changelog. Python 3.10 was dropped
@@ -208,8 +208,9 @@ by `tests/unit/test_python_support_policy.py`, so a partial update fails CI.
 
 1. Move the version from the experimental `<version>-dev` matrix entry into the gating `python-version` list
    (adding the previous maximum to `exclude` on `macos-latest` and `windows-latest`) and point the
-   experimental entry at the next feature release. Because `main` branch protection and `.mergify.yml` gate on
-   `CI Gate` (`#731`), the updated matrix cells are enforced automatically without editing check lists.
+   experimental entry at the next feature release. Because `main` branch protection and `.github/mergify.yml`
+   gate on `CI Gate` (`#731`), the updated matrix cells are enforced automatically without editing check
+   lists.
 2. Add the new Trove classifier and raise `pyproject-fmt --max-supported-python` in `.pre-commit-config.yaml`.
 3. Move the single-interpreter jobs (quality gate, documentation, performance benchmarks, and release) and the
    maximum `python-version` of the packaging smoke test to the new version once the toolchain passes on it.

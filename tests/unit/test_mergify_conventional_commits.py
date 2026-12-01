@@ -29,13 +29,13 @@ def _repo_root() -> Path:
 
 
 def _load_mergify() -> dict[str, Any]:
-    """Load and parse .mergify.yml from repository root."""
-    path = _repo_root() / ".mergify.yml"
-    assert path.is_file(), f"Missing .mergify.yml at {path}"
+    """Load and parse .github/mergify.yml from repository."""
+    path = _repo_root() / ".github" / "mergify.yml"
+    assert path.is_file(), f"Missing .github/mergify.yml at {path}"
     with path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
-    assert isinstance(data, dict), ".mergify.yml must parse to a YAML mapping"
+    assert isinstance(data, dict), ".github/mergify.yml must parse to a YAML mapping"
     return data
 
 

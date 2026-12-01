@@ -252,7 +252,7 @@ QUALITY_ONLY_STEPS: dict[str, str] = {
         "Diagnostic per-function complexity summary paired with Xenon grade assertions in verify_quality.py."
     ),
     "Codecov Component Sync": (
-        "Whole-repository Python and Rust module partition check for codecov.yml "
+        "Whole-repository Python and Rust module partition check for .github/codecov.yml "
         "verified in verify_quality.py."
     ),
     "CLI & Markdown Docs SoT Sync": (

@@ -84,18 +84,18 @@ def test_coderabbit_path_filters_and_instructions() -> None:
 
 
 def _load_renovate_config() -> dict[str, Any]:
-    """Load and parse renovate.json from the repository root."""
-    cfg_path = _repo_root() / "renovate.json"
+    """Load and parse .github/renovate.json from the repository."""
+    cfg_path = _repo_root() / ".github" / "renovate.json"
     assert cfg_path.is_file(), f"Missing Renovate configuration at {cfg_path}"
     with cfg_path.open(encoding="utf-8") as f:
         data = json.load(f)
 
-    assert isinstance(data, dict), "renovate.json must parse to a JSON object"
+    assert isinstance(data, dict), ".github/renovate.json must parse to a JSON object"
     return data
 
 
 def test_renovate_top_level_and_package_groups() -> None:
-    """Validate renovate.json schema, presets, schedule, and dependency groups (#629)."""
+    """Validate .github/renovate.json schema, presets, schedule, and dependency groups (#629)."""
     cfg = _load_renovate_config()
     assert cfg.get("$schema") == "https://docs.renovatebot.com/renovate-schema.json"
 
@@ -157,19 +157,19 @@ def test_renovate_top_level_and_package_groups() -> None:
 
 
 def _load_mergify_config() -> dict[str, Any]:
-    """Load and parse .mergify.yml from the repository root."""
-    cfg_path = _repo_root() / ".mergify.yml"
+    """Load and parse .github/mergify.yml from the repository."""
+    cfg_path = _repo_root() / ".github" / "mergify.yml"
     assert cfg_path.is_file(), f"Missing Mergify configuration at {cfg_path}"
     with cfg_path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f)
 
-    assert isinstance(data, dict), ".mergify.yml must parse to a YAML mapping"
+    assert isinstance(data, dict), ".github/mergify.yml must parse to a YAML mapping"
     return data
 
 
 def test_mergify_queue_and_pull_request_rules() -> None:
-    """Validate .mergify.yml queue rules, bot/human PR triggers, and branch cleanup (#630)."""
-    raw = (_repo_root() / ".mergify.yml").read_text(encoding="utf-8")
+    """Validate .github/mergify.yml queue rules, bot/human PR triggers, and branch cleanup (#630)."""
+    raw = (_repo_root() / ".github" / "mergify.yml").read_text(encoding="utf-8")
     assert "https://docs.mergify.com/mergify-configuration-schema.json" in raw
 
     cfg = _load_mergify_config()
@@ -294,7 +294,7 @@ def test_pre_commit_meta_hooks_and_no_unused_symlinks_hook() -> None:
 
 
 def test_mergify_pr_size_labeler_rules_and_labels_taxonomy() -> None:
-    """Validate PR size labeling rules in .mergify.yml and size:* entries in .github/labels.yml (#631)."""
+    """Validate PR size rules in .github/mergify.yml and size:* entries in .github/labels.yml (#631)."""
     cfg = _load_mergify_config()
     pr_rules = cfg.get("pull_request_rules", [])
     by_name = {str(r.get("name")): r for r in pr_rules if isinstance(r, dict)}

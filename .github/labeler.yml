@@ -76,5 +76,8 @@ type:chore:
   - changed-files:
       - any-glob-to-any-file:
           - .gitattributes
+          - .github/codecov.yml
+          - .github/mergify.yml
+          - .github/renovate.json
           - .gitignore
           - cliff.toml
