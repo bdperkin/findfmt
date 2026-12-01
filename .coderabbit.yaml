@@ -25,13 +25,13 @@ reviews:
       - mergify[bot]
 
   path_filters:
-    - '!uv.lock'
     - '!*.lock'
-    - '!dist/**'
-    - '!build/**'
     - '!.clusterfuzzlite/requirements.txt'
-    - '!src/findfmt/locale/**/*.mo'
+    - '!build/**'
+    - '!dist/**'
     - '!docs/source/locale/**/*.mo'
+    - '!src/findfmt/locale/**/*.mo'
+    - '!uv.lock'
 
   path_instructions:
     - path: src/findfmt/**/*.py

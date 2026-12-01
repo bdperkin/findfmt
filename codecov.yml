@@ -133,19 +133,19 @@ component_management:
         - findfmt_rs/src/walker_types.rs
 
 ignore:
-  - tests/**/*
   - docs/**/*
-  - tools/**/*
   - findfmt_rs/fuzz/**/*
-  - findfmt_rs/tests/**/*
   - findfmt_rs/src/*_tests.rs
+  - findfmt_rs/tests/**/*
+  - tests/**/*
+  - tools/**/*
 
 flags:
-  unittests:
-    paths:
-      - src/findfmt
-    carryforward: true
   rust:
     paths:
       - findfmt_rs/src
+    carryforward: true
+  unittests:
+    paths:
+      - src/findfmt
     carryforward: true

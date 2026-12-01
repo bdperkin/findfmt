@@ -23,15 +23,15 @@ libfuzzer-sys = "0.4"
 members = ["."]
 
 [[bin]]
-name = "fuzz_shebang_header"
-path = "fuzz_targets/fuzz_shebang_header.rs"
+name = "fuzz_classifier_tags"
+path = "fuzz_targets/fuzz_classifier_tags.rs"
 test = false
 doc = false
 bench = false
 
 [[bin]]
-name = "fuzz_classifier_tags"
-path = "fuzz_targets/fuzz_classifier_tags.rs"
+name = "fuzz_shebang_header"
+path = "fuzz_targets/fuzz_shebang_header.rs"
 test = false
 doc = false
 bench = false

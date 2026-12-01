@@ -34,9 +34,9 @@
       "matchDepTypes": [
         "dependency-groups",
         "dev",
-        "test",
         "docs",
-        "lint"
+        "lint",
+        "test"
       ],
       "groupName": "python-dev-dependencies",
       "groupSlug": "python-dev-deps"
@@ -75,8 +75,8 @@
         "github-actions"
       ],
       "matchPackageNames": [
-        "python",
-        "actions/python-versions"
+        "actions/python-versions",
+        "python"
       ],
       "enabled": false
     },

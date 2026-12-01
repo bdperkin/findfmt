@@ -16,22 +16,22 @@ version-resolver:
   patch:
     labels:
       - bug
-      - performance
-      - security
-      - documentation
-      - refactor
-      - testing
       - ci/cd
-      - pre-commit
       - dependencies
+      - documentation
       - github_actions
+      - performance
+      - pre-commit
+      - refactor
+      - security
+      - testing
       - type:chore
   default: patch
 
 exclude-labels:
-  - release
   - duplicate
   - invalid
+  - release
   - wontfix
 
 categories:

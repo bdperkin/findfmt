@@ -134,14 +134,14 @@ build.targets.wheel.artifacts = [ "*.mo" ]
 build.targets.wheel.hooks.maturin.locked = true
 build.targets.wheel.hooks.maturin.manifest-path = "findfmt_rs/Cargo.toml"
 build.targets.sdist.include = [
-  "/src",
-  "/tests",
   "/docs",
-  "/tools",
   "/examples",
   "/findfmt_rs",
-  "README.md",
+  "/src",
+  "/tests",
+  "/tools",
   "LICENSE",
+  "README.md",
   "THIRD_PARTY_LICENSES.md",
   "pyproject.toml",
 ]
@@ -216,7 +216,7 @@ similarities.min-similarity-lines = 12
 [tool.codespell]
 ignore-words-list = "astroid,correspondant,correspondants,te"
 skip = """\
-  *.po,*.pot,./.git,./build,./dist,./.venv,./docs/_build,./docs/build,./assets,./findfmt_rs/target,./findfmt_rs/fuzz/ta\
+  *.po,*.pot,./.git,./.venv,./assets,./build,./dist,./docs/_build,./docs/build,./findfmt_rs/fuzz/target,./findfmt_rs/ta\
   rget\
   """
 quiet-level = 3
@@ -326,37 +326,37 @@ whitelines = 1
 
 [tool.line-linter]
 include = [
-  "src/**/*.py",
-  "tools/**/*.py",
-  "tests/**/*.py",
-  "findfmt_rs/**/*.rs",
   "*.md",
-  "docs/**/*.md",
   "*.yaml",
   "*.yml",
-  ".github/**/*.yml",
   ".github/**/*.yaml",
+  ".github/**/*.yml",
+  "docs/**/*.md",
+  "findfmt_rs/**/*.rs",
+  "src/**/*.py",
+  "tests/**/*.py",
+  "tools/**/*.py",
 ]
 exclude = [
-  "CHANGELOG.md",
-  "TODO.md",
-  "THIRD_PARTY_LICENSES.md",
-  "findfmt_rs/target/**",
-  "findfmt_rs/fuzz/target/**",
-  "findfmt_rs/fuzz/corpus/**",
-  "findfmt_rs/fuzz/artifacts/**",
-  "dist/**",
-  "build/**",
-  ".venv/**",
-  ".git/**",
-  ".clusterfuzzlite/**",
-  ".github/styles/**",
-  "docs/_build/**",
-  ".pytest_cache/**",
-  ".mypy_cache/**",
-  ".ruff_cache/**",
-  "__pycache__/**",
   "*.lock",
+  ".clusterfuzzlite/**",
+  ".git/**",
+  ".github/styles/**",
+  ".mypy_cache/**",
+  ".pytest_cache/**",
+  ".ruff_cache/**",
+  ".venv/**",
+  "CHANGELOG.md",
+  "THIRD_PARTY_LICENSES.md",
+  "TODO.md",
+  "__pycache__/**",
+  "build/**",
+  "dist/**",
+  "docs/_build/**",
+  "findfmt_rs/fuzz/artifacts/**",
+  "findfmt_rs/fuzz/corpus/**",
+  "findfmt_rs/fuzz/target/**",
+  "findfmt_rs/target/**",
   "uv.lock",
 ]
 overrides.markdown = { warning = 110, error = 500 }
@@ -371,20 +371,20 @@ file_line_overrides.yaml = { warning = 300, error = 600 }
 [tool.suppression-auditor]
 strict = true
 include = [
+  "findfmt_rs/**/*.rs",
   "src/**/*.py",
   "tests/**/*.py",
   "tools/**/*.py",
-  "findfmt_rs/**/*.rs",
 ]
 ignore_paths = [
-  "dist/**",
-  "build/**",
-  "vendor/**",
-  ".venv/**",
   ".git/**",
+  ".venv/**",
   "__pycache__/**",
-  "findfmt_rs/target/**",
+  "build/**",
+  "dist/**",
   "findfmt_rs/fuzz/target/**",
+  "findfmt_rs/target/**",
+  "vendor/**",
 ]
 allowed = [
   { file = "tests/integration/test_security_hardening.py", line = 29, code = "noqa: SLF001", reason = "White-box verification of internal ANSI escape regex" },
