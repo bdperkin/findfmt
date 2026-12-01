@@ -1,21 +1,24 @@
-"""Smoke-test an installed findfmt wheel or sdist in a clean environment (#496, #358).
+"""Smoke-test an installed findfmt wheel or sdist in a clean environment (#496, #358, #594).
 
 CI installs the built wheel into a fresh virtual environment on the minimum and maximum supported
-Python on Linux, macOS, and Windows (plus the built sdist on Linux), then runs this script with that
-environment's interpreter. It checks the installed package, not the source tree: the version matches
-the distribution archive, the console scripts run, and the user-visible 1.1 behavior works without a
-traceback.
+Python on Linux, macOS, and Windows (plus the built sdist and pure-Python fallback wheel on Linux),
+then runs this script with that environment's interpreter. It checks the installed package, not the
+source tree: the version matches the distribution archive, the expected Rust or pure-Python backend
+is active, the console scripts run, and user-visible behavior works without a traceback.
 
 Usage:
-    smoke_env/bin/python tools/smoke_wheel.py --wheel dist/findfmt-1.1.0-py3-none-any.whl
-    sdist_env/bin/python tools/smoke_wheel.py --sdist dist/findfmt-1.1.0.tar.gz
+    smoke_env/bin/python tools/smoke_wheel.py --wheel dist/findfmt-1.4.3-cp311-abi3-linux_x86_64.whl
+    pure_env/bin/python tools/smoke_wheel.py --wheel dist-pure/findfmt-1.4.3-py3-none-any.whl --pure-python
+    sdist_env/bin/python tools/smoke_wheel.py --sdist dist/findfmt-1.4.3.tar.gz --expect-rust
 """
 
 from __future__ import annotations
 
 import argparse
 import gettext
+import importlib
 import importlib.metadata
+import importlib.util
 import platform
 import shutil
 import subprocess
@@ -52,6 +55,13 @@ def wheel_version(wheel: Path) -> str:
     return parts[1]
 
 
+def is_pure_python_wheel(wheel: Path) -> bool:
+    """Return True when ``wheel`` carries ``none-any`` ABI and platform tags."""
+    wheel_version(wheel)
+    parts = wheel.stem.split("-")
+    return parts[-2] == "none" and parts[-1] == "any"
+
+
 def sdist_version(sdist: Path) -> str:
     """Return the version from an sdist file name (``findfmt-version.tar.gz``)."""
     name = sdist.name
@@ -65,6 +75,34 @@ def sdist_version(sdist: Path) -> str:
         raise SmokeError(msg)
 
     return version
+
+
+def resolve_expected_backend(
+    *,
+    expect_rust: bool,
+    pure_python: bool,
+    wheel: Path | None,
+) -> str | None:
+    """Resolve expected backend (``'rust'``, ``'python'``, or ``None``) from flags and wheel tag."""
+    if wheel is not None:
+        pure_tag = is_pure_python_wheel(wheel)
+        if expect_rust and pure_tag:
+            msg = f"{wheel.name} is a pure-Python wheel, but --expect-rust was requested"
+            raise SmokeError(msg)
+
+        if pure_python and not pure_tag:
+            msg = f"{wheel.name} is a native platform wheel, but --pure-python was requested"
+            raise SmokeError(msg)
+
+        return "python" if pure_tag else "rust"
+
+    if expect_rust:
+        return "rust"
+
+    if pure_python:
+        return "python"
+
+    return None
 
 
 def script(name: str) -> str:
@@ -118,6 +156,78 @@ def check_installed(version: str | None, *, allow_source: bool) -> None:
         raise SmokeError(msg)
 
 
+def _can_import_rust_ext() -> bool:
+    """Return True when ``findfmt._rust_ext`` can be imported as a live module."""
+    try:
+        module = importlib.import_module("findfmt._rust_ext")
+    except ImportError:
+        return False
+
+    return module is not None
+
+
+def _verify_rust_backend() -> None:
+    """Assert that ``findfmt._rust_ext`` is installed and active across Python API and CLI."""
+    if not _can_import_rust_ext():
+        msg = "findfmt._rust_ext is not importable; expected native Rust extension"
+        raise SmokeError(msg)
+
+    if not (
+        findfmt.is_rust_extension_loaded()
+        and findfmt.is_rust_backend_active()
+        and findfmt.get_active_backend() == "rust"
+    ):
+        msg = f"expected active rust backend, got {findfmt.get_active_backend()!r}"
+        raise SmokeError(msg)
+
+    if "Backend: rust" not in run("findfmt", "--diagnostics").splitlines():
+        msg = "findfmt --diagnostics does not report Backend: rust"
+        raise SmokeError(msg)
+
+
+def _is_rust_ext_present() -> bool:
+    """Return True when ``findfmt._rust_ext`` exists on disk or in ``sys.modules`` without loading it."""
+    if importlib.util.find_spec("findfmt._rust_ext") is not None:
+        return True
+
+    return _can_import_rust_ext()
+
+
+def _verify_python_backend() -> None:
+    """Assert that ``findfmt._rust_ext`` is absent and the pure-Python fallback is active."""
+    if _is_rust_ext_present():
+        msg = "findfmt._rust_ext is present; expected pure-Python fallback wheel"
+        raise SmokeError(msg)
+
+    if (
+        findfmt.is_rust_extension_loaded()
+        or findfmt.is_rust_backend_active()
+        or findfmt.get_active_backend() != "python"
+    ):
+        msg = f"expected active python fallback backend, got {findfmt.get_active_backend()!r}"
+        raise SmokeError(msg)
+
+    if "Backend: python" not in run("findfmt", "--diagnostics").splitlines():
+        msg = "findfmt --diagnostics does not report Backend: python"
+        raise SmokeError(msg)
+
+
+def check_backend(expected_backend: str | None) -> None:
+    """Verify active backend matches ``expected_backend`` (or CLI diagnostics when unspecified)."""
+    if expected_backend == "rust":
+        _verify_rust_backend()
+        return
+
+    if expected_backend == "python":
+        _verify_python_backend()
+        return
+
+    active = findfmt.get_active_backend()
+    if f"Backend: {active}" not in run("findfmt", "--diagnostics").splitlines():
+        msg = f"findfmt --diagnostics does not report Backend: {active}"
+        raise SmokeError(msg)
+
+
 def check_commands(tree: Path) -> None:
     """Run the CLI and every wrapper against a small tree."""
     (tree / "script.py").write_text("print('hi')\n", encoding="utf-8")
@@ -162,9 +272,20 @@ def check_translations() -> None:
 def main(argv: list[str] | None = None) -> int:
     """Run every smoke check and return the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--wheel", type=Path, help="wheel that was installed (checks its version)")
-    group.add_argument("--sdist", type=Path, help="sdist that was installed (checks its version)")
+    dist_group = parser.add_mutually_exclusive_group()
+    dist_group.add_argument("--wheel", type=Path, help="wheel that was installed (checks its version)")
+    dist_group.add_argument("--sdist", type=Path, help="sdist that was installed (checks its version)")
+    backend_group = parser.add_mutually_exclusive_group()
+    backend_group.add_argument(
+        "--expect-rust",
+        action="store_true",
+        help="require findfmt._rust_ext to be installed and active",
+    )
+    backend_group.add_argument(
+        "--pure-python",
+        action="store_true",
+        help="require findfmt._rust_ext to be absent and pure-Python fallback active",
+    )
     parser.add_argument(
         "--allow-source",
         action="store_true",
@@ -187,6 +308,16 @@ def main(argv: list[str] | None = None) -> int:
             (
                 "installed package",
                 lambda: check_installed(_expected_version(), allow_source=args.allow_source),
+            ),
+            (
+                "backend",
+                lambda: check_backend(
+                    resolve_expected_backend(
+                        expect_rust=args.expect_rust,
+                        pure_python=args.pure_python,
+                        wheel=args.wheel,
+                    ),
+                ),
             ),
             ("console scripts", lambda: check_commands(Path(tree))),
             ("translations", check_translations),

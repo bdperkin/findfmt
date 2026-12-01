@@ -577,8 +577,9 @@ repos:
         name: Suppression Audit Check
         entry: python tools/suppression_auditor.py
         language: python
-        types:
+        types_or:
           - python
+          - rust
         pass_filenames: true
         additional_dependencies:
           - identify

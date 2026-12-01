@@ -92,6 +92,11 @@ jobs:
           uv build --wheel --out-dir "$RUNNER_TEMP/dist-pure"
           ls "$RUNNER_TEMP/dist-pure"/findfmt-*-py3-none-any.whl
           uv run check-wheel-contents --no-config "$RUNNER_TEMP/dist-pure"
+          uv venv "$RUNNER_TEMP/pure_env"
+          uv pip install --python "$RUNNER_TEMP/pure_env" \
+            "$RUNNER_TEMP/dist-pure"/findfmt-*-py3-none-any.whl
+          "$RUNNER_TEMP/pure_env/bin/python" tools/smoke_wheel.py \
+            --wheel "$RUNNER_TEMP/dist-pure"/findfmt-*-py3-none-any.whl --pure-python
   packaging-smoke-test:
     name: Packaging Smoke Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
     needs: quality-gate
@@ -139,13 +144,13 @@ jobs:
         run: |
           uv venv --python "$PYTHON_VERSION" smoke_env && uv pip install --python smoke_env dist/*.whl
           python=smoke_env/bin/python; [ -x "$python" ] || python=smoke_env/Scripts/python.exe
-          "$python" tools/smoke_wheel.py --wheel dist/*.whl
+          "$python" tools/smoke_wheel.py --wheel dist/*.whl --expect-rust
       - name: Install and Smoke-Test the Source Distribution
         if: runner.os == 'Linux'
         run: |
           uv venv --python "$PYTHON_VERSION" sdist_env
           uv pip install --python sdist_env dist/*.tar.gz
-          sdist_env/bin/python tools/smoke_wheel.py --sdist dist/*.tar.gz
+          sdist_env/bin/python tools/smoke_wheel.py --sdist dist/*.tar.gz --expect-rust
       - name: Verify pip Refuses Python 3.10
         if: runner.os == 'Linux' && matrix.python-version == '3.11'
         run: |

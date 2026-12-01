@@ -28,6 +28,7 @@ def test_determine_format_various_types(tmp_path: Path) -> None:
     """Test determine_format across various file formats and extensions."""
     test_cases = [
         ("test.py", "python"),
+        ("lib.rs", "rust"),
         ("test.md", "markdown"),
         ("test.yaml", "yaml"),
         ("test.json", "json"),
@@ -306,3 +307,13 @@ def test_file_line_count_warning_and_error(tmp_path: Path) -> None:
         assert run_linter([err_file], config, tmp_path) == 1
 
     assert "ERROR: File line count 550 exceeds error limit (500)" in stderr_err.getvalue()
+
+    rs_err_file = tmp_path / "oversized.rs"
+    rs_err_file.write_text("//" + ("x" * 160) + "\n" + ("pub fn item() {}\n" * 500), encoding="utf-8")
+    stderr_rs = io.StringIO()
+    with patch("sys.stderr", stderr_rs):
+        assert run_linter([rs_err_file], config, tmp_path) == 1
+
+    rs_out = stderr_rs.getvalue()
+    assert "ERROR: Line length 162 exceeds error limit (150) for rust" in rs_out
+    assert "ERROR: File line count 501 exceeds error limit (500) for rust" in rs_out

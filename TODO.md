@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 283 Closed Issues | 98 Actionable Open Tasks | 29 Active Umbrella Epics **Last audit:**
+> **Tracking:** 285 Closed Issues | 97 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -41,7 +41,8 @@
 > and `#773` under `#595` in v1.4.4, closed `#761`, `#762`, `#731`, and epic `#587`, released v1.4.2 and
 > closed its milestone, and added pre-localization functional analysis, hardening, and polish milestone v1.5.2
 > with epics `#781`, `#785`, `#788`, `#792`, `#798`, and `#801` and issues `#782`-`#784`, `#786`-`#787`,
-> `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`)
+> `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`, `#594`, and epic
+> `#592`)
 
 ______________________________________________________________________
 
@@ -861,6 +862,12 @@ Note: Ordered chronologically by completion date.
 - [x] **[#593](https://github.com/bdperkin/findfmt/issues/593)** - build(docker): update multi-stage
   Dockerfile and container smoke tests for hybrid uv + rustup wheel builds (Closed: 2026-12-01 via PR
   [#808](https://github.com/bdperkin/findfmt/pull/808))
+- [x] **[#594](https://github.com/bdperkin/findfmt/issues/594)** - chore(tools): extend
+  suppression_auditor.py, line_linter.py, and smoke_wheel.py for Rust (.rs) source files and native wheels
+  (Closed: 2026-12-01 via PR [#809](https://github.com/bdperkin/findfmt/pull/809))
+- [x] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
+  Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts (Closed: 2026-12-01 via PR
+  [#809](https://github.com/bdperkin/findfmt/pull/809))
 
 ______________________________________________________________________
 
@@ -949,13 +956,6 @@ when picking up work.
   and extracted first.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#594](https://github.com/bdperkin/findfmt/issues/594)** - chore(tools): extend
-  suppression_auditor.py, line_linter.py, and smoke_wheel.py for Rust (.rs) source files and native wheels
-  *(Rank: 36 | Epic:
-  [[Epic] Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts](https://github.com/bdperkin/findfmt/issues/592)
-  | Milestone: v1.4.3)* - **Value:** Medium | **Effort:** M - **Rationale:** Extends repository-wide
-  line-count and zero-unjustified-suppression governance to `findfmt_rs/`.
 
 - [ ] **[#742](https://github.com/bdperkin/findfmt/issues/742)** - chore(config): evaluate schema-aware
   auto-sorting fixers and unit-test enforcement across repository configs *(Milestone: v1.4.3)* - **Value:**
@@ -1485,9 +1485,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#592](https://github.com/bdperkin/findfmt/issues/592)** - [Epic] Hybrid Containerization & Maintainer
-  Tooling: Multi-Stage uv+Rust Dockerfile & Cross-Language Audit Scripts *(Milestone: v1.4.3 | Open
-  sub-issues: 1)* - [#594](https://github.com/bdperkin/findfmt/issues/594)
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
   sub-issues: 6)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
@@ -1681,7 +1678,7 @@ readiness check (#781-#805).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 4           |
+| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 2           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 7           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 4           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
