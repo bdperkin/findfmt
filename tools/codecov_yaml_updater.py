@@ -1,4 +1,4 @@
-"""AST-guided YAML updater, duplicate-key validator, and atomic writer for `codecov.yml` (#767)."""
+"""AST-guided YAML updater, duplicate-key validator, and atomic writer for `.github/codecov.yml` (#767)."""
 
 from __future__ import annotations
 

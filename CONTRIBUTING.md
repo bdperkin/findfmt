@@ -177,8 +177,8 @@ All pull requests must satisfy our quality gate before merging:
   vale *.md docs/
   ```
 - **CI/CD Static Security Analysis & Schema Validation**: GitHub Actions workflows (`.github/workflows/`),
-  `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/`, `.mergify.yml`, `.readthedocs.yaml`, `codecov.yml`,
-  `renovate.json`, and `.pre-commit-config.yaml` are audited with
+  `.github/codecov.yml`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/`, `.github/mergify.yml`,
+  `.github/renovate.json`, `.readthedocs.yaml`, and `.pre-commit-config.yaml` are audited with
   [zizmor](https://github.com/zizmorcore/zizmor) and validated against SchemaStore JSON schemas with
   [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema) (including mandatory per-job
   `timeout-minutes`) in pre-commit and CI:

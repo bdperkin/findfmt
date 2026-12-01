@@ -1,13 +1,13 @@
-"""Schema-aware sorting and order-sensitivity tests for TOML and JSON configs (#742).
+"""Schema-aware sorting, relocation, and order-sensitivity tests for TOML and JSON configs (#742, #751).
 
-Tooling evaluation summary (#742):
-- Retain/Adopt: `tox-dev/pyproject-fmt` (PEP 621 & `[tool.ruff]`/`[tool.coverage]` normalization),
-  `ComPWA/taplo` (Rust TOML formatting), `lyz-code/yamlfix` + `yamllint`, and
-  `tools/sync_codecov_components.py` (`codecov.yml` component partition).
-- Skip: `tombi` (overlaps `pyproject-fmt` + `taplo`; requires standalone `tombi.toml` or remote
-  schemas), `cargo-sort` (redundant on small Cargo tables), `google/keep-sorted` (`language: golang`
-  non-PyPI hook adding marker-comment noise, conflicting with `yamlfix` sequence comments, and unable
-  to comment strict JSON), `yamllint` `key-ordering` (scrambles schema headers), and `prettier`/`yq`.
+Tooling & consolidation evaluation summary (#742, #751):
+- Retain/Adopt: `tox-dev/pyproject-fmt` (PEP 621 & `[tool.*]` normalization), `ComPWA/taplo` (Rust TOML),
+  `lyz-code/yamlfix` + `yamllint`, and `tools/sync_codecov_components.py` (`.github/codecov.yml`).
+- Relocate to `.github/`: `renovate.json`, `.mergify.yml` (`mergify.yml`), and `codecov.yml`.
+- Keep standalone: `cliff.toml` (`radon`/`xenon` feed `pyproject["tool"]` into `ConfigParser` with
+  `BasicInterpolation`, crashing on `%` in Tera templates), `.mdformat.toml` (`mdformat-pyproject`
+  monkeypatches private `mdformat._cli.read_toml_opts`), `.coderabbit.yaml` & `.gitguardian.yaml`
+  (CLI root discovery), and `.trivyignore.yaml` (tracked for Trivy CI integration in #818).
 """
 
 from __future__ import annotations
@@ -148,15 +148,15 @@ def assert_rust_and_cliff_toml_sorting(bundle: dict[str, Any]) -> None:
 
     _assert_sorted_dict_keys(rustfmt, "findfmt_rs/rustfmt.toml")
 
-    # cliff.toml commit_parsers is strictly order-sensitive: specific chore(...) rules must precede ^chore.
+    # [tool.git-cliff.git] commit_parsers is order-sensitive: specific chore(...) rules must precede ^chore.
     parsers = cliff["git"]["commit_parsers"]
     assert isinstance(parsers, list)
     messages = [str(p["message"]) for p in parsers]
     assert messages.index(r"^chore\(release\)") < messages.index("^chore"), (
-        "cliff.toml specific chore parsers must precede catch-all ^chore"
+        "tool.git-cliff specific chore parsers must precede catch-all ^chore"
     )
     assert messages.index(r"^chore\(deps\)") < messages.index("^chore"), (
-        "cliff.toml specific chore parsers must precede catch-all ^chore"
+        "tool.git-cliff specific chore parsers must precede catch-all ^chore"
     )
     group_nums = [
         int(m.group(1))
@@ -164,25 +164,25 @@ def assert_rust_and_cliff_toml_sorting(bundle: dict[str, Any]) -> None:
         if "group" in p and (m := _GROUP_INDEX_RE.search(str(p["group"]))) is not None
     ]
     assert group_nums == sorted(group_nums), (
-        f"cliff.toml group indices must ascend monotonically: {group_nums}"
+        f"tool.git-cliff group indices must ascend monotonically: {group_nums}"
     )
 
 
 def assert_renovate_json_sorting(renovate: dict[str, Any]) -> None:
-    """Enforce `$schema` placement, rule precedence, and sorted `match*` sets in `renovate.json` (#742)."""
+    """Enforce `$schema` placement, rule precedence, and sorted `match*` sets in `.github/renovate.json`."""
     top_keys = [str(k) for k in renovate]
-    assert top_keys, "renovate.json must not be empty"
-    assert top_keys[0] == "$schema", "renovate.json must keep '$schema' as first top-level key"
+    assert top_keys, ".github/renovate.json must not be empty"
+    assert top_keys[0] == "$schema", ".github/renovate.json must keep '$schema' as first top-level key"
 
     extends = renovate["extends"]
     assert isinstance(extends, list)
-    assert extends, "renovate.json 'extends' must not be empty"
+    assert extends, ".github/renovate.json 'extends' must not be empty"
     assert extends[0] == "config:recommended", (
-        "renovate.json 'extends' must keep 'config:recommended' first so later presets override it"
+        ".github/renovate.json 'extends' must keep 'config:recommended' first so later presets override it"
     )
 
-    _assert_sorted_unique_strs(renovate["labels"], "renovate.json labels")
-    _assert_sorted_unique_strs(renovate["ignorePaths"], "renovate.json ignorePaths")
+    _assert_sorted_unique_strs(renovate["labels"], ".github/renovate.json labels")
+    _assert_sorted_unique_strs(renovate["ignorePaths"], ".github/renovate.json ignorePaths")
 
     rules = renovate["packageRules"]
     assert isinstance(rules, list)
@@ -191,7 +191,7 @@ def assert_renovate_json_sorting(renovate: dict[str, Any]) -> None:
     enabled_flags = [bool(r.get("enabled", True)) for r in rules]
     first_disabled = next((idx for idx, flag in enumerate(enabled_flags) if not flag), len(enabled_flags))
     assert all(not flag for flag in enabled_flags[first_disabled:]), (
-        "Disabled override rules in renovate.json packageRules must follow broad grouping rules"
+        "Disabled override rules in .github/renovate.json packageRules must follow broad grouping rules"
     )
 
     unordered_match_fields = ("matchDepTypes", "matchManagers", "matchPackageNames", "matchUpdateTypes")
@@ -200,7 +200,10 @@ def assert_renovate_json_sorting(renovate: dict[str, Any]) -> None:
         rule_map = {str(k): v for k, v in rule.items()}
         for field in unordered_match_fields:
             if field in rule_map:
-                _assert_sorted_unique_strs(rule_map[field], f"renovate.json packageRules[{idx}].{field}")
+                _assert_sorted_unique_strs(
+                    rule_map[field],
+                    f".github/renovate.json packageRules[{idx}].{field}",
+                )
 
 
 def _load_all_bundles() -> dict[str, Any]:
@@ -213,7 +216,7 @@ def _load_all_bundles() -> dict[str, Any]:
         "fuzz_cargo": _load_toml("findfmt_rs/fuzz/Cargo.toml"),
         "rustfmt": _load_toml("findfmt_rs/rustfmt.toml"),
         "cliff": _load_toml("cliff.toml"),
-        "renovate": _load_json("renovate.json"),
+        "renovate": _load_json(".github/renovate.json"),
     }
 
 
@@ -227,6 +230,45 @@ def _validate_bundle(bundle: dict[str, Any]) -> None:
 def test_toml_and_json_repository_configs_are_canonically_sorted() -> None:
     """Verify all repository TOML and JSON configuration files satisfy sorting invariants (#742)."""
     _validate_bundle(_load_all_bundles())
+
+
+def test_standalone_config_consolidation_and_github_relocations() -> None:
+    """Verify SaaS configs live in `.github/` with no higher-priority root shadows (#751)."""
+    root = _repo_root()
+    forbidden_shadow_paths = (
+        ".codecov.yaml",
+        ".codecov.yml",
+        ".mergify.yaml",
+        ".mergify.yml",
+        ".mergify/config.yaml",
+        ".mergify/config.yml",
+        ".renovaterc",
+        ".renovaterc.json",
+        ".renovaterc.json5",
+        "codecov.yaml",
+        "codecov.yml",
+        "renovate.json",
+        "renovate.json5",
+    )
+    for shadow_rel in forbidden_shadow_paths:
+        assert not (root / shadow_rel).exists(), f"{shadow_rel} would shadow .github/ config"
+
+    for relocated_file in (".github/codecov.yml", ".github/mergify.yml", ".github/renovate.json"):
+        assert (root / relocated_file).is_file(), f"Missing relocated config: {relocated_file}"
+
+    for retained_root_file in (
+        ".coderabbit.yaml",
+        ".gitguardian.yaml",
+        ".mdformat.toml",
+        ".trivyignore.yaml",
+        "cliff.toml",
+    ):
+        assert (root / retained_root_file).is_file(), f"Expected standalone config: {retained_root_file}"
+
+    # radon/xenon load the full pyproject["tool"] dict into configparser.ConfigParser(), which
+    # crashes on '%' Tera template tokens if cliff.toml is inlined as [tool.git-cliff].
+    assert "%" in (root / "cliff.toml").read_text(encoding="utf-8")
+    assert "git-cliff" not in _load_toml("pyproject.toml")["tool"]
 
 
 @pytest.mark.parametrize(

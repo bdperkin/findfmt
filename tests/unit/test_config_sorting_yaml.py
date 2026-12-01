@@ -163,7 +163,7 @@ def _assert_mergify_condition_list(conds: list[Any], label: str) -> None:
 
 
 def assert_mergify_and_review_yaml_sorting(bundle: dict[str, Any]) -> None:
-    """Enforce sorting across `.mergify.yml`, `.coderabbit.yaml`, `.gitguardian.yaml`, and Release Drafter."""
+    """Enforce sorting across `.github/mergify.yml`, `.coderabbit.yaml`, `.gitguardian.yaml`, and Drafter."""
     mergify = bundle["mergify"]
     for q_rule in mergify["queue_rules"]:
         q_name = str(q_rule["name"])
@@ -210,7 +210,7 @@ def assert_mergify_and_review_yaml_sorting(bundle: dict[str, Any]) -> None:
 
 
 def assert_lint_coverage_and_workflow_yaml_sorting(bundle: dict[str, Any]) -> None:
-    """Enforce sorting on `.semgrep.yml`, `.yamllint.yaml`, `codecov.yml`, and workflow header order."""
+    """Enforce sorting on `.semgrep.yml`, `.yamllint.yaml`, `.github/codecov.yml`, and workflow headers."""
     for rule in bundle["semgrep"]["rules"]:
         rid = str(rule["id"])
         _assert_sorted_unique_strs(rule["languages"], f".semgrep.yml {rid}.languages")
@@ -224,8 +224,8 @@ def assert_lint_coverage_and_workflow_yaml_sorting(bundle: dict[str, Any]) -> No
     _assert_sorted_dict_keys(yamllint_cfg["rules"], ".yamllint.yaml rules")
 
     codecov = bundle["codecov"]
-    _assert_sorted_unique_strs(codecov["ignore"], "codecov.yml ignore")
-    _assert_sorted_dict_keys(codecov["flags"], "codecov.yml flags")
+    _assert_sorted_unique_strs(codecov["ignore"], ".github/codecov.yml ignore")
+    _assert_sorted_dict_keys(codecov["flags"], ".github/codecov.yml flags")
 
     for wf_name, wf_data in bundle["workflows"].items():
         raw_keys = list(wf_data.keys())
@@ -253,13 +253,13 @@ def _load_yaml_bundle() -> dict[str, Any]:
         "labeler": _load_yaml_dict(".github/labeler.yml"),
         "labels_raw": labels_raw,
         "labels_data": labels_parsed,
-        "mergify": _load_yaml_dict(".mergify.yml"),
+        "mergify": _load_yaml_dict(".github/mergify.yml"),
         "coderabbit": _load_yaml_dict(".coderabbit.yaml"),
         "gitguardian": _load_yaml_dict(".gitguardian.yaml"),
         "release_drafter": _load_yaml_dict(".github/release-drafter.yml"),
         "semgrep": _load_yaml_dict(".semgrep.yml"),
         "yamllint": _load_yaml_dict(".yamllint.yaml"),
-        "codecov": _load_yaml_dict("codecov.yml"),
+        "codecov": _load_yaml_dict(".github/codecov.yml"),
         "workflows": workflows,
     }
 

@@ -63,7 +63,7 @@ def _eval_mergify_guard(
 
 
 def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
-    """Validate pr-title.yml triggers, zero permissions, Mergify queue skip, and .mergify.yml sync (#692)."""
+    """Validate pr-title.yml triggers, zero permissions, queue skip, and .github/mergify.yml (#692)."""
     wf = _load_yaml_mapping(".github/workflows/pr-title.yml")
     assert wf.get("name") == "PR Title Lint"
     assert wf.get("permissions") == {}
@@ -119,8 +119,8 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
             is True
         )
 
-    # Verify .mergify.yml requires title & CodeRabbit checks before queueing, not on queue draft PRs
-    mergify = _load_yaml_mapping(".mergify.yml")
+    # Verify .github/mergify.yml requires title & CodeRabbit checks before queueing, not on queue draft PRs
+    mergify = _load_yaml_mapping(".github/mergify.yml")
     coderabbit = _load_yaml_mapping(".coderabbit.yaml")
     auto_review = coderabbit["reviews"]["auto_review"]
     assert auto_review["drafts"] is True

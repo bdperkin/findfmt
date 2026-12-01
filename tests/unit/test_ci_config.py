@@ -304,7 +304,7 @@ def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
     assert ("ubuntu-latest", "3.16-dev", True) in cells
 
     assert {"packaging-smoke-test", "test-matrix"} <= set(ci_jobs["ci-gate"]["needs"])
-    rule = _load_yaml_mapping(Path(".mergify.yml"))["queue_rules"][0]
+    rule = _load_yaml_mapping(Path(".github/mergify.yml"))["queue_rules"][0]
     for cond_key in ("queue_conditions", "merge_conditions"):
         assert "check-success = CI Gate" in rule[cond_key]
         assert not [

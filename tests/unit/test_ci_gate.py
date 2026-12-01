@@ -149,8 +149,8 @@ def test_ci_gate_shell_script_enforces_all_upstream_results(
 
 
 def test_mergify_consolidates_ci_checks_behind_ci_gate() -> None:
-    """Verify .mergify.yml gates on CI Gate + perf-and-fuzz jobs without per-cell ci.yml checks (#731)."""
-    mergify = _load_yaml_mapping(".mergify.yml")
+    """Verify .github/mergify.yml gates on CI Gate + perf-and-fuzz jobs without per-cell checks (#731)."""
+    mergify = _load_yaml_mapping(".github/mergify.yml")
     perf_jobs = _load_yaml_mapping(".github/workflows/perf-and-fuzz.yml")["jobs"]
     expected_perf_checks = {f"check-success = {job['name']}" for job in perf_jobs.values()}
 

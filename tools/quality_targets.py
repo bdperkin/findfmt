@@ -38,18 +38,18 @@ TRACKED_YAML_TARGETS: tuple[str, ...] = (
     ".coderabbit.yaml",
     ".gitguardian.yaml",
     ".github/ISSUE_TEMPLATE",
+    ".github/codecov.yml",
     ".github/dependabot.yml",
     ".github/labeler.yml",
     ".github/labels.yml",
+    ".github/mergify.yml",
     ".github/release-drafter.yml",
     ".github/workflows",
-    ".mergify.yml",
     ".pre-commit-config.yaml",
     ".readthedocs.yaml",
     ".semgrep.yml",
     ".trivyignore.yaml",
     ".yamllint.yaml",
-    "codecov.yml",
 )
 
 MARKDOWN_TARGETS: tuple[str, ...] = (

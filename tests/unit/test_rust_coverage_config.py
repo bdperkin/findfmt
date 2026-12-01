@@ -39,8 +39,8 @@ def _load_yaml(rel_path: str) -> dict[str, Any]:
 
 
 def test_codecov_yml_enforces_100_percent_python_and_rust_coverage() -> None:
-    """Verify codecov.yml tracks py_*/rs_* components, rust flag, and 100% targets (#590, #767)."""
-    cfg = _load_yaml("codecov.yml")
+    """Verify .github/codecov.yml tracks py_*/rs_* components, rust flag, and 100% targets (#590, #767)."""
+    cfg = _load_yaml(".github/codecov.yml")
     assert cfg["codecov"]["notify"] == {"wait_for_ci": True}
 
     status = cfg["coverage"]["status"]

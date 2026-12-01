@@ -1,4 +1,4 @@
-"""Module-to-component mapping rules and path matching for `codecov.yml` (#767)."""
+"""Module-to-component mapping rules and path matching for `.github/codecov.yml` (#767, #751)."""
 
 from __future__ import annotations
 
