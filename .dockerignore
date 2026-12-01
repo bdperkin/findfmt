@@ -9,14 +9,36 @@
 **/*.pyc
 **/*.pyo
 **/*.pyd
+**/*.so
+**/*.dylib
 .coverage
 coverage.xml
 htmlcov
-# dist/ holds the wheel the image installs (#328); only wheels are sent.
+junit.xml
+rust-lcov.info
+# Exclude local Rust build, fuzz, and integration-test artifacts while keeping
+# findfmt_rs/Cargo.toml, findfmt_rs/Cargo.lock, and findfmt_rs/src/ (#593).
+findfmt_rs/target
+findfmt_rs/fuzz
+findfmt_rs/tests
+# Exclude non-build repository directories to keep the Docker build context minimal
+# while preserving .clusterfuzzlite/ and tests/fuzz/ for .clusterfuzzlite/Dockerfile.
+.local
+assets
+docs
+examples
+tests/*
+!tests/__init__.py
+!tests/fuzz
+# Only tools/hatch_build.py and tools/container_install_wheel.sh are needed during image builds.
+tools/*
+!tools/container_install_wheel.sh
+!tools/hatch_build.py
+# dist/ holds optional pre-built release wheels or sdist (#328, #593).
 dist/*
 !dist/*.whl
+!dist/*.tar.gz
 build
-docs/_build
 *.egg-info
 .DS_Store
 Thumbs.db
