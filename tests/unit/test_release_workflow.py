@@ -55,17 +55,19 @@ def test_release_checkout_uses_tag_input() -> None:
 
 
 def test_release_validates_tag_before_quality_gate() -> None:
-    """Validate the release fails fast unless the checkout is the requested vX.Y.Z tag (#546)."""
+    """Validate the release fails fast unless the checkout is the requested vX.Y.Z tag (#546, #807)."""
     steps = _load_release_workflow()["jobs"]["verify-release"]["steps"]
     names = [s.get("name") for s in steps]
     check = steps[names.index("Verify Release Tag")]
     assert check.get("env", {}).get("GH_TOKEN") == "${{ github.token }}"
-    assert 'tools/verify_release_version.py --tag "$RELEASE_TAG" --repo .' in check["run"]
-    assert "git rev-parse" in check["run"], "the checked-out commit must be the tag's commit"
+    assert check["run"] == './tools/verify_release_tag.sh "$RELEASE_TAG"'
+    script_text = (_repo_root() / "tools" / "verify_release_tag.sh").read_text(encoding="utf-8")
+    assert 'verify_release_version.py" --tag "$tag" --repo "$repo_root"' in script_text
+    assert "rev-parse HEAD" in script_text, "the checked-out commit must be the tag's commit"
     # The publishing environments only deploy v*.*.* tags, so a dispatch must run on the tag (#495).
-    assert 'test "$GITHUB_REF" = "refs/tags/${RELEASE_TAG}"' in check["run"]
-    assert "repos/${GITHUB_REPOSITORY}/milestones?state=all" in check["run"]
-    assert 'test -z "$open_issues" || test "$open_issues" -eq 0' in check["run"]
+    assert 'expected_ref="refs/tags/${tag}"' in script_text
+    assert "repos/${GITHUB_REPOSITORY}/milestones?state=all" in script_text
+    assert '[ "$open_issues" -ne 0 ]' in script_text
     assert names.index("Verify Release Tag") < names.index("Verify Complete Quality Suite")
 
 
@@ -137,10 +139,12 @@ def test_release_oidc_is_confined_to_tag_publish_jobs() -> None:
 
 
 def test_release_notes_come_from_the_changelog() -> None:
-    """Validate the GitHub Release uses the curated CHANGELOG.md section, checked early (#498)."""
+    """Validate the GitHub Release uses the curated CHANGELOG.md section, checked early (#498, #807)."""
     jobs = _load_release_workflow()["jobs"]
     verify = next(s for s in jobs["verify-release"]["steps"] if s.get("name") == "Verify Release Tag")
-    assert 'tools/release_notes.py --tag "$RELEASE_TAG"' in verify["run"]
+    assert verify["run"] == './tools/verify_release_tag.sh "$RELEASE_TAG"'
+    script_text = (_repo_root() / "tools" / "verify_release_tag.sh").read_text(encoding="utf-8")
+    assert 'release_notes.py" --tag "$tag"' in script_text
     build = jobs["build-distributions"]
     notes = next(s for s in build["steps"] if s.get("id") == "notes")
     assert 'python tools/release_notes.py --tag "$RELEASE_TAG"' in notes["run"]

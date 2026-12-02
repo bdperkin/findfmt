@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import subprocess
 from pathlib import Path
 
@@ -237,28 +236,24 @@ def test_ci_workflow_exercises_both_expect_rust_and_pure_python_smoke_flags() ->
         s for s in ci["jobs"]["package-check"]["steps"] if "pure-Python wheel" in str(s.get("name", ""))
     )
     assert "if" not in pure_step
-    pure_cmds = _executable_lines(str(pure_step["run"]))
-    assert any(
-        re.fullmatch(
-            r'"\$RUNNER_TEMP/pure_env/bin/python" tools/smoke_wheel\.py '
-            r'--wheel "\$RUNNER_TEMP/dist-pure"/findfmt-\*-py3-none-any\.whl --pure-python',
-            cmd,
-        )
-        for cmd in pure_cmds
-    )
+    assert _executable_lines(str(pure_step["run"])) == [
+        './tools/ci_packaging_smoke.sh pure-wheel "$RUNNER_TEMP"',
+    ]
 
     smoke_steps = {str(s.get("name", "")): s for s in ci["jobs"]["packaging-smoke-test"]["steps"]}
     wheel_step = smoke_steps["Install and Smoke-Test the Installed Wheel"]
     assert "if" not in wheel_step
-    assert '"$python" tools/smoke_wheel.py --wheel dist/*.whl --expect-rust' in _executable_lines(
-        str(wheel_step["run"]),
-    )
+    assert _executable_lines(str(wheel_step["run"])) == [
+        './tools/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl',
+    ]
 
     sdist_step = smoke_steps["Install and Smoke-Test the Source Distribution"]
     assert sdist_step.get("if") == "runner.os == 'Linux'"
-    assert (
-        "sdist_env/bin/python tools/smoke_wheel.py --sdist dist/*.tar.gz --expect-rust"
-        in _executable_lines(
-            str(sdist_step["run"]),
-        )
-    )
+    assert _executable_lines(str(sdist_step["run"])) == [
+        './tools/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz',
+    ]
+
+    helper_text = (REPO_ROOT / "tools" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
+    assert '"$venv_py" "$smoke_script" --wheel "$pure_whl" --pure-python' in helper_text
+    assert '"$venv_py" "$smoke_script" --wheel "$OPT_ARCHIVE" --expect-rust' in helper_text
+    assert '"$venv_py" "$smoke_script" --sdist "$OPT_ARCHIVE" --expect-rust' in helper_text

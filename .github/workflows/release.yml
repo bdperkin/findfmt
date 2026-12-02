@@ -40,18 +40,7 @@ jobs:
       - name: Verify Release Tag
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python tools/verify_release_version.py --tag "$RELEASE_TAG" --repo .
-          # The pypi/testpypi environments only deploy v*.*.* tags; dispatch on the tag itself (#495).
-          test "$GITHUB_REF" = "refs/tags/${RELEASE_TAG}"
-          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
-          # The release notes come from CHANGELOG.md; fail now if it was not prepared (#498).
-          python tools/release_notes.py --tag "$RELEASE_TAG" > /dev/null
-          # Fail fast if the matching GitHub milestone still has open issues (#546).
-          endpoint="repos/${GITHUB_REPOSITORY}/milestones?state=all&per_page=100"
-          open_issues="$(gh api --paginate "$endpoint" |
-            jq -r --arg tag "$RELEASE_TAG" '.[] | select(.title == $tag) | .open_issues')"
-          test -z "$open_issues" || test "$open_issues" -eq 0
+        run: ./tools/verify_release_tag.sh "$RELEASE_TAG"
       - name: Install Rust Quality Tools
         uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e  # v2.90.10
         with:
@@ -173,6 +162,7 @@ jobs:
           files: dist/*
           draft: false
           prerelease: false
+      # Kept inline so create-github-release (contents: write, issues: write) avoids actions/checkout (#807).
       - name: Delete Superseded Draft Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -241,15 +231,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Verify Image Version and Contents
-        run: |
-          expected="findfmt ${RELEASE_TAG#v}"
-          actual="$(docker run --rm findfmt:verify --version)"
-          echo "$actual"
-          test "$actual" = "$expected"
-          docker run --rm --entrypoint sh findfmt:verify -c \
-            'for tool in uv uvx cargo rustc rustup; do if command -v "$tool"; then exit 1; fi; done'
-          docker run --rm --entrypoint python3 findfmt:verify -c \
-            'import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()'
+        run: ./tools/verify_container_image.sh findfmt:verify "$RELEASE_TAG"
       - name: Log in to GitHub Container Registry (GHCR)
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:

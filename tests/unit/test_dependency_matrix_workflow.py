@@ -87,11 +87,14 @@ def test_dependency_matrix_workflow_pruned_cells_and_steps() -> None:
     assert actual_cells == expected_cells
 
     steps = job.get("steps", [])
+    hermetic_step = next(s for s in steps if "Hermeticity" in s.get("name", ""))
+    assert hermetic_step.get("run") == "./tools/ci_matrix_helpers.sh setup-hermetic-gitignore"
+
     summary_step = next(s for s in steps if "Record Matrix Cell Result Summary" in s.get("name", ""))
     assert summary_step.get("if") == "always()"
-    assert "GITHUB_STEP_SUMMARY" in summary_step.get("run", "")
+    assert summary_step.get("env", {}).get("JOB_STATUS") == "${{ job.status }}"
+    assert summary_step.get("run") == "./tools/ci_matrix_helpers.sh record-summary"
 
     diag_step = next(s for s in steps if "Capture Dependency Tree on Failure" in s.get("name", ""))
     assert diag_step.get("if") == "failure()"
-    assert "uv pip tree" in diag_step.get("run", "")
-    assert "GITHUB_STEP_SUMMARY" in diag_step.get("run", "")
+    assert diag_step.get("run") == "./tools/ci_matrix_helpers.sh capture-tree matrix_env"

@@ -100,16 +100,19 @@ def test_dockerignore_includes_rust_crate_and_filters_artifacts() -> None:
 
 
 def test_release_container_installs_and_verifies_the_release_wheel() -> None:
-    """The release image is built, verified for version, no toolchains, and active Rust (#328, #593)."""
+    """The release image is built, verified for version, no toolchains, and active Rust (#328, #593, #807)."""
     steps = _containerize_steps()
     names = [step.get("name") for step in steps]
     download = steps[names.index("Download Distribution Artifacts")]
     assert download["with"] == {"name": "dist", "path": "dist"}
     verify = steps[names.index("Verify Image Version and Contents")]["run"]
-    assert 'expected="findfmt ${RELEASE_TAG#v}"' in verify
-    assert "for tool in uv uvx cargo rustc rustup; do" in verify
-    assert 'if command -v "$tool"; then exit 1; fi' in verify
-    assert "import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in verify
+    assert verify == './tools/verify_container_image.sh findfmt:verify "$RELEASE_TAG"'
+    assert "tools/verify_container_image.sh" in SHELL_TARGETS
+    verify_script = (ROOT / "tools" / "verify_container_image.sh").read_text(encoding="utf-8")
+    assert 'expected="findfmt ${raw_version#v}"' in verify_script
+    assert "for tool in uv uvx cargo rustc rustup; do" in verify_script
+    assert "if command -v" in verify_script
+    assert "import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in verify_script
     assert (
         names.index("Download Distribution Artifacts")
         < names.index("Build Image for Verification")

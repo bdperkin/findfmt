@@ -134,7 +134,9 @@ def test_multilingual_sphinx_ci_and_language_switcher() -> None:
 
     makefile = (DOCS / "Makefile").read_text(encoding="utf-8")
     assert "html-all: html intl-build" in makefile
-    assert "-A in_lang_subdir=1" in makefile
+    assert "../tools/build_localized_docs.sh" in makefile
+    helper_text = (ROOT / "tools" / "build_localized_docs.sh").read_text(encoding="utf-8")
+    assert "-A in_lang_subdir=1" in helper_text
 
     expected_flags = {
         "en": ("English", "🇬🇧"),
