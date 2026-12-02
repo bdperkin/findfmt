@@ -1,73 +1,75 @@
 ---
-# Release Drafter configuration for automated changelog compilation (#632)
+# Release Drafter configuration for automated changelog compilation (#632/#821)
 
 name-template: v$RESOLVED_VERSION
 tag-template: v$RESOLVED_VERSION
 change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
 change-title-escapes: \<*_&
 
-version-resolver:
-  major:
-    labels:
-      - breaking change
-  minor:
-    labels:
-      - enhancement
-  patch:
-    labels:
-      - bug
-      - ci/cd
-      - dependencies
-      - documentation
-      - github_actions
-      - performance
-      - pre-commit
-      - refactor
-      - security
-      - testing
-      - type:chore
-  default: patch
-
-exclude-labels:
-  - duplicate
-  - invalid
-  - release
-  - wontfix
-
 categories:
   - title: Breaking Changes
-    labels:
-      - breaking change
+    semver-increment: major
+    when:
+      labels:
+        - breaking change
   - title: Features
-    labels:
-      - enhancement
+    semver-increment: minor
+    when:
+      labels:
+        - enhancement
   - title: Bug Fixes
-    labels:
-      - bug
+    semver-increment: patch
+    when:
+      labels:
+        - bug
   - title: Performance
-    labels:
-      - performance
+    semver-increment: patch
+    when:
+      labels:
+        - performance
   - title: Security
-    labels:
-      - security
+    semver-increment: patch
+    when:
+      labels:
+        - security
   - title: Documentation
-    labels:
-      - documentation
+    semver-increment: patch
+    when:
+      labels:
+        - documentation
   - title: Refactoring
-    labels:
-      - refactor
+    semver-increment: patch
+    when:
+      labels:
+        - refactor
   - title: Testing
-    labels:
-      - testing
+    semver-increment: patch
+    when:
+      labels:
+        - testing
   - title: CI/CD & Maintenance
-    labels:
-      - ci/cd
-      - pre-commit
-      - type:chore
+    semver-increment: patch
+    when:
+      labels:
+        - ci/cd
+        - pre-commit
+        - type:chore
   - title: Dependencies
-    labels:
-      - dependencies
-      - github_actions
+    semver-increment: patch
+    when:
+      labels:
+        - dependencies
+        - github_actions
+  - type: pre-exclude
+    when:
+      labels:
+        - duplicate
+        - invalid
+        - release
+        - wontfix
+  # Default SemVer increment when no PR matches a higher-priority category.
+  - type: version-resolver
+    semver-increment: patch
 
 template: |-
   ## What's Changed
