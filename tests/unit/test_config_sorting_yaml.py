@@ -84,11 +84,13 @@ def assert_dependabot_and_labeler_sorting(
         groups = entry.get("groups", {})
         _assert_sorted_dict_keys(groups, f"dependabot.yml {eco}.groups")
         for grp_name, grp_cfg in groups.items():
-            if isinstance(grp_cfg, dict) and "patterns" in grp_cfg:
-                _assert_sorted_unique_strs(
-                    grp_cfg["patterns"],
-                    f"dependabot.yml {eco}.groups.{grp_name}.patterns",
-                )
+            if isinstance(grp_cfg, dict):
+                for pat_key in ("exclude-patterns", "patterns"):
+                    if pat_key in grp_cfg:
+                        _assert_sorted_unique_strs(
+                            grp_cfg[pat_key],
+                            f"dependabot.yml {eco}.groups.{grp_name}.{pat_key}",
+                        )
 
     _assert_sorted_dict_keys(labeler, ".github/labeler.yml")
     for lbl_name, rules in labeler.items():
@@ -291,7 +293,7 @@ def test_yaml_repository_configs_and_labels_sync_are_canonically_sorted(
     [
         (
             lambda b: b["dependabot"]["updates"][0].update({"groups": {"z": {}, "a": {}}}),
-            r"dependabot\.yml github-actions\.groups keys must be sorted",
+            r"dependabot\.yml cargo\.groups keys must be sorted",
         ),
         (
             lambda b: b.update({"labeler": {"z": [], "a": []}}),

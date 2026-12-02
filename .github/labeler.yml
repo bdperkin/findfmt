@@ -32,6 +32,7 @@ area:rust:
   - changed-files:
       - any-glob-to-any-file:
           - findfmt_rs/**
+          - rust-toolchain.toml
           - src/findfmt/_fallback.py
           - src/findfmt/_rust_ext.pyi
           - src/findfmt/core.py
