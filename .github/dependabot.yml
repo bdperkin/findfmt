@@ -14,9 +14,15 @@ updates:
       prefix: chore(deps)
     groups:
       dev-dependencies:
-        dependency-type: development
+        applies-to: security-updates
+        patterns:
+          - proptest*
       production-dependencies:
-        dependency-type: production
+        applies-to: security-updates
+        exclude-patterns:
+          - proptest*
+        patterns:
+          - '*'
 
   # Dependabot for GitHub Actions
   - package-ecosystem: github-actions

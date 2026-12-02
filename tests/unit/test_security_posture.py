@@ -257,14 +257,15 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     recorded = calls_log.read_text(encoding="utf-8").splitlines()
     assert recorded[0] == f"cargo:audit --file {lockfile} --deny warnings"
     assert recorded[1] == f"cargo:deny --manifest-path {manifest} check"
-    assert recorded[2].startswith(
+    assert recorded[2] == "uv:sync --locked --all-groups"
+    assert recorded[3].startswith(
         "uv:export --quiet --frozen --all-groups --no-emit-project --format=requirements-txt --hashes "
         "--output-file ",
     )
-    assert recorded[3].startswith(
+    assert recorded[4].startswith(
         "uv:run --no-sync pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r ",
     )
-    assert recorded[4].startswith("req:identify==2.6.20 --hash=sha256:")
+    assert recorded[5].startswith("req:identify==2.6.20 --hash=sha256:")
 
     bad_arg = subprocess.run(
         ["sh", str(script_path), "--extra"],
@@ -296,7 +297,7 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     assert no_lock.returncode == 1
     assert "Cargo lockfile not found" in no_lock.stderr
 
-    for fail_stage, expected_calls in (("audit", 1), ("deny", 2), ("export", 3), ("run", 4)):
+    for fail_stage, expected_calls in (("audit", 1), ("deny", 2), ("sync", 3), ("export", 4), ("run", 5)):
         calls_log.unlink(missing_ok=True)
         failed = subprocess.run(
             ["sh", str(script_path)],

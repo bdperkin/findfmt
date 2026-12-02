@@ -78,10 +78,16 @@ def test_dependabot_config_structure_and_groups() -> None:
     ecosystems = {entry.get("package-ecosystem"): entry for entry in updates if isinstance(entry, dict)}
     assert set(ecosystems) == {"cargo", "github-actions", "pip"}
     assert ecosystems["cargo"]["directory"] == "/findfmt_rs"
-    for eco_name in ("cargo", "pip"):
-        eco_groups = ecosystems[eco_name]["groups"]
-        assert eco_groups["dev-dependencies"]["dependency-type"] == "development"
-        assert eco_groups["production-dependencies"]["dependency-type"] == "production"
+    cargo_groups = ecosystems["cargo"]["groups"]
+    assert cargo_groups["dev-dependencies"] == {"applies-to": "security-updates", "patterns": ["proptest*"]}
+    assert cargo_groups["production-dependencies"] == {
+        "applies-to": "security-updates",
+        "exclude-patterns": ["proptest*"],
+        "patterns": ["*"],
+    }
+    pip_groups = ecosystems["pip"]["groups"]
+    assert pip_groups["dev-dependencies"]["dependency-type"] == "development"
+    assert pip_groups["production-dependencies"]["dependency-type"] == "production"
 
     groups = _get_gh_actions_groups()
     for group_name, sample_action in (

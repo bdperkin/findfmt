@@ -30,6 +30,9 @@ trap cleanup EXIT
 "$cargo_bin" audit --file "$cargo_lock" --deny warnings
 "$cargo_bin" deny --manifest-path "$cargo_manifest" check
 
+# Verify SHA-256 distribution digests against uv.lock before offline pip-audit collection.
+"$uv_bin" sync --locked --all-groups
+
 audit_req="${work_tmp}/locked-audit-requirements.txt"
 "$uv_bin" export \
   --quiet \

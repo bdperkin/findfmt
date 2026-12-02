@@ -137,10 +137,10 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Threat Vector**: Known Common Vulnerabilities and Exposures (CVEs) in transitive dependencies could
   introduce vulnerabilities into the toolchain.
 - **Mitigation**: Continuous Python dependency vulnerability scanning runs via
-  `uv audit --preview-features audit-command` in `tools/verify_quality.py` and hash-verified `pip-audit`
-  against `uv.lock` in `tools/ci_security_audit.sh`, paired with `cargo-audit` and `cargo-deny`
-  (`findfmt_rs/deny.toml`) `advisories`, `licenses`, `bans`, and `sources` checks against SHA-256-locked
-  `findfmt_rs/Cargo.lock` crates.
+  `uv audit --preview-features audit-command` in `tools/verify_quality.py` and `pip-audit` against `uv.lock`
+  (after `uv sync --locked` SHA-256 distribution verification) in `tools/ci_security_audit.sh`, paired with
+  `cargo-audit` and `cargo-deny` (`findfmt_rs/deny.toml`) `advisories`, `licenses`, `bans`, and `sources`
+  checks against SHA-256-locked `findfmt_rs/Cargo.lock` crates.
 
 #### 3.4.2. Absence of Dangerous Shell Executions
 
