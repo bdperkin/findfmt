@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 289 Closed Issues | 103 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 290 Closed Issues | 102 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -45,7 +45,7 @@
 > `#592`, `#742`, `#751`, `#807`, and `#815`, added `#807` and `#815` in v1.4.3 and `#818`, `#820`, and `#821`
 > under `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
-> 2026-12-02 released v1.4.3 and closed its milestone)
+> 2026-12-02 released v1.4.3 and closed its milestone, and closed `#597`)
 
 ______________________________________________________________________
 
@@ -883,6 +883,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#815](https://github.com/bdperkin/findfmt/issues/815)** - sec(packaging): enforce offline
   --require-hashes installation in container_install_wheel.sh and ci_packaging_smoke.sh (`#87`-`#91`) (Closed:
   2026-12-01 via PR [#823](https://github.com/bdperkin/findfmt/pull/823))
+- [x] **[#597](https://github.com/bdperkin/findfmt/issues/597)** - sec(ci): integrate cargo-audit, cargo-deny,
+  pip-audit, and Dependabot Cargo ecosystem updates into CI workflows (Closed: 2026-12-02 via PR
+  [#826](https://github.com/bdperkin/findfmt/pull/826))
 
 ______________________________________________________________________
 
@@ -902,12 +905,6 @@ when picking up work.
   | Milestone: v1.5.2)* - **Value:** High | **Effort:** S - **Rationale:** Serves as the final v1.5.2
   milestone gate after all sibling analysis, hardening, modularity, fuzzing, and doc/i18n issues close,
   certifying readiness for v1.5.2 release and v1.6.x localizations.
-
-- [ ] **[#597](https://github.com/bdperkin/findfmt/issues/597)** - sec(ci): integrate cargo-audit, cargo-deny,
-  pip-audit, and Dependabot Cargo ecosystem updates into CI workflows *(Rank: 17 | Epic:
-  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
-  | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** S - **Rationale:** Extends automated CVE scanning
-  and dependency updates to the Rust Cargo ecosystem.
 
 - [ ] **[#821](https://github.com/bdperkin/findfmt/issues/821)** - ci(release-drafter): migrate
   .github/release-drafter.yml from deprecated v7 labels fields to when and semver-increment *(Epic:
@@ -1553,8 +1550,7 @@ natively on GitHub.
 
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 9)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
-  [#597](https://github.com/bdperkin/findfmt/issues/597),
+  sub-issues: 8)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
   [#598](https://github.com/bdperkin/findfmt/issues/598),
   [#770](https://github.com/bdperkin/findfmt/issues/770),
   [#771](https://github.com/bdperkin/findfmt/issues/771),
@@ -1762,7 +1758,7 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 11          |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 10          |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 25          |

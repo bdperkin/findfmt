@@ -70,17 +70,18 @@ def _get_gh_actions_groups() -> dict[str, Any]:
 
 
 def test_dependabot_config_structure_and_groups() -> None:
-    """Validate Dependabot ecosystems and github-actions groups including rust-cache (#729)."""
+    """Validate Dependabot ecosystems and github-actions/cargo/pip groups (#597, #729)."""
     config = _load_dependabot_config()
     assert config.get("version") == 2
     updates = config.get("updates")
     assert isinstance(updates, list)
     ecosystems = {entry.get("package-ecosystem"): entry for entry in updates if isinstance(entry, dict)}
-    assert {"github-actions", "pip"} <= set(ecosystems)
-
-    pip_groups = ecosystems["pip"]["groups"]
-    assert pip_groups["dev-dependencies"]["dependency-type"] == "development"
-    assert pip_groups["production-dependencies"]["dependency-type"] == "production"
+    assert set(ecosystems) == {"cargo", "github-actions", "pip"}
+    assert ecosystems["cargo"]["directory"] == "/findfmt_rs"
+    for eco_name in ("cargo", "pip"):
+        eco_groups = ecosystems[eco_name]["groups"]
+        assert eco_groups["dev-dependencies"]["dependency-type"] == "development"
+        assert eco_groups["production-dependencies"]["dependency-type"] == "production"
 
     groups = _get_gh_actions_groups()
     for group_name, sample_action in (

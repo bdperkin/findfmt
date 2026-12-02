@@ -2,6 +2,22 @@
 version: 2
 
 updates:
+  # Dependabot for Rust Dependencies (Cargo)
+  - package-ecosystem: cargo
+    directory: /findfmt_rs
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      dev-dependencies:
+        dependency-type: development
+      production-dependencies:
+        dependency-type: production
+
   # Dependabot for GitHub Actions
   - package-ecosystem: github-actions
     directory: /

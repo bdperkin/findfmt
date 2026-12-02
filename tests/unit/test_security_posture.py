@@ -5,9 +5,13 @@ from __future__ import annotations
 import os
 import re
 import stat
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 from findfmt.classifier import extract_shebang
 
@@ -181,7 +185,126 @@ def test_security_md_documents_disclosure_sla_and_hybrid_rust_posture() -> None:
         "O_NONBLOCK",
         "proptest",
         "cargo-fuzz",
+        "cargo-audit",
+        "pip-audit",
+        "tools/ci_security_audit.sh",
     ):
         assert required in security_md, (
             f"SECURITY.md missing expected security governance detail: {required!r}"
         )
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
+def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> None:
+    """Verify tools/ci_security_audit.sh runs cargo audit, cargo deny check, and pip-audit (#597)."""
+    script_path = ROOT / "tools" / "ci_security_audit.sh"
+    calls_log = tmp_path / "audit_calls.log"
+    manifest = tmp_path / "Cargo.toml"
+    lockfile = tmp_path / "Cargo.lock"
+    manifest.write_text("[package]\nname = 'stub'\n", encoding="utf-8")
+    lockfile.write_text("version = 4\n", encoding="utf-8")
+
+    cargo_stub = tmp_path / "cargo_stub"
+    cargo_stub.write_text(
+        "#!/bin/sh\n"
+        'printf "cargo:%s\\n" "$*" >> "$CALLS_LOG"\n'
+        'if [ "${FAIL_STAGE:-}" = "$1" ]; then exit 7; fi\n',
+        encoding="utf-8",
+    )
+    cargo_stub.chmod(0o755)
+
+    uv_stub = tmp_path / "uv_stub"
+    uv_stub.write_text(
+        "#!/bin/sh\n"
+        'printf "uv:%s\\n" "$*" >> "$CALLS_LOG"\n'
+        'if [ "${FAIL_STAGE:-}" = "$1" ]; then exit 8; fi\n'
+        'if [ "$1" = "export" ]; then\n'
+        '  prev=""\n'
+        '  for arg in "$@"; do\n'
+        '    if [ "$prev" = "--output-file" ]; then\n'
+        '      printf "identify==2.6.20 --hash=sha256:%064d\\n" 1 > "$arg"\n'
+        "    fi\n"
+        '    prev="$arg"\n'
+        "  done\n"
+        'elif [ "$1" = "run" ]; then\n'
+        '  prev=""\n'
+        '  for arg in "$@"; do\n'
+        '    if [ "$prev" = "-r" ] && [ -f "$arg" ]; then\n'
+        '      printf "req:%s\\n" "$(cat "$arg")" >> "$CALLS_LOG"\n'
+        "    fi\n"
+        '    prev="$arg"\n'
+        "  done\n"
+        "fi\n",
+        encoding="utf-8",
+    )
+    uv_stub.chmod(0o755)
+
+    work_dir = tmp_path / "tmp_work"
+    work_dir.mkdir()
+    base_env = {
+        **os.environ,
+        "CALLS_LOG": str(calls_log),
+        "CARGO_BIN": str(cargo_stub),
+        "UV_BIN": str(uv_stub),
+        "FINDFMT_CARGO_MANIFEST": str(manifest),
+        "FINDFMT_CARGO_LOCK": str(lockfile),
+        "TMPDIR": str(work_dir),
+    }
+
+    ok = subprocess.run(["sh", str(script_path)], env=base_env, capture_output=True, text=True, check=False)
+    assert ok.returncode == 0, ok.stderr
+    assert list(work_dir.iterdir()) == []
+    recorded = calls_log.read_text(encoding="utf-8").splitlines()
+    assert recorded[0] == f"cargo:audit --file {lockfile} --deny warnings"
+    assert recorded[1] == f"cargo:deny --manifest-path {manifest} check"
+    assert recorded[2].startswith(
+        "uv:export --quiet --frozen --all-groups --no-emit-project --format=requirements-txt --hashes "
+        "--output-file ",
+    )
+    assert recorded[3].startswith(
+        "uv:run --no-sync pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r ",
+    )
+    assert recorded[4].startswith("req:identify==2.6.20 --hash=sha256:")
+
+    bad_arg = subprocess.run(
+        ["sh", str(script_path), "--extra"],
+        env=base_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_arg.returncode == 2
+    assert "usage:" in bad_arg.stderr
+
+    no_manifest = subprocess.run(
+        ["sh", str(script_path)],
+        env={**base_env, "FINDFMT_CARGO_MANIFEST": str(tmp_path / "missing.toml")},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert no_manifest.returncode == 1
+    assert "Cargo manifest not found" in no_manifest.stderr
+
+    no_lock = subprocess.run(
+        ["sh", str(script_path)],
+        env={**base_env, "FINDFMT_CARGO_LOCK": str(tmp_path / "missing.lock")},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert no_lock.returncode == 1
+    assert "Cargo lockfile not found" in no_lock.stderr
+
+    for fail_stage, expected_calls in (("audit", 1), ("deny", 2), ("export", 3), ("run", 4)):
+        calls_log.unlink(missing_ok=True)
+        failed = subprocess.run(
+            ["sh", str(script_path)],
+            env={**base_env, "FAIL_STAGE": fail_stage},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert failed.returncode in {7, 8}
+        assert len(calls_log.read_text(encoding="utf-8").splitlines()) == expected_calls
+        assert list(work_dir.iterdir()) == []

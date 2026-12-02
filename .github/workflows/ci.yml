@@ -47,13 +47,15 @@ jobs:
       - name: Install Rust Quality Tools
         uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e  # v2.90.10
         with:
-          tool: cargo-deny,cargo-machete
+          tool: cargo-audit,cargo-deny,cargo-machete
       - name: Install dependencies
         run: uv sync --locked --all-groups
       - name: Verify Local Runner Configuration
         run: uv run python tools/verify_quality.py --list
       - name: Verify Complete Quality Suite
         run: uv run python tools/verify_quality.py
+      - name: Audit Python and Rust Dependencies
+        run: ./tools/ci_security_audit.sh
   package-check:
     name: Package Metadata & Wheel Contents
     needs: quality-gate

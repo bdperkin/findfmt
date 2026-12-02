@@ -160,4 +160,28 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
     assert len(install_steps) == 1
     install_step = install_steps[0]
     assert re.fullmatch(r"taiki-e/install-action@[0-9a-f]{40}", install_step["uses"]) is not None
-    assert install_step["with"]["tool"] == "cargo-deny,cargo-machete"
+    assert install_step["with"]["tool"] == "cargo-audit,cargo-deny,cargo-machete"
+
+    qg_runs = [str(s.get("run", "")) for s in jobs["quality-gate"]["steps"]]
+    assert qg_runs.index("uv run python tools/verify_quality.py") < qg_runs.index(
+        "./tools/ci_security_audit.sh",
+    )
+
+
+def test_security_audit_lint_dep_and_rust_labeler_globs() -> None:
+    """Confirm pyproject.toml and uv.lock pin pip-audit and labeler tags findfmt_rs/** (#597)."""
+    pyproject = _load_toml("pyproject.toml")
+    lint_specs = [str(s) for s in pyproject["dependency-groups"]["lint"]]
+    assert any(spec.startswith("pip-audit>=") for spec in lint_specs)
+
+    uv_lock = _load_toml("uv.lock")
+    pip_audit_pkgs = [pkg for pkg in uv_lock.get("package", []) if pkg.get("name") == "pip-audit"]
+    assert len(pip_audit_pkgs) == 1
+    assert "hash" in pip_audit_pkgs[0]["sdist"]
+    assert pip_audit_pkgs[0]["wheels"]
+    assert all("hash" in whl for whl in pip_audit_pkgs[0]["wheels"])
+
+    labeler = yaml.safe_load((REPO_ROOT / ".github/labeler.yml").read_text(encoding="utf-8"))
+    rust_globs = labeler["area:rust"][0]["changed-files"][0]["any-glob-to-any-file"]
+    assert "findfmt_rs/**" in rust_globs
+    assert "rust-toolchain.toml" in rust_globs

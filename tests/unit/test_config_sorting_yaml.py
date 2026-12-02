@@ -291,7 +291,7 @@ def test_yaml_repository_configs_and_labels_sync_are_canonically_sorted(
     [
         (
             lambda b: b["dependabot"]["updates"][0].update({"groups": {"z": {}, "a": {}}}),
-            r"dependabot\.yml github-actions\.groups keys must be sorted",
+            r"dependabot\.yml cargo\.groups keys must be sorted",
         ),
         (
             lambda b: b.update({"labeler": {"z": [], "a": []}}),
