@@ -7,6 +7,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-02
+
+### Security
+
+- *(packaging,docker)* Enforce air-gapped (`--no-index --offline`) and SHA-256 `--require-hashes` installation
+  for wheels, `--no-build-isolation` source distributions, and locked dependencies across
+  `tools/container_install_wheel.sh` and `tools/ci_packaging_smoke.sh` (backed by a synchronized
+  `[dependency-groups].build` lock group in `pyproject.toml`), resolving OpenSSF Scorecard
+  `PinnedDependenciesID` Code Scanning Alerts `#87`–`#91` (`#815`, `#823`).
+
+### Changed
+
+- *(docker)* Update `Dockerfile` to a digest-pinned multi-stage Debian Bookworm (`rust:1.94.1-slim-bookworm` +
+  `uv` + `python:3.14-slim-bookworm`) build with `tools/container_install_wheel.sh`, compiling and verifying
+  `findfmt._rust_ext` in the builder stage while excluding Rust, C, and `uv` toolchains from the unprivileged
+  `appuser` runtime image (`#592`, `#593`, `#808`).
+- *(tools)* Extend `tools/suppression_auditor.py` (`tools/rust_lexer.py`, `tools/rust_suppression_scanner.py`)
+  to audit Rust `#[allow(...)]` and `#[expect(...)]` attributes, `tools/line_linter.py` to enforce line-length
+  and file-size budgets on `.rs` sources, and `tools/smoke_wheel.py` (`--expect-rust`, `--pure-python`) to
+  verify native `findfmt._rust_ext` vs. pure-Python fallback distributions (`#592`, `#594`, `#809`).
+- *(ci)* Extract duplicated and multi-step embedded workflow shell blocks into standalone `shellcheck`- and
+  `shfmt`-verified POSIX scripts under `tools/` (`build_localized_docs.sh`, `verify_release_tag.sh`,
+  `verify_container_image.sh`, `ci_packaging_smoke.sh`, `ci_matrix_helpers.sh`, and `run_rust_fuzz_corpus.sh`)
+  (`#807`, `#822`).
+- *(config)* Standardize schema-aware canonical key and list sorting with unit-test enforcement across TOML,
+  YAML, and JSON repository configs, and relocate `codecov.yml`, `.mergify.yml`, and `renovate.json` into
+  `.github/` (`#742`, `#751`, `#817`, `#819`).
+
 ## [1.4.2] - 2026-11-30
 
 ### Features
@@ -954,4 +982,5 @@ future 1.x releases.
 [1.4.0]: https://github.com/bdperkin/findfmt/compare/v1.3.3...v1.4.0
 [1.4.1]: https://github.com/bdperkin/findfmt/compare/v1.4.0...v1.4.1
 [1.4.2]: https://github.com/bdperkin/findfmt/compare/v1.4.1...v1.4.2
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.2...HEAD
+[1.4.3]: https://github.com/bdperkin/findfmt/compare/v1.4.2...v1.4.3
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.3...HEAD
