@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 287 Closed Issues | 103 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 288 Closed Issues | 104 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -42,9 +42,9 @@
 > closed its milestone, and added pre-localization functional analysis, hardening, and polish milestone v1.5.2
 > with epics `#781`, `#785`, `#788`, `#792`, `#798`, and `#801` and issues `#782`-`#784`, `#786`-`#787`,
 > `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`, `#594`, epic
-> `#592`, `#742`, and `#751`, added `#807` and `#815` in v1.4.3 and `#818` under `#595` in v1.4.4, expanded
-> Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814` alongside updated Python
-> counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`)
+> `#592`, `#742`, `#751`, and `#807`, added `#807` and `#815` in v1.4.3 and `#818`, `#820`, and `#821` under
+> `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
+> alongside updated Python counterparts `#112`-`#114`, and reconciled all 134 open issues against `TODO.md`)
 
 ______________________________________________________________________
 
@@ -876,6 +876,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#751](https://github.com/bdperkin/findfmt/issues/751)** - chore(config): evaluate consolidating
   standalone tool configs into `pyproject.toml` and `Cargo.toml` (Closed: 2026-12-01 via PR
   [#819](https://github.com/bdperkin/findfmt/pull/819))
+- [x] **[#807](https://github.com/bdperkin/findfmt/issues/807)** - refactor(ci): evaluate extracting embedded
+  shell commands into standalone scripts under tools/ (Closed: 2026-12-01 via PR
+  [#822](https://github.com/bdperkin/findfmt/pull/822))
 
 ______________________________________________________________________
 
@@ -901,6 +904,13 @@ when picking up work.
   [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
   | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** S - **Rationale:** Extends automated CVE scanning
   and dependency updates to the Rust Cargo ecosystem.
+
+- [ ] **[#821](https://github.com/bdperkin/findfmt/issues/821)** - ci(release-drafter): migrate
+  .github/release-drafter.yml from deprecated v7 labels fields to when and semver-increment *(Epic:
+  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
+  | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** S - **Rationale:** Eliminates `release-drafter` `v7`
+  schema deprecation warnings on every `main` push by migrating `categories[*].labels`, `exclude-labels`, and
+  `version-resolver.*.labels` to `when:`, `semver-increment:`, and `type: "pre-exclude"`.
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
   rendering strategy (implicit terminal vs python-bidi vs none) *(Rank: 18 | Epic:
@@ -965,12 +975,6 @@ when picking up work.
 
 ### 2.2. Medium Priority / Core Deliverables
 
-- [ ] **[#807](https://github.com/bdperkin/findfmt/issues/807)** - refactor(ci): evaluate extracting embedded
-  shell commands into standalone scripts under tools/ *(Milestone: v1.4.3)* - **Value:** Medium | **Effort:**
-  M - **Rationale:** Evaluates multi-line and duplicated embedded shell blocks across `.readthedocs.yaml`,
-  `docs/Makefile`, `release.yml`, `ci.yml`, `dependency-matrix.yml`, and `perf-and-fuzz.yml` for extraction
-  into `shellcheck`/`shfmt`-verified helpers under `tools/`.
-
 - [ ] **[#750](https://github.com/bdperkin/findfmt/issues/750)** - Evaluate dedicated GitHub Actions
   counterparts for implemented pre-commit hooks *(Milestone: v1.4.4)* - **Value:** Medium | **Effort:** M -
   **Rationale:** Assesses all 43 pre-commit hook repositories for official first-party GitHub Actions, SARIF
@@ -997,6 +1001,13 @@ when picking up work.
   | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Integrates Aqua Security Trivy
   across filesystem lockfiles (`uv.lock`, `findfmt_rs/Cargo.lock`), IaC/Dockerfile/cloud/K8s manifests,
   secrets, licenses, built container images, and SBOM discovery using `.trivyignore.yaml`.
+
+- [ ] **[#820](https://github.com/bdperkin/findfmt/issues/820)** - ci(workflows): harden GITHUB_TOKEN API
+  rate-limit resilience and expand auto-retry.yml coverage *(Epic:
+  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
+  | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Reduces simultaneous `main` push
+  `GITHUB_TOKEN` installation API burst consumption across `scorecard.yml` and `zizmor.yml` and extends
+  `auto-retry.yml` with reset-aware transient rate-limit and timeout recovery across non-`CI` workflows.
 
 - [ ] **[#784](https://github.com/bdperkin/findfmt/issues/784)** - perf(engine): audit and optimize CLI
   startup latency, PyO3 FFI boundary, traversal syscalls, and streaming memory *(Epic:
@@ -1547,13 +1558,15 @@ natively on GitHub.
 
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 7)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
+  sub-issues: 9)* - [#596](https://github.com/bdperkin/findfmt/issues/596),
   [#597](https://github.com/bdperkin/findfmt/issues/597),
   [#598](https://github.com/bdperkin/findfmt/issues/598),
   [#770](https://github.com/bdperkin/findfmt/issues/770),
   [#771](https://github.com/bdperkin/findfmt/issues/771),
   [#773](https://github.com/bdperkin/findfmt/issues/773),
-  [#818](https://github.com/bdperkin/findfmt/issues/818)
+  [#818](https://github.com/bdperkin/findfmt/issues/818),
+  [#820](https://github.com/bdperkin/findfmt/issues/820),
+  [#821](https://github.com/bdperkin/findfmt/issues/821)
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
   Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 8)* -
   [#112](https://github.com/bdperkin/findfmt/issues/112),
@@ -1742,17 +1755,19 @@ functional analysis, Rust/Python parity verification, security & fuzz hardening,
 decomposition, documentation synchronization, i18n catalog audit, packaging audit, and Go/No-Go release
 readiness check (#781-#805).
 
-Reconciled on 2026-12-01 across all 133 open issues following closure of #593, #594, Epic #592, #742, and
-#751: added CI shell-extraction evaluation (#807) and container wheel `--require-hashes` hardening (#815) to
-v1.4.3 (2 open), added Trivy scanner integration (#818) under Epic #595 in v1.4.4 (9 open: Epic #595 + 7
-sub-issues + #750), and expanded Epic #382 in v1.5.0 with hybrid Rust classifier backends (#810-#814)
-alongside updated Python counterparts (#112-#114, 9 open), confirming zero open issues lack a milestone (84
-scheduled across v1.4.3-v1.8.1 and 49 in Future Features).
+Reconciled on 2026-12-01 across all 134 open issues following closure of `#593`, `#594`, Epic `#592`, `#742`,
+`#751`, and `#807`: added and closed CI shell-extraction evaluation (`#807`) and added container wheel
+`--require-hashes` hardening (`#815`) to v1.4.3 (1 open), added Trivy scanner integration (`#818`),
+`GITHUB_TOKEN` rate-limit resilience & `auto-retry` expansion (`#820`), and Release Drafter `v7` schema
+migration (`#821`) under Epic `#595` in v1.4.4 (11 open: Epic `#595` + 9 sub-issues + `#750`), and expanded
+Epic `#382` in v1.5.0 with hybrid Rust classifier backends (`#810`-`#814`) alongside updated Python
+counterparts (`#112`-`#114`, 9 open), confirming zero open issues lack a milestone (85 scheduled across
+v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 2           |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 9           |
+| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 1           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 11          |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 25          |

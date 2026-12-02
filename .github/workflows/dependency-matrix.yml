@@ -111,31 +111,14 @@ jobs:
             --prerelease "$PRERELEASE" \
             --fork-strategy "$FORK_STRATEGY"
       - name: Populate Global Gitignore to Verify Hermeticity
-        run: |
-          mkdir -p ~/.config/git
-          echo '*' > ~/.config/git/ignore
+        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
       - name: Run Pytest
         run: ./matrix_env/bin/pytest
       - name: Record Matrix Cell Result Summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        run: |
-          {
-            echo "### Dependency Matrix Result: ${CELL_ID}"
-            echo ""
-            echo "| Cell | Resolution | Prerelease | Fork Strategy | Status |"
-            echo "| :--- | :--- | :--- | :--- | :--- |"
-            row="| \`${CELL_ID}\` | \`${RESOLUTION}\` | \`${PRERELEASE}\` | \`${FORK_STRATEGY}\`"
-            echo "${row} | **${JOB_STATUS}** |"
-            echo ""
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: ./tools/ci_matrix_helpers.sh record-summary
       - name: Capture Dependency Tree on Failure
         if: failure()
-        run: |-
-          {
-            echo "### Dependency Tree (${CELL_ID}: ${RESOLUTION} / ${PRERELEASE} / ${FORK_STRATEGY})"
-            echo '```'
-            uv pip tree --python matrix_env 2>&1 || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: ./tools/ci_matrix_helpers.sh capture-tree matrix_env

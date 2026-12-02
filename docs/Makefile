@@ -80,10 +80,7 @@ intl-build:
 	@$(SPHINXINTL) build -d "$(LOCALEDIR)"
 
 html-all: html intl-build
-	@for lang in $(LANGUAGES); do \
-		echo "Building $$lang documentation..."; \
-		$(SPHINXBUILD) -b html -d "$(DOCTREEDIR)-$$lang" -D language=$$lang -A in_lang_subdir=1 "$(SOURCEDIR)" "$(BUILDDIR)/html/$$lang" $(SPHINXOPTS); \
-	done
+	@SOURCEDIR="$(SOURCEDIR)" DOCTREEDIR="$(DOCTREEDIR)" HTMLDIR="$(BUILDDIR)/html" LANGUAGES="$(LANGUAGES)" SPHINXBUILD="$(SPHINXBUILD)" ../tools/build_localized_docs.sh $(SPHINXOPTS)
 
 clean:
 	rm -rf "$(BUILDDIR)" "$(LOCALEDIR)"/*/*/*.mo "$(LOCALEDIR)"/*/*/*/*.mo

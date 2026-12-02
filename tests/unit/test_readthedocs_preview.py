@@ -69,26 +69,26 @@ def test_readthedocs_yaml_and_pre_commit_hook() -> None:
 
 
 def test_readthedocs_post_build_languages_and_fail_fast(tmp_path: Path) -> None:
-    """Validate post_build builds all conf.py languages and stops immediately on failure (#633)."""
+    """Validate post_build delegates to build_localized_docs.sh and fails fast (#633, #807)."""
     rtd = _load_yaml(".readthedocs.yaml")
     post_build_cmds = [str(cmd) for cmd in rtd["build"]["jobs"].get("post_build", [])]
     assert len(post_build_cmds) == 2
     assert "sphinx-intl" in post_build_cmds[0]
     assert "docs/source/locale" in post_build_cmds[0]
+    assert post_build_cmds[1] == "./tools/build_localized_docs.sh"
 
-    loop_cmd = post_build_cmds[1]
-    loop_match = re.search(r"for lang in ([^;]+);", loop_cmd)
-    assert loop_match is not None
-    rtd_langs = set(loop_match.group(1).split())
+    helper_script = _repo_root() / "tools" / "build_localized_docs.sh"
+    assert helper_script.is_file()
+    script_text = helper_script.read_text(encoding="utf-8")
+    lang_match = re.search(r'LANGUAGES="\$\{LANGUAGES:-([^}]+)\}"', script_text)
+    assert lang_match is not None
+    rtd_langs = set(lang_match.group(1).split())
     conf_text = (_repo_root() / "docs" / "source" / "conf.py").read_text(encoding="utf-8")
     conf_langs = set(re.findall(r'\("([a-z]{2})",\s*"[^"]+",\s*"[^"]+"\)', conf_text))
     assert rtd_langs == {"en", "es", "fr", "de", "ja"}
     assert rtd_langs == conf_langs
-    assert "-D" in loop_cmd
-    assert "language=${lang}" in loop_cmd
-    assert "-A in_lang_subdir=1" in loop_cmd
-    assert "${READTHEDOCS_OUTPUT}/html/${lang}" in loop_cmd
-    assert "-W --keep-going || exit $?;" in loop_cmd
+    assert "-A in_lang_subdir=1" in script_text
+    assert "-W --keep-going" in script_text
 
     sh_bin = shutil.which("sh")
     if os.name != "nt" and sh_bin is not None:
@@ -102,10 +102,11 @@ def test_readthedocs_post_build_languages_and_fail_fast(tmp_path: Path) -> None:
             encoding="utf-8",
         )
         fake_sphinx.chmod(fake_sphinx.stat().st_mode | stat.S_IXUSR)
+        base_env = {k: v for k, v in os.environ.items() if k not in {"LANGUAGES", "SPHINXBUILD"}}
         loop_proc = subprocess.run(
-            [sh_bin, "-c", loop_cmd],
+            [sh_bin, str(helper_script)],
             env={
-                **os.environ,
+                **base_env,
                 "READTHEDOCS_VIRTUALENV_PATH": str(fake_venv),
                 "READTHEDOCS_OUTPUT": str(tmp_path / "out"),
             },
@@ -117,4 +118,27 @@ def test_readthedocs_post_build_languages_and_fail_fast(tmp_path: Path) -> None:
         invocations = seen_log.read_text(encoding="utf-8").strip().splitlines()
         assert len(invocations) == 2
         assert "language=en" in invocations[0]
+        assert f"{tmp_path / 'out'}/html/en" in invocations[0]
         assert "language=es" in invocations[1]
+
+        seen_log.write_text("", encoding="utf-8")
+        makefile_proc = subprocess.run(
+            [sh_bin, str(helper_script), "-W", "--keep-going", "-q"],
+            env={
+                **base_env,
+                "LANGUAGES": "en fr",
+                "SOURCEDIR": "source",
+                "DOCTREEDIR": "_build/doctrees",
+                "HTMLDIR": str(tmp_path / "mk_html"),
+                "SPHINXBUILD": str(fake_sphinx),
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert makefile_proc.returncode == 0
+        mk_invocations = seen_log.read_text(encoding="utf-8").strip().splitlines()
+        assert len(mk_invocations) == 2
+        assert "language=en" in mk_invocations[0]
+        assert "-W --keep-going -q" in mk_invocations[0]
+        assert "language=fr" in mk_invocations[1]

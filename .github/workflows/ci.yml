@@ -88,15 +88,7 @@ jobs:
       - name: Verify pure-Python wheel build when Maturin is disabled
         env:
           HATCH_MATURIN_DISABLE: '1'
-        run: |
-          uv build --wheel --out-dir "$RUNNER_TEMP/dist-pure"
-          ls "$RUNNER_TEMP/dist-pure"/findfmt-*-py3-none-any.whl
-          uv run check-wheel-contents --no-config "$RUNNER_TEMP/dist-pure"
-          uv venv "$RUNNER_TEMP/pure_env"
-          uv pip install --python "$RUNNER_TEMP/pure_env" \
-            "$RUNNER_TEMP/dist-pure"/findfmt-*-py3-none-any.whl
-          "$RUNNER_TEMP/pure_env/bin/python" tools/smoke_wheel.py \
-            --wheel "$RUNNER_TEMP/dist-pure"/findfmt-*-py3-none-any.whl --pure-python
+        run: ./tools/ci_packaging_smoke.sh pure-wheel "$RUNNER_TEMP"
   packaging-smoke-test:
     name: Packaging Smoke Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
     needs: quality-gate
@@ -141,23 +133,13 @@ jobs:
       - name: Build Distribution Packages
         run: uv build
       - name: Install and Smoke-Test the Installed Wheel
-        run: |
-          uv venv --python "$PYTHON_VERSION" smoke_env && uv pip install --python smoke_env dist/*.whl
-          python=smoke_env/bin/python; [ -x "$python" ] || python=smoke_env/Scripts/python.exe
-          "$python" tools/smoke_wheel.py --wheel dist/*.whl --expect-rust
+        run: ./tools/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl
       - name: Install and Smoke-Test the Source Distribution
         if: runner.os == 'Linux'
-        run: |
-          uv venv --python "$PYTHON_VERSION" sdist_env
-          uv pip install --python sdist_env dist/*.tar.gz
-          sdist_env/bin/python tools/smoke_wheel.py --sdist dist/*.tar.gz --expect-rust
+        run: ./tools/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz
       - name: Verify pip Refuses Python 3.10
         if: runner.os == 'Linux' && matrix.python-version == '3.11'
-        run: |
-          uv venv --seed --python 3.10 py310_env
-          ! py310_env/bin/python -m pip install --disable-pip-version-check dist/*.whl 2>refused.txt
-          cat refused.txt
-          grep -qE "requires a different Python|is not a supported wheel" refused.txt
+        run: ./tools/ci_packaging_smoke.sh refuse-python --python 3.10 --env py310_env dist/*.whl
   container-smoke-test:
     name: Container Smoke Test
     needs: quality-gate
@@ -225,14 +207,15 @@ jobs:
           uv pip install --python smoke_env --group test -e .
           --resolution ${{ matrix.resolution }} --prerelease ${{ matrix.prerelease }}
       - name: Populate Global Gitignore to Verify Hermeticity
-        run: mkdir -p ~/.config/git && echo '*' > ~/.config/git/ignore
+        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
       - name: Run Pytest
         run: ./smoke_env/bin/pytest
       - name: Capture Dependency Tree on Failure
         if: failure()
-        run: |
-          { echo "### Dependency Tree (${{ matrix.resolution }} / ${{ matrix.prerelease }})"; echo '```';
-            uv pip tree --python smoke_env 2>&1 || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+          PRERELEASE: ${{ matrix.prerelease }}
+        run: ./tools/ci_matrix_helpers.sh capture-tree smoke_env
   test-matrix:
     name: Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
     needs: quality-gate
@@ -326,9 +309,8 @@ jobs:
         continue-on-error: ${{ matrix.experimental || false }}
       - name: Populate Global Gitignore to Verify Hermeticity
         if: ${{ steps.setup-python.outcome == 'success' }}
-        run: >-
-          uv run python -c "from pathlib import Path; p = Path.home() / '.config' / 'git';
-          p.mkdir(parents=True, exist_ok=True); (p / 'ignore').write_text('*\n', encoding='utf-8')"
+        shell: bash
+        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
         continue-on-error: ${{ matrix.experimental || false }}
       - name: Run Pytest with 100% Coverage Enforcement
         if: ${{ steps.setup-python.outcome == 'success' }}

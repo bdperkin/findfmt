@@ -215,9 +215,11 @@ def test_ci_packaging_smoke_test_includes_sdist_on_linux() -> None:
     assert sdist_step is not None, "packaging-smoke-test must include an sdist smoke-test step"
     assert sdist_step.get("if") == "runner.os == 'Linux'"
     sdist_run = str(sdist_step.get("run", ""))
-    assert 'uv venv --python "$PYTHON_VERSION" sdist_env' in sdist_run
-    assert "uv pip install --python sdist_env dist/*.tar.gz" in sdist_run
-    assert "sdist_env/bin/python tools/smoke_wheel.py --sdist dist/*.tar.gz" in sdist_run
+    assert sdist_run == (
+        './tools/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz'
+    )
+    helper_text = (_repo_root() / "tools" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
+    assert '"$venv_py" "$smoke_script" --sdist "$OPT_ARCHIVE" --expect-rust' in helper_text
 
     contrib = (_repo_root() / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "tools/smoke_wheel.py --sdist dist/*.tar.gz" in contrib
