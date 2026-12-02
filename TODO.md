@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 288 Closed Issues | 104 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 289 Closed Issues | 103 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -42,9 +42,9 @@
 > closed its milestone, and added pre-localization functional analysis, hardening, and polish milestone v1.5.2
 > with epics `#781`, `#785`, `#788`, `#792`, `#798`, and `#801` and issues `#782`-`#784`, `#786`-`#787`,
 > `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`, `#594`, epic
-> `#592`, `#742`, `#751`, and `#807`, added `#807` and `#815` in v1.4.3 and `#818`, `#820`, and `#821` under
-> `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
-> alongside updated Python counterparts `#112`-`#114`, and reconciled all 134 open issues against `TODO.md`)
+> `#592`, `#742`, `#751`, `#807`, and `#815`, added `#807` and `#815` in v1.4.3 and `#818`, `#820`, and `#821`
+> under `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
+> alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`)
 
 ______________________________________________________________________
 
@@ -879,6 +879,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#807](https://github.com/bdperkin/findfmt/issues/807)** - refactor(ci): evaluate extracting embedded
   shell commands into standalone scripts under tools/ (Closed: 2026-12-01 via PR
   [#822](https://github.com/bdperkin/findfmt/pull/822))
+- [x] **[#815](https://github.com/bdperkin/findfmt/issues/815)** - sec(packaging): enforce offline
+  --require-hashes installation in container_install_wheel.sh and ci_packaging_smoke.sh (`#87`-`#91`) (Closed:
+  2026-12-01 via PR [#823](https://github.com/bdperkin/findfmt/pull/823))
 
 ______________________________________________________________________
 
@@ -1176,15 +1179,6 @@ when picking up work.
   [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
   | Milestone: v1.4.4)* - **Value:** High | **Effort:** L - **Rationale:** Automates building and publishing
   pre-compiled binary wheels for Linux, macOS, and Windows plus sdist/fallback.
-
-- [ ] **[#815](https://github.com/bdperkin/findfmt/issues/815)** - sec(docker): enforce offline
-  --require-hashes wheel installation in container_install_wheel.sh (#87, #88) *(Milestone: v1.4.3)* -
-  **Value:** Low | **Effort:** S - **Rationale:** Unifies local wheel installation in
-  `tools/container_install_wheel.sh` behind
-  `--no-deps --no-index --offline --only-binary findfmt --require-hashes` with regression coverage in
-  `test_security_posture.py`, resolving OpenSSF Scorecard Code Scanning Alerts
-  [#87](https://github.com/bdperkin/findfmt/security/code-scanning/87) and
-  [#88](https://github.com/bdperkin/findfmt/security/code-scanning/88).
 
 - [ ] **[#773](https://github.com/bdperkin/findfmt/issues/773)** - chore(rust): remove unused ignore crate
   dependency and regenerate THIRD_PARTY_LICENSES.md *(Epic:
@@ -1755,18 +1749,18 @@ functional analysis, Rust/Python parity verification, security & fuzz hardening,
 decomposition, documentation synchronization, i18n catalog audit, packaging audit, and Go/No-Go release
 readiness check (#781-#805).
 
-Reconciled on 2026-12-01 across all 134 open issues following closure of `#593`, `#594`, Epic `#592`, `#742`,
-`#751`, and `#807`: added and closed CI shell-extraction evaluation (`#807`) and added container wheel
-`--require-hashes` hardening (`#815`) to v1.4.3 (1 open), added Trivy scanner integration (`#818`),
-`GITHUB_TOKEN` rate-limit resilience & `auto-retry` expansion (`#820`), and Release Drafter `v7` schema
-migration (`#821`) under Epic `#595` in v1.4.4 (11 open: Epic `#595` + 9 sub-issues + `#750`), and expanded
-Epic `#382` in v1.5.0 with hybrid Rust classifier backends (`#810`-`#814`) alongside updated Python
-counterparts (`#112`-`#114`, 9 open), confirming zero open issues lack a milestone (85 scheduled across
+Reconciled on 2026-12-01 across all 133 open issues following closure of `#593`, `#594`, Epic `#592`, `#742`,
+`#751`, `#807`, and `#815`: added and closed CI shell-extraction evaluation (`#807`) and offline
+`--require-hashes` packaging/container hardening (`#815`) in v1.4.3 (0 open), added Trivy scanner integration
+(`#818`), `GITHUB_TOKEN` rate-limit resilience & `auto-retry` expansion (`#820`), and Release Drafter `v7`
+schema migration (`#821`) under Epic `#595` in v1.4.4 (11 open: Epic `#595` + 9 sub-issues + `#750`), and
+expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends (`#810`-`#814`) alongside updated Python
+counterparts (`#112`-`#114`, 9 open), confirming zero open issues lack a milestone (84 scheduled across
 v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 1           |
+| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 0           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 11          |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |

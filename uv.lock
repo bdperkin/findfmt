@@ -691,6 +691,14 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+build = [
+    { name = "hatch-maturin-build" },
+    { name = "hatch-vcs" },
+    { name = "hatchling" },
+    { name = "maturin" },
+    { name = "trove-classifiers" },
+    { name = "typing-extensions", marker = "python_full_version < '3.12'" },
+]
 dev = [
     { name = "babel" },
     { name = "blocklint" },
@@ -703,6 +711,7 @@ dev = [
     { name = "docutils", version = "0.23", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "furo" },
     { name = "hatch-maturin-build" },
+    { name = "hatch-vcs" },
     { name = "hatchling" },
     { name = "interrogate" },
     { name = "maturin" },
@@ -726,9 +735,11 @@ dev = [
     { name = "sphinx-copybutton" },
     { name = "sphinx-intl" },
     { name = "sphinxcontrib-typer" },
+    { name = "trove-classifiers" },
     { name = "twine" },
     { name = "ty" },
     { name = "types-pyyaml" },
+    { name = "typing-extensions", marker = "python_full_version < '3.12'" },
     { name = "validate-pyproject", extra = ["all"] },
     { name = "vulture" },
     { name = "xenon" },
@@ -791,6 +802,14 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+build = [
+    { name = "hatch-maturin-build", specifier = ">=0.1.1" },
+    { name = "hatch-vcs" },
+    { name = "hatchling", specifier = ">=1.27" },
+    { name = "maturin", specifier = ">=1.14" },
+    { name = "trove-classifiers", specifier = ">=2025.5.8.13" },
+    { name = "typing-extensions", marker = "python_full_version < '3.12'", specifier = ">=4.4" },
+]
 dev = [
     { name = "babel", specifier = ">=2.14" },
     { name = "blocklint", specifier = ">=0.2.4" },
@@ -802,6 +821,7 @@ dev = [
     { name = "docutils", specifier = ">=0.20" },
     { name = "furo", specifier = ">=2024.8.6" },
     { name = "hatch-maturin-build", specifier = ">=0.1.1" },
+    { name = "hatch-vcs" },
     { name = "hatchling", specifier = ">=1.27" },
     { name = "interrogate", specifier = ">=1.7" },
     { name = "maturin", specifier = ">=1.14" },
@@ -823,9 +843,11 @@ dev = [
     { name = "sphinx-copybutton", specifier = ">=0.5.2" },
     { name = "sphinx-intl", specifier = ">=2.2" },
     { name = "sphinxcontrib-typer", specifier = ">=0.9.2" },
+    { name = "trove-classifiers", specifier = ">=2025.5.8.13" },
     { name = "twine", specifier = ">=6" },
     { name = "ty", specifier = ">=0.0.104" },
     { name = "types-pyyaml", specifier = ">=6" },
+    { name = "typing-extensions", marker = "python_full_version < '3.12'", specifier = ">=4.4" },
     { name = "validate-pyproject", extras = ["all"], specifier = ">=0.24" },
     { name = "vulture", specifier = ">=2.11" },
     { name = "xenon", specifier = ">=0.9.1" },
@@ -912,6 +934,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/07/96/9b7811152cfbaf6f987c181729b1b14d5ceba551bfc3f49593fb1e1bba32/hatch_maturin_build-0.1.1.tar.gz", hash = "sha256:3300f4fac27830b8e33f1aee4b014384fc50f6ec4712df70922a0d136055db4d", size = 29778, upload-time = "2026-08-10T05:25:36.864Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8e/6b/63bfde3432a5956c209cbbe709f11ccb8165a033b5c1a99b6b384eff5674/hatch_maturin_build-0.1.1-py3-none-any.whl", hash = "sha256:735752d51c2a51fc76f0d4f73815e25d5b3adf983754bdb18761a61abbac4ba7", size = 16969, upload-time = "2026-08-10T05:25:35.425Z" },
+]
+
+[[package]]
+name = "hatch-vcs"
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "hatchling" },
+    { name = "setuptools-scm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6b/b0/4cc743d38adbee9d57d786fa496ed1daadb17e48589b6da8fa55717a0746/hatch_vcs-0.5.0.tar.gz", hash = "sha256:0395fa126940340215090c344a2bf4e2a77bcbe7daab16f41b37b98c95809ff9", size = 11424, upload-time = "2025-05-27T05:16:04.49Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5f/48/1f85cee4b7b4f40b9b814b1febbc661bda6ced9649e410a0b74f6e415dd0/hatch_vcs-0.5.0-py3-none-any.whl", hash = "sha256:b49677dbdc597460cc22d01b27ab3696f5e16a21ecf2700fb01bc28e1f2a04a7", size = 8507, upload-time = "2025-05-27T05:16:03.184Z" },
 ]
 
 [[package]]
@@ -2362,6 +2397,20 @@ wheels = [
 ]
 
 [[package]]
+name = "setuptools-scm"
+version = "10.3.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "setuptools" },
+    { name = "vcs-versioning" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/85/d8/fc143f88819ccf10ba2388ba86732ee2de193e578234e25a783f6cc14bf7/setuptools_scm-10.3.4.tar.gz", hash = "sha256:a69f28bfc245608781205e912faae437c2b2165773afa4e7b979d77447a69dd2", size = 78410, upload-time = "2026-09-23T19:21:42.95Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/da/f5/54538a1f17ea753c42b0928dc2e62986d463f8c393340b9a1e602f2d4dd9/setuptools_scm-10.3.4-py3-none-any.whl", hash = "sha256:82f34c3e3084fc2b57d397200637cc13f2338004052d2fee47baa5f0e902464e", size = 33366, upload-time = "2026-09-23T19:21:41.607Z" },
+]
+
+[[package]]
 name = "shellingham"
 version = "1.5.4"
 source = { registry = "https://pypi.org/simple" }
@@ -2863,6 +2912,18 @@ wheels = [
 all = [
     { name = "packaging" },
     { name = "trove-classifiers" },
+]
+
+[[package]]
+name = "vcs-versioning"
+version = "2.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ad/e7/2a691db7d076b75d099fdba1a14cd966931f2aeb591e77f6d22f15097326/vcs_versioning-2.6.0.tar.gz", hash = "sha256:22e9159288e2d8bca2fa6f6c31c34c9c66aec157f60e9e526f5d160d2516d60f", size = 166800, upload-time = "2026-10-06T22:21:55.024Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/73/1d/ad4064bf12f4503bf61e65d74c93c523672776d25ee0a06aaf42ae09ef3f/vcs_versioning-2.6.0-py3-none-any.whl", hash = "sha256:f8bebd1302ebc12e67ceb30fc7dd698ec969414b6fa43b30c3f14ac9b1e72c41", size = 123154, upload-time = "2026-10-06T22:21:53.267Z" },
 ]
 
 [[package]]

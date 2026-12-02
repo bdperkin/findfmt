@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build or select a native findfmt wheel inside the Dockerfile builder stage (#593).
+# Build or select a native findfmt wheel inside the Dockerfile builder stage (#593, #815).
 #
 # Wheel resolution order:
 #   1. Pre-built native platform wheel in ${SRC_DIR}/dist/ (skipping *-none-any.whl).
@@ -15,6 +15,7 @@ WORK_DIR="${FINDFMT_CONTAINER_WORK_DIR:-/tmp/findfmt-wheel-work}"
 
 NATIVE_WHEELS_DIR="${WORK_DIR}/native-wheels"
 BUILT_WHEEL_DIR="${WORK_DIR}/built-wheel"
+WHEEL_REQ_FILE="${WORK_DIR}/wheel-requirements.txt"
 
 cleanup() {
   rm -rf "$WORK_DIR"
@@ -22,6 +23,65 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$NATIVE_WHEELS_DIR" "$BUILT_WHEEL_DIR"
+
+compute_sha256() {
+  target_file="$1"
+  if command -v sha256sum >/dev/null 2>&1; then
+    hash_out="$(sha256sum "$target_file")"
+  elif command -v shasum >/dev/null 2>&1; then
+    hash_out="$(shasum -a 256 "$target_file")"
+  else
+    echo "error: neither sha256sum nor shasum is available to compute SHA-256 digests" >&2
+    exit 1
+  fi
+  printf '%s\n' "${hash_out%% *}"
+}
+
+wheel_version_from_path() {
+  whl_name="${1##*/}"
+  whl_rest="${whl_name#findfmt-}"
+  whl_ver="${whl_rest%%-*}"
+  if [ -z "$whl_ver" ] || [ "$whl_ver" = "$whl_name" ] || [ "$whl_ver" = "$whl_rest" ]; then
+    echo "error: invalid findfmt wheel filename '${whl_name}'" >&2
+    exit 1
+  fi
+  printf '%s\n' "$whl_ver"
+}
+
+install_hashed_wheels_from_dir() {
+  wheels_dir="$1"
+  expected_ver=""
+  hash_args=""
+  for whl in "$wheels_dir"/findfmt-*.whl; do
+    [ -f "$whl" ] || continue
+    whl_ver="$(wheel_version_from_path "$whl")" || exit 1
+    if [ -z "$expected_ver" ]; then
+      expected_ver="$whl_ver"
+    elif [ "$whl_ver" != "$expected_ver" ]; then
+      echo "error: mismatched findfmt wheel versions in ${wheels_dir} (${expected_ver} vs ${whl_ver})" >&2
+      exit 1
+    fi
+    whl_sha="$(compute_sha256 "$whl")" || exit 1
+    hash_args="${hash_args} --hash=sha256:${whl_sha}"
+  done
+
+  if [ -z "$expected_ver" ]; then
+    return 1
+  fi
+
+  printf 'findfmt==%s%s\n' "$expected_ver" "$hash_args" >"$WHEEL_REQ_FILE"
+
+  "$UV_BIN" pip install \
+    --no-config \
+    --python "$VENV_DIR" \
+    --no-deps \
+    --no-index \
+    --offline \
+    --find-links "$wheels_dir" \
+    --only-binary findfmt \
+    --require-hashes \
+    -r "$WHEEL_REQ_FILE"
+}
 
 try_install_prebuilt_native_wheel() {
   native_count=0
@@ -40,13 +100,7 @@ try_install_prebuilt_native_wheel() {
     return 1
   fi
 
-  "$UV_BIN" pip install \
-    --python "$VENV_DIR" \
-    --no-deps \
-    --no-index \
-    --find-links "$NATIVE_WHEELS_DIR" \
-    --only-binary findfmt \
-    findfmt
+  install_hashed_wheels_from_dir "$NATIVE_WHEELS_DIR"
 }
 
 build_and_install_native_wheel() {
@@ -70,7 +124,7 @@ build_and_install_native_wheel() {
     exit 1
   fi
 
-  "$UV_BIN" pip install --python "$VENV_DIR" --no-deps "$1"
+  install_hashed_wheels_from_dir "$BUILT_WHEEL_DIR"
 }
 
 if ! try_install_prebuilt_native_wheel; then

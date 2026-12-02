@@ -73,10 +73,8 @@ scripts.findsummary = "findfmt.cli:main_findsummary"
 [dependency-groups]
 dev = [
   "babel>=2.14",
-  "hatch-maturin-build>=0.1.1",
-  "hatchling>=1.27",
-  "maturin>=1.14",
   "pre-commit>=4",
+  { include-group = "build" },
   { include-group = "docs" },
   { include-group = "lint" },
   { include-group = "test" },
@@ -99,6 +97,14 @@ docs = [
   "sphinx-copybutton>=0.5.2",
   "sphinx-intl>=2.2",
   "sphinxcontrib-typer>=0.9.2",
+]
+build = [
+  "hatch-maturin-build>=0.1.1",
+  "hatch-vcs",
+  "hatchling>=1.27",
+  "maturin>=1.14",
+  "trove-classifiers>=2025.5.8.13",
+  "typing-extensions>=4.4; python_version<'3.12'",
 ]
 lint = [
   "blocklint>=0.2.4",
