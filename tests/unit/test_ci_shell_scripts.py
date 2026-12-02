@@ -1,7 +1,8 @@
-"""Behavioral unit tests for SHELL_TARGETS and ci_packaging_smoke.sh (#807)."""
+"""Behavioral unit tests for SHELL_TARGETS and ci_packaging_smoke.sh (#807, #815)."""
 
 from __future__ import annotations
 
+import hashlib
 import os
 import stat
 import subprocess
@@ -43,7 +44,7 @@ def test_shell_targets_cover_every_tools_script_and_executable_shebang() -> None
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
 def test_ci_packaging_smoke_modes_and_windows_venv_fallback(tmp_path: Path) -> None:
-    """Verify pure-wheel, wheel (Scripts/python.exe fallback), sdist, and error paths."""
+    """Verify offline --require-hashes installs for pure-wheel, wheel, sdist, and error paths."""
     script_path = REPO_ROOT / "tools" / "ci_packaging_smoke.sh"
     calls_log = tmp_path / "calls.log"
 
@@ -60,7 +61,23 @@ def test_ci_packaging_smoke_modes_and_windows_venv_fallback(tmp_path: Path) -> N
         '  for arg in "$@"; do\n'
         '    if [ "$prev" = "--out-dir" ]; then\n'
         '      mkdir -p "$arg"\n'
-        '      touch "$arg/findfmt-1.4.3-py3-none-any.whl"\n'
+        '      printf "pure-bytes" > "$arg/findfmt-1.4.3-py3-none-any.whl"\n'
+        "    fi\n"
+        '    prev="$arg"\n'
+        "  done\n"
+        'elif [ "$1" = "export" ]; then\n'
+        '  prev=""\n'
+        '  for arg in "$@"; do\n'
+        '    if [ "$prev" = "--output-file" ]; then\n'
+        '      printf "identify==2.6.20 --hash=sha256:%064d\\n" 1 > "$arg"\n'
+        "    fi\n"
+        '    prev="$arg"\n'
+        "  done\n"
+        'elif [ "$1" = "pip" ] && [ "$2" = "install" ]; then\n'
+        '  prev=""\n'
+        '  for arg in "$@"; do\n'
+        '    if [ "$prev" = "-r" ] && [ -f "$arg" ]; then\n'
+        '      printf "req:%s\\n" "$(cat "$arg")" >> "$CALLS_LOG"\n'
         "    fi\n"
         '    prev="$arg"\n'
         "  done\n"
@@ -146,7 +163,19 @@ def test_ci_packaging_smoke_modes_and_windows_venv_fallback(tmp_path: Path) -> N
     assert res_sdist.returncode == 0, res_sdist.stderr
 
     logged = calls_log.read_text(encoding="utf-8")
+    pure_sha = hashlib.sha256(b"pure-bytes").hexdigest()
+    whl_sha = hashlib.sha256(b"whl").hexdigest()
+    sdist_sha = hashlib.sha256(b"sdist").hexdigest()
     assert ":disable=1" in logged
+    assert "uv:export --frozen --no-dev --no-emit-project --format=requirements-txt --hashes" in logged
+    assert (
+        "uv:export --frozen --no-dev --group build --no-emit-project --format=requirements-txt --hashes"
+        in logged
+    )
+    assert f"req:findfmt==1.4.3 --hash=sha256:{pure_sha}" in logged
+    assert f"req:findfmt==1.4.3 --hash=sha256:{whl_sha}" in logged
+    assert f"req:findfmt==1.4.3 --hash=sha256:{sdist_sha}" in logged
+    assert "--no-build-isolation --no-deps --no-index --offline" in logged
     assert f"--wheel {pure_work}/dist-pure/findfmt-1.4.3-py3-none-any.whl --pure-python" in logged
     assert f"smoke:--wheel {native_whl} --expect-rust" in logged
     assert f"smoke:--sdist {sdist_tar} --expect-rust" in logged
@@ -182,7 +211,7 @@ def test_ci_packaging_smoke_modes_and_windows_venv_fallback(tmp_path: Path) -> N
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
 def test_ci_packaging_smoke_refuse_python_enforces_pip_rejection(tmp_path: Path) -> None:
-    """Verify refuse-python succeeds only when pip rejects the wheel for Python incompatibility."""
+    """Verify refuse-python passes --no-index --no-deps and requires Python incompatibility rejection."""
     script_path = REPO_ROOT / "tools" / "ci_packaging_smoke.sh"
     whl = tmp_path / "findfmt-1.4.3-cp311-abi3-linux_x86_64.whl"
     whl.write_text("whl", encoding="utf-8")
@@ -196,7 +225,8 @@ def test_ci_packaging_smoke_refuse_python_enforces_pip_rejection(tmp_path: Path)
         '  mkdir -p "$last/bin"\n'
         "  cat > \"$last/bin/python\" <<'EOF'\n"
         "#!/bin/sh\n"
-        'if [ "$1 $2 $3 $4" != "-m pip install --disable-pip-version-check" ] || [ ! -f "$5" ]; then\n'
+        'expected="-m pip install --disable-pip-version-check --no-index --no-deps"\n'
+        'if [ "$1 $2 $3 $4 $5 $6" != "$expected" ] || [ ! -f "$7" ]; then\n'
         '  echo "unexpected pip invocation: $*" >&2\n'
         "  exit 9\n"
         "fi\n"
@@ -206,7 +236,7 @@ def test_ci_packaging_smoke_refuse_python_enforces_pip_rejection(tmp_path: Path)
         "    exit 1\n"
         "    ;;\n"
         "  refuse_tag)\n"
-        '    echo "ERROR: $5 is not a supported wheel on this platform." >&2\n'
+        '    echo "ERROR: $7 is not a supported wheel on this platform." >&2\n'
         "    exit 1\n"
         "    ;;\n"
         "  accept)\n"

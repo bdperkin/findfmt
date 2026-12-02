@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess
@@ -64,6 +65,9 @@ def test_dockerfile_uses_locked_install_and_wheel_helper_script() -> None:
     script_text = INSTALL_SCRIPT.read_text(encoding="utf-8")
     assert "--only-binary findfmt" in script_text
     assert "--no-deps" in script_text
+    assert "--no-index" in script_text
+    assert "--offline" in script_text
+    assert "--require-hashes" in script_text
     assert "import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in script_text
 
 
@@ -153,7 +157,15 @@ def _setup_mock_builder_env(tmp_path: Path) -> tuple[Path, Path, Path, dict[str,
         '  prev=""\n'
         '  for arg in "$@"; do\n'
         '    if [ "$prev" = "--out-dir" ]; then\n'
-        '      touch "$arg/findfmt-1.4.3-cp311-abi3-linux_x86_64.whl"\n'
+        '      printf "built-native" > "$arg/findfmt-1.4.3-cp311-abi3-linux_x86_64.whl"\n'
+        "    fi\n"
+        '    prev="$arg"\n'
+        "  done\n"
+        'elif [ "$1" = "pip" ] && [ "$2" = "install" ]; then\n'
+        '  prev=""\n'
+        '  for arg in "$@"; do\n'
+        '    if [ "$prev" = "-r" ] && [ -f "$arg" ]; then\n'
+        '      printf "req:%s\\n" "$(cat "$arg")" >> "$MOCK_LOG"\n'
         "    fi\n"
         '    prev="$arg"\n'
         "  done\n"
@@ -179,17 +191,25 @@ def _setup_mock_builder_env(tmp_path: Path) -> tuple[Path, Path, Path, dict[str,
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX container helper script")
 def test_container_install_script_prefers_native_wheel_and_cleans_work_dir(tmp_path: Path) -> None:
-    """When dist/ contains both pure and native wheels, only native wheels are passed to --find-links."""
+    """When dist/ contains pure and native wheels, hashed native wheels are installed offline (#815)."""
     src_dir, work_dir, log_file, env = _setup_mock_builder_env(tmp_path)
     (src_dir / "dist" / "findfmt-1.4.3-py3-none-any.whl").write_text("pure", encoding="utf-8")
     (src_dir / "dist" / "findfmt-1.4.3-cp311-abi3-linux_x86_64.whl").write_text("native", encoding="utf-8")
+    (src_dir / "dist" / "findfmt-1.4.3-cp311-abi3-macosx_11_0_arm64.whl").write_text("mac", encoding="utf-8")
 
     proc = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env, capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
     assert not work_dir.exists(), "cleanup trap must remove temporary work directory"
 
     calls = log_file.read_text(encoding="utf-8")
-    assert "--only-binary findfmt findfmt" in calls
+    linux_sha = hashlib.sha256(b"native").hexdigest()
+    mac_sha = hashlib.sha256(b"mac").hexdigest()
+    pure_sha = hashlib.sha256(b"pure").hexdigest()
+    assert "--no-config" in calls
+    assert "--no-index --offline" in calls
+    assert "--only-binary findfmt --require-hashes -r" in calls
+    assert f"req:findfmt==1.4.3 --hash=sha256:{linux_sha} --hash=sha256:{mac_sha}" in calls
+    assert pure_sha not in calls
     assert "uv:build " not in calls
     assert "uv:pip check" in calls
     assert "py:-c import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in calls
@@ -197,15 +217,18 @@ def test_container_install_script_prefers_native_wheel_and_cleans_work_dir(tmp_p
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX container helper script")
 def test_container_install_script_skips_pure_wheel_and_builds_sdist_or_source(tmp_path: Path) -> None:
-    """Pure wheels are ignored; sdist or source builds run cleanly and reject multiple sdists."""
-    # Case 1: Only pure wheel + FINDFMT_VERSION -> compiles workspace source with pretend version.
+    """Pure wheels are ignored; sdist/source builds verify wheel hashes and reject version/sdist conflicts."""
+    # Case 1: Only pure wheel + FINDFMT_VERSION -> compiles workspace source and installs with SHA-256 hash.
     src_dir, work_dir, log_file, env = _setup_mock_builder_env(tmp_path / "src_mode")
     (src_dir / "dist" / "findfmt-1.4.3-py3-none-any.whl").write_text("pure", encoding="utf-8")
     env["FINDFMT_VERSION"] = "1.4.3a1"
     proc = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env, capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
     assert not work_dir.exists()
-    assert f"{src_dir}:pretend=1.4.3a1" in log_file.read_text(encoding="utf-8")
+    src_calls = log_file.read_text(encoding="utf-8")
+    built_sha = hashlib.sha256(b"built-native").hexdigest()
+    assert f"{src_dir}:pretend=1.4.3a1" in src_calls
+    assert f"req:findfmt==1.4.3 --hash=sha256:{built_sha}" in src_calls
 
     # Case 2: Multiple sdists in dist/ -> fails fast with descriptive message.
     src_dir2, work_dir2, _, env2 = _setup_mock_builder_env(tmp_path / "multi_sdist")
@@ -215,3 +238,12 @@ def test_container_install_script_skips_pure_wheel_and_builds_sdist_or_source(tm
     assert proc2.returncode == 1
     assert "expected at most one findfmt sdist in dist/" in proc2.stderr
     assert not work_dir2.exists()
+
+    # Case 3: Mismatched native wheel versions in dist/ -> fails fast with descriptive message.
+    src_dir3, work_dir3, _, env3 = _setup_mock_builder_env(tmp_path / "mismatch_whl")
+    (src_dir3 / "dist" / "findfmt-1.4.2-cp311-abi3-linux_x86_64.whl").write_text("old", encoding="utf-8")
+    (src_dir3 / "dist" / "findfmt-1.4.3-cp311-abi3-linux_x86_64.whl").write_text("new", encoding="utf-8")
+    proc3 = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env3, capture_output=True, text=True, check=False)
+    assert proc3.returncode == 1
+    assert "mismatched findfmt wheel versions" in proc3.stderr
+    assert not work_dir3.exists()
