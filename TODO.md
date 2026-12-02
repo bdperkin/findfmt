@@ -44,7 +44,8 @@
 > `#789`-`#791`, `#793`-`#797`, `#799`-`#800`, and `#802`-`#805`; 2026-12-01 closed `#593`, `#594`, epic
 > `#592`, `#742`, `#751`, `#807`, and `#815`, added `#807` and `#815` in v1.4.3 and `#818`, `#820`, and `#821`
 > under `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
-> alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`)
+> alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
+> 2026-12-02 released v1.4.3 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1725,7 +1726,8 @@ issue #321 → v1.2.1, #355 → v1.2.2, and #215 → v1.1.5.
 v1.1.0 was released on 2026-10-24, v1.1.1 on 2026-11-05, v1.1.2 on 2026-11-06, v1.1.3 and v1.1.4 on
 2026-11-08, v1.1.5 on 2026-11-09, v1.2.0 on 2026-11-10, v1.2.1 on 2026-11-11, v1.2.2 on 2026-11-13, v1.3.0 and
 v1.3.1 on 2026-11-15, v1.3.2 on 2026-11-17, v1.3.3 on 2026-11-18, v1.4.0 on 2026-11-20, v1.4.1 on 2026-11-24,
-and v1.4.2 on 2026-11-30 (PyPI, GHCR, and GitHub Releases), and their milestones are closed.
+v1.4.2 on 2026-11-30, and v1.4.3 on 2026-12-02 (PyPI, GHCR, and GitHub Releases), and their milestones are
+closed.
 
 Realigned on 2026-11-09 ahead of v1.2.0: pulled #366 into v1.2.0, closed #311 and #474 as not planned,
 promoted the Hybrid Python-Rust engine track (#576-#598) from v1.8.0-v1.8.4 to v1.4.0-v1.4.4 so native Rust
@@ -1760,7 +1762,6 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.3          | Hybrid Containerization & Maintainer Tooling: Multi-Stage uv+rustup Dockerfile & Rust Auditing                     | 0           |
 | v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 11          |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
