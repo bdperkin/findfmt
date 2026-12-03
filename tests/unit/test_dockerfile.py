@@ -72,10 +72,13 @@ def test_dockerfile_uses_locked_install_and_wheel_helper_script() -> None:
 
 
 def test_dockerfile_runtime_stage_excludes_uv_and_rust_toolchains() -> None:
-    """The runtime stage copies only /opt/findfmt, excluding uv, cargo, rustc, and rustup (#328, #593)."""
+    """The runtime stage copies only /opt/findfmt, excluding uv, pip, cargo, and rustup (#328, #818)."""
     runtime = _stages()["runtime"]
     copies = re.findall(r"^COPY .*$", runtime, flags=re.MULTILINE)
     assert copies == ["COPY --from=builder /opt/findfmt /opt/findfmt"]
+    assert "apt-get upgrade -y --no-install-recommends" in runtime
+    assert "/usr/local/bin/pip*" in runtime
+    assert "/usr/local/lib/python*/ensurepip" in runtime
     assert "rust_toolchain" not in runtime
     assert "/usr/local/cargo" not in runtime
     assert "/usr/local/rustup" not in runtime
@@ -114,7 +117,7 @@ def test_release_container_installs_and_verifies_the_release_wheel() -> None:
     assert "tools/workflows/verify_container_image.sh" in SHELL_TARGETS
     verify_script = (ROOT / "tools" / "workflows" / "verify_container_image.sh").read_text(encoding="utf-8")
     assert 'expected="findfmt ${raw_version#v}"' in verify_script
-    assert "for tool in uv uvx cargo rustc rustup; do" in verify_script
+    assert "for tool in uv uvx pip pip3 cargo rustc rustup; do" in verify_script
     assert "if command -v" in verify_script
     assert "import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()" in verify_script
     assert (

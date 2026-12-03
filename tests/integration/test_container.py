@@ -139,10 +139,11 @@ def test_container_excludes_toolchains_and_runs_unprivileged(image: tuple[str, s
     tag, _ = image
     script = (
         "set -eu; "
-        "for tool in uv uvx cargo rustc rustup gcc cc; do "
+        "for tool in uv uvx pip pip3 cargo rustc rustup gcc cc; do "
         'if command -v "$tool" >/dev/null 2>&1; then echo "leaked:$tool"; exit 1; fi; '
         "done; "
         "if [ -d /usr/local/cargo ] || [ -d /usr/local/rustup ]; then echo 'leaked:rust-dir'; exit 1; fi; "
+        "if [ -d /usr/local/lib/python3.14/ensurepip ]; then echo 'leaked:ensurepip'; exit 1; fi; "
         "id -un && "
         "python3 -c 'import findfmt; print(findfmt.__file__)'"
     )

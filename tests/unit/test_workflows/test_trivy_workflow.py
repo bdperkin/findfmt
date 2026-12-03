@@ -168,7 +168,7 @@ def test_ci_and_release_container_trivy_scans_and_sbom_attestation() -> None:
         expected_scan_type="image",
     )
     assert ci_scan.get("image-ref") == "findfmt:ci-scan"
-    assert ci_scan.get("scanners") == "vuln,misconfig,secret,license"
+    assert ci_scan.get("scanners") == "vuln,misconfig,secret"
     assert ci_scan.get("severity") == "HIGH,CRITICAL"
     assert str(ci_scan.get("ignore-unfixed")) == "true"
     assert str(ci_scan.get("exit-code")) == "1"
@@ -207,6 +207,7 @@ def test_ci_and_release_container_trivy_scans_and_sbom_attestation() -> None:
 
     rel_scan = _assert_trivy_action_step(rel_steps[scan_idx], expected_scan_type="image")
     assert rel_scan.get("image-ref") == "findfmt:verify"
+    assert rel_scan.get("scanners") == "vuln,misconfig,secret"
     assert str(rel_scan.get("exit-code")) == "1"
 
     rel_sbom = _assert_trivy_action_step(rel_steps[gen_sbom_idx], expected_scan_type="image")

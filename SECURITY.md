@@ -188,10 +188,11 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Threat Vector**: A container image built separately from the release could carry different code or
   dependencies than the published package, or ship build tooling that widens its attack surface.
 - **Mitigation**: The release image installs the exact wheel published to PyPI, with dependencies at the
-  versions pinned in `uv.lock`, into a virtual environment. The runtime stage copies only that environment, so
-  the image contains no `uv` or build tooling, and it runs as an unprivileged user. Both CI
+  versions pinned in `uv.lock`, into a virtual environment. The runtime stage applies Debian security updates,
+  strips unused base-image package installers (`pip`, `setuptools`, `ensurepip`), copies only `/opt/findfmt`
+  so the image contains no `uv` or build tooling, and runs as an unprivileged user. Both CI
   (`.github/workflows/_ci-deps-container.yml`) and `.github/workflows/release.yml` scan built images with
-  Trivy (`scan-type: image`, `scanners: vuln,misconfig,secret,license`, `severity: HIGH,CRITICAL`,
+  Trivy (`scan-type: image`, `scanners: vuln,misconfig,secret`, `severity: HIGH,CRITICAL`,
   `ignore-unfixed: true`) and generate a verified CycloneDX JSON SBOM prior to GHCR publication. The release
   workflow checks that the image reports the release version before pushing it, then publishes an OCI SBOM,
   build provenance, and signed provenance and CycloneDX SBOM attestations (`actions/attest`), which

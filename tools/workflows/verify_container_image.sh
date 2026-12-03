@@ -19,7 +19,7 @@ if [ "$actual" != "$expected" ]; then
 fi
 
 "$engine" run --rm --entrypoint sh "$image" -c \
-  "for tool in uv uvx cargo rustc rustup; do if command -v \"\$tool\" >/dev/null 2>&1; then echo \"leaked build tool: \$tool\" >&2; exit 1; fi; done"
+  "for tool in uv uvx pip pip3 cargo rustc rustup; do if command -v \"\$tool\" >/dev/null 2>&1; then echo \"leaked build tool: \$tool\" >&2; exit 1; fi; done"
 
 "$engine" run --rm --entrypoint python3 "$image" -c \
   'import findfmt, findfmt._rust_ext; assert findfmt.is_rust_backend_active()'

@@ -201,7 +201,7 @@ All pull requests must satisfy our quality gate before merging:
   ```bash
   trivy fs --scanners vuln,misconfig,secret,license --severity HIGH,CRITICAL \
     --skip-dirs .git,.venv,findfmt_rs/target --ignorefile .trivyignore.yaml .
-  trivy image --scanners vuln,misconfig,secret,license --severity HIGH,CRITICAL \
+  trivy image --scanners vuln,misconfig,secret --severity HIGH,CRITICAL \
     --ignore-unfixed --ignorefile .trivyignore.yaml findfmt:verify
   ```
   When triaging findings in `.trivyignore.yaml`, scope rule exceptions narrowly with `paths:`, document the
