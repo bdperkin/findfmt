@@ -95,8 +95,14 @@ def test_ci_test_matrix_integrates_cross_os_dual_python_and_rust_coverage() -> N
         assert os_name in os_expr
 
     steps = job["steps"]
+    install_toolchain = next(s for s in steps if s.get("name") == "Install Rust Toolchain")
+    assert re.fullmatch(r"dtolnay/rust-toolchain@[0-9a-f]{40}", str(install_toolchain["uses"]))
+    assert "llvm-tools-preview" in str(install_toolchain["with"]["components"]).split(",")
+    assert install_toolchain["if"] == "${{ steps.setup-python.outcome == 'success' }}"
+    assert install_toolchain["continue-on-error"] == "${{ matrix.experimental || false }}"
+
     install_deps = next(s for s in steps if s.get("name") == "Install Dependencies")
-    assert "rustup component add llvm-tools-preview" in str(install_deps["run"])
+    assert install_deps["run"] == "uv sync --locked --all-groups --reinstall-package findfmt"
     assert install_deps["if"] == "${{ steps.setup-python.outcome == 'success' }}"
     assert install_deps["continue-on-error"] == "${{ matrix.experimental || false }}"
 

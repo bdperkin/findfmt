@@ -50,6 +50,9 @@ updates:
       rust-cache:
         patterns:
           - Swatinem/rust-cache*
+      rust-toolchain:
+        patterns:
+          - dtolnay/rust-toolchain*
 
   # Dependabot for Python Dependencies (pip / uv)
   - package-ecosystem: pip

@@ -168,8 +168,10 @@ def test_test_matrix_never_falls_back_to_system_python() -> None:
 
     succeeded = "${{ steps.setup-python.outcome == 'success' }}"
     for name in (
+        "Install Rust Toolchain",
         "Cache Rust dependencies",
         "Install Dependencies",
+        "Verify Active Native Rust Backend",
         "Populate Global Gitignore to Verify Hermeticity",
         "Run Pytest with 100% Coverage Enforcement",
     ):
