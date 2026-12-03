@@ -244,6 +244,10 @@ QUALITY_ONLY_STEPS: dict[str, str] = {
     "Cargo Package Manifest": (
         "Read-only Cargo package file-list and manifest completeness check verified in verify_quality.py."
     ),
+    "Cargo Test": (
+        "Full Rust unit and proptest suite is too slow for per-commit git hooks; "
+        "runs in verify_quality.py and .github/workflows/ci.yml."
+    ),
     "Pytest & Coverage": (
         "Full test suite with 100% branch coverage is too slow for per-commit git hooks; "
         "runs in verify_quality.py and .github/workflows/ci.yml."

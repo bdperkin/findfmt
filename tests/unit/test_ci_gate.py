@@ -19,6 +19,7 @@ EXPECTED_UPSTREAM_ENV_MAP: dict[str, str] = {
     "container-smoke-test": "CONTAINER_SMOKE_RESULT",
     "dependency-smoke-matrix": "DEPENDENCY_SMOKE_RESULT",
     "test-matrix": "TEST_MATRIX_RESULT",
+    "fallback-test-matrix": "FALLBACK_TEST_MATRIX_RESULT",
 }
 
 
@@ -104,6 +105,11 @@ def _resolve_bash_executable() -> str:
             ("Upstream job 'test-matrix' finished with result 'failure'.",),
         ),
         (
+            {"FALLBACK_TEST_MATRIX_RESULT": "failure"},
+            1,
+            ("Upstream job 'fallback-test-matrix' finished with result 'failure'.",),
+        ),
+        (
             {"PACKAGING_SMOKE_RESULT": "cancelled"},
             1,
             ("Upstream job 'packaging-smoke-test' finished with result 'cancelled'.",),
@@ -160,6 +166,7 @@ def test_mergify_consolidates_ci_checks_behind_ci_gate() -> None:
         "check-success = Container Smoke Test",
         "check-success = Dependency Smoke Matrix (",
         "check-success = Test (",
+        "check-success = Pure-Python Fallback Test (",
         "check-success = Packaging Smoke Test (",
     )
     default_queue = mergify["queue_rules"][0]

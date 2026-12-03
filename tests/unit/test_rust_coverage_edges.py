@@ -3,24 +3,48 @@
 from __future__ import annotations
 
 import gc
+import importlib
 import inspect
 import mimetypes
+import os
 import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
+from tools.hatch_build import is_maturin_disabled
 
-from findfmt import _rust_ext
 from findfmt.core import classify_file
 from findfmt.models import TraversalConfig
+
+if TYPE_CHECKING:
+    import types
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override
+
+_TRUTHY_ENV = frozenset({"1", "true", "yes", "on"})
+
+
+def _is_pure_python_mode_requested() -> bool:
+    """Return True when pure-Python mode is intentionally configured via environment."""
+    no_ext = os.environ.get("FINDFMT_NO_EXTENSIONS", "").strip().lower() in _TRUTHY_ENV
+    return is_maturin_disabled() or no_ext
+
+
+def _load_rust_ext() -> types.ModuleType:
+    """Import compiled findfmt._rust_ext or skip when pure-Python mode is intentionally active."""
+    try:
+        return importlib.import_module("findfmt._rust_ext")
+    except ModuleNotFoundError as exc:
+        if exc.name == "findfmt._rust_ext" and _is_pure_python_mode_requested():
+            pytest.skip("findfmt._rust_ext is not compiled in this environment")
+
+        raise
 
 
 class _BadBoundValue:
@@ -73,6 +97,7 @@ def _unlock_unreadable_dir(path: Path) -> None:
 
 def test_rust_file_iterator_gc_traverse_clear_and_exhaustion(tmp_path: Path) -> None:
     """Exercise RustFileIterator __traverse__, __clear__, and post-exhaustion __next__."""
+    _rust_ext = _load_rust_ext()
     sub1 = tmp_path / "d1"
     sub2 = tmp_path / "d2"
     sub1.mkdir()
@@ -155,6 +180,7 @@ def test_mimetypes_reinit_classify_batch_prefix_and_toctou_edges(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Cover mimetypes._db lazy init, classify_batch_rs prefix, readonly mode, and TOCTOU refresh."""
+    _rust_ext = _load_rust_ext()
     sample = tmp_path / "script.py"
     sample.write_text("x = 1\n", encoding="utf-8")
     sample.chmod(0o444)
@@ -226,11 +252,12 @@ def test_mimetypes_reinit_classify_batch_prefix_and_toctou_edges(
     assert [f.path.name for f in it_sb] == ([] if sys.platform == "win32" else ["b_run"])
 
 
-def test_root_probing_symlinks_global_ignore_and_walk_error_callbacks(
+def test_root_probing_symlinks_and_global_ignore_fallbacks(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Cover symlink roots, global gitignore fallbacks, and portable WalkEvent::Error callbacks."""
+    """Cover symlink roots, global gitignore fallbacks, and root probing error paths."""
+    _rust_ext = _load_rust_ext()
     target_file = tmp_path / "real.py"
     target_file.write_text("z = 3\n", encoding="utf-8")
     file_link = tmp_path / "link_to_file.py"
@@ -276,7 +303,10 @@ def test_root_probing_symlinks_global_ignore_and_walk_error_callbacks(
     with pytest.raises(ValueError, match="unexpected"):
         list(_rust_ext.find_files_rs(TraversalConfig(root_paths=(val_err_root,))))
 
-    # Portable WalkEvent::Error delivery (no callback, re-entrant iter(), and raising callback)
+
+def test_walk_error_callbacks_and_reentrant_borrow_guards(tmp_path: Path) -> None:
+    """Cover portable WalkEvent::Error delivery (no callback, re-entrant iter(), and raising callback)."""
+    _rust_ext = _load_rust_ext()
     locked_dir = tmp_path / "locked_sub"
     locked_dir.mkdir()
     _lock_unreadable_dir(locked_dir)
@@ -284,8 +314,10 @@ def test_root_probing_symlinks_global_ignore_and_walk_error_callbacks(
         assert list(_rust_ext.find_files_rs(TraversalConfig(root_paths=(locked_dir,)))) == []
 
         reentrant_it: Any = None
+        reentrant_errors: list[OSError] = []
 
-        def _reentrant_iter_cb(_err: OSError) -> None:
+        def _reentrant_iter_cb(err: OSError) -> None:
+            reentrant_errors.append(err)
             with pytest.raises(RuntimeError, match="Already mutably borrowed"):
                 iter(reentrant_it)
 
@@ -294,6 +326,7 @@ def test_root_probing_symlinks_global_ignore_and_walk_error_callbacks(
             on_error=_reentrant_iter_cb,
         )
         assert list(reentrant_it) == []
+        assert len(reentrant_errors) == 1
 
         def raise_in_cb(_err: OSError) -> None:
             msg = "abort on error"

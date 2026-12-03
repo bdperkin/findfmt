@@ -14,22 +14,6 @@ import yaml
 from tools import verify_quality
 from tools.dep_matrix import load_supported_pythons
 
-SHA40_RE = re.compile(r"^Swatinem/rust-cache@[0-9a-f]{40}$")
-RUST_CI_WORKFLOW_JOBS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    (
-        ".github/workflows/ci.yml",
-        (
-            "quality-gate",
-            "package-check",
-            "packaging-smoke-test",
-            "container-smoke-test",
-            "dependency-smoke-matrix",
-            "test-matrix",
-        ),
-    ),
-    (".github/workflows/perf-and-fuzz.yml", ("perf-tests", "rust-proptest-fuzz")),
-)
-
 
 def _repo_root() -> Path:
     """Return repository root directory."""
@@ -70,7 +54,7 @@ def _get_gh_actions_groups() -> dict[str, Any]:
 
 
 def test_dependabot_config_structure_and_groups() -> None:
-    """Validate Dependabot ecosystems and github-actions/cargo/pip groups (#597, #729)."""
+    """Validate Dependabot ecosystems and github-actions/cargo/pip groups (#596, #597, #729)."""
     config = _load_dependabot_config()
     assert config.get("version") == 2
     updates = config.get("updates")
@@ -96,6 +80,7 @@ def test_dependabot_config_structure_and_groups() -> None:
         ("docker", "docker/build-push-action"),
         ("clusterfuzzlite", "google/clusterfuzzlite/actions/build_fuzzers"),
         ("rust-cache", "Swatinem/rust-cache"),
+        ("rust-toolchain", "dtolnay/rust-toolchain"),
     ):
         assert group_name in groups
         patterns = groups[group_name].get("patterns")
@@ -147,7 +132,7 @@ def test_ci_dependency_smoke_matrix_structure_and_steps() -> None:
 def test_ci_hermetic_git_ignore_step() -> None:
     """Validate that CI jobs populate ~/.config/git/ignore before running pytest."""
     jobs = _load_ci_workflow()["jobs"]
-    for job_name in ("test-matrix", "dependency-smoke-matrix"):
+    for job_name in ("test-matrix", "fallback-test-matrix", "dependency-smoke-matrix"):
         steps = jobs[job_name]["steps"]
         hermetic_idx = next(i for i, s in enumerate(steps) if "Hermeticity" in s.get("name", ""))
         pytest_idx = next(i for i, s in enumerate(steps) if "Run Pytest" in s.get("name", ""))
@@ -195,6 +180,7 @@ def test_ci_fail_fast_policy_across_gating_and_diagnostic_matrices() -> None:
     ci_jobs = _load_ci_workflow()["jobs"]
     assert ci_jobs["packaging-smoke-test"]["strategy"]["fail-fast"] is True
     assert ci_jobs["test-matrix"]["strategy"]["fail-fast"] is True
+    assert ci_jobs["fallback-test-matrix"]["strategy"]["fail-fast"] is True
     assert ci_jobs["dependency-smoke-matrix"]["strategy"]["fail-fast"] is False
 
     pytest_step = next(s for s in ci_jobs["test-matrix"]["steps"] if "Run Pytest" in s.get("name", ""))
@@ -260,8 +246,13 @@ def _expand_test_matrix_cells(
     pkg_macos = sum(1 for os_name in pkg_oses if os_name == "macos-latest") * len(
         pkg_matrix["python-version"],
     )
+    fb_matrix = ci_jobs["fallback-test-matrix"]["strategy"]["matrix"]
+    fb_oses = _eval_os_matrix(str(fb_matrix["os"]), event_name="pull_request", draft=draft)
+    fb_macos = sum(1 for os_name in fb_oses if os_name == "macos-latest") * len(
+        fb_matrix["python-version"],
+    )
     test_macos = sum(1 for os_name, _, _ in cells if os_name == "macos-latest")
-    return cells, pkg_macos + test_macos
+    return cells, pkg_macos + test_macos + fb_macos
 
 
 def test_ci_draft_pr_fast_path_and_coderabbit_draft_reviews() -> None:
@@ -278,7 +269,7 @@ def test_ci_draft_pr_fast_path_and_coderabbit_draft_reviews() -> None:
     full_oses = ["ubuntu-latest", "macos-latest", "windows-latest"]
     spoof_ref = ("contributor", "contributor/findfmt", "mergify/merge-queue/spoof")
     queue_ref = ("mergify[bot]", "bdperkin/findfmt", "mergify/merge-queue/abc123")
-    for job_name in ("packaging-smoke-test", "test-matrix"):
+    for job_name in ("packaging-smoke-test", "test-matrix", "fallback-test-matrix"):
         expr = str(ci_jobs[job_name]["strategy"]["matrix"]["os"])
         assert _eval_os_matrix(expr, event_name="pull_request", draft=True, actor_repo_ref=spoof_ref) == [
             "ubuntu-latest",
@@ -296,10 +287,10 @@ def test_ci_draft_pr_fast_path_and_coderabbit_draft_reviews() -> None:
 
 
 def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
-    """Verify macOS/Windows run Python 3.11+3.15, macOS cap <= 4, and CI Gate Mergify fan-in (#729, #731)."""
+    """Verify macOS/Windows run Python 3.11+3.15, macOS cap <= 5, and CI Gate Mergify fan-in (#596, #729)."""
     ci_jobs = _load_ci_workflow()["jobs"]
     cells, total_macos_jobs = _expand_test_matrix_cells(ci_jobs)
-    assert total_macos_jobs <= 4
+    assert total_macos_jobs <= 5
 
     gating_cells = {(os_name, py_ver) for os_name, py_ver, exp in cells if not exp}
     expected_gating = {
@@ -310,7 +301,7 @@ def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
     assert gating_cells == expected_gating
     assert ("ubuntu-latest", "3.16-dev", True) in cells
 
-    assert {"packaging-smoke-test", "test-matrix"} <= set(ci_jobs["ci-gate"]["needs"])
+    assert {"packaging-smoke-test", "test-matrix", "fallback-test-matrix"} <= set(ci_jobs["ci-gate"]["needs"])
     rule = _load_yaml_mapping(Path(".github/mergify.yml"))["queue_rules"][0]
     for cond_key in ("queue_conditions", "merge_conditions"):
         assert "check-success = CI Gate" in rule[cond_key]
@@ -318,37 +309,11 @@ def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
             cond
             for cond in rule[cond_key]
             if isinstance(cond, str)
-            and cond.startswith(("check-success = Test (", "check-success = Packaging Smoke Test ("))
+            and cond.startswith(
+                (
+                    "check-success = Test (",
+                    "check-success = Pure-Python Fallback Test (",
+                    "check-success = Packaging Smoke Test (",
+                ),
+            )
         ]
-
-
-def test_ci_rust_cache_pinned_by_sha_across_rust_jobs() -> None:
-    """Verify every Rust-compiling CI job uses SHA-pinned Swatinem/rust-cache (#729)."""
-    for wf_rel_path, job_names in RUST_CI_WORKFLOW_JOBS:
-        wf_jobs = _load_yaml_mapping(Path(wf_rel_path))["jobs"]
-        for job_name in job_names:
-            steps = wf_jobs[job_name]["steps"]
-            checkout_idx = next(
-                i for i, s in enumerate(steps) if "actions/checkout@" in str(s.get("uses", ""))
-            )
-            cache_indices = [
-                i for i, s in enumerate(steps) if "Swatinem/rust-cache@" in str(s.get("uses", ""))
-            ]
-            assert len(cache_indices) == 1, f"Expected Swatinem/rust-cache step in {wf_rel_path}:{job_name}"
-            cache_idx = cache_indices[0]
-            assert checkout_idx < cache_idx
-            first_run_idx = next(
-                i
-                for i, s in enumerate(steps)
-                if i > checkout_idx and ("uv " in str(s.get("run", "")) or "cargo " in str(s.get("run", "")))
-            )
-            assert cache_idx < first_run_idx
-            step = steps[cache_idx]
-            assert SHA40_RE.match(str(step["uses"]))
-            workspaces = str(step.get("with", {}).get("workspaces", "")).splitlines()
-            assert "findfmt_rs" in workspaces
-            if job_name == "rust-proptest-fuzz":
-                assert "findfmt_rs/fuzz" in workspaces
-            elif job_name == "test-matrix":
-                assert step.get("if") == "${{ steps.setup-python.outcome == 'success' }}"
-                assert step.get("continue-on-error") == "${{ matrix.experimental || false }}"

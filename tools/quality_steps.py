@@ -73,6 +73,10 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "Cargo Package Manifest",
         ("cargo", "package", "--list", "--manifest-path", CARGO_MANIFEST, "--allow-dirty"),
     ),
+    (
+        "Cargo Test",
+        ("cargo", "test", "--manifest-path", CARGO_MANIFEST, "--locked", "--no-default-features"),
+    ),
     ("Pytest & Coverage", ("uv", "run", "pytest")),
     ("UV Lockfile Check", ("uv", "lock", "--check")),
     ("Validate Pyproject Schema", ("uv", "run", "validate-pyproject", "pyproject.toml")),
