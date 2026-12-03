@@ -193,9 +193,10 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   so the image contains no `uv` or build tooling, and runs as an unprivileged user. Both CI
   (`.github/workflows/_ci-deps-container.yml`) and `.github/workflows/release.yml` scan built images with
   Trivy (`scan-type: image`, `scanners: vuln,misconfig,secret`, `severity: HIGH,CRITICAL`,
-  `ignore-unfixed: true`) and generate a verified CycloneDX JSON SBOM prior to GHCR publication. The release
-  workflow checks that the image reports the release version before pushing it, then publishes an OCI SBOM,
-  build provenance, and signed provenance and CycloneDX SBOM attestations (`actions/attest`), which
+  `ignore-unfixed: true`) prior to GHCR publication, and CI also validates a CycloneDX JSON image SBOM. The
+  release workflow checks that the image reports the release version and passes Trivy scanning before pushing
+  it, then publishes an OCI SBOM and build provenance, generates and verifies a CycloneDX JSON SBOM against
+  the pushed image digest, and signs provenance and CycloneDX SBOM attestations (`actions/attest`), which
   `gh attestation verify` checks:
   ```bash
   gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.4.3 --owner bdperkin

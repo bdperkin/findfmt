@@ -33,7 +33,7 @@ def test_verify_cyclonedx_sbom_valid_and_failure_branches(
                 "type": "library",
                 "components": [{"name": "nested-ext", "type": "file"}],
             },
-            {"bom-ref": None, "name": "Rich", "type": "library"},
+            {"name": "Rich", "type": "library"},
         ],
         "services": [
             {
@@ -94,6 +94,10 @@ def test_verify_cyclonedx_sbom_valid_and_failure_branches(
         ({**valid_payload, "components": ["not-dict"]}, "Invalid component entry"),
         ({**valid_payload, "components": [{"name": 42, "type": True}]}, "Invalid component entry"),
         ({**valid_payload, "components": [{"name": "x", "type": "bogus-type"}]}, "Invalid component entry"),
+        (
+            {**valid_payload, "components": [{"bom-ref": None, "name": "x", "type": "library"}]},
+            "Invalid or duplicate CycloneDX bom-ref",
+        ),
         (
             {**valid_payload, "components": [{"bom-ref": "root-app", "name": "x", "type": "library"}]},
             "Invalid or duplicate CycloneDX bom-ref",

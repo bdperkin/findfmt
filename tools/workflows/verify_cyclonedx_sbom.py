@@ -85,8 +85,8 @@ def _is_valid_component_node(node: dict[str, Any]) -> bool:
 
 
 def _register_bom_ref(node: dict[str, Any], seen_refs: set[str], sbom_path: Path) -> bool:
-    """Validate optional `bom-ref` on `node` and reject blank, non-string, or duplicate refs."""
-    if "bom-ref" not in node or node["bom-ref"] is None:
+    """Validate optional `bom-ref` on `node` and reject null, blank, non-string, or duplicate refs."""
+    if "bom-ref" not in node:
         return True
 
     raw_ref = node["bom-ref"]
