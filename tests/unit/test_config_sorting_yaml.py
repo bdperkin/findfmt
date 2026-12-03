@@ -196,19 +196,19 @@ def assert_mergify_and_review_yaml_sorting(bundle: dict[str, Any]) -> None:
     )
 
     drafter = bundle["release_drafter"]
-    _assert_sorted_unique_strs(drafter["exclude-labels"], "release-drafter.yml exclude-labels")
-    for bump_key in ("major", "minor", "patch"):
-        _assert_sorted_unique_strs(
-            drafter["version-resolver"][bump_key]["labels"],
-            f"release-drafter.yml version-resolver.{bump_key}.labels",
-        )
-
-    cat_titles = [str(cat["title"]) for cat in drafter["categories"]]
-    assert cat_titles[:3] == ["Breaking Changes", "Features", "Bug Fixes"], (
+    assert not ({"exclude-labels", "version-resolver"} & set(drafter)), "Deprecated release-drafter keys"
+    changelog_cats = [c for c in drafter["categories"] if c.get("type", "changelog") == "changelog"]
+    assert [str(c["title"]) for c in changelog_cats[:3]] == ["Breaking Changes", "Features", "Bug Fixes"], (
         "release-drafter.yml categories must preserve intentional release-notes display order"
     )
-    for cat in drafter["categories"]:
-        _assert_sorted_unique_strs(cat["labels"], f"release-drafter.yml category[{cat['title']}].labels")
+    for idx, cat in enumerate(drafter["categories"]):
+        assert not ({"label", "labels"} & set(cat)), f"Deprecated category label(s) on categories[{idx}]"
+        when_cfg = cat.get("when")
+        conds = when_cfg if isinstance(when_cfg, list) else ([when_cfg] if isinstance(when_cfg, dict) else [])
+        for cond in conds:
+            if isinstance(cond, dict) and "labels" in cond:
+                cid = str(cat.get("title") or cat.get("type") or idx)
+                _assert_sorted_unique_strs(cond["labels"], f"release-drafter.yml category[{cid}].labels")
 
 
 def assert_lint_coverage_and_workflow_yaml_sorting(bundle: dict[str, Any]) -> None:

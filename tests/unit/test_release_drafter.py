@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import copy
 import os
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -39,9 +41,30 @@ def _defined_label_names() -> set[str]:
     return {str(item.get("name")) for item in labels_data if isinstance(item, dict) and item.get("name")}
 
 
-def test_release_drafter_template_and_categories() -> None:
-    """Validate .github/release-drafter.yml categories, version-resolver, and labels (#632)."""
-    cfg = _load_yaml(".github/release-drafter.yml")
+EXPECTED_CHANGELOG_CATEGORIES: tuple[tuple[str, str, list[str]], ...] = (
+    ("Breaking Changes", "major", ["breaking change"]),
+    ("Features", "minor", ["enhancement"]),
+    ("Bug Fixes", "patch", ["bug"]),
+    ("Performance", "patch", ["performance"]),
+    ("Security", "patch", ["security"]),
+    ("Documentation", "patch", ["documentation"]),
+    ("Refactoring", "patch", ["refactor"]),
+    ("Testing", "patch", ["testing"]),
+    ("CI/CD & Maintenance", "patch", ["ci/cd", "pre-commit", "type:chore"]),
+    ("Dependencies", "patch", ["dependencies", "github_actions"]),
+)
+EXPECTED_PRE_EXCLUDE_LABELS: list[str] = ["duplicate", "invalid", "release", "wontfix"]
+DEPRECATED_TOP_LEVEL_KEYS: tuple[str, ...] = (
+    "exclude-labels",
+    "exclude-paths",
+    "include-labels",
+    "include-paths",
+    "version-resolver",
+)
+
+
+def _validate_release_drafter_config(cfg: dict[str, Any], defined_labels: set[str]) -> None:
+    """Validate Release Drafter v7 category schema, semver-increment, sorting, and label taxonomy."""
     assert cfg.get("name-template") == "v$RESOLVED_VERSION"
     assert cfg.get("tag-template") == "v$RESOLVED_VERSION"
     assert "$TITLE" in str(cfg.get("change-template", ""))
@@ -49,36 +72,65 @@ def test_release_drafter_template_and_categories() -> None:
     assert "$CHANGES" in str(cfg.get("template", ""))
     assert "$PREVIOUS_TAG...v$RESOLVED_VERSION" in str(cfg.get("template", ""))
 
-    defined_labels = _defined_label_names()
-
-    resolver = cfg.get("version-resolver")
-    assert isinstance(resolver, dict)
-    assert resolver.get("default") == "patch"
-    assert resolver.get("major", {}).get("labels") == ["breaking change"]
-    assert resolver.get("minor", {}).get("labels") == ["enhancement"]
-    patch_labels = set(resolver.get("patch", {}).get("labels", []))
-    assert {"bug", "documentation", "ci/cd", "dependencies", "type:chore"} <= patch_labels
-    assert patch_labels <= defined_labels
-
-    exclude_labels = set(cfg.get("exclude-labels", []))
-    assert "release" in exclude_labels
-    assert exclude_labels <= defined_labels
+    for deprecated_key in DEPRECATED_TOP_LEVEL_KEYS:
+        assert deprecated_key not in cfg, f"Deprecated top-level key {deprecated_key!r} must be removed"
 
     categories = cfg.get("categories")
     assert isinstance(categories, list)
-    by_title = {str(c.get("title")): set(c.get("labels", [])) for c in categories if isinstance(c, dict)}
-    assert "Breaking Changes" in by_title
-    assert "Features" in by_title
-    assert "Bug Fixes" in by_title
-    assert "CI/CD & Maintenance" in by_title
-    assert "Dependencies" in by_title
-    assert by_title["Features"] == {"enhancement"}
-    assert by_title["Bug Fixes"] == {"bug"}
-    assert "type:chore" in by_title["CI/CD & Maintenance"]
-    assert "dependencies" in by_title["Dependencies"]
+    for cat in categories:
+        assert isinstance(cat, dict)
+        assert "label" not in cat, "Deprecated category 'label' key must move to 'when.labels'"
+        assert "labels" not in cat, "Deprecated category 'labels' key must move to 'when.labels'"
 
-    for title, cat_labels in by_title.items():
-        assert cat_labels <= defined_labels, f"Category {title!r} references undefined labels"
+    pre_excludes = [c for c in categories if c.get("type") == "pre-exclude"]
+    assert len(pre_excludes) == 1
+    pre_exclude = pre_excludes[0]
+    assert set(pre_exclude) == {"type", "when"}, "pre-exclude must not set title or semver-increment"
+    pre_exclude_labels = list(pre_exclude["when"]["labels"])
+    assert pre_exclude_labels == sorted(pre_exclude_labels), "pre-exclude labels must be sorted"
+    assert pre_exclude_labels == EXPECTED_PRE_EXCLUDE_LABELS
+    assert set(pre_exclude_labels) <= defined_labels
+
+    fallback_resolvers = [c for c in categories if c.get("type") == "version-resolver"]
+    assert fallback_resolvers == [{"type": "version-resolver", "semver-increment": "patch"}]
+
+    changelog_cats = [c for c in categories if c.get("type", "changelog") == "changelog"]
+    for cat in changelog_cats:
+        cat_labels = list(cat["when"]["labels"])
+        assert cat_labels == sorted(cat_labels), f"Category {cat['title']!r} labels must be sorted"
+        assert set(cat_labels) <= defined_labels, f"Category {cat['title']!r} references undefined labels"
+
+    actual_changelog = tuple(
+        (str(c["title"]), str(c["semver-increment"]), list(c["when"]["labels"])) for c in changelog_cats
+    )
+    assert actual_changelog == EXPECTED_CHANGELOG_CATEGORIES
+
+
+def test_release_drafter_template_and_categories() -> None:
+    """Validate .github/release-drafter.yml v7 category schema, semver-increment, and labels (#632, #821)."""
+    _validate_release_drafter_config(_load_yaml(".github/release-drafter.yml"), _defined_label_names())
+
+
+@pytest.mark.parametrize(
+    ("mutator", "expected_match"),
+    [
+        (lambda c: c.update({"exclude-labels": ["release"]}), r"Deprecated top-level key 'exclude-labels'"),
+        (lambda c: c.update({"version-resolver": {"default": "patch"}}), r"Deprecated top-level key"),
+        (lambda c: c["categories"][0].update({"labels": ["breaking change"]}), r"Deprecated category"),
+        (lambda c: c["categories"][8]["when"]["labels"].reverse(), r"labels must be sorted"),
+        (lambda c: c["categories"][0]["when"]["labels"].append("undefined-lbl"), r"undefined labels"),
+        (lambda c: c["categories"][10].update({"title": "Ignored"}), r"pre-exclude must not set title"),
+    ],
+)
+def test_release_drafter_validator_rejects_deprecated_or_invalid_schema(
+    mutator: Callable[[dict[str, Any]], object],
+    expected_match: str,
+) -> None:
+    """Verify Release Drafter validator rejects deprecated v7 fields, unsorted lists, or unknown labels."""
+    cfg = copy.deepcopy(_load_yaml(".github/release-drafter.yml"))
+    mutator(cfg)
+    with pytest.raises(AssertionError, match=expected_match):
+        _validate_release_drafter_config(cfg, _defined_label_names())
 
 
 def test_release_drafter_workflow_security_and_triggers() -> None:
