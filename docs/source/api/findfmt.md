@@ -136,3 +136,12 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
    :undoc-members:
    :show-inheritance:
 ```
+
+## 16. Native Rust Extension (`findfmt._rust_ext`)
+
+```{eval-rst}
+.. automodule:: findfmt._rust_ext
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```

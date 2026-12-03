@@ -39,18 +39,31 @@ use pyo3::types::PyList;
 use crate::py_walker::RustFileIterator;
 
 /// Return the identifier of the active native backend (`"rust"`).
+///
+/// Returns:
+///     The literal backend identifier string `"rust"`.
 #[pyfunction]
 fn backend_name() -> &'static str {
     "rust"
 }
 
 /// Return the Cargo package version of `findfmt_rs`.
+///
+/// Returns:
+///     The compiled semantic version string from `Cargo.toml`.
 #[pyfunction]
 fn rust_ext_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
 
 /// Discover and classify files via the GIL-released native Rust directory walker (#582).
+///
+/// Args:
+///     `config`: Immutable traversal, ignore, pattern, tag, depth, and sorting configuration.
+///     `on_error`: Optional callback invoked with an `OSError` when directory access fails.
+///
+/// Returns:
+///     A streaming `RustFileIterator` yielding classified `FileInfo` records.
 #[pyfunction]
 #[pyo3(signature = (config, *, on_error=None))]
 fn find_files_rs(
@@ -61,6 +74,13 @@ fn find_files_rs(
 }
 
 /// Gateway alias for `find_files_rs` dispatched by `src/findfmt/core.py` (#578, #582).
+///
+/// Args:
+///     `config`: Immutable traversal, ignore, pattern, tag, depth, and sorting configuration.
+///     `on_error`: Optional callback invoked with an `OSError` when directory access fails.
+///
+/// Returns:
+///     A streaming `RustFileIterator` yielding classified `FileInfo` records.
 #[pyfunction]
 #[pyo3(signature = (config, *, on_error=None))]
 fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) -> RustFileIterator {
@@ -68,6 +88,17 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 }
 
 /// Classify a single file path via the GIL-released native Rust inspection engine (#583).
+///
+/// Args:
+///     `path`: Target filesystem path to inspect.
+///     `root_path`: Optional traversal root used to compute `relative_path`.
+///     `prefix`: Optional display prefix prepended to `relative_path`.
+///     `accumulated_size`: Optional precomputed directory subtree byte total.
+///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
+///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
+///
+/// Returns:
+///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
 #[pyfunction]
 #[pyo3(
     signature = (
@@ -101,6 +132,17 @@ fn classify_file_rs<'py>(
 }
 
 /// Gateway alias for `classify_file_rs` dispatched by `src/findfmt/core.py` (#578, #583).
+///
+/// Args:
+///     `path`: Target filesystem path to inspect.
+///     `root_path`: Optional traversal root used to compute `relative_path`.
+///     `prefix`: Optional display prefix prepended to `relative_path`.
+///     `accumulated_size`: Optional precomputed directory subtree byte total.
+///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
+///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
+///
+/// Returns:
+///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
 #[pyfunction]
 #[pyo3(
     signature = (
@@ -133,7 +175,20 @@ fn classify_file<'py>(
     )
 }
 
-/// Classify and filter a batch of `(path, has_entry, accumulated_size)` items in one GIL-free pass.
+/// Classify and filter a batch of `(path, entry, accumulated_size)` items in one GIL-free pass.
+///
+/// Args:
+///     `candidates`: Iterable of `(path, entry, accumulated_size)` candidate tuples.
+///     `root_path`: Optional traversal root used to compute `relative_path`.
+///     `prefix`: Optional display prefix prepended to `relative_path`.
+///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
+///     `include_tags`: Optional iterable of required format or MIME tags.
+///     `exclude_tags`: Optional iterable of excluded format or MIME tags.
+///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
+///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
+///
+/// Returns:
+///     List of `FileInfo` records that satisfied all active tag and shebang filters.
 #[pyfunction]
 #[allow(
     clippy::too_many_arguments,
@@ -176,10 +231,9 @@ fn classify_batch_rs<'py>(
     )
 }
 
-/// Native acceleration module for `findfmt`.
+/// Native `PyO3` acceleration module for `findfmt` directory traversal and file classification.
 #[pymodule(name = "_rust_ext")]
 fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add("__doc__", "Native PyO3 acceleration module for findfmt.")?;
     m.add_class::<RustFileIterator>()?;
     m.add_function(wrap_pyfunction!(backend_name, m)?)?;
     m.add_function(wrap_pyfunction!(rust_ext_version, m)?)?;

@@ -5,6 +5,7 @@ build:
   os: ubuntu-24.04
   tools:
     python: "3.14"
+    rust: latest
   jobs:
     post_checkout:
       - git fetch --unshallow --tags --force || git fetch --tags --force
@@ -15,7 +16,6 @@ build:
       - uv venv "${READTHEDOCS_VIRTUALENV_PATH}"
     install:
       - >-
-        HATCH_MATURIN_DISABLE=1
         UV_PROJECT_ENVIRONMENT="${READTHEDOCS_VIRTUALENV_PATH}"
         uv sync --locked --no-default-groups --group docs
     post_build:
