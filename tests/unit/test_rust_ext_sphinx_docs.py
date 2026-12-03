@@ -77,7 +77,7 @@ def test_docs_workflow_provisions_pinned_rust_toolchain_and_cache() -> None:
     cache_with = cache_step.get("with")
     assert isinstance(cache_with, dict)
     assert cache_with.get("workspaces") == "findfmt_rs"
-    assert cache_with.get("lookup-only") is True
+    assert cache_with.get("lookup-only") is not True
 
     sync_idx = next(idx for idx, s in enumerate(steps) if "uv sync" in str(s.get("run", "")))
     sphinx_idx = next(idx for idx, s in enumerate(steps) if "make -C docs" in str(s.get("run", "")))
@@ -198,6 +198,24 @@ def test_rust_autodoc_signature_and_markdown_conversion(
         "Iterator",
     )
     assert passthrough == ("(cfg)", "Iterator")
+    unknown_ext = mod.process_rust_ext_signature(
+        None,
+        "method",
+        "findfmt._rust_ext.RustFileIterator.__iter__",
+        None,
+        None,
+        "()",
+        "RustFileIterator",
+    )
+    assert unknown_ext == ("()", "RustFileIterator")
+
+    # Verify default_pyi_path() raises TypeError when findfmt.__file__ is missing or non-string
+    findfmt_pkg = importlib.import_module("findfmt")
+    monkeypatch.setattr(findfmt_pkg, "__file__", None)
+    with pytest.raises(TypeError, match=r"findfmt\.__file__"):
+        mod.default_pyi_path()
+
+    monkeypatch.undo()
 
     fake_app = MagicMock()
     monkeypatch.setattr(mod.importlib, "import_module", lambda _name: MagicMock())

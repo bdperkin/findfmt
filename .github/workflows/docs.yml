@@ -42,9 +42,9 @@ jobs:
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
       - name: Cache Rust dependencies
+        # zizmor: ignore[cache-poisoning] -- Cargo.lock is --locked and Pages deploys only from main or releases
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
         with:
-          lookup-only: true
           workspaces: findfmt_rs
       - name: Install Dependencies
         run: uv sync --locked --all-groups
