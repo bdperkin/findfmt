@@ -329,7 +329,10 @@ def test_wheel_smoke_test_covers_minimum_and_maximum_python() -> None:
     assert _full_matrix_platforms(matrix["os"]) == ALL_PLATFORMS
     assert [str(v) for v in matrix["python-version"]] == [minimum, maximum]
     runs = "\n".join(str(step.get("run", "")) for step in job["steps"])
-    assert './tools/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl' in runs
+    assert (
+        './tools/workflows/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl'
+        in runs
+    )
     below = f"3.{_minor_version(minimum)[1] - 1}"
     assert f"--python {below}" in runs, "the job must check pip refuses the unsupported Python"
 

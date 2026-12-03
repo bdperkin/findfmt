@@ -1,6 +1,8 @@
-"""Unit tests for modular CI workflow decomposition, line ceilings, and orchestration (#771)."""
+"""Unit tests for modular CI workflow decomposition, line ceilings, and extracted Python scripts (#771)."""
 
 from __future__ import annotations
+
+import re
 
 from tools.quality_targets import WORKFLOW_FILES
 
@@ -12,15 +14,24 @@ from tests.unit.conftest import (
     load_repo_yaml,
 )
 
+INLINE_PYTHON_HEREDOC_RE = re.compile(r"\bpython3?\s+-\s*<<|<<['\"]?PY['\"]?")
 
-def test_ci_modular_workflow_decomposition_and_line_limits() -> None:
-    """Verify ci.yml orchestrates reusable _ci-*.yml workflows with each CI workflow < 300 lines (#771)."""
+
+def test_all_workflows_stay_under_300_lines_without_inline_python_heredocs() -> None:
+    """Verify every `.github/workflows/*.yml` file stays < 300 lines with zero Python heredocs (#771)."""
     assert set(CI_WORKFLOW_PATHS) <= set(WORKFLOW_FILES)
-    for wf_rel in CI_WORKFLOW_PATHS:
+    for wf_rel in WORKFLOW_FILES:
         wf_path = REPO_ROOT / wf_rel
-        line_count = len(wf_path.read_text(encoding="utf-8").splitlines())
+        raw_text = wf_path.read_text(encoding="utf-8")
+        line_count = len(raw_text.splitlines())
         assert line_count < 300, f"{wf_rel} has {line_count} lines (must stay < 300 lines)"
+        assert INLINE_PYTHON_HEREDOC_RE.search(raw_text) is None, (
+            f"{wf_rel} embeds an inline Python heredoc; extract to tools/workflows/ instead"
+        )
 
+
+def test_ci_modular_workflow_decomposition_and_orchestration() -> None:
+    """Verify ci.yml orchestrates reusable _ci-*.yml workflows behind quality-gate and ci-gate (#771)."""
     ci_wf = load_repo_yaml(".github/workflows/ci.yml")
     assert ci_wf.get("name") == "CI"
     assert ci_wf.get("permissions") == {"contents": "read"}

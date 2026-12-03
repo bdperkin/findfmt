@@ -8,7 +8,7 @@ on:
   push:
     branches:
       - main
-  # zizmor: ignore[dangerous-triggers] -- greets PR authors via REST API without code checkout
+  # zizmor: ignore[dangerous-triggers] -- sparse-checks out trusted main scripts only, never PR code
   workflow_run:
     workflows:
       - PR Title Lint
@@ -34,9 +34,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       issues: write
       pull-requests: write
     steps:
+      - name: Checkout Workflow Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/workflows
       - name: Greet First-Time Issue or PR Author
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,131 +54,7 @@ jobs:
           HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
-          import sys
-          from urllib.parse import quote
-
-          BOT_LOGINS = {"github-actions[bot]", "github-actions", "app/github-actions"}
-          LOGIN_RE = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?"
-
-          repo = os.environ["REPO"]
-          event_name = os.environ["EVENT_NAME"]
-
-          def gh_json(args: list[str], payload: dict[str, str] | None = None) -> object:
-              cmd = ["gh", "api", *args]
-              inp = json.dumps(payload) if payload is not None else None
-              proc = subprocess.run(cmd, input=inp, capture_output=True, text=True, check=False)
-              if proc.returncode != 0:
-                  print(proc.stderr, file=sys.stderr)
-                  sys.exit(proc.returncode)
-              return json.loads(proc.stdout) if proc.stdout.strip() else None
-
-          def greet_item(item_num: int, author: str, *, is_issue_event: bool) -> None:
-              if not re.fullmatch(LOGIN_RE, author):
-                  print(f"::error::Invalid AUTHOR login: {author!r}", file=sys.stderr)
-                  sys.exit(1)
-              encoded_author = quote(author, safe="")
-              endpoint = f"repos/{repo}/issues?creator={encoded_author}&state=all&per_page=100"
-              history_pages = gh_json(["--paginate", "--slurp", endpoint])
-              items = [
-                  item
-                  for page in (history_pages if isinstance(history_pages, list) else [])
-                  for item in page
-                  if isinstance(item, dict)
-              ]
-              if is_issue_event:
-                  has_prior = any(
-                      "pull_request" not in item and int(item.get("number", 0)) < item_num for item in items
-                  )
-                  marker = "<!-- findfmt-first-issue-welcome -->"
-                  body = "\n".join(
-                      [
-                          marker,
-                          f"Welcome to `findfmt`, @{author}, and thank you for opening your first issue! 👋",
-                          "",
-                          "To help maintainers triage and resolve your report or proposal quickly, "
-                          "please review:",
-                          f"- [Contributing Guidelines](https://github.com/{repo}/blob/main/CONTRIBUTING.md)",
-                          f"- [Issue Templates](https://github.com/{repo}/issues/new/choose)",
-                          f"- [Support Resources](https://github.com/{repo}/blob/main/SUPPORT.md)",
-                          f"- [Code of Conduct](https://github.com/{repo}/blob/main/CODE_OF_CONDUCT.md)",
-                      ]
-                  )
-              else:
-                  has_prior = any(
-                      "pull_request" in item and int(item.get("number", 0)) < item_num for item in items
-                  )
-                  marker = "<!-- findfmt-first-pr-welcome -->"
-                  contrib_url = f"https://github.com/{repo}/blob/main/CONTRIBUTING.md"
-                  coc_url = f"https://github.com/{repo}/blob/main/CODE_OF_CONDUCT.md"
-                  body = "\n".join(
-                      [
-                          marker,
-                          f"Welcome to `findfmt`, @{author}, and thank you for opening your "
-                          "first pull request! 🎉",
-                          "",
-                          "Before review, please double-check a few quick project conventions:",
-                          "- **PR Title & Commits:** Follow",
-                          f"  [Conventional Commits]({contrib_url}#5-commit-message-conventions)",
-                          "  and include DCO sign-off (`git commit -s`).",
-                          "- **Local Quality Suite:** Run `uv run pre-commit run --all-files` and",
-                          "  `uv run python tools/verify_quality.py` (100% statement and branch coverage).",
-                          "- **Docs Previews:** If your PR updates `docs/source/`, Read the Docs will",
-                          "  publish a live preview automatically.",
-                          "- **Community Standards:** Please review our",
-                          f"  [Contributing Guidelines]({contrib_url})",
-                          f"  and [Code of Conduct]({coc_url}).",
-                      ]
-                  )
-
-              if has_prior:
-                  return
-
-              comment_pages = gh_json(["--paginate", "--slurp", f"repos/{repo}/issues/{item_num}/comments"])
-              comments = [
-                  c for page in (comment_pages if isinstance(comment_pages, list) else []) for c in page
-              ]
-              already_posted = any(
-                  marker in str(c.get("body", ""))
-                  and str((c.get("user") or {}).get("login", "")) in BOT_LOGINS
-                  for c in comments
-              )
-              if already_posted:
-                  return
-
-              comments_url = f"repos/{repo}/issues/{item_num}/comments"
-              gh_json(["-X", "POST", comments_url, "--input", "-"], {"body": body})
-
-          if event_name == "issues":
-              greet_item(
-                  int(os.environ["ISSUE_NUMBER"]),
-                  os.environ.get("ISSUE_AUTHOR", "").strip(),
-                  is_issue_event=True,
-              )
-          else:
-              head_owner = os.environ.get("HEAD_OWNER", "").strip()
-              head_branch = os.environ.get("HEAD_BRANCH", "").strip()
-              head_sha = os.environ.get("HEAD_SHA", "").strip()
-              if head_owner and head_branch and head_sha:
-                  head_ref = quote(f"{head_owner}:{head_branch}", safe=":")
-                  pulls_url = f"repos/{repo}/pulls?state=open&base=main&head={head_ref}&per_page=100"
-                  pr_pages = gh_json(["--paginate", "--slurp", pulls_url])
-                  for page in pr_pages if isinstance(pr_pages, list) else []:
-                      for pr in page:
-                          if (
-                              isinstance(pr, dict)
-                              and str((pr.get("head") or {}).get("sha", "")) == head_sha
-                              and str((pr.get("user") or {}).get("type", "")) != "Bot"
-                          ):
-                              login = str((pr.get("user") or {}).get("login", "")).strip()
-                              greet_item(int(pr["number"]), login, is_issue_event=False)
-          PY
-
+        run: python3 -m tools.workflows.welcome_contributor
   celebrate-first-merged-pr:
     name: Celebrate First Merged Pull Request
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -181,131 +64,16 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: Checkout Workflow Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/workflows
       - name: Congratulate First-Time Merged Contributor
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
           PUSHED_SHAS: ${{ toJSON(github.event.commits.*.id) }}
-        run: |-
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          import subprocess
-          import sys
-          from datetime import datetime
-
-          MARKER = "<!-- findfmt-first-merge-welcome -->"
-          BOT_LOGINS = {"github-actions[bot]", "github-actions", "app/github-actions"}
-          LOGIN_RE = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?"
-          QUERY = """
-          query($owner: String!, $name: String!, $cursor: String) {
-            repository(owner: $owner, name: $name) {
-              pullRequests(
-                states: MERGED, first: 100, after: $cursor,
-                orderBy: {field: UPDATED_AT, direction: DESC}
-              ) {
-                pageInfo { hasNextPage endCursor }
-                nodes { number mergedAt author { login } }
-              }
-            }
-          }
-          """
-
-          repo = os.environ["REPO"]
-          owner, name = repo.split("/", 1)
-          raw_pushed = json.loads(os.environ.get("PUSHED_SHAS", "") or "[]")
-          pushed_list = raw_pushed if isinstance(raw_pushed, list) else []
-          candidates = [*pushed_list, os.environ.get("COMMIT_SHA", "")]
-          shas = list(dict.fromkeys(str(s).strip() for s in candidates if str(s).strip()))
-          if not shas or any(not re.fullmatch(r"[0-9a-fA-F]{40}", s) for s in shas):
-              print(f"::error::Invalid COMMIT_SHA range: {shas!r}", file=sys.stderr)
-              sys.exit(1)
-
-          def gh_json(args: list[str], payload: dict[str, str] | None = None) -> object:
-              cmd = ["gh", "api", *args]
-              inp = json.dumps(payload) if payload is not None else None
-              proc = subprocess.run(cmd, input=inp, capture_output=True, text=True, check=False)
-              if proc.returncode != 0:
-                  print(proc.stderr, file=sys.stderr)
-                  sys.exit(proc.returncode)
-              return json.loads(proc.stdout) if proc.stdout.strip() else None
-
-          def celebrate_pr(pr_num: int, pr_author: str, pr_merged_at: datetime) -> None:
-              if not re.fullmatch(LOGIN_RE, pr_author):
-                  print(f"::error::Invalid PR_AUTHOR login: {pr_author!r}", file=sys.stderr)
-                  sys.exit(1)
-              cursor: str | None = None
-              while True:
-                  gql_args = [
-                      "graphql", "-f", f"query={QUERY}", "-F", f"owner={owner}", "-F", f"name={name}",
-                  ]
-                  if cursor is not None:
-                      gql_args.extend(["-F", f"cursor={cursor}"])
-                  resp = gh_json(gql_args)
-                  assert isinstance(resp, dict)
-                  prs = resp["data"]["repository"]["pullRequests"]
-                  for node in prs.get("nodes", []):
-                      if not isinstance(node, dict):
-                          continue
-                      author_obj = node.get("author")
-                      login = str(author_obj.get("login", "")) if isinstance(author_obj, dict) else ""
-                      node_num = int(node.get("number", 0))
-                      if login.lower() != pr_author.lower() or node_num == pr_num:
-                          continue
-                      raw_merged = str(node.get("mergedAt") or "")
-                      node_merged = datetime.fromisoformat(raw_merged) if raw_merged else pr_merged_at
-                      if (node_merged, node_num) < (pr_merged_at, pr_num):
-                          return
-                  page_info = prs.get("pageInfo", {})
-                  if not page_info.get("hasNextPage"):
-                      break
-                  cursor = str(page_info.get("endCursor") or "")
-                  if not cursor:
-                      break
-
-              comment_pages = gh_json(["--paginate", "--slurp", f"repos/{repo}/issues/{pr_num}/comments"])
-              comments = [
-                  c for page in (comment_pages if isinstance(comment_pages, list) else []) for c in page
-              ]
-              already_posted = any(
-                  MARKER in str(c.get("body", ""))
-                  and str((c.get("user") or {}).get("login", "")) in BOT_LOGINS
-                  for c in comments
-              )
-              if already_posted:
-                  return
-
-              body = "\n".join(
-                  [
-                      MARKER,
-                      f"Congratulations @{pr_author} on merging your first pull request into "
-                      "`findfmt`! 🚀🎉",
-                      "",
-                      "Thank you for helping improve the project. If you'd like to tackle another",
-                      "contribution, check out open",
-                      f"[`good first issue` and `help wanted` tasks](https://github.com/{repo}/issues).",
-                  ]
-              )
-              comments_url = f"repos/{repo}/issues/{pr_num}/comments"
-              gh_json(["-X", "POST", comments_url, "--input", "-"], {"body": body})
-
-          seen_prs: set[int] = set()
-          for sha in shas:
-              pulls_url = f"repos/{repo}/commits/{sha}/pulls?per_page=100"
-              assoc_pages = gh_json(["--paginate", "--slurp", pulls_url])
-              for page in assoc_pages if isinstance(assoc_pages, list) else []:
-                  for pr in page:
-                      if (
-                          isinstance(pr, dict)
-                          and pr.get("merged_at")
-                          and str((pr.get("user") or {}).get("type", "")) != "Bot"
-                      ):
-                          pr_number = int(pr["number"])
-                          if pr_number not in seen_prs:
-                              seen_prs.add(pr_number)
-                              login = str((pr.get("user") or {}).get("login", "")).strip()
-                              merged_at = datetime.fromisoformat(str(pr["merged_at"]))
-                              celebrate_pr(pr_number, login, merged_at)
-          PY
+        run: python3 -m tools.workflows.celebrate_merge

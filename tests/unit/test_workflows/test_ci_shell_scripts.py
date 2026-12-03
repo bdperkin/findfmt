@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from tools.quality_targets import SHELL_TARGETS
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _write_executable(path: Path, content: str) -> Path:
@@ -24,8 +24,10 @@ def _write_executable(path: Path, content: str) -> Path:
 
 
 def test_shell_targets_cover_every_tools_script_and_executable_shebang() -> None:
-    """Verify SHELL_TARGETS includes all tools/*.sh scripts with POSIX shebangs and +x mode."""
-    discovered_tools = sorted(p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "tools").glob("*.sh"))
+    """Verify SHELL_TARGETS includes all tools/**/*.sh scripts with POSIX shebangs and +x mode."""
+    discovered_tools = sorted(
+        p.relative_to(REPO_ROOT).as_posix() for p in (REPO_ROOT / "tools").rglob("*.sh")
+    )
     assert len(discovered_tools) >= 8
     assert (".clusterfuzzlite/build.sh", *discovered_tools) == SHELL_TARGETS
 
@@ -45,7 +47,7 @@ def test_shell_targets_cover_every_tools_script_and_executable_shebang() -> None
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
 def test_ci_packaging_smoke_modes_and_windows_venv_fallback(tmp_path: Path) -> None:
     """Verify offline --require-hashes installs for pure-wheel, wheel, sdist, and error paths."""
-    script_path = REPO_ROOT / "tools" / "ci_packaging_smoke.sh"
+    script_path = REPO_ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh"
     calls_log = tmp_path / "calls.log"
 
     smoke_stub = _write_executable(
@@ -212,7 +214,7 @@ def test_ci_packaging_smoke_modes_and_windows_venv_fallback(tmp_path: Path) -> N
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
 def test_ci_packaging_smoke_refuse_python_enforces_pip_rejection(tmp_path: Path) -> None:
     """Verify refuse-python passes --no-index --no-deps and requires Python incompatibility rejection."""
-    script_path = REPO_ROOT / "tools" / "ci_packaging_smoke.sh"
+    script_path = REPO_ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh"
     whl = tmp_path / "findfmt-1.4.3-cp311-abi3-linux_x86_64.whl"
     whl.write_text("whl", encoding="utf-8")
 

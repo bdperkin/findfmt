@@ -40,7 +40,7 @@ jobs:
       - name: Verify Release Tag
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./tools/verify_release_tag.sh "$RELEASE_TAG"
+        run: ./tools/workflows/verify_release_tag.sh "$RELEASE_TAG"
       - name: Install Rust Quality Tools
         uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e  # v2.90.10
         with:
@@ -231,7 +231,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Verify Image Version and Contents
-        run: ./tools/verify_container_image.sh findfmt:verify "$RELEASE_TAG"
+        run: ./tools/workflows/verify_container_image.sh findfmt:verify "$RELEASE_TAG"
       - name: Log in to GitHub Container Registry (GHCR)
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:

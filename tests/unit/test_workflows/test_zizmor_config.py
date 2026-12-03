@@ -12,7 +12,7 @@ from tools import sync_pre_commit_deps
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def _step(job: dict[str, Any], uses: str) -> dict[str, Any]:
@@ -220,9 +220,10 @@ def test_ci_packaging_smoke_test_includes_sdist_on_linux() -> None:
     assert sdist_step.get("if") == "runner.os == 'Linux'"
     sdist_run = str(sdist_step.get("run", ""))
     assert sdist_run == (
-        './tools/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz'
+        "./tools/workflows/ci_packaging_smoke.sh sdist"
+        ' --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz'
     )
-    helper_text = (_repo_root() / "tools" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
+    helper_text = (_repo_root() / "tools" / "workflows" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
     assert '"$venv_py" "$smoke_script" --sdist "$OPT_ARCHIVE" --expect-rust' in helper_text
 
     contrib = (_repo_root() / "CONTRIBUTING.md").read_text(encoding="utf-8")

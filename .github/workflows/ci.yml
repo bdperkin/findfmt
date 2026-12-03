@@ -59,7 +59,7 @@ jobs:
       - name: Verify Complete Quality Suite
         run: uv run python tools/verify_quality.py
       - name: Audit Python and Rust Dependencies
-        run: ./tools/ci_security_audit.sh
+        run: ./tools/workflows/ci_security_audit.sh
   packaging:
     name: Packaging
     needs: quality-gate

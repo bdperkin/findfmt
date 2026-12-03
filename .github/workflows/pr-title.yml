@@ -26,29 +26,17 @@ jobs:
       startsWith(github.head_ref, 'mergify/merge-queue/'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
+      - name: Checkout Workflow Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: tools/workflows
       - name: Check PR Title Follows Conventional Commits
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |-
-          python3 - <<'PY'
-          import os
-          import re
-          import sys
-
-          PATTERN = re.compile(
-              r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|sec|revert)"
-              r"(\([a-zA-Z0-9_.,/-]+\))?!?: \S.*$"
-          )
-          title = os.environ.get("PR_TITLE", "")
-          if not PATTERN.fullmatch(title):
-              sys.stderr.write(
-                  f"Invalid PR title: {title!r}\n"
-                  "Expected Conventional Commits format: "
-                  "<type>[optional (<scope>)][optional !]: <description>\n"
-                  "Allowed types: feat, fix, docs, style, refactor, perf, "
-                  "test, build, ci, chore, sec, revert\n"
-              )
-              sys.exit(1)
-          print(f"Valid Conventional Commit PR title: {title}")
-          PY
+        run: python3 -m tools.workflows.validate_pr_title

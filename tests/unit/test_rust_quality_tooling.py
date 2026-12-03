@@ -165,7 +165,7 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
 
     qg_runs = [str(s.get("run", "")) for s in jobs["quality-gate"]["steps"]]
     assert qg_runs.index("uv run python tools/verify_quality.py") < qg_runs.index(
-        "./tools/ci_security_audit.sh",
+        "./tools/workflows/ci_security_audit.sh",
     )
 
 

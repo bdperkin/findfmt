@@ -20,7 +20,7 @@ RELEASE_REF_EXPR = "${{ inputs.tag || github.ref }}"
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def _load_release_workflow() -> dict[str, Any]:
@@ -60,8 +60,8 @@ def test_release_validates_tag_before_quality_gate() -> None:
     names = [s.get("name") for s in steps]
     check = steps[names.index("Verify Release Tag")]
     assert check.get("env", {}).get("GH_TOKEN") == "${{ github.token }}"
-    assert check["run"] == './tools/verify_release_tag.sh "$RELEASE_TAG"'
-    script_text = (_repo_root() / "tools" / "verify_release_tag.sh").read_text(encoding="utf-8")
+    assert check["run"] == './tools/workflows/verify_release_tag.sh "$RELEASE_TAG"'
+    script_text = (_repo_root() / "tools" / "workflows" / "verify_release_tag.sh").read_text(encoding="utf-8")
     assert 'verify_release_version.py" --tag "$tag" --repo "$repo_root"' in script_text
     assert "rev-parse HEAD" in script_text, "the checked-out commit must be the tag's commit"
     # The publishing environments only deploy v*.*.* tags, so a dispatch must run on the tag (#495).
@@ -142,8 +142,8 @@ def test_release_notes_come_from_the_changelog() -> None:
     """Validate the GitHub Release uses the curated CHANGELOG.md section, checked early (#498, #807)."""
     jobs = _load_release_workflow()["jobs"]
     verify = next(s for s in jobs["verify-release"]["steps"] if s.get("name") == "Verify Release Tag")
-    assert verify["run"] == './tools/verify_release_tag.sh "$RELEASE_TAG"'
-    script_text = (_repo_root() / "tools" / "verify_release_tag.sh").read_text(encoding="utf-8")
+    assert verify["run"] == './tools/workflows/verify_release_tag.sh "$RELEASE_TAG"'
+    script_text = (_repo_root() / "tools" / "workflows" / "verify_release_tag.sh").read_text(encoding="utf-8")
     assert 'release_notes.py" --tag "$tag"' in script_text
     build = jobs["build-distributions"]
     notes = next(s for s in build["steps"] if s.get("id") == "notes")

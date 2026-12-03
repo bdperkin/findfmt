@@ -1,15 +1,15 @@
-"""Shared helpers for unit tests inspecting repository YAML and embedded workflow scripts."""
+"""Shared helpers for unit tests inspecting repository YAML and workflow script invocations."""
 
 from __future__ import annotations
 
-import io
+import re
 from pathlib import Path
 from typing import Any
 
-import coverage
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+CHECKOUT_SHA_RE = re.compile(r"^actions/checkout@[0-9a-f]{40}$")
 CI_SUBWORKFLOW_PATHS: tuple[str, ...] = (
     ".github/workflows/_ci-packaging.yml",
     ".github/workflows/_ci-deps-container.yml",
@@ -45,27 +45,33 @@ def load_ci_suite_jobs() -> dict[str, Any]:
     return merged
 
 
-def extract_workflow_python_script(rel_path: str, job_name: str) -> str:
-    """Extract the inline `python3 - <<'PY'` heredoc from a workflow job's first step."""
-    wf = load_repo_yaml(rel_path)
-    step = wf["jobs"][job_name]["steps"][0]
-    run_script = str(step.get("run", ""))
-    assert "${{" not in run_script, "Untrusted inputs must not be interpolated directly in run:"
-    lines = run_script.strip().splitlines()
-    assert lines[0].strip().startswith("python3 - <<'PY'")
-    assert lines[-1].strip() == "PY"
-    return "\n".join(lines[1:-1])
+def assert_sparse_workflow_scripts_checkout(
+    job: dict[str, Any],
+    expected_module: str,
+    *,
+    expected_ref: str | None = None,
+) -> dict[str, Any]:
+    """Verify `job` sparse-checks out trusted `tools/workflows` and runs `python3 -m <expected_module>`."""
+    steps = job.get("steps", [])
+    assert len(steps) == 2, f"Expected [checkout, script] steps, got {len(steps)}"
 
+    checkout = steps[0]
+    assert CHECKOUT_SHA_RE.fullmatch(str(checkout.get("uses", ""))) is not None
+    checkout_with = checkout.get("with", {})
+    assert isinstance(checkout_with, dict)
+    assert checkout_with.get("fetch-depth") == 1
+    assert checkout_with.get("persist-credentials") is False
+    assert checkout_with.get("sparse-checkout") == "tools/workflows"
+    if expected_ref is None:
+        assert "ref" not in checkout_with, "Workflow helper checkout must never override default-branch ref"
+    else:
+        assert checkout_with.get("ref") == expected_ref
 
-def assert_full_script_branch_coverage(cov_data: Path, workflow_py: Path) -> None:
-    """Combine child-process coverage files and assert 100.0% statement and branch coverage."""
-    cov = coverage.Coverage(
-        data_file=str(cov_data),
-        branch=True,
-        config_file=False,
-        include=[str(workflow_py)],
-    )
-    cov.combine()
-    report_buf = io.StringIO()
-    total = cov.report(file=report_buf, show_missing=True)
-    assert total == 100.0, report_buf.getvalue()
+    assert "repository" not in checkout_with, "Workflow helper checkout must never target untrusted repos"
+
+    script_step = steps[1]
+    assert "uses" not in script_step
+    run_cmd = str(script_step.get("run", "")).strip()
+    assert "${{" not in run_cmd, "Untrusted inputs must be passed via env:, never interpolated in run:"
+    assert run_cmd == f"python3 -m {expected_module}"
+    return script_step

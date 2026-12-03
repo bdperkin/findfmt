@@ -11,7 +11,7 @@ from tools.dep_matrix import FULL_MATRIX
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def _load_dependency_matrix_workflow() -> dict[str, Any]:
@@ -88,13 +88,13 @@ def test_dependency_matrix_workflow_pruned_cells_and_steps() -> None:
 
     steps = job.get("steps", [])
     hermetic_step = next(s for s in steps if "Hermeticity" in s.get("name", ""))
-    assert hermetic_step.get("run") == "./tools/ci_matrix_helpers.sh setup-hermetic-gitignore"
+    assert hermetic_step.get("run") == "./tools/workflows/ci_matrix_helpers.sh setup-hermetic-gitignore"
 
     summary_step = next(s for s in steps if "Record Matrix Cell Result Summary" in s.get("name", ""))
     assert summary_step.get("if") == "always()"
     assert summary_step.get("env", {}).get("JOB_STATUS") == "${{ job.status }}"
-    assert summary_step.get("run") == "./tools/ci_matrix_helpers.sh record-summary"
+    assert summary_step.get("run") == "./tools/workflows/ci_matrix_helpers.sh record-summary"
 
     diag_step = next(s for s in steps if "Capture Dependency Tree on Failure" in s.get("name", ""))
     assert diag_step.get("if") == "failure()"
-    assert diag_step.get("run") == "./tools/ci_matrix_helpers.sh capture-tree matrix_env"
+    assert diag_step.get("run") == "./tools/workflows/ci_matrix_helpers.sh capture-tree matrix_env"

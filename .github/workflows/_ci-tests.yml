@@ -112,7 +112,7 @@ jobs:
       - name: Populate Global Gitignore to Verify Hermeticity
         if: ${{ steps.setup-python.outcome == 'success' }}
         shell: bash
-        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
+        run: ./tools/workflows/ci_matrix_helpers.sh setup-hermetic-gitignore
         continue-on-error: ${{ matrix.experimental || false }}
       - name: Run Pytest with 100% Coverage Enforcement
         if: ${{ steps.setup-python.outcome == 'success' }}
@@ -194,7 +194,7 @@ jobs:
         run: uv run --no-sync python tools/smoke_wheel.py --allow-source --pure-python
       - name: Populate Global Gitignore to Verify Hermeticity
         shell: bash
-        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
+        run: ./tools/workflows/ci_matrix_helpers.sh setup-hermetic-gitignore
       - name: Run Pytest with 100% Coverage Enforcement
         run: uv run --no-sync pytest
       - name: Upload Coverage to Codecov

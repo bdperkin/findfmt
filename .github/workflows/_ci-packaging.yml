@@ -45,7 +45,7 @@ jobs:
       - name: Verify pure-Python wheel build when Maturin is disabled
         env:
           HATCH_MATURIN_DISABLE: '1'
-        run: ./tools/ci_packaging_smoke.sh pure-wheel "$RUNNER_TEMP"
+        run: ./tools/workflows/ci_packaging_smoke.sh pure-wheel "$RUNNER_TEMP"
   packaging-smoke-test:
     name: Packaging Smoke Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
@@ -93,10 +93,10 @@ jobs:
       - name: Build Distribution Packages
         run: uv build
       - name: Install and Smoke-Test the Installed Wheel
-        run: ./tools/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl
+        run: ./tools/workflows/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl
       - name: Install and Smoke-Test the Source Distribution
         if: runner.os == 'Linux'
-        run: ./tools/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz
+        run: ./tools/workflows/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz
       - name: Verify pip Refuses Python 3.10
         if: runner.os == 'Linux' && matrix.python-version == '3.11'
-        run: ./tools/ci_packaging_smoke.sh refuse-python --python 3.10 --env py310_env dist/*.whl
+        run: ./tools/workflows/ci_packaging_smoke.sh refuse-python --python 3.10 --env py310_env dist/*.whl

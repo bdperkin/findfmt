@@ -72,4 +72,4 @@ jobs:
       - name: Run Rust Unit & Proptest Suites
         run: cargo test --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features
       - name: Build & Execute cargo-fuzz Targets on Seed Corpus
-        run: ./tools/run_rust_fuzz_corpus.sh
+        run: ./tools/workflows/run_rust_fuzz_corpus.sh

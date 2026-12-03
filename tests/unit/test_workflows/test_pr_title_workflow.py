@@ -1,42 +1,11 @@
-"""Tests for .github/workflows/pr-title.yml and Mergify merge-queue draft PR exemption (#692)."""
+"""Tests for .github/workflows/pr-title.yml and `tools.workflows.validate_pr_title` (#692, #771)."""
 
 from __future__ import annotations
 
-import io
-import os
-import subprocess
-import sys
-from pathlib import Path
-from typing import Any
+import pytest
+from tools.workflows import validate_pr_title
 
-import coverage
-import yaml
-
-
-def _repo_root() -> Path:
-    """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
-
-
-def _load_yaml_mapping(rel_path: str) -> dict[str, Any]:
-    """Load and validate a YAML mapping file relative to the repository root."""
-    path = _repo_root() / rel_path
-    assert path.is_file(), f"Missing YAML file at {path}"
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(data, dict), f"Expected YAML mapping in {path}"
-    return data
-
-
-def _extract_pr_title_python_script() -> str:
-    """Extract the embedded Python script from .github/workflows/pr-title.yml."""
-    wf = _load_yaml_mapping(".github/workflows/pr-title.yml")
-    step = wf["jobs"]["validate-pr-title"]["steps"][0]
-    run_script = str(step.get("run", ""))
-    assert "${{" not in run_script, "PR_TITLE must be passed via env:, never interpolated in run:"
-    lines = run_script.strip().splitlines()
-    assert lines[0].strip().startswith("python3 - <<'PY'")
-    assert lines[-1].strip() == "PY"
-    return "\n".join(lines[1:-1])
+from tests.unit.conftest import assert_sparse_workflow_scripts_checkout, load_repo_yaml
 
 
 def _eval_mergify_guard(
@@ -46,8 +15,8 @@ def _eval_mergify_guard(
     repository: str,
     head_ref: str,
 ) -> bool:
-    """Mirror the job-level if: expression on validate-pr-title."""
-    wf = _load_yaml_mapping(".github/workflows/pr-title.yml")
+    """Mirror the job-level `if:` expression on `validate-pr-title`."""
+    wf = load_repo_yaml(".github/workflows/pr-title.yml")
     condition = " ".join(str(wf["jobs"]["validate-pr-title"].get("if", "")).split())
     expected = (
         "!(github.event.pull_request.user.login == 'mergify[bot]' && "
@@ -63,8 +32,8 @@ def _eval_mergify_guard(
 
 
 def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
-    """Validate pr-title.yml triggers, zero permissions, queue skip, and .github/mergify.yml (#692)."""
-    wf = _load_yaml_mapping(".github/workflows/pr-title.yml")
+    """Validate pr-title.yml triggers, minimal permissions, queue skip, and .github/mergify.yml (#692)."""
+    wf = load_repo_yaml(".github/workflows/pr-title.yml")
     assert wf.get("name") == "PR Title Lint"
     assert wf.get("permissions") == {}
 
@@ -79,9 +48,13 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
     assert job.get("name") == "Validate Conventional Commit PR Title"
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 5
-    steps = job.get("steps", [])
-    assert len(steps) == 1
-    assert "uses" not in steps[0]
+    assert job.get("permissions") == {"contents": "read"}
+    script_step = assert_sparse_workflow_scripts_checkout(
+        job,
+        "tools.workflows.validate_pr_title",
+        expected_ref="${{ github.event.pull_request.base.sha }}",
+    )
+    assert script_step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
 
     # Mergify speculative draft PR (#691) is skipped
     assert (
@@ -120,8 +93,8 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
         )
 
     # Verify .github/mergify.yml requires title & CodeRabbit checks before queueing, not on queue draft PRs
-    mergify = _load_yaml_mapping(".github/mergify.yml")
-    coderabbit = _load_yaml_mapping(".coderabbit.yaml")
+    mergify = load_repo_yaml(".github/mergify.yml")
+    coderabbit = load_repo_yaml(".coderabbit.yaml")
     auto_review = coderabbit["reviews"]["auto_review"]
     assert auto_review["drafts"] is True
     assert "mergify[bot]" in auto_review["ignore_usernames"]
@@ -135,59 +108,28 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
         assert pr_only_check not in queue_rule["merge_conditions"]
 
 
-def test_pr_title_embedded_script_validation_and_100_percent_branch_coverage(
-    tmp_path: Path,
-) -> None:
-    """Execute embedded pr-title.yml Python script and enforce 100% branch coverage (#692)."""
-    script_py = tmp_path / "pr_title_script.py"
-    harness_py = tmp_path / "harness.py"
-    cov_data = tmp_path / ".coverage"
-    script_py.write_text(_extract_pr_title_python_script(), encoding="utf-8")
-    harness_py.write_text(
-        f"""import coverage, runpy
-
-cov = coverage.Coverage(
-    data_file={str(cov_data)!r},
-    data_suffix=True,
-    branch=True,
-    config_file=False,
-    include=[{str(script_py)!r}],
-)
-cov.start()
-try:
-    runpy.run_path({str(script_py)!r}, run_name="__main__")
-finally:
-    cov.stop()
-    cov.save()
-""",
-        encoding="utf-8",
-    )
-
-    clean_env = {k: v for k, v in os.environ.items() if not k.startswith("COV_CORE_")}
-    cases = [
+@pytest.mark.parametrize(
+    ("title", "expected_rc"),
+    [
         ("ci(workflows): skip PR Title Lint on Mergify queue draft PRs (#692)", 0),
         ("chore(deps)!: drop legacy dependency", 0),
         ("revert: revert bad commit", 0),
         ("merge queue: checking #690 on main (21b8842)", 1),
         ("feat:missing space after colon", 1),
-    ]
-    for title, expected_rc in cases:
-        proc = subprocess.run(
-            [sys.executable, str(harness_py)],
-            env={**clean_env, "PR_TITLE": title},
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert proc.returncode == expected_rc, f"Unexpected rc for {title!r}: {proc.stderr}"
-
-    cov = coverage.Coverage(
-        data_file=str(cov_data),
-        branch=True,
-        config_file=False,
-        include=[str(script_py)],
-    )
-    cov.combine()
-    report_buf = io.StringIO()
-    total = cov.report(file=report_buf, show_missing=True)
-    assert total == 100.0, report_buf.getvalue()
+    ],
+)
+def test_validate_pr_title_module_cases(
+    title: str,
+    expected_rc: int,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Execute `validate_pr_title.main()` across valid and invalid PR titles (#692, #771)."""
+    monkeypatch.setenv("PR_TITLE", title)
+    rc = validate_pr_title.main()
+    captured = capsys.readouterr()
+    assert rc == expected_rc
+    if expected_rc == 0:
+        assert f"Valid Conventional Commit PR title: {title}" in captured.out
+    else:
+        assert "Invalid PR title:" in captured.err

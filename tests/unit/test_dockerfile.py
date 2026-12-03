@@ -110,9 +110,9 @@ def test_release_container_installs_and_verifies_the_release_wheel() -> None:
     download = steps[names.index("Download Distribution Artifacts")]
     assert download["with"] == {"name": "dist", "path": "dist"}
     verify = steps[names.index("Verify Image Version and Contents")]["run"]
-    assert verify == './tools/verify_container_image.sh findfmt:verify "$RELEASE_TAG"'
-    assert "tools/verify_container_image.sh" in SHELL_TARGETS
-    verify_script = (ROOT / "tools" / "verify_container_image.sh").read_text(encoding="utf-8")
+    assert verify == './tools/workflows/verify_container_image.sh findfmt:verify "$RELEASE_TAG"'
+    assert "tools/workflows/verify_container_image.sh" in SHELL_TARGETS
+    verify_script = (ROOT / "tools" / "workflows" / "verify_container_image.sh").read_text(encoding="utf-8")
     assert 'expected="findfmt ${raw_version#v}"' in verify_script
     assert "for tool in uv uvx cargo rustc rustup; do" in verify_script
     assert "if command -v" in verify_script

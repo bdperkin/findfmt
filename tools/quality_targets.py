@@ -95,5 +95,5 @@ BLOCKLINT_TARGETS: tuple[str, ...] = (
 
 SHELL_TARGETS: tuple[str, ...] = (
     ".clusterfuzzlite/build.sh",
-    *sorted(p.relative_to(_REPO_ROOT).as_posix() for p in (_REPO_ROOT / "tools").glob("*.sh")),
+    *sorted(p.relative_to(_REPO_ROOT).as_posix() for p in (_REPO_ROOT / "tools").rglob("*.sh")),
 )
