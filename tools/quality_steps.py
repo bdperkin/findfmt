@@ -245,11 +245,36 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+_GITHUB_ANNOTATION_VARS: dict[tuple[str, ...], str] = {
+    ("uv", "run", "ruff", "check"): "RUFF_OUTPUT_FORMAT",
+    ("uv", "run", "ty", "check"): "TY_OUTPUT_FORMAT",
+}
+
+
 def _prepend_cargo_bin_to_path(current_path: str, cargo_bin_dir: Path) -> str:
     """Ensure `cargo_bin_dir` leads `current_path` without duplicate entries."""
     cargo_bin_str = str(cargo_bin_dir)
     path_parts = [p for p in current_path.split(os.pathsep) if p and p != cargo_bin_str]
     return os.pathsep.join([cargo_bin_str, *path_parts])
+
+
+def _resolve_cargo_step(argv: list[str], env: dict[str, str], home_dir: Path | None) -> None:
+    """Prepend `~/.cargo/bin` to `env['PATH']` and resolve the `cargo` executable in `argv`."""
+    cargo_bin_dir = (home_dir or Path.home()) / ".cargo" / "bin"
+    if cargo_bin_dir.is_dir():
+        env["PATH"] = _prepend_cargo_bin_to_path(env.get("PATH", ""), cargo_bin_dir)
+
+    resolved_cargo = shutil.which("cargo", path=env.get("PATH"))
+    if resolved_cargo is not None:
+        argv[0] = resolved_cargo
+
+
+def _github_annotation_var(argv: Sequence[str], source_env: Mapping[str, str]) -> str | None:
+    """Return the GitHub Actions output-format environment variable for `argv`, if applicable."""
+    if source_env.get("GITHUB_ACTIONS") != "true":
+        return None
+
+    return _GITHUB_ANNOTATION_VARS.get(tuple(argv[:4]))
 
 
 def prepare_step_execution(
@@ -258,19 +283,20 @@ def prepare_step_execution(
     home_dir: Path | None = None,
     base_env: Mapping[str, str] | None = None,
 ) -> tuple[list[str], dict[str, str] | None]:
-    """Resolve executable and subprocess environment, prioritizing ~/.cargo/bin for Cargo steps."""
+    """Resolve Cargo PATH and GitHub Actions inline annotation formats for quality steps."""
     argv = list(cmd)
-    if not argv or argv[0] != "cargo":
+    source_env = os.environ if base_env is None else base_env
+    ann_var = _github_annotation_var(argv, source_env)
+    is_cargo = bool(argv and argv[0] == "cargo")
+    if not is_cargo and ann_var is None:
         return argv, None
 
-    env = dict(base_env) if base_env is not None else dict(os.environ)
-    cargo_bin_dir = (home_dir or Path.home()) / ".cargo" / "bin"
-    if cargo_bin_dir.is_dir():
-        env["PATH"] = _prepend_cargo_bin_to_path(env.get("PATH", ""), cargo_bin_dir)
+    env = dict(source_env)
+    if ann_var is not None:
+        env.setdefault(ann_var, "github")
 
-    resolved_cargo = shutil.which("cargo", path=env.get("PATH"))
-    if resolved_cargo is not None:
-        argv[0] = resolved_cargo
+    if is_cargo:
+        _resolve_cargo_step(argv, env, home_dir)
 
     return argv, env
 

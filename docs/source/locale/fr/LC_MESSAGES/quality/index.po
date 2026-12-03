@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 13:29-0500\n"
+"POT-Creation-Date: 2026-12-03 06:59-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -19,58 +19,60 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/quality/index.md:1 cefb9e0daadc48828cc31733213fc4f5
+#: ../../source/quality/index.md:1 48d9bd3e048e4656ab83db3150b66da5
 msgid "Quality Metrics & Architecture"
 msgstr ""
 
-#: ../../source/quality/index.md:3 cc0b9d3dca6947cc94398b507c55f356
+#: ../../source/quality/index.md:3 34c881e7fb654af7a135e74fbd4b41fd
 msgid "`findfmt` is engineered under the strictest software quality standards."
 msgstr ""
 
-#: ../../source/quality/index.md:5 b69a634b158a4b84bfaafcec712c0804
+#: ../../source/quality/index.md:5 3a75c8b18ba14289b52b36e7e5de8820
 msgid "1. Code Quality Standards"
 msgstr ""
 
-#: ../../source/quality/index.md:7 43fc66d511f04e0eb08c51acb6e0b4ab
+#: ../../source/quality/index.md:7 04622c04263e4317bf20e5ff685c8926
 msgid ""
 "**100% Code Coverage**: Enforced through `pytest-cov` and Codecov CI "
 "checks."
 msgstr ""
 
-#: ../../source/quality/index.md:8 a1d88490eaa94266be4dc052f613a68a
+#: ../../source/quality/index.md:8 b2bf2526230640a293ebf5489593eea0
 msgid ""
 "**Strict Static Typing**: Verified with `ty` in pedantic mode (`all = "
 "\"error\"`) and `pyproject.toml` configuration."
 msgstr ""
 
-#: ../../source/quality/index.md:10 79124dd179da40f59fb675f8f2640bfe
+#: ../../source/quality/index.md:10 2e9d7674fff1470c982aa0522b3afeee
 msgid ""
 "**Ruff Strictness**: Formatted and linted using `ruff` with `ALL` rules "
 "selected."
 msgstr ""
 
-#: ../../source/quality/index.md:11 e0f9fa849b834378879aac85165150e0
+#: ../../source/quality/index.md:11 1ebb1041398c41f8a3e7a2f74277330b
 msgid "**Cyclomatic Complexity**: Monitored using `radon` and capped via `xenon`."
 msgstr ""
 
-#: ../../source/quality/index.md:12 e224de6a442a4135af5d239282be6fea
+#: ../../source/quality/index.md:12 282da3458a564276b4c0e836cc3a17d3
 #, python-format
 msgid ""
 "**Documentation Completeness**: Monitored via `interrogate` ensuring 100%"
 " docstring coverage."
 msgstr ""
 
-#: ../../source/quality/index.md:13 6e42d0684f68431bbd6a71f3809ec886
+#: ../../source/quality/index.md:13 c055246541f64bbb8d49268f647dea3a
 msgid ""
 "**Prose & Style Linting**: Enforced on all Markdown documentation using "
-"Vale with Google and Proselint style standards."
+"Vale with Google and Proselint style standards (see [Pre-Commit Hooks vs."
+" Dedicated GitHub Actions ADR](pre_commit_actions.md) for the full CI "
+"hook orchestration analysis)."
 msgstr ""
 
-#: ../../source/quality/index.md:16 ebbda7f2886643989abed7830531b795
+#: ../../source/quality/index.md:17 c88a8476acd54e108ab624567e78dd06
 msgid "2. Traversal Complexity Optimization & Performance Baselines"
 msgstr ""
 
-#: ../../source/quality/index.md:18 0ebc2ddfb221406388b5b07927d54c9f
+#: ../../source/quality/index.md:19 e3c9ce487bdc4ad68185cbc9fb3b633d
 msgid ""
 "Repository traversal performs early pruning of `.gitignore` hierarchies "
 "to prevent recursing into expansive unneeded directory trees such as "
@@ -78,7 +80,7 @@ msgid ""
 "time."
 msgstr ""
 
-#: ../../source/quality/index.md:21 b2be616d554f4f00845d37b2dfb2a76b
+#: ../../source/quality/index.md:22 683b4a9c9a1446f9bd620046b0383b12
 msgid ""
 "Official v1.0.0 benchmarks establish traversal throughput exceeding 3,000"
 " files/second on standard hierarchies and confirm bounded $O(1)$ memory "
@@ -87,11 +89,11 @@ msgid ""
 "topology baselines and regression testing procedures."
 msgstr ""
 
-#: ../../source/quality/index.md:26 9e166e0073504438971962f628cf468d
+#: ../../source/quality/index.md:27 2bee40db1117413c8ec7d344dad86f5c
 msgid "3. Hybrid Python-Rust Architecture & Fallback Guarantees"
 msgstr ""
 
-#: ../../source/quality/index.md:28 5086a7d60a164e77924fab422bd12555
+#: ../../source/quality/index.md:29 f72a537f9a2d4daa9d6d836e2b7886f4
 msgid ""
 "`findfmt` pairs its strictly typed Python CLI and serializer suite with "
 "the `findfmt_rs` PyO3 native extension (`findfmt._rust_ext`), coordinated"
@@ -102,11 +104,11 @@ msgid ""
 " Hygiene ADR](rust_tooling.md))."
 msgstr ""
 
-#: ../../source/quality/index.md:34 0787662c03434dd39ccf850cb2efeccc
+#: ../../source/quality/index.md:35 8012987ee20b4e9ca320bc6f5a830b6f
 msgid "4. Python Runtime Compatibility"
 msgstr ""
 
-#: ../../source/quality/index.md:36 77af73b8a3ae45f4974bad8fb1bee062
+#: ../../source/quality/index.md:37 640f131ea1de4667bd1ba7e9b913162f
 msgid ""
 "`findfmt` officially supports Python 3.11 through 3.15, with automated CI"
 " matrices testing Ubuntu, macOS, and Windows. A non-gating `3.16-dev` job"

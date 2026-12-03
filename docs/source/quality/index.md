@@ -11,7 +11,8 @@
 - **Cyclomatic Complexity**: Monitored using `radon` and capped via `xenon`.
 - **Documentation Completeness**: Monitored via `interrogate` ensuring 100% docstring coverage.
 - **Prose & Style Linting**: Enforced on all Markdown documentation using Vale with Google and Proselint style
-  standards.
+  standards (see [Pre-Commit Hooks vs. Dedicated GitHub Actions ADR](pre_commit_actions.md) for the full CI
+  hook orchestration analysis).
 
 ## 2. Traversal Complexity Optimization & Performance Baselines
 
@@ -47,6 +48,7 @@ compatibility
 dependency_matrix
 hybrid_architecture
 performance
+pre_commit_actions
 rust_tooling
 sidebar_navigation
 ```
