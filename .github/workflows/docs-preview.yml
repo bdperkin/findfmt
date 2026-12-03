@@ -14,9 +14,8 @@ permissions: {}
 concurrency:
   group: >-
     docs-preview-${{ github.event.workflow_run.head_repository.full_name ||
-    github.event.workflow_run.id }}-${{ github.event.workflow_run.head_branch }}-${{
-    github.event.workflow_run.head_sha }}
-  cancel-in-progress: true
+    github.event.workflow_run.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
 
 jobs:
   comment-preview-links:

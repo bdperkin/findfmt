@@ -276,7 +276,10 @@ def test_docs_preview_workflow_security_and_structure() -> None:
     triggers = wf.get("on", wf.get(True))
     assert triggers == {"workflow_run": {"workflows": ["PR Title Lint"], "types": ["completed"]}}
     assert wf.get("permissions") == {}
-    assert "head_sha" in str(wf.get("concurrency", {}).get("group", ""))
+    concurrency = wf.get("concurrency", {})
+    assert "head_branch" in str(concurrency.get("group", ""))
+    assert "head_sha" not in str(concurrency.get("group", ""))
+    assert concurrency.get("cancel-in-progress") is False
 
     job = wf["jobs"]["comment-preview-links"]
     assert job.get("if") == "github.event.workflow_run.event == 'pull_request'"

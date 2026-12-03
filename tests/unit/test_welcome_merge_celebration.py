@@ -15,6 +15,7 @@ import pytest
 from tests.unit.conftest import assert_full_script_branch_coverage, extract_workflow_python_script
 
 RunOutcome = tuple[subprocess.CompletedProcess[str], list[dict[str, Any]]]
+EARLIER_SHA = "1" * 40
 DEFAULT_SHA = "d" * 40
 
 
@@ -24,7 +25,8 @@ class FakeMergeSetup:
 
     gql_pages: list[Any]
     comment_pages: list[list[dict[str, Any]]]
-    assoc_pages: list[list[Any]] | None = None
+    assoc_by_sha: dict[str, list[list[Any]]] | None = None
+    pushed_shas: list[str] | None = None
     commit_sha: str = DEFAULT_SHA
     pr_author: str = "alice-dev"
     pr_number: str = "635"
@@ -55,19 +57,21 @@ def _run_celebrate_script(
     log_file = case_dir / "gh_mutations.jsonl"
     harness_py = case_dir / "harness.py"
 
-    default_assoc = [
-        [
-            {
-                "number": int(setup.pr_number),
-                "merged_at": setup.pr_merged_at,
-                "user": {"login": setup.pr_author, "type": "User"},
-            },
+    default_assoc = {
+        setup.commit_sha: [
+            [
+                {
+                    "number": int(setup.pr_number),
+                    "merged_at": setup.pr_merged_at,
+                    "user": {"login": setup.pr_author, "type": "User"},
+                },
+            ],
         ],
-    ]
+    }
     state_file.write_text(
         json.dumps(
             {
-                "assoc": setup.assoc_pages if setup.assoc_pages is not None else default_assoc,
+                "assoc_by_sha": setup.assoc_by_sha if setup.assoc_by_sha is not None else default_assoc,
                 "gql_pages": setup.gql_pages,
                 "gql_idx": 0,
                 "comments": setup.comment_pages,
@@ -116,7 +120,8 @@ def _fake_run(cmd, *, input=None, capture_output=False, text=False, check=False)
         return subprocess.CompletedProcess(cmd, 0, stdout=state["post_stdout"], stderr="")
     endpoint = [a for a in rest if "/" in a][0]
     if "/commits/" in endpoint and "/pulls" in endpoint:
-        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(state["assoc"]), stderr="")
+        sha = endpoint.split("/commits/", 1)[1].split("/pulls", 1)[0]
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(state["assoc_by_sha"][sha]), stderr="")
     return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(state["comments"]), stderr="")
 
 
@@ -144,6 +149,7 @@ finally:
         "GH_TOKEN": "test-token",
         "REPO": "bdperkin/findfmt",
         "COMMIT_SHA": setup.commit_sha,
+        "PUSHED_SHAS": json.dumps(setup.pushed_shas) if setup.pushed_shas is not None else "",
     }
     proc = subprocess.run(
         [sys.executable, str(harness_py)],
@@ -167,22 +173,34 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
             pr_number="635",
             pr_merged_at="2026-11-18T12:00:00Z",
             post_stdout="",
-            assoc_pages=[
-                [
-                    None,
-                    {"number": 634, "merged_at": None, "user": {"login": "alice-dev", "type": "User"}},
-                    {
-                        "number": 636,
-                        "merged_at": "2026-11-18T12:00:00Z",
-                        "user": {"login": "dependabot[bot]", "type": "Bot"},
-                    },
-                    {
-                        "number": 635,
-                        "merged_at": "2026-11-18T12:00:00Z",
-                        "user": {"login": "alice-dev", "type": "User"},
-                    },
+            pushed_shas=["", EARLIER_SHA, DEFAULT_SHA],
+            assoc_by_sha={
+                EARLIER_SHA: [
+                    [
+                        {
+                            "number": 635,
+                            "merged_at": "2026-11-18T12:00:00Z",
+                            "user": {"login": "alice-dev", "type": "User"},
+                        },
+                    ],
                 ],
-            ],
+                DEFAULT_SHA: [
+                    [
+                        None,
+                        {"number": 634, "merged_at": None, "user": {"login": "alice-dev", "type": "User"}},
+                        {
+                            "number": 636,
+                            "merged_at": "2026-11-18T12:00:00Z",
+                            "user": {"login": "dependabot[bot]", "type": "Bot"},
+                        },
+                        {
+                            "number": 635,
+                            "merged_at": "2026-11-18T12:00:00Z",
+                            "user": {"login": "alice-dev", "type": "User"},
+                        },
+                    ],
+                ],
+            },
             gql_pages=[
                 {
                     "pageInfo": {"hasNextPage": True, "endCursor": "cur1"},

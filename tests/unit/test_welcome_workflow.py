@@ -269,6 +269,8 @@ def test_welcome_workflow_security_triggers_and_links() -> None:
     welcome_job = wf["jobs"]["welcome-first-interaction"]
     assert welcome_job.get("timeout-minutes") == 5
     assert welcome_job.get("permissions") == {"issues": "write", "pull-requests": "write"}
+    assert welcome_job.get("concurrency", {}).get("cancel-in-progress") is False
+    assert "head_branch" in str(welcome_job.get("concurrency", {}).get("group", ""))
     welcome_if = str(welcome_job.get("if", ""))
     assert "github.event.sender.type != 'Bot'" in welcome_if
     assert "github.event.workflow_run.event == 'pull_request'" in welcome_if
