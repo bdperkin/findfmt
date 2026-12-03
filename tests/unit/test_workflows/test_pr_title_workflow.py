@@ -49,11 +49,7 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 5
     assert job.get("permissions") == {"contents": "read"}
-    script_step = assert_sparse_workflow_scripts_checkout(
-        job,
-        "tools.workflows.validate_pr_title",
-        expected_ref="${{ github.event.pull_request.base.sha }}",
-    )
+    script_step = assert_sparse_workflow_scripts_checkout(job, "tools.workflows.validate_pr_title")
     assert script_step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
 
     # Mergify speculative draft PR (#691) is skipped

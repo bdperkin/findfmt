@@ -188,7 +188,6 @@ def test_pr_title_workflow_script_execution(
     script_step = assert_sparse_workflow_scripts_checkout(
         wf["jobs"]["validate-pr-title"],
         "tools.workflows.validate_pr_title",
-        expected_ref="${{ github.event.pull_request.base.sha }}",
     )
     assert script_step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
 

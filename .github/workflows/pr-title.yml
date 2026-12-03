@@ -34,7 +34,6 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-          ref: ${{ github.event.pull_request.base.sha }}
           sparse-checkout: tools/workflows
       - name: Check PR Title Follows Conventional Commits
         env:
