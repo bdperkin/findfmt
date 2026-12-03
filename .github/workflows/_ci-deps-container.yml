@@ -11,7 +11,7 @@ jobs:
   container-smoke-test:
     name: Container Smoke Test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -40,6 +40,34 @@ jobs:
         env:
           FINDFMT_CONTAINER_TESTS: '1'
         run: uv run pytest tests/integration/test_container.py --no-cov -v
+      - name: Build Container Image for Trivy Scan
+        run: docker build --tag findfmt:ci-scan .
+      - name: Scan Container Image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: image
+          image-ref: findfmt:ci-scan
+          scanners: vuln,misconfig,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
+          cache-dir: ${{ runner.temp }}/trivy-cache
+          trivyignores: .trivyignore.yaml
+          version: v0.76.2
+      - name: Generate Container CycloneDX SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: image
+          image-ref: findfmt:ci-scan
+          format: cyclonedx
+          output: ${{ runner.temp }}/findfmt-image.cdx.json
+          cache-dir: ${{ runner.temp }}/trivy-cache
+          trivyignores: .trivyignore.yaml
+          version: v0.76.2
+      - name: Verify Container CycloneDX SBOM
+        run: >-
+          python3 -m tools.workflows.verify_cyclonedx_sbom "$RUNNER_TEMP/findfmt-image.cdx.json"
+          --require-package findfmt
   dependency-smoke-matrix:
     name: Dependency Smoke Matrix (${{ matrix.resolution }} - ${{ matrix.prerelease }})
     runs-on: ubuntu-latest

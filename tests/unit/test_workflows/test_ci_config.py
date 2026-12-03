@@ -83,6 +83,7 @@ def test_dependabot_config_structure_and_groups() -> None:
         ("clusterfuzzlite", "google/clusterfuzzlite/actions/build_fuzzers"),
         ("rust-cache", "Swatinem/rust-cache"),
         ("rust-toolchain", "dtolnay/rust-toolchain"),
+        ("trivy", "aquasecurity/trivy-action"),
     ):
         assert group_name in groups
         patterns = groups[group_name].get("patterns")

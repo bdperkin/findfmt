@@ -140,7 +140,15 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   `uv audit --preview-features audit-command` in `tools/verify_quality.py` and `pip-audit` against `uv.lock`
   (after `uv sync --locked` SHA-256 distribution verification) in `tools/workflows/ci_security_audit.sh`,
   paired with `cargo-audit` and `cargo-deny` (`findfmt_rs/deny.toml`) `advisories`, `licenses`, `bans`, and
-  `sources` checks against SHA-256-locked `findfmt_rs/Cargo.lock` crates.
+  `sources` checks against SHA-256-locked `findfmt_rs/Cargo.lock` crates. In addition,
+  [Aqua Security Trivy](https://github.com/aquasecurity/trivy) (`.github/workflows/trivy.yml` via
+  `aquasecurity/trivy-action`, governed by `.trivyignore.yaml`) scans repository lockfiles (`uv.lock`,
+  `findfmt_rs/Cargo.lock`, `.clusterfuzzlite/requirements.txt`), `Dockerfile` and IaC misconfigurations,
+  embedded secrets, and package licenses on pushes, pull requests, and weekly schedules, uploading SARIF
+  findings to GitHub Code Scanning and verifying CycloneDX SBOM discovery
+  (`tools/workflows/verify_cyclonedx_sbom.py`). Any temporary CVE suppression in `.trivyignore.yaml` must
+  specify an explicit `expired_at: YYYY-MM-DD` review deadline (`exp:` in plain `.trivyignore` syntax) and a
+  `statement:` rationale.
 
 #### 3.4.2. Absence of Dangerous Shell Executions
 
@@ -180,10 +188,16 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Threat Vector**: A container image built separately from the release could carry different code or
   dependencies than the published package, or ship build tooling that widens its attack surface.
 - **Mitigation**: The release image installs the exact wheel published to PyPI, with dependencies at the
-  versions pinned in `uv.lock`, into a virtual environment. The runtime stage copies only that environment, so
-  the image contains no `uv` or build tooling, and it runs as an unprivileged user. The release workflow
-  checks that the image reports the release version before pushing it, then publishes an SBOM, build
-  provenance, and a signed attestation, which `gh attestation verify` checks:
+  versions pinned in `uv.lock`, into a virtual environment. The runtime stage applies Debian security updates,
+  strips unused base-image package installers (`pip`, `setuptools`, `ensurepip`), copies only `/opt/findfmt`
+  so the image contains no `uv` or build tooling, and runs as an unprivileged user. Both CI
+  (`.github/workflows/_ci-deps-container.yml`) and `.github/workflows/release.yml` scan built images with
+  Trivy (`scan-type: image`, `scanners: vuln,misconfig,secret`, `severity: HIGH,CRITICAL`,
+  `ignore-unfixed: true`) prior to GHCR publication, and CI also validates a CycloneDX JSON image SBOM. The
+  release workflow checks that the image reports the release version and passes Trivy scanning before pushing
+  it, then publishes an OCI SBOM and build provenance, generates and verifies a CycloneDX JSON SBOM against
+  the pushed image digest, and signs provenance and CycloneDX SBOM attestations (`actions/attest`), which
+  `gh attestation verify` checks:
   ```bash
   gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.4.3 --owner bdperkin
   ```

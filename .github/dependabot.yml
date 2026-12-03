@@ -53,6 +53,9 @@ updates:
       rust-toolchain:
         patterns:
           - dtolnay/rust-toolchain*
+      trivy:
+        patterns:
+          - aquasecurity/trivy-action*
 
   # Dependabot for Python Dependencies (pip / uv)
   - package-ecosystem: pip

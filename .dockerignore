@@ -5,6 +5,9 @@
 **/.ruff_cache
 **/.ty_cache
 **/.venv
+.cache
+**/*.cdx.json
+**/*.sarif
 **/__pycache__
 **/*.pyc
 **/*.pyo

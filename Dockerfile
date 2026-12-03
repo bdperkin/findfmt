@@ -59,6 +59,16 @@ LABEL org.opencontainers.image.title="findfmt" \
       org.opencontainers.image.source="https://github.com/bdperkin/findfmt" \
       org.opencontainers.image.licenses="MIT"
 
+# Apply Debian security patches and strip unused base-image package installers (#818).
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* \
+        /usr/local/bin/pip* \
+        /usr/local/lib/python*/ensurepip \
+        /usr/local/lib/python*/site-packages/pip* \
+        /usr/local/lib/python*/site-packages/setuptools* \
+        /usr/local/lib/python*/site-packages/wheel*
+
 # Only the virtual environment: no uv, no Rust/C build tooling. Both stages share /usr/local/bin/python3.
 COPY --from=builder /opt/findfmt /opt/findfmt
 ENV PATH="/opt/findfmt/bin:${PATH}"

@@ -20,6 +20,7 @@ queue_rules:
       - check-success = Lint Prose (Vale)
       - check-success = Performance Benchmarks
       - check-success = Rust Proptest & Fuzz Targets
+      - check-success = Trivy Security Scan
       - check-success = Validate Conventional Commit PR Title
       - check-success = codecov/project
       - check-success = pre-commit.ci - pr
@@ -36,6 +37,7 @@ queue_rules:
       - check-success = Lint Prose (Vale)
       - check-success = Performance Benchmarks
       - check-success = Rust Proptest & Fuzz Targets
+      - check-success = Trivy Security Scan
       - check-success = codecov/project
       - check-success = pre-commit.ci - pr
 
