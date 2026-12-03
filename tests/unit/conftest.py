@@ -10,6 +10,15 @@ import coverage
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+CI_SUBWORKFLOW_PATHS: tuple[str, ...] = (
+    ".github/workflows/_ci-packaging.yml",
+    ".github/workflows/_ci-deps-container.yml",
+    ".github/workflows/_ci-tests.yml",
+)
+CI_WORKFLOW_PATHS: tuple[str, ...] = (
+    ".github/workflows/ci.yml",
+    *CI_SUBWORKFLOW_PATHS,
+)
 
 
 def load_repo_yaml(rel_path: str) -> dict[str, Any]:
@@ -21,6 +30,19 @@ def load_repo_yaml(rel_path: str) -> dict[str, Any]:
 
     assert isinstance(data, dict), f"{rel_path} must parse to a YAML mapping"
     return data
+
+
+def load_ci_suite_jobs() -> dict[str, Any]:
+    """Return merged job definitions across `ci.yml` and its reusable `_ci-*.yml` sub-workflows."""
+    merged: dict[str, Any] = {}
+    for rel_path in CI_WORKFLOW_PATHS:
+        jobs = load_repo_yaml(rel_path).get("jobs", {})
+        assert isinstance(jobs, dict)
+        overlap = set(merged) & set(jobs)
+        assert not overlap, f"Duplicate CI job IDs in {rel_path}: {overlap}"
+        merged.update(jobs)
+
+    return merged
 
 
 def extract_workflow_python_script(rel_path: str, job_name: str) -> str:

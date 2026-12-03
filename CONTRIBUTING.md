@@ -227,8 +227,9 @@ All pull requests must satisfy our quality gate before merging:
 `findfmt` validates dependency declarations in `pyproject.toml` across `uv` resolution strategies (`highest`,
 `lowest`, `lowest-direct`), pre-release policies (`disallow`, `allow`, `if-necessary`, `explicit`,
 `if-necessary-or-explicit`), and fork strategies (`fewest`, `requires-python`). Pull requests run a 2-cell
-smoke matrix in `.github/workflows/ci.yml` (**M1**: `lowest-direct` + `disallow`; **M2**: `highest` +
-`allow`), while `.github/workflows/dependency-matrix.yml` runs all 6 pruned cells (**M1–M6**) nightly and via
+smoke matrix in `.github/workflows/_ci-deps-container.yml` (orchestrated by `.github/workflows/ci.yml`:
+**M1**: `lowest-direct` + `disallow`; **M2**: `highest` + `allow`), while
+`.github/workflows/dependency-matrix.yml` runs all 6 pruned cells (**M1–M6**) nightly and via
 `workflow_dispatch` (see `docs/source/quality/dependency_matrix.md`).
 
 Run the dependency matrix locally in isolated temporary virtual environments via `tools/verify_quality.py`:

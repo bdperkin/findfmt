@@ -34,8 +34,8 @@ Relying solely on the default lock file leaves three failure modes untested:
 - **Status**: Accepted (Milestone `v1.1.2`, Issue [#426](https://github.com/bdperkin/findfmt/issues/426)).
 - **CI Orchestrator**: Use native GitHub Actions `strategy.matrix` (`fail-fast: false`) for parallel cloud
   execution:
-  - **PR Smoke Gate**: 2-cell `dependency-smoke-matrix` job in `.github/workflows/ci.yml` (`lowest-direct` +
-    `disallow` and `highest` + `allow`).
+  - **PR Smoke Gate**: 2-cell `dependency-smoke-matrix` job in `.github/workflows/_ci-deps-container.yml`
+    (orchestrated by `.github/workflows/ci.yml`: `lowest-direct` + `disallow` and `highest` + `allow`).
   - **Scheduled Exhaustive Matrix**: 6-cell pruned matrix in `.github/workflows/dependency-matrix.yml`
     triggered nightly via `schedule` and on-demand via `workflow_dispatch` (Issue
     [#429](https://github.com/bdperkin/findfmt/issues/429)).
@@ -69,7 +69,7 @@ Five orchestration mechanisms were evaluated across both the dependency resoluti
 2. **Single Source of Truth for Python Versions**: `tools/verify_quality.py` reads the supported interpreter
    list (`3.11`, `3.12`, `3.13`, `3.14`, `3.15`) directly from the `Programming Language :: Python :: 3.X`
    Trove classifiers in `pyproject.toml`, preventing drift between `pyproject.toml`,
-   `.github/workflows/ci.yml`, and local runner definitions.
+   `.github/workflows/_ci-tests.yml`, and local runner definitions.
 3. **Minimal Dependency Surface**: Keeping orchestration inside `tools/verify_quality.py` avoids adding `nox`,
    `tox`, `tox-uv`, or the full `hatch` CLI to `[dependency-groups].dev`.
 

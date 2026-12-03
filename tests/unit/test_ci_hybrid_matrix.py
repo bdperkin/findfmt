@@ -19,17 +19,10 @@ RUST_CACHE_SHA_RE = re.compile(r"^Swatinem/rust-cache@[0-9a-f]{40}$")
 EXPECTED_TOOLCHAIN_COMPONENTS = {"clippy", "llvm-tools-preview", "rustfmt"}
 
 RUST_CI_WORKFLOW_JOBS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    (
-        ".github/workflows/ci.yml",
-        (
-            "quality-gate",
-            "package-check",
-            "packaging-smoke-test",
-            "container-smoke-test",
-            "dependency-smoke-matrix",
-            "test-matrix",
-        ),
-    ),
+    (".github/workflows/ci.yml", ("quality-gate",)),
+    (".github/workflows/_ci-packaging.yml", ("package-check", "packaging-smoke-test")),
+    (".github/workflows/_ci-deps-container.yml", ("container-smoke-test", "dependency-smoke-matrix")),
+    (".github/workflows/_ci-tests.yml", ("test-matrix",)),
     (".github/workflows/perf-and-fuzz.yml", ("perf-tests", "rust-proptest-fuzz")),
 )
 
@@ -121,7 +114,7 @@ def test_cargo_test_and_native_backend_verification_wired_in_ci() -> None:
     )
     assert "Cargo Test" in QUALITY_ONLY_STEPS
 
-    ci_jobs = _load_yaml_mapping(".github/workflows/ci.yml")["jobs"]
+    ci_jobs = _load_yaml_mapping(".github/workflows/_ci-tests.yml")["jobs"]
     test_steps = ci_jobs["test-matrix"]["steps"]
     install_idx = next(i for i, s in enumerate(test_steps) if s.get("name") == "Install Dependencies")
     verify_idx = next(
@@ -139,10 +132,12 @@ def test_cargo_test_and_native_backend_verification_wired_in_ci() -> None:
 
 def test_fallback_test_matrix_runs_cargo_free_across_ubuntu_macos_and_windows() -> None:
     """Verify fallback-test-matrix tests HATCH_MATURIN_DISABLE=1 & FINDFMT_NO_EXTENSIONS=1 cross-OS (#596)."""
-    ci_jobs = _load_yaml_mapping(".github/workflows/ci.yml")["jobs"]
+    orchestrator_jobs = _load_yaml_mapping(".github/workflows/ci.yml")["jobs"]
+    assert orchestrator_jobs["tests"]["needs"] == "quality-gate"
+
+    ci_jobs = _load_yaml_mapping(".github/workflows/_ci-tests.yml")["jobs"]
     assert "fallback-test-matrix" in ci_jobs
     job = ci_jobs["fallback-test-matrix"]
-    assert job["needs"] == "quality-gate"
     assert job["runs-on"] == "${{ matrix.os }}"
     assert job["timeout-minutes"] == 15
 

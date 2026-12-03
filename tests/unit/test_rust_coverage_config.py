@@ -86,7 +86,9 @@ def test_codecov_yml_enforces_100_percent_python_and_rust_coverage() -> None:
 
 def test_ci_test_matrix_integrates_cross_os_dual_python_and_rust_coverage() -> None:
     """Verify test-matrix runs dual Python + Rust 100% coverage across Ubuntu, macOS, and Windows (#590)."""
-    ci_cfg = _load_yaml(".github/workflows/ci.yml")
+    ci_orchestrator = _load_yaml(".github/workflows/ci.yml")
+    assert "rust-coverage" not in ci_orchestrator["jobs"]
+    ci_cfg = _load_yaml(".github/workflows/_ci-tests.yml")
     assert "rust-coverage" not in ci_cfg["jobs"]
 
     job = ci_cfg["jobs"]["test-matrix"]

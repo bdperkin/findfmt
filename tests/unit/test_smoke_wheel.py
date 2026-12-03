@@ -230,8 +230,10 @@ def _executable_lines(run_block: str) -> list[str]:
 
 
 def test_ci_workflow_exercises_both_expect_rust_and_pure_python_smoke_flags() -> None:
-    """Verify ci.yml smoke-tests native wheels/sdist with --expect-rust and pure wheels with --pure-python."""
-    ci = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    """Verify CI smoke-tests native wheels/sdist with --expect-rust and pure wheels with --pure-python."""
+    ci = yaml.safe_load(
+        (REPO_ROOT / ".github" / "workflows" / "_ci-packaging.yml").read_text(encoding="utf-8"),
+    )
     pure_step = next(
         s for s in ci["jobs"]["package-check"]["steps"] if "pure-Python wheel" in str(s.get("name", ""))
     )

@@ -153,15 +153,19 @@ def test_lint_group_includes_packaging_verifiers() -> None:
 
 
 def test_ci_package_check_job() -> None:
-    """Validate package-check job in .github/workflows/ci.yml (#475)."""
-    ci_path = _repo_root() / ".github" / "workflows" / "ci.yml"
+    """Validate package-check job in .github/workflows/_ci-packaging.yml (#475, #771)."""
+    orchestrator = yaml.safe_load(
+        (_repo_root() / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"),
+    )
+    assert orchestrator["jobs"]["packaging"]["needs"] == "quality-gate"
+
+    ci_path = _repo_root() / ".github" / "workflows" / "_ci-packaging.yml"
     ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
     jobs = ci.get("jobs", {})
-    assert "package-check" in jobs, "package-check job must be present in CI"
+    assert "package-check" in jobs, "package-check job must be present in _ci-packaging.yml"
 
     job = jobs["package-check"]
     assert job.get("name") == "Package Metadata & Wheel Contents"
-    assert job.get("needs") == "quality-gate"
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 10
 
@@ -202,8 +206,8 @@ def test_release_build_distributions_verifies_wheel_contents() -> None:
 
 
 def test_ci_packaging_smoke_test_includes_sdist_on_linux() -> None:
-    """Validate packaging-smoke-test installs and smoke-tests the sdist on Linux (#358)."""
-    ci_path = _repo_root() / ".github" / "workflows" / "ci.yml"
+    """Validate packaging-smoke-test installs and smoke-tests the sdist on Linux (#358, #771)."""
+    ci_path = _repo_root() / ".github" / "workflows" / "_ci-packaging.yml"
     ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
     job = ci["jobs"]["packaging-smoke-test"]
     steps = job.get("steps", [])

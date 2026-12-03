@@ -1,0 +1,220 @@
+---
+name: CI Tests
+
+on:
+  workflow_call:
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-matrix:
+    name: Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.experimental || false }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: >-
+          ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
+          !(github.event.pull_request.user.login == 'mergify[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          startsWith(github.head_ref, 'mergify/merge-queue/'))) && '["ubuntu-latest"]' ||
+          '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        python-version:
+          - '3.11'
+          - '3.12'
+          - '3.13'
+          - '3.14'
+          - '3.15'
+        # Trim macOS/Windows to min + max supported Python (#729); Ubuntu tests all versions.
+        exclude:
+          - os: macos-latest
+            python-version: '3.12'
+          - os: macos-latest
+            python-version: '3.13'
+          - os: macos-latest
+            python-version: '3.14'
+          - os: windows-latest
+            python-version: '3.12'
+          - os: windows-latest
+            python-version: '3.13'
+          - os: windows-latest
+            python-version: '3.14'
+        include:
+          # Early warning for the next feature release: never gating, not advertised.
+          - os: ubuntu-latest
+            python-version: 3.16-dev
+            experimental: true
+    env:
+      CODECOV_FAIL_CI: >-
+        ${{ github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: ${{ matrix.experimental || false }}
+        continue-on-error: ${{ matrix.experimental || false }}
+      # Report when an experimental interpreter has no runner build yet instead of using system Python.
+      - name: Report Unavailable Python Interpreter
+        if: ${{ steps.setup-python.outcome != 'success' }}
+        shell: bash
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          echo "::warning title=Python ${PYTHON_VERSION} unavailable::No Python ${PYTHON_VERSION} runner build yet."
+          echo "Python ${PYTHON_VERSION} was not tested: no runner build yet." >> "$GITHUB_STEP_SUMMARY"
+      - name: Install Rust Toolchain
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        with:
+          components: clippy,llvm-tools-preview,rustfmt
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Cache Rust dependencies
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: findfmt_rs
+          shared-key: llvm-cov
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Install cargo-llvm-cov
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e  # v2.90.10
+        with:
+          tool: cargo-llvm-cov
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Install Dependencies
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        env:
+          # Pin uv to the interpreter installed above so no job falls back to the system Python.
+          UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+        run: uv sync --locked --all-groups --reinstall-package findfmt
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Verify Active Native Rust Backend
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        run: uv run --no-sync python tools/smoke_wheel.py --allow-source --expect-rust
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Populate Global Gitignore to Verify Hermeticity
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        shell: bash
+        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Run Pytest with 100% Coverage Enforcement
+        if: ${{ steps.setup-python.outcome == 'success' }}
+        run: uv run python tools/rust_coverage.py --pytest-cov
+        continue-on-error: ${{ matrix.experimental || false }}
+      - name: Upload Coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          files: ./coverage.xml
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: unittests
+          name: ${{ matrix.os }}-py${{ matrix.python-version }}
+        if: ${{ !matrix.experimental }}
+      - name: Upload Rust Coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          files: ./rust-lcov.info
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: rust
+          name: ${{ matrix.os }}-py${{ matrix.python-version }}-rust
+        if: ${{ !matrix.experimental }}
+      - name: Upload Test Results to Codecov (Test Analytics)
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          files: ./junit.xml
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          name: ${{ matrix.os }}-py${{ matrix.python-version }}-tests
+        if: ${{ !cancelled() && !matrix.experimental }}
+  fallback-test-matrix:
+    name: Pure-Python Fallback Test (${{ matrix.os }} - Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        os: >-
+          ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.draft == true &&
+          !(github.event.pull_request.user.login == 'mergify[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          startsWith(github.head_ref, 'mergify/merge-queue/'))) && '["ubuntu-latest"]' ||
+          '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        python-version:
+          - '3.15'
+    env:
+      CODECOV_FAIL_CI: >-
+        ${{ github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository }}
+      FINDFMT_NO_EXTENSIONS: '1'
+      HATCH_MATURIN_DISABLE: '1'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Dependencies
+        env:
+          UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+        run: uv sync --locked --all-groups --reinstall-package findfmt
+      - name: Verify Pure-Python Fallback Backend
+        run: uv run --no-sync python tools/smoke_wheel.py --allow-source --pure-python
+      - name: Populate Global Gitignore to Verify Hermeticity
+        shell: bash
+        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
+      - name: Run Pytest with 100% Coverage Enforcement
+        run: uv run --no-sync pytest
+      - name: Upload Coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          files: ./coverage.xml
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          flags: unittests
+          name: ${{ matrix.os }}-py${{ matrix.python-version }}-fallback
+      - name: Upload Test Results to Codecov (Test Analytics)
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        with:
+          files: ./junit.xml
+          disable_search: true
+          handle_no_reports_found: true
+          fail_ci_if_error: ${{ env.CODECOV_FAIL_CI == 'true' }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          name: ${{ matrix.os }}-py${{ matrix.python-version }}-fallback-tests
+        if: ${{ !cancelled() }}

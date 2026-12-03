@@ -12,6 +12,8 @@ from tools.quality_parity import QUALITY_ONLY_STEPS
 from tools.quality_steps import QUALITY_STEPS
 from tools.quality_targets import RUST_TOML_FILES
 
+from tests.unit.conftest import load_ci_suite_jobs
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -144,8 +146,7 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
         "--allow-dirty",
     )
 
-    ci_workflow = yaml.safe_load((REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
-    jobs = ci_workflow["jobs"]
+    jobs = load_ci_suite_jobs()
     install_jobs = [
         job_name
         for job_name, job_cfg in jobs.items()
