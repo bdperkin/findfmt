@@ -28,6 +28,7 @@ class FakeMergeSetup:
     pr_number: str = "635"
     pr_merged_at: str = "2026-11-18T12:00:00Z"
     fail_rc: int = 0
+    fail_sha: str | None = None
     post_stdout: str = ""
 
 
@@ -87,6 +88,9 @@ def _run_celebrate(
         endpoint = next(arg for arg in rest if "/" in arg)
         if "/commits/" in endpoint and "/pulls" in endpoint:
             sha = endpoint.split("/commits/", 1)[1].split("/pulls", 1)[0]
+            if sha == setup.fail_sha:
+                return subprocess.CompletedProcess(cmd, 5, stdout="", stderr="gh: HTTP 503")
+
             return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(assoc[sha]), stderr="")
 
         return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(setup.comment_pages), stderr="")
@@ -215,6 +219,23 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
         "bad_sha": FakeMergeSetup(gql_pages=[], comment_pages=[], commit_sha="not-a-sha"),
         "bad": FakeMergeSetup(gql_pages=[], comment_pages=[], pr_author="bad login!"),
         "err": FakeMergeSetup(gql_pages=[], comment_pages=[], fail_rc=5),
+        "partial_push_second_sha_error": FakeMergeSetup(
+            pushed_shas=[EARLIER_SHA, DEFAULT_SHA],
+            fail_sha=DEFAULT_SHA,
+            assoc_by_sha={
+                EARLIER_SHA: [
+                    [
+                        {
+                            "number": 635,
+                            "merged_at": "2026-11-18T12:00:00Z",
+                            "user": {"login": "alice-dev", "type": "User"},
+                        },
+                    ],
+                ],
+            },
+            gql_pages=[{"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}],
+            comment_pages=[[]],
+        ),
     }
 
 
@@ -254,3 +275,10 @@ def test_celebrate_first_merged_pr_skips_earlier_merges_and_handles_errors(
     assert rc_err == 5
     assert "gh: HTTP 503" in stderr_err
     assert mut_err == []
+
+    rc_partial, _, stderr_partial, mut_partial = runs["partial_push_second_sha_error"]
+    assert rc_partial == 5
+    assert "gh: HTTP 503" in stderr_partial
+    assert [(m["method"], m["endpoint"]) for m in mut_partial] == [
+        ("POST", "repos/bdperkin/findfmt/issues/635/comments"),
+    ]

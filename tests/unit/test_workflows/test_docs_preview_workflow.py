@@ -233,9 +233,9 @@ def test_docs_preview_posts_sticky_lifecycle_and_handles_errors(
 
     rc_multi, _, _, mutations = runs["page_links_multi_pr"]
     assert rc_multi == 0
-    assert [m["endpoint"] for m in mutations] == [
-        "repos/bdperkin/findfmt/issues/633/comments",
-        "repos/bdperkin/findfmt/issues/634/comments",
+    assert [(m["method"], m["endpoint"]) for m in mutations] == [
+        ("POST", "repos/bdperkin/findfmt/issues/633/comments"),
+        ("POST", "repos/bdperkin/findfmt/issues/634/comments"),
     ]
     body = mutations[0]["body"]["body"]
     assert "https://findfmt--633.org.readthedocs.build/en/633/" in body
@@ -257,6 +257,7 @@ def test_docs_preview_posts_sticky_lifecycle_and_handles_errors(
     for site_root_case in ("config_post", "renamed_out_of_docs"):
         rc_cfg, _, _, mut_cfg = runs[site_root_case]
         assert rc_cfg == 0
+        assert mut_cfg[0]["method"] == "POST"
         assert "Documentation build configuration or shared assets changed" in mut_cfg[0]["body"]["body"]
         assert "archive/guide" not in mut_cfg[0]["body"]["body"]
 

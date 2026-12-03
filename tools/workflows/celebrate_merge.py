@@ -20,7 +20,7 @@ from tools.workflows.gh_api import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Iterator, Mapping, Sequence
 
 MARKER = "<!-- findfmt-first-merge-welcome -->"
 SHA_RE: re.Pattern[str] = re.compile(r"[0-9a-fA-F]{40}")
@@ -153,10 +153,9 @@ def _celebrate_pr(
     return 0
 
 
-def _collect_merged_human_prs(repo: str, shas: Sequence[str]) -> list[tuple[int, str, datetime]]:
-    """Return deduplicated `(pr_number, login, merged_at)` records for non-bot merged PRs across `shas`."""
+def _iter_merged_human_prs(repo: str, shas: Sequence[str]) -> Iterator[tuple[int, str, datetime]]:
+    """Yield deduplicated `(pr_number, login, merged_at)` records as each commit SHA is queried."""
     seen_prs: set[int] = set()
-    results: list[tuple[int, str, datetime]] = []
     for sha in shas:
         for pr in slurp_dict_items(f"repos/{repo}/commits/{sha}/pulls?per_page=100"):
             if not pr.get("merged_at") or str((pr.get("user") or {}).get("type", "")) == "Bot":
@@ -166,9 +165,7 @@ def _collect_merged_human_prs(repo: str, shas: Sequence[str]) -> list[tuple[int,
             if pr_number not in seen_prs:
                 seen_prs.add(pr_number)
                 login = str((pr.get("user") or {}).get("login", "")).strip()
-                results.append((pr_number, login, datetime.fromisoformat(str(pr["merged_at"]))))
-
-    return results
+                yield pr_number, login, datetime.fromisoformat(str(pr["merged_at"]))
 
 
 def main() -> int:
@@ -181,7 +178,7 @@ def main() -> int:
         return 1
 
     try:
-        for pr_number, login, merged_at in _collect_merged_human_prs(repo, shas):
+        for pr_number, login, merged_at in _iter_merged_human_prs(repo, shas):
             rc = _celebrate_pr(repo_ref, pr_number, login, merged_at)
             if rc != 0:
                 return rc

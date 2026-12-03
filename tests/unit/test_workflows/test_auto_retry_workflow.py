@@ -9,9 +9,9 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-from tools.workflows import auto_retry, gh_api
+from tools.workflows import auto_retry
 
-RunOutcome = tuple[int, str, str, list[list[str]]]
+RunOutcome = tuple[int, str, str, list[list[str]], list[str]]
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,7 @@ def _run_auto_retry(
 ) -> RunOutcome:
     """Execute `auto_retry.main()` in-process against synthetic `gh` subprocess responses."""
     reruns: list[list[str]] = []
+    queried_annotations: list[str] = []
     run_pages = setup.workflow_run_pages or [setup.workflow_runs]
 
     def _fake_run(
@@ -58,6 +59,7 @@ def _run_auto_retry(
         endpoint = cmd[-1]
         if "/check-runs/" in endpoint:
             job_id = endpoint.split("/check-runs/", 1)[1].split("/", 1)[0]
+            queried_annotations.append(job_id)
             pages = setup.annotations.get(job_id, [[]])
             stdout = "" if pages is None else json.dumps(pages)
             return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr="")
@@ -81,7 +83,7 @@ def _run_auto_retry(
     capsys.readouterr()
     rc = auto_retry.main()
     captured = capsys.readouterr()
-    return rc, captured.out, captured.err, reruns
+    return rc, captured.out, captured.err, reruns, queried_annotations
 
 
 def _scenario_definitions() -> dict[str, FakeAutoRetrySetup]:
@@ -187,9 +189,18 @@ def _scenario_definitions() -> dict[str, FakeAutoRetrySetup]:
             workflow_run_pages=[None],
             job_pages=[{"jobs": [{"conclusion": "startup_failure", "steps": []}]}],
         ),
-        "empty_annotations_and_non_list_jobs_skip": FakeAutoRetrySetup(
-            workflow_run_pages=["non-list-runs"],
+        "empty_annotations_skip": FakeAutoRetrySetup(
             annotations={"707": None},
+            job_pages=[
+                {
+                    "jobs": [
+                        {"id": 707, "conclusion": "failure", "steps": [{"conclusion": "failure"}]},
+                    ],
+                },
+            ],
+        ),
+        "non_list_jobs_skip": FakeAutoRetrySetup(
+            workflow_run_pages=["non-list-runs"],
             job_pages={},
         ),
         "superseded_run_skip": FakeAutoRetrySetup(
@@ -233,25 +244,21 @@ def test_auto_retry_reruns_timeouts_and_skips_deterministic_or_superseded_runs(
         "mixed_failure_and_timeout_skip": [],
         "cancelled_job_with_failed_step_skip": [],
         "startup_failure_skip": [],
-        "empty_annotations_and_non_list_jobs_skip": [],
+        "empty_annotations_skip": [],
+        "non_list_jobs_skip": [],
         "superseded_run_skip": [],
         "superseded_on_second_page_skip": [],
         "cross_fork_same_branch_rerun": [expected_cmd],
     }
     for scenario_name, expected in expected_reruns.items():
-        rc, _, err, reruns = runs[scenario_name]
+        rc, _, err, reruns, _ = runs[scenario_name]
         assert rc == 0, f"{scenario_name} failed: {err}"
         assert reruns == expected, f"Unexpected reruns for {scenario_name}: {reruns}"
 
-    rc_err, _, stderr_err, reruns_err = runs["gh_error"]
+    assert runs["empty_annotations_skip"][4] == ["707"]
+    assert runs["non_list_jobs_skip"][4] == []
+
+    rc_err, _, stderr_err, reruns_err, _ = runs["gh_error"]
     assert rc_err == 7
     assert "gh: HTTP 503" in stderr_err
     assert reruns_err == []
-
-    # Verify slurp_dict_items handles non-list JSON responses gracefully.
-    monkeypatch.setattr(
-        subprocess,
-        "run",
-        lambda cmd, **_: subprocess.CompletedProcess(cmd, 0, stdout="", stderr=""),
-    )
-    assert gh_api.slurp_dict_items("repos/bdperkin/findfmt/check-runs/1/annotations") == []

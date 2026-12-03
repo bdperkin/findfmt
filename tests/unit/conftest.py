@@ -51,6 +51,8 @@ def assert_sparse_workflow_scripts_checkout(job: dict[str, Any], expected_module
     assert len(steps) == 2, f"Expected [checkout, script] steps, got {len(steps)}"
 
     checkout = steps[0]
+    assert "if" not in checkout, "Workflow helper checkout must not be conditionally skipped"
+    assert "continue-on-error" not in checkout, "Workflow helper checkout must fail the job on error"
     assert CHECKOUT_SHA_RE.fullmatch(str(checkout.get("uses", ""))) is not None
     checkout_with = checkout.get("with", {})
     assert isinstance(checkout_with, dict)
