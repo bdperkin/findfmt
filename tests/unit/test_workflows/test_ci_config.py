@@ -14,10 +14,12 @@ import yaml
 from tools import verify_quality
 from tools.dep_matrix import load_supported_pythons
 
+from tests.unit.conftest import load_ci_suite_jobs
+
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def _load_yaml_mapping(rel_path: Path) -> dict[str, Any]:
@@ -107,11 +109,14 @@ def test_dependabot_covers_workflow_codeql_actions() -> None:
 
 
 def test_ci_dependency_smoke_matrix_structure_and_steps() -> None:
-    """Validate dependency smoke matrix job configuration and steps in CI workflow."""
+    """Validate dependency smoke matrix job configuration and steps in CI workflow (#771)."""
     ci = _load_ci_workflow()
-    job = ci["jobs"]["dependency-smoke-matrix"]
+    assert ci["jobs"]["deps-container"]["needs"] == "quality-gate"
+    assert ci["jobs"]["deps-container"]["uses"] == "./.github/workflows/_ci-deps-container.yml"
+
+    deps_wf = _load_yaml_mapping(Path(".github/workflows/_ci-deps-container.yml"))
+    job = deps_wf["jobs"]["dependency-smoke-matrix"]
     assert job.get("runs-on") == "ubuntu-latest"
-    assert job.get("needs") == "quality-gate"
     assert job["strategy"]["fail-fast"] is False
     includes = job["strategy"]["matrix"]["include"]
     combinations = {(inc.get("resolution"), inc.get("prerelease")) for inc in includes}
@@ -131,7 +136,7 @@ def test_ci_dependency_smoke_matrix_structure_and_steps() -> None:
 
 def test_ci_hermetic_git_ignore_step() -> None:
     """Validate that CI jobs populate ~/.config/git/ignore before running pytest."""
-    jobs = _load_ci_workflow()["jobs"]
+    jobs = load_ci_suite_jobs()
     for job_name in ("test-matrix", "fallback-test-matrix", "dependency-smoke-matrix"):
         steps = jobs[job_name]["steps"]
         hermetic_idx = next(i for i, s in enumerate(steps) if "Hermeticity" in s.get("name", ""))
@@ -177,7 +182,7 @@ def test_local_runner_covers_supported_pythons(capsys: pytest.CaptureFixture[str
 
 def test_ci_fail_fast_policy_across_gating_and_diagnostic_matrices() -> None:
     """Validate gating OS/Python matrices fail fast while diagnostic matrices do not (#689)."""
-    ci_jobs = _load_ci_workflow()["jobs"]
+    ci_jobs = load_ci_suite_jobs()
     assert ci_jobs["packaging-smoke-test"]["strategy"]["fail-fast"] is True
     assert ci_jobs["test-matrix"]["strategy"]["fail-fast"] is True
     assert ci_jobs["fallback-test-matrix"]["strategy"]["fail-fast"] is True
@@ -261,7 +266,7 @@ def test_ci_draft_pr_fast_path_and_coderabbit_draft_reviews() -> None:
     triggers = ci.get("on", ci.get(True, {}))
     assert triggers["pull_request"]["types"] == ["opened", "synchronize", "reopened", "ready_for_review"]
 
-    ci_jobs = ci["jobs"]
+    ci_jobs = load_ci_suite_jobs()
     draft_cells, draft_macos = _expand_test_matrix_cells(ci_jobs, draft=True)
     assert draft_macos == 0
     assert {os_name for os_name, _, _ in draft_cells} == {"ubuntu-latest"}
@@ -288,7 +293,7 @@ def test_ci_draft_pr_fast_path_and_coderabbit_draft_reviews() -> None:
 
 def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
     """Verify macOS/Windows run Python 3.11+3.15, macOS cap <= 5, and CI Gate Mergify fan-in (#596, #729)."""
-    ci_jobs = _load_ci_workflow()["jobs"]
+    ci_jobs = load_ci_suite_jobs()
     cells, total_macos_jobs = _expand_test_matrix_cells(ci_jobs)
     assert total_macos_jobs <= 5
 
@@ -301,7 +306,7 @@ def test_ci_test_matrix_trimmed_and_aligned_with_mergify() -> None:
     assert gating_cells == expected_gating
     assert ("ubuntu-latest", "3.16-dev", True) in cells
 
-    assert {"packaging-smoke-test", "test-matrix", "fallback-test-matrix"} <= set(ci_jobs["ci-gate"]["needs"])
+    assert {"packaging", "deps-container", "tests"} <= set(_load_ci_workflow()["jobs"]["ci-gate"]["needs"])
     rule = _load_yaml_mapping(Path(".github/mergify.yml"))["queue_rules"][0]
     for cond_key in ("queue_conditions", "merge_conditions"):
         assert "check-success = CI Gate" in rule[cond_key]

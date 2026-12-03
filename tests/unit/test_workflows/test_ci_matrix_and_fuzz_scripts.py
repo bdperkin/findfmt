@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _write_executable(path: Path, content: str) -> Path:
@@ -26,7 +26,7 @@ def _write_executable(path: Path, content: str) -> Path:
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
 def test_ci_matrix_helpers_hermetic_gitignore_summary_and_tree(tmp_path: Path) -> None:
     """Verify setup-hermetic-gitignore precedence, record-summary table, and capture-tree headings."""
-    script_path = REPO_ROOT / "tools" / "ci_matrix_helpers.sh"
+    script_path = REPO_ROOT / "tools" / "workflows" / "ci_matrix_helpers.sh"
     clean_env = {
         k: v
         for k, v in os.environ.items()
@@ -123,9 +123,9 @@ def test_run_rust_fuzz_corpus_discovers_targets_and_wires_perf_workflow(tmp_path
     perf_wf = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "perf-and-fuzz.yml").read_text("utf-8"))
     fuzz_steps = perf_wf["jobs"]["rust-proptest-fuzz"]["steps"]
     corpus_step = next(s for s in fuzz_steps if "Seed Corpus" in str(s.get("name", "")))
-    assert corpus_step["run"] == "./tools/run_rust_fuzz_corpus.sh"
+    assert corpus_step["run"] == "./tools/workflows/run_rust_fuzz_corpus.sh"
 
-    script_path = REPO_ROOT / "tools" / "run_rust_fuzz_corpus.sh"
+    script_path = REPO_ROOT / "tools" / "workflows" / "run_rust_fuzz_corpus.sh"
     fuzz_dir = tmp_path / "fuzz"
     (fuzz_dir / "fuzz_targets").mkdir(parents=True)
     (fuzz_dir / "seed_corpus").mkdir(parents=True)

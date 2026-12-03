@@ -268,8 +268,8 @@ ini_options.minversion = "8.0"
 ini_options.testpaths = [ "tests" ]
 ini_options.pythonpath = [ "src" ]
 ini_options.addopts = """\
-  -ra -q --strict-markers --strict-config -m \"not perf\" --cov=findfmt --cov-report=term-missing --cov-report=xml \
-  --cov-fail-under=100 --junitxml=junit.xml -o junit_family=xunit2\
+  -ra -q --strict-markers --strict-config -m \"not perf\" --cov=findfmt --cov=tools/workflows \
+  --cov-report=term-missing --cov-report=xml --cov-fail-under=100 --junitxml=junit.xml -o junit_family=xunit2\
   """
 ini_options.markers = [
   "perf: marks performance and benchmark tests (deselect with '-m \"not perf\"')",
@@ -280,7 +280,7 @@ ini_options.filterwarnings = [
 ]
 
 [tool.coverage]
-run.source = [ "findfmt" ]
+run.source = [ "findfmt", "tools/workflows" ]
 run.omit = [ "tests/*" ]
 run.branch = true
 report.fail_under = 100

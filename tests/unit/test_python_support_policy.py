@@ -8,19 +8,12 @@ from typing import Any
 
 import yaml
 
+from tests.unit.conftest import load_ci_suite_jobs, load_repo_yaml
+
 
 def _repo_root() -> Path:
     """Return repository root directory."""
     return Path(__file__).resolve().parents[2]
-
-
-def _load_ci_workflow() -> dict[str, Any]:
-    """Load and parse .github/workflows/ci.yml."""
-    with (_repo_root() / ".github" / "workflows" / "ci.yml").open(encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-
-    assert isinstance(data, dict), "CI workflow must be a YAML mapping"
-    return data
 
 
 MINIMUM_PYTHON = (3, 11)
@@ -58,7 +51,7 @@ def test_no_python_classifiers_below_minimum() -> None:
 
 def test_ci_matrix_excludes_eol_python() -> None:
     """Validate the CI test matrix runs no Python version below the minimum."""
-    matrix = _load_ci_workflow()["jobs"]["test-matrix"]["strategy"]["matrix"]
+    matrix = load_ci_suite_jobs()["test-matrix"]["strategy"]["matrix"]
     versions = [str(v) for v in matrix["python-version"]]
     versions += [str(e["python-version"]) for e in matrix.get("include", [])]
     assert versions, "test-matrix must define python-version entries"
@@ -94,8 +87,8 @@ NEXT_PYTHON_DEV = "3.16-dev"
 
 
 def _test_matrix_job() -> dict[str, Any]:
-    """Return the ``test-matrix`` job from ci.yml."""
-    return _load_ci_workflow()["jobs"]["test-matrix"]
+    """Return the ``test-matrix`` job from _ci-tests.yml."""
+    return load_ci_suite_jobs()["test-matrix"]
 
 
 def _classifier_versions() -> list[str]:
@@ -186,7 +179,9 @@ MAXIMUM_PYTHON = "3.15"
 # Jobs that run on a single interpreter and track the supported maximum. The dependency smoke
 # matrix tracks the supported minimum instead (#325).
 SINGLE_VERSION_JOBS = {
-    "ci.yml": ("quality-gate", "container-smoke-test"),
+    "ci.yml": ("quality-gate",),
+    "_ci-packaging.yml": ("package-check",),
+    "_ci-deps-container.yml": ("container-smoke-test",),
     "docs.yml": ("build",),
     "perf-and-fuzz.yml": ("perf-tests",),
     "release.yml": ("verify-release", "build-distributions"),
@@ -296,12 +291,13 @@ def test_supported_versions_run_on_ubuntu_and_extremes_on_all_platforms() -> Non
 
 def test_test_matrix_runs_on_every_pull_request() -> None:
     """Validate the matrix, including the 3.16-dev preview, runs on every pull request to main."""
-    workflow = _load_ci_workflow()
+    workflow = load_repo_yaml(".github/workflows/ci.yml")
     triggers = workflow.get("on", workflow.get(True))  # PyYAML loads a bare `on:` key as True
     assert "main" in triggers["pull_request"]["branches"]
-    job = workflow["jobs"]["test-matrix"]
-    assert "if" not in job, "test-matrix must not be conditional"
-    assert job.get("needs") == "quality-gate"
+    caller = workflow["jobs"]["tests"]
+    assert "if" not in caller, "tests workflow caller must not be conditional"
+    assert caller.get("needs") == "quality-gate"
+    assert "if" not in _test_matrix_job(), "test-matrix must not be conditional"
 
 
 def test_docs_state_the_supported_range() -> None:
@@ -328,12 +324,15 @@ def test_docs_state_the_supported_range() -> None:
 def test_wheel_smoke_test_covers_minimum_and_maximum_python() -> None:
     """Validate the installed wheel is smoke-tested on the supported extremes on every OS (#496)."""
     minimum, maximum = _supported_range()
-    job = _load_ci_workflow()["jobs"]["packaging-smoke-test"]
+    job = load_ci_suite_jobs()["packaging-smoke-test"]
     matrix = job["strategy"]["matrix"]
     assert _full_matrix_platforms(matrix["os"]) == ALL_PLATFORMS
     assert [str(v) for v in matrix["python-version"]] == [minimum, maximum]
     runs = "\n".join(str(step.get("run", "")) for step in job["steps"])
-    assert './tools/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl' in runs
+    assert (
+        './tools/workflows/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl'
+        in runs
+    )
     below = f"3.{_minor_version(minimum)[1] - 1}"
     assert f"--python {below}" in runs, "the job must check pip refuses the unsupported Python"
 
@@ -341,7 +340,7 @@ def test_wheel_smoke_test_covers_minimum_and_maximum_python() -> None:
 def test_dependency_smoke_matrix_uses_minimum_python() -> None:
     """Validate dependency-smoke-matrix verifies dependency floors on the minimum Python (#325)."""
     minimum, _ = _supported_range()
-    job = _load_ci_workflow()["jobs"]["dependency-smoke-matrix"]
+    job = load_ci_suite_jobs()["dependency-smoke-matrix"]
     versions = [
         str(step["with"]["python-version"])
         for step in job["steps"]

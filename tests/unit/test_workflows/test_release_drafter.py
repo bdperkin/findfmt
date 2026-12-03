@@ -3,21 +3,21 @@
 from __future__ import annotations
 
 import copy
-import os
 import re
-import subprocess
-import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
+from tools.workflows import validate_pr_title
+
+from tests.unit.conftest import assert_sparse_workflow_scripts_checkout
 
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def _load_yaml(rel_path: str) -> dict[str, Any]:
@@ -171,8 +171,12 @@ def test_release_drafter_workflow_security_and_triggers() -> None:
         ("", 1),
     ],
 )
-def test_pr_title_workflow_script_execution(pr_title: str, expected_rc: int) -> None:
-    """Execute the exact Python validation snippet from .github/workflows/pr-title.yml (#632)."""
+def test_pr_title_workflow_script_execution(
+    pr_title: str,
+    expected_rc: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Execute `tools.workflows.validate_pr_title` configured in pr-title.yml (#632, #771)."""
     wf = _load_yaml(".github/workflows/pr-title.yml")
     triggers = wf.get("on", wf.get(True))
     assert isinstance(triggers, dict)
@@ -181,26 +185,14 @@ def test_pr_title_workflow_script_execution(pr_title: str, expected_rc: int) -> 
     assert set(pr_trigger.get("types", [])) == {"opened", "edited", "synchronize", "reopened"}
     assert wf.get("permissions") == {}
 
-    step = wf["jobs"]["validate-pr-title"]["steps"][0]
-    assert step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
-    run_script = str(step.get("run", ""))
-    assert "${{" not in run_script, "Untrusted PR title must not be interpolated directly in run:"
-
-    # Extract embedded python script between <<'PY' and PY
-    lines = run_script.strip().splitlines()
-    assert lines[0].strip().startswith("python3 - <<'PY'")
-    assert lines[-1].strip() == "PY"
-    py_code = "\n".join(lines[1:-1])
-
-    env = {**os.environ, "PR_TITLE": pr_title}
-    proc = subprocess.run(
-        [sys.executable, "-c", py_code],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
+    script_step = assert_sparse_workflow_scripts_checkout(
+        wf["jobs"]["validate-pr-title"],
+        "tools.workflows.validate_pr_title",
     )
-    assert proc.returncode == expected_rc
+    assert script_step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
+
+    monkeypatch.setenv("PR_TITLE", pr_title)
+    assert validate_pr_title.main() == expected_rc
 
 
 def test_release_workflow_deletes_superseded_drafts() -> None:

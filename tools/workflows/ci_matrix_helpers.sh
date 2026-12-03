@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shared hermetic gitignore setup and step-summary helpers for ci.yml and dependency-matrix.yml (#429, #807).
+# Shared hermetic gitignore setup and step-summary helpers for CI workflows (#429, #771, #807).
 set -eu
 
 setup_hermetic_gitignore() {

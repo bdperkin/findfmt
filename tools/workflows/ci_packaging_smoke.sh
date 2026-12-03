@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cross-platform packaging smoke-test helpers for ci.yml (#358, #475, #496, #594, #807, #815).
+# Cross-platform packaging smoke-test helpers for _ci-packaging.yml (#358, #475, #496, #594, #771, #807, #815).
 set -eu
 
 uv_bin="${UV_BIN:-uv}"

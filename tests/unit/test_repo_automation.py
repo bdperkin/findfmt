@@ -262,6 +262,12 @@ def test_check_jsonschema_hooks_and_workflow_timeouts() -> None:
             wf_data = yaml.safe_load(f)
 
         for job_name, job_def in wf_data.get("jobs", {}).items():
+            if "uses" in job_def:
+                assert "timeout-minutes" not in job_def, (
+                    f"{wf_path.name}:{job_name} reusable workflow caller cannot set timeout-minutes"
+                )
+                continue
+
             timeout = job_def.get("timeout-minutes")
             assert isinstance(timeout, int), f"{wf_path.name}:{job_name} missing integer timeout-minutes"
             assert timeout > 0, f"{wf_path.name}:{job_name} timeout-minutes must be positive"

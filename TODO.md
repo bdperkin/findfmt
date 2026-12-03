@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 295 Closed Issues | 98 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 296 Closed Issues | 99 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -46,7 +46,8 @@
 > under `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
-> `#821`, `#596`, and `#828`; 2026-12-03 closed `#750` and `#770`)
+> `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, and `#771`, and added `#833` and `#834` under
+> `#792` in v1.5.2)
 
 ______________________________________________________________________
 
@@ -902,6 +903,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#770](https://github.com/bdperkin/findfmt/issues/770)** - docs(rust): generate Sphinx API docs for
   PyO3 findfmt.\_rust_ext on GitHub Pages and Read the Docs (Closed: 2026-12-03 via PR
   [#832](https://github.com/bdperkin/findfmt/pull/832))
+- [x] **[#771](https://github.com/bdperkin/findfmt/issues/771)** - ci(workflows): decompose monolithic GitHub
+  workflows and extract embedded Python scripts (Closed: 2026-12-03 via PR
+  [#835](https://github.com/bdperkin/findfmt/pull/835))
 
 ______________________________________________________________________
 
@@ -978,14 +982,6 @@ when picking up work.
 
 ### 2.2. Medium Priority / Core Deliverables
 
-- [ ] **[#771](https://github.com/bdperkin/findfmt/issues/771)** - ci(workflows): decompose monolithic
-  .github/workflows/ci.yml into modular workflows *(Epic:
-  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
-  | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Splits `.github/workflows/ci.yml`
-  into modular workflows in coordination with [#731](https://github.com/bdperkin/findfmt/issues/731) and
-  [#596](https://github.com/bdperkin/findfmt/issues/596) while preserving `quality-gate` gating and status
-  checks.
-
 - [ ] **[#818](https://github.com/bdperkin/findfmt/issues/818)** - sec(ci): integrate Trivy security scanner
   for vulnerability, IaC, container, and SBOM scanning *(Epic:
   [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
@@ -1054,6 +1050,19 @@ when picking up work.
   | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Audits dual native/pure-Python
   wheel builds, sdist/Cargo packaging hygiene, smoke_wheel.py assertions, and license/supply-chain metadata
   after v1.4.x-v1.5.1 changes.
+
+- [ ] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
+  script unit tests into tests/unit/test_tools/ *(Epic:
+  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
+  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Relocates `tools/*.py` maintainer
+  script unit test suites into a dedicated `tests/unit/test_tools/` package mirroring `tools/`.
+
+- [ ] **[#834](https://github.com/bdperkin/findfmt/issues/834)** - test(unit): organize remaining top-level
+  tests/unit/ suites into domain packages *(Epic:
+  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
+  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Organizes remaining loose
+  `tests/unit/test_*.py` suites into `test_{configs,core,docs,i18n,rust}/` and existing domain packages with a
+  structural guard forbidding root-level unit test files.
 
 - [ ] **[#216](https://github.com/bdperkin/findfmt/issues/216)** - feat(i18n): add language support for
   Chinese - China / Mandarin (zh_CN) (~1.14 billion) *(Rank: 37 | Epic:
@@ -1540,8 +1549,7 @@ natively on GitHub.
 
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 5)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
-  [#771](https://github.com/bdperkin/findfmt/issues/771),
+  sub-issues: 4)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
   [#773](https://github.com/bdperkin/findfmt/issues/773),
   [#818](https://github.com/bdperkin/findfmt/issues/818),
   [#820](https://github.com/bdperkin/findfmt/issues/820)
@@ -1573,12 +1581,14 @@ natively on GitHub.
   [#790](https://github.com/bdperkin/findfmt/issues/790),
   [#791](https://github.com/bdperkin/findfmt/issues/791)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.2 | Open sub-issues: 5)* -
+  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.2 | Open sub-issues: 7)* -
   [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#795](https://github.com/bdperkin/findfmt/issues/795),
   [#796](https://github.com/bdperkin/findfmt/issues/796),
-  [#797](https://github.com/bdperkin/findfmt/issues/797)
+  [#797](https://github.com/bdperkin/findfmt/issues/797),
+  [#833](https://github.com/bdperkin/findfmt/issues/833),
+  [#834](https://github.com/bdperkin/findfmt/issues/834)
 - [ ] **[#798](https://github.com/bdperkin/findfmt/issues/798)** - [Epic] Comprehensive External & Internal
   Documentation Synchronization (v1.5.2) *(Milestone: v1.5.2 | Open sub-issues: 2)* -
   [#799](https://github.com/bdperkin/findfmt/issues/799),
@@ -1745,10 +1755,10 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 6           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 5           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
-| v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 25          |
+| v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                         | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                                       | 7           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                                  | 3           |

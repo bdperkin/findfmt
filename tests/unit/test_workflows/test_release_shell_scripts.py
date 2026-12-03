@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _write_executable(path: Path, content: str) -> Path:
@@ -38,7 +38,7 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
     tmp_path: Path,
 ) -> None:
     """Confirm verify_release_tag.sh enforces tag, commit SHA, CHANGELOG section, and 0 open issues."""
-    script_path = REPO_ROOT / "tools" / "verify_release_tag.sh"
+    script_path = REPO_ROOT / "tools" / "workflows" / "verify_release_tag.sh"
     fake_repo = tmp_path / "repo"
     (fake_repo / "tools").mkdir(parents=True)
     for helper in ("verify_release_version.py", "release_notes.py"):
@@ -158,7 +158,7 @@ def test_verify_container_image_script_checks_version_toolchains_and_rust_backen
     tmp_path: Path,
 ) -> None:
     """Confirm verify_container_image.sh checks --version, leaked build tools, and active Rust backend."""
-    script_path = REPO_ROOT / "tools" / "verify_container_image.sh"
+    script_path = REPO_ROOT / "tools" / "workflows" / "verify_container_image.sh"
     engine_stub = _write_executable(
         tmp_path / "docker_stub",
         "#!/bin/sh\n"

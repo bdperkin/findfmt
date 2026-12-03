@@ -167,10 +167,10 @@ matrix:
 ### 4.1. `CI Gate` Aggregation and Single-Tier Queue Policy
 
 A terminal `ci-gate` (`CI Gate`) job in `.github/workflows/ci.yml` runs with `if: always()` and verifies that
-every upstream job (`quality-gate`, `package-check`, `packaging-smoke-test`, `container-smoke-test`,
-`dependency-smoke-matrix`, and `test-matrix`) finishes with `result == 'success'`. Both `main` branch
-protection and `.github/mergify.yml` require `CI Gate` rather than individual per-OS or per-Python matrix cell
-names, preventing status-check drift when supported Python versions change.
+`quality-gate` and every reusable `workflow_call` suite (`packaging` in `_ci-packaging.yml`, `deps-container`
+in `_ci-deps-container.yml`, and `tests` in `_ci-tests.yml`) finish with `result == 'success'`. Both `main`
+branch protection and `.github/mergify.yml` require `CI Gate` rather than individual per-OS or per-Python
+matrix cell names, preventing status-check drift when supported Python versions change.
 
 Draft pull requests run `ubuntu-latest` cells only for fast iteration (`#730`), while marking a pull request
 ready for review triggers a full three-OS run (`ubuntu-latest`, `macos-latest`, and `windows-latest`) with at
@@ -193,12 +193,13 @@ by `tests/unit/test_python_support_policy.py`, so a partial update fails CI.
 
 1. Raise `requires-python` in `pyproject.toml`, remove the old Trove classifier, and raise ruff's
    `target-version`. Re-lock with `uv lock` and regenerate `.clusterfuzzlite/requirements.txt`.
-2. Remove the version from `test-matrix` in `.github/workflows/ci.yml` (updating `exclude` so `macos-latest`
-   and `windows-latest` test the new minimum and maximum versions), and remove compatibility code that only
-   the old version needed (`sys.version_info` guards and fallback imports). In `packaging-smoke-test` and
-   `dependency-smoke-matrix`, raise the minimum `python-version` and the Python that `pip` must refuse.
-   Because `main` branch protection and `.github/mergify.yml` gate on `CI Gate` (`#731`), no manual check-name
-   edits are needed in `.github/mergify.yml` or branch protection.
+2. Remove the version from `test-matrix` in `.github/workflows/_ci-tests.yml` (updating `exclude` so
+   `macos-latest` and `windows-latest` test the new minimum and maximum versions), and remove compatibility
+   code that only the old version needed (`sys.version_info` guards and fallback imports). In
+   `packaging-smoke-test` (`_ci-packaging.yml`) and `dependency-smoke-matrix` (`_ci-deps-container.yml`),
+   raise the minimum `python-version` and the Python that `pip` must refuse. Because `main` branch protection
+   and `.github/mergify.yml` gate on `CI Gate` (`#731`), no manual check-name edits are needed in
+   `.github/mergify.yml` or branch protection.
 3. Update the supported range in this guide, `docs/source/quality/index.md`, `CONTRIBUTING.md`, `SECURITY.md`,
    and `assets/social-preview.svg` (then regenerate the PNG), regenerate the documentation catalogs
    (`make -C docs intl-update`), and record the change as breaking in the changelog. Python 3.10 was dropped

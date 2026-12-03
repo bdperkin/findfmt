@@ -149,7 +149,7 @@ def test_container_and_ci_packaging_scripts_enforce_offline_hash_pinning() -> No
     smoke_lines = [
         line
         for line in _join_shell_continuations(
-            (ROOT / "tools" / "ci_packaging_smoke.sh").read_text(encoding="utf-8"),
+            (ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh").read_text(encoding="utf-8"),
         )
         if "pip install" in line
     ]
@@ -187,7 +187,7 @@ def test_security_md_documents_disclosure_sla_and_hybrid_rust_posture() -> None:
         "cargo-fuzz",
         "cargo-audit",
         "pip-audit",
-        "tools/ci_security_audit.sh",
+        "tools/workflows/ci_security_audit.sh",
     ):
         assert required in security_md, (
             f"SECURITY.md missing expected security governance detail: {required!r}"
@@ -196,8 +196,8 @@ def test_security_md_documents_disclosure_sla_and_hybrid_rust_posture() -> None:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub harness")
 def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> None:
-    """Verify tools/ci_security_audit.sh runs cargo audit, cargo deny check, and pip-audit (#597)."""
-    script_path = ROOT / "tools" / "ci_security_audit.sh"
+    """Verify tools/workflows/ci_security_audit.sh runs cargo audit, cargo deny check, and pip-audit."""
+    script_path = ROOT / "tools" / "workflows" / "ci_security_audit.sh"
     calls_log = tmp_path / "audit_calls.log"
     manifest = tmp_path / "Cargo.toml"
     lockfile = tmp_path / "Cargo.lock"

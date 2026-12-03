@@ -111,14 +111,14 @@ jobs:
             --prerelease "$PRERELEASE" \
             --fork-strategy "$FORK_STRATEGY"
       - name: Populate Global Gitignore to Verify Hermeticity
-        run: ./tools/ci_matrix_helpers.sh setup-hermetic-gitignore
+        run: ./tools/workflows/ci_matrix_helpers.sh setup-hermetic-gitignore
       - name: Run Pytest
         run: ./matrix_env/bin/pytest
       - name: Record Matrix Cell Result Summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-        run: ./tools/ci_matrix_helpers.sh record-summary
+        run: ./tools/workflows/ci_matrix_helpers.sh record-summary
       - name: Capture Dependency Tree on Failure
         if: failure()
-        run: ./tools/ci_matrix_helpers.sh capture-tree matrix_env
+        run: ./tools/workflows/ci_matrix_helpers.sh capture-tree matrix_env

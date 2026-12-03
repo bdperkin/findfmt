@@ -12,20 +12,19 @@ from typing import Any
 import pytest
 import yaml
 
+from tests.unit.conftest import load_ci_suite_jobs
+
 EXPECTED_UPSTREAM_ENV_MAP: dict[str, str] = {
     "quality-gate": "QUALITY_GATE_RESULT",
-    "package-check": "PACKAGE_CHECK_RESULT",
-    "packaging-smoke-test": "PACKAGING_SMOKE_RESULT",
-    "container-smoke-test": "CONTAINER_SMOKE_RESULT",
-    "dependency-smoke-matrix": "DEPENDENCY_SMOKE_RESULT",
-    "test-matrix": "TEST_MATRIX_RESULT",
-    "fallback-test-matrix": "FALLBACK_TEST_MATRIX_RESULT",
+    "packaging": "PACKAGING_RESULT",
+    "deps-container": "DEPS_CONTAINER_RESULT",
+    "tests": "TESTS_RESULT",
 }
 
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def _load_yaml_mapping(rel_path: str) -> dict[str, Any]:
@@ -63,7 +62,8 @@ def test_ci_gate_job_structure_and_upstream_coverage() -> None:
     assert gate.get("runs-on") == "ubuntu-latest"
     assert gate.get("timeout-minutes") == 5
     assert set(gate.get("needs", [])) == upstream_jobs
-    assert ci_jobs["test-matrix"].get("continue-on-error") == "${{ matrix.experimental || false }}"
+    suite_jobs = load_ci_suite_jobs()
+    assert suite_jobs["test-matrix"].get("continue-on-error") == "${{ matrix.experimental || false }}"
 
     step = _ci_gate_step()
     env_map = step.get("env")
@@ -100,26 +100,21 @@ def _resolve_bash_executable() -> str:
     [
         ({}, 0, ()),
         (
-            {"TEST_MATRIX_RESULT": "failure"},
+            {"TESTS_RESULT": "failure"},
             1,
-            ("Upstream job 'test-matrix' finished with result 'failure'.",),
+            ("Upstream job 'tests' finished with result 'failure'.",),
         ),
         (
-            {"FALLBACK_TEST_MATRIX_RESULT": "failure"},
+            {"PACKAGING_RESULT": "cancelled"},
             1,
-            ("Upstream job 'fallback-test-matrix' finished with result 'failure'.",),
+            ("Upstream job 'packaging' finished with result 'cancelled'.",),
         ),
         (
-            {"PACKAGING_SMOKE_RESULT": "cancelled"},
-            1,
-            ("Upstream job 'packaging-smoke-test' finished with result 'cancelled'.",),
-        ),
-        (
-            {"QUALITY_GATE_RESULT": "skipped", "CONTAINER_SMOKE_RESULT": "failure"},
+            {"QUALITY_GATE_RESULT": "skipped", "DEPS_CONTAINER_RESULT": "failure"},
             1,
             (
                 "Upstream job 'quality-gate' finished with result 'skipped'.",
-                "Upstream job 'container-smoke-test' finished with result 'failure'.",
+                "Upstream job 'deps-container' finished with result 'failure'.",
             ),
         ),
     ],

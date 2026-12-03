@@ -230,30 +230,35 @@ def _executable_lines(run_block: str) -> list[str]:
 
 
 def test_ci_workflow_exercises_both_expect_rust_and_pure_python_smoke_flags() -> None:
-    """Verify ci.yml smoke-tests native wheels/sdist with --expect-rust and pure wheels with --pure-python."""
-    ci = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    """Verify CI smoke-tests native wheels/sdist with --expect-rust and pure wheels with --pure-python."""
+    ci = yaml.safe_load(
+        (REPO_ROOT / ".github" / "workflows" / "_ci-packaging.yml").read_text(encoding="utf-8"),
+    )
     pure_step = next(
         s for s in ci["jobs"]["package-check"]["steps"] if "pure-Python wheel" in str(s.get("name", ""))
     )
     assert "if" not in pure_step
     assert _executable_lines(str(pure_step["run"])) == [
-        './tools/ci_packaging_smoke.sh pure-wheel "$RUNNER_TEMP"',
+        './tools/workflows/ci_packaging_smoke.sh pure-wheel "$RUNNER_TEMP"',
     ]
 
     smoke_steps = {str(s.get("name", "")): s for s in ci["jobs"]["packaging-smoke-test"]["steps"]}
     wheel_step = smoke_steps["Install and Smoke-Test the Installed Wheel"]
     assert "if" not in wheel_step
     assert _executable_lines(str(wheel_step["run"])) == [
-        './tools/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl',
+        './tools/workflows/ci_packaging_smoke.sh wheel --python "$PYTHON_VERSION" --env smoke_env dist/*.whl',
     ]
 
     sdist_step = smoke_steps["Install and Smoke-Test the Source Distribution"]
     assert sdist_step.get("if") == "runner.os == 'Linux'"
     assert _executable_lines(str(sdist_step["run"])) == [
-        './tools/ci_packaging_smoke.sh sdist --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz',
+        (
+            "./tools/workflows/ci_packaging_smoke.sh sdist"
+            ' --python "$PYTHON_VERSION" --env sdist_env dist/*.tar.gz'
+        ),
     ]
 
-    helper_text = (REPO_ROOT / "tools" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
+    helper_text = (REPO_ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
     assert '"$venv_py" "$smoke_script" --wheel "$pure_whl" --pure-python' in helper_text
     assert '"$venv_py" "$smoke_script" --wheel "$OPT_ARCHIVE" --expect-rust' in helper_text
     assert '"$venv_py" "$smoke_script" --sdist "$OPT_ARCHIVE" --expect-rust' in helper_text

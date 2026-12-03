@@ -1,0 +1,92 @@
+---
+name: CI Dependencies & Container
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  container-smoke-test:
+    name: Container Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        with:
+          components: clippy,llvm-tools-preview,rustfmt
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: findfmt_rs
+      - name: Install dependencies
+        run: uv sync --locked --all-groups
+      - name: Build the Image from a Wheel and Test It
+        env:
+          FINDFMT_CONTAINER_TESTS: '1'
+        run: uv run pytest tests/integration/test_container.py --no-cov -v
+  dependency-smoke-matrix:
+    name: Dependency Smoke Matrix (${{ matrix.resolution }} - ${{ matrix.prerelease }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - resolution: lowest-direct
+            prerelease: disallow
+          - resolution: highest
+            prerelease: allow
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: true
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          # Verify dependency floors on the minimum supported Python (#325).
+          python-version: '3.11'
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca  # stable
+        with:
+          components: clippy,llvm-tools-preview,rustfmt
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: findfmt_rs
+      - name: Create Clean Virtual Environment
+        run: uv venv --python 3.11 smoke_env
+      - name: Install Dependencies (${{ matrix.resolution }} / ${{ matrix.prerelease }})
+        run: >-
+          uv pip install --python smoke_env --group test -e .
+          --resolution ${{ matrix.resolution }} --prerelease ${{ matrix.prerelease }}
+      - name: Populate Global Gitignore to Verify Hermeticity
+        run: ./tools/workflows/ci_matrix_helpers.sh setup-hermetic-gitignore
+      - name: Run Pytest
+        run: ./smoke_env/bin/pytest
+      - name: Capture Dependency Tree on Failure
+        if: failure()
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+          PRERELEASE: ${{ matrix.prerelease }}
+        run: ./tools/workflows/ci_matrix_helpers.sh capture-tree smoke_env
