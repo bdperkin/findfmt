@@ -3,23 +3,25 @@ name: Documentation Preview Links
 
 on:
   # zizmor: ignore[dangerous-triggers] -- posts sticky preview links via REST API without code checkout
-  pull_request_target:
-    branches:
-      - main
+  workflow_run:
+    workflows:
+      - PR Title Lint
     types:
-      - opened
-      - synchronize
-      - reopened
+      - completed
 
 permissions: {}
 
 concurrency:
-  group: docs-preview-${{ github.event.pull_request.number }}
+  group: >-
+    docs-preview-${{ github.event.workflow_run.head_repository.full_name ||
+    github.event.workflow_run.id }}-${{ github.event.workflow_run.head_branch }}-${{
+    github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
   comment-preview-links:
     name: Post Documentation Preview Links
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -30,7 +32,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           RTD_SLUG: ${{ vars.READTHEDOCS_SLUG || 'findfmt' }}
         run: |-
           python3 - <<'PY'
@@ -51,11 +55,15 @@ jobs:
           }
 
           repo = os.environ["REPO"]
-          pr_num = int(os.environ["PR_NUMBER"])
+          head_owner = os.environ.get("HEAD_OWNER", "").strip()
+          head_branch = os.environ.get("HEAD_BRANCH", "").strip()
+          head_sha = os.environ.get("HEAD_SHA", "").strip()
           slug = os.environ.get("RTD_SLUG", "").strip() or "findfmt"
           if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
               print(f"::error::Invalid READTHEDOCS_SLUG: {slug!r}", file=sys.stderr)
               sys.exit(1)
+          if not (head_owner and head_branch and head_sha):
+              sys.exit(0)
 
           def gh_json(args: list[str], payload: dict[str, str] | None = None) -> object:
               cmd = ["gh", "api", *args]
@@ -66,89 +74,105 @@ jobs:
                   sys.exit(proc.returncode)
               return json.loads(proc.stdout) if proc.stdout.strip() else None
 
-          pages = gh_json(["--paginate", "--slurp", f"repos/{repo}/pulls/{pr_num}/files"])
-          files = [item for page in (pages if isinstance(pages, list) else []) for item in page]
+          def sanitize_cell(value: str) -> str:
+              return value.replace("\r", "").replace("\n", "").replace("|", "\\|").replace("`", "")
 
-          docs_touched = False
-          page_entries: list[tuple[str, str]] = []
-          for entry in files:
-              filename = str(entry.get("filename", ""))
-              status = str(entry.get("status", ""))
-              if (
-                  filename == ".readthedocs.yaml"
-                  or filename.startswith("docs/source/")
-                  or filename in INCLUDED_PAGES
-              ):
-                  docs_touched = True
-              if status == "removed":
-                  continue
-              if filename in INCLUDED_PAGES:
-                  page_entries.append((filename, INCLUDED_PAGES[filename]))
-                  continue
-              if not filename.startswith("docs/source/"):
-                  continue
-              rel = filename.removeprefix("docs/source/")
-              if rel.startswith(("_static/", "_templates/", "locale/")):
-                  continue
-              if PurePosixPath(rel).suffix in {".md", ".rst"}:
-                  html_rel = PurePosixPath(rel).with_suffix(".html").as_posix()
-                  page_entries.append((filename, html_rel))
+          def sync_pr(pr_num: int) -> None:
+              pages = gh_json(["--paginate", "--slurp", f"repos/{repo}/pulls/{pr_num}/files"])
+              files = [item for page in (pages if isinstance(pages, list) else []) for item in page]
 
-          page_entries = sorted(set(page_entries))
+              docs_touched = False
+              page_entries: list[tuple[str, str]] = []
+              for entry in files:
+                  filename = str(entry.get("filename", ""))
+                  status = str(entry.get("status", ""))
+                  if (
+                      filename == ".readthedocs.yaml"
+                      or filename.startswith("docs/source/")
+                      or filename in INCLUDED_PAGES
+                  ):
+                      docs_touched = True
+                  if status == "removed":
+                      continue
+                  if filename in INCLUDED_PAGES:
+                      page_entries.append((filename, INCLUDED_PAGES[filename]))
+                      continue
+                  if not filename.startswith("docs/source/"):
+                      continue
+                  rel = filename.removeprefix("docs/source/")
+                  if rel.startswith(("_static/", "_templates/", "locale/")):
+                      continue
+                  if PurePosixPath(rel).suffix in {".md", ".rst"}:
+                      html_rel = PurePosixPath(rel).with_suffix(".html").as_posix()
+                      page_entries.append((filename, html_rel))
 
-          comment_pages = gh_json(["--paginate", "--slurp", f"repos/{repo}/issues/{pr_num}/comments"])
-          comments = [c for page in (comment_pages if isinstance(comment_pages, list) else []) for c in page]
-          existing = next(
-              (
-                  c
-                  for c in comments
-                  if MARKER in str(c.get("body", ""))
-                  and str((c.get("user") or {}).get("login", "")) in BOT_LOGINS
-              ),
-              None,
-          )
+              page_entries = sorted(set(page_entries))
 
-          if not docs_touched:
-              if existing is not None:
-                  gh_json(["-X", "DELETE", f"repos/{repo}/issues/comments/{existing['id']}"])
-              sys.exit(0)
-
-          base_url = f"https://{slug}--{pr_num}.org.readthedocs.build/en/{pr_num}"
-          lines = [
-              MARKER,
-              "### 📚 Documentation Preview",
-              "",
-              f"- **Live Site Root:** [{base_url}/]({base_url}/)",
-              "",
-          ]
-          if page_entries:
-              lines.extend(["| Source File | Preview Page |", "| :--- | :--- |"])
-              for src_file, html_rel in page_entries:
-                  safe_src = src_file.replace("\r", "").replace("\n", "").replace("|", "\\|").replace("`", "")
-                  safe_label = html_rel.replace("\r", "").replace("\n", "").replace("|", "\\|").replace("`", "")
-                  encoded_rel = quote(html_rel, safe="/")
-                  lines.append(f"| `{safe_src}` | [`{safe_label}`]({base_url}/{encoded_rel}) |")
-              lines.append("")
-          else:
-              lines.extend(
-                  [
-                      "_Documentation build configuration or shared assets changed; "
-                      "verify rendering from the site root above._",
-                      "",
-                  ]
+              comment_pages = gh_json(["--paginate", "--slurp", f"repos/{repo}/issues/{pr_num}/comments"])
+              comments = [
+                  c for page in (comment_pages if isinstance(comment_pages, list) else []) for c in page
+              ]
+              existing = next(
+                  (
+                      c
+                      for c in comments
+                      if MARKER in str(c.get("body", ""))
+                      and str((c.get("user") or {}).get("login", "")) in BOT_LOGINS
+                  ),
+                  None,
               )
-          lines.append("_Preview URLs become active once the Read the Docs pull request build completes._")
-          body = "\n".join(lines)
 
-          if existing is not None:
-              if str(existing.get("body", "")) != body:
-                  gh_json(
-                      ["-X", "PATCH", f"repos/{repo}/issues/comments/{existing['id']}", "--input", "-"],
-                      {"body": body},
+              if not docs_touched:
+                  if existing is not None:
+                      gh_json(["-X", "DELETE", f"repos/{repo}/issues/comments/{existing['id']}"])
+                  return
+
+              base_url = f"https://{slug}--{pr_num}.org.readthedocs.build/en/{pr_num}"
+              lines = [
+                  MARKER,
+                  "### 📚 Documentation Preview",
+                  "",
+                  f"- **Live Site Root:** [{base_url}/]({base_url}/)",
+                  "",
+              ]
+              if page_entries:
+                  lines.extend(["| Source File | Preview Page |", "| :--- | :--- |"])
+                  for src_file, html_rel in page_entries:
+                      safe_src = sanitize_cell(src_file)
+                      safe_label = sanitize_cell(html_rel)
+                      encoded_rel = quote(html_rel, safe="/")
+                      lines.append(f"| `{safe_src}` | [`{safe_label}`]({base_url}/{encoded_rel}) |")
+                  lines.append("")
+              else:
+                  lines.extend(
+                      [
+                          "_Documentation build configuration or shared assets changed; "
+                          "verify rendering from the site root above._",
+                          "",
+                      ]
                   )
-          else:
-              gh_json(
-                  ["-X", "POST", f"repos/{repo}/issues/{pr_num}/comments", "--input", "-"],
-                  {"body": body},
+              lines.append(
+                  "_Preview URLs become active once the Read the Docs pull request build completes._"
               )
+              body = "\n".join(lines)
+
+              if existing is not None:
+                  if str(existing.get("body", "")) != body:
+                      comment_url = f"repos/{repo}/issues/comments/{existing['id']}"
+                      gh_json(["-X", "PATCH", comment_url, "--input", "-"], {"body": body})
+              else:
+                  comments_url = f"repos/{repo}/issues/{pr_num}/comments"
+                  gh_json(["-X", "POST", comments_url, "--input", "-"], {"body": body})
+
+          head_ref = quote(f"{head_owner}:{head_branch}", safe=":")
+          pulls_url = f"repos/{repo}/pulls?state=open&base=main&head={head_ref}&per_page=100"
+          pr_pages = gh_json(["--paginate", "--slurp", pulls_url])
+          matching_prs = [
+              int(pr["number"])
+              for page in (pr_pages if isinstance(pr_pages, list) else [])
+              for pr in page
+              if isinstance(pr, dict) and str((pr.get("head") or {}).get("sha", "")) == head_sha
+          ]
+          for matched_pr_num in matching_prs:
+              sync_pr(matched_pr_num)
           PY

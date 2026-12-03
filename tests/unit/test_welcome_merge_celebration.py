@@ -1,8 +1,7 @@
-"""Unit tests for celebrate-first-merged-pr logic in .github/workflows/welcome.yml (#635)."""
+"""Unit tests for celebrate-first-merged-pr logic in .github/workflows/welcome.yml (#635, #828)."""
 
 from __future__ import annotations
 
-import io
 import json
 import os
 import subprocess
@@ -11,11 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import coverage
 import pytest
-import yaml
+
+from tests.unit.conftest import assert_full_script_branch_coverage, extract_workflow_python_script
 
 RunOutcome = tuple[subprocess.CompletedProcess[str], list[dict[str, Any]]]
+DEFAULT_SHA = "d" * 40
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,8 @@ class FakeMergeSetup:
 
     gql_pages: list[Any]
     comment_pages: list[list[dict[str, Any]]]
+    assoc_pages: list[list[Any]] | None = None
+    commit_sha: str = DEFAULT_SHA
     pr_author: str = "alice-dev"
     pr_number: str = "635"
     pr_merged_at: str = "2026-11-18T12:00:00Z"
@@ -40,34 +42,6 @@ class CelebrateSuiteResult:
     workflow_py: Path
 
 
-def _repo_root() -> Path:
-    """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
-
-
-def _load_yaml(rel_path: str) -> dict[str, Any]:
-    """Load and parse a YAML mapping relative to repository root."""
-    path = _repo_root() / rel_path
-    assert path.is_file(), f"Missing YAML file at {path}"
-    with path.open(encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-
-    assert isinstance(data, dict), f"{rel_path} must parse to a YAML mapping"
-    return data
-
-
-def _extract_celebrate_python_script() -> str:
-    """Extract the embedded Python script from celebrate-first-merged-pr in welcome.yml."""
-    wf = _load_yaml(".github/workflows/welcome.yml")
-    step = wf["jobs"]["celebrate-first-merged-pr"]["steps"][0]
-    run_script = str(step.get("run", ""))
-    assert "${{" not in run_script, "Untrusted inputs must not be interpolated directly in run:"
-    lines = run_script.strip().splitlines()
-    assert lines[0].strip().startswith("python3 - <<'PY'")
-    assert lines[-1].strip() == "PY"
-    return "\n".join(lines[1:-1])
-
-
 def _run_celebrate_script(
     case_dir: Path,
     setup: FakeMergeSetup,
@@ -81,9 +55,19 @@ def _run_celebrate_script(
     log_file = case_dir / "gh_mutations.jsonl"
     harness_py = case_dir / "harness.py"
 
+    default_assoc = [
+        [
+            {
+                "number": int(setup.pr_number),
+                "merged_at": setup.pr_merged_at,
+                "user": {"login": setup.pr_author, "type": "User"},
+            },
+        ],
+    ]
     state_file.write_text(
         json.dumps(
             {
+                "assoc": setup.assoc_pages if setup.assoc_pages is not None else default_assoc,
                 "gql_pages": setup.gql_pages,
                 "gql_idx": 0,
                 "comments": setup.comment_pages,
@@ -130,6 +114,9 @@ def _fake_run(cmd, *, input=None, capture_output=False, text=False, check=False)
         with log_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({{"method": method, "endpoint": target, "body": body}}) + "\\n")
         return subprocess.CompletedProcess(cmd, 0, stdout=state["post_stdout"], stderr="")
+    endpoint = [a for a in rest if "/" in a][0]
+    if "/commits/" in endpoint and "/pulls" in endpoint:
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(state["assoc"]), stderr="")
     return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(state["comments"]), stderr="")
 
 
@@ -156,9 +143,7 @@ finally:
         **clean_env,
         "GH_TOKEN": "test-token",
         "REPO": "bdperkin/findfmt",
-        "PR_NUMBER": setup.pr_number,
-        "PR_AUTHOR": setup.pr_author,
-        "PR_MERGED_AT": setup.pr_merged_at,
+        "COMMIT_SHA": setup.commit_sha,
     }
     proc = subprocess.run(
         [sys.executable, str(harness_py)],
@@ -182,6 +167,22 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
             pr_number="635",
             pr_merged_at="2026-11-18T12:00:00Z",
             post_stdout="",
+            assoc_pages=[
+                [
+                    None,
+                    {"number": 634, "merged_at": None, "user": {"login": "alice-dev", "type": "User"}},
+                    {
+                        "number": 636,
+                        "merged_at": "2026-11-18T12:00:00Z",
+                        "user": {"login": "dependabot[bot]", "type": "Bot"},
+                    },
+                    {
+                        "number": 635,
+                        "merged_at": "2026-11-18T12:00:00Z",
+                        "user": {"login": "alice-dev", "type": "User"},
+                    },
+                ],
+            ],
             gql_pages=[
                 {
                     "pageInfo": {"hasNextPage": True, "endCursor": "cur1"},
@@ -249,6 +250,7 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
                 ],
             ],
         ),
+        "bad_sha": FakeMergeSetup(gql_pages=[], comment_pages=[], commit_sha="not-a-sha"),
         "bad": FakeMergeSetup(gql_pages=[], comment_pages=[], pr_author="bad login!"),
         "err": FakeMergeSetup(gql_pages=[], comment_pages=[], fail_rc=5),
     }
@@ -260,7 +262,11 @@ def celebrate_suite(tmp_path_factory: pytest.TempPathFactory) -> CelebrateSuiteR
     suite_dir = tmp_path_factory.mktemp("celebrate_suite").resolve()
     workflow_py = suite_dir / "celebrate_script.py"
     cov_data = suite_dir / ".coverage"
-    workflow_py.write_text(_extract_celebrate_python_script(), encoding="utf-8")
+    script_text = extract_workflow_python_script(
+        ".github/workflows/welcome.yml",
+        "celebrate-first-merged-pr",
+    )
+    workflow_py.write_text(script_text, encoding="utf-8")
 
     runs = {
         name: _run_celebrate_script(
@@ -288,17 +294,15 @@ def test_celebrate_skips_earlier_merges_existing_comments_and_errors(
     celebrate_suite: CelebrateSuiteResult,
 ) -> None:
     """Verify earlier merges, missing-mergedAt fallback, non-dict nodes, duplicates, and errors (#635)."""
-    proc_second, mut_second = celebrate_suite.runs["second_pr"]
-    assert proc_second.returncode == 0
-    assert mut_second == []
+    for skipped in ("second_pr", "missing_merged_at_and_non_dict", "dup"):
+        proc_skip, mut_skip = celebrate_suite.runs[skipped]
+        assert proc_skip.returncode == 0
+        assert mut_skip == []
 
-    proc_fallback, mut_fallback = celebrate_suite.runs["missing_merged_at_and_non_dict"]
-    assert proc_fallback.returncode == 0
-    assert mut_fallback == []
-
-    proc_dup, mut_dup = celebrate_suite.runs["dup"]
-    assert proc_dup.returncode == 0
-    assert mut_dup == []
+    proc_bad_sha, mut_bad_sha = celebrate_suite.runs["bad_sha"]
+    assert proc_bad_sha.returncode == 1
+    assert "Invalid COMMIT_SHA" in proc_bad_sha.stderr
+    assert mut_bad_sha == []
 
     proc_bad, mut_bad = celebrate_suite.runs["bad"]
     assert proc_bad.returncode == 1
@@ -315,13 +319,4 @@ def test_celebrate_embedded_script_100_percent_branch_coverage(
     celebrate_suite: CelebrateSuiteResult,
 ) -> None:
     """Enforce 100% statement and branch coverage on the embedded celebrate-first-merged-pr script (#635)."""
-    cov = coverage.Coverage(
-        data_file=str(celebrate_suite.cov_data),
-        branch=True,
-        config_file=False,
-        include=[str(celebrate_suite.workflow_py)],
-    )
-    cov.combine()
-    report_buf = io.StringIO()
-    total = cov.report(file=report_buf, show_missing=True)
-    assert total == 100.0, report_buf.getvalue()
+    assert_full_script_branch_coverage(celebrate_suite.cov_data, celebrate_suite.workflow_py)
