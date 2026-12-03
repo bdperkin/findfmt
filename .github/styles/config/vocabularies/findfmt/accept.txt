@@ -41,6 +41,7 @@
 (?i)crowdin
 (?i)cves
 (?i)cyclomatic
+(?i)cyclonedx
 (?i)deduplicate
 (?i)deduplicated
 (?i)deduplicates
@@ -84,6 +85,7 @@
 (?i)hostname
 (?i)hostnames
 (?i)i18n
+(?i)iac
 (?i)iec
 (?i)inline
 (?i)inode
@@ -168,6 +170,8 @@
 (?i)saas
 (?i)sanitization
 (?i)sarif
+(?i)sbom
+(?i)sboms
 (?i)schemastore
 (?i)scorecard
 (?i)sdist
@@ -215,12 +219,14 @@
 (?i)tracebacks
 (?i)transliterate
 (?i)transliterates
+(?i)trivy
 (?i)truthy
 (?i)tty
 (?i)ttys
 (?i)ty
 (?i)typer
 (?i)unapproved
+(?i)unfixed
 (?i)unpatched
 (?i)unreviewed
 (?i)untranslated

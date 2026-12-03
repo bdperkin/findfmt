@@ -189,6 +189,24 @@ All pull requests must satisfy our quality gate before merging:
   ```
   Suppress accepted `zizmor` risks inline with `# zizmor: ignore[<audit>] -- <reason>`; every suppression must
   include a justification comment after `--`.
+- **Vulnerability, IaC, Container & SBOM Scanning (Trivy)**: GitHub Actions runs
+  [Aqua Security Trivy](https://github.com/aquasecurity/trivy) across repository lockfiles, `Dockerfile`/IaC
+  misconfigurations, secrets, and licenses in `.github/workflows/trivy.yml` (uploading SARIF to GitHub Code
+  Scanning and validating a CycloneDX JSON SBOM via `tools/workflows/verify_cyclonedx_sbom.py`), and scans
+  built container images plus CycloneDX image SBOMs in `.github/workflows/_ci-deps-container.yml` and
+  `.github/workflows/release.yml` using `.trivyignore.yaml`. Because Trivy is a standalone Go binary that
+  downloads an online vulnerability database rather than a PyPI package, it is kept optional locally rather
+  than mandated in `pre-commit` or `tools/verify_quality.py`; run it locally via `trivy` or a container
+  runtime:
+  ```bash
+  trivy fs --scanners vuln,misconfig,secret,license --severity HIGH,CRITICAL \
+    --skip-dirs .git,.venv,findfmt_rs/target --ignorefile .trivyignore.yaml .
+  trivy image --scanners vuln,misconfig,secret,license --severity HIGH,CRITICAL \
+    --ignore-unfixed --ignorefile .trivyignore.yaml findfmt:verify
+  ```
+  When triaging findings in `.trivyignore.yaml`, scope rule exceptions narrowly with `paths:`, document the
+  technical justification in `statement:`, and attach an explicit `expired_at: YYYY-MM-DD` review date to any
+  temporary `vulnerabilities:` suppression.
 - **Public API Snapshot**: `tests/unit/test_api_surface.py` fails when a name in any module's `__all__` (or
   its signature) changes. For intentional changes, regenerate the snapshot and record the change in
   `CHANGELOG.md` (see the API stability policy in the documentation):
@@ -322,9 +340,9 @@ git commit -s -m "feat: add support for MIME categories"
    ```
 4. **Code Review & Quality Gates**:
    - Every PR triggers our full automated CI suite (Linux, macOS, Windows across Python 3.11–3.15, 100% test
-     and branch coverage, strict `ty` type checking, pre-commit suite, CodeQL, zizmor, ClusterFuzzLite, Vale
-     prose linting, and dependency review) and automated AI review via CodeRabbit (`.coderabbit.yaml`). All
-     status checks must pass before merging.
+     and branch coverage, strict `ty` type checking, pre-commit suite, CodeQL, Trivy, zizmor, ClusterFuzzLite,
+     Vale prose linting, and dependency review) and automated AI review via CodeRabbit (`.coderabbit.yaml`).
+     All status checks must pass before merging.
    - **Draft PR Fast-Iteration Path**: Opening a Draft PR (`gh pr create --draft`) runs the fast
      `ubuntu-latest` CI suite alongside automated CodeRabbit AI review (`reviews.auto_review.drafts: true` in
      `.coderabbit.yaml`) while skipping `macos-latest` and `windows-latest` matrix builds during rapid push

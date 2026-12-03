@@ -16,8 +16,7 @@ permissions:
   contents: read
 
 env:
-  # The tag being released: the workflow_dispatch input, or the pushed tag (#327).
-  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}  # Pushed tag or workflow_dispatch input (#327)
 
 jobs:
   verify-release:
@@ -73,8 +72,7 @@ jobs:
         run: uv sync --locked --all-groups
       - name: Build Distributions via uv
         env:
-          # Ship a universal pure-Python wheel alongside sdist until cross-platform maturin wheels land (#598).
-          HATCH_MATURIN_DISABLE: '1'
+          HATCH_MATURIN_DISABLE: '1'  # Pure-Python wheel alongside sdist until maturin wheels land (#598)
         run: uv build
       - name: Verify Built Version Matches Release Tag
         run: python tools/verify_release_version.py --tag "$RELEASE_TAG" --dist dist
@@ -116,8 +114,7 @@ jobs:
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
-          # Allows re-running a release that failed after the TestPyPI upload.
-          skip-existing: true
+          skip-existing: true  # Allow re-running a release that failed after TestPyPI upload
   publish-pypi:
     name: Publish to Production PyPI
     needs:
@@ -200,12 +197,11 @@ jobs:
       - build-distributions
       - publish-pypi
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
-      # Sigstore signing of the image's build provenance attestation (#328).
-      id-token: write
+      id-token: write  # Sigstore signing of provenance and CycloneDX SBOM attestations (#328)
       attestations: write
     steps:
       - name: Checkout Code
@@ -221,23 +217,6 @@ jobs:
           path: dist
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
-      - name: Build Image for Verification
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
-        with:
-          context: .
-          file: Dockerfile
-          load: true
-          tags: findfmt:verify
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      - name: Verify Image Version and Contents
-        run: ./tools/workflows/verify_container_image.sh findfmt:verify "$RELEASE_TAG"
-      - name: Log in to GitHub Container Registry (GHCR)
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Extract Metadata for Docker
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6.2.0
@@ -247,6 +226,35 @@ jobs:
             type=semver,pattern={{version}},value=${{ env.RELEASE_TAG }}
             type=semver,pattern={{major}}.{{minor}},value=${{ env.RELEASE_TAG }}
             type=raw,value=latest
+      - name: Build Image for Verification
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          tags: findfmt:verify
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+      - name: Verify Image Version and Contents
+        run: ./tools/workflows/verify_container_image.sh findfmt:verify "$RELEASE_TAG"
+      - name: Scan Container Image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: image
+          image-ref: findfmt:verify
+          scanners: vuln,misconfig,secret,license
+          severity: HIGH,CRITICAL
+          ignore-unfixed: 'true'
+          exit-code: '1'
+          cache-dir: ${{ runner.temp }}/trivy-cache
+          trivyignores: .trivyignore.yaml
+          version: v0.76.2
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and Push Docker Image
         id: push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
@@ -260,9 +268,30 @@ jobs:
           sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Generate Container CycloneDX SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ghcr.io/bdperkin/findfmt@${{ steps.push.outputs.digest }}
+          format: cyclonedx
+          output: ${{ runner.temp }}/findfmt-image.cdx.json
+          cache-dir: ${{ runner.temp }}/trivy-cache
+          trivyignores: .trivyignore.yaml
+          version: v0.76.2
+      - name: Verify Container CycloneDX SBOM
+        run: >-
+          python3 -m tools.workflows.verify_cyclonedx_sbom "$RUNNER_TEMP/findfmt-image.cdx.json"
+          --require-package findfmt
       - name: Attest Build Provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
         with:
           subject-name: ghcr.io/bdperkin/findfmt
           subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - name: Attest Container CycloneDX SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-name: ghcr.io/bdperkin/findfmt
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: ${{ runner.temp }}/findfmt-image.cdx.json
           push-to-registry: true
