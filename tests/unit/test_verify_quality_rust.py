@@ -115,12 +115,16 @@ def test_quality_steps_include_cargo_fmt_check_and_clippy_alongside_ruff_and_ty(
 
 
 def test_prepare_step_execution_resolves_rustup_cargo_path(tmp_path: Path) -> None:
-    """Verify prepare_step_execution prepends ~/.cargo/bin for cargo commands only."""
-    py_argv, py_env = prepare_step_execution(("uv", "run", "ruff", "check"), home_dir=tmp_path)
+    """Verify prepare_step_execution prepends ~/.cargo/bin for cargo commands when not on GHA."""
+    py_argv, py_env = prepare_step_execution(
+        ("uv", "run", "ruff", "check"),
+        home_dir=tmp_path,
+        base_env={"PATH": "/usr/bin"},
+    )
     assert py_argv == ["uv", "run", "ruff", "check"]
     assert py_env is None
 
-    empty_argv, empty_env = prepare_step_execution((), home_dir=tmp_path)
+    empty_argv, empty_env = prepare_step_execution((), home_dir=tmp_path, base_env={"PATH": "/usr/bin"})
     assert empty_argv == []
     assert empty_env is None
 
