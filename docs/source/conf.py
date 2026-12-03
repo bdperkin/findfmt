@@ -3,20 +3,25 @@
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import sys
 from pathlib import Path
 from typing import Protocol, cast
 
-# Ensure package is importable for autodoc
-sys.path.insert(0, str(Path("../..").resolve() / "src"))
+_DOCS_SOURCE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(_DOCS_SOURCE_DIR / "_ext"))
+# Fall back to the local src/ tree only when findfmt is not already installed in the active
+# environment so non-editable wheel installations keep site-packages findfmt._rust_ext visible (#770).
+if importlib.util.find_spec("findfmt") is None:
+    sys.path.insert(0, str(_DOCS_SOURCE_DIR.parents[1] / "src"))
 
-from findfmt import __version__
+_pkg_version = str(importlib.import_module("findfmt").__version__)
 
 project = "findfmt"
 copyright = "Brandon Perkins"
 author = "Brandon Perkins"
-version = __version__
-release = __version__
+version = _pkg_version
+release = _pkg_version
 
 extensions = [
     "myst_parser",
@@ -25,6 +30,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx_copybutton",
     "sphinxcontrib.typer",
+    "rust_autodoc",
 ]
 
 source_suffix = {
@@ -183,6 +189,7 @@ nitpick_ignore_regex = [
     (r"py:class", r"^(?:abc|collections\.abc|enum|gettext|nt|os|pathlib|posix|types|typer|_click)\..*"),
     (r"py:class", r"^(?:Callable|Console|Iterable|Iterator|ModuleType|Pager|Path|PathSpecType|PurePath)$"),
     (r"py:class", r"^tuple\[.*"),
+    (r"py:class", r"^findfmt\.formatters\.base\._MetadataFormatterBase$"),
     (r"py:class", r"^findfmt\.traversal\.sorting\._SortChunk$"),
     (r"py:exc", r"^typer\..*"),
 ]

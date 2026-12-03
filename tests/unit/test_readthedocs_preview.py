@@ -37,13 +37,14 @@ def test_readthedocs_yaml_and_pre_commit_hook() -> None:
 
     build = rtd.get("build", {})
     assert build.get("os") == "ubuntu-24.04"
-    assert build.get("tools") == {"python": "3.14"}
+    assert build.get("tools") == {"python": "3.14", "rust": "latest"}
 
     jobs = build.get("jobs", {})
     assert any("uv venv" in cmd for cmd in jobs.get("create_environment", []))
     install_cmds = jobs.get("install", [])
     assert len(install_cmds) == 1
     assert "uv sync --locked --no-default-groups --group docs" in install_cmds[0]
+    assert "HATCH_MATURIN_DISABLE" not in install_cmds[0]
 
     sphinx_cfg = rtd.get("sphinx", {})
     assert sphinx_cfg == {

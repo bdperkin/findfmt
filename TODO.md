@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 294 Closed Issues | 99 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 295 Closed Issues | 98 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -46,7 +46,7 @@
 > under `#595` in v1.4.4, expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends `#810`-`#814`
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
-> `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`)
+> `#821`, `#596`, and `#828`; 2026-12-03 closed `#750` and `#770`)
 
 ______________________________________________________________________
 
@@ -899,6 +899,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#750](https://github.com/bdperkin/findfmt/issues/750)** - Evaluate dedicated GitHub Actions
   counterparts for implemented pre-commit hooks (Closed: 2026-12-03 via PR
   [#831](https://github.com/bdperkin/findfmt/pull/831))
+- [x] **[#770](https://github.com/bdperkin/findfmt/issues/770)** - docs(rust): generate Sphinx API docs for
+  PyO3 findfmt.\_rust_ext on GitHub Pages and Read the Docs (Closed: 2026-12-03 via PR
+  [#832](https://github.com/bdperkin/findfmt/pull/832))
 
 ______________________________________________________________________
 
@@ -974,13 +977,6 @@ when picking up work.
   and extracted first.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#770](https://github.com/bdperkin/findfmt/issues/770)** - docs(rust): generate Sphinx API docs for
-  PyO3 findfmt.\_rust_ext on GitHub Pages and Read the Docs *(Epic:
-  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
-  | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Compiles `findfmt._rust_ext` in
-  `.github/workflows/docs.yml` and `.readthedocs.yaml` (`build.tools.rust`) and renders Rust PyO3
-  `#[pyfunction]` and `#[pyclass]` docstrings in Sphinx API reference documentation.
 
 - [ ] **[#771](https://github.com/bdperkin/findfmt/issues/771)** - ci(workflows): decompose monolithic
   .github/workflows/ci.yml into modular workflows *(Epic:
@@ -1544,8 +1540,7 @@ natively on GitHub.
 
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 6)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
-  [#770](https://github.com/bdperkin/findfmt/issues/770),
+  sub-issues: 5)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
   [#771](https://github.com/bdperkin/findfmt/issues/771),
   [#773](https://github.com/bdperkin/findfmt/issues/773),
   [#818](https://github.com/bdperkin/findfmt/issues/818),
@@ -1750,7 +1745,7 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 7           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 6           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 25          |
