@@ -149,11 +149,11 @@ def test_cliff_toml_unreleased_heading_and_conventional_commit_parity() -> None:
 
     assert _match_cliff_parser(parsers, "sec(ci): pin workflow actions") == {
         "message": "^sec",
-        "group": "<!-- 7 -->Security",
+        "group": "<!-- 07 -->Security",
     }
     assert _match_cliff_parser(parsers, "build(wheel): configure abi3 target") == {
         "message": "^build",
-        "group": "<!-- 8 -->Build & Packaging",
+        "group": "<!-- 08 -->Build & Packaging",
     }
     assert _match_cliff_parser(parsers, "chore(release): prepare v1.4.4") == {
         "message": r"^chore\(release\)",
@@ -161,7 +161,7 @@ def test_cliff_toml_unreleased_heading_and_conventional_commit_parity() -> None:
     }
     assert _match_cliff_parser(parsers, "chore(deps): bump ruff") == {
         "message": r"^chore\(deps\)",
-        "group": "<!-- 9 -->Dependencies",
+        "group": "<!-- 09 -->Dependencies",
     }
     assert _match_cliff_parser(parsers, "revert(cli): undo flag alias") == {
         "message": "^revert",

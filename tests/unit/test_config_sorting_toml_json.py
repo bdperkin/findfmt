@@ -158,13 +158,15 @@ def assert_rust_and_cliff_toml_sorting(bundle: dict[str, Any]) -> None:
     assert messages.index(r"^chore\(deps\)") < messages.index("^chore"), (
         "tool.git-cliff specific chore parsers must precede catch-all ^chore"
     )
+    group_labels = [str(p["group"]) for p in parsers if "group" in p]
     group_nums = [
-        int(m.group(1))
-        for p in parsers
-        if "group" in p and (m := _GROUP_INDEX_RE.search(str(p["group"]))) is not None
+        int(m.group(1)) for label in group_labels if (m := _GROUP_INDEX_RE.search(label)) is not None
     ]
     assert group_nums == sorted(group_nums), (
         f"tool.git-cliff group indices must ascend monotonically: {group_nums}"
+    )
+    assert group_labels == sorted(group_labels), (
+        f"tool.git-cliff group prefixes must be zero-padded for lexicographical Tera group_by: {group_labels}"
     )
 
 
