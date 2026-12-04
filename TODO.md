@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 299 Closed Issues | 97 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 301 Closed Issues | 96 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -47,7 +47,8 @@
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
-> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820` and `#598`, and added `#838` in Future Features)
+> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`, `#598`, `#773`, and epic `#595`, and added `#838`
+> in Future Features)
 
 ______________________________________________________________________
 
@@ -915,6 +916,12 @@ Note: Ordered chronologically by completion date.
 - [x] **[#598](https://github.com/bdperkin/findfmt/issues/598)** - ci(release): configure PyO3/maturin-action
   cross-platform wheel matrix and pure-Python sdist/fallback publishing in .github/workflows/release.yml
   (Closed: 2026-12-04 via PR [#839](https://github.com/bdperkin/findfmt/pull/839))
+- [x] **[#773](https://github.com/bdperkin/findfmt/issues/773)** - chore(rust): remove unused ignore crate
+  dependency and regenerate THIRD_PARTY_LICENSES.md (Closed: 2026-12-04 via PR
+  [#840](https://github.com/bdperkin/findfmt/pull/840))
+- [x] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
+  Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels (Closed: 2026-12-04 via PR
+  [#840](https://github.com/bdperkin/findfmt/pull/840))
 
 ______________________________________________________________________
 
@@ -1164,13 +1171,6 @@ when picking up work.
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
   | Milestone: v1.8.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Decision gate for the whole
   Briefcase chain.
-
-- [ ] **[#773](https://github.com/bdperkin/findfmt/issues/773)** - chore(rust): remove unused ignore crate
-  dependency and regenerate THIRD_PARTY_LICENSES.md *(Epic:
-  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
-  | Milestone: v1.4.4)* - **Value:** Low | **Effort:** S - **Rationale:** Prunes the leftover `ignore = "0.4"`
-  placeholder dependency surfaced during [#761](https://github.com/bdperkin/findfmt/issues/761) and
-  regenerates `THIRD_PARTY_LICENSES.md` via `cargo-about`.
 
 - [ ] **[#445](https://github.com/bdperkin/findfmt/issues/445)** - feat(cli): add --ignore-file /
   --ignore-type options and matching config keys *(Rank: 63 | Epic:
@@ -1540,9 +1540,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
-  Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 1)* - [#773](https://github.com/bdperkin/findfmt/issues/773)
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
   Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 8)* -
   [#112](https://github.com/bdperkin/findfmt/issues/112),
@@ -1745,7 +1742,7 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 2           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 0           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |

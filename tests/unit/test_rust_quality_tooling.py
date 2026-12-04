@@ -186,3 +186,33 @@ def test_security_audit_lint_dep_and_rust_labeler_globs() -> None:
     rust_globs = labeler["area:rust"][0]["changed-files"][0]["any-glob-to-any-file"]
     assert "findfmt_rs/**" in rust_globs
     assert "rust-toolchain.toml" in rust_globs
+
+
+def test_unused_ignore_crate_and_exclusive_transitives_pruned() -> None:
+    """Confirm #773 removed unused ignore dependency across Cargo manifests, lockfiles, and licenses."""
+    pruned_crates = {
+        "crossbeam-deque",
+        "crossbeam-epoch",
+        "crossbeam-utils",
+        "ignore",
+        "same-file",
+        "walkdir",
+    }
+
+    cargo_toml = _load_toml("findfmt_rs/Cargo.toml")
+    assert "ignore" not in cargo_toml.get("dependencies", {})
+
+    lib_rs = (REPO_ROOT / "findfmt_rs/src/lib.rs").read_text(encoding="utf-8")
+    assert "use ignore" not in lib_rs
+
+    main_lock_names = {str(pkg["name"]) for pkg in _load_toml("findfmt_rs/Cargo.lock")["package"]}
+    assert pruned_crates.isdisjoint(main_lock_names)
+
+    fuzz_lock_names = {str(pkg["name"]) for pkg in _load_toml("findfmt_rs/fuzz/Cargo.lock")["package"]}
+    assert pruned_crates.isdisjoint(fuzz_lock_names)
+
+    third_party_text = (REPO_ROOT / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+    attributed_names = {
+        match.group(1) for match in re.finditer(r"- \[`([^`]+)` `([^`]+)`\]\(", third_party_text)
+    }
+    assert pruned_crates.isdisjoint(attributed_names)
