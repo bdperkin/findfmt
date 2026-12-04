@@ -153,13 +153,31 @@ def test_container_and_ci_packaging_scripts_enforce_offline_hash_pinning() -> No
         )
         if "pip install" in line
     ]
-    assert len(smoke_lines) == 4
-    refuse_cmds = [cmd for cmd in smoke_lines if "-m pip install" in cmd]
+    assert len(smoke_lines) == 6
+    stdlib_pip_cmds = [cmd for cmd in smoke_lines if "-m pip install" in cmd]
     uv_pip_cmds = [cmd for cmd in smoke_lines if "-m pip install" not in cmd]
+    assert len(stdlib_pip_cmds) == 3
+    refuse_cmds = [cmd for cmd in stdlib_pip_cmds if "--require-hashes" not in cmd]
+    musl_pip_cmds = [cmd for cmd in stdlib_pip_cmds if "--require-hashes" in cmd]
     assert len(refuse_cmds) == 1
     assert "--disable-pip-version-check" in refuse_cmds[0]
     assert "--no-index" in refuse_cmds[0]
     assert "--no-deps" in refuse_cmds[0]
+
+    assert len(musl_pip_cmds) == 2
+    for cmd in musl_pip_cmds:
+        for required_flag in (
+            "--isolated",
+            "--disable-pip-version-check",
+            "--no-deps",
+            "--require-hashes",
+            "-r ",
+        ):
+            assert required_flag in cmd, f"musl-wheel pip install missing {required_flag!r}: {cmd!r}"
+
+    musl_wheel_cmd = next(cmd for cmd in musl_pip_cmds if "--find-links" in cmd)
+    assert "--no-index" in musl_wheel_cmd
+    assert "--only-binary findfmt" in musl_wheel_cmd
 
     local_archive_cmds = [cmd for cmd in uv_pip_cmds if "--find-links" in cmd]
     assert len(local_archive_cmds) == 2

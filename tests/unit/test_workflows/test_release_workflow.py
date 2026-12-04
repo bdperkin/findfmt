@@ -32,26 +32,45 @@ def _load_release_workflow() -> dict[str, Any]:
     return data
 
 
+def _load_release_wheels_workflow() -> dict[str, Any]:
+    """Load and parse .github/workflows/_release-wheels.yml."""
+    with (_repo_root() / ".github" / "workflows" / "_release-wheels.yml").open(encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+
+    assert isinstance(data, dict), "Release wheels workflow must be a YAML mapping"
+    return data
+
+
 def _step(job: dict[str, Any], uses: str) -> dict[str, Any]:
     """Return the single step in ``job`` that uses the given action."""
-    steps = [s for s in job["steps"] if uses in str(s.get("uses", ""))]
+    steps = [s for s in job.get("steps", []) if uses in str(s.get("uses", ""))]
     assert len(steps) == 1, f"expected exactly one {uses} step"
     return steps[0]
 
 
 def test_release_checkout_uses_tag_input() -> None:
-    """Validate every release checkout builds the requested tag, not the branch (#327)."""
+    """Validate every release checkout builds the requested tag, not the branch (#327, #598)."""
     workflow = _load_release_workflow()
     assert workflow["env"]["RELEASE_TAG"] == RELEASE_TAG_EXPR
     checkouts = {
         name: _step(job, "actions/checkout")
         for name, job in workflow["jobs"].items()
-        if any("actions/checkout" in str(s.get("uses", "")) for s in job["steps"])
+        if any("actions/checkout" in str(s.get("uses", "")) for s in job.get("steps", []))
     }
-    assert set(checkouts) == {"verify-release", "build-distributions", "containerize"}
+    assert set(checkouts) == {"verify-release", "containerize"}
     for name, step in checkouts.items():
         assert step["with"].get("ref") == RELEASE_REF_EXPR, f"{name} must check out the tag"
         assert step["with"].get("fetch-depth") == 0, f"{name} needs full history for hatch-vcs"
+
+    build_caller = workflow["jobs"]["build-distributions"]
+    assert build_caller["uses"] == "./.github/workflows/_release-wheels.yml"
+    assert build_caller["with"] == {"ref": RELEASE_REF_EXPR, "release_tag": RELEASE_TAG_EXPR}
+
+    wheels_wf = _load_release_wheels_workflow()
+    for sub_name, sub_job in wheels_wf["jobs"].items():
+        sub_checkout = _step(sub_job, "actions/checkout")
+        assert sub_checkout["with"].get("ref") == "${{ inputs.ref }}", f"{sub_name} must check out inputs.ref"
+        assert sub_checkout["with"].get("fetch-depth") == 0, f"{sub_name} needs full history for hatch-vcs"
 
 
 def test_release_validates_tag_before_quality_gate() -> None:
@@ -87,12 +106,14 @@ def test_release_closes_matching_milestone() -> None:
 
 
 def test_release_verifies_built_version_before_publishing() -> None:
-    """Validate the built wheel and sdist versions are checked against the tag before upload."""
-    steps = _load_release_workflow()["jobs"]["build-distributions"]["steps"]
+    """Validate the built wheels and sdist versions are checked against the tag before upload (#598)."""
+    steps = _load_release_wheels_workflow()["jobs"]["assemble-distributions"]["steps"]
     names = [s.get("name") for s in steps]
     check = steps[names.index("Verify Built Version Matches Release Tag")]
-    assert 'tools/verify_release_version.py --tag "$RELEASE_TAG" --dist dist' in check["run"]
-    assert names.index("Build Distributions via uv") < names.index(
+    assert (
+        'tools/verify_release_version.py --tag "$RELEASE_TAG" --dist dist --expect-wheels 9' in check["run"]
+    )
+    assert names.index("Build Pure-Python Fallback Wheel and Source Distribution") < names.index(
         "Verify Built Version Matches Release Tag",
     )
     assert names.index("Verify Built Version Matches Release Tag") < names.index(
@@ -139,17 +160,22 @@ def test_release_oidc_is_confined_to_tag_publish_jobs() -> None:
 
 
 def test_release_notes_come_from_the_changelog() -> None:
-    """Validate the GitHub Release uses the curated CHANGELOG.md section, checked early (#498, #807)."""
+    """Validate the GitHub Release uses the curated CHANGELOG.md section, checked early (#498, #598, #807)."""
     jobs = _load_release_workflow()["jobs"]
     verify = next(s for s in jobs["verify-release"]["steps"] if s.get("name") == "Verify Release Tag")
     assert verify["run"] == './tools/workflows/verify_release_tag.sh "$RELEASE_TAG"'
     script_text = (_repo_root() / "tools" / "workflows" / "verify_release_tag.sh").read_text(encoding="utf-8")
     assert 'release_notes.py" --tag "$tag"' in script_text
-    build = jobs["build-distributions"]
-    notes = next(s for s in build["steps"] if s.get("id") == "notes")
+    wheels_wf = _load_release_wheels_workflow()
+    wf_call = wheels_wf.get("on", wheels_wf.get(True))["workflow_call"]
+    assert wf_call["outputs"]["release_body"]["value"] == (
+        "${{ jobs.assemble-distributions.outputs.release_body }}"
+    )
+    assemble = wheels_wf["jobs"]["assemble-distributions"]
+    notes = next(s for s in assemble["steps"] if s.get("id") == "notes")
     assert 'python tools/release_notes.py --tag "$RELEASE_TAG"' in notes["run"]
-    assert build["outputs"]["release_body"] == "${{ steps.notes.outputs.content }}"
-    assert not any("git-cliff" in str(s.get("uses")) for s in build["steps"])
+    assert assemble["outputs"]["release_body"] == "${{ steps.notes.outputs.content }}"
+    assert not any("git-cliff" in str(s.get("uses")) for s in assemble["steps"])
     release = _step(jobs["create-github-release"], "softprops/action-gh-release")
     assert release["with"]["body"] == "${{ needs.build-distributions.outputs.release_body }}"
 
@@ -161,8 +187,9 @@ def test_version_sensitive_checkouts_fetch_full_history() -> None:
         (workflows_dir / "_ci-packaging.yml", "package-check"),
         (workflows_dir / "_ci-packaging.yml", "packaging-smoke-test"),
         (workflows_dir / "_ci-deps-container.yml", "container-smoke-test"),
+        (workflows_dir / "_release-wheels.yml", "build-wheels"),
+        (workflows_dir / "_release-wheels.yml", "assemble-distributions"),
         (workflows_dir / "docs.yml", "build"),
-        (workflows_dir / "release.yml", "build-distributions"),
         (workflows_dir / "release.yml", "verify-release"),
     ]
     for wf_path, job_name in version_sensitive_jobs:

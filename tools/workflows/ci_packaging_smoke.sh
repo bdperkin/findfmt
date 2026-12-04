@@ -210,6 +210,68 @@ run_wheel() {
   "$venv_py" "$smoke_script" --wheel "$OPT_ARCHIVE" --expect-rust
 }
 
+run_pure_wheel_archive() {
+  parse_env_and_archive "pure-wheel-archive" "$@"
+  "$uv_bin" venv --python "$OPT_PYTHON" "$OPT_ENV"
+  install_locked_deps "$OPT_ENV" "0"
+  install_local_archive "wheel" "$OPT_ENV" "$OPT_ARCHIVE"
+  venv_py="$(resolve_venv_python "$OPT_ENV")"
+  "$venv_py" "$smoke_script" --wheel "$OPT_ARCHIVE" --pure-python
+}
+
+run_musl_wheel() {
+  if [ "$#" -ne 3 ] || [ "$1" != "--image" ] || [ -z "$2" ]; then
+    echo "usage: $0 musl-wheel --image <container-image> <wheel-path>" >&2
+    exit 2
+  fi
+  opt_image="$2"
+  musl_whl="$3"
+  if [ ! -f "$musl_whl" ]; then
+    echo "error: distribution archive '$musl_whl' does not exist" >&2
+    exit 1
+  fi
+  deps_req="${work_tmp}/locked-deps.txt"
+  links_dir="${work_tmp}/archive-links"
+  archive_req="${work_tmp}/archive-req.txt"
+  inner_script="${work_tmp}/musl-inner.sh"
+
+  "$uv_bin" export --frozen --no-dev --no-emit-project \
+    --format=requirements-txt --hashes --output-file "$deps_req"
+  mkdir -p "$links_dir"
+  cp "$musl_whl" "$links_dir"/
+  pkg_ver="$(archive_version "wheel" "$musl_whl")"
+  pkg_sha="$(compute_sha256 "$musl_whl")"
+  printf 'findfmt==%s --hash=sha256:%s\n' "$pkg_ver" "$pkg_sha" >"$archive_req"
+
+  cat <<'EOF' >"$inner_script"
+#!/bin/sh
+set -eu
+py_bin=""
+for cand in /opt/python/cp313-cp313/bin/python /opt/python/cp312-cp312/bin/python /opt/python/cp311-cp311/bin/python; do
+  if [ -x "$cand" ]; then
+    py_bin="$cand"
+    break
+  fi
+done
+if [ -z "$py_bin" ]; then
+  echo "error: no /opt/python/cp31*-cp31*/bin/python interpreter found in musllinux image" >&2
+  exit 1
+fi
+"$py_bin" -m venv /tmp/musl_smoke_env
+/tmp/musl_smoke_env/bin/python -m pip install --isolated --disable-pip-version-check \
+  --no-deps --require-hashes -r /smoke_work/locked-deps.txt
+/tmp/musl_smoke_env/bin/python -m pip install --isolated --disable-pip-version-check \
+  --no-deps --no-index --find-links /smoke_work/archive-links \
+  --only-binary findfmt --require-hashes -r /smoke_work/archive-req.txt
+set -- /smoke_work/archive-links/findfmt-*.whl
+/tmp/musl_smoke_env/bin/python /repo/tools/smoke_wheel.py --wheel "$1" --expect-rust
+EOF
+
+  "${DOCKER_BIN:-docker}" run --rm \
+    -v "${PWD}:/repo:ro" -v "${work_tmp}:/smoke_work:ro" \
+    "$opt_image" /bin/sh /smoke_work/musl-inner.sh
+}
+
 run_sdist() {
   parse_env_and_archive "sdist" "$@"
   "$uv_bin" venv --python "$OPT_PYTHON" "$OPT_ENV"
@@ -243,8 +305,14 @@ case "$mode" in
   pure-wheel)
     run_pure_wheel "$@"
     ;;
+  pure-wheel-archive)
+    run_pure_wheel_archive "$@"
+    ;;
   wheel)
     run_wheel "$@"
+    ;;
+  musl-wheel)
+    run_musl_wheel "$@"
     ;;
   sdist)
     run_sdist "$@"
@@ -253,7 +321,7 @@ case "$mode" in
     run_refuse_python "$@"
     ;;
   *)
-    echo "usage: $0 {pure-wheel|wheel|sdist|refuse-python} ..." >&2
+    echo "usage: $0 {pure-wheel|pure-wheel-archive|wheel|musl-wheel|sdist|refuse-python} ..." >&2
     exit 2
     ;;
 esac

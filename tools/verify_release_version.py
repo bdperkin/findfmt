@@ -21,6 +21,10 @@ import tarfile
 import zipfile
 from email.parser import HeaderParser
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TAG_PATTERN = re.compile(r"v(\d+\.\d+\.\d+)")
@@ -39,20 +43,18 @@ SECURITY_SUPPORTED_PATTERN = re.compile(
 SECURITY_ATTESTATION_PATTERN = re.compile(
     r"(ghcr\.io/bdperkin/findfmt:)(\d+\.\d+\.\d+)",
 )
+CARGO_TOML_VERSION_PATTERN = re.compile(
+    r'^(\[package\]\n(?:(?!\[)[^\n]*\n)*?version\s*=\s*")([^"]+)(")',
+    re.MULTILINE,
+)
+CARGO_LOCK_VERSION_PATTERN = re.compile(
+    r'^(\[\[package\]\]\nname\s*=\s*"findfmt_rs"\nversion\s*=\s*")([^"]+)(")',
+    re.MULTILINE,
+)
 
 
 def version_from_tag(tag: str) -> str:
-    """Return the version for a ``vMAJOR.MINOR.PATCH`` release tag.
-
-    Args:
-        tag: Git tag name, for example ``v1.1.0``.
-
-    Returns:
-        The version without the leading ``v``.
-
-    Raises:
-        ValueError: If ``tag`` is not a ``vMAJOR.MINOR.PATCH`` tag.
-    """
+    """Return the version for a ``vMAJOR.MINOR.PATCH`` release tag or raise ``ValueError``."""
     match = TAG_PATTERN.fullmatch(tag)
     if match is None:
         msg = f"release tag {tag!r} is not a vMAJOR.MINOR.PATCH tag"
@@ -121,8 +123,28 @@ def _check_security_versions(repo: Path, expected: str) -> list[str]:
     return errors
 
 
+def _check_cargo_versions(repo: Path, expected: str) -> list[str]:
+    """Verify ``findfmt_rs/Cargo.toml`` and ``findfmt_rs/Cargo.lock`` match ``expected`` when present."""
+    targets = (
+        ("findfmt_rs/Cargo.toml", repo / "findfmt_rs" / "Cargo.toml", CARGO_TOML_VERSION_PATTERN),
+        ("findfmt_rs/Cargo.lock", repo / "findfmt_rs" / "Cargo.lock", CARGO_LOCK_VERSION_PATTERN),
+    )
+    errors: list[str] = []
+    for rel_path, path, pattern in targets:
+        if not path.is_file():
+            continue
+
+        actual = _extract_fallback(path, pattern)
+        if actual is None:
+            errors.append(f"{rel_path}: missing package version declaration")
+        elif actual != expected:
+            errors.append(f"{rel_path}: package version {actual} != expected {expected}")
+
+    return errors
+
+
 def _check_repo_fallbacks(repo: Path, expected: str) -> list[str]:
-    """Verify fallback version declarations in ``repo`` match ``<expected>.dev0``."""
+    """Verify fallback and crate version declarations in ``repo`` match ``expected``."""
     expected_fallback = f"{expected}.dev0"
     targets = {
         "pyproject.toml": (repo / "pyproject.toml", PYPROJECT_FALLBACK_PATTERN),
@@ -139,27 +161,27 @@ def _check_repo_fallbacks(repo: Path, expected: str) -> list[str]:
         elif actual != expected_fallback:
             errors.append(f"{rel_path}: fallback version {actual} != expected {expected_fallback}")
 
+    errors.extend(_check_cargo_versions(repo, expected))
     errors.extend(_check_security_versions(repo, expected))
     return errors
 
 
 def sync_fallback_versions(tag: str, repo: Path = REPO_ROOT) -> None:
-    """Update fallback version declarations in ``repo`` to ``<tag_version>.dev0``.
-
-    Args:
-        tag: Release tag, for example ``v1.2.0``.
-        repo: Repository root containing ``pyproject.toml``, ``src/findfmt/__init__.py``,
-            and optionally ``SECURITY.md``.
-    """
+    """Update fallback and crate version declarations in ``repo`` for ``tag``."""
     expected = version_from_tag(tag)
     expected_fallback = f"{expected}.dev0"
     targets = (
-        (repo / "pyproject.toml", PYPROJECT_FALLBACK_PATTERN),
-        (repo / "src" / "findfmt" / "__init__.py", INIT_FALLBACK_PATTERN),
+        (repo / "pyproject.toml", PYPROJECT_FALLBACK_PATTERN, expected_fallback),
+        (repo / "src" / "findfmt" / "__init__.py", INIT_FALLBACK_PATTERN, expected_fallback),
+        (repo / "findfmt_rs" / "Cargo.toml", CARGO_TOML_VERSION_PATTERN, expected),
+        (repo / "findfmt_rs" / "Cargo.lock", CARGO_LOCK_VERSION_PATTERN, expected),
     )
-    for path, pattern in targets:
+    for path, pattern, target_ver in targets:
+        if not path.is_file():
+            continue
+
         text = path.read_text(encoding="utf-8")
-        updated = pattern.sub(rf"\g<1>{expected_fallback}\g<3>", text, count=1)
+        updated = pattern.sub(rf"\g<1>{target_ver}\g<3>", text, count=1)
         path.write_text(updated, encoding="utf-8")
 
     security_path = repo / "SECURITY.md"
@@ -175,36 +197,66 @@ def sync_fallback_versions(tag: str, repo: Path = REPO_ROOT) -> None:
         security_path.write_text(sec_text, encoding="utf-8")
 
 
-def _check_dist_artifacts(dist: Path, expected: str) -> list[str]:
-    """Verify the built wheel and sdist in ``dist`` declare ``expected``."""
-    errors: list[str] = []
-    readers = {"*.whl": _wheel_version, "*.tar.gz": _sdist_version}
-    for pattern, reader in readers.items():
-        artifacts = sorted(dist.glob(pattern))
-        if len(artifacts) != 1:
-            errors.append(f"expected exactly one {pattern} in {dist}, found {len(artifacts)}")
-            continue
+def _verify_archive_version(
+    path: Path,
+    expected: str,
+    reader: Callable[[Path], str | None],
+) -> str | None:
+    """Return an error string if ``path`` lacks ``Version`` or disagrees with ``expected``."""
+    version = reader(path)
+    if version is None:
+        return f"{path.name}: metadata has no Version header"
 
-        version = reader(artifacts[0])
-        if version is None:
-            errors.append(f"{artifacts[0].name}: metadata has no Version header")
-        elif version != expected:
-            errors.append(f"{artifacts[0].name}: built version {version} != tag version {expected}")
+    if version != expected:
+        return f"{path.name}: built version {version} != tag version {expected}"
+
+    return None
+
+
+def _check_dist_artifacts(
+    dist: Path,
+    expected: str,
+    *,
+    wheels_only: bool = False,
+    expect_wheels: int | None = None,
+) -> list[str]:
+    """Verify all built wheels (and sdist unless ``wheels_only``) in ``dist`` declare ``expected``."""
+    errors: list[str] = []
+    wheels = sorted(dist.glob("*.whl"))
+    if expect_wheels is not None and len(wheels) != expect_wheels:
+        errors.append(f"expected {expect_wheels} *.whl in {dist}, found {len(wheels)}")
+    elif expect_wheels is None and not wheels:
+        errors.append(f"expected at least one *.whl in {dist}, found 0")
+
+    for wheel in wheels:
+        err = _verify_archive_version(wheel, expected, _wheel_version)
+        if err is not None:
+            errors.append(err)
+
+    if wheels_only:
+        return errors
+
+    sdists = sorted(dist.glob("*.tar.gz"))
+    if len(sdists) != 1:
+        errors.append(f"expected exactly one *.tar.gz in {dist}, found {len(sdists)}")
+        return errors
+
+    sdist_err = _verify_archive_version(sdists[0], expected, _sdist_version)
+    if sdist_err is not None:
+        errors.append(sdist_err)
 
     return errors
 
 
-def check(tag: str, dist: Path | None = None, repo: Path | None = None) -> list[str]:
-    """Return a list of problems with ``tag``, ``dist``, and ``repo`` fallback declarations.
-
-    Args:
-        tag: Release tag that triggered or was passed to the workflow.
-        dist: Directory containing the built wheel and sdist, or ``None`` to skip artifact checks.
-        repo: Repository root to check fallback versions, or ``None`` to skip fallback checks.
-
-    Returns:
-        Human-readable error messages; empty when everything matches.
-    """
+def check(
+    tag: str,
+    dist: Path | None = None,
+    repo: Path | None = None,
+    *,
+    wheels_only: bool = False,
+    expect_wheels: int | None = None,
+) -> list[str]:
+    """Return human-readable validation errors for ``tag``, ``dist``, and ``repo`` declarations."""
     try:
         expected = version_from_tag(tag)
     except ValueError as exc:
@@ -215,7 +267,14 @@ def check(tag: str, dist: Path | None = None, repo: Path | None = None) -> list[
         errors.extend(_check_repo_fallbacks(repo, expected))
 
     if dist is not None:
-        errors.extend(_check_dist_artifacts(dist, expected))
+        errors.extend(
+            _check_dist_artifacts(
+                dist,
+                expected,
+                wheels_only=wheels_only,
+                expect_wheels=expect_wheels,
+            ),
+        )
 
     return errors
 
@@ -224,7 +283,18 @@ def main(argv: list[str] | None = None) -> int:
     """Run the check or sync from the command line and return the process exit code."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tag", required=True, help="release tag, for example v1.2.0")
-    parser.add_argument("--dist", type=Path, help="directory with the built wheel and sdist")
+    parser.add_argument("--dist", type=Path, help="directory with the built wheel(s) and sdist")
+    parser.add_argument(
+        "--wheels-only",
+        action="store_true",
+        help="verify *.whl files only (skipping *.tar.gz check for per-target wheel legs)",
+    )
+    parser.add_argument(
+        "--expect-wheels",
+        type=int,
+        default=None,
+        help="require an exact number of *.whl files in --dist",
+    )
     parser.add_argument(
         "--repo",
         type=Path,
@@ -233,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--write",
         action="store_true",
-        help="update fallback versions in pyproject.toml and src/findfmt/__init__.py to <tag>.dev0",
+        help="update fallback and Cargo versions in the repository for --tag",
     )
     args = parser.parse_args(argv)
 
@@ -242,7 +312,13 @@ def main(argv: list[str] | None = None) -> int:
         assert repo is not None
         sync_fallback_versions(args.tag, repo)
 
-    errors = check(args.tag, args.dist, repo)
+    errors = check(
+        args.tag,
+        args.dist,
+        repo,
+        wheels_only=args.wheels_only,
+        expect_wheels=args.expect_wheels,
+    )
     for error in errors:
         sys.stderr.write(f"Error: {error}\n")
 

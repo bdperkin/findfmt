@@ -47,6 +47,9 @@ updates:
       docker:
         patterns:
           - docker/*
+      maturin:
+        patterns:
+          - PyO3/maturin-action*
       rust-cache:
         patterns:
           - Swatinem/rust-cache*

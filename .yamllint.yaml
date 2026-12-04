@@ -4,6 +4,7 @@ extends: default
 ignore: |
   .git/
   .github/styles/
+  .local/
   .mypy_cache/
   .pytest_cache/
   .ruff_cache/

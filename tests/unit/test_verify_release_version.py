@@ -100,7 +100,44 @@ def test_check_requires_one_wheel_and_one_sdist(dist: Path, present: str) -> Non
 
     errors = check("v1.1.0", dist)
     assert errors
-    assert any("expected exactly one" in e for e in errors)
+    assert any("expected" in e for e in errors)
+
+
+def test_check_multi_wheel_matrix_wheels_only_and_expect_wheels(dist: Path) -> None:
+    """Validate multi-wheel matrix dist directories, --wheels-only, and --expect-wheels (#598)."""
+    tags = (
+        "cp311-abi3-manylinux_2_17_x86_64",
+        "cp311-abi3-musllinux_1_2_aarch64",
+        "py3-none-any",
+    )
+    for tag in tags:
+        path = dist / f"findfmt-1.4.4-{tag}.whl"
+        with zipfile.ZipFile(path, "w") as zf:
+            zf.writestr(
+                "findfmt-1.4.4.dist-info/METADATA",
+                "Metadata-Version: 2.4\nName: findfmt\nVersion: 1.4.4\n",
+            )
+
+    assert check("v1.4.4", dist, wheels_only=True) == []
+    assert main(["--tag", "v1.4.4", "--dist", str(dist), "--wheels-only"]) == 0
+    assert check("v1.4.4", dist, wheels_only=True, expect_wheels=3) == []
+
+    count_err = check("v1.4.4", dist, wheels_only=True, expect_wheels=9)
+    assert count_err == [f"expected 9 *.whl in {dist}, found 3"]
+
+    _sdist(dist, "1.4.4", "1.4.4")
+    assert check("v1.4.4", dist, expect_wheels=3) == []
+    assert main(["--tag", "v1.4.4", "--dist", str(dist), "--expect-wheels", "3"]) == 0
+
+    bad_whl = dist / "findfmt-1.4.4-cp311-abi3-win_arm64.whl"
+    with zipfile.ZipFile(bad_whl, "w") as zf:
+        zf.writestr(
+            "findfmt-1.4.4.dist-info/METADATA",
+            "Metadata-Version: 2.4\nName: findfmt\nVersion: 1.4.3\n",
+        )
+
+    skew = check("v1.4.4", dist, expect_wheels=4)
+    assert skew == ["findfmt-1.4.4-cp311-abi3-win_arm64.whl: built version 1.4.3 != tag version 1.4.4"]
 
 
 def test_check_reports_unreadable_metadata(dist: Path) -> None:
@@ -215,3 +252,51 @@ def test_security_md_supported_versions_check_and_write(tmp_path: Path) -> None:
 
     security_path.write_text("# Security Policy without table\n", encoding="utf-8")
     assert check("v1.2.0", repo=repo) == ["SECURITY.md: missing Supported Versions table"]
+
+
+def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path) -> None:
+    """Verify Cargo.toml and Cargo.lock versions are checked and updated by --write (#598)."""
+    repo = _mock_repo(tmp_path, "1.4.4.dev0", "1.4.4.dev0")
+    cargo_dir = repo / "findfmt_rs"
+    cargo_dir.mkdir()
+    cargo_toml = cargo_dir / "Cargo.toml"
+    cargo_lock = cargo_dir / "Cargo.lock"
+    cargo_toml.write_text('[package]\nname = "findfmt_rs"\n\nversion = "1.4.3"\n', encoding="utf-8")
+    cargo_lock.write_text(
+        'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n',
+        encoding="utf-8",
+    )
+
+    errors = check("v1.4.4", repo=repo)
+    assert errors == [
+        "findfmt_rs/Cargo.toml: package version 1.4.3 != expected 1.4.4",
+        "findfmt_rs/Cargo.lock: package version 1.4.3 != expected 1.4.4",
+    ]
+
+    sync_fallback_versions("v1.4.4", repo)
+    assert check("v1.4.4", repo=repo) == []
+    assert cargo_toml.read_text(encoding="utf-8") == '[package]\nname = "findfmt_rs"\n\nversion = "1.4.4"\n'
+    assert 'version = "1.4.4"' in cargo_lock.read_text(encoding="utf-8")
+
+    cargo_toml.write_text('[package]\nname = "findfmt_rs"\nversion = "1.4.4"\n', encoding="utf-8")
+    assert check("v1.4.4", repo=repo) == []
+
+    cargo_toml.write_text(
+        '[package]\nname = "findfmt_rs"\n\n[dependencies]\nversion = "0.30"\n',
+        encoding="utf-8",
+    )
+    cargo_lock.write_text("version = 4\n", encoding="utf-8")
+    assert check("v1.4.4", repo=repo) == [
+        "findfmt_rs/Cargo.toml: missing package version declaration",
+        "findfmt_rs/Cargo.lock: missing package version declaration",
+    ]
+
+    _wheel(dist, "1.4.4", "1.4.4")
+    sdist_no_ver = dist / "findfmt-1.4.4.tar.gz"
+    raw = b"Name: findfmt\n"
+    with tarfile.open(sdist_no_ver, "w:gz") as tf:
+        info = tarfile.TarInfo("findfmt-1.4.4/PKG-INFO")
+        info.size = len(raw)
+        tf.addfile(info, io.BytesIO(raw))
+
+    assert check("v1.4.4", dist) == ["findfmt-1.4.4.tar.gz: metadata has no Version header"]

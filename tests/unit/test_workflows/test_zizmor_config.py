@@ -187,10 +187,14 @@ def test_ci_package_check_job() -> None:
 
 
 def test_release_build_distributions_verifies_wheel_contents() -> None:
-    """Validate release workflow and contributor docs run check-wheel-contents (#475)."""
-    rel_path = _repo_root() / ".github" / "workflows" / "release.yml"
-    rel = yaml.safe_load(rel_path.read_text(encoding="utf-8"))
-    steps = rel["jobs"]["build-distributions"]["steps"]
+    """Validate release workflow and contributor docs run check-wheel-contents (#475, #598)."""
+    rel = yaml.safe_load((_repo_root() / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8"))
+    assert rel["jobs"]["build-distributions"]["uses"] == "./.github/workflows/_release-wheels.yml"
+
+    sub = yaml.safe_load(
+        (_repo_root() / ".github" / "workflows" / "_release-wheels.yml").read_text(encoding="utf-8"),
+    )
+    steps = sub["jobs"]["assemble-distributions"]["steps"]
     names = [s.get("name") for s in steps]
     assert "Verify Distribution Packages with Twine" in names
     assert "Verify Wheel Contents" in names
