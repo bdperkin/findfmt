@@ -1,22 +1,37 @@
-"""Re-run timed-out or transiently cancelled CI workflow runs (#624, #689, #771)."""
+"""Re-run timed-out, cancelled, or rate-limited GitHub Actions workflow runs (#624, #689, #771, #820)."""
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import urlencode
 
+from tools.workflows.auto_retry_quota import (
+    RATE_LIMIT_MARKERS,
+    RetryClock,
+    execute_quota_wait,
+    matches_any,
+)
 from tools.workflows.gh_api import GhCommandError, gh_json_dict, gh_run, slurp_dict_items
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
-JobClass = Literal["deterministic", "retryable", "clean"]
+JobClass = Literal["deterministic", "timeout", "rate_limit", "clean"]
+FailureCategory = Literal["timeout", "rate_limit", "cancel", "generic_exit", "other"]
+
 _TIMEOUT_MARKERS: tuple[str, ...] = ("timed out after", "exceeded the maximum execution time")
+_COMPANION_CANCEL_MARKERS: tuple[str, ...] = ("the operation was canceled", "the operation was cancelled")
+_GENERIC_EXIT_PREFIX = "process completed with exit code"
+_TEST_FAILURE_MARKERS: tuple[str, ...] = ("=== failures ===", "assertionerror")
 _DETERMINISTIC_CONCLUSIONS: frozenset[str] = frozenset({"startup_failure", "action_required"})
 _RETRYABLE_ZERO_FAILURE_CONCLUSIONS: frozenset[str] = frozenset({"timed_out", "cancelled", "failure"})
+_ISO_TS_RE: re.Pattern[str] = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})")
+_LOG_TAIL_CHARS = 16_384
 
 
 @dataclass(frozen=True)
@@ -73,17 +88,85 @@ def _is_superseded(ctx: RunContext) -> bool:
         page += 1
 
 
-def _all_failures_timed_out(repo: str, job_id: int, failed_steps: int) -> bool:
-    """Return True when every failure annotation on `job_id` is a step timeout."""
+def _classify_failure_message(msg: str) -> FailureCategory:
+    """Categorize a lowercase check-run failure annotation message."""
+    if matches_any(msg, RATE_LIMIT_MARKERS):
+        return "rate_limit"
+
+    if matches_any(msg, _TIMEOUT_MARKERS):
+        return "timeout"
+
+    if matches_any(msg, _COMPANION_CANCEL_MARKERS):
+        return "cancel"
+
+    if msg.startswith(_GENERIC_EXIT_PREFIX):
+        return "generic_exit"
+
+    return "other"
+
+
+def _extract_step_log_window(raw_log: str, failed_step: Mapping[str, Any]) -> str:
+    """Filter `raw_log` to `failed_step`'s `[started_at, completed_at]` window before tail slicing."""
+    start_ts = str(failed_step.get("started_at") or "")[:19]
+    end_ts = str(failed_step.get("completed_at") or "")[:19]
+    kept: list[str] = []
+    for line in raw_log.splitlines():
+        lower = line.lower()
+        if "post job cleanup." in lower:
+            break
+
+        match = _ISO_TS_RE.search(line)
+        if match is not None and start_ts:
+            ts = match.group(1)
+            if ts < start_ts or (end_ts and ts > end_ts):
+                continue
+
+        kept.append(lower)
+
+    return "\n".join(kept)[-_LOG_TAIL_CHARS:]
+
+
+def _job_log_has_rate_limit(repo: str, job_id: int, failed_step: Mapping[str, Any]) -> bool:
+    """Inspect `failed_step`'s log window on `job_id` for GitHub API rate-limit errors."""
+    raw_log = gh_run(["api", "--allow-escape-sequences", f"repos/{repo}/actions/jobs/{job_id}/logs"])
+    window = _extract_step_log_window(raw_log, failed_step)
+    if matches_any(window, _TEST_FAILURE_MARKERS):
+        return False
+
+    return matches_any(window, RATE_LIMIT_MARKERS)
+
+
+def _failed_step_records(job: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """Return all step mappings in `job` whose conclusion is `'failure'`."""
+    raw_steps = job.get("steps") or []
+    return [step for step in raw_steps if isinstance(step, dict) and step.get("conclusion") == "failure"]
+
+
+def _classify_failed_steps(
+    repo: str,
+    job_id: int,
+    failed_steps: Sequence[Mapping[str, Any]],
+) -> JobClass:
+    """Classify a job with `failed_steps` via failure annotations and single-step log fallback."""
     annotations = slurp_dict_items(f"repos/{repo}/check-runs/{job_id}/annotations?per_page=100")
-    messages = [
-        str(item.get("message") or "").lower()
+    categories = [
+        _classify_failure_message(str(item.get("message") or "").lower())
         for item in annotations
         if item.get("annotation_level") == "failure"
     ]
-    timeout_msgs = sum(1 for msg in messages if any(marker in msg for marker in _TIMEOUT_MARKERS))
-    has_other_failure = any(not any(marker in msg for marker in _TIMEOUT_MARKERS) for msg in messages)
-    return not has_other_failure and timeout_msgs >= failed_steps
+    if "other" in categories:
+        return "deterministic"
+
+    step_count = len(failed_steps)
+    rate_limit_count = categories.count("rate_limit")
+    timeout_count = categories.count("timeout")
+    if categories.count("generic_exit") == 0 and (rate_limit_count + timeout_count) >= step_count:
+        return "rate_limit" if rate_limit_count > 0 else "timeout"
+
+    if step_count == 1 and _job_log_has_rate_limit(repo, job_id, failed_steps[0]):
+        return "rate_limit"
+
+    return "deterministic"
 
 
 def _fetch_run_jobs(repo: str, run_id: int) -> list[dict[str, Any]]:
@@ -100,34 +183,45 @@ def _fetch_run_jobs(repo: str, run_id: int) -> list[dict[str, Any]]:
     ]
 
 
-def _count_failed_steps(job: Mapping[str, Any]) -> int:
-    """Count job steps whose conclusion is `'failure'`."""
-    raw_steps = job.get("steps") or []
-    return sum(1 for step in raw_steps if isinstance(step, dict) and step.get("conclusion") == "failure")
-
-
 def _classify_single_job(repo: str, job: Mapping[str, Any]) -> JobClass:
-    """Classify one job record as `'deterministic'`, `'retryable'`, or `'clean'`."""
+    """Classify one job record as `'deterministic'`, `'timeout'`, `'rate_limit'`, or `'clean'`."""
     conclusion = str(job.get("conclusion") or "")
     if conclusion in _DETERMINISTIC_CONCLUSIONS:
         return "deterministic"
 
-    failed_steps = _count_failed_steps(job)
-    if failed_steps > 0:
+    failed_steps = _failed_step_records(job)
+    if failed_steps:
         job_id = int(job.get("id") or 0)
-        return "retryable" if _all_failures_timed_out(repo, job_id, failed_steps) else "deterministic"
+        return _classify_failed_steps(repo, job_id, failed_steps)
 
-    return "retryable" if conclusion in _RETRYABLE_ZERO_FAILURE_CONCLUSIONS else "clean"
-
-
-def _classify_jobs(repo: str, jobs: Sequence[Mapping[str, Any]]) -> tuple[bool, bool]:
-    """Classify run jobs into `(has_deterministic_failure, has_retryable_timeout_or_cancel)`."""
-    classes = {_classify_single_job(repo, job) for job in jobs}
-    return "deterministic" in classes, "retryable" in classes
+    return "timeout" if conclusion in _RETRYABLE_ZERO_FAILURE_CONCLUSIONS else "clean"
 
 
-def main() -> int:
-    """Evaluate failed/cancelled CI workflow jobs and trigger `gh run rerun --failed` on timeouts."""
+def _should_rerun_classes(ctx: RunContext, clock: RetryClock, classes: set[JobClass]) -> bool:
+    """Return True when `classes` warrant a rerun and post-classification backoff succeeds."""
+    has_deterministic = "deterministic" in classes
+    has_rate_limit = "rate_limit" in classes
+    if has_deterministic or not (has_rate_limit or "timeout" in classes):
+        print(f"Skipping rerun for workflow run {ctx.run_id}: deterministic_failure={has_deterministic}.")
+        return False
+
+    if not has_rate_limit:
+        return True
+
+    can_rerun, _ = execute_quota_wait(clock, had_rate_limit=True)
+    if not can_rerun or _is_superseded(ctx):
+        print(f"Skipping rerun of workflow run {ctx.run_id} after backoff check.")
+        return False
+
+    return True
+
+
+def main(
+    *,
+    now_fn: Callable[[], float] = time.time,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> int:
+    """Evaluate failed/cancelled workflow jobs and rerun transient timeouts or rate-limit failures."""
     ctx = RunContext(
         repo=os.environ["GH_REPO"],
         run_id=int(os.environ["RUN_ID"]),
@@ -136,18 +230,20 @@ def main() -> int:
         head_repo_id=os.environ.get("HEAD_REPO_ID", "").strip(),
         run_event=os.environ.get("RUN_EVENT", "").strip(),
     )
+    clock = RetryClock(now_fn=now_fn, sleep_fn=sleep_fn)
     try:
+        can_proceed, _ = execute_quota_wait(clock, had_rate_limit=False)
+        if not can_proceed:
+            print(f"Deferring rerun for workflow run {ctx.run_id}: core API quota exhausted beyond budget.")
+            return 0
+
         if _is_superseded(ctx):
-            print(f"Skipping rerun of superseded CI run {ctx.run_id}.")
+            print(f"Skipping rerun of superseded workflow run {ctx.run_id}.")
             return 0
 
-        jobs = _fetch_run_jobs(ctx.repo, ctx.run_id)
-        has_deterministic, has_retryable = _classify_jobs(ctx.repo, jobs)
-        if has_deterministic or not has_retryable:
-            print(f"Skipping rerun for CI run {ctx.run_id}: deterministic_failure={has_deterministic}.")
-            return 0
-
-        gh_run(["run", "rerun", str(ctx.run_id), "--failed", "--repo", ctx.repo])
+        classes = {_classify_single_job(ctx.repo, job) for job in _fetch_run_jobs(ctx.repo, ctx.run_id)}
+        if _should_rerun_classes(ctx, clock, classes):
+            gh_run(["run", "rerun", str(ctx.run_id), "--failed", "--repo", ctx.repo])
     except GhCommandError as exc:
         return exc.returncode
 

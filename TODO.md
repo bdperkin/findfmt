@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 297 Closed Issues | 98 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 298 Closed Issues | 97 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -47,7 +47,7 @@
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
-> `#834` under `#792` in v1.5.2)
+> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`)
 
 ______________________________________________________________________
 
@@ -909,6 +909,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#818](https://github.com/bdperkin/findfmt/issues/818)** - sec(ci): integrate Trivy security scanner
   for vulnerability, IaC, container, and SBOM scanning (Closed: 2026-12-03 via PR
   [#836](https://github.com/bdperkin/findfmt/pull/836))
+- [x] **[#820](https://github.com/bdperkin/findfmt/issues/820)** - ci(workflows): harden GITHUB_TOKEN API
+  rate-limit resilience and expand auto-retry.yml coverage (Closed: 2026-12-04 via PR
+  [#837](https://github.com/bdperkin/findfmt/pull/837))
 
 ______________________________________________________________________
 
@@ -984,13 +987,6 @@ when picking up work.
   and extracted first.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#820](https://github.com/bdperkin/findfmt/issues/820)** - ci(workflows): harden GITHUB_TOKEN API
-  rate-limit resilience and expand auto-retry.yml coverage *(Epic:
-  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
-  | Milestone: v1.4.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Reduces simultaneous `main` push
-  `GITHUB_TOKEN` installation API burst consumption across `scorecard.yml` and `zizmor.yml` and extends
-  `auto-retry.yml` with reset-aware transient rate-limit and timeout recovery across non-`CI` workflows.
 
 - [ ] **[#784](https://github.com/bdperkin/findfmt/issues/784)** - perf(engine): audit and optimize CLI
   startup latency, PyO3 FFI boundary, traversal syscalls, and streaming memory *(Epic:
@@ -1545,9 +1541,8 @@ natively on GitHub.
 
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 3)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
-  [#773](https://github.com/bdperkin/findfmt/issues/773),
-  [#820](https://github.com/bdperkin/findfmt/issues/820)
+  sub-issues: 2)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
+  [#773](https://github.com/bdperkin/findfmt/issues/773)
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
   Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 8)* -
   [#112](https://github.com/bdperkin/findfmt/issues/112),
@@ -1750,7 +1745,7 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 4           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 3           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |

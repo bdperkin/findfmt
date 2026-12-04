@@ -18,11 +18,12 @@ LOGIN_RE: re.Pattern[str] = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z
 class GhCommandError(RuntimeError):
     """Raised when a `gh` CLI subprocess exits with a non-zero status code."""
 
-    def __init__(self, returncode: int) -> None:
-        """Record the failing subprocess exit code."""
+    def __init__(self, returncode: int, stderr: str = "") -> None:
+        """Record the failing subprocess exit code and captured stderr."""
         msg = f"gh command exited with status {returncode}"
         super().__init__(msg)
         self.returncode = returncode
+        self.stderr = stderr
 
 
 def gh_run(args: Sequence[str], *, payload: Mapping[str, str] | None = None) -> str:
@@ -37,7 +38,7 @@ def gh_run(args: Sequence[str], *, payload: Mapping[str, str] | None = None) -> 
     )
     if proc.returncode != 0:
         sys.stderr.write(proc.stderr)
-        raise GhCommandError(proc.returncode)
+        raise GhCommandError(proc.returncode, proc.stderr)
 
     return proc.stdout
 
