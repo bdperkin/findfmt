@@ -6,8 +6,17 @@ on:
   workflow_run:
     workflows:
       - CI
+      - ClusterFuzzLite
+      - OpenSSF Scorecard
+      - Release Drafter
+      - Trivy Security Scan
+      - Zizmor Security Analysis
     types:
       - completed
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: true
 
 permissions: {}
 
@@ -18,7 +27,7 @@ jobs:
       == 'cancelled') &&
       github.event.workflow_run.run_attempt < 3
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       actions: write
       checks: read

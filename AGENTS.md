@@ -69,10 +69,11 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   `sync_pre_commit_deps.py`, `generate_assets.py`, `benchmark.py`, `benchmark_backends.py`,
   `benchmark_models.py`, `benchmark_render.py`, `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub
   Actions workflow helpers under `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`,
-  `workflows/validate_pr_title.py`, `workflows/docs_preview.py`, `workflows/welcome_contributor.py`,
-  `workflows/celebrate_merge.py`, `workflows/verify_cyclonedx_sbom.py`, `workflows/ci_matrix_helpers.sh`,
-  `workflows/ci_packaging_smoke.sh`, `workflows/ci_security_audit.sh`, `workflows/run_rust_fuzz_corpus.sh`,
-  `workflows/verify_container_image.sh`, `workflows/verify_release_tag.sh`).
+  `workflows/auto_retry_quota.py`, `workflows/validate_pr_title.py`, `workflows/docs_preview.py`,
+  `workflows/welcome_contributor.py`, `workflows/celebrate_merge.py`, `workflows/verify_cyclonedx_sbom.py`,
+  `workflows/ci_matrix_helpers.sh`, `workflows/ci_packaging_smoke.sh`, `workflows/ci_security_audit.sh`,
+  `workflows/run_rust_fuzz_corpus.sh`, `workflows/verify_container_image.sh`,
+  `workflows/verify_release_tag.sh`).
 - `tests/`: Comprehensive `pytest` suites mirroring the source layout (`tests/unit/`, `tests/integration/`,
   `tests/fuzz/`, `tests/test_parity.py`).
 
