@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import re
@@ -30,7 +31,10 @@ _GENERIC_EXIT_PREFIX = "process completed with exit code"
 _TEST_FAILURE_MARKERS: tuple[str, ...] = ("=== failures ===", "assertionerror")
 _DETERMINISTIC_CONCLUSIONS: frozenset[str] = frozenset({"startup_failure", "action_required"})
 _RETRYABLE_ZERO_FAILURE_CONCLUSIONS: frozenset[str] = frozenset({"timed_out", "cancelled", "failure"})
-_ISO_TS_RE: re.Pattern[str] = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})")
+_ISO_TS_RE: re.Pattern[str] = re.compile(
+    r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})",
+)
+_FRAC_RE: re.Pattern[str] = re.compile(r"\.\d+")
 _LOG_TAIL_CHARS = 16_384
 
 
@@ -105,35 +109,47 @@ def _classify_failure_message(msg: str) -> FailureCategory:
     return "other"
 
 
+def _parse_iso_epoch(text: str) -> int | None:
+    """Extract the first ISO-8601 timestamp from `text` and return integer UTC epoch seconds."""
+    match = _ISO_TS_RE.search(text)
+    if match is None:
+        return None
+
+    normalized = _FRAC_RE.sub("", match.group(0))
+    return int(dt.datetime.fromisoformat(normalized).timestamp())
+
+
 def _extract_step_log_window(raw_log: str, failed_step: Mapping[str, Any]) -> str:
-    """Filter `raw_log` to `failed_step`'s `[started_at, completed_at]` window before tail slicing."""
-    start_ts = str(failed_step.get("started_at") or "")[:19]
-    end_ts = str(failed_step.get("completed_at") or "")[:19]
+    """Filter `raw_log` to lines inside `failed_step`'s UTC-normalized `[started_at, completed_at]`."""
+    start_sec = _parse_iso_epoch(str(failed_step.get("started_at") or ""))
+    end_sec = _parse_iso_epoch(str(failed_step.get("completed_at") or ""))
     kept: list[str] = []
     for line in raw_log.splitlines():
         lower = line.lower()
         if "post job cleanup." in lower:
             break
 
-        match = _ISO_TS_RE.search(line)
-        if match is not None and start_ts:
-            ts = match.group(1)
-            if ts < start_ts or (end_ts and ts > end_ts):
-                continue
+        line_sec = _parse_iso_epoch(line)
+        if (
+            line_sec is not None
+            and start_sec is not None
+            and (line_sec < start_sec or (end_sec is not None and line_sec > end_sec))
+        ):
+            continue
 
         kept.append(lower)
 
-    return "\n".join(kept)[-_LOG_TAIL_CHARS:]
+    return "\n".join(kept)
 
 
 def _job_log_has_rate_limit(repo: str, job_id: int, failed_step: Mapping[str, Any]) -> bool:
     """Inspect `failed_step`'s log window on `job_id` for GitHub API rate-limit errors."""
     raw_log = gh_run(["api", "--allow-escape-sequences", f"repos/{repo}/actions/jobs/{job_id}/logs"])
-    window = _extract_step_log_window(raw_log, failed_step)
-    if matches_any(window, _TEST_FAILURE_MARKERS):
+    full_window = _extract_step_log_window(raw_log, failed_step)
+    if matches_any(full_window, _TEST_FAILURE_MARKERS):
         return False
 
-    return matches_any(window, RATE_LIMIT_MARKERS)
+    return matches_any(full_window[-_LOG_TAIL_CHARS:], RATE_LIMIT_MARKERS)
 
 
 def _failed_step_records(job: Mapping[str, Any]) -> list[Mapping[str, Any]]:

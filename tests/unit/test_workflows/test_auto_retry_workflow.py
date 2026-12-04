@@ -197,8 +197,8 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
             job_pages=single_failed_job_page(
                 711,
                 step_extra={
-                    "started_at": "2026-12-01T12:00:20Z",
-                    "completed_at": "2026-12-01T12:00:30Z",
+                    "started_at": "2026-12-01T07:00:20.000-05:00",
+                    "completed_at": "2026-12-01T07:00:30.000-05:00",
                 },
             ),
         ),
@@ -227,7 +227,9 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
             annotations={
                 "706": [[{"annotation_level": "failure", "message": "Process completed with exit code 1."}]],
             },
-            job_logs={"706": "=== FAILURES ===\nAssertionError: api rate limit exceeded for installation\n"},
+            job_logs={
+                "706": f"=== FAILURES ===\n{'x' * 20_000}\nValueError: api rate limit exceeded for user\n",
+            },
             job_pages=single_failed_job_page(706),
         ),
         "startup_failure_skip": FakeAutoRetrySetup(

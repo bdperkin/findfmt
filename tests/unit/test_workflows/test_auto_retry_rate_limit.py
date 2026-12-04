@@ -35,18 +35,53 @@ def _rate_limit_scenarios() -> dict[str, FakeAutoRetrySetup]:
             annotations={"802": [[]]},
             job_logs={
                 "802": (
-                    '2026-12-01T23:51:02Z level=info msg="Rate limit exceeded. Retrying..."\n'
+                    '2026-12-01T23:51:02.2081858Z level=info msg="Rate limit exceeded. Retrying..."\n'
                     f"2026-12-01T23:53:00Z Post job cleanup.\n{'x' * 20_000}\n"
                 ),
             },
             job_pages=single_failed_job_page(
                 802,
-                step_extra={"started_at": "2026-12-01T23:50:58Z", "completed_at": "2026-12-01T23:52:50Z"},
+                step_extra={
+                    "started_at": "2026-12-01T15:50:58.000-08:00",
+                    "completed_at": "2026-12-01T15:52:50.000-08:00",
+                },
             ),
         ),
         "quota_probe_secondary_rate_limit_recovers_timeout_run": FakeAutoRetrySetup(
-            rate_limits=["SECONDARY_RATE_LIMIT_ERR"],
+            rate_limits=[
+                "SECONDARY_RATE_LIMIT_ERR",
+                {"resources": {"core": {"remaining": 800, "reset": 2_000}}},
+            ],
             job_pages=[{"jobs": [{"conclusion": "timed_out", "steps": []}]}],
+        ),
+        "quota_probe_secondary_rate_limit_rejected_refresh_deferred": FakeAutoRetrySetup(
+            rate_limits=["SECONDARY_RATE_LIMIT_ERR", "SECONDARY_RATE_LIMIT_ERR"],
+            job_pages=[{"jobs": [{"conclusion": "timed_out", "steps": []}]}],
+        ),
+        "recovery_secondary_rate_limit_insufficient_budget_deferred": FakeAutoRetrySetup(
+            rate_limits=[
+                {"resources": {"core": {"remaining": 5, "reset": 1_550}}},
+                "SECONDARY_RATE_LIMIT_ERR",
+            ],
+            annotations={
+                "809": [
+                    [{"annotation_level": "failure", "message": "You have exceeded a secondary rate limit"}],
+                ],
+            },
+            job_pages=single_failed_job_page(809),
+        ),
+        "recovery_secondary_rate_limit_recovers_with_budget": FakeAutoRetrySetup(
+            rate_limits=[
+                {"resources": {"core": {"remaining": 40, "reset": 1_550}}},
+                "SECONDARY_RATE_LIMIT_ERR",
+                {"resources": {"core": {"remaining": 900, "reset": 3_000}}},
+            ],
+            annotations={
+                "810": [
+                    [{"annotation_level": "failure", "message": "You have exceeded a secondary rate limit"}],
+                ],
+            },
+            job_pages=single_failed_job_page(810),
         ),
         "shared_600s_budget_across_preflight_and_recovery": FakeAutoRetrySetup(
             rate_limits=[
@@ -141,9 +176,18 @@ def test_auto_retry_rate_limit_recovery_and_bounded_backoff(
     assert reruns_sec == [expected_cmd]
     assert slept_sec == [60]
 
+    rc_rec_sec, _, _, reruns_rec_sec, _, slept_rec_sec = runs[
+        "recovery_secondary_rate_limit_recovers_with_budget"
+    ]
+    assert rc_rec_sec == 0
+    assert reruns_rec_sec == [expected_cmd]
+    assert slept_rec_sec == [60]
+
     for deferred_name, expected_slept in (
         ("preflight_zero_quota_beyond_budget_deferred", []),
         ("preflight_zero_quota_still_zero_after_sleep_deferred", [55]),
+        ("quota_probe_secondary_rate_limit_rejected_refresh_deferred", [60]),
+        ("recovery_secondary_rate_limit_insufficient_budget_deferred", [555]),
         ("recovery_zero_quota_beyond_budget_deferred", []),
         ("preflight_consumes_full_600s_budget_leaves_zero_for_recovery", [600]),
         ("malformed_rate_limit_payload_and_superseded_during_backoff", [60]),

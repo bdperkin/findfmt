@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from tools.workflows.gh_api import GhCommandError, gh_json_dict
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
+
+QuotaProbe = tuple[int, int] | Literal["rate_limited"] | None
 
 RATE_LIMIT_MARKERS: tuple[str, ...] = (
     "api rate limit exceeded for ",
@@ -37,13 +39,13 @@ def matches_any(text: str, markers: Sequence[str]) -> bool:
     return any(marker in text for marker in markers)
 
 
-def _parse_core_rate_limit(now: float) -> tuple[int, int] | None:
-    """Query `GET /rate_limit` and return `(remaining, reset_epoch)`, cooling down on secondary limits."""
+def _parse_core_rate_limit() -> QuotaProbe:
+    """Query `GET /rate_limit` and return `(remaining, reset_epoch)`, `'rate_limited'`, or `None`."""
     try:
         payload = gh_json_dict(["rate_limit"])
     except GhCommandError as exc:
         if matches_any(exc.stderr.lower(), RATE_LIMIT_MARKERS):
-            return 1, int(now) + _MIN_RATE_LIMIT_DELAY_SECONDS - _RESET_BUFFER_SECONDS
+            return "rate_limited"
 
         raise
 
@@ -60,10 +62,13 @@ def _parse_core_rate_limit(now: float) -> tuple[int, int] | None:
     return remaining, reset_at
 
 
-def _plan_preflight_wait(quota: tuple[int, int] | None, *, now: float, budget: int) -> int | None:
-    """Return preflight sleep seconds (`0..budget`), or `None` if `remaining == 0` exceeds `budget`."""
+def _plan_preflight_wait(quota: QuotaProbe, *, now: float, budget: int) -> int | None:
+    """Return preflight sleep seconds (`0..budget`), or `None` if exhausted/rate-limited beyond `budget`."""
     if quota is None:
         return 0
+
+    if quota == "rate_limited":
+        return _MIN_RATE_LIMIT_DELAY_SECONDS if budget >= _MIN_RATE_LIMIT_DELAY_SECONDS else None
 
     remaining, reset_epoch = quota
     until_reset = max(0, reset_epoch - int(now)) + _RESET_BUFFER_SECONDS
@@ -76,10 +81,13 @@ def _plan_preflight_wait(quota: tuple[int, int] | None, *, now: float, budget: i
     return 0
 
 
-def _plan_recovery_wait(quota: tuple[int, int] | None, *, now: float, budget: int) -> int | None:
-    """Return post-classification rate-limit sleep (`1..budget`), or `None` if `budget` is exhausted."""
+def _plan_recovery_wait(quota: QuotaProbe, *, now: float, budget: int) -> int | None:
+    """Return post-classification rate-limit sleep (`1..budget`), or `None` if `budget` is insufficient."""
     if budget <= 0:
         return None
+
+    if quota == "rate_limited":
+        return _MIN_RATE_LIMIT_DELAY_SECONDS if budget >= _MIN_RATE_LIMIT_DELAY_SECONDS else None
 
     if quota is None:
         return min(_MIN_RATE_LIMIT_DELAY_SECONDS, budget)
@@ -93,10 +101,15 @@ def _plan_recovery_wait(quota: tuple[int, int] | None, *, now: float, budget: in
     return min(max(raw, _MIN_RATE_LIMIT_DELAY_SECONDS), budget)
 
 
+def _needs_post_sleep_verify(quota: QuotaProbe) -> bool:
+    """Return True when the pre-sleep probe reported zero quota or hit a secondary rate limit."""
+    return quota == "rate_limited" or (isinstance(quota, tuple) and quota[0] == 0)
+
+
 def execute_quota_wait(clock: RetryClock, *, had_rate_limit: bool) -> tuple[bool, int]:
-    """Apply bounded quota backoff and re-verify `remaining > 0` when waking from `remaining == 0`."""
+    """Apply bounded quota backoff and verify positive quota after waking from exhausted/rejected probes."""
     now = clock.now_fn()
-    quota = _parse_core_rate_limit(now)
+    quota = _parse_core_rate_limit()
     delay = (
         _plan_recovery_wait(quota, now=now, budget=clock.remaining_budget)
         if had_rate_limit
@@ -111,9 +124,7 @@ def execute_quota_wait(clock: RetryClock, *, had_rate_limit: bool) -> tuple[bool
     print(f"Waiting {delay}s for GitHub API rate-limit recovery (rate_limited={had_rate_limit}).")
     clock.sleep_fn(delay)
     clock.remaining_budget -= delay
-    if quota is not None and quota[0] == 0:
-        refreshed = _parse_core_rate_limit(clock.now_fn())
-        if refreshed is not None and refreshed[0] == 0:
-            return False, delay
+    if _needs_post_sleep_verify(quota) and _needs_post_sleep_verify(_parse_core_rate_limit()):
+        return False, delay
 
     return True, delay
