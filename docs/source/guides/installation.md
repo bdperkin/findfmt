@@ -98,11 +98,11 @@ uv run findfmt --help
 `findfmt` runs on modern Linux distributions across Tier 1 (`x86_64`, `aarch64`) and Tier 2 (`armv7l` and
 other architectures tracked in [#838](https://github.com/bdperkin/findfmt/issues/838)) targets:
 
-- **Prebuilt Native & Pure-Python Wheels**: `x86_64` and `aarch64` install prebuilt `cp311-abi3` native Rust
-  wheels on both `glibc`-based distributions (`manylinux_2_17`: Ubuntu, Debian, Fedora, openSUSE, Arch) and
-  `musl`-based distributions (`musllinux_1_2`: Alpine Linux). Other architectures such as `armv7l`
-  automatically install the universal pure-Python `py3-none-any.whl` wheel without requiring Cargo unless
-  compiled from source.
+- **Prebuilt Native & Pure-Python Wheels**: On `CPython` `3.11+`, `x86_64` and `aarch64` install prebuilt
+  `cp311-abi3` native Rust wheels on both `glibc`-based distributions (`manylinux_2_17`: Ubuntu, Debian,
+  Fedora, openSUSE, Arch) and `musl`-based distributions (`musllinux_1_2`: Alpine Linux). Non-`abi3`
+  interpreters (such as `PyPy`) and Tier 2 architectures such as `armv7l` automatically install the universal
+  pure-Python `py3-none-any.whl` wheel without requiring Cargo unless compiled from source.
 
 - **User Binary PATH**: When installing via `uv tool install` or `pipx`, ensure `~/.local/bin` is present in
   your shell `PATH`:

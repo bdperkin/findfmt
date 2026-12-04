@@ -344,8 +344,9 @@ in the documentation for architectural details.
   `py3-none-any.whl` fallback wheel. Platforms or interpreters without a matching native wheel automatically
   install `py3-none-any.whl` with zero Rust toolchain required, and `src/findfmt/core.py` routes
   `find_files()` and `classify_file()` to `src/findfmt/_fallback.py`. Cargo is only needed when building from
-  `sdist`, `--no-binary`, or a Git checkout, where setting `HATCH_MATURIN_DISABLE=1` produces a Cargo-free
-  pure-Python build.
+  `sdist`, `--no-binary`, or a Git checkout; `HATCH_MATURIN_DISABLE=1` skips `findfmt_rs` Cargo compilation
+  without removing the `maturin` PEP 517 build requirement, so hosts without a compatible prebuilt `maturin`
+  wheel still require Cargo to build from source.
 - **How to force the pure-Python backend or check which backend is active?** Set `FINDFMT_NO_EXTENSIONS=1`
   (`1`, `true`, `yes`, or `on`) to disable native extensions at runtime without reinstalling. Inspect runtime
   status via `findfmt --diagnostics` (`Backend: rust` or `Backend: python`) or programmatically via
