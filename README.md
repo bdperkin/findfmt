@@ -338,10 +338,14 @@ in the documentation for architectural details.
   and magic-byte header inspection execute once per candidate filesystem entry, making I/O and syscall latency
   the dominant cost on large repositories, while CLI UX (`Typer`/`Rich`), 14 output serializers, layered TOML
   configuration, and `gettext` localization benefit from Python's ecosystem.
-- **What if no prebuilt binary wheel exists for a target platform or Rust is unavailable?** `findfmt` remains
-  100% functional without Rust. If `findfmt._rust_ext` is absent (`ImportError`), `src/findfmt/core.py`
-  transparently routes `find_files()` and `classify_file()` to `src/findfmt/_fallback.py`. Packagers can also
-  build a Cargo-free pure-Python `py3-none-any` wheel by setting `HATCH_MATURIN_DISABLE=1`.
+- **What if no prebuilt binary wheel exists for a target platform or Rust is unavailable?** Each release
+  publishes eight native `cp311-abi3` binary wheels (`manylinux_2_17` and `musllinux_1_2` on Linux
+  `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, and Windows `amd64`/`arm64`) alongside a universal pure-Python
+  `py3-none-any.whl` fallback wheel. Platforms or interpreters without a matching native wheel automatically
+  install `py3-none-any.whl` with zero Rust toolchain required, and `src/findfmt/core.py` routes
+  `find_files()` and `classify_file()` to `src/findfmt/_fallback.py`. Cargo is only needed when building from
+  `sdist`, `--no-binary`, or a Git checkout, where setting `HATCH_MATURIN_DISABLE=1` produces a Cargo-free
+  pure-Python build.
 - **How to force the pure-Python backend or check which backend is active?** Set `FINDFMT_NO_EXTENSIONS=1`
   (`1`, `true`, `yes`, or `on`) to disable native extensions at runtime without reinstalling. Inspect runtime
   status via `findfmt --diagnostics` (`Backend: rust` or `Backend: python`) or programmatically via

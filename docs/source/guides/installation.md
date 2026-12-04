@@ -58,23 +58,31 @@ Pre-built minimal container images are published to the GitHub Container Registr
 docker pull ghcr.io/bdperkin/findfmt:latest
 ```
 
-Each image installs the same wheel as the PyPI release, reports that version, and carries a signed build
-provenance attestation (from 1.1.0). To verify an image before using it:
+Each release image installs the same native wheel as the PyPI release, reports that version, and carries
+signed build provenance and `CycloneDX` `SBOM` attestations (`actions/attest`). After authenticating Docker to
+`ghcr.io` (`gh auth token | docker login ghcr.io -u <github-username> --password-stdin`, required by `gh` when
+inspecting `oci://` URIs), verify an image before running it (pass the `@sha256:<digest>` printed by
+`docker pull` to both `gh attestation verify` and `docker run` to pin the exact pulled image):
 
 ```bash
-gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.1.0 --owner bdperkin
+gh attestation verify oci://ghcr.io/bdperkin/findfmt:latest --owner bdperkin
 ```
 
-To build the image yourself, build a wheel first; the image installs it from `dist/`:
+To build the image locally from a repository checkout, run `docker build` directly—the multi-stage
+`Dockerfile` compiles a native `cp311-abi3` wheel inside its digest-pinned Rust builder stage when `dist/` is
+empty (while preferring a prebuilt native Linux wheel in `dist/` when present) and copies only the
+`/opt/findfmt` virtual environment into the runtime image:
 
 ```bash
-uv build --wheel
 docker build -t findfmt .
 ```
 
 ### 1.6. Source Installation
 
-For local development or building from source:
+For local development or building from a Git checkout (requires a stable Rust `>=1.88` toolchain by default;
+set `HATCH_MATURIN_DISABLE=1` on hosts with a prebuilt `maturin` PEP 517 wheel to skip `findfmt_rs` Cargo
+compilation, such as `HATCH_MATURIN_DISABLE=1 uv build --wheel`, whereas platforms without a `maturin` wheel
+such as FreeBSD can install the published `py3-none-any.whl` directly via `pip install findfmt`):
 
 ```bash
 git clone https://github.com/bdperkin/findfmt.git
@@ -87,11 +95,14 @@ uv run findfmt --help
 
 ### 2.1. Linux
 
-`findfmt` is compatible with all modern Linux distributions across `x86_64`, `aarch64`, and `armv7l`
-architectures:
+`findfmt` runs on modern Linux distributions across Tier 1 (`x86_64`, `aarch64`) and Tier 2 (`armv7l` and
+other architectures tracked in [#838](https://github.com/bdperkin/findfmt/issues/838)) targets:
 
-- **Library Compatibility**: Works seamlessly on both `glibc`-based distributions (Ubuntu, Debian, Fedora,
-  openSUSE, Arch) and `musl`-based distributions (Alpine Linux).
+- **Prebuilt Native & Pure-Python Wheels**: `x86_64` and `aarch64` install prebuilt `cp311-abi3` native Rust
+  wheels on both `glibc`-based distributions (`manylinux_2_17`: Ubuntu, Debian, Fedora, openSUSE, Arch) and
+  `musl`-based distributions (`musllinux_1_2`: Alpine Linux). Other architectures such as `armv7l`
+  automatically install the universal pure-Python `py3-none-any.whl` wheel without requiring Cargo unless
+  compiled from source.
 
 - **User Binary PATH**: When installing via `uv tool install` or `pipx`, ensure `~/.local/bin` is present in
   your shell `PATH`:
