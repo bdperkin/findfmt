@@ -32,6 +32,7 @@ class FakeAutoRetrySetup:
     head_repo_id: str = "111"
     run_event: str = "pull_request"
     fail_rc: int = 0
+    rerun_outcomes: list[tuple[int, str]] = field(default_factory=list)
 
 
 def single_failed_job_page(
@@ -57,6 +58,20 @@ def _apply_run_env(setup: FakeAutoRetrySetup, monkeypatch: pytest.MonkeyPatch) -
         ("RUN_EVENT", setup.run_event),
     ):
         monkeypatch.setenv(key, val)
+
+
+def _fake_rerun_process(
+    cmd: list[str],
+    reruns: list[list[str]],
+    outcomes: list[tuple[int, str]],
+) -> subprocess.CompletedProcess[str]:
+    """Record a `gh run rerun` invocation and return its configured `CompletedProcess`."""
+    reruns.append([str(part) for part in cmd])
+    if not outcomes:
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    rc_out, err_out = outcomes[min(len(reruns) - 1, len(outcomes) - 1)]
+    return subprocess.CompletedProcess(cmd, rc_out, stdout="", stderr=err_out)
 
 
 def run_auto_retry(
@@ -87,8 +102,7 @@ def run_auto_retry(
             return subprocess.CompletedProcess(cmd, setup.fail_rc, stdout="", stderr="gh: HTTP 503")
 
         if cmd[1:3] == ["run", "rerun"]:
-            reruns.append([str(part) for part in cmd])
-            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+            return _fake_rerun_process(cmd, reruns, setup.rerun_outcomes)
 
         endpoint = cmd[-1]
         if endpoint == "rate_limit":

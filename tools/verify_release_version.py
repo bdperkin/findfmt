@@ -1,10 +1,11 @@
-"""Verify a release tag, fallback versions, and built distribution versions (#327, #609, #623).
+"""Verify a release tag, fallback versions, and built distribution versions (#327, #609, #623, #841).
 
 The release workflow runs this twice: once before the quality gate to reject anything that is not a
 ``vMAJOR.MINOR.PATCH`` tag or has out-of-sync fallback versions, and once after ``uv build`` so a
 mis-versioned build (for example a ``.devN`` version built from a branch) fails before anything is
 published. Maintainers can also pass ``--write`` during release preparation to synchronize fallback
-versions across ``pyproject.toml``, ``src/findfmt/__init__.py``, and ``SECURITY.md``.
+and Cargo versions across ``pyproject.toml``, ``src/findfmt/__init__.py``, ``findfmt_rs/Cargo.toml``,
+``findfmt_rs/Cargo.lock``, ``findfmt_rs/fuzz/Cargo.lock``, and ``SECURITY.md``.
 
 Usage:
     python tools/verify_release_version.py --tag v1.2.0 --repo .
@@ -124,10 +125,15 @@ def _check_security_versions(repo: Path, expected: str) -> list[str]:
 
 
 def _check_cargo_versions(repo: Path, expected: str) -> list[str]:
-    """Verify ``findfmt_rs/Cargo.toml`` and ``findfmt_rs/Cargo.lock`` match ``expected`` when present."""
+    """Verify ``findfmt_rs`` Cargo manifest and lockfiles match ``expected`` when present."""
     targets = (
         ("findfmt_rs/Cargo.toml", repo / "findfmt_rs" / "Cargo.toml", CARGO_TOML_VERSION_PATTERN),
         ("findfmt_rs/Cargo.lock", repo / "findfmt_rs" / "Cargo.lock", CARGO_LOCK_VERSION_PATTERN),
+        (
+            "findfmt_rs/fuzz/Cargo.lock",
+            repo / "findfmt_rs" / "fuzz" / "Cargo.lock",
+            CARGO_LOCK_VERSION_PATTERN,
+        ),
     )
     errors: list[str] = []
     for rel_path, path, pattern in targets:
@@ -175,6 +181,7 @@ def sync_fallback_versions(tag: str, repo: Path = REPO_ROOT) -> None:
         (repo / "src" / "findfmt" / "__init__.py", INIT_FALLBACK_PATTERN, expected_fallback),
         (repo / "findfmt_rs" / "Cargo.toml", CARGO_TOML_VERSION_PATTERN, expected),
         (repo / "findfmt_rs" / "Cargo.lock", CARGO_LOCK_VERSION_PATTERN, expected),
+        (repo / "findfmt_rs" / "fuzz" / "Cargo.lock", CARGO_LOCK_VERSION_PATTERN, expected),
     )
     for path, pattern, target_ver in targets:
         if not path.is_file():

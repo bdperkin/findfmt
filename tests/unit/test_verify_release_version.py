@@ -255,15 +255,22 @@ def test_security_md_supported_versions_check_and_write(tmp_path: Path) -> None:
 
 
 def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path) -> None:
-    """Verify Cargo.toml and Cargo.lock versions are checked and updated by --write (#598)."""
+    """Verify Cargo.toml, Cargo.lock, and fuzz/Cargo.lock versions sync via --write (#598, #841)."""
     repo = _mock_repo(tmp_path, "1.4.4.dev0", "1.4.4.dev0")
     cargo_dir = repo / "findfmt_rs"
-    cargo_dir.mkdir()
+    fuzz_dir = cargo_dir / "fuzz"
+    fuzz_dir.mkdir(parents=True)
     cargo_toml = cargo_dir / "Cargo.toml"
     cargo_lock = cargo_dir / "Cargo.lock"
+    fuzz_lock = fuzz_dir / "Cargo.lock"
     cargo_toml.write_text('[package]\nname = "findfmt_rs"\n\nversion = "1.4.3"\n', encoding="utf-8")
     cargo_lock.write_text(
         'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n',
+        encoding="utf-8",
+    )
+    fuzz_lock.write_text(
+        'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n\n'
+        '[[package]]\nname = "findfmt_rs-fuzz"\nversion = "0.0.0"\n',
         encoding="utf-8",
     )
 
@@ -271,12 +278,26 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
     assert errors == [
         "findfmt_rs/Cargo.toml: package version 1.4.3 != expected 1.4.4",
         "findfmt_rs/Cargo.lock: package version 1.4.3 != expected 1.4.4",
+        "findfmt_rs/fuzz/Cargo.lock: package version 1.4.3 != expected 1.4.4",
     ]
 
     sync_fallback_versions("v1.4.4", repo)
     assert check("v1.4.4", repo=repo) == []
     assert cargo_toml.read_text(encoding="utf-8") == '[package]\nname = "findfmt_rs"\n\nversion = "1.4.4"\n'
     assert 'version = "1.4.4"' in cargo_lock.read_text(encoding="utf-8")
+    fuzz_lock_text = fuzz_lock.read_text(encoding="utf-8")
+    assert 'name = "findfmt_rs"\nversion = "1.4.4"' in fuzz_lock_text
+    assert 'name = "findfmt_rs-fuzz"\nversion = "0.0.0"' in fuzz_lock_text
+
+    fuzz_lock.write_text(
+        'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n',
+        encoding="utf-8",
+    )
+    assert check("v1.4.4", repo=repo) == [
+        "findfmt_rs/fuzz/Cargo.lock: package version 1.4.3 != expected 1.4.4",
+    ]
+    sync_fallback_versions("v1.4.4", repo)
+    assert check("v1.4.4", repo=repo) == []
 
     cargo_toml.write_text('[package]\nname = "findfmt_rs"\nversion = "1.4.4"\n', encoding="utf-8")
     assert check("v1.4.4", repo=repo) == []
@@ -286,9 +307,11 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
         encoding="utf-8",
     )
     cargo_lock.write_text("version = 4\n", encoding="utf-8")
+    fuzz_lock.write_text('version = 4\n\n[[package]]\nname = "findfmt_rs-fuzz"\nversion = "0.0.0"\n')
     assert check("v1.4.4", repo=repo) == [
         "findfmt_rs/Cargo.toml: missing package version declaration",
         "findfmt_rs/Cargo.lock: missing package version declaration",
+        "findfmt_rs/fuzz/Cargo.lock: missing package version declaration",
     ]
 
     _wheel(dist, "1.4.4", "1.4.4")
