@@ -51,49 +51,12 @@ jobs:
   build-distributions:
     name: Build Distributions
     needs: verify-release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      release_body: ${{ steps.notes.outputs.content }}
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          ref: ${{ inputs.tag || github.ref }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: '3.15'
-      - name: Install dependencies
-        run: uv sync --locked --all-groups
-      - name: Build Distributions via uv
-        env:
-          HATCH_MATURIN_DISABLE: '1'  # Pure-Python wheel alongside sdist until maturin wheels land (#598)
-        run: uv build
-      - name: Verify Built Version Matches Release Tag
-        run: python tools/verify_release_version.py --tag "$RELEASE_TAG" --dist dist
-      - name: Verify Distribution Packages with Twine
-        run: uv run twine check --strict dist/*
-      - name: Verify Wheel Contents
-        run: uv run check-wheel-contents --no-config dist
-      - name: Extract Release Notes from CHANGELOG.md
-        id: notes
-        run: |
-          {
-            echo "content<<RELEASE_NOTES_EOF"
-            python tools/release_notes.py --tag "$RELEASE_TAG"
-            echo "RELEASE_NOTES_EOF"
-          } >> "$GITHUB_OUTPUT"
-      - name: Upload Distribution Artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: dist
-          path: dist/*
-          if-no-files-found: error
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_release-wheels.yml  # zizmor: ignore[self-repository] -- ./ for actionlint
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+      release_tag: ${{ inputs.tag || github.ref_name }}
   publish-testpypi:
     name: Publish to TestPyPI
     needs: build-distributions

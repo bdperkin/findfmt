@@ -158,6 +158,7 @@ build.targets.sdist.artifacts = [ "/src/findfmt/locale/*/LC_MESSAGES/*.mo" ]
 [tool.maturin]
 module-name = "findfmt._rust_ext"
 python-source = "src"
+include = [ { path = "src/findfmt/locale/*/LC_MESSAGES/*.mo", format = "wheel" } ]
 exclude = [ "**/*.po", "**/*.pot" ]
 
 [tool.uv]

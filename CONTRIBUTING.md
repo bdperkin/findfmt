@@ -371,13 +371,15 @@ git commit -s -m "feat: add support for MIME categories"
 
 ## 7. Release Process (Maintainers)
 
-Releases are built and published by `.github/workflows/release.yml`. The version comes from the git tag
-through `hatch-vcs`, so a release always starts from an annotated `vMAJOR.MINOR.PATCH` tag:
+Releases are built and published by `.github/workflows/release.yml` and
+`.github/workflows/_release-wheels.yml` (`PyO3/maturin-action` cross-platform `cp311-abi3` binary wheels
+alongside the `py3-none-any.whl` fallback wheel and `sdist`). A release always starts from an annotated
+`vMAJOR.MINOR.PATCH` tag:
 
 1. Merge the release-preparation pull request and confirm CI is green on `main`. It turns the CHANGELOG
    `[Unreleased]` entries into a `## [X.Y.Z] - YYYY-MM-DD` section, adds the comparison link, and synchronizes
-   fallback versions (`version.fallback-version` in `pyproject.toml` and `_FALLBACK_VERSION` in
-   `src/findfmt/__init__.py`) to `X.Y.Z.dev0` by running:
+   fallback and crate versions (`version.fallback-version` in `pyproject.toml`, `_FALLBACK_VERSION` in
+   `src/findfmt/__init__.py`, and `findfmt_rs/Cargo.toml` / `Cargo.lock`) by running:
    ```bash
    uv run python tools/verify_release_version.py --tag vX.Y.Z --write
    ```

@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 298 Closed Issues | 97 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 299 Closed Issues | 97 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -47,7 +47,7 @@
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
-> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`)
+> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820` and `#598`, and added `#838` in Future Features)
 
 ______________________________________________________________________
 
@@ -912,6 +912,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#820](https://github.com/bdperkin/findfmt/issues/820)** - ci(workflows): harden GITHUB_TOKEN API
   rate-limit resilience and expand auto-retry.yml coverage (Closed: 2026-12-04 via PR
   [#837](https://github.com/bdperkin/findfmt/pull/837))
+- [x] **[#598](https://github.com/bdperkin/findfmt/issues/598)** - ci(release): configure PyO3/maturin-action
+  cross-platform wheel matrix and pure-Python sdist/fallback publishing in .github/workflows/release.yml
+  (Closed: 2026-12-04 via PR [#839](https://github.com/bdperkin/findfmt/pull/839))
 
 ______________________________________________________________________
 
@@ -1161,13 +1164,6 @@ when picking up work.
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
   | Milestone: v1.8.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Decision gate for the whole
   Briefcase chain.
-
-- [ ] **[#598](https://github.com/bdperkin/findfmt/issues/598)** - ci(release): configure PyO3/maturin-action
-  cross-platform wheel matrix and pure-Python sdist/fallback publishing in .github/workflows/release.yml
-  *(Rank: 55 | Epic:
-  [[Epic] Hybrid CI/CD & Release Pipeline: Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels](https://github.com/bdperkin/findfmt/issues/595)
-  | Milestone: v1.4.4)* - **Value:** High | **Effort:** L - **Rationale:** Automates building and publishing
-  pre-compiled binary wheels for Linux, macOS, and Windows plus sdist/fallback.
 
 - [ ] **[#773](https://github.com/bdperkin/findfmt/issues/773)** - chore(rust): remove unused ignore crate
   dependency and regenerate THIRD_PARTY_LICENSES.md *(Epic:
@@ -1474,6 +1470,11 @@ when picking up work.
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Khmer (`km`, ~16 million); schedule once Tier 1-3 catalogs and AI tooling land.
+- [ ] **[#838](https://github.com/bdperkin/findfmt/issues/838)** - ci(release): add Linux cross-compiled abi3
+  wheels (ppc64le, s390x, armv7l) with QEMU smoke testing *(Milestone: Future Features)* - **Value:** Low |
+  **Effort:** M - **Rationale:** Follow-up to [#598](https://github.com/bdperkin/findfmt/issues/598) adding
+  Tier 2 cross-compiled `cp311-abi3` Linux wheels (`ppc64le`, `s390x`, `armv7l`) built on `x86_64` without
+  QEMU and smoke-tested under `docker/setup-qemu-action` for Fedora/RHEL/embedded ecosystems.
 - [ ] **[#812](https://github.com/bdperkin/findfmt/issues/812)** - feat(classifier): support optional
   file-format and/or mimetype-detector Rust backend for comprehensive magic analysis *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
@@ -1541,8 +1542,7 @@ natively on GitHub.
 
 - [ ] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels *(Milestone: v1.4.4 | Open
-  sub-issues: 2)* - [#598](https://github.com/bdperkin/findfmt/issues/598),
-  [#773](https://github.com/bdperkin/findfmt/issues/773)
+  sub-issues: 1)* - [#773](https://github.com/bdperkin/findfmt/issues/773)
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
   Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 8)* -
   [#112](https://github.com/bdperkin/findfmt/issues/112),
@@ -1745,7 +1745,7 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 3           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 2           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |
@@ -1755,4 +1755,4 @@ v1.4.3-v1.8.1 and 49 in Future Features).
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                                   | 7           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                      | 6           |
 | v1.8.1          | v2.0 Transition Prep: Deprecation Warnings & Breaking CLI Cleanups                                                 | 7           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                      | 49          |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                      | 50          |

@@ -184,7 +184,8 @@ SINGLE_VERSION_JOBS = {
     "_ci-deps-container.yml": ("container-smoke-test",),
     "docs.yml": ("build",),
     "perf-and-fuzz.yml": ("perf-tests",),
-    "release.yml": ("verify-release", "build-distributions"),
+    "release.yml": ("verify-release",),
+    "_release-wheels.yml": ("assemble-distributions",),
 }
 
 
