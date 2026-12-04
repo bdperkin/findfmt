@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 301 Closed Issues | 101 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 302 Closed Issues | 100 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -47,8 +47,9 @@
 > alongside updated Python counterparts `#112`-`#114`, and reconciled all 133 open issues against `TODO.md`;
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
-> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`, `#598`, `#773`, and epic `#595`, and added `#838`
-> in Future Features)
+> `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`, `#598`, `#773`, epic `#595`, and `#841`, added
+> `#838` in Future Features, and completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and milestone
+> v2.0.0)
 
 ______________________________________________________________________
 
@@ -922,6 +923,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#595](https://github.com/bdperkin/findfmt/issues/595)** - [Epic] Hybrid CI/CD & Release Pipeline:
   Dual Backend Matrix, Rust Supply-Chain Security & Multi-Platform Maturin Wheels (Closed: 2026-12-04 via PR
   [#840](https://github.com/bdperkin/findfmt/pull/840))
+- [x] **[#841](https://github.com/bdperkin/findfmt/issues/841)** - fix(release): sync
+  findfmt_rs/fuzz/Cargo.lock in verify_release_version.py, harden auto_retry.py rerun 5xx backoff, and align
+  cliff.toml parsers (Closed: 2026-12-04 via PR [#847](https://github.com/bdperkin/findfmt/pull/847))
 
 ______________________________________________________________________
 
@@ -934,12 +938,6 @@ tracking issues are listed in Section 3 and are delivered through their sub-issu
 when picking up work.
 
 ### 2.1. High Priority / Quick Wins
-
-- [ ] **[#841](https://github.com/bdperkin/findfmt/issues/841)** - fix(release): sync
-  findfmt_rs/fuzz/Cargo.lock in verify_release_version.py, harden auto_retry.py rerun 5xx backoff, and align
-  cliff.toml parsers *(Milestone: v1.4.4)* - **Value:** High | **Effort:** S - **Rationale:** Fixes
-  release-prep `--locked` fuzz CI breakage when bumping Cargo versions for `v1.4.4`, adds transient `HTTP 5xx`
-  retry around `gh run rerun --failed`, and aligns `cliff.toml` with `sec`/`build` Conventional Commits.
 
 - [ ] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute v1.5.2
   pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n *(Epic:
@@ -1823,7 +1821,7 @@ Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504
 
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 2           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 1           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 7           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |

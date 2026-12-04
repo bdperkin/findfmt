@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 from tools.release_notes import CHANGELOG, main, release_notes
+from tools.workflows.validate_pr_title import CONVENTIONAL_TITLE_RE, validate_pr_title
 
 SAMPLE = """\
 # Changelog
@@ -96,3 +99,71 @@ def test_main_prints_notes_or_fails(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert capsys.readouterr().out == "### Breaking Changes\n\n- Something big.\n"
     assert main(["--tag", "v9.9.9", "--changelog", str(changelog)]) == 1
     assert "error: CHANGELOG.md has no" in capsys.readouterr().err
+
+
+def _match_cliff_parser(parsers: list[dict[str, Any]], commit_subject: str) -> dict[str, Any] | None:
+    """Return the first `cliff.toml` `commit_parsers` entry matching `commit_subject`."""
+    return next(
+        (parser for parser in parsers if re.search(str(parser["message"]), commit_subject) is not None),
+        None,
+    )
+
+
+def test_cliff_toml_unreleased_heading_and_conventional_commit_parity() -> None:
+    """Verify `cliff.toml` matches `CHANGELOG.md` casing and covers all 12 PR title commit types (#841)."""
+    repo_root = CHANGELOG.parent
+    cliff = tomllib.loads((repo_root / "cliff.toml").read_text(encoding="utf-8"))
+    body_template = str(cliff["changelog"]["body"])
+    changelog_text = CHANGELOG.read_text(encoding="utf-8")
+
+    assert "## [Unreleased]" in changelog_text
+    assert "## [Unreleased]" in body_template
+    assert "## [unreleased]" not in body_template
+
+    type_match = re.search(r"^\^\(([^)]+)\)", CONVENTIONAL_TITLE_RE.pattern)
+    assert type_match is not None
+    allowed_types = tuple(type_match.group(1).split("|"))
+    assert set(allowed_types) == {
+        "feat",
+        "fix",
+        "docs",
+        "style",
+        "refactor",
+        "perf",
+        "test",
+        "build",
+        "ci",
+        "chore",
+        "sec",
+        "revert",
+    }
+
+    parsers = cliff["git"]["commit_parsers"]
+    assert isinstance(parsers, list)
+    for commit_type in allowed_types:
+        sample = f"{commit_type}(scope): exercise parser parity"
+        assert validate_pr_title(sample)
+        matched = _match_cliff_parser(parsers, sample)
+        assert matched is not None, f"cliff.toml has no commit_parser matching {sample!r}"
+        assert "group" in matched
+
+    assert _match_cliff_parser(parsers, "sec(ci): pin workflow actions") == {
+        "message": "^sec",
+        "group": "<!-- 7 -->Security",
+    }
+    assert _match_cliff_parser(parsers, "build(wheel): configure abi3 target") == {
+        "message": "^build",
+        "group": "<!-- 8 -->Build & Packaging",
+    }
+    assert _match_cliff_parser(parsers, "chore(release): prepare v1.4.4") == {
+        "message": r"^chore\(release\)",
+        "skip": True,
+    }
+    assert _match_cliff_parser(parsers, "chore(deps): bump ruff") == {
+        "message": r"^chore\(deps\)",
+        "group": "<!-- 9 -->Dependencies",
+    }
+    assert _match_cliff_parser(parsers, "revert(cli): undo flag alias") == {
+        "message": "^revert",
+        "group": "<!-- 12 -->Reverts",
+    }
