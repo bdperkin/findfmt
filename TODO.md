@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 301 Closed Issues | 96 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 301 Closed Issues | 101 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -935,24 +935,56 @@ when picking up work.
 
 ### 2.1. High Priority / Quick Wins
 
+- [ ] **[#841](https://github.com/bdperkin/findfmt/issues/841)** - fix(release): sync
+  findfmt_rs/fuzz/Cargo.lock in verify_release_version.py, harden auto_retry.py rerun 5xx backoff, and align
+  cliff.toml parsers *(Milestone: v1.4.4)* - **Value:** High | **Effort:** S - **Rationale:** Fixes
+  release-prep `--locked` fuzz CI breakage when bumping Cargo versions for `v1.4.4`, adds transient `HTTP 5xx`
+  retry around `gh run rerun --failed`, and aligns `cliff.toml` with `sec`/`build` Conventional Commits.
+
 - [ ] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute v1.5.2
   pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n *(Epic:
   [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
   | Milestone: v1.5.2)* - **Value:** High | **Effort:** S - **Rationale:** Serves as the final v1.5.2
   milestone gate after all sibling analysis, hardening, modularity, fuzzing, and doc/i18n issues close,
-  certifying readiness for v1.5.2 release and v1.6.x localizations.
+  certifying readiness for v1.5.2 release and v1.6.x localizations. Blocked by
+  [#781](https://github.com/bdperkin/findfmt/issues/781),
+  [#785](https://github.com/bdperkin/findfmt/issues/785),
+  [#788](https://github.com/bdperkin/findfmt/issues/788),
+  [#792](https://github.com/bdperkin/findfmt/issues/792),
+  [#798](https://github.com/bdperkin/findfmt/issues/798),
+  [#802](https://github.com/bdperkin/findfmt/issues/802),
+  [#803](https://github.com/bdperkin/findfmt/issues/803),
+  [#804](https://github.com/bdperkin/findfmt/issues/804).
+
+- [ ] **[#842](https://github.com/bdperkin/findfmt/issues/842)** - docs(packaging): align README and
+  installation/architecture guides with v1.4.4 pure-Python fallback wheels and self-building Dockerfile
+  *(Milestone: v1.4.4)* - **Value:** Medium | **Effort:** S - **Rationale:** Aligns PyPI README and Sphinx
+  installation/hybrid-architecture docs with `py3-none-any.whl` Cargo-free installs
+  ([#598](https://github.com/bdperkin/findfmt/issues/598)) and standalone multi-stage `docker build`
+  ([#593](https://github.com/bdperkin/findfmt/issues/593)) prior to tagging `v1.4.4`.
+
+- [ ] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
+  script unit tests into tests/unit/test_tools/ *(Epic:
+  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
+  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** S - **Rationale:** Mechanical `git mv` of
+  `tools/*.py` maintainer script unit tests into `tests/unit/test_tools/`, unblocking
+  [#834](https://github.com/bdperkin/findfmt/issues/834) and clean in-place test splits in
+  [#796](https://github.com/bdperkin/findfmt/issues/796) and
+  [#797](https://github.com/bdperkin/findfmt/issues/797).
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
-  rendering strategy (implicit terminal vs python-bidi vs none) *(Rank: 18 | Epic:
+  rendering strategy (implicit terminal vs python-bidi vs none) *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
   | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.0)* - **Value:** Medium |
   **Effort:** S - **Rationale:** Cheap decision that de-risks all RTL work before Urdu/Arabic catalogs.
 
 - [ ] **[#450](https://github.com/bdperkin/findfmt/issues/450)** - test(i18n): add RTL rendering fixtures and
-  snapshot tests for ar, he, and fa *(Rank: 19 | Epic:
+  snapshot tests for ar, he, and fa *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
   | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.1)* - **Value:** Medium |
-  **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases.
+  **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
+  [#448](https://github.com/bdperkin/findfmt/issues/448),
+  [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#782](https://github.com/bdperkin/findfmt/issues/782)** - chore(audit): execute comprehensive hybrid
   Python/Rust architectural, quality, UX, and backlog audit *(Epic:
@@ -994,7 +1026,9 @@ when picking up work.
   [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
   | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
   localization milestones by ensuring every user-facing CLI/diagnostic string is safely wrapped, pluralized,
-  and extracted first.
+  and extracted first. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
+  [#794](https://github.com/bdperkin/findfmt/issues/794),
+  [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 ### 2.2. Medium Priority / Core Deliverables
 
@@ -1029,190 +1063,212 @@ when picking up work.
 - [ ] **[#795](https://github.com/bdperkin/findfmt/issues/795)** - refactor(tools): decompose tools/
   maintainer scripts exceeding the 350-line operational ceiling *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Splits the 7 oversized maintainer
-  scripts in tools/ (especially i18n.py and i18n_benchmark.py ahead of v1.6.x translation runs) below 350
-  lines.
+  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Splits the 8 oversized maintainer
+  scripts in tools/ (including i18n.py, i18n_benchmark.py, and suppression_auditor.py ahead of v1.6.x
+  translation runs) below 350 lines and adds `# ty: ignore` auditing.
 
 - [ ] **[#799](https://github.com/bdperkin/findfmt/issues/799)** - docs(guides): audit and synchronize README,
   contributor guides, synced CLI reference, and Sphinx docs *(Epic:
   [[Epic] Comprehensive External & Internal Documentation Synchronization (v1.5.2)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Eliminates external guide and CLI
   reference drift right before Sphinx documentation and CLI catalogs enter v1.6.x multilingual translation.
+  Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
+  [#794](https://github.com/bdperkin/findfmt/issues/794),
+  [#795](https://github.com/bdperkin/findfmt/issues/795),
+  [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 - [ ] **[#800](https://github.com/bdperkin/findfmt/issues/800)** - docs(api): audit and align Python
   docstrings, findfmt_rs rustdoc comments, and \_rust_ext.pyi type stubs *(Epic:
   [[Epic] Comprehensive External & Internal Documentation Synchronization (v1.5.2)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns Python PEP 257/Google
   docstrings, Rust /// doc comments, and \_rust_ext.pyi stubs with actual runtime contracts and Sphinx
-  autodoc.
+  autodoc. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
+  [#794](https://github.com/bdperkin/findfmt/issues/794),
+  [#795](https://github.com/bdperkin/findfmt/issues/795),
+  [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 - [ ] **[#804](https://github.com/bdperkin/findfmt/issues/804)** - build(packaging): audit native abi3 wheel,
   pure-Python fallback wheel, sdist, Cargo crate, and supply-chain compliance *(Epic:
   [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
   | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Audits dual native/pure-Python
-  wheel builds, sdist/Cargo packaging hygiene, smoke_wheel.py assertions, and license/supply-chain metadata
-  after v1.4.x-v1.5.1 changes.
-
-- [ ] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
-  script unit tests into tests/unit/test_tools/ *(Epic:
-  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Relocates `tools/*.py` maintainer
-  script unit test suites into a dedicated `tests/unit/test_tools/` package mirroring `tools/`.
+  wheel builds, sdist/Cargo packaging hygiene, `fuzz/Cargo.lock` advisory coverage, `maturin` version-pin
+  parity, `smoke_wheel.py` assertions, and license/supply-chain metadata after v1.4.x-v1.5.1 changes.
 
 - [ ] **[#834](https://github.com/bdperkin/findfmt/issues/834)** - test(unit): organize remaining top-level
   tests/unit/ suites into domain packages *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
   | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Organizes remaining loose
   `tests/unit/test_*.py` suites into `test_{configs,core,docs,i18n,rust}/` and existing domain packages with a
-  structural guard forbidding root-level unit test files.
+  structural guard forbidding root-level unit test files. Blocked by
+  [#833](https://github.com/bdperkin/findfmt/issues/833).
 
 - [ ] **[#216](https://github.com/bdperkin/findfmt/issues/216)** - feat(i18n): add language support for
-  Chinese - China / Mandarin (zh_CN) (~1.14 billion) *(Rank: 37 | Epic:
+  Chinese - China / Mandarin (zh_CN) (~1.14 billion) *(Epic:
   [[Epic] Add Language Support: Sino-Tibetan (~1.42 Billion)](https://github.com/bdperkin/findfmt/issues/198)
   | Milestone: v1.6.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog
   for Chinese - China / Mandarin (`zh_CN`, ~1.14 billion); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#217](https://github.com/bdperkin/findfmt/issues/217)** - feat(i18n): add language support for Hindi
-  (hi) (~610 million) *(Rank: 38 | Epic:
+  (hi) (~610 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: v1.6.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Hindi (`hi`, ~610 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#218](https://github.com/bdperkin/findfmt/issues/218)** - feat(i18n): add language support for
-  Bengali (bn) (~273 million) *(Rank: 39 | Epic:
+  Bengali (bn) (~273 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: v1.6.1)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Bengali (`bn`, ~273 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#219](https://github.com/bdperkin/findfmt/issues/219)** - feat(i18n): add language support for Urdu
-  (ur) (~232 million) *(Rank: 40 | Epic:
+  (ur) (~232 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: v1.6.1)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Urdu (`ur`, ~232 million); extends reach of the CLI to a large speaker base. Blocked by
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#223](https://github.com/bdperkin/findfmt/issues/223)** - feat(i18n): add language support for
-  Portuguese (pt) (~264 million) *(Rank: 41 | Epic:
+  Portuguese (pt) (~264 million) *(Epic:
   [[Epic] Add Language Support: Romance (~1.25 Billion)](https://github.com/bdperkin/findfmt/issues/200) |
   Milestone: v1.6.1)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Portuguese (`pt`, ~264 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#449](https://github.com/bdperkin/findfmt/issues/449)** - fix(format): correct Rich table and tree
-  width and alignment for mixed RTL/LTR cell content *(Rank: 42 | Epic:
+  width and alignment for mixed RTL/LTR cell content *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
   | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.1)* - **Value:** Medium |
   **Effort:** M - **Rationale:** Required before RTL catalogs (ur, ar) ship. Blocked by
   [#448](https://github.com/bdperkin/findfmt/issues/448).
 
 - [ ] **[#225](https://github.com/bdperkin/findfmt/issues/225)** - feat(i18n): add language support for Arabic
-  (ar) (~370 million) *(Rank: 43 | Epic:
+  (ar) (~370 million) *(Epic:
   [[Epic] Add Language Support: Afroasiatic (~480 Million)](https://github.com/bdperkin/findfmt/issues/201) |
   Milestone: v1.6.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Arabic (`ar`, ~370 million); extends reach of the CLI to a large speaker base. Blocked by
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#226](https://github.com/bdperkin/findfmt/issues/226)** - feat(i18n): add language support for
-  Russian (ru) (~255 million) *(Rank: 44 | Epic:
+  Russian (ru) (~255 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
   Milestone: v1.6.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Russian (`ru`, ~255 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#227](https://github.com/bdperkin/findfmt/issues/227)** - feat(i18n): add language support for
-  Indonesian (id) (~199 million) *(Rank: 45 | Epic:
+  Indonesian (id) (~199 million) *(Epic:
   [[Epic] Add Language Support: Austronesian (~295 Million)](https://github.com/bdperkin/findfmt/issues/203) |
   Milestone: v1.6.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Indonesian (`id`, ~199 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#220](https://github.com/bdperkin/findfmt/issues/220)** - feat(i18n): add language support for
-  Punjabi (pa) (~125 million) *(Rank: 46 | Epic:
+  Punjabi (pa) (~125 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Punjabi (`pa`, ~125 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#224](https://github.com/bdperkin/findfmt/issues/224)** - feat(i18n): add language support for
-  Portuguese - Brazil (pt_BR) (~208 million (subset of total Portuguese)) *(Rank: 47 | Epic:
+  Portuguese - Brazil (pt_BR) (~208 million (subset of total Portuguese)) *(Epic:
   [[Epic] Add Language Support: Romance (~1.25 Billion)](https://github.com/bdperkin/findfmt/issues/200) |
   Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Portuguese - Brazil (`pt_BR`, ~208 million (subset of total Portuguese); extends reach of the CLI to a large
   speaker base.
 
 - [ ] **[#246](https://github.com/bdperkin/findfmt/issues/246)** - feat(i18n): add language support for
-  Italian (it) (~68 million) *(Rank: 48 | Epic:
+  Italian (it) (~68 million) *(Epic:
   [[Epic] Add Language Support: Romance (~1.25 Billion)](https://github.com/bdperkin/findfmt/issues/200) |
   Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Italian (`it`, ~68 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#258](https://github.com/bdperkin/findfmt/issues/258)** - feat(i18n): add language support for Korean
-  (ko) (~82 million) *(Rank: 49 | Epic:
+  (ko) (~82 million) *(Epic:
   [[Epic] Add Language Support: Japonic & Koreanic (~205 Million)](https://github.com/bdperkin/findfmt/issues/205)
   | Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog
   for Korean (`ko`, ~82 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#261](https://github.com/bdperkin/findfmt/issues/261)** - feat(i18n): add language support for
-  Turkish (tr) (~90 million) *(Rank: 50 | Epic:
+  Turkish (tr) (~90 million) *(Epic:
   [[Epic] Add Language Support: Turkic (~165 Million)](https://github.com/bdperkin/findfmt/issues/207) |
   Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Turkish (`tr`, ~90 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#267](https://github.com/bdperkin/findfmt/issues/267)** - feat(i18n): add language support for
-  Vietnamese (vi) (~86 million) *(Rank: 51 | Epic:
+  Vietnamese (vi) (~86 million) *(Epic:
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
   Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Vietnamese (`vi`, ~86 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#296](https://github.com/bdperkin/findfmt/issues/296)** - feat(packaging): investigate Briefcase
-  configuration and feasibility for findfmt console application *(Rank: 52 | Epic:
+  configuration and feasibility for findfmt console application *(Epic:
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
   | Milestone: v1.8.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Prerequisite feasibility study
   for the Briefcase chain.
 
 - [ ] **[#300](https://github.com/bdperkin/findfmt/issues/300)** - docs(packaging): document standalone binary
-  installation options and Briefcase evaluation trade-offs *(Rank: 53 | Epic:
+  installation options and Briefcase evaluation trade-offs *(Epic:
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
   | Milestone: v1.8.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Decision gate for the whole
-  Briefcase chain.
+  Briefcase chain (comparing Briefcase, PyInstaller/Nuitka, standalone Rust binaries, `uv tool install`, and
+  GHCR). Blocked by [#296](https://github.com/bdperkin/findfmt/issues/296).
 
 - [ ] **[#445](https://github.com/bdperkin/findfmt/issues/445)** - feat(cli): add --ignore-file /
-  --ignore-type options and matching config keys *(Rank: 63 | Epic:
+  --ignore-type options and matching config keys *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
   **Effort:** S - **Rationale:** Small wiring task once the abstraction exists. Blocked by
   [#444](https://github.com/bdperkin/findfmt/issues/444).
 
 - [ ] **[#447](https://github.com/bdperkin/findfmt/issues/447)** - feat(traversal): add gitignore-dialect
-  presets for .eslintignore, .prettierignore, .npmignore, and .stylelintignore *(Rank: 64 | Epic:
+  presets for .eslintignore, .prettierignore, .npmignore, and .stylelintignore *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
   **Effort:** S - **Rationale:** Cheap once the abstraction exists; reuses the gitignore dialect. Blocked by
   [#444](https://github.com/bdperkin/findfmt/issues/444).
 
-- [ ] **[#374](https://github.com/bdperkin/findfmt/issues/374)** - [CLI] v2.0: Reserve -h short flag
-  exclusively for --help and deprecate for --human-readable *(Rank: 65 | Epic:
+- [ ] **[#374](https://github.com/bdperkin/findfmt/issues/374)** - feat(cli): deprecate -h for
+  --human-readable in 1.x ahead of v2.0 --help reservation *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
-  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** v2.0 prep.
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Non-breaking 1.x stderr deprecation
+  warning and `pager.py` `-h` fix ahead of `v2.0.0` (`#844`).
 
-- [ ] **[#375](https://github.com/bdperkin/findfmt/issues/375)** - [CLI] v2.0: Rename double-negative
-  --nolinks/--no-nolinks to positive --links/--no-links flag *(Rank: 66 | Epic:
+- [ ] **[#375](https://github.com/bdperkin/findfmt/issues/375)** - feat(cli): add --links/--no-links and links
+  config alias and deprecate --nolinks in 1.x *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
-  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** v2.0 prep.
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Non-breaking 1.x `--links` / `links`
+  addition and `--nolinks` deprecation ahead of `v2.0.0` (`#844`).
 
-- [ ] **[#376](https://github.com/bdperkin/findfmt/issues/376)** - [CLI] v2.0: Disambiguate -v and -V CLI
-  flags with distinct semantics *(Rank: 67 | Epic:
+- [ ] **[#376](https://github.com/bdperkin/findfmt/issues/376)** - feat(cli): deprecate -v as --version alias
+  in 1.x ahead of v2.0 --verbose disambiguation *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
-  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** v2.0 prep.
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Non-breaking 1.x stderr deprecation
+  warning when `-v` is used as `--version` ahead of `v2.0.0` (`#844`).
+
+- [ ] **[#504](https://github.com/bdperkin/findfmt/issues/504)** - refactor(api): emit 1.x DeprecationWarning
+  on positional TraversalConfig construction *(Epic:
+  [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Non-breaking 1.x positional-argument
+  `DeprecationWarning` ahead of `kw_only=True` enforcement in `v2.0.0` (`#845`).
 
 - [ ] **[#377](https://github.com/bdperkin/findfmt/issues/377)** - [Core] v2.0: Remove deprecated top-level
-  main\_\* entry points and _ helper exports from findfmt package root *(Rank: 68 | Epic:
+  main\_\* entry points and _ helper exports from findfmt package root *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
-  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** v2.0 removal of shims introduced by
-  [#324](https://github.com/bdperkin/findfmt/issues/324).
+  | Milestone: v2.0.0)* - **Value:** Low | **Effort:** S - **Rationale:** v2.0.0 breaking removal of legacy
+  package-root shims deprecated in [#452](https://github.com/bdperkin/findfmt/issues/452).
 
-- [ ] **[#504](https://github.com/bdperkin/findfmt/issues/504)** - refactor(api)!: make TraversalConfig and
-  CLI command callback parameters keyword-only (v2.0) *(Rank: 69 | Epic:
+- [ ] **[#844](https://github.com/bdperkin/findfmt/issues/844)** - refactor(cli)!: finalize v2.0 CLI flag and
+  boolean config-key removals (-h, --nolinks, -v, tree/json/xml) *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
-  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Enforces the keyword-only policy
-  from the 1.1 API audit ([#493](https://github.com/bdperkin/findfmt/issues/493)): `TraversalConfig` gained a
-  field mid-order in 1.0.2 and the CLI callback in 1.1. Breaking, so 2.0 only.
+  | Milestone: v2.0.0)* - **Value:** Low | **Effort:** S - **Rationale:** Completes v2.0.0 breaking CLI flag
+  remappings and removes deprecated `tree`/`json`/`xml` boolean config keys from
+  [#457](https://github.com/bdperkin/findfmt/issues/457). Blocked by
+  [#374](https://github.com/bdperkin/findfmt/issues/374),
+  [#375](https://github.com/bdperkin/findfmt/issues/375),
+  [#376](https://github.com/bdperkin/findfmt/issues/376).
+
+- [ ] **[#845](https://github.com/bdperkin/findfmt/issues/845)** - refactor(api)!: enforce kw_only=True on
+  TraversalConfig and CLI command callbacks in v2.0 *(Epic:
+  [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
+  | Milestone: v2.0.0)* - **Value:** Low | **Effort:** S - **Rationale:** Enforces keyword-only signatures in
+  v2.0.0 following 1.x deprecation warnings in `#504`. Blocked by
+  [#504](https://github.com/bdperkin/findfmt/issues/504).
 
 - [ ] **[#793](https://github.com/bdperkin/findfmt/issues/793)** - refactor(cli): decompose src/findfmt/cli/
   modules exceeding the 350-line operational ceiling *(Epic:
@@ -1231,7 +1287,7 @@ when picking up work.
 ### 2.3. Future / Low-Priority / Backlog
 
 - [ ] **[#112](https://github.com/bdperkin/findfmt/issues/112)** - feat(classifier): support optional
-  mimetypes backend for fast extension-based classification *(Rank: 76 | Epic:
+  mimetypes backend for fast extension-based classification *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Defines the unified pluggable
   classifier interface and priority chain across `core.py`, `_fallback.py`, and `findfmt_rs` that
@@ -1241,7 +1297,7 @@ when picking up work.
   reuse, serving as the zero-dep pure-Python Tier 1 fallback paired with Rust `mime_guess`
   ([#810](https://github.com/bdperkin/findfmt/issues/810)).
 - [ ] **[#113](https://github.com/bdperkin/findfmt/issues/113)** - feat(classifier): support optional filetype
-  backend for fast magic number signature inspection *(Rank: 77 | Epic:
+  backend for fast magic number signature inspection *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Optional pure-Python Tier 2/4
   `filetype` magic-byte compatibility backend for non-Rust environments, paired with Rust `infer`
@@ -1249,7 +1305,7 @@ when picking up work.
   [#112](https://github.com/bdperkin/findfmt/issues/112). Blocked by
   [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#114](https://github.com/bdperkin/findfmt/issues/114)** - feat(classifier): support optional
-  puremagic backend for deep magic signature analysis *(Rank: 78 | Epic:
+  puremagic backend for deep magic signature analysis *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Optional pure-Python Tier 4
   `puremagic` deep-magic compatibility backend (`python_version >= '3.12'`), paired with Rust
@@ -1277,199 +1333,214 @@ when picking up work.
   backend walking FreeDesktop MIME subclass graphs against host `shared-mime-info` databases without bundling
   GPL `tree_magic_db` into MIT wheels. Blocked by [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#444](https://github.com/bdperkin/findfmt/issues/444)** - refactor(traversal): introduce a pluggable
-  IgnoreSource abstraction for non-gitignore ignore files *(Rank: 79 | Epic:
+  IgnoreSource abstraction for non-gitignore ignore files *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
   **Effort:** M - **Rationale:** Enabler for every extra ignore format; no user-visible change on its own.
 - [ ] **[#446](https://github.com/bdperkin/findfmt/issues/446)** - feat(traversal): support .dockerignore
-  semantics (root-only, Go filepath.Match patterns) *(Rank: 80 | Epic:
+  semantics (root-only, Go filepath.Match patterns) *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
   **Effort:** M - **Rationale:** Most-requested extra ignore format; distinct semantics need care. Blocked by
   [#444](https://github.com/bdperkin/findfmt/issues/444).
+- [ ] **[#843](https://github.com/bdperkin/findfmt/issues/843)** - feat(rust): implement IgnoreSource presets
+  and .dockerignore evaluation in findfmt_rs *(Epic:
+  [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
+  | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
+  **Effort:** M - **Rationale:** Preserves 100% GIL-released Rust/Python traversal parity for `.dockerignore`
+  and gitignore-dialect presets (`#446`, `#447`). Blocked by
+  [#444](https://github.com/bdperkin/findfmt/issues/444).
 - [ ] **[#796](https://github.com/bdperkin/findfmt/issues/796)** - test(refactor): split CLI, config, signals,
   and i18n unit test suites exceeding 350 lines *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Low | **Effort:** M - **Rationale:** Breaks down 11 near-500-line CLI and
-  i18n unit test files into focused modules ≤350 lines so v1.6.x localization tests can grow cleanly.
+  | Milestone: v1.5.2)* - **Value:** Low | **Effort:** M - **Rationale:** Breaks down 11 near-500-line CLI,
+  workflow, and i18n unit test files into focused modules ≤350 lines after domain-package relocation. Blocked
+  by [#833](https://github.com/bdperkin/findfmt/issues/833),
+  [#834](https://github.com/bdperkin/findfmt/issues/834).
 - [ ] **[#797](https://github.com/bdperkin/findfmt/issues/797)** - test(refactor): split traversal,
   classifier, parser, formatter, security, and benchmark test suites >350 lines *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
   | Milestone: v1.5.2)* - **Value:** Low | **Effort:** M - **Rationale:** Completes the 350-line operational
   ceiling cleanup across the remaining 13 core engine, formatter, security, and benchmark unit test files.
-- [ ] **[#299](https://github.com/bdperkin/findfmt/issues/299)** - feat(web): evaluate Web / PyScript
-  client-side distribution for interactive browser demonstration *(Rank: 81 | Epic:
-  [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
-  | Milestone: v1.8.0)* - **Value:** Low | **Effort:** M - **Rationale:** Time-boxed evaluation; low ROI.
-  Blocked by [#296](https://github.com/bdperkin/findfmt/issues/296).
+  Blocked by [#833](https://github.com/bdperkin/findfmt/issues/833),
+  [#834](https://github.com/bdperkin/findfmt/issues/834).
 - [ ] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
-  English - United Kingdom (en_GB) (~60 million) *(Rank: 82 | Epic:
+  English - United Kingdom (en_GB) (~60 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for English - United Kingdom (`en_GB`, ~60 million); schedule once Tier 1-3 catalogs and AI tooling land.
   Flip `en` flag from 🇬🇧 to 🇺🇸 and assign 🇬🇧 to `en_GB` in Sphinx language switcher
   ([#574](https://github.com/bdperkin/findfmt/issues/574)).
 - [ ] **[#235](https://github.com/bdperkin/findfmt/issues/235)** - feat(i18n): add language support for Dutch
-  (nl) (~24 million) *(Rank: 83 | Epic:
+  (nl) (~24 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Dutch (`nl`, ~24 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#236](https://github.com/bdperkin/findfmt/issues/236)** - feat(i18n): add language support for
-  Swedish (sv) (~10 million) *(Rank: 84 | Epic:
+  Swedish (sv) (~10 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Swedish (`sv`, ~10 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#237](https://github.com/bdperkin/findfmt/issues/237)** - feat(i18n): add language support for
-  Burmese (my) (~33 million) *(Rank: 85 | Epic:
+  Burmese (my) (~33 million) *(Epic:
   [[Epic] Add Language Support: Sino-Tibetan (~1.42 Billion)](https://github.com/bdperkin/findfmt/issues/198)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
   catalog for Burmese (`my`, ~33 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#238](https://github.com/bdperkin/findfmt/issues/238)** - feat(i18n): add language support for
-  Chinese - Taiwan / Mandarin (zh_TW) (~23 million) *(Rank: 86 | Epic:
+  Chinese - Taiwan / Mandarin (zh_TW) (~23 million) *(Epic:
   [[Epic] Add Language Support: Sino-Tibetan (~1.42 Billion)](https://github.com/bdperkin/findfmt/issues/198)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
   catalog for Chinese - Taiwan / Mandarin (`zh_TW`, ~23 million); schedule once Tier 1-3 catalogs and AI
   tooling land.
 - [ ] **[#239](https://github.com/bdperkin/findfmt/issues/239)** - feat(i18n): add language support for
-  Marathi (mr) (~99 million) *(Rank: 87 | Epic:
+  Marathi (mr) (~99 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Marathi (`mr`, ~99 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#240](https://github.com/bdperkin/findfmt/issues/240)** - feat(i18n): add language support for
-  Gujarati (gu) (~62 million) *(Rank: 88 | Epic:
+  Gujarati (gu) (~62 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Gujarati (`gu`, ~62 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#241](https://github.com/bdperkin/findfmt/issues/241)** - feat(i18n): add language support for Odia
-  (or) (~35 million) *(Rank: 89 | Epic:
+  (or) (~35 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Odia (`or`, ~35 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#242](https://github.com/bdperkin/findfmt/issues/242)** - feat(i18n): add language support for
-  Maithili (mai) (~34 million) *(Rank: 90 | Epic:
+  Maithili (mai) (~34 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Maithili (`mai`, ~34 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#243](https://github.com/bdperkin/findfmt/issues/243)** - feat(i18n): add language support for
-  Assamese (as) (~15 million) *(Rank: 91 | Epic:
+  Assamese (as) (~15 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Assamese (`as`, ~15 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#244](https://github.com/bdperkin/findfmt/issues/244)** - feat(i18n): add language support for
-  Sinhala (si) (~17 million) *(Rank: 92 | Epic:
+  Sinhala (si) (~17 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Sinhala (`si`, ~17 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#245](https://github.com/bdperkin/findfmt/issues/245)** - feat(i18n): add language support for Nepali
-  (ne) (~16 million) *(Rank: 93 | Epic:
+  (ne) (~16 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Nepali (`ne`, ~16 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#247](https://github.com/bdperkin/findfmt/issues/247)** - feat(i18n): add language support for
-  Romanian (ro) (~24 million) *(Rank: 94 | Epic:
+  Romanian (ro) (~24 million) *(Epic:
   [[Epic] Add Language Support: Romance (~1.25 Billion)](https://github.com/bdperkin/findfmt/issues/200) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Romanian (`ro`, ~24 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#248](https://github.com/bdperkin/findfmt/issues/248)** - feat(i18n): add language support for
-  Catalan (ca) (~10 million) *(Rank: 95 | Epic:
+  Catalan (ca) (~10 million) *(Epic:
   [[Epic] Add Language Support: Romance (~1.25 Billion)](https://github.com/bdperkin/findfmt/issues/200) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Catalan (`ca`, ~10 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#249](https://github.com/bdperkin/findfmt/issues/249)** - feat(i18n): add language support for
-  Amharic (am) (~58 million) *(Rank: 96 | Epic:
+  Amharic (am) (~58 million) *(Epic:
   [[Epic] Add Language Support: Afroasiatic (~480 Million)](https://github.com/bdperkin/findfmt/issues/201) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Amharic (`am`, ~58 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#250](https://github.com/bdperkin/findfmt/issues/250)** - feat(i18n): add language support for Polish
-  (pl) (~40 million) *(Rank: 97 | Epic:
+  (pl) (~40 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Polish (`pl`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#251](https://github.com/bdperkin/findfmt/issues/251)** - feat(i18n): add language support for
-  Ukrainian (uk) (~40 million) *(Rank: 98 | Epic:
+  Ukrainian (uk) (~40 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Ukrainian (`uk`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#252](https://github.com/bdperkin/findfmt/issues/252)** - feat(i18n): add language support for Czech
-  (cs) (~10.7 million) *(Rank: 99 | Epic:
+  (cs) (~10.7 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Czech (`cs`, ~10.7 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#253](https://github.com/bdperkin/findfmt/issues/253)** - feat(i18n): add language support for Malay
-  (ms) (~30 million) *(Rank: 100 | Epic:
+  (ms) (~30 million) *(Epic:
   [[Epic] Add Language Support: Austronesian (~295 Million)](https://github.com/bdperkin/findfmt/issues/203) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Malay (`ms`, ~30 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#254](https://github.com/bdperkin/findfmt/issues/254)** - feat(i18n): add language support for Telugu
-  (te) (~96 million) *(Rank: 101 | Epic:
+  (te) (~96 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Telugu (`te`, ~96 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#255](https://github.com/bdperkin/findfmt/issues/255)** - feat(i18n): add language support for Tamil
-  (ta) (~87 million) *(Rank: 102 | Epic:
+  (ta) (~87 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Tamil (`ta`, ~87 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#256](https://github.com/bdperkin/findfmt/issues/256)** - feat(i18n): add language support for
-  Kannada (kn) (~59 million) *(Rank: 103 | Epic:
+  Kannada (kn) (~59 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Kannada (`kn`, ~59 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#257](https://github.com/bdperkin/findfmt/issues/257)** - feat(i18n): add language support for
-  Malayalam (ml) (~38 million) *(Rank: 104 | Epic:
+  Malayalam (ml) (~38 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Malayalam (`ml`, ~38 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#259](https://github.com/bdperkin/findfmt/issues/259)** - feat(i18n): add language support for N'Ko /
-  Manding (nqo) (~40 million) *(Rank: 105 | Epic:
+  Manding (nqo) (~40 million) *(Epic:
   [[Epic] Add Language Support: Niger–Congo (~210 Million)](https://github.com/bdperkin/findfmt/issues/206) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for N'Ko / Manding (`nqo`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  for N'Ko / Manding (`nqo`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land. Blocked by
+  [#449](https://github.com/bdperkin/findfmt/issues/449).
 - [ ] **[#260](https://github.com/bdperkin/findfmt/issues/260)** - feat(i18n): add language support for Zulu
-  (zu) (~14 million) *(Rank: 106 | Epic:
+  (zu) (~14 million) *(Epic:
   [[Epic] Add Language Support: Niger–Congo (~210 Million)](https://github.com/bdperkin/findfmt/issues/206) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Zulu (`zu`, ~14 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#262](https://github.com/bdperkin/findfmt/issues/262)** - feat(i18n): add language support for Kazakh
-  (kk) (~15 million) *(Rank: 107 | Epic:
+  (kk) (~15 million) *(Epic:
   [[Epic] Add Language Support: Turkic (~165 Million)](https://github.com/bdperkin/findfmt/issues/207) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Kazakh (`kk`, ~15 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#263](https://github.com/bdperkin/findfmt/issues/263)** - feat(i18n): add language support for
-  Persian (fa) (~79 million) *(Rank: 108 | Epic:
+  Persian (fa) (~79 million) *(Epic:
   [[Epic] Add Language Support: Other Indo-European (~124 Million)](https://github.com/bdperkin/findfmt/issues/208)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
-  catalog for Persian (`fa`, ~79 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  catalog for Persian (`fa`, ~79 million); schedule once Tier 1-3 catalogs and AI tooling land. Blocked by
+  [#449](https://github.com/bdperkin/findfmt/issues/449).
 - [ ] **[#264](https://github.com/bdperkin/findfmt/issues/264)** - feat(i18n): add language support for
-  Kurdish (ku) (~30 million) *(Rank: 109 | Epic:
+  Kurdish (ku) (~30 million) *(Epic:
   [[Epic] Add Language Support: Other Indo-European (~124 Million)](https://github.com/bdperkin/findfmt/issues/208)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
-  catalog for Kurdish (`ku`, ~30 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  catalog for Kurdish (`ku`, ~30 million); schedule once Tier 1-3 catalogs and AI tooling land. Blocked by
+  [#449](https://github.com/bdperkin/findfmt/issues/449).
 - [ ] **[#265](https://github.com/bdperkin/findfmt/issues/265)** - feat(i18n): add language support for
-  Hungarian (hu) (~13 million) *(Rank: 110 | Epic:
+  Hungarian (hu) (~13 million) *(Epic:
   [[Epic] Add Language Support: Uralic (~18 Million)](https://github.com/bdperkin/findfmt/issues/209) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Hungarian (`hu`, ~13 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#266](https://github.com/bdperkin/findfmt/issues/266)** - feat(i18n): add language support for Greek
-  (el) (~13 million) *(Rank: 111 | Epic:
+  (el) (~13 million) *(Epic:
   [[Epic] Add Language Support: Hellenic (~13 Million)](https://github.com/bdperkin/findfmt/issues/210) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Greek (`el`, ~13 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#268](https://github.com/bdperkin/findfmt/issues/268)** - feat(i18n): add language support for Thai
-  (th) (~61 million) *(Rank: 112 | Epic:
+  (th) (~61 million) *(Epic:
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Thai (`th`, ~61 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#269](https://github.com/bdperkin/findfmt/issues/269)** - feat(i18n): add language support for Lao
-  (lo) (~30 million) *(Rank: 113 | Epic:
+  (lo) (~30 million) *(Epic:
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Lao (`lo`, ~30 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#270](https://github.com/bdperkin/findfmt/issues/270)** - feat(i18n): add language support for Khmer
-  (km) (~16 million) *(Rank: 114 | Epic:
+  (km) (~16 million) *(Epic:
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Khmer (`km`, ~16 million); schedule once Tier 1-3 catalogs and AI tooling land.
+- [ ] **[#299](https://github.com/bdperkin/findfmt/issues/299)** - feat(web): evaluate Web / PyScript
+  client-side distribution for interactive browser demonstration *(Epic:
+  [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
+  | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Time-boxed evaluation using
+  the pure-Python wheel under Pyodide; deferred out of `v1.8.0` standalone CLI binary track. Blocked by
+  [#296](https://github.com/bdperkin/findfmt/issues/296).
 - [ ] **[#838](https://github.com/bdperkin/findfmt/issues/838)** - ci(release): add Linux cross-compiled abi3
   wheels (ppc64le, s390x, armv7l) with QEMU smoke testing *(Milestone: Future Features)* - **Value:** Low |
   **Effort:** M - **Rationale:** Follow-up to [#598](https://github.com/bdperkin/findfmt/issues/598) adding
@@ -1489,23 +1560,23 @@ when picking up work.
   Rust ML backend (`magika`) with lazy session reuse for disambiguating extensionless text and source-code
   files without bloating default wheels. Blocked by [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#297](https://github.com/bdperkin/findfmt/issues/297)** - feat(packaging): evaluate Briefcase desktop
-  & system packaging formats (macOS, Windows, Linux) *(Rank: 115 | Epic:
+  & system packaging formats (macOS, Windows, Linux) *(Epic:
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
   | Milestone: v1.8.0)* - **Value:** Low | **Effort:** L - **Rationale:** Gated on the
   [#300](https://github.com/bdperkin/findfmt/issues/300) adopt/skip decision. Blocked by
   [#300](https://github.com/bdperkin/findfmt/issues/300),
   [#296](https://github.com/bdperkin/findfmt/issues/296).
 - [ ] **[#298](https://github.com/bdperkin/findfmt/issues/298)** - ci(packaging): design and prototype
-  automated Briefcase multi-platform CI build pipeline with GitHub Actions *(Rank: 116 | Epic:
+  automated Briefcase multi-platform CI build pipeline with GitHub Actions *(Epic:
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
   | Milestone: v1.8.0)* - **Value:** Low | **Effort:** L - **Rationale:** CI pipeline only worth building
   after an adopt decision. Blocked by [#300](https://github.com/bdperkin/findfmt/issues/300),
   [#297](https://github.com/bdperkin/findfmt/issues/297),
   [#296](https://github.com/bdperkin/findfmt/issues/296).
 - [ ] **[#378](https://github.com/bdperkin/findfmt/issues/378)** - [CLI] v2.0: Replace argv-rewriting console
-  script wrappers with dedicated Click command entry points *(Rank: 117 | Epic:
+  script wrappers with dedicated Click command entry points *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
-  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** L - **Rationale:** v2.0 redesign of wrapper entry
+  | Milestone: v2.0.0)* - **Value:** Low | **Effort:** L - **Rationale:** v2.0.0 redesign of wrapper entry
   points.
 - [ ] **[#671](https://github.com/bdperkin/findfmt/issues/671)** - Dependency Dashboard *(Milestone: Future
   Features)* - **Value:** Low | **Effort:** XL - **Rationale:** Standing Renovate dependency dashboard
@@ -1525,7 +1596,8 @@ sub-issues close.
   | Milestone: v1.5.1)* - **Sub-issues:** [#444](https://github.com/bdperkin/findfmt/issues/444),
   [#445](https://github.com/bdperkin/findfmt/issues/445),
   [#446](https://github.com/bdperkin/findfmt/issues/446),
-  [#447](https://github.com/bdperkin/findfmt/issues/447)
+  [#447](https://github.com/bdperkin/findfmt/issues/447),
+  [#843](https://github.com/bdperkin/findfmt/issues/843)
 - [ ] **[#229](https://github.com/bdperkin/findfmt/issues/229)** - feat(i18n): implement right-to-left (RTL)
   and bidirectional (BiDi) terminal formatting support *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
@@ -1592,22 +1664,16 @@ natively on GitHub.
 - [ ] **[#205](https://github.com/bdperkin/findfmt/issues/205)** - [Epic] Add Language Support: Japonic &
   Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 1)* -
   [#258](https://github.com/bdperkin/findfmt/issues/258)
-- [ ] **[#301](https://github.com/bdperkin/findfmt/issues/301)** - [Epic] Investigate BeeWare Briefcase for
-  Native Standalone Binary & Console Application Distribution *(Milestone: v1.8.0 | Open sub-issues: 5)* -
-  [#296](https://github.com/bdperkin/findfmt/issues/296),
-  [#297](https://github.com/bdperkin/findfmt/issues/297),
-  [#298](https://github.com/bdperkin/findfmt/issues/298),
-  [#299](https://github.com/bdperkin/findfmt/issues/299),
-  [#300](https://github.com/bdperkin/findfmt/issues/300)
 - [ ] **[#350](https://github.com/bdperkin/findfmt/issues/350)** - [Epic] v2.0 Breaking CLI Cleanups (-h,
   --nolinks, -v/-V, top-level re-exports, wrapper parsing, deprecated format booleans in config) *(Milestone:
-  v1.8.1 | Open sub-issues: 6)* - [#374](https://github.com/bdperkin/findfmt/issues/374),
+  v2.0.0 | Open sub-issues: 8)* - [#374](https://github.com/bdperkin/findfmt/issues/374),
   [#375](https://github.com/bdperkin/findfmt/issues/375),
   [#376](https://github.com/bdperkin/findfmt/issues/376),
   [#377](https://github.com/bdperkin/findfmt/issues/377),
   [#378](https://github.com/bdperkin/findfmt/issues/378),
-  [#504](https://github.com/bdperkin/findfmt/issues/504) (plus v2.0 removal of deprecated `tree`/`json`/`xml`
-  boolean config keys from [#457](https://github.com/bdperkin/findfmt/issues/457))
+  [#504](https://github.com/bdperkin/findfmt/issues/504),
+  [#844](https://github.com/bdperkin/findfmt/issues/844),
+  [#845](https://github.com/bdperkin/findfmt/issues/845)
 - [ ] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
   (~1.83 Billion) *(Milestone: Future Features | Open sub-issues: 3)* -
   [#234](https://github.com/bdperkin/findfmt/issues/234),
@@ -1684,6 +1750,13 @@ natively on GitHub.
   [#270](https://github.com/bdperkin/findfmt/issues/270)
 - [ ] **[#212](https://github.com/bdperkin/findfmt/issues/212)** - [Epic] Add Language Support: Constructive &
   Artificial (~2 Million) *(Milestone: Future Features | Open sub-issues: 0)* - none yet
+- [ ] **[#301](https://github.com/bdperkin/findfmt/issues/301)** - [Epic] Investigate BeeWare Briefcase for
+  Native Standalone Binary & Console Application Distribution *(Milestone: Future Features | Open sub-issues:
+  5)* - [#296](https://github.com/bdperkin/findfmt/issues/296),
+  [#297](https://github.com/bdperkin/findfmt/issues/297),
+  [#298](https://github.com/bdperkin/findfmt/issues/298),
+  [#299](https://github.com/bdperkin/findfmt/issues/299),
+  [#300](https://github.com/bdperkin/findfmt/issues/300)
 
 ______________________________________________________________________
 
@@ -1740,16 +1813,25 @@ expanded Epic `#382` in v1.5.0 with hybrid Rust classifier backends (`#810`-`#81
 counterparts (`#112`-`#114`, 9 open), confirming zero open issues lack a milestone (84 scheduled across
 v1.4.3-v1.8.1 and 49 in Future Features).
 
+Surgical pre-v1.5 triage on 2026-12-04 following completion of Epic `#595` (`#840`): added pre-tag `v1.4.4`
+release-tooling and packaging/Docker documentation fixes (`#841`, `#842`), added native Rust `IgnoreSource`
+parity subtask `#843` under `#111` in `v1.5.1`, linked `#833` and `#834` as native sub-issues of Epic `#792`
+and promoted `#833` to Quick Wins in `v1.5.2`, deferred Web/PyScript demo `#299` (and Epic `#301`) to Future
+Features, created milestone `v2.0.0` separating SemVer-breaking cleanups (`#377`, `#378`, `#844`, `#845`, and
+Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504`), and wired missing
+`Blocked by` edges across `130` open issues (`0` unassigned).
+
 | Milestone       | Theme                                                                                                              | Open Issues |
 | --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 0           |
+| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 2           |
 | v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
-| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 6           |
+| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 7           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                         | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                                       | 7           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                                  | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                                   | 7           |
-| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                      | 6           |
-| v1.8.1          | v2.0 Transition Prep: Deprecation Warnings & Breaking CLI Cleanups                                                 | 7           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                      | 50          |
+| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                      | 4           |
+| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                                    | 4           |
+| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups                              | 5           |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                      | 52          |
