@@ -32,7 +32,6 @@ mod walker_sort;
 mod walker_step;
 mod walker_types;
 
-use ignore as _;
 use pyo3::prelude::*;
 use pyo3::types::PyList;
 

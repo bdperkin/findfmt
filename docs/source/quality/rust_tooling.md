@@ -79,7 +79,7 @@ Evaluating the codebase against the stricter lint and dependency suite surfaced 
    library and test targets.
 3. **Test Cognitive Complexity (`> 15`)**: Decomposed seven monolithic Rust test functions (previously scoring
    `17`–`20`) into focused scenario tests so both production and test code satisfy `<= 15`.
-4. **Unused `ignore` Crate Dependency**: `findfmt_rs/Cargo.toml` retains a placeholder `ignore = "0.4"` entry
+4. **Unused `ignore` Crate Dependency**: `findfmt_rs/Cargo.toml` retained a placeholder `ignore = "0.4"` entry
    (`use ignore as _;` in `findfmt_rs/src/lib.rs`) from the initial workspace bootstrap before `#582` built
-   `gitignore.rs` on `globset`. Issue [#773](https://github.com/bdperkin/findfmt/issues/773) tracks removing
-   `ignore = "0.4"` and regenerating `THIRD_PARTY_LICENSES.md` via `cargo-about`.
+   `gitignore.rs` on `globset`. Issue [#773](https://github.com/bdperkin/findfmt/issues/773) removed
+   `ignore = "0.4"` and regenerated `THIRD_PARTY_LICENSES.md` via `cargo-about`.
