@@ -44,7 +44,7 @@ SECURITY_ATTESTATION_PATTERN = re.compile(
     r"(ghcr\.io/bdperkin/findfmt:)(\d+\.\d+\.\d+)",
 )
 CARGO_TOML_VERSION_PATTERN = re.compile(
-    r'^(\[package\]\n(?:[^\n\[][^\n]*\n)*?version\s*=\s*")([^"]+)(")',
+    r'^(\[package\]\n(?:(?!\[)[^\n]*\n)*?version\s*=\s*")([^"]+)(")',
     re.MULTILINE,
 )
 CARGO_LOCK_VERSION_PATTERN = re.compile(

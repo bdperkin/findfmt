@@ -261,7 +261,7 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
     cargo_dir.mkdir()
     cargo_toml = cargo_dir / "Cargo.toml"
     cargo_lock = cargo_dir / "Cargo.lock"
-    cargo_toml.write_text('[package]\nname = "findfmt_rs"\nversion = "1.4.3"\n', encoding="utf-8")
+    cargo_toml.write_text('[package]\nname = "findfmt_rs"\n\nversion = "1.4.3"\n', encoding="utf-8")
     cargo_lock.write_text(
         'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n',
         encoding="utf-8",
@@ -275,10 +275,16 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
 
     sync_fallback_versions("v1.4.4", repo)
     assert check("v1.4.4", repo=repo) == []
-    assert 'version = "1.4.4"' in cargo_toml.read_text(encoding="utf-8")
+    assert cargo_toml.read_text(encoding="utf-8") == '[package]\nname = "findfmt_rs"\n\nversion = "1.4.4"\n'
     assert 'version = "1.4.4"' in cargo_lock.read_text(encoding="utf-8")
 
-    cargo_toml.write_text('[package]\nname = "findfmt_rs"\n', encoding="utf-8")
+    cargo_toml.write_text('[package]\nname = "findfmt_rs"\nversion = "1.4.4"\n', encoding="utf-8")
+    assert check("v1.4.4", repo=repo) == []
+
+    cargo_toml.write_text(
+        '[package]\nname = "findfmt_rs"\n\n[dependencies]\nversion = "0.30"\n',
+        encoding="utf-8",
+    )
     cargo_lock.write_text("version = 4\n", encoding="utf-8")
     assert check("v1.4.4", repo=repo) == [
         "findfmt_rs/Cargo.toml: missing package version declaration",
