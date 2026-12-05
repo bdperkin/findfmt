@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from findfmt.classifiers.protocol import BUILTIN_CLASSIFIERS, DEFAULT_CLASSIFIERS
+from findfmt.classifiers.filetype_backend import ensure_filetype_available
+from findfmt.classifiers.protocol import (
+    BUILTIN_CLASSIFIERS,
+    DEFAULT_CLASSIFIERS,
+    NATIVE_CLASSIFIERS,
+    ClassifierBackend,
+)
 from findfmt.exceptions import UnsupportedClassifierError
 
 if TYPE_CHECKING:
@@ -14,6 +20,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "clear_classifiers",
+    "ensure_classifier_chain_available",
     "get_available_classifier_names",
     "get_custom_classifier",
     "get_registered_classifiers",
@@ -149,9 +156,22 @@ def normalize_classifier_chain(
     return tuple(deduped)
 
 
+def ensure_classifier_chain_available(classifiers: Sequence[str]) -> None:
+    """Verify optional dependencies for every backend in ``classifiers`` are installed.
+
+    Args:
+        classifiers: Normalized sequence of classifier backend identifiers.
+
+    Raises:
+        MissingClassifierDependencyError: When an optional backend extra is missing.
+    """
+    if ClassifierBackend.FILETYPE.value in classifiers:
+        ensure_filetype_available()
+
+
 def has_python_only_classifiers(
     classifiers: Sequence[str],
     custom_classifier: CustomClassifier | None = None,
 ) -> bool:
-    """Return True when Tier 4 Python hooks or non-Rust custom backends are active."""
-    return custom_classifier is not None or any(name not in BUILTIN_CLASSIFIERS for name in classifiers)
+    """Return True when Tier 4 Python hooks or Python-only backends are active."""
+    return custom_classifier is not None or any(name not in NATIVE_CLASSIFIERS for name in classifiers)

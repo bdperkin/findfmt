@@ -99,6 +99,9 @@ uv add findfmt
 
 ```bash
 pip install findfmt
+
+# Optional pure-Python magic-number signature extra (--classifier filetype)
+pip install 'findfmt[filetype]'
 ```
 
 ### 2.3. With Docker / Container
@@ -243,7 +246,7 @@ ______________________________________________________________________
 | `-t, --tag, --type TAG`                                | Match files containing specified tag(s)                                                                                                |
 | `-e, --exclude, --exclude-tag TAG`                     | Exclude files containing specified tag(s)                                                                                              |
 | `--all-tags` / `--no-all-tags`                         | Require match against all include tags (AND logic)                                                                                     |
-| `--classifier BACKEND`                                 | Classification backend or comma-separated priority chain (`identify`, `mimetypes`, `mimetypes,identify`)                               |
+| `--classifier BACKEND`                                 | Classification backend or comma-separated priority chain (`identify`, `mimetypes`, `filetype`, `mimetypes,filetype,identify`)          |
 | `--shebang INTERPRETER`                                | Match shebang interpreter name or pattern                                                                                              |
 | `--no-ignore` / `--ignore`                             | Toggle respecting `.gitignore` files                                                                                                   |
 | `--gitignore-file PATH`                                | Apply a specific external ignore file across the traversal scope                                                                       |

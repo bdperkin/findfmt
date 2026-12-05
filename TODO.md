@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 304 Closed Issues | 98 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 305 Closed Issues | 97 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -49,8 +49,8 @@
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
 > `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`, `#598`, `#773`, epic `#595`, `#841`, and `#842`,
 > added `#838` in Future Features, completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and
-> milestone v2.0.0, and released v1.4.4 and closed its milestone; 2026-12-05 closed `#112` under `#382` in
-> v1.5.0)
+> milestone v2.0.0, and released v1.4.4 and closed its milestone; 2026-12-05 closed `#112` and `#113` under
+> `#382` in v1.5.0)
 
 ______________________________________________________________________
 
@@ -933,6 +933,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#112](https://github.com/bdperkin/findfmt/issues/112)** - feat(classifier): support optional
   mimetypes backend for fast extension-based classification (Closed: 2026-12-05 via PR
   [#852](https://github.com/bdperkin/findfmt/pull/852))
+- [x] **[#113](https://github.com/bdperkin/findfmt/issues/113)** - feat(classifier): support optional filetype
+  backend for fast magic number signature inspection (Closed: 2026-12-05 via PR
+  [#853](https://github.com/bdperkin/findfmt/pull/853))
 
 ______________________________________________________________________
 
@@ -1284,13 +1287,6 @@ when picking up work.
 
 ### 2.3. Future / Low-Priority / Backlog
 
-- [ ] **[#113](https://github.com/bdperkin/findfmt/issues/113)** - feat(classifier): support optional filetype
-  backend for fast magic number signature inspection *(Epic:
-  [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
-  | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Optional pure-Python Tier 2/4
-  `filetype` magic-byte compatibility backend for non-Rust environments, paired with Rust `infer`
-  ([#811](https://github.com/bdperkin/findfmt/issues/811)); depends on
-  [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#114](https://github.com/bdperkin/findfmt/issues/114)** - feat(classifier): support optional
   puremagic backend for deep magic signature analysis *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
@@ -1596,8 +1592,7 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
-  Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 7)* -
-  [#113](https://github.com/bdperkin/findfmt/issues/113),
+  Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 6)* -
   [#114](https://github.com/bdperkin/findfmt/issues/114),
   [#810](https://github.com/bdperkin/findfmt/issues/810),
   [#811](https://github.com/bdperkin/findfmt/issues/811),
@@ -1805,7 +1800,7 @@ Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504
 
 | Milestone       | Theme                                                                                                            | Open Issues |
 | --------------- | ---------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                       | 8           |
+| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                       | 7           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                              | 7           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness | 27          |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                       | 3           |

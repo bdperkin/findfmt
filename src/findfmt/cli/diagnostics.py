@@ -109,6 +109,14 @@ def get_git_version() -> str | None:
     return None
 
 
+def _get_package_status(package_name: str) -> str:
+    """Return installed version string for ``package_name`` or localized 'not installed'."""
+    try:
+        return version(package_name)
+    except PackageNotFoundError:
+        return _("not installed")
+
+
 def get_diagnostics(ctx: typer.Context | None = None) -> str:
     """Compile runtime environment diagnostics.
 
@@ -123,13 +131,8 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     plat = platform.platform()
     lines.append(f"Python: {py_ver} ({plat})")
     lines.append(f"Backend: {get_active_backend()}")
-
-    try:
-        identify_ver = version("identify")
-    except PackageNotFoundError:
-        identify_ver = _("not installed")
-
-    lines.append(f"identify: {identify_ver}")
+    lines.append(f"identify: {_get_package_status('identify')}")
+    lines.append(f"filetype: {_get_package_status('filetype')}")
 
     git_ver = get_git_version()
     lines.append(f"Git: {git_ver or _('not found')}")

@@ -43,20 +43,43 @@ least one (`--no-all-tags` disables this requirement).
   When chained ahead of `identify` (`--classifier mimetypes,identify`), files with recognized extensions
   short-circuit immediately without disk reads while paths without a recognized extension fall through to
   `identify`.
+- `filetype` (optional `[filetype]` extra: `pip install 'findfmt[filetype]'`): Pure-Python magic-number
+  signature backend powered by the `filetype` library. Inspects up to `8192` bytes from `findfmt`'s
+  non-blocking `O_NONBLOCK` + `fstat` regular-file header buffer (never hanging on `FIFO` pipes, and reusing
+  that cached read without reopening the file when `filetype` runs before `identify` in built-in chains).
+  Emits structural tags (`file`, `executable`/`non-executable`, `symlink`), `binary`, the matched format
+  extension tag (such as `png`, `pdf`, `zip`, or `gz`), `mime:<type>`, and the top-level media tag (such as
+  `image`, `audio`, `video`, `font`, or `application`). Unmatched files (such as plain-text source files) fall
+  through to subsequent stages in chains like `--classifier mimetypes,filetype,identify` or
+  `--classifier filetype,identify`.
 
 ```{warning}
-**`mimetypes` Trade-Offs & Security Considerations**:
-1. **Extension-only matching (untrusted uploads)**: Because `mimetypes` never inspects magic bytes or file
-   headers, renaming an executable or script to `.jpg` or `.png` produces `image/jpeg` or `image/png`. Do not
-   rely on `--classifier mimetypes` alone to validate untrusted file uploads.
-2. **OS-registry variability**: Python's `mimetypes` module merges host operating system MIME files and
-   Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()` registrations
-   (native traversal snapshots these mappings when its iterator initializes, so registrations made afterward
-   apply to subsequent traversals rather than the active traversal). Edge-case extension mappings can
-   therefore vary across Linux, macOS, and Windows environments compared to compile-time static MIME tables.
-3. **Scripts without an extension**: Files without a recognized extension return `mime_type=None` and
-   `shebang=None` under standalone `--classifier mimetypes`; pair with `identify`
-   (`--classifier mimetypes,identify`) when `#!` scripts without an extension must also be classified.
+**`mimetypes` & `filetype` Trade-Offs**:
+1. **Extension-only matching (`mimetypes`, untrusted uploads)**: Because `mimetypes` never inspects magic bytes
+   or file headers, renaming an executable or script to `.jpg` or `.png` produces `image/jpeg` or `image/png`.
+   Do not rely on `--classifier mimetypes` alone to validate untrusted file uploads.
+2. **OS-registry variability (`mimetypes`)**: Python's `mimetypes` module merges host operating system MIME
+   files and Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()`
+   registrations (native traversal snapshots these mappings when its iterator initializes, so registrations
+   made afterward apply to subsequent traversals rather than the active traversal). Edge-case extension
+   mappings can therefore vary across Linux, macOS, and Windows environments compared to compile-time static
+   MIME tables.
+3. **Plain-text `#!` scripts & source-code dialects (`mimetypes` & `filetype`)**: Standalone
+   `--classifier mimetypes` returns `mime_type=None` on files without an extension, and standalone
+   `--classifier filetype` does not inspect plain-text `#!` headers or source-code dialects. Use default
+   `identify` when `#!` interpreter extraction and language tags are required across all text files: in
+   `--classifier filetype,identify`, any file matching a `filetype` binary signature short-circuits with
+   `shebang=None` while unmatched text files fall through to `identify`; placing `mimetypes` first
+   (`--classifier mimetypes,filetype,identify`) also short-circuits files with recognized extensions before
+   `identify` inspects their `#!` line or language dialect.
+4. **Pure-Python `GIL` / `FFI` overhead & bounded container window (`filetype`)**: Selecting `filetype` routes
+   classification through the pure-Python engine (`src/findfmt/_fallback.py`) under the `GIL` (making it well
+   suited to pure-Python wheels or `FINDFMT_NO_EXTENSIONS=1`, while a `GIL`-free native Rust `infer`
+   counterpart is planned in [#811](https://github.com/bdperkin/findfmt/issues/811)). `filetype` detects
+   `.docx`, `.xlsx`, `.pptx`, `.odt`, and `.epub` when their distinguishing ZIP member headers fall within the
+   `8192`-byte header window, but falls back to generic `zip` (`application/zip`) when distinguishing entries
+   lie past `8192` bytes or for other ZIP-wrapped containers such as `.jar` and `.apk` (planned deep container
+   inspection in [#812](https://github.com/bdperkin/findfmt/issues/812)).
 ```
 
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or

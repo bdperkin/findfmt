@@ -21,6 +21,7 @@ def _sanitize_diagnostic_text(text: str) -> str:
 __all__ = [
     "FindFmtError",
     "InvalidSortCriteriaError",
+    "MissingClassifierDependencyError",
     "ParserError",
     "TraversalError",
     "UnsupportedBoxStyleError",
@@ -76,6 +77,35 @@ class UnsupportedClassifierError(FindFmtError, ValueError):
             _("Unsupported classifier backend: '{classifier}'. Expected one of: {valid_classifiers}").format(
                 classifier=safe_classifier,
                 valid_classifiers=safe_valid,
+            ),
+        )
+
+
+class MissingClassifierDependencyError(FindFmtError, ImportError):
+    """Raised when an optional classifier backend dependency extra is not installed."""
+
+    def __init__(self, classifier: str, *, package: str, extra: str) -> None:
+        """Initialize MissingClassifierDependencyError.
+
+        Args:
+            classifier: Identifier of the requested classifier backend.
+            package: Importable Python package name required by the backend.
+            extra: Optional ``findfmt`` extra name used to install the dependency.
+        """
+        safe_classifier = _sanitize_diagnostic_text(classifier)
+        safe_package = _sanitize_diagnostic_text(package)
+        safe_extra = _sanitize_diagnostic_text(extra)
+        self.classifier = safe_classifier
+        self.package = safe_package
+        self.extra = safe_extra
+        super().__init__(
+            _(
+                "Classifier backend '{classifier}' requires optional dependency '{package}'. "
+                "Install it with: pip install 'findfmt[{extra}]'",
+            ).format(
+                classifier=safe_classifier,
+                package=safe_package,
+                extra=safe_extra,
             ),
         )
 

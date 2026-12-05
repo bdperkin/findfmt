@@ -17,6 +17,7 @@ from findfmt.classifiers._inspection import (
     extract_shebang,
     extract_shebang_from_buffer,
 )
+from findfmt.classifiers.filetype_backend import classify_with_filetype
 from findfmt.classifiers.identify_backend import (
     InspectionState,
     classify_with_identify,
@@ -29,7 +30,11 @@ from findfmt.classifiers.protocol import (
     finalize_custom_outcome,
     structural_file_tags,
 )
-from findfmt.classifiers.registry import get_custom_classifier, normalize_classifier_chain
+from findfmt.classifiers.registry import (
+    ensure_classifier_chain_available,
+    get_custom_classifier,
+    normalize_classifier_chain,
+)
 from findfmt.metadata import extract_metadata
 from findfmt.models import FileInfo
 
@@ -66,6 +71,56 @@ def _finalize_state_outcome(
     return finalize_custom_outcome(base, outcome)
 
 
+_STRUCTURAL_TAG_NAMES: frozenset[str] = frozenset(
+    {"file", "executable", "non-executable", "symlink"},
+)
+
+
+def _refresh_structural_tags(
+    state: InspectionState,
+    outcome: ClassificationOutcome,
+) -> ClassificationOutcome:
+    """Synchronize structural tags with ``state`` refreshed during ``read_header``."""
+    fresh_structural = structural_file_tags(
+        exists=state.exists,
+        is_file=state.is_file,
+        is_symlink=state.is_symlink,
+        is_executable=state.is_executable,
+    )
+    updated = (set(outcome.tags) - _STRUCTURAL_TAG_NAMES) | fresh_structural
+    return ClassificationOutcome(
+        matched=outcome.matched,
+        tags=frozenset(updated),
+        mime_type=outcome.mime_type,
+        shebang=outcome.shebang,
+    )
+
+
+def _eval_chain_stage(
+    state: InspectionState,
+    stage: str,
+    unmatched_tags: set[str],
+) -> ClassificationOutcome | None:
+    """Evaluate a single priority-chain stage, returning a matched outcome or None."""
+    if stage == ClassifierBackend.IDENTIFY.value:
+        outcome = classify_with_identify(state)
+    elif stage == ClassifierBackend.MIMETYPES.value:
+        outcome = classify_with_mimetypes(state.to_context())
+    elif stage == ClassifierBackend.FILETYPE.value:
+        raw_ft = classify_with_filetype(state.to_context())
+        outcome = _refresh_structural_tags(state, raw_ft) if raw_ft.matched else raw_ft
+    else:
+        hook = get_custom_classifier(stage)
+        raw = hook(state.to_context()) if hook is not None else None
+        outcome = (
+            _finalize_state_outcome(state, raw) if raw is not None else ClassificationOutcome(matched=False)
+        )
+        if not outcome.matched:
+            unmatched_tags.update(outcome.tags)
+
+    return outcome if outcome.matched else None
+
+
 def _run_classifier_chain(
     state: InspectionState,
     chain: tuple[str, ...],
@@ -83,23 +138,9 @@ def _run_classifier_chain(
             unmatched_tags.update(finalized.tags)
 
     for stage in chain:
-        if stage == ClassifierBackend.IDENTIFY.value:
-            outcome = classify_with_identify(state)
-        elif stage == ClassifierBackend.MIMETYPES.value:
-            outcome = classify_with_mimetypes(state.to_context())
-        else:
-            hook = get_custom_classifier(stage)
-            raw = hook(state.to_context()) if hook is not None else None
-            outcome = (
-                _finalize_state_outcome(state, raw)
-                if raw is not None
-                else ClassificationOutcome(matched=False)
-            )
-
-        if outcome.matched:
-            return outcome
-
-        unmatched_tags.update(outcome.tags)
+        matched = _eval_chain_stage(state, stage, unmatched_tags)
+        if matched is not None:
+            return matched
 
     unmatched_tags.update(
         structural_file_tags(
@@ -129,6 +170,7 @@ def classify_file(  # noqa: PLR0913 - wide CLI/config signature
         raise TypeError(msg)
 
     chain = normalize_classifier_chain(classifiers)
+    ensure_classifier_chain_available(chain)
     str_path = str(path)
     is_symlink, exists, is_file, size_bytes, stat_result = _inspect_metadata(
         path,
