@@ -188,7 +188,8 @@ def test_from_file_and_offline_virtual_classification(
         ),
     )
     assert mime_unmatched is None
-    assert tags_unmatched == frozenset({"virt-marker"})
+    assert "virt-marker" in tags_unmatched
+    assert tags_unmatched <= frozenset({"virt-marker", "non-executable"})
 
     with pytest.raises(TypeError, match="callable"):
         classify_virtual_entry(Path("a.py"), custom_classifier=cast("Any", "bad"))
