@@ -7,6 +7,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-04
+
+### Security
+
+- *(ci,security)* Integrate Aqua Security Trivy (`.github/workflows/trivy.yml`, governed by
+  `.trivyignore.yaml` with mandatory review deadlines) across repository lockfiles, `Dockerfile` and IaC
+  misconfigurations, secrets, and signed `CycloneDX` `SBOM` container attestations, add `cargo-audit`,
+  `cargo-deny`, `pip-audit`, and Dependabot Cargo monitoring, and migrate PR-comment workflows
+  (`docs-preview.yml`, `welcome.yml`) off `pull_request_target` (`#595`, `#597`, `#818`, `#826`, `#828`,
+  `#830`, `#836`).
+
+### Bug Fixes
+
+- *(release,ci)* Synchronize `findfmt_rs/fuzz/Cargo.lock` alongside `findfmt_rs/Cargo.toml` and
+  `findfmt_rs/Cargo.lock` in `tools/verify_release_version.py` (`--write`), add bounded `HTTP 5xx` retry
+  backoff, supersession re-checks, and partial-start idempotency around `gh run rerun --failed` in
+  `tools/workflows/auto_retry.py`, and align `cliff.toml` unreleased heading casing and zero-padded
+  Conventional Commit group parsers (`#841`, `#847`).
+
+### Documentation
+
+- *(rust,packaging)* Generate Sphinx API reference documentation for the compiled `findfmt._rust_ext` PyO3
+  module (`docs/source/api/findfmt.rst`, `docs/source/conf.py`) and align `README.md`,
+  `docs/source/guides/installation.md`, and `docs/source/quality/hybrid_architecture.md` (with synchronized
+  localized `.po` catalogs) to `v1.4.4`'s eight `cp311-abi3` binary wheels, automatic `py3-none-any.whl`
+  fallback, and standalone multi-stage `Dockerfile` builds (`#770`, `#832`, `#842`, `#848`).
+
+### Changed
+
+- *(release,packaging)* Configure cross-platform `PyO3/maturin-action` wheel building
+  (`.github/workflows/_release-wheels.yml`, `.github/workflows/release.yml`) publishing eight `cp311-abi3`
+  binary wheels (`manylinux_2_17` and `musllinux_1_2` on Linux `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, and
+  Windows `amd64`/`arm64`) alongside the universal `py3-none-any.whl` pure-Python fallback wheel and `sdist`,
+  and migrate `.github/release-drafter.yml` to the Release Drafter `v7` category schema (`#595`, `#598`,
+  `#821`, `#827`, `#839`).
+- *(ci,workflows)* Expand the CI test matrix to execute both compiled Rust and `FINDFMT_NO_EXTENSIONS=1`
+  pure-Python fallback backends across Linux, macOS, and Windows, decompose monolithic workflows into reusable
+  `.github/workflows/_ci-*.yml` modules with standalone Python helpers under `tools/workflows/`, harden
+  `GITHUB_TOKEN` rate-limit quota backoff in `auto-retry.yml`, and evaluate `pre-commit` GitHub Actions
+  counterparts with `zizmor` hardening (`#595`, `#596`, `#750`, `#771`, `#820`, `#829`, `#831`, `#835`,
+  `#837`).
+- *(rust)* Remove the unused `ignore` crate dependency from `findfmt_rs/Cargo.toml` and regenerate
+  `THIRD_PARTY_LICENSES.md` (`#595`, `#773`, `#840`).
+
 ## [1.4.3] - 2026-12-02
 
 ### Security
@@ -983,4 +1027,5 @@ future 1.x releases.
 [1.4.1]: https://github.com/bdperkin/findfmt/compare/v1.4.0...v1.4.1
 [1.4.2]: https://github.com/bdperkin/findfmt/compare/v1.4.1...v1.4.2
 [1.4.3]: https://github.com/bdperkin/findfmt/compare/v1.4.2...v1.4.3
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.3...HEAD
+[1.4.4]: https://github.com/bdperkin/findfmt/compare/v1.4.3...v1.4.4
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.4...HEAD

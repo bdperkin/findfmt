@@ -199,6 +199,9 @@ linkcheck_timeout = 15
 linkcheck_retries = 3
 linkcheck_workers = 5
 linkcheck_anchors = True
+linkcheck_anchors_ignore_for_url = [
+    r"https://pypi\.org/project/.*",  # PyPI Warehouse resolves #files/#history tabs client-side
+]
 linkcheck_ignore = [
     r"https://github\.com/.*/security/.*",
     r"https://github\.com/.*/advisories/.*",
