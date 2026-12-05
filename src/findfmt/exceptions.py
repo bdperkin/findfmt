@@ -69,12 +69,13 @@ class UnsupportedClassifierError(FindFmtError, ValueError):
             valid_classifiers: Comma-separated list of valid classifier identifiers.
         """
         safe_classifier = _sanitize_diagnostic_text(classifier)
+        safe_valid = _sanitize_diagnostic_text(valid_classifiers)
         self.classifier = safe_classifier
-        self.valid_classifiers = valid_classifiers
+        self.valid_classifiers = safe_valid
         super().__init__(
             _("Unsupported classifier backend: '{classifier}'. Expected one of: {valid_classifiers}").format(
                 classifier=safe_classifier,
-                valid_classifiers=valid_classifiers,
+                valid_classifiers=safe_valid,
             ),
         )
 

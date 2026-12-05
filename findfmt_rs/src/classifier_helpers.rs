@@ -205,8 +205,9 @@ pub(crate) fn augment_symlink_and_mime_tags(
         }
     }
     if let Some(mt) = mime_type {
-        tags.insert(format!("mime:{mt}"));
-        let primary = mt.split('/').next().unwrap_or(mt);
+        let lowered = mt.trim().to_ascii_lowercase();
+        tags.insert(format!("mime:{lowered}"));
+        let primary = lowered.split('/').next().unwrap_or(&lowered);
         tags.insert(primary.to_owned());
     }
 }

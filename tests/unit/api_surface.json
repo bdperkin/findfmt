@@ -500,6 +500,10 @@
    "kind": "function",
    "signature": "() -> 'None'"
   },
+  "finalize_custom_outcome": {
+   "kind": "function",
+   "signature": "(base_tags: 'set[str]', outcome: 'ClassificationOutcome') -> 'ClassificationOutcome'"
+  },
   "get_available_classifier_names": {
    "kind": "function",
    "signature": "() -> 'tuple[str, ...]'"
@@ -635,6 +639,10 @@
   "adjust_nt_tags": {
    "kind": "function",
    "signature": "(tags: 'set[str]', *, is_executable: 'bool') -> 'None'"
+  },
+  "finalize_custom_outcome": {
+   "kind": "function",
+   "signature": "(base_tags: 'set[str]', outcome: 'ClassificationOutcome') -> 'ClassificationOutcome'"
   },
   "mime_tags_for_type": {
    "kind": "function",

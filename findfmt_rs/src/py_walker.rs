@@ -4,9 +4,10 @@ use std::collections::{HashMap, VecDeque};
 
 use pyo3::gc::{PyTraverseError, PyVisit};
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
 
 use crate::py_paths::{deliver_walk_os_error, get_handles};
-use crate::py_walker_config::prepare_walk_from_py_config;
+use crate::py_walker_config::{WalkPrep, prepare_walk_from_py_config};
 use crate::py_walker_item::materialize_yield_item;
 use crate::py_walker_root::resolve_single_root_py;
 use crate::tags::TagRegistry;
@@ -135,14 +136,27 @@ impl RustFileIterator {
         on_error: Option<Py<PyAny>>,
     ) -> PyResult<()> {
         let handles = get_handles(py)?;
-        let Some((walk_cfg, pending_roots, relative_prefix)) =
-            prepare_walk_from_py_config(py, handles, config_obj)?
-        else {
-            let delegated_gen = handles.ingest_from_file.bind(py).call1((config_obj,))?;
-            let py_iter = delegated_gen.try_iter()?.into_any().unbind();
-            self.state = IterState::Delegated { py_iter };
-            return Ok(());
-        };
+        let (walk_cfg, pending_roots, relative_prefix) =
+            match prepare_walk_from_py_config(py, handles, config_obj)? {
+                WalkPrep::Native(boxed) => *boxed,
+                WalkPrep::FromFile => {
+                    let delegated_gen = handles.ingest_from_file.bind(py).call1((config_obj,))?;
+                    let py_iter = delegated_gen.try_iter()?.into_any().unbind();
+                    self.state = IterState::Delegated { py_iter };
+                    return Ok(());
+                }
+                WalkPrep::PythonFallback => {
+                    let kwargs = PyDict::new(py);
+                    kwargs.set_item("on_error", on_error.as_ref().map(|cb| cb.bind(py)))?;
+                    let delegated_gen = handles
+                        .fallback_find_files
+                        .bind(py)
+                        .call((config_obj,), Some(&kwargs))?;
+                    let py_iter = delegated_gen.try_iter()?.into_any().unbind();
+                    self.state = IterState::Delegated { py_iter };
+                    return Ok(());
+                }
+            };
 
         let registry = TagRegistry::global_from_python(py)?;
         self.state = IterState::Native(Box::new(NativeIterDriver {

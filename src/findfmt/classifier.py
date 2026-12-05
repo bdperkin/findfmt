@@ -26,7 +26,7 @@ from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
     CustomClassifier,
-    mime_tags_for_type,
+    finalize_custom_outcome,
     structural_file_tags,
 )
 from findfmt.classifiers.registry import get_custom_classifier, normalize_classifier_chain
@@ -52,7 +52,7 @@ def get_known_tags() -> frozenset[str]:
     return frozenset(identify_engine.ALL_TAGS)
 
 
-def _finalize_custom_outcome(
+def _finalize_state_outcome(
     state: InspectionState,
     outcome: ClassificationOutcome,
 ) -> ClassificationOutcome:
@@ -63,13 +63,7 @@ def _finalize_custom_outcome(
         is_symlink=state.is_symlink,
         is_executable=state.is_executable,
     )
-    merged = base | set(outcome.tags) | mime_tags_for_type(outcome.mime_type)
-    return ClassificationOutcome(
-        matched=outcome.matched,
-        tags=frozenset(merged),
-        mime_type=outcome.mime_type,
-        shebang=outcome.shebang,
-    )
+    return finalize_custom_outcome(base, outcome)
 
 
 def _run_classifier_chain(
@@ -82,7 +76,7 @@ def _run_classifier_chain(
     if custom_classifier is not None:
         custom_res = custom_classifier(state.to_context())
         if custom_res is not None:
-            finalized = _finalize_custom_outcome(state, custom_res)
+            finalized = _finalize_state_outcome(state, custom_res)
             if finalized.matched:
                 return finalized
 
@@ -97,7 +91,7 @@ def _run_classifier_chain(
             hook = get_custom_classifier(stage)
             raw = hook(state.to_context()) if hook is not None else None
             outcome = (
-                _finalize_custom_outcome(state, raw)
+                _finalize_state_outcome(state, raw)
                 if raw is not None
                 else ClassificationOutcome(matched=False)
             )

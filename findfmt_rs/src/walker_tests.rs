@@ -286,13 +286,20 @@ fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn st
         .strict
         .insert(".py".into(), "text/x-python".into());
     mime_cfg.filter.include_tags.insert("text".into());
+    mime_cfg.filter.exclude_tags.insert("python".into());
     assert!(!mime_cfg.is_default_identify_only());
     let mut mime_walker = NativeWalker::new(
         mime_cfg.clone(),
         reg,
         vec![make_root(Some(tmp.clone()), None)],
     );
-    assert!(!mime_walker.next_batch(8).is_empty());
+    let batch = mime_walker.next_batch(8);
+    assert!(matches!(
+        batch.first(),
+        Some(WalkEvent::Item(item))
+            if item.filename == "hit.py"
+                && item.classified.mime_type.as_deref() == Some("text/x-python")
+    ));
 
     mime_cfg.scope.dirs_only = true;
     mime_cfg.bounds.prune_empty = true;

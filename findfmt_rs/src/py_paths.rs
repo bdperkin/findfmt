@@ -35,6 +35,7 @@ pub(crate) struct PyHandles {
     pub unsupported_classifier_error_cls: Py<PyAny>,
     pub normalize_classifier_chain: Py<PyAny>,
     pub ingest_from_file: Py<PyAny>,
+    pub fallback_find_files: Py<PyAny>,
     pub unicode_major: u8,
 }
 
@@ -55,6 +56,7 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
     let i18n = py.import("findfmt.i18n")?;
     let exceptions = py.import("findfmt.exceptions")?;
     let parsers = py.import("findfmt.parsers")?;
+    let trav_engine = py.import("findfmt.traversal.engine")?;
     let unicode_major = py
         .import("unicodedata")
         .ok()
@@ -87,6 +89,7 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
             .unbind(),
         normalize_classifier_chain: cls_registry.getattr("normalize_classifier_chain")?.unbind(),
         ingest_from_file: parsers.getattr("ingest_from_file")?.unbind(),
+        fallback_find_files: trav_engine.getattr("find_files")?.unbind(),
         unicode_major,
     };
     Ok(PY_HANDLES.get_or_init(|| built))

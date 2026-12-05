@@ -35,6 +35,7 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
             unsupported_classifier_error_cls: none(),
             normalize_classifier_chain: none(),
             ingest_from_file: none(),
+            fallback_find_files: none(),
             unicode_major: 16,
         };
 
@@ -75,6 +76,7 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
             unsupported_classifier_error_cls: none(),
             normalize_classifier_chain: none(),
             ingest_from_file: none(),
+            fallback_find_files: none(),
             unicode_major: 16,
         };
         deliver_walk_os_error(

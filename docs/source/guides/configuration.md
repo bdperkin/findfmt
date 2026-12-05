@@ -154,7 +154,7 @@ Environment variable values are coerced and validated against the configuration 
 - **Boolean Values**: Case-insensitive `1`, `true`, `yes`, or `on` (`true`), and `0`, `false`, `no`, or `off`
   (`false`).
 - **Integers**: Non-negative base-10 integers (e.g. `0`, `1`, `100`).
-- **String Lists**: Comma-separated items (e.g. `python,shell`) or TOML/JSON array syntax (e.g.
+- **String Lists**: Comma-separated items (e.g. `python,shell`) or TOML array syntax (e.g.
   `["python", "shell"]`).
 - **Empty Values**: Setting `FINDFMT_<KEY>=""` is treated as unset and ignored.
 - **Validation**: Unrecognized `FINDFMT_*` keys (other than `FINDFMT_CONFIG`, `FINDFMT_CONTAINER_TESTS`, and

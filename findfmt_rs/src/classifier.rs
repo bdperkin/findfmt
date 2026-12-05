@@ -276,8 +276,9 @@ pub fn classify_chain_nogil(
                         is_executable,
                         pathext_upper.is_some(),
                     );
-                    tags.insert(format!("mime:{mt}"));
-                    tags.insert(mt.split('/').next().unwrap_or(mt).to_owned());
+                    let lowered = mt.trim().to_ascii_lowercase();
+                    tags.insert(format!("mime:{lowered}"));
+                    tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
                     matched_result = Some((tags, None, Some(mt.clone())));
                     break;
                 }

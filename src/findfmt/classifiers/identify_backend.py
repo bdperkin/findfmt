@@ -27,8 +27,6 @@ from findfmt.classifiers.protocol import (
 if TYPE_CHECKING:
     import os
 
-mimetypes.init()
-
 __all__ = [
     "InspectionState",
     "classify_with_identify",
@@ -148,6 +146,48 @@ class InspectionState:
     header_max_bytes: int = 0
     header_complete: bool = False
 
+    def _did_identity_change(self, opened_stat: os.stat_result) -> bool:
+        """Return True when ``opened_stat`` became non-regular or changed ``(st_dev, st_ino)``."""
+        if not stat.S_ISREG(opened_stat.st_mode):
+            return True
+
+        prev = self.stat_result
+        return (
+            prev is not None
+            and prev.st_ino != 0
+            and opened_stat.st_ino != 0
+            and (opened_stat.st_dev, opened_stat.st_ino) != (prev.st_dev, prev.st_ino)
+        )
+
+    def _refresh_opened_metadata(self, opened_stat: os.stat_result) -> None:
+        """Synchronize state fields from ``opened_stat`` after a FIFO swap or file replacement."""
+        self.is_file = stat.S_ISREG(opened_stat.st_mode)
+        self.size_bytes = opened_stat.st_size
+        self.stat_result = opened_stat
+        self.is_executable = _check_executable(
+            self.path,
+            exists=self.exists and self.follow_target and self.is_file,
+            stat_result=opened_stat,
+        )
+
+    def _apply_opened_header(
+        self,
+        buf: bytes,
+        opened_stat: os.stat_result | None,
+        limit: int,
+    ) -> None:
+        """Record ``buf`` and refresh state when ``opened_stat`` succeeded."""
+        if opened_stat is None:
+            return
+
+        self.buffer = buf
+        self.header_max_bytes = limit
+        if self._did_identity_change(opened_stat):
+            self._refresh_opened_metadata(opened_stat)
+
+        if not stat.S_ISREG(opened_stat.st_mode) or len(buf) < limit:
+            self.header_complete = True
+
     def ensure_header(self, max_bytes: int = 2048) -> bytes:
         """Load up to ``max_bytes`` via non-blocking I/O, extending smaller cached reads if needed."""
         limit = max(0, max_bytes)
@@ -156,16 +196,7 @@ class InspectionState:
                 self.header_complete = True
             else:
                 buf, opened_stat = _read_initial_buffer(self.path, max_bytes=limit)
-                self.buffer = buf
-                self.header_max_bytes = limit
-                if opened_stat is not None and not stat.S_ISREG(opened_stat.st_mode):
-                    self.is_file = False
-                    self.size_bytes = opened_stat.st_size
-                    self.stat_result = opened_stat
-                    self.is_executable = False
-                    self.header_complete = True
-                elif len(buf) < limit:
-                    self.header_complete = True
+                self._apply_opened_header(buf, opened_stat, limit)
 
         return (self.buffer or b"")[:limit]
 

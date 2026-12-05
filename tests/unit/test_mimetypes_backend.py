@@ -43,9 +43,15 @@ class _BareBatchExt(types.ModuleType):
 
 
 @pytest.fixture(autouse=True)
-def _clean_custom_registry() -> object:
-    """Ensure Tier 4 custom classifier registry is isolated per test."""
+def _clean_custom_registry(monkeypatch: pytest.MonkeyPatch) -> object:
+    """Ensure Tier 4 custom registry and `.py` MIME mapping are deterministic per test."""
     clear_classifiers()
+    mimetypes.guess_type("warmup.txt")
+    db = getattr(mimetypes, "_db", None)
+    strict_map = db.types_map[1] if db is not None else None
+    if isinstance(strict_map, dict):
+        monkeypatch.setitem(strict_map, ".py", "text/x-python")
+
     yield
     clear_classifiers()
 
@@ -126,6 +132,7 @@ def test_mimetypes_runtime_add_type_and_windows_pathext(
     bat_file.write_text("@echo off\n", encoding="utf-8")
     with monkeypatch.context() as mp:
         mp.setattr("os.name", "nt")
+        mp.setenv("PATHEXT", ".COM;.EXE;.BAT;.CMD")
         info_bat = _fallback.classify_file(bat_file, classifiers=("mimetypes",))
 
     assert info_bat.is_executable is True

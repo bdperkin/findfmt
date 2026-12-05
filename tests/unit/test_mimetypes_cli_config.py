@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import stat
 from pathlib import Path
 from typing import Any, cast
@@ -25,9 +26,15 @@ from findfmt.parsers.engine import classify_file_offline
 
 
 @pytest.fixture(autouse=True)
-def _clean_registry() -> object:
-    """Ensure Tier 4 custom classifier registry is isolated per test."""
+def _clean_registry(monkeypatch: pytest.MonkeyPatch) -> object:
+    """Ensure Tier 4 custom registry and `.py` MIME mapping are deterministic per test."""
     clear_classifiers()
+    mimetypes.guess_type("warmup.txt")
+    db = getattr(mimetypes, "_db", None)
+    strict_map = db.types_map[1] if db is not None else None
+    if isinstance(strict_map, dict):
+        monkeypatch.setitem(strict_map, ".py", "text/x-python")
+
     yield
     clear_classifiers()
 
@@ -217,6 +224,7 @@ def test_from_file_and_offline_virtual_classification(
     exe_path = Path("run.exe")
     with monkeypatch.context() as mp:
         mp.setattr("os.name", "nt")
+        mp.setenv("PATHEXT", ".COM;.EXE;.BAT;.CMD")
         nt_info = classify_file_offline(
             exe_path,
             relative_path=exe_path,

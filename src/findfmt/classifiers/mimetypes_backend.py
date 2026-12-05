@@ -13,6 +13,7 @@ from findfmt.classifiers.protocol import (
     ClassifierBackend,
     ClassifierContext,
     CustomClassifier,
+    finalize_custom_outcome,
     mime_tags_for_type,
     structural_file_tags,
 )
@@ -21,8 +22,6 @@ from findfmt.classifiers.registry import get_custom_classifier, normalize_classi
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
-
-mimetypes.init()
 
 __all__ = ["classify_virtual_entry", "classify_with_mimetypes"]
 
@@ -80,20 +79,6 @@ def classify_with_mimetypes(ctx: ClassifierContext) -> ClassificationOutcome:
     )
 
 
-def _merge_virtual_custom(
-    base_tags: set[str],
-    outcome: ClassificationOutcome,
-) -> ClassificationOutcome:
-    """Merge baseline virtual structural and MIME tags into a Tier 4 custom outcome."""
-    merged = base_tags | set(outcome.tags) | mime_tags_for_type(outcome.mime_type)
-    return ClassificationOutcome(
-        matched=outcome.matched,
-        tags=frozenset(merged),
-        mime_type=outcome.mime_type,
-        shebang=outcome.shebang,
-    )
-
-
 def _eval_virtual_stage(
     stage: str,
     ctx: ClassifierContext,
@@ -112,7 +97,9 @@ def _eval_virtual_stage(
 
     hook = get_custom_classifier(stage)
     raw = hook(ctx) if hook is not None else None
-    return _merge_virtual_custom(base_tags, raw) if raw is not None else ClassificationOutcome(matched=False)
+    return (
+        finalize_custom_outcome(base_tags, raw) if raw is not None else ClassificationOutcome(matched=False)
+    )
 
 
 def classify_virtual_entry(
@@ -154,7 +141,7 @@ def classify_virtual_entry(
     if custom_classifier is not None:
         custom_res = custom_classifier(ctx)
         if custom_res is not None:
-            fin = _merge_virtual_custom(base_tags, custom_res)
+            fin = finalize_custom_outcome(base_tags, custom_res)
             if fin.matched:
                 return fin.tags, fin.mime_type, fin.shebang, is_executable
 

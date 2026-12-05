@@ -148,9 +148,10 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   `mimetypes` mode (`--classifier mimetypes`), snapshots Python's live `mimetypes._db` (preserving runtime
   `mimetypes.add_type()` overrides) and classifies by extension with zero file-content `open`/`read` syscalls,
   serving as the zero-dependency Tier 1 pure-Python fallback when `findfmt._rust_ext` is unavailable or
-  disabled via `FINDFMT_NO_EXTENSIONS=1`. When Tier 4 custom Python classifiers are registered via
-  `register_classifier()` or supplied via `TraversalConfig(custom_classifier=...)`, `src/findfmt/core.py`
-  automatically routes classification through `src/findfmt/_fallback.py`.
+  disabled via `FINDFMT_NO_EXTENSIONS=1`. When Tier 4 custom Python classifiers registered via
+  `register_classifier()` are selected in `classifiers` (e.g. `classifiers=("custom", "identify")`), or when a
+  callback is supplied via `TraversalConfig(custom_classifier=...)`, `src/findfmt/core.py` automatically
+  routes classification through `src/findfmt/_fallback.py`.
 - **Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py` asserts 100% field-by-field
   `FileInfo` identity between `findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based `proptest`
   suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses

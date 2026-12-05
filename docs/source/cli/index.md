@@ -50,9 +50,10 @@ least one (`--no-all-tags` disables this requirement).
    headers, renaming an executable or script to `.jpg` or `.png` produces `image/jpeg` or `image/png`. Do not
    rely on `--classifier mimetypes` alone to validate untrusted file uploads.
 2. **OS-registry variability**: Python's `mimetypes` module merges host operating system MIME files and
-   Windows Registry entries into its lookup tables (and honors runtime `mimetypes.add_type()` registrations),
-   so edge-case extension mappings can vary across Linux, macOS, and Windows environments compared to
-   compile-time static MIME tables.
+   Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()` registrations
+   (native traversal snapshots these mappings when its iterator initializes, so registrations made afterward
+   apply to subsequent traversals rather than the active traversal). Edge-case extension mappings can
+   therefore vary across Linux, macOS, and Windows environments compared to compile-time static MIME tables.
 3. **Scripts without an extension**: Files without a recognized extension return `mime_type=None` and
    `shebang=None` under standalone `--classifier mimetypes`; pair with `identify`
    (`--classifier mimetypes,identify`) when `#!` scripts without an extension must also be classified.

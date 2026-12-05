@@ -19,6 +19,7 @@ __all__ = [
     "ClassifierContext",
     "CustomClassifier",
     "adjust_nt_tags",
+    "finalize_custom_outcome",
     "mime_tags_for_type",
     "structural_file_tags",
 ]
@@ -103,11 +104,29 @@ def adjust_nt_tags(tags: set[str], *, is_executable: bool) -> None:
 
 
 def mime_tags_for_type(mime_type: str | None) -> set[str]:
-    """Return ``{'mime:<type>', '<media_type>'}`` for a MIME string, or an empty set."""
+    """Return lowercase ``{'mime:<type>', '<media_type>'}`` for a MIME string, or an empty set."""
     if mime_type is None:
         return set()
 
-    return {f"mime:{mime_type}", mime_type.split("/", 1)[0]}
+    lowered = mime_type.strip().lower()
+    if not lowered:
+        return set()
+
+    return {f"mime:{lowered}", lowered.split("/", 1)[0]}
+
+
+def finalize_custom_outcome(
+    base_tags: set[str],
+    outcome: ClassificationOutcome,
+) -> ClassificationOutcome:
+    """Merge baseline structural and lowercase MIME tags into a Tier 4 custom outcome."""
+    merged = base_tags | set(outcome.tags) | mime_tags_for_type(outcome.mime_type)
+    return ClassificationOutcome(
+        matched=outcome.matched,
+        tags=frozenset(merged),
+        mime_type=outcome.mime_type,
+        shebang=outcome.shebang,
+    )
 
 
 def structural_file_tags(

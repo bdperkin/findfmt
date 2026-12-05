@@ -11,6 +11,7 @@ from findfmt.classifiers.protocol import (
     ClassifierContext,
     CustomClassifier,
     adjust_nt_tags,
+    finalize_custom_outcome,
     mime_tags_for_type,
     structural_file_tags,
 )
@@ -35,6 +36,7 @@ __all__ = [
     "adjust_nt_tags",
     "classify_with_mimetypes",
     "clear_classifiers",
+    "finalize_custom_outcome",
     "get_available_classifier_names",
     "get_custom_classifier",
     "get_registered_classifiers",
