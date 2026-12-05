@@ -9,6 +9,7 @@ from pathlib import Path  # noqa: TC003 - runtime signature introspection
 from typing import TYPE_CHECKING, Any
 
 from findfmt.classifier import compute_relative_prefix
+from findfmt.classifiers.registry import ensure_classifier_chain_available
 from findfmt.models import SortKey
 from findfmt.parsers import ingest_from_file
 from findfmt.sizes import calculate_accumulated_sizes
@@ -431,6 +432,7 @@ def find_files(
     """Discover and classify files across all configured root paths or external listings."""
     check_depth_limit(0, config.max_depth)
     check_file_limit(0, config.file_limit)
+    ensure_classifier_chain_available(config.classifiers)
     if config.from_file is not None:
         yield from ingest_from_file(config)
         return

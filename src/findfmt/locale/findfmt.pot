@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-05 10:58-0500\n"
+"POT-Creation-Date: 2026-12-05 15:01-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,46 +17,53 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/findfmt/exceptions.py:54
+#: src/findfmt/exceptions.py:55
 #, python-brace-format
 msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:75
+#: src/findfmt/exceptions.py:77
 #, python-brace-format
 msgid ""
 "Unsupported classifier backend: '{classifier}'. Expected one of: "
 "{valid_classifiers}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:93
+#: src/findfmt/exceptions.py:103
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency "
+"'{package}'. Install it with: pip install 'findfmt[{extra}]'"
+msgstr ""
+
+#: src/findfmt/exceptions.py:124
 #, python-brace-format
 msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
 msgstr ""
 
-#: src/findfmt/exceptions.py:112
+#: src/findfmt/exceptions.py:143
 #, python-brace-format
 msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:131
+#: src/findfmt/exceptions.py:162
 #, python-brace-format
 msgid ""
 "Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
 "mtime, ctime, size, none."
 msgstr ""
 
-#: src/findfmt/exceptions.py:152 src/findfmt/models.py:25
+#: src/findfmt/exceptions.py:183 src/findfmt/models.py:25
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr ""
 
-#: src/findfmt/exceptions.py:159
+#: src/findfmt/exceptions.py:190
 #, python-brace-format
 msgid "{field} exceeds platform limit"
 msgstr ""
 
-#: src/findfmt/exceptions.py:167
+#: src/findfmt/exceptions.py:198
 #, python-brace-format
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr ""
@@ -113,22 +120,22 @@ msgstr ""
 msgid "EB"
 msgstr ""
 
-#: src/findfmt/cli/config.py:52
+#: src/findfmt/cli/config.py:56
 #, python-brace-format
 msgid "Error: {label} '{path}' not found."
 msgstr ""
 
-#: src/findfmt/cli/config.py:90
+#: src/findfmt/cli/config.py:94
 #, python-brace-format
 msgid "Error: Conflicting format options: {options}."
 msgstr ""
 
-#: src/findfmt/cli/config.py:101
+#: src/findfmt/cli/config.py:105
 #, python-brace-format
 msgid "Error: Input file '{path}' not found."
 msgstr ""
 
-#: src/findfmt/cli/config.py:108
+#: src/findfmt/cli/config.py:127
 msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
 msgstr ""
 
@@ -233,15 +240,15 @@ msgstr ""
 msgid "Error: {message}"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:130
+#: src/findfmt/cli/diagnostics.py:117
 msgid "not installed"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:135
+#: src/findfmt/cli/diagnostics.py:138
 msgid "not found"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:146
+#: src/findfmt/cli/diagnostics.py:149
 msgid "none"
 msgstr ""
 
@@ -345,7 +352,7 @@ msgstr ""
 #: src/findfmt/cli/help.py:126
 msgid ""
 "Classification backend or comma-separated priority chain (e.g. "
-"'identify', 'mimetypes', 'mimetypes,identify')."
+"'identify', 'mimetypes', 'filetype', 'mimetypes,filetype,identify')."
 msgstr ""
 
 #: src/findfmt/cli/help.py:129

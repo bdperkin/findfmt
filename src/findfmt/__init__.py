@@ -28,6 +28,7 @@ from findfmt.core import (
 from findfmt.exceptions import (
     FindFmtError,
     InvalidSortCriteriaError,
+    MissingClassifierDependencyError,
     ParserError,
     TraversalError,
     UnsupportedBoxStyleError,
@@ -93,6 +94,7 @@ __all__ = [
     "FindFmtError",
     "Formatter",
     "InvalidSortCriteriaError",
+    "MissingClassifierDependencyError",
     "OutputFormat",
     "ParserError",
     "SortKey",

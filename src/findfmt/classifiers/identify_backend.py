@@ -220,13 +220,14 @@ class InspectionState:
 
 def classify_with_identify(state: InspectionState) -> ClassificationOutcome:
     """Execute the full ``identify`` + shebang + ``mimetypes`` enrichment backend."""
-    state.ensure_header()
+    header = state.ensure_header()
+    buf = header if state.buffer is not None else None
     shebang, shebang_tags = _shebang_info(
         state.path,
         state.str_path,
         is_file=state.is_file,
         is_symlink=not state.follow_target,
-        buffer=state.buffer,
+        buffer=buf,
     )
     state.is_executable = _check_executable(
         state.path,
@@ -239,7 +240,7 @@ def classify_with_identify(state: InspectionState) -> ClassificationOutcome:
         state.str_path,
         exists=state.exists,
         is_regular_or_symlink=state.is_file or state.is_symlink,
-        buffer=state.buffer,
+        buffer=buf,
         is_executable=state.is_executable,
     )
     tags.update(shebang_tags)

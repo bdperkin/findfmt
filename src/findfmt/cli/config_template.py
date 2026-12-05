@@ -162,7 +162,7 @@ _REFERENCE_SECTIONS: tuple[
                 "classifier",
                 ["identify"],
                 "",
-                'Classification backend or priority chain (e.g. ["mimetypes", "identify"]).',
+                'Classification backend or priority chain (e.g. ["mimetypes", "filetype", "identify"]).',
             ),
             ("tags", [], "", 'Default classification tags to include (e.g. ["python"]).'),
             ("exclude_tags", [], "", 'Classification tags to exclude (e.g. ["binary"]).'),

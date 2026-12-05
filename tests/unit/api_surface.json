@@ -17,6 +17,7 @@
    ],
    "kind": "enum",
    "members": {
+    "FILETYPE": "filetype",
     "IDENTIFY": "identify",
     "MIMETYPES": "mimetypes"
    }
@@ -89,6 +90,15 @@
    "bases": [
     "FindFmtError",
     "ValueError",
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception"
+  },
+  "MissingClassifierDependencyError": {
+   "bases": [
+    "FindFmtError",
+    "ImportError",
     "Exception",
     "BaseException"
    ],
@@ -458,6 +468,7 @@
    ],
    "kind": "enum",
    "members": {
+    "FILETYPE": "filetype",
     "IDENTIFY": "identify",
     "MIMETYPES": "mimetypes"
    }
@@ -488,9 +499,21 @@
    "kind": "data",
    "type": "tuple"
   },
+  "FILETYPE_HEADER_BYTES": {
+   "kind": "data",
+   "type": "int"
+  },
+  "NATIVE_CLASSIFIERS": {
+   "kind": "data",
+   "type": "frozenset"
+  },
   "adjust_nt_tags": {
    "kind": "function",
    "signature": "(tags: 'set[str]', *, is_executable: 'bool') -> 'None'"
+  },
+  "classify_with_filetype": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
   "classify_with_mimetypes": {
    "kind": "function",
@@ -499,6 +522,14 @@
   "clear_classifiers": {
    "kind": "function",
    "signature": "() -> 'None'"
+  },
+  "ensure_classifier_chain_available": {
+   "kind": "function",
+   "signature": "(classifiers: 'Sequence[str]') -> 'None'"
+  },
+  "ensure_filetype_available": {
+   "kind": "function",
+   "signature": "() -> '_FiletypeModule'"
   },
   "finalize_custom_outcome": {
    "kind": "function",
@@ -539,6 +570,20 @@
   "unregister_classifier": {
    "kind": "function",
    "signature": "(name: 'str') -> 'bool'"
+  }
+ },
+ "findfmt.classifiers.filetype_backend": {
+  "FILETYPE_HEADER_BYTES": {
+   "kind": "data",
+   "type": "int"
+  },
+  "classify_with_filetype": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "ensure_filetype_available": {
+   "kind": "function",
+   "signature": "() -> '_FiletypeModule'"
   }
  },
  "findfmt.classifiers.identify_backend": {
@@ -606,6 +651,7 @@
    ],
    "kind": "enum",
    "members": {
+    "FILETYPE": "filetype",
     "IDENTIFY": "identify",
     "MIMETYPES": "mimetypes"
    }
@@ -636,6 +682,10 @@
    "kind": "data",
    "type": "tuple"
   },
+  "NATIVE_CLASSIFIERS": {
+   "kind": "data",
+   "type": "frozenset"
+  },
   "adjust_nt_tags": {
    "kind": "function",
    "signature": "(tags: 'set[str]', *, is_executable: 'bool') -> 'None'"
@@ -657,6 +707,10 @@
   "clear_classifiers": {
    "kind": "function",
    "signature": "() -> 'None'"
+  },
+  "ensure_classifier_chain_available": {
+   "kind": "function",
+   "signature": "(classifiers: 'Sequence[str]') -> 'None'"
   },
   "get_available_classifier_names": {
    "kind": "function",
@@ -2037,6 +2091,15 @@
    "bases": [
     "FindFmtError",
     "ValueError",
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception"
+  },
+  "MissingClassifierDependencyError": {
+   "bases": [
+    "FindFmtError",
+    "ImportError",
     "Exception",
     "BaseException"
    ],

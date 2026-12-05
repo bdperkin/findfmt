@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 __all__ = [
     "BUILTIN_CLASSIFIERS",
     "DEFAULT_CLASSIFIERS",
+    "NATIVE_CLASSIFIERS",
     "ClassificationOutcome",
     "ClassifierBackend",
     "ClassifierContext",
@@ -28,11 +29,18 @@ __all__ = [
 class ClassifierBackend(StrEnum):
     """Built-in file classification engine identifiers."""
 
+    FILETYPE = "filetype"
     IDENTIFY = "identify"
     MIMETYPES = "mimetypes"
 
 
 BUILTIN_CLASSIFIERS: frozenset[str] = frozenset(member.value for member in ClassifierBackend)
+NATIVE_CLASSIFIERS: frozenset[str] = frozenset(
+    {
+        ClassifierBackend.IDENTIFY.value,
+        ClassifierBackend.MIMETYPES.value,
+    },
+)
 DEFAULT_CLASSIFIERS: tuple[str, ...] = (ClassifierBackend.IDENTIFY.value,)
 
 

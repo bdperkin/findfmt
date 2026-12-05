@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import identify.identify as identify_engine
 
+from findfmt.classifiers.filetype_backend import classify_with_filetype
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
@@ -17,7 +18,11 @@ from findfmt.classifiers.protocol import (
     mime_tags_for_type,
     structural_file_tags,
 )
-from findfmt.classifiers.registry import get_custom_classifier, normalize_classifier_chain
+from findfmt.classifiers.registry import (
+    ensure_classifier_chain_available,
+    get_custom_classifier,
+    normalize_classifier_chain,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -95,6 +100,9 @@ def _eval_virtual_stage(
     if stage == ClassifierBackend.MIMETYPES.value:
         return classify_with_mimetypes(ctx)
 
+    if stage == ClassifierBackend.FILETYPE.value:
+        return classify_with_filetype(ctx)
+
     hook = get_custom_classifier(stage)
     raw = hook(ctx) if hook is not None else None
     return (
@@ -116,6 +124,7 @@ def classify_virtual_entry(
         raise TypeError(msg)
 
     chain = normalize_classifier_chain(classifiers)
+    ensure_classifier_chain_available(chain)
     is_executable = _offline_nt_executable(path)
     base_tags = structural_file_tags(
         exists=False,

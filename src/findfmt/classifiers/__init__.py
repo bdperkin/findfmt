@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+from findfmt.classifiers.filetype_backend import (
+    FILETYPE_HEADER_BYTES,
+    classify_with_filetype,
+    ensure_filetype_available,
+)
 from findfmt.classifiers.mimetypes_backend import classify_with_mimetypes
 from findfmt.classifiers.protocol import (
     BUILTIN_CLASSIFIERS,
     DEFAULT_CLASSIFIERS,
+    NATIVE_CLASSIFIERS,
     ClassificationOutcome,
     ClassifierBackend,
     ClassifierContext,
@@ -17,6 +23,7 @@ from findfmt.classifiers.protocol import (
 )
 from findfmt.classifiers.registry import (
     clear_classifiers,
+    ensure_classifier_chain_available,
     get_available_classifier_names,
     get_custom_classifier,
     get_registered_classifiers,
@@ -29,13 +36,18 @@ from findfmt.classifiers.registry import (
 __all__ = [
     "BUILTIN_CLASSIFIERS",
     "DEFAULT_CLASSIFIERS",
+    "FILETYPE_HEADER_BYTES",
+    "NATIVE_CLASSIFIERS",
     "ClassificationOutcome",
     "ClassifierBackend",
     "ClassifierContext",
     "CustomClassifier",
     "adjust_nt_tags",
+    "classify_with_filetype",
     "classify_with_mimetypes",
     "clear_classifiers",
+    "ensure_classifier_chain_available",
+    "ensure_filetype_available",
     "finalize_custom_outcome",
     "get_available_classifier_names",
     "get_custom_classifier",

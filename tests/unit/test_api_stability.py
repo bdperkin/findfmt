@@ -18,9 +18,11 @@ from findfmt import _FALLBACK_VERSION
 from findfmt.exceptions import (
     FindFmtError,
     InvalidSortCriteriaError,
+    MissingClassifierDependencyError,
     ParserError,
     TraversalError,
     UnsupportedBoxStyleError,
+    UnsupportedClassifierError,
     UnsupportedFormatError,
     UnsupportedTableStyleError,
 )
@@ -51,6 +53,12 @@ def test_exception_hierarchy_inheritance() -> None:
     # Ingestion / parser errors
     assert issubclass(ParserError, FindFmtError)
     assert issubclass(ParserError, ValueError)
+
+    # Classifier backend errors
+    assert issubclass(UnsupportedClassifierError, FindFmtError)
+    assert issubclass(UnsupportedClassifierError, ValueError)
+    assert issubclass(MissingClassifierDependencyError, FindFmtError)
+    assert issubclass(MissingClassifierDependencyError, ImportError)
 
 
 def test_exception_instantiation_and_attributes() -> None:
@@ -202,6 +210,7 @@ def test_root_package_exports() -> None:
         "FindFmtError",
         "Formatter",
         "InvalidSortCriteriaError",
+        "MissingClassifierDependencyError",
         "OutputFormat",
         "ParserError",
         "SortKey",

@@ -48,6 +48,9 @@ uv add findfmt
 
 # Using pip
 pip install findfmt
+
+# Optional pure-Python magic-number signature extra (--classifier filetype)
+pip install 'findfmt[filetype]'
 ```
 
 ### 1.5. Container Image via GitHub Container Registry

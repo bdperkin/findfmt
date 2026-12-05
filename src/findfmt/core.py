@@ -8,7 +8,11 @@ from collections import Counter
 from typing import TYPE_CHECKING, Literal
 
 from findfmt import _fallback
-from findfmt.classifiers.registry import has_python_only_classifiers, normalize_classifier_chain
+from findfmt.classifiers.registry import (
+    ensure_classifier_chain_available,
+    has_python_only_classifiers,
+    normalize_classifier_chain,
+)
 from findfmt.traversal._pruning import ACTIVE_RUST_BATCH_HOOKS
 
 if TYPE_CHECKING:
@@ -222,6 +226,7 @@ def find_files(
     on_error: Callable[[OSError], None] | None = None,
 ) -> Iterator[FileInfo]:
     """Discover and classify files via findfmt._rust_ext when available, falling back to pure Python."""
+    ensure_classifier_chain_available(config.classifiers)
     rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
     rust_find: Callable[..., Iterable[FileInfo]] | None = (
         getattr(rust_ext, "find_files", None) if rust_ext is not None else None

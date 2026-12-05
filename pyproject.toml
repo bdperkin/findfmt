@@ -57,6 +57,9 @@ dependencies = [
   "typer>=0.16",
   "typing-extensions>=4.4; python_version<'3.12'",
 ]
+optional-dependencies.filetype = [
+  "filetype>=1.2",
+]
 urls.Changelog = "https://github.com/bdperkin/findfmt/blob/main/CHANGELOG.md"
 urls.Documentation = "https://bdperkin.github.io/findfmt"
 urls.Homepage = "https://github.com/bdperkin/findfmt"
@@ -82,6 +85,7 @@ dev = [
 test = [
   "click>=8.2",
   "docutils>=0.20",
+  "filetype>=1.2",
   "hatch-maturin-build>=0.1.1",
   "hatchling>=1.27",
   "maturin>=1.14",
@@ -249,7 +253,7 @@ whitelist-regex = []
 
 [tool.deptry]
 extend_exclude = [ "docs", "tests", "tools" ]
-per_rule_ignores = { DEP002 = [ "typing-extensions" ] }
+per_rule_ignores = { DEP002 = [ "filetype", "typing-extensions" ] }
 known_first_party = [ "findfmt" ]
 
 [tool.vulture]
