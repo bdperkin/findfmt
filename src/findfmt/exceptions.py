@@ -24,6 +24,7 @@ __all__ = [
     "ParserError",
     "TraversalError",
     "UnsupportedBoxStyleError",
+    "UnsupportedClassifierError",
     "UnsupportedFormatError",
     "UnsupportedTableStyleError",
 ]
@@ -53,6 +54,27 @@ class UnsupportedFormatError(FindFmtError, ValueError):
             _("Unsupported output format: '{format}'. Expected one of: {valid_formats}").format(
                 format=format_type,
                 valid_formats=valid_formats,
+            ),
+        )
+
+
+class UnsupportedClassifierError(FindFmtError, ValueError):
+    """Raised when an unknown or empty classifier backend is requested."""
+
+    def __init__(self, classifier: str, valid_classifiers: str) -> None:
+        """Initialize UnsupportedClassifierError.
+
+        Args:
+            classifier: The invalid or empty classifier identifier requested.
+            valid_classifiers: Comma-separated list of valid classifier identifiers.
+        """
+        safe_classifier = _sanitize_diagnostic_text(classifier)
+        self.classifier = safe_classifier
+        self.valid_classifiers = valid_classifiers
+        super().__init__(
+            _("Unsupported classifier backend: '{classifier}'. Expected one of: {valid_classifiers}").format(
+                classifier=safe_classifier,
+                valid_classifiers=valid_classifiers,
             ),
         )
 

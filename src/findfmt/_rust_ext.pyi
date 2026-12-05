@@ -1,5 +1,5 @@
 import os
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 
 from findfmt.models import FileInfo, TraversalConfig
@@ -28,6 +28,7 @@ def classify_file_rs(
     *,
     entry: os.DirEntry[str] | None = None,
     follow_symlinks: bool = False,
+    classifiers: Sequence[str] | str | None = None,
 ) -> FileInfo: ...
 def classify_file(
     path: Path,
@@ -37,6 +38,7 @@ def classify_file(
     *,
     entry: os.DirEntry[str] | None = None,
     follow_symlinks: bool = False,
+    classifiers: Sequence[str] | str | None = None,
 ) -> FileInfo: ...
 def classify_batch_rs(
     candidates: Iterable[tuple[Path, os.DirEntry[str] | None, int | None]],
@@ -48,4 +50,5 @@ def classify_batch_rs(
     exclude_tags: Iterable[str] | None = None,
     all_tags: bool = False,
     shebang_filter: str | None = None,
+    classifiers: Sequence[str] | str | None = None,
 ) -> list[FileInfo]: ...

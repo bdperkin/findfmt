@@ -8,7 +8,9 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::classifier::{RawClassifyInput, classify_batch_nogil, classify_one_nogil};
+use crate::classifier::{
+    ClassifierKind, RawClassifyInput, classify_batch_nogil, classify_one_nogil,
+};
 use crate::gitignore::{GitignoreMatcher, compile_glob_matcher, trim_gitignore_line};
 use crate::header::is_text_buffer;
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
@@ -255,6 +257,7 @@ pub(crate) fn fuzz_sort_and_gitignore_in(data: &[u8], scratch_base: &Path) -> Ve
             pathext_upper: None,
             unicode_major: 16,
             mime_snapshot: MimeSnapshot::default(),
+            classifiers: vec![ClassifierKind::Identify],
         };
         let target = RootTarget {
             resolved_root: Some(dir.clone()),

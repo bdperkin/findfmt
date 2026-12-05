@@ -7,8 +7,9 @@ use pyo3::exceptions::PyOverflowError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 
+use crate::classifier::ClassifierKind;
 use crate::patterns::PatternMatcher;
-use crate::py_bridge::extract_tag_set;
+use crate::py_bridge::{extract_classifier_chain, extract_tag_set};
 use crate::py_paths::{PyHandles, py_path_to_pathbuf, windows_pathext_upper};
 use crate::tags::FilterCriteria;
 use crate::walker_types::{MimeSnapshot, WalkBounds, WalkConfig, WalkScope, WalkSort, WalkSortKey};
@@ -98,6 +99,20 @@ fn snapshot_live_mime_db(py: Python<'_>) -> PyResult<MimeSnapshot> {
     })
 }
 
+fn extract_config_classifiers(
+    py: Python<'_>,
+    handles: &PyHandles,
+    config_obj: &Bound<'_, PyAny>,
+) -> PyResult<Vec<ClassifierKind>> {
+    if let Some(attr) = config_obj.getattr_opt("classifiers")?
+        && !attr.is_none()
+    {
+        extract_classifier_chain(py, handles, Some(&attr))
+    } else {
+        Ok(vec![ClassifierKind::Identify])
+    }
+}
+
 /// Extract `WalkConfig`, ordered pending root objects, and `relative_prefix`, or `None` when `from_file` is set.
 pub(crate) fn prepare_walk_from_py_config<'py>(
     py: Python<'py>,
@@ -106,6 +121,7 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
 ) -> PyResult<Option<PreparedWalk>> {
     let max_depth = extract_optional_non_negative(py, handles, config_obj, "max_depth")?;
     let file_limit = extract_optional_non_negative(py, handles, config_obj, "file_limit")?;
+    let classifiers = extract_config_classifiers(py, handles, config_obj)?;
 
     if !config_obj.getattr("from_file")?.is_none() {
         return Ok(None);
@@ -203,6 +219,7 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
         pathext_upper: windows_pathext_upper(),
         unicode_major: handles.unicode_major,
         mime_snapshot: snapshot_live_mime_db(py)?,
+        classifiers,
     };
     Ok(Some((walk_cfg, pending_roots, relative_prefix)))
 }

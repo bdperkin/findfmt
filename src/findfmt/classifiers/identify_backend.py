@@ -1,0 +1,230 @@
+"""Default ``identify`` + shebang + ``mimetypes`` enrichment classifier backend (#112)."""
+
+from __future__ import annotations
+
+import io
+import mimetypes
+import stat
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import identify.identify as identify_engine
+
+from findfmt.classifiers._inspection import (
+    _check_executable,
+    _read_initial_buffer,
+    extract_shebang,
+    extract_shebang_from_buffer,
+)
+from findfmt.classifiers.protocol import (
+    ClassificationOutcome,
+    ClassifierContext,
+    adjust_nt_tags,
+    mime_tags_for_type,
+)
+
+if TYPE_CHECKING:
+    import os
+
+mimetypes.init()
+
+__all__ = [
+    "InspectionState",
+    "classify_with_identify",
+    "identify_tags",
+]
+
+
+def _identify_tags_from_buffer(
+    name: str,
+    buffer: bytes,
+    *,
+    is_executable: bool,
+) -> set[str]:
+    """Identify file tags directly from an in-memory buffer."""
+    tags = {identify_engine.FILE}
+    tags.add(
+        identify_engine.EXECUTABLE if is_executable else identify_engine.NON_EXECUTABLE,
+    )
+    t = identify_engine.tags_from_filename(name)
+    if t:
+        tags.update(t)
+    elif is_executable and buffer.startswith(b"#!"):
+        parts = identify_engine.parse_shebang(io.BytesIO(buffer))
+        if parts:
+            tags.update(identify_engine.tags_from_interpreter(parts[0]))
+
+    if not (identify_engine.ENCODING_TAGS & tags):
+        if identify_engine.is_text(io.BytesIO(buffer)):
+            tags.add(identify_engine.TEXT)
+        else:
+            tags.add(identify_engine.BINARY)
+
+    return tags
+
+
+def identify_tags(  # noqa: PLR0913 - wide classification state signature
+    path: Path,
+    str_path: str,
+    *,
+    exists: bool,
+    is_regular_or_symlink: bool = True,
+    buffer: bytes | None = None,
+    is_executable: bool = False,
+) -> set[str]:
+    """Extract ``identify`` tags with fallback handling, reusing ``buffer`` when available."""
+    try:
+        if not exists or not is_regular_or_symlink:
+            return set(identify_engine.tags_from_filename(path.name))
+
+        if buffer is not None:
+            return _identify_tags_from_buffer(path.name, buffer, is_executable=is_executable)
+
+        return set(identify_engine.tags_from_path(str_path))
+    except (ValueError, OSError):
+        return set(identify_engine.tags_from_filename(path.name))
+
+
+def _shebang_info(
+    path: Path,
+    str_path: str,
+    *,
+    is_file: bool,
+    is_symlink: bool,
+    buffer: bytes | None = None,
+) -> tuple[str | None, set[str]]:
+    """Extract shebang line and interpreter tags if applicable."""
+    if not (is_file and not is_symlink):
+        return None, set()
+
+    shebang = extract_shebang_from_buffer(buffer) if buffer is not None else extract_shebang(path)
+    if shebang is None:
+        return None, set()
+
+    parts = (
+        identify_engine.parse_shebang(io.BytesIO(buffer))
+        if buffer is not None
+        else identify_engine.parse_shebang_from_file(str_path)
+    )
+    tags = {tag for part in parts for tag in identify_engine.tags_from_interpreter(part)}
+    return shebang, tags
+
+
+def _augment_symlink_tags(
+    tags: set[str],
+    path: Path,
+    *,
+    is_symlink: bool,
+    symlink_target: str | None,
+    follow_symlinks: bool,
+) -> None:
+    """Include ``symlink`` tag and filename tags for symbolic links."""
+    if not is_symlink:
+        return
+
+    tags.add(identify_engine.SYMLINK)
+    tags.update(identify_engine.tags_from_filename(path.name))
+    if follow_symlinks and symlink_target is not None:
+        tags.update(identify_engine.tags_from_filename(Path(symlink_target).name))
+
+
+@dataclass(slots=True)
+class InspectionState:
+    """Mutable per-file inspection state with lazy non-blocking header loading."""
+
+    path: Path
+    str_path: str
+    exists: bool
+    is_file: bool
+    is_symlink: bool
+    follow_symlinks: bool
+    follow_target: bool
+    symlink_target: str | None
+    size_bytes: int
+    stat_result: os.stat_result | None
+    is_executable: bool
+    buffer: bytes | None = None
+    header_max_bytes: int = 0
+    header_complete: bool = False
+
+    def ensure_header(self, max_bytes: int = 2048) -> bytes:
+        """Load up to ``max_bytes`` via non-blocking I/O, extending smaller cached reads if needed."""
+        limit = max(0, max_bytes)
+        if not self.header_complete and limit > self.header_max_bytes:
+            if not (self.exists and self.is_file and self.follow_target):
+                self.header_complete = True
+            else:
+                buf, opened_stat = _read_initial_buffer(self.path, max_bytes=limit)
+                self.buffer = buf
+                self.header_max_bytes = limit
+                if opened_stat is not None and not stat.S_ISREG(opened_stat.st_mode):
+                    self.is_file = False
+                    self.size_bytes = opened_stat.st_size
+                    self.stat_result = opened_stat
+                    self.is_executable = False
+                    self.header_complete = True
+                elif len(buf) < limit:
+                    self.header_complete = True
+
+        return (self.buffer or b"")[:limit]
+
+    def to_context(self) -> ClassifierContext:
+        """Build an immutable ``ClassifierContext`` view backed by ``ensure_header``."""
+        is_dir = stat.S_ISDIR(self.stat_result.st_mode) if self.stat_result is not None else False
+        return ClassifierContext(
+            path=self.path,
+            str_path=self.str_path,
+            exists=self.exists,
+            is_file=self.is_file,
+            is_dir=is_dir,
+            is_symlink=self.is_symlink,
+            is_executable=self.is_executable,
+            follow_symlinks=self.follow_symlinks,
+            symlink_target=self.symlink_target,
+            stat_result=self.stat_result,
+            read_header=self.ensure_header,
+        )
+
+
+def classify_with_identify(state: InspectionState) -> ClassificationOutcome:
+    """Execute the full ``identify`` + shebang + ``mimetypes`` enrichment backend."""
+    state.ensure_header()
+    shebang, shebang_tags = _shebang_info(
+        state.path,
+        state.str_path,
+        is_file=state.is_file,
+        is_symlink=not state.follow_target,
+        buffer=state.buffer,
+    )
+    state.is_executable = _check_executable(
+        state.path,
+        exists=state.exists and state.follow_target,
+        shebang=shebang,
+        stat_result=state.stat_result,
+    )
+    tags = identify_tags(
+        state.path,
+        state.str_path,
+        exists=state.exists,
+        is_regular_or_symlink=state.is_file or state.is_symlink,
+        buffer=state.buffer,
+        is_executable=state.is_executable,
+    )
+    tags.update(shebang_tags)
+    _augment_symlink_tags(
+        tags,
+        state.path,
+        is_symlink=state.is_symlink,
+        symlink_target=state.symlink_target,
+        follow_symlinks=state.follow_symlinks,
+    )
+    adjust_nt_tags(tags, is_executable=state.is_executable)
+    mime_type, _ = mimetypes.guess_type(state.str_path)
+    tags.update(mime_tags_for_type(mime_type))
+    return ClassificationOutcome(
+        matched=True,
+        tags=frozenset(tags),
+        mime_type=mime_type,
+        shebang=shebang,
+    )

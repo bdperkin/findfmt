@@ -32,6 +32,8 @@ pub(crate) struct PyHandles {
     pub make_negative_bound_error: Py<PyAny>,
     pub make_overflow_bound_error: Py<PyAny>,
     pub make_invalid_pattern_error: Py<PyAny>,
+    pub unsupported_classifier_error_cls: Py<PyAny>,
+    pub normalize_classifier_chain: Py<PyAny>,
     pub ingest_from_file: Py<PyAny>,
     pub unicode_major: u8,
 }
@@ -48,6 +50,7 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
     let models = py.import("findfmt.models")?;
     let metadata = py.import("findfmt.metadata")?;
     let classifier = py.import("findfmt.classifier")?;
+    let cls_registry = py.import("findfmt.classifiers.registry")?;
     let trav_ignore = py.import("findfmt.traversal.ignore")?;
     let i18n = py.import("findfmt.i18n")?;
     let exceptions = py.import("findfmt.exceptions")?;
@@ -79,6 +82,10 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
         make_negative_bound_error: exceptions.getattr("make_negative_bound_error")?.unbind(),
         make_overflow_bound_error: exceptions.getattr("make_overflow_bound_error")?.unbind(),
         make_invalid_pattern_error: exceptions.getattr("make_invalid_pattern_error")?.unbind(),
+        unsupported_classifier_error_cls: exceptions
+            .getattr("UnsupportedClassifierError")?
+            .unbind(),
+        normalize_classifier_chain: cls_registry.getattr("normalize_classifier_chain")?.unbind(),
         ingest_from_file: parsers.getattr("ingest_from_file")?.unbind(),
         unicode_major,
     };

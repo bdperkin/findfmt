@@ -32,6 +32,8 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
             make_negative_bound_error: none(),
             make_overflow_bound_error: none(),
             make_invalid_pattern_error: none(),
+            unsupported_classifier_error_cls: none(),
+            normalize_classifier_chain: none(),
             ingest_from_file: none(),
             unicode_major: 16,
         };
@@ -70,6 +72,8 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
             make_negative_bound_error: none(),
             make_overflow_bound_error: none(),
             make_invalid_pattern_error: none(),
+            unsupported_classifier_error_cls: none(),
+            normalize_classifier_chain: none(),
             ingest_from_file: none(),
             unicode_major: 16,
         };

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::classifier::classify_one_nogil;
+use crate::classifier::classify_chain_nogil;
 use crate::gitignore::GitignoreMatcher;
 use crate::patterns::{can_skip_entry_by_tags, tag_prefilter_requirements};
 use crate::tags::TagRegistry;
@@ -73,7 +73,11 @@ fn prune_candidate_matches(
     config: &WalkConfig,
     registry: &TagRegistry,
 ) -> bool {
-    let (tag_active, needs_mime, needs_exec) = tag_prefilter_requirements(&config.filter);
+    let (tag_active, needs_mime, needs_exec) = if config.is_default_identify_only() {
+        tag_prefilter_requirements(&config.filter)
+    } else {
+        (false, false, false)
+    };
     if tag_active {
         let filename = entry.file_name.to_string_lossy();
         let exec_hint = needs_exec
@@ -106,7 +110,12 @@ fn prune_candidate_matches(
     }
     let rel_pb = resolve_relative_pathbuf(&entry_path, base_root, None);
     let raw_in = build_raw_classify_input(entry_path, config.scope.follow_symlinks, None, config);
-    let classified = classify_one_nogil(&raw_in, registry, config.pathext_upper.as_deref());
+    let classified = classify_chain_nogil(
+        &raw_in,
+        &config.classifiers,
+        registry,
+        config.pathext_upper.as_deref(),
+    );
     let is_dir_item = classified.is_dir || classified.tags.contains("directory");
     config
         .filter

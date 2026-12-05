@@ -158,6 +158,12 @@ _REFERENCE_SECTIONS: tuple[
     (
         "3. Tag, Pattern & Shebang Filtering",
         (
+            (
+                "classifier",
+                ["identify"],
+                "",
+                'Classification backend or priority chain (e.g. ["mimetypes", "identify"]).',
+            ),
             ("tags", [], "", 'Default classification tags to include (e.g. ["python"]).'),
             ("exclude_tags", [], "", 'Classification tags to exclude (e.g. ["binary"]).'),
             (

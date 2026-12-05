@@ -5,9 +5,7 @@ from unittest.mock import MagicMock, patch
 
 from findfmt import classifier
 from findfmt.classifier import (
-    _identify_tags,
     _inspect_metadata,
-    _read_initial_buffer,
     _resolve_relative,
     classify_file,
     compute_relative_prefix,
@@ -15,6 +13,8 @@ from findfmt.classifier import (
     extract_shebang_from_buffer,
     get_known_tags,
 )
+from findfmt.classifiers._inspection import _read_initial_buffer
+from findfmt.classifiers.identify_backend import identify_tags as _identify_tags
 
 
 def test_get_known_tags():

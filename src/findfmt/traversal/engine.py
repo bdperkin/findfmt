@@ -345,6 +345,8 @@ def _traverse_single_root(
                 root_path=resolved_root.parent,
                 prefix=prefix,
                 follow_symlinks=config.follow_symlinks,
+                classifiers=config.classifiers,
+                custom_classifier=config.custom_classifier,
             )
             if matches_filter(info, config, matcher=matcher):
                 yield info

@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::classifier::classify_one_nogil;
+use crate::classifier::classify_chain_nogil;
 use crate::ignore_stack::resolve_root_specs;
 use crate::tags::TagRegistry;
 use crate::walker_descent::advance_active_root;
@@ -108,8 +108,12 @@ impl NativeWalker {
             None,
             &self.config,
         );
-        let classified =
-            classify_one_nogil(&raw_in, self.registry, self.config.pathext_upper.as_deref());
+        let classified = classify_chain_nogil(
+            &raw_in,
+            &self.config.classifiers,
+            self.registry,
+            self.config.pathext_upper.as_deref(),
+        );
         let is_dir_item = classified.is_dir || classified.tags.contains("directory");
         let rel_pb = resolve_relative_pathbuf(&resolved_root, &parent_root, prefix.as_deref());
         if self

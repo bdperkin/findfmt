@@ -111,6 +111,7 @@ fn make_prune_cfg() -> WalkConfig {
         pathext_upper: None,
         unicode_major: 16,
         mime_snapshot: MimeSnapshot::default(),
+        classifiers: vec![crate::classifier::ClassifierKind::Identify],
     }
 }
 

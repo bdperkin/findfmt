@@ -7,7 +7,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyFrozenSet, PyList};
 
 use crate::classifier::{
-    RawClassifiedFile, RawClassifyInput, classify_batch_nogil, classify_one_nogil,
+    ClassifierKind, RawClassifiedFile, RawClassifyInput, classify_batch_nogil_with_chain,
+    classify_chain_nogil,
 };
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
@@ -106,6 +107,30 @@ pub(crate) fn build_py_file_info<'py>(
     handles.file_info_cls.bind(py).call((), Some(&kwargs))
 }
 
+pub(crate) fn extract_classifier_chain<'py>(
+    py: Python<'py>,
+    handles: &PyHandles,
+    classifiers_obj: Option<&Bound<'py, PyAny>>,
+) -> PyResult<Vec<ClassifierKind>> {
+    let Some(raw) = classifiers_obj else {
+        return Ok(vec![ClassifierKind::Identify]);
+    };
+    let normalized = handles.normalize_classifier_chain.bind(py).call1((raw,))?;
+    let mut chain = Vec::new();
+    for item in normalized.try_iter()? {
+        let name: String = item?.extract()?;
+        let Some(kind) = ClassifierKind::from_name(&name) else {
+            let err = handles
+                .unsupported_classifier_error_cls
+                .bind(py)
+                .call1((name, "identify, mimetypes"))?;
+            return Err(PyErr::from_value(err));
+        };
+        chain.push(kind);
+    }
+    Ok(chain)
+}
+
 /// Execute single-file native classification (`classify_file` and `classify_file_rs`).
 #[allow(
     clippy::too_many_arguments,
@@ -119,8 +144,10 @@ pub(crate) fn classify_single_py<'py>(
     accumulated_size: Option<u64>,
     entry: Option<&Bound<'py, PyAny>>,
     follow_symlinks: bool,
+    classifiers: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let handles = get_handles(py)?;
+    let chain = extract_classifier_chain(py, handles, classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
     let mime_db = LiveMimeDb::from_python(py)?;
     let (pb, str_path, filename, is_abs) = py_path_to_pathbuf(py, handles, path)?;
@@ -148,7 +175,8 @@ pub(crate) fn classify_single_py<'py>(
         pre_guessed_mime,
     };
     let pathext = windows_pathext_upper();
-    let raw_res = py.detach(|| classify_one_nogil(&raw_input, registry, pathext.as_deref()));
+    let raw_res =
+        py.detach(|| classify_chain_nogil(&raw_input, &chain, registry, pathext.as_deref()));
 
     let mut uid_cache = HashMap::new();
     let mut gid_cache = HashMap::new();
@@ -191,8 +219,10 @@ pub(crate) fn classify_batch_py<'py>(
     exclude_tags: Option<&Bound<'py, PyAny>>,
     all_tags: bool,
     shebang_filter: Option<String>,
+    classifiers: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyList>> {
     let handles = get_handles(py)?;
+    let chain = extract_classifier_chain(py, handles, classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
     let mime_db = LiveMimeDb::from_python(py)?;
     let root_decoded = match root_path {
@@ -245,8 +275,15 @@ pub(crate) fn classify_batch_py<'py>(
     let filter_ref = criteria.is_active().then_some(&criteria);
     let pathext = windows_pathext_upper();
 
-    let matched =
-        py.detach(|| classify_batch_nogil(&raw_inputs, filter_ref, registry, pathext.as_deref()));
+    let matched = py.detach(|| {
+        classify_batch_nogil_with_chain(
+            &raw_inputs,
+            &chain,
+            filter_ref,
+            registry,
+            pathext.as_deref(),
+        )
+    });
 
     let out = PyList::empty(py);
     let mut uid_cache = HashMap::new();

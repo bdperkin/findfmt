@@ -6,7 +6,7 @@ use pyo3::prelude::*;
 
 use crate::classifier::RawClassifyInput;
 #[cfg(not(unix))]
-use crate::classifier::{RawClassifiedFile, classify_one_nogil};
+use crate::classifier::{RawClassifiedFile, classify_chain_nogil};
 use crate::py_bridge::build_py_file_info;
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
@@ -61,7 +61,8 @@ fn refresh_windows_yield_item(
         pre_guessed_mime: Some(item.classified.mime_type.clone()),
     };
     let pathext_ref = walk_cfg.pathext_upper.as_deref();
-    let refreshed = py.detach(|| classify_one_nogil(&win_in, registry, pathext_ref));
+    let refreshed =
+        py.detach(|| classify_chain_nogil(&win_in, &walk_cfg.classifiers, registry, pathext_ref));
     let is_dir_item = refreshed.is_dir || refreshed.tags.contains("directory");
     if walk_cfg.scope.dirs_only && !is_dir_item {
         return None;

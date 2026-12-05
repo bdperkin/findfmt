@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-11-30 19:10-0500\n"
+"POT-Creation-Date: 2026-12-05 10:58-0500\n"
 "PO-Revision-Date: 2026-11-09 08:05-0500\n"
 "Last-Translator: Brandon Perkins <bperkins@redhat.com>\n"
 "Language: ja\n"
@@ -18,22 +18,31 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/findfmt/exceptions.py:53
+#: src/findfmt/exceptions.py:54
 #, python-brace-format
 msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
 msgstr "サポートされていない出力形式です: '{format}'。有効な形式: {valid_formats}"
 
-#: src/findfmt/exceptions.py:71
+#: src/findfmt/exceptions.py:75
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr ""
+"サポートされていない分類バックエンドです: '{classifier}'。有効なバックエンド: "
+"{valid_classifiers}"
+
+#: src/findfmt/exceptions.py:93
 #, python-brace-format
 msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
 msgstr "サポートされていない RST テーブルスタイルです: '{style}'。'grid' または 'simple' を指定してください。"
 
-#: src/findfmt/exceptions.py:90
+#: src/findfmt/exceptions.py:112
 #, python-brace-format
 msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
 msgstr "サポートされていないテーブルスタイルです: '{style}'。有効なスタイル: {valid_styles}"
 
-#: src/findfmt/exceptions.py:109
+#: src/findfmt/exceptions.py:131
 #, python-brace-format
 msgid ""
 "Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
@@ -42,17 +51,17 @@ msgstr ""
 "無効なソート基準です '{criteria}'。次から選択してください: name, version, time, mtime, ctime, "
 "size, none。"
 
-#: src/findfmt/exceptions.py:130 src/findfmt/models.py:23
+#: src/findfmt/exceptions.py:152 src/findfmt/models.py:25
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr "{field} は非負である必要がありますが、{value} が指定されました"
 
-#: src/findfmt/exceptions.py:137
+#: src/findfmt/exceptions.py:159
 #, python-brace-format
 msgid "{field} exceeds platform limit"
 msgstr "{field} がプラットフォームの上限を超えています"
 
-#: src/findfmt/exceptions.py:145
+#: src/findfmt/exceptions.py:167
 #, python-brace-format
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr "無効な glob パターンです: '{pattern}'"
@@ -109,69 +118,69 @@ msgstr "PB"
 msgid "EB"
 msgstr "EB"
 
-#: src/findfmt/cli/config.py:49
+#: src/findfmt/cli/config.py:52
 #, python-brace-format
 msgid "Error: {label} '{path}' not found."
 msgstr "エラー: {label} '{path}' が見つかりません。"
 
-#: src/findfmt/cli/config.py:87
+#: src/findfmt/cli/config.py:90
 #, python-brace-format
 msgid "Error: Conflicting format options: {options}."
 msgstr "エラー: 出力形式オプションが競合しています: {options}。"
 
-#: src/findfmt/cli/config.py:98
+#: src/findfmt/cli/config.py:101
 #, python-brace-format
 msgid "Error: Input file '{path}' not found."
 msgstr "エラー: 入力ファイル '{path}' が見つかりません。"
 
-#: src/findfmt/cli/config.py:105
+#: src/findfmt/cli/config.py:108
 msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
 msgstr "エラー: --dirsfirst と --filesfirst を同時に指定することはできません。"
 
-#: src/findfmt/cli/config_schema.py:155
+#: src/findfmt/cli/config_schema.py:159
 #, python-brace-format
 msgid "expected string format name, got {type_name}"
 msgstr "文字列のフォーマット名が必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/config_schema.py:159 src/findfmt/cli/config_schema.py:179
-#: src/findfmt/cli/config_schema.py:212 src/findfmt/cli/config_schema.py:229
-#: src/findfmt/cli/config_schema.py:253 src/findfmt/cli/config_schema.py:268
-#: src/findfmt/cli/config_schema.py:285
+#: src/findfmt/cli/config_schema.py:163 src/findfmt/cli/config_schema.py:183
+#: src/findfmt/cli/config_schema.py:216 src/findfmt/cli/config_schema.py:233
+#: src/findfmt/cli/config_schema.py:257 src/findfmt/cli/config_schema.py:272
+#: src/findfmt/cli/config_schema.py:289 src/findfmt/cli/config_schema.py:342
 #, python-brace-format
 msgid "Error: Invalid value for '{key}' in '{path}': {error}"
 msgstr "エラー: '{path}' 内の '{key}' の値が無効です: {error}"
 
-#: src/findfmt/cli/config_schema.py:174
+#: src/findfmt/cli/config_schema.py:178
 #, python-brace-format
 msgid "unsupported format '{val}'. Valid options: {valid}"
 msgstr "サポートされていない形式 '{val}' です。有効なオプション: {valid}"
 
-#: src/findfmt/cli/config_schema.py:208
+#: src/findfmt/cli/config_schema.py:212
 #, python-brace-format
 msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
 msgstr "'auto'、'always'、'never'、または真偽値が必要ですが、'{val}' が指定されました"
 
-#: src/findfmt/cli/config_schema.py:225
+#: src/findfmt/cli/config_schema.py:229
 #, python-brace-format
 msgid "expected boolean (true/false), got {type_name}"
 msgstr "真偽値 (true/false) が必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/config_schema.py:249
+#: src/findfmt/cli/config_schema.py:253
 #, python-brace-format
 msgid "expected string or list of strings, got {type_name}"
 msgstr "文字列または文字列のリストが必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/config_schema.py:266
+#: src/findfmt/cli/config_schema.py:270
 #, python-brace-format
 msgid "expected non-negative integer, got {val}"
 msgstr "非負整数が必要ですが、{val} が指定されました"
 
-#: src/findfmt/cli/config_schema.py:283
+#: src/findfmt/cli/config_schema.py:287
 #, python-brace-format
 msgid "expected string, got {type_name}"
 msgstr "文字列が必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/config_schema.py:300
+#: src/findfmt/cli/config_schema.py:304
 #, python-brace-format
 msgid ""
 "Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
@@ -180,35 +189,35 @@ msgstr ""
 "警告: '{path}' 内の設定キー '{key}' は非推奨であり、v2.0.0 で削除されます。代わりに 'format = "
 "\"{fmt}\"' を使用してください。"
 
-#: src/findfmt/cli/config_schema.py:316
+#: src/findfmt/cli/config_schema.py:320
 #, python-brace-format
 msgid ""
 "Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
 "'{suggestion}'?"
 msgstr "エラー: '{path}' 内に不明な設定キー '{key}' があります。'{suggestion}' のことですか？"
 
-#: src/findfmt/cli/config_schema.py:323
+#: src/findfmt/cli/config_schema.py:327
 #, python-brace-format
 msgid "Error: Unknown configuration key '{key}' in '{path}'."
 msgstr "エラー: '{path}' 内に不明な設定キー '{key}' があります。"
 
-#: src/findfmt/cli/config_schema.py:387
+#: src/findfmt/cli/config_schema.py:412
 #, python-brace-format
 msgid ""
 "Error: Conflicting configuration keys '{first}' and '{second}' in "
 "'{path}'."
 msgstr "エラー: '{path}' 内で設定キー '{first}' と '{second}' が競合しています。"
 
-#: src/findfmt/cli/config_template.py:282
+#: src/findfmt/cli/config_template.py:288
 msgid "(none)"
 msgstr "(なし)"
 
-#: src/findfmt/cli/config_template.py:284
+#: src/findfmt/cli/config_template.py:290
 #, python-brace-format
 msgid "Active configuration: {path} (using built-in defaults)\n"
 msgstr "有効な設定: {path} (組み込みの既定値を使用中)\n"
 
-#: src/findfmt/cli/config_template.py:290
+#: src/findfmt/cli/config_template.py:296
 #, python-brace-format
 msgid "Active configuration: {path}"
 msgstr "有効な設定: {path}"
@@ -243,19 +252,19 @@ msgstr "見つかりません"
 msgid "none"
 msgstr "なし"
 
-#: src/findfmt/cli/entrypoints.py:237
+#: src/findfmt/cli/entrypoints.py:238
 msgid ""
 "Find all files and directories, including hidden files respecting "
 ".gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むすべてのファイルとディレクトリを検索します。"
 
-#: src/findfmt/cli/entrypoints.py:256
+#: src/findfmt/cli/entrypoints.py:257
 msgid ""
 "Find files and list detected format and MIME tags, including hidden files"
 " respecting .gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むファイルを検索して検出されたフォーマットタグと MIME タグを一覧表示します。"
 
-#: src/findfmt/cli/entrypoints.py:285
+#: src/findfmt/cli/entrypoints.py:286
 msgid ""
 "Find files by format tag, including hidden files respecting .gitignore.\n"
 "\n"
@@ -266,7 +275,7 @@ msgstr ""
 "\n"
 "最初の位置引数として TAG を指定できます（例: 'findfilefmt python'）。"
 
-#: src/findfmt/cli/entrypoints.py:314
+#: src/findfmt/cli/entrypoints.py:315
 msgid ""
 "Find files by shebang interpreter pattern, including hidden files "
 "respecting .gitignore.\n"
@@ -278,13 +287,13 @@ msgstr ""
 "\n"
 "最初の位置引数として INTERPRETER を指定できます（例: 'findshebang bash'）。"
 
-#: src/findfmt/cli/entrypoints.py:336
+#: src/findfmt/cli/entrypoints.py:337
 msgid ""
 "Find files and output NUL-delimited paths (--print0), including hidden "
 "files respecting .gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むファイルを検索して NUL 区切りのパスを出力します（--print0）。"
 
-#: src/findfmt/cli/entrypoints.py:356
+#: src/findfmt/cli/entrypoints.py:357
 msgid ""
 "Find files and print summary statistics to stderr, including hidden files"
 " respecting .gitignore."
@@ -305,13 +314,13 @@ msgstr "エラー: 設定ファイル '{path}' の TOML が無効です: {error}
 msgid "Error reading configuration file '{path}': {error}"
 msgstr "設定ファイル '{path}' の読み込みエラー: {error}"
 
-#: src/findfmt/cli/help.py:104
+#: src/findfmt/cli/help.py:105
 msgid ""
 "A .gitignore-aware file discovery and classification suite that locates "
 "files by content format, shebang, and MIME tag."
 msgstr ".gitignore に対応したファイル探索・分類スイート。コンテンツ形式、シェバン、および MIME タグによってファイルを特定します。"
 
-#: src/findfmt/cli/help.py:109
+#: src/findfmt/cli/help.py:110
 msgid ""
 "Common Examples:\n"
 "  findfmt -t python                        # Find Python files\n"
@@ -334,125 +343,133 @@ msgstr ""
 "\n"
 "詳細なマニュアル、環境変数、終了コードについては 'findfmt --help-all' を実行してください。"
 
-#: src/findfmt/cli/help.py:120
+#: src/findfmt/cli/help.py:121
 msgid ""
 "One or more directory or file paths to inspect (default: current "
 "directory)."
 msgstr "検査する1つ以上のディレクトリまたはファイルパス（既定値: カレントディレクトリ）。"
 
-#: src/findfmt/cli/help.py:121
+#: src/findfmt/cli/help.py:122
 msgid ""
 "Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
 "'executable')."
 msgstr "一致させるタグまたはカンマ区切りのタグ（例: 'python', 'yaml,json', 'executable'）。"
 
-#: src/findfmt/cli/help.py:122
+#: src/findfmt/cli/help.py:123
 msgid "Tag or comma-separated tags to exclude."
 msgstr "除外するタグまたはカンマ区切りのタグ。"
 
-#: src/findfmt/cli/help.py:123
+#: src/findfmt/cli/help.py:124
 msgid "Require matching files to have ALL specified tags rather than ANY tag."
 msgstr "いずれかのタグではなく、指定されたすべてのタグを持つファイルのみを一致させます。"
 
-#: src/findfmt/cli/help.py:124
+#: src/findfmt/cli/help.py:126
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. "
+"'identify', 'mimetypes', 'mimetypes,identify')."
+msgstr ""
+"分類バックエンドまたはカンマ区切りの優先順位チェーン (例: 'identify', 'mimetypes', "
+"'mimetypes,identify')。"
+
+#: src/findfmt/cli/help.py:129
 msgid "Filter files whose shebang contains this interpreter or pattern."
 msgstr "シェバンにこのインタープリタまたはパターンを含むファイルを抽出します。"
 
-#: src/findfmt/cli/help.py:125
+#: src/findfmt/cli/help.py:130
 msgid "Do not respect .gitignore rules during traversal."
 msgstr "探索時に .gitignore ルールを適用しません。"
 
-#: src/findfmt/cli/help.py:126
+#: src/findfmt/cli/help.py:131
 msgid "Load and enforce an external gitignore file across the traversal scope."
 msgstr "外部の gitignore ファイルを読み込み、探索範囲全体に適用します。"
 
-#: src/findfmt/cli/help.py:128
+#: src/findfmt/cli/help.py:133
 msgid ""
 "Read directory listing from a file or standard input ('-') instead of "
 "scanning filesystem."
 msgstr "ファイルシステムを走査する代わりに、ファイルまたは標準入力 ('-') からパス一覧を読み込みます。"
 
-#: src/findfmt/cli/help.py:130
+#: src/findfmt/cli/help.py:135
 msgid ""
 "Enforce offline extension- and filename-only identification without disk "
 "IO."
 msgstr "ディスク I/O を行わず、拡張子とファイル名のみによるオフライン判定を強制します。"
 
-#: src/findfmt/cli/help.py:132
+#: src/findfmt/cli/help.py:137
 msgid "Allow --from-file paths that resolve outside the traversal root directory."
 msgstr "探索ルートディレクトリ外に解決される --from-file パスを許可する。"
 
-#: src/findfmt/cli/help.py:134
+#: src/findfmt/cli/help.py:139
 msgid "Include hidden files and directories."
 msgstr "隠しファイルと隠しディレクトリを含めます。"
 
-#: src/findfmt/cli/help.py:135
+#: src/findfmt/cli/help.py:140
 msgid "Follow symbolic links during traversal."
 msgstr "探索時にシンボリックリンクを辿ります。"
 
-#: src/findfmt/cli/help.py:136
+#: src/findfmt/cli/help.py:141
 msgid "List directories only, suppressing regular file entries."
 msgstr "通常のファイルを除外し、ディレクトリのみを一覧表示します。"
 
-#: src/findfmt/cli/help.py:137
+#: src/findfmt/cli/help.py:142
 msgid "Confine traversal to the root filesystem device."
 msgstr "探索を開始ディレクトリのファイルシステムデバイス内に制限します。"
 
-#: src/findfmt/cli/help.py:138
+#: src/findfmt/cli/help.py:143
 msgid "Restrict descent to a maximum directory depth level."
 msgstr "ディレクトリの最大探索階層数を制限します。"
 
-#: src/findfmt/cli/help.py:139
+#: src/findfmt/cli/help.py:144
 msgid "Skip directories exceeding this entry count threshold."
 msgstr "このエントリ数しきい値を超えるディレクトリをスキップします。"
 
-#: src/findfmt/cli/help.py:140
+#: src/findfmt/cli/help.py:145
 msgid "Omit empty directories and directories with zero matching files."
 msgstr "空のディレクトリおよび一致するファイルがないディレクトリを省略します。"
 
-#: src/findfmt/cli/help.py:141
+#: src/findfmt/cli/help.py:146
 msgid ""
 "Include files matching wildcard or glob pattern (supports multiple -P and"
 " '|')."
 msgstr "ワイルドカードまたは glob パターンに一致するファイルを含めます（複数の -P と '|' をサポート）。"
 
-#: src/findfmt/cli/help.py:143
+#: src/findfmt/cli/help.py:148
 msgid ""
 "Exclude files matching wildcard or glob pattern (supports multiple -I and"
 " '|')."
 msgstr "ワイルドカードまたは glob パターンに一致するファイルを除外します（複数の -I と '|' をサポート）。"
 
-#: src/findfmt/cli/help.py:145
+#: src/findfmt/cli/help.py:150
 msgid "Apply case-insensitive matching across -P and -I patterns."
 msgstr "-P および -I パターンで大文字と小文字を区別しない一致を適用します。"
 
-#: src/findfmt/cli/help.py:146
+#: src/findfmt/cli/help.py:151
 msgid "Match directory names against patterns; matched dirs inherit to children."
 msgstr "ディレクトリ名をパターンと照合します。一致したディレクトリの子要素にも継承されます。"
 
-#: src/findfmt/cli/help.py:147
+#: src/findfmt/cli/help.py:152
 msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
 msgstr "指定した基準でファイルをソートします: name, version, time (mtime), ctime, size, none。"
 
-#: src/findfmt/cli/help.py:148
+#: src/findfmt/cli/help.py:153
 msgid "Invert the active sort order."
 msgstr "現在のソート順を反転します。"
 
-#: src/findfmt/cli/help.py:150
+#: src/findfmt/cli/help.py:155
 msgid ""
 "Do not sort entries; yield files in raw filesystem order (equivalent to "
 "--sort=none)."
 msgstr "エントリをソートせず、ファイルシステムの生の順序で出力します（--sort=none と同等）。"
 
-#: src/findfmt/cli/help.py:152
+#: src/findfmt/cli/help.py:157
 msgid "List directories before files within each directory level."
 msgstr "各ディレクトリ階層内でファイルをより先にディレクトリを表示します。"
 
-#: src/findfmt/cli/help.py:153
+#: src/findfmt/cli/help.py:158
 msgid "List files before directories within each directory level."
 msgstr "各ディレクトリ階層内でディレクトリより先にファイルを表示します。"
 
-#: src/findfmt/cli/help.py:155
+#: src/findfmt/cli/help.py:160
 msgid ""
 "Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
 "markdown, md, rst, table, tree, xml, html, ndjson)."
@@ -460,51 +477,51 @@ msgstr ""
 "出力形式 (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, markdown, md, "
 "rst, table, tree, xml, html, ndjson)。"
 
-#: src/findfmt/cli/help.py:159
+#: src/findfmt/cli/help.py:164
 msgid ""
 "Output structured JSON representation of the file tree and "
 "classifications (equivalent to --format json)."
 msgstr "ファイルツリーと分類の構造化 JSON 表現を出力します（--format json と同等）。"
 
-#: src/findfmt/cli/help.py:162
+#: src/findfmt/cli/help.py:167
 msgid "Output directory tree as an XML document (equivalent to --format xml)."
 msgstr "ディレクトリツリーを XML ドキュメントとして出力します（--format xml と同等）。"
 
-#: src/findfmt/cli/help.py:163
+#: src/findfmt/cli/help.py:168
 msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
 msgstr "ディレクトリツリーを HTTP 参照ハイパーリンク付きの HTML ドキュメントとして出力します。"
 
-#: src/findfmt/cli/help.py:165
+#: src/findfmt/cli/help.py:170
 msgid ""
 "Read and insert contents of specified HTML fragment file prior to "
 "directory listing."
 msgstr "指定した HTML フラグメントファイルの内容を読み込み、ディレクトリ一覧の前に挿入します。"
 
-#: src/findfmt/cli/help.py:167
+#: src/findfmt/cli/help.py:172
 msgid ""
 "Read and insert contents of specified HTML fragment file after directory "
 "listing."
 msgstr "指定した HTML フラグメントファイルの内容を読み込み、ディレクトリ一覧の後に挿入します。"
 
-#: src/findfmt/cli/help.py:168
+#: src/findfmt/cli/help.py:173
 msgid ""
 "Set title and <h1> heading for HTML document output (default: 'Directory "
 "Tree')."
 msgstr "HTML ドキュメント出力のタイトルと <h1> 見出しを設定します（既定値: 'Directory Tree'）。"
 
-#: src/findfmt/cli/help.py:169
+#: src/findfmt/cli/help.py:174
 msgid ""
 "Suppress hyperlink anchors in HTML document output, rendering plain text "
 "paths."
 msgstr "HTML ドキュメント出力内のハイパーリンクアンカーを抑制し、プレーンテキストのパスを描画します。"
 
-#: src/findfmt/cli/help.py:170
+#: src/findfmt/cli/help.py:175
 msgid ""
 "Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
 "sequences."
 msgstr "パスを標準の OSC 8 クリック可能ターミナルハイパーリンクエスケープシーケンスで囲みます。"
 
-#: src/findfmt/cli/help.py:172
+#: src/findfmt/cli/help.py:177
 msgid ""
 "URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
 "'vscode://file/', 'cursor://file/', 'subl://')."
@@ -512,23 +529,23 @@ msgstr ""
 "ターミナルハイパーリンクの URI スキーム（既定値: 'file://'、例: 'vscode://file/', "
 "'cursor://file/', 'subl://'）。"
 
-#: src/findfmt/cli/help.py:176
+#: src/findfmt/cli/help.py:181
 msgid ""
 "URI authority component for terminal hyperlinks (e.g. 'localhost' or "
 "remote hostname)."
 msgstr "ターミナルハイパーリンクの URI オーソリティ要素（例: 'localhost' やリモートホスト名）。"
 
-#: src/findfmt/cli/help.py:178
+#: src/findfmt/cli/help.py:183
 msgid "Send command output directly to a file rather than standard output."
 msgstr "標準出力ではなくファイルへコマンド出力を直接書き込みます。"
 
-#: src/findfmt/cli/help.py:179
+#: src/findfmt/cli/help.py:184
 msgid ""
 "Render output in a hierarchical directory tree (equivalent to --format "
 "tree)."
 msgstr "階層的なディレクトリツリーとして出力を描画します（--format tree と同等）。"
 
-#: src/findfmt/cli/help.py:181
+#: src/findfmt/cli/help.py:186
 msgid ""
 "Border style for table, csv-table, or rst output (e.g. rounded, simple, "
 "minimal, double, heavy, markdown, ascii, cp437, square, grid)."
@@ -536,7 +553,7 @@ msgstr ""
 "table、csv-table、または rst 出力の罫線スタイル（例: rounded, simple, minimal, double, "
 "heavy, markdown, ascii, cp437, square, grid）。"
 
-#: src/findfmt/cli/help.py:185
+#: src/findfmt/cli/help.py:190
 msgid ""
 "Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
 "with a single quote to prevent spreadsheet formula injection."
@@ -544,119 +561,119 @@ msgstr ""
 "スプレッドシートの数式インジェクションを防ぐため、CSV/TSV セル内の数式開始文字 (=, +, -, @, TAB, CR) "
 "の先頭にシングルクォートを付与します。"
 
-#: src/findfmt/cli/help.py:188
+#: src/findfmt/cli/help.py:193
 msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
 msgstr "対話型ページャを有効または無効にします（既定値: TTY での自動ページング）。"
 
-#: src/findfmt/cli/help.py:190
+#: src/findfmt/cli/help.py:195
 msgid ""
 "Do not print indentation lines in tree format and strip extraneous "
 "whitespace in structured formats."
 msgstr "tree 形式でインデント線を表示せず、構造化形式では余分な空白を除去します。"
 
-#: src/findfmt/cli/help.py:193
+#: src/findfmt/cli/help.py:198
 msgid ""
 "Use ANSI/VT100 alternate character set line drawing escapes for tree "
 "indentation lines."
 msgstr "ツリーのインデント線に ANSI/VT100 代替文字セットの罫線エスケープシーケンスを使用します。"
 
-#: src/findfmt/cli/help.py:195
+#: src/findfmt/cli/help.py:200
 msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
 msgstr "ツリーのインデント線に CP437 (IBM-PC) コンソール罫線文字を使用します。"
 
-#: src/findfmt/cli/help.py:197
+#: src/findfmt/cli/help.py:202
 msgid ""
 "Force enable or disable ANSI color output (defaults to auto-detection "
 "with NO_COLOR compliance)."
 msgstr "ANSI カラー出力を強制的に有効または無効にします（既定値: NO_COLOR 準拠の自動検出）。"
 
-#: src/findfmt/cli/help.py:199
+#: src/findfmt/cli/help.py:204
 msgid "Output absolute paths rather than paths relative to the traversal root."
 msgstr "探索ルートからの相対パスではなく絶対パスを出力します。"
 
-#: src/findfmt/cli/help.py:201
+#: src/findfmt/cli/help.py:206
 msgid ""
 "Prepend input search path prefix to relative output paths rather than "
 "stripping the root."
 msgstr "ルートを除去する代わりに、入力検索パスのプレフィックスを相対出力パスの先頭に付加します。"
 
-#: src/findfmt/cli/help.py:203
+#: src/findfmt/cli/help.py:208
 msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
 msgstr "改行の代わりに NUL (\\0) 文字でパス出力を区切ります。"
 
-#: src/findfmt/cli/help.py:204
+#: src/findfmt/cli/help.py:209
 msgid "Display identified tags alongside each matched path."
 msgstr "一致した各パスと並んで識別されたタグを表示します。"
 
-#: src/findfmt/cli/help.py:205
+#: src/findfmt/cli/help.py:210
 msgid "Print summary match statistics to stderr."
 msgstr "一致の要約統計を stderr に出力します。"
 
-#: src/findfmt/cli/help.py:206
+#: src/findfmt/cli/help.py:211
 msgid "Exit with status code 1 if no matching files are found."
 msgstr "一致するファイルが見つからない場合、終了コード 1 で終了します。"
 
-#: src/findfmt/cli/help.py:207
+#: src/findfmt/cli/help.py:212
 msgid ""
 "Print file type and permissions in standard ls -l format (e.g. -rw-r--"
 "r--)."
 msgstr "ファイル種別とアクセス権を標準の ls -l 形式で出力します（例: -rw-r--r--）。"
 
-#: src/findfmt/cli/help.py:208
+#: src/findfmt/cli/help.py:213
 msgid "Print the username, or UID if username is unavailable, of the file owner."
 msgstr "ファイル所有者のユーザー名（取得できない場合は UID）を出力します。"
 
-#: src/findfmt/cli/help.py:209
+#: src/findfmt/cli/help.py:214
 msgid ""
 "Print the group name, or GID if group name is unavailable, of the file "
 "group."
 msgstr "ファイルグループのグループ名（取得できない場合は GID）を出力します。"
 
-#: src/findfmt/cli/help.py:210
+#: src/findfmt/cli/help.py:215
 msgid "Print filesystem inode number (st_ino)."
 msgstr "ファイルシステムの inode 番号 (st_ino) を出力します。"
 
-#: src/findfmt/cli/help.py:211
+#: src/findfmt/cli/help.py:216
 msgid "Print filesystem device number (st_dev)."
 msgstr "ファイルシステムのデバイス番号 (st_dev) を出力します。"
 
-#: src/findfmt/cli/help.py:212
+#: src/findfmt/cli/help.py:217
 msgid "Print file size in bytes."
 msgstr "ファイルサイズをバイト単位で出力します。"
 
-#: src/findfmt/cli/help.py:214
+#: src/findfmt/cli/help.py:219
 msgid ""
 "Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
 "2GiB)."
 msgstr "人間が読みやすいバイナリ形式でファイルサイズを出力します（例: 1KiB, 234MiB, 2GiB）。"
 
-#: src/findfmt/cli/help.py:216
+#: src/findfmt/cli/help.py:221
 msgid ""
 "Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
 "2GB)."
 msgstr "人間が読みやすい SI メートル法形式でファイルサイズを出力します（例: 1kB, 234MB, 2GB）。"
 
-#: src/findfmt/cli/help.py:217
+#: src/findfmt/cli/help.py:222
 msgid ""
 "Report directory size as the recursive sum of all child files and "
 "subdirectories."
 msgstr "ディレクトリサイズをすべての子ファイルとサブディレクトリの再帰的な合計として報告します。"
 
-#: src/findfmt/cli/help.py:218
+#: src/findfmt/cli/help.py:223
 msgid "Print the date and time of the last modification (st_mtime)."
 msgstr "最終更新日時 (st_mtime) を出力します。"
 
-#: src/findfmt/cli/help.py:219
+#: src/findfmt/cli/help.py:224
 msgid "Print the date and time of the last status change (st_ctime)."
 msgstr "最終状態変更日時 (st_ctime) を出力します。"
 
-#: src/findfmt/cli/help.py:221
+#: src/findfmt/cli/help.py:226
 msgid ""
 "Specify date and time output format string (strftime syntax; implies -D "
 "unless --ctime)."
 msgstr "日時出力のフォーマット文字列を指定します（strftime 構文。--ctime がない場合は -D を暗黙指定）。"
 
-#: src/findfmt/cli/help.py:224
+#: src/findfmt/cli/help.py:229
 msgid ""
 "Append file type indicator to filenames (* for executable, / for "
 "directory, @ for symlink, = for socket, | for FIFO, > for door)."
@@ -664,79 +681,79 @@ msgstr ""
 "ファイル名にファイル種別インジケータを付加します（* は実行可能、/ はディレクトリ、@ はシンボリックリンク、= はソケット、| は "
 "FIFO、> は door）。"
 
-#: src/findfmt/cli/help.py:227
+#: src/findfmt/cli/help.py:232
 msgid "Replace non-printable control characters in filenames with '?'."
 msgstr "ファイル名内の印字不可能な制御文字を '?' に置き換えます。"
 
-#: src/findfmt/cli/help.py:228
+#: src/findfmt/cli/help.py:233
 msgid ""
 "Print non-printable control characters literally as raw bytes without "
 "masking."
 msgstr "印字不可能な制御文字をマスクせず生のバイトとしてそのまま出力します。"
 
-#: src/findfmt/cli/help.py:229
+#: src/findfmt/cli/help.py:234
 msgid ""
 "Enclose filenames in double quotes, escaping embedded quotes and "
 "backslashes."
 msgstr "ファイル名を二重引用符で囲み、埋め込まれた引用符とバックスラッシュをエスケープします。"
 
-#: src/findfmt/cli/help.py:230
+#: src/findfmt/cli/help.py:235
 msgid "List all known classification tags supported by the engine and exit."
 msgstr "エンジンがサポートするすべての既知の分類タグを一覧表示して終了します。"
 
-#: src/findfmt/cli/help.py:231
+#: src/findfmt/cli/help.py:236
 msgid "Include extended runtime diagnostics when used with --version."
 msgstr "--version 併用時に拡張ランタイム診断を含めます。"
 
-#: src/findfmt/cli/help.py:232
+#: src/findfmt/cli/help.py:237
 msgid "Display runtime environment diagnostics and exit."
 msgstr "実行環境の診断情報を表示して終了します。"
 
-#: src/findfmt/cli/help.py:233
+#: src/findfmt/cli/help.py:238
 msgid "Display the version of findfmt and exit."
 msgstr "findfmt のバージョンを表示して終了します。"
 
-#: src/findfmt/cli/help.py:235
+#: src/findfmt/cli/help.py:240
 msgid ""
 "Display comprehensive help reference including environment variables, "
 "exit codes, and examples."
 msgstr "環境変数、終了コード、使用例を含む包括的なヘルプリファレンスを表示します。"
 
-#: src/findfmt/cli/help.py:237
+#: src/findfmt/cli/help.py:242
 msgid "Path to custom configuration file overriding defaults."
 msgstr "既定値を上書きするカスタム設定ファイルのパス。"
 
-#: src/findfmt/cli/help.py:238
+#: src/findfmt/cli/help.py:243
 msgid "Suppress loading any configuration file."
 msgstr "設定ファイルの読み込みをすべて無効にします。"
 
-#: src/findfmt/cli/help.py:239
+#: src/findfmt/cli/help.py:244
 msgid "Display resolved configuration settings and exit."
 msgstr "解決された設定内容を表示して終了します。"
 
-#: src/findfmt/cli/help.py:240
+#: src/findfmt/cli/help.py:245
 msgid "Output an annotated reference TOML configuration to stdout and exit."
 msgstr "注釈付きの参照用 TOML 設定を標準出力に出力して終了します。"
 
-#: src/findfmt/cli/help.py:241
+#: src/findfmt/cli/help.py:246
 msgid ""
 "Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
 "'C')."
 msgstr "翻訳と表示に使用するロケールを明示的に設定します（例: 'en_US', 'es', 'C'）。"
 
-#: src/findfmt/cli/help.py:338
+#: src/findfmt/cli/help.py:343
 msgid "Comprehensive CLI Reference"
 msgstr "包括的な CLI リファレンス"
 
-#: src/findfmt/cli/options.py:108
+#: src/findfmt/cli/options.py:109
 msgid "Tag Filtering"
 msgstr "タグによるフィルタリング"
 
-#: src/findfmt/cli/options.py:109
+#: src/findfmt/cli/options.py:110
 msgid "Traversal Controls"
 msgstr "探索の制御"
 
-#: src/findfmt/cli/options.py:110
+#: src/findfmt/cli/options.py:111
 msgid "Output Formatting"
 msgstr "出力のフォーマット"
 
@@ -819,7 +836,7 @@ msgstr "シンボリックリンク"
 msgid "Shebang"
 msgstr "シェバンディレクティブ"
 
-#: src/findfmt/parsers/engine.py:336
+#: src/findfmt/parsers/engine.py:320
 #, python-brace-format
 msgid "findfmt: warning: skipping path outside traversal root: '{path}'\n"
 msgstr "findfmt: 警告: 探索ルート外のパスをスキップしています: '{path}'\n"

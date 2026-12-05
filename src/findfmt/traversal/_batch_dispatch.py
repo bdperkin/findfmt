@@ -67,6 +67,8 @@ def emit_classified_chunk(
             accumulated_size=accum_size,
             entry=entry,
             follow_symlinks=ctx.config.follow_symlinks,
+            classifiers=ctx.config.classifiers,
+            custom_classifier=ctx.config.custom_classifier,
         )
         if matches_filter(
             info,

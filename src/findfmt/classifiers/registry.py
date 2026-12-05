@@ -1,0 +1,157 @@
+"""Tier 4 custom classifier registry and priority-chain normalization (#112)."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from findfmt.classifiers.protocol import BUILTIN_CLASSIFIERS, DEFAULT_CLASSIFIERS
+from findfmt.exceptions import UnsupportedClassifierError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+    from findfmt.classifiers.protocol import CustomClassifier
+
+__all__ = [
+    "clear_classifiers",
+    "get_available_classifier_names",
+    "get_custom_classifier",
+    "get_registered_classifiers",
+    "has_python_only_classifiers",
+    "normalize_classifier_chain",
+    "register_classifier",
+    "unregister_classifier",
+]
+
+_CUSTOM_CLASSIFIERS: dict[str, CustomClassifier] = {}
+
+
+def _normalize_name(name: str) -> str:
+    """Normalize a classifier identifier by stripping whitespace and lowercasing."""
+    return name.strip().lower()
+
+
+def register_classifier(
+    name: str,
+    classifier: CustomClassifier,
+    *,
+    replace: bool = False,
+) -> str:
+    """Register a Tier 4 custom Python classifier under ``name``.
+
+    Args:
+        name: Case-insensitive identifier for the custom classifier.
+        classifier: Callable accepting a ``ClassifierContext`` and returning an outcome.
+        replace: Whether to overwrite an existing custom classifier with the same name.
+
+    Returns:
+        Normalized lowercase classifier name.
+
+    Raises:
+        TypeError: If ``classifier`` is not callable.
+        ValueError: If ``name`` is empty, collides with a built-in backend, or is already registered.
+    """
+    if not callable(classifier):
+        msg = "classifier must be callable"
+        raise TypeError(msg)
+
+    normalized = _normalize_name(name)
+    if not normalized or "," in normalized:
+        msg = f"Invalid classifier name: {name!r}"
+        raise ValueError(msg)
+
+    if normalized in BUILTIN_CLASSIFIERS:
+        msg = f"Cannot override built-in classifier backend: {normalized!r}"
+        raise ValueError(msg)
+
+    if normalized in _CUSTOM_CLASSIFIERS and not replace:
+        msg = f"Classifier {normalized!r} is already registered; pass replace=True to overwrite"
+        raise ValueError(msg)
+
+    _CUSTOM_CLASSIFIERS[normalized] = classifier
+    return normalized
+
+
+def unregister_classifier(name: str) -> bool:
+    """Remove a previously registered Tier 4 custom classifier by name.
+
+    Returns:
+        True if a registered classifier was removed, False otherwise.
+    """
+    return _CUSTOM_CLASSIFIERS.pop(_normalize_name(name), None) is not None
+
+
+def clear_classifiers() -> None:
+    """Remove all registered Tier 4 custom Python classifiers."""
+    _CUSTOM_CLASSIFIERS.clear()
+
+
+def get_registered_classifiers() -> dict[str, CustomClassifier]:
+    """Return a shallow copy of currently registered Tier 4 custom classifiers."""
+    return dict(_CUSTOM_CLASSIFIERS)
+
+
+def get_custom_classifier(name: str) -> CustomClassifier | None:
+    """Look up a registered Tier 4 custom classifier by name, or return None."""
+    return _CUSTOM_CLASSIFIERS.get(_normalize_name(name))
+
+
+def get_available_classifier_names() -> tuple[str, ...]:
+    """Return sorted identifiers of all built-in and registered custom classifiers."""
+    return tuple(sorted(BUILTIN_CLASSIFIERS | set(_CUSTOM_CLASSIFIERS)))
+
+
+def _iter_raw_tokens(classifiers: Iterable[str] | str) -> list[str]:
+    """Expand a string or iterable of comma-separated classifier strings into tokens."""
+    items = [classifiers] if isinstance(classifiers, str) else list(classifiers)
+    tokens: list[str] = []
+    for item in items:
+        tokens.extend(part.strip().lower() for part in str(item).split(",") if part.strip())
+
+    return tokens
+
+
+def normalize_classifier_chain(
+    classifiers: Iterable[str] | str | None,
+) -> tuple[str, ...]:
+    """Validate, normalize, and deduplicate a classifier backend or priority chain.
+
+    Args:
+        classifiers: Optional classifier name, comma-separated chain, or iterable of names.
+
+    Returns:
+        Ordered tuple of unique lowercase classifier names (defaults to ``('identify',)``).
+
+    Raises:
+        UnsupportedClassifierError: When an empty chain or unknown backend name is supplied.
+    """
+    if classifiers is None:
+        return DEFAULT_CLASSIFIERS
+
+    valid_names = get_available_classifier_names()
+    valid_display = ", ".join(valid_names)
+    tokens = _iter_raw_tokens(classifiers)
+    if not tokens:
+        raw_desc = classifiers if isinstance(classifiers, str) else ",".join(str(x) for x in classifiers)
+        raise UnsupportedClassifierError(raw_desc, valid_display)
+
+    allowed = set(valid_names)
+    deduped: list[str] = []
+    seen: set[str] = set()
+    for token in tokens:
+        if token not in allowed:
+            raise UnsupportedClassifierError(token, valid_display)
+
+        if token not in seen:
+            seen.add(token)
+            deduped.append(token)
+
+    return tuple(deduped)
+
+
+def has_python_only_classifiers(
+    classifiers: Sequence[str],
+    custom_classifier: CustomClassifier | None = None,
+) -> bool:
+    """Return True when Tier 4 Python hooks or non-Rust custom backends are active."""
+    return custom_classifier is not None or any(name not in BUILTIN_CLASSIFIERS for name in classifiers)

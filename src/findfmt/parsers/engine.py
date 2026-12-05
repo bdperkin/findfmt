@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import mimetypes
 import os
 import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import identify.identify as identify_engine
-
-from findfmt.classifier import _adjust_nt_tags, classify_file
+from findfmt.classifier import classify_file
+from findfmt.classifiers.mimetypes_backend import classify_virtual_entry
 from findfmt.exceptions import ParserError
 from findfmt.i18n import _
 from findfmt.models import FileInfo, SortKey
@@ -22,9 +20,10 @@ from findfmt.traversal.patterns import create_pattern_matcher
 from findfmt.traversal.sorting import is_reverse_sort, natural_sort_key
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterator, Sequence
     from typing import TextIO
 
+    from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.models import TraversalConfig
     from findfmt.parsers.flat_parser import ParsedEntry
 
@@ -78,53 +77,29 @@ def detect_input_format(lines: list[str]) -> str:
     return "flat"
 
 
-def classify_file_offline(
+def classify_file_offline(  # noqa: PLR0913 - wide CLI/config signature
     path: Path,
     *,
     relative_path: Path,
     is_symlink: bool = False,
     symlink_target: str | None = None,
+    classifiers: Sequence[str] | str | None = None,
+    custom_classifier: CustomClassifier | None = None,
 ) -> FileInfo:
-    """Classify a file based solely on filename heuristics without filesystem IO.
-
-    Args:
-        path: Representative path for the file.
-        relative_path: Relative path representation.
-        is_symlink: Flag indicating whether entry represents a symbolic link.
-        symlink_target: Optional target path destination of the symlink.
-
-    Returns:
-        Populated FileInfo instance.
-    """
-    str_path = str(path)
-    tags = set(identify_engine.tags_from_filename(path.name))
-    if is_symlink:
-        tags.add("symlink")
-
-    mime_type, _ = mimetypes.guess_type(str_path)
-    if mime_type is not None:
-        tags.add(f"mime:{mime_type}")
-        tags.add(mime_type.split("/", 1)[0])
-
-    is_executable = False
-    if os.name == "nt":
-        pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC").split(";")
-        is_executable = any(
-            path.name.upper().endswith(
-                ext.strip().upper() if ext.strip().startswith(".") else f".{ext.strip().upper()}",
-            )
-            for ext in pathext
-            if ext.strip()
-        )
-
-    _adjust_nt_tags(tags, is_executable=is_executable)
+    """Classify a file based solely on filename heuristics without filesystem IO."""
+    tags, mime_type, shebang, is_executable = classify_virtual_entry(
+        path,
+        is_symlink=is_symlink,
+        symlink_target=symlink_target,
+        classifiers=classifiers,
+        custom_classifier=custom_classifier,
+    )
     indicator = "@" if is_symlink else ("*" if is_executable else None)
-
     return FileInfo(
         path=path,
         relative_path=relative_path,
-        tags=frozenset(tags),
-        shebang=None,
+        tags=tags,
+        shebang=shebang,
         mime_type=mime_type,
         is_executable=is_executable,
         is_symlink=is_symlink,
@@ -194,10 +169,17 @@ def _resolve_and_classify(
             relative_path=rel_path,
             is_symlink=entry.is_symlink,
             symlink_target=entry.symlink_target,
+            classifiers=config.classifiers,
+            custom_classifier=config.custom_classifier,
         )
 
     if target_path.exists():
-        info = classify_file(target_path, root_path=root)
+        info = classify_file(
+            target_path,
+            root_path=root,
+            classifiers=config.classifiers,
+            custom_classifier=config.custom_classifier,
+        )
         if not info.path.is_relative_to(root.resolve()):
             info = replace(info, relative_path=rel_path)
 
@@ -217,6 +199,8 @@ def _resolve_and_classify(
         relative_path=rel_path,
         is_symlink=entry.is_symlink,
         symlink_target=entry.symlink_target,
+        classifiers=config.classifiers,
+        custom_classifier=config.custom_classifier,
     )
 
 

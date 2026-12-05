@@ -11,10 +11,15 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
    :show-inheritance:
 ```
 
-## 2. File Classifier (`findfmt.classifier`)
+## 2. File Classifier (`findfmt.classifier` & `findfmt.classifiers`)
 
 ```{eval-rst}
 .. automodule:: findfmt.classifier
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. automodule:: findfmt.classifiers
    :members:
    :undoc-members:
    :show-inheritance:

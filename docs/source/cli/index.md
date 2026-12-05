@@ -28,6 +28,36 @@ specified multiple times or comma-separated (`-t python,shell`).
 `--all-tags / --no-all-tags` : Require matching files to contain **all** specified include tags rather than at
 least one (`--no-all-tags` disables this requirement).
 
+`--classifier BACKEND` : Select the file classification backend or ordered fallback priority chain (default:
+`identify`). Accepts a single backend name (`--classifier mimetypes`), a comma-separated chain
+(`--classifier mimetypes,identify`), or repeated `--classifier` flags
+(`--classifier mimetypes --classifier identify`):
+
+- `identify` (default): Full content-aware classification combining filename/extension tables, non-blocking
+  header sniffing (`text` vs. `binary`), `#!` shebang interpreter extraction, and `mimetypes` `mime:<type>`
+  enrichment.
+- `mimetypes`: Zero-content-I/O extension lookup backed by Python's standard library `mimetypes` database
+  (mirrored into GIL-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
+  fallback mode). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`) alongside
+  `mime:<type>` and top-level media tags (such as `text` or `image`) without opening or reading file bytes.
+  When chained ahead of `identify` (`--classifier mimetypes,identify`), files with recognized extensions
+  short-circuit immediately without disk reads while paths without a recognized extension fall through to
+  `identify`.
+
+```{warning}
+**`mimetypes` Trade-Offs & Security Considerations**:
+1. **Extension-only matching (untrusted uploads)**: Because `mimetypes` never inspects magic bytes or file
+   headers, renaming an executable or script to `.jpg` or `.png` produces `image/jpeg` or `image/png`. Do not
+   rely on `--classifier mimetypes` alone to validate untrusted file uploads.
+2. **OS-registry variability**: Python's `mimetypes` module merges host operating system MIME files and
+   Windows Registry entries into its lookup tables (and honors runtime `mimetypes.add_type()` registrations),
+   so edge-case extension mappings can vary across Linux, macOS, and Windows environments compared to
+   compile-time static MIME tables.
+3. **Scripts without an extension**: Files without a recognized extension return `mime_type=None` and
+   `shebang=None` under standalone `--classifier mimetypes`; pair with `identify`
+   (`--classifier mimetypes,identify`) when `#!` scripts without an extension must also be classified.
+```
+
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or
 substring.
 

@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 
 import identify.identify as identify_engine
 
+from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS
+
 if TYPE_CHECKING:
     from findfmt.models import TraversalConfig
 
@@ -74,6 +76,12 @@ def _collect_possible_tags(
     return possible
 
 
+def _is_prefilter_eligible(config: TraversalConfig) -> bool:
+    """Return True when default identify-only tag prefiltering is safe to apply."""
+    has_tags = bool(config.include_tags or config.exclude_tags)
+    return has_tags and config.custom_classifier is None and config.classifiers == DEFAULT_CLASSIFIERS
+
+
 def can_skip_file_by_tags(
     filename: str,
     config: TraversalConfig,
@@ -81,7 +89,7 @@ def can_skip_file_by_tags(
     is_executable: bool | None = None,
 ) -> bool:
     """Determine if a file can be rejected early based on tag criteria."""
-    if not config.include_tags and not config.exclude_tags:
+    if not _is_prefilter_eligible(config):
         return False
 
     name_tags = identify_engine.tags_from_filename(filename)

@@ -232,6 +232,7 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     tags: list[str] | None,
     exclude_tags: list[str] | None,
     all_tags: bool,
+    classifier: list[str] | None = None,
     shebang: str | None,
     no_ignore: bool,
     gitignore_file: Path | None = None,
@@ -377,6 +378,7 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         hyperlink_authority=hyperlink_authority,
         csv_safe=csv_safe,
         locale=locale,
+        classifier=classifier,
     )
 
     tag_counter: Counter[str] = Counter()

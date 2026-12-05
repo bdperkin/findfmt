@@ -95,10 +95,15 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
 #[pyfunction]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "PyO3 single-file entry point mirrors Python classify_file signature"
+)]
 #[pyo3(
     signature = (
         path,
@@ -108,6 +113,7 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
         *,
         entry=None,
         follow_symlinks=false,
+        classifiers=None,
     )
 )]
 fn classify_file_rs<'py>(
@@ -118,6 +124,7 @@ fn classify_file_rs<'py>(
     accumulated_size: Option<u64>,
     entry: Option<&Bound<'py, PyAny>>,
     follow_symlinks: bool,
+    classifiers: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyAny>> {
     py_bridge::classify_single_py(
         py,
@@ -127,6 +134,7 @@ fn classify_file_rs<'py>(
         accumulated_size,
         entry,
         follow_symlinks,
+        classifiers,
     )
 }
 
@@ -139,10 +147,15 @@ fn classify_file_rs<'py>(
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
 #[pyfunction]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "PyO3 single-file entry point mirrors Python classify_file signature"
+)]
 #[pyo3(
     signature = (
         path,
@@ -152,6 +165,7 @@ fn classify_file_rs<'py>(
         *,
         entry=None,
         follow_symlinks=false,
+        classifiers=None,
     )
 )]
 fn classify_file<'py>(
@@ -162,6 +176,7 @@ fn classify_file<'py>(
     accumulated_size: Option<u64>,
     entry: Option<&Bound<'py, PyAny>>,
     follow_symlinks: bool,
+    classifiers: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyAny>> {
     py_bridge::classify_single_py(
         py,
@@ -171,6 +186,7 @@ fn classify_file<'py>(
         accumulated_size,
         entry,
         follow_symlinks,
+        classifiers,
     )
 }
 
@@ -185,6 +201,7 @@ fn classify_file<'py>(
 ///     `exclude_tags`: Optional iterable of excluded format or MIME tags.
 ///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
 ///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`).
 ///
 /// Returns:
 ///     List of `FileInfo` records that satisfied all active tag and shebang filters.
@@ -204,6 +221,7 @@ fn classify_file<'py>(
         exclude_tags=None,
         all_tags=false,
         shebang_filter=None,
+        classifiers=None,
     )
 )]
 fn classify_batch_rs<'py>(
@@ -216,6 +234,7 @@ fn classify_batch_rs<'py>(
     exclude_tags: Option<&Bound<'py, PyAny>>,
     all_tags: bool,
     shebang_filter: Option<String>,
+    classifiers: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyList>> {
     py_bridge::classify_batch_py(
         py,
@@ -227,6 +246,7 @@ fn classify_batch_rs<'py>(
         exclude_tags,
         all_tags,
         shebang_filter,
+        classifiers,
     )
 }
 

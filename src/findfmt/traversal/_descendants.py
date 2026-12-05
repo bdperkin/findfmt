@@ -103,6 +103,8 @@ def inspect_entries_for_match(
                 root_path=base_root,
                 entry=entry,
                 follow_symlinks=config.follow_symlinks,
+                classifiers=config.classifiers,
+                custom_classifier=config.custom_classifier,
             )
             if matches_filter(
                 info,

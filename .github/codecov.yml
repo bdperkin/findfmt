@@ -50,6 +50,7 @@ component_management:
       name: py_classifier
       paths:
         - src/findfmt/classifier.py
+        - src/findfmt/classifiers/**
         - src/findfmt/metadata.py
         - src/findfmt/sizes.py
     - component_id: py_cli
