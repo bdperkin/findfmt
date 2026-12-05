@@ -29,7 +29,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - label: linux-manylinux-x86_64
@@ -124,7 +124,7 @@ jobs:
       - name: Verify Wheel Metadata with Twine
         run: uv run --no-sync twine check --strict dist-wheel/*
       - name: Verify Wheel Contents
-        run: uv run --no-sync check-wheel-contents --no-config dist-wheel
+        run: uv run --no-sync python tools/workflows/verify_wheel_contents.py dist-wheel
       - name: Smoke-Test Native Wheel on Host OS
         if: matrix.smoke_mode == 'host'
         run: ./tools/workflows/ci_packaging_smoke.sh wheel --python 3.13 --env smoke_env dist-wheel/*.whl
@@ -183,7 +183,7 @@ jobs:
       - name: Verify Distribution Packages with Twine
         run: uv run twine check --strict dist/*
       - name: Verify Wheel Contents
-        run: uv run check-wheel-contents --no-config dist
+        run: uv run python tools/workflows/verify_wheel_contents.py dist
       - name: Extract Release Notes from CHANGELOG.md
         id: notes
         run: |
