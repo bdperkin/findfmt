@@ -769,7 +769,7 @@ limitations under the License.
 
 Used by:
 
-- [`findfmt_rs` `1.4.3`](https://github.com/bdperkin/findfmt)
+- [`findfmt_rs` `1.4.4`](https://github.com/bdperkin/findfmt)
 
 ```text
 MIT License
