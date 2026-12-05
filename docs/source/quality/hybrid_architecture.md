@@ -2,11 +2,13 @@
 
 This document describes the hybrid Python-Rust architecture introduced across Milestone `v1.4.0` (Epic
 [#576](https://github.com/bdperkin/findfmt/issues/576), Issues
-[#577](https://github.com/bdperkin/findfmt/issues/577)–[#580](https://github.com/bdperkin/findfmt/issues/580))
-and Milestone `v1.4.1` (Epic [#581](https://github.com/bdperkin/findfmt/issues/581), Issues
+[#577](https://github.com/bdperkin/findfmt/issues/577)–[#580](https://github.com/bdperkin/findfmt/issues/580)),
+Milestone `v1.4.1` (Epic [#581](https://github.com/bdperkin/findfmt/issues/581), Issues
 [#582](https://github.com/bdperkin/findfmt/issues/582)–[#586](https://github.com/bdperkin/findfmt/issues/586)),
-including the native traversal and classification engines, runtime dispatch gateway, pure-Python fallback
-guarantees, build and environment switches, parity verification, and contributor workflows.
+and Milestone `v1.4.4` (Epic [#595](https://github.com/bdperkin/findfmt/issues/595), Issue
+[#598](https://github.com/bdperkin/findfmt/issues/598)), including the native traversal and classification
+engines, runtime dispatch gateway, pure-Python fallback guarantees, multi-platform wheel distribution, build
+and environment switches, parity verification, and contributor workflows.
 
 ______________________________________________________________________
 
@@ -60,12 +62,18 @@ ______________________________________________________________________
 
 ### 3.1. What happens if no prebuilt binary wheel exists for a target platform?
 
-`findfmt` remains 100% functional on every Python `>=3.11` platform. Once installed from a pure-Python wheel
-or on an architecture without `findfmt._rust_ext`, `src/findfmt/core.py` catches `ImportError` during
-initialization and delegates all `find_files()` and `classify_file()` calls to `src/findfmt/_fallback.py` with
-zero user intervention. Note that runtime fallback applies after installation succeeds: building from source
-without a matching prebuilt wheel runs the Maturin build hook and requires Cargo by default. In environments
-without Cargo, set `HATCH_MATURIN_DISABLE=1` before building or installing to produce the pure-Python package.
+`findfmt` remains 100% functional on every Python `>=3.11` platform without requiring a local Rust toolchain.
+Each release publishes eight Tier 1 native `cp311-abi3` wheels (`manylinux_2_17` and `musllinux_1_2` on Linux
+`x86_64` and `aarch64`, macOS `x86_64` and `arm64`, and Windows `amd64` and `arm64`) alongside a universal
+pure-Python `findfmt-<version>-py3-none-any.whl` fallback wheel and `sdist`
+([#598](https://github.com/bdperkin/findfmt/issues/598)). On Tier 2 architectures without a prebuilt binary
+wheel (such as `armv7l`, `ppc64le`, `s390x`, `riscv64`, or BSD platforms, tracked in
+[#838](https://github.com/bdperkin/findfmt/issues/838)) or on non-`abi3` Python runtimes, `uv`, `pip`, and
+`pipx` automatically select `py3-none-any.whl` rather than compiling from `sdist`, and `src/findfmt/core.py`
+delegates all `find_files()` and `classify_file()` calls to `src/findfmt/_fallback.py`. Cargo is only required
+when explicitly building from a source distribution (`sdist` / `--no-binary findfmt`) or a Git checkout; on
+hosts where PyPI provides a prebuilt `maturin` PEP 517 build wheel, set `HATCH_MATURIN_DISABLE=1` to skip
+`findfmt_rs` Cargo compilation and build the pure-Python wheel directly.
 
 ### 3.2. Why does `findfmt_rs` use PyO3 `abi3-py311`?
 

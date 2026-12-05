@@ -1,4 +1,4 @@
-"""Unit tests verifying hybrid Python-Rust developer setup and architecture FAQ documentation (#580)."""
+"""Unit tests verifying hybrid Python-Rust developer setup and architecture FAQ documentation (#580, #842)."""
 
 from __future__ import annotations
 
@@ -43,6 +43,11 @@ def test_readme_and_sphinx_hybrid_architecture_faq() -> None:
         "FINDFMT_NO_EXTENSIONS=1",
         "HATCH_MATURIN_DISABLE=1",
         "PanicException",
+        "cp311-abi3",
+        "py3-none-any.whl",
+        "manylinux_2_17",
+        "musllinux_1_2",
+        "--no-binary",
     ):
         assert required_term in readme_text, f"Missing {required_term!r} in README.md"
 
@@ -52,6 +57,11 @@ def test_readme_and_sphinx_hybrid_architecture_faq() -> None:
     for required_term in (
         "# Hybrid Python-Rust Architecture & Fallback FAQ",
         "abi3-py311",
+        "cp311-abi3",
+        "py3-none-any.whl",
+        "--no-binary findfmt",
+        "#598",
+        "#838",
         "is_rust_extension_loaded()",
         "is_rust_backend_active()",
         "get_active_backend()",
@@ -63,6 +73,21 @@ def test_readme_and_sphinx_hybrid_architecture_faq() -> None:
         "--backend compare",
     ):
         assert required_term in faq_text, f"Missing {required_term!r} in {faq_page}"
+
+    install_page = ROOT / "docs" / "source" / "guides" / "installation.md"
+    install_text = install_page.read_text(encoding="utf-8")
+    assert "oci://ghcr.io/bdperkin/findfmt:1.1.0" not in install_text
+    assert "build a wheel first" not in install_text
+    for required_term in (
+        "gh attestation verify oci://ghcr.io/bdperkin/findfmt:latest --owner bdperkin",
+        "CycloneDX",
+        "docker build -t findfmt .",
+        "cp311-abi3",
+        "py3-none-any.whl",
+        "HATCH_MATURIN_DISABLE=1",
+        "#838",
+    ):
+        assert required_term in install_text, f"Missing {required_term!r} in {install_page}"
 
     perf_text = (ROOT / "docs" / "performance.md").read_text(encoding="utf-8")
     assert "--backend compare" in perf_text
