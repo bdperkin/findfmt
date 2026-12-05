@@ -203,7 +203,7 @@ def test_release_build_distributions_verifies_wheel_contents() -> None:
     wheel_idx = names.index("Verify Wheel Contents")
     upload_idx = names.index("Upload Distribution Artifacts")
     assert twine_idx < wheel_idx < upload_idx
-    assert steps[wheel_idx].get("run") == "uv run check-wheel-contents --no-config dist"
+    assert steps[wheel_idx].get("run") == "uv run python tools/workflows/verify_wheel_contents.py dist"
 
     contrib = (_repo_root() / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "uv run check-wheel-contents --no-config dist" in contrib

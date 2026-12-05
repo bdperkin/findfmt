@@ -128,7 +128,7 @@ def test_release_wheels_matrix_targets_pinning_and_verifiers() -> None:
                 assert ACTION_SHA_RE.fullmatch(uses) is not None, f"Unpinned action in {job_id}: {uses!r}"
 
     build_job = wf["jobs"]["build-wheels"]
-    assert build_job["strategy"]["fail-fast"] is True
+    assert build_job["strategy"]["fail-fast"] is False
     matrix_items = [
         {k: str(v) for k, v in item.items()} for item in build_job["strategy"]["matrix"]["include"]
     ]
@@ -146,6 +146,10 @@ def test_release_wheels_matrix_targets_pinning_and_verifiers() -> None:
     upload_idx = names.index("Upload Platform Wheel Artifact")
     assert i18n_idx < maturin_idx < ver_idx < twine_idx < contents_idx < host_smoke_idx < upload_idx
     assert contents_idx < musl_smoke_idx < upload_idx
+    assert (
+        steps[contents_idx]["run"]
+        == "uv run --no-sync python tools/workflows/verify_wheel_contents.py dist-wheel"
+    )
 
     maturin_step = steps[maturin_idx]
     assert str(maturin_step["uses"]).startswith("PyO3/maturin-action@")

@@ -37,11 +37,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - *(release,packaging)* Configure cross-platform `PyO3/maturin-action` wheel building
-  (`.github/workflows/_release-wheels.yml`, `.github/workflows/release.yml`) publishing eight `cp311-abi3`
-  binary wheels (`manylinux_2_17` and `musllinux_1_2` on Linux `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, and
-  Windows `amd64`/`arm64`) alongside the universal `py3-none-any.whl` pure-Python fallback wheel and `sdist`,
-  and migrate `.github/release-drafter.yml` to the Release Drafter `v7` category schema (`#595`, `#598`,
-  `#821`, `#827`, `#839`).
+  (`.github/workflows/_release-wheels.yml`, `.github/workflows/release.yml`,
+  `tools/workflows/verify_wheel_contents.py`) publishing eight `cp311-abi3` binary wheels (`manylinux_2_17`
+  and `musllinux_1_2` on Linux `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, and Windows `amd64`/`arm64`)
+  alongside the universal `py3-none-any.whl` pure-Python fallback wheel and `sdist`, and migrate
+  `.github/release-drafter.yml` to the Release Drafter `v7` category schema (`#595`, `#598`, `#821`, `#827`,
+  `#839`).
 - *(ci,workflows)* Expand the CI test matrix to execute both compiled Rust and `FINDFMT_NO_EXTENSIONS=1`
   pure-Python fallback backends across Linux, macOS, and Windows, decompose monolithic workflows into reusable
   `.github/workflows/_ci-*.yml` modules with standalone Python helpers under `tools/workflows/`, harden
