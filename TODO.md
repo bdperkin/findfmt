@@ -48,8 +48,8 @@
 > 2026-12-02 released v1.4.3 and closed its milestone, added `#828` under `#595` in v1.4.4, and closed `#597`,
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
 > `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`, `#598`, `#773`, epic `#595`, `#841`, and `#842`,
-> added `#838` in Future Features, and completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and
-> milestone v2.0.0)
+> added `#838` in Future Features, completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and
+> milestone v2.0.0, and released v1.4.4 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1773,8 +1773,8 @@ issue #321 → v1.2.1, #355 → v1.2.2, and #215 → v1.1.5.
 v1.1.0 was released on 2026-10-24, v1.1.1 on 2026-11-05, v1.1.2 on 2026-11-06, v1.1.3 and v1.1.4 on
 2026-11-08, v1.1.5 on 2026-11-09, v1.2.0 on 2026-11-10, v1.2.1 on 2026-11-11, v1.2.2 on 2026-11-13, v1.3.0 and
 v1.3.1 on 2026-11-15, v1.3.2 on 2026-11-17, v1.3.3 on 2026-11-18, v1.4.0 on 2026-11-20, v1.4.1 on 2026-11-24,
-v1.4.2 on 2026-11-30, and v1.4.3 on 2026-12-02 (PyPI, GHCR, and GitHub Releases), and their milestones are
-closed.
+v1.4.2 on 2026-11-30, v1.4.3 on 2026-12-02, and v1.4.4 on 2026-12-04 (PyPI, GHCR, and GitHub Releases), and
+their milestones are closed.
 
 Realigned on 2026-11-09 ahead of v1.2.0: pulled #366 into v1.2.0, closed #311 and #474 as not planned,
 promoted the Hybrid Python-Rust engine track (#576-#598) from v1.8.0-v1.8.4 to v1.4.0-v1.4.4 so native Rust
@@ -1815,17 +1815,16 @@ Features, created milestone `v2.0.0` separating SemVer-breaking cleanups (`#377`
 Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504`), and wired missing
 `Blocked by` edges across `130` open issues (`0` unassigned).
 
-| Milestone       | Theme                                                                                                              | Open Issues |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------- |
-| v1.4.4          | Hybrid CI/CD & Multi-Platform Wheel Publishing: Rust vs. Pure-Python Matrix, cargo-audit & maturin-action Releases | 0           |
-| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                         | 9           |
-| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                                | 7           |
-| v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness   | 27          |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                         | 3           |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                                       | 7           |
-| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                                  | 3           |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                                   | 7           |
-| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                      | 4           |
-| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                                    | 4           |
-| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups                              | 5           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                      | 52          |
+| Milestone       | Theme                                                                                                            | Open Issues |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- | ----------- |
+| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                       | 9           |
+| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                              | 7           |
+| v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness | 27          |
+| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                       | 3           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                                     | 7           |
+| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                                | 3           |
+| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                                 | 7           |
+| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                    | 4           |
+| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                                  | 4           |
+| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups                            | 5           |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                    | 52          |
