@@ -72,6 +72,7 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
         pathext_upper: None,
         unicode_major: 16,
         mime_snapshot: crate::walker_types::MimeSnapshot::default(),
+        classifiers: vec![crate::classifier::ClassifierKind::Identify],
     };
 
     let untyped_file = ScannedEntry {
@@ -134,6 +135,7 @@ fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
         pathext_upper: None,
         unicode_major: 16,
         mime_snapshot: crate::walker_types::MimeSnapshot::default(),
+        classifiers: vec![crate::classifier::ClassifierKind::Identify],
     };
 
     #[cfg(windows)]

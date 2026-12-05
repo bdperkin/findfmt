@@ -34,6 +34,7 @@ _OPTIONS_WITH_VALUE: frozenset[str] = frozenset(
         "-f",
         "-o",
         "-t",
+        "--classifier",
         "--config",
         "--exclude",
         "--exclude-pattern",

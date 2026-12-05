@@ -7,6 +7,17 @@ from importlib.metadata import PackageNotFoundError as _PackageNotFoundError
 from importlib.metadata import version as _pkg_version
 
 from findfmt.classifier import get_known_tags
+from findfmt.classifiers import (
+    ClassificationOutcome,
+    ClassifierBackend,
+    ClassifierContext,
+    CustomClassifier,
+    clear_classifiers,
+    get_registered_classifiers,
+    normalize_classifier_chain,
+    register_classifier,
+    unregister_classifier,
+)
 from findfmt.core import (
     classify_file,
     find_files,
@@ -20,6 +31,7 @@ from findfmt.exceptions import (
     ParserError,
     TraversalError,
     UnsupportedBoxStyleError,
+    UnsupportedClassifierError,
     UnsupportedFormatError,
     UnsupportedTableStyleError,
 )
@@ -73,6 +85,10 @@ def get_version() -> str:
 __version__ = get_version()
 
 __all__ = [
+    "ClassificationOutcome",
+    "ClassifierBackend",
+    "ClassifierContext",
+    "CustomClassifier",
     "FileInfo",
     "FindFmtError",
     "Formatter",
@@ -83,12 +99,14 @@ __all__ = [
     "TraversalConfig",
     "TraversalError",
     "UnsupportedBoxStyleError",
+    "UnsupportedClassifierError",
     "UnsupportedFormatError",
     "UnsupportedTableStyleError",
     "__version__",
     "build_file_uri",
     "calculate_accumulated_sizes",
     "classify_file",
+    "clear_classifiers",
     "detect_locale",
     "detect_locales",
     "extract_metadata",
@@ -109,17 +127,21 @@ __all__ = [
     "get_current_translation",
     "get_formatter",
     "get_known_tags",
+    "get_registered_classifiers",
     "get_version",
     "is_rust_backend_active",
     "is_rust_extension_loaded",
     "mask_control_characters",
     "ngettext",
+    "normalize_classifier_chain",
     "override_locale",
     "quote_filename",
+    "register_classifier",
     "reset_locale",
     "set_locale",
     "strip_ansi_escapes",
     "traverse_directory",
+    "unregister_classifier",
 ]
 
 _DEPRECATED_CLI_ENTRYPOINTS: frozenset[str] = frozenset(

@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 303 Closed Issues | 99 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 304 Closed Issues | 98 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -49,7 +49,8 @@
 > `#821`, `#596`, and `#828`; 2026-12-03 closed `#750`, `#770`, `#771`, and `#818`, and added `#833` and
 > `#834` under `#792` in v1.5.2; 2026-12-04 closed `#820`, `#598`, `#773`, epic `#595`, `#841`, and `#842`,
 > added `#838` in Future Features, completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and
-> milestone v2.0.0, and released v1.4.4 and closed its milestone)
+> milestone v2.0.0, and released v1.4.4 and closed its milestone; 2026-12-05 closed `#112` under `#382` in
+> v1.5.0)
 
 ______________________________________________________________________
 
@@ -929,6 +930,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#842](https://github.com/bdperkin/findfmt/issues/842)** - docs(packaging): align README and
   installation/architecture guides with v1.4.4 pure-Python fallback wheels and self-building Dockerfile
   (Closed: 2026-12-04 via PR [#848](https://github.com/bdperkin/findfmt/pull/848))
+- [x] **[#112](https://github.com/bdperkin/findfmt/issues/112)** - feat(classifier): support optional
+  mimetypes backend for fast extension-based classification (Closed: 2026-12-05 via PR
+  [#852](https://github.com/bdperkin/findfmt/pull/852))
 
 ______________________________________________________________________
 
@@ -1280,23 +1284,12 @@ when picking up work.
 
 ### 2.3. Future / Low-Priority / Backlog
 
-- [ ] **[#112](https://github.com/bdperkin/findfmt/issues/112)** - feat(classifier): support optional
-  mimetypes backend for fast extension-based classification *(Epic:
-  [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
-  | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Defines the unified pluggable
-  classifier interface and priority chain across `core.py`, `_fallback.py`, and `findfmt_rs` that
-  [#113](https://github.com/bdperkin/findfmt/issues/113)-[#114](https://github.com/bdperkin/findfmt/issues/114)
-  and
-  [#810](https://github.com/bdperkin/findfmt/issues/810)-[#814](https://github.com/bdperkin/findfmt/issues/814)
-  reuse, serving as the zero-dep pure-Python Tier 1 fallback paired with Rust `mime_guess`
-  ([#810](https://github.com/bdperkin/findfmt/issues/810)).
 - [ ] **[#113](https://github.com/bdperkin/findfmt/issues/113)** - feat(classifier): support optional filetype
   backend for fast magic number signature inspection *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Optional pure-Python Tier 2/4
   `filetype` magic-byte compatibility backend for non-Rust environments, paired with Rust `infer`
   ([#811](https://github.com/bdperkin/findfmt/issues/811)); depends on
-  [#112](https://github.com/bdperkin/findfmt/issues/112). Blocked by
   [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#114](https://github.com/bdperkin/findfmt/issues/114)** - feat(classifier): support optional
   puremagic backend for deep magic signature analysis *(Epic:
@@ -1304,28 +1297,25 @@ when picking up work.
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Optional pure-Python Tier 4
   `puremagic` deep-magic compatibility backend (`python_version >= '3.12'`), paired with Rust
   `file-format`/`mimetype-detector` ([#812](https://github.com/bdperkin/findfmt/issues/812)); depends on
-  [#112](https://github.com/bdperkin/findfmt/issues/112). Blocked by
   [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#810](https://github.com/bdperkin/findfmt/issues/810)** - feat(classifier): support optional
   mime_guess Rust backend for zero-dependency fast extension lookup *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Rust-native Tier 1 counterpart to
   [#112](https://github.com/bdperkin/findfmt/issues/112) providing zero-I/O, OS-deterministic compile-time
-  extension lookup inside GIL-released `findfmt_rs` traversal. Blocked by
-  [#112](https://github.com/bdperkin/findfmt/issues/112).
+  extension lookup inside GIL-released `findfmt_rs` traversal.
 - [ ] **[#811](https://github.com/bdperkin/findfmt/issues/811)** - feat(classifier): support optional infer
   Rust backend for rapid magic-number inspection *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Rust-native Tier 2 counterpart to
   [#113](https://github.com/bdperkin/findfmt/issues/113) reusing `findfmt_rs`'s non-blocking header buffer for
-  GIL-free binary magic-number detection with zero C dependencies. Blocked by
-  [#112](https://github.com/bdperkin/findfmt/issues/112).
+  GIL-free binary magic-number detection with zero C dependencies.
 - [ ] **[#813](https://github.com/bdperkin/findfmt/issues/813)** - feat(classifier): support optional
   tree_magic_mini Rust backend for subclass-aware MIME hierarchy detection *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** M - **Rationale:** Optional feature-gated Tier 3 Rust
   backend walking FreeDesktop MIME subclass graphs against host `shared-mime-info` databases without bundling
-  GPL `tree_magic_db` into MIT wheels. Blocked by [#112](https://github.com/bdperkin/findfmt/issues/112).
+  GPL `tree_magic_db` into MIT wheels.
 - [ ] **[#444](https://github.com/bdperkin/findfmt/issues/444)** - refactor(traversal): introduce a pluggable
   IgnoreSource abstraction for non-gitignore ignore files *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
@@ -1546,13 +1536,12 @@ when picking up work.
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** L - **Rationale:** Rust-native Tier 2/3 counterpart to
   [#114](https://github.com/bdperkin/findfmt/issues/114) pairing zero-dep bounded 3 KB header matching
   (`mimetype-detector`) and modular `reader-*` container disambiguation (`file-format`) without `libmagic`.
-  Blocked by [#112](https://github.com/bdperkin/findfmt/issues/112).
 - [ ] **[#814](https://github.com/bdperkin/findfmt/issues/814)** - feat(classifier): support optional magika
   Rust backend for AI-powered text and code content detection *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
   | Milestone: v1.5.0)* - **Value:** Low | **Effort:** L - **Rationale:** Optional Cargo-feature-gated Tier 3
   Rust ML backend (`magika`) with lazy session reuse for disambiguating extensionless text and source-code
-  files without bloating default wheels. Blocked by [#112](https://github.com/bdperkin/findfmt/issues/112).
+  files without bloating default wheels.
 - [ ] **[#297](https://github.com/bdperkin/findfmt/issues/297)** - feat(packaging): evaluate Briefcase desktop
   & system packaging formats (macOS, Windows, Linux) *(Epic:
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
@@ -1607,8 +1596,7 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
-  Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 8)* -
-  [#112](https://github.com/bdperkin/findfmt/issues/112),
+  Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 7)* -
   [#113](https://github.com/bdperkin/findfmt/issues/113),
   [#114](https://github.com/bdperkin/findfmt/issues/114),
   [#810](https://github.com/bdperkin/findfmt/issues/810),
@@ -1817,7 +1805,7 @@ Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504
 
 | Milestone       | Theme                                                                                                            | Open Issues |
 | --------------- | ---------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                       | 9           |
+| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                       | 8           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                              | 7           |
 | v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness | 27          |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                       | 3           |

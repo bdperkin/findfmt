@@ -1,4 +1,4 @@
-//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583).
+//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112).
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -10,9 +10,32 @@ use crate::classifier_helpers::inspect_unix_metadata;
 use crate::classifier_helpers::{
     augment_symlink_and_mime_tags, check_executable, extract_shebang_info,
     identify_tags_from_buffer, identify_tags_without_buffer, read_regular_header,
+    structural_tags_nogil,
 };
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::tags::{FilterCriteria, TagRegistry};
+
+/// Built-in native classification backend variants (#112).
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ClassifierKind {
+    /// Default `identify` + shebang + `mimetypes` enrichment backend.
+    #[default]
+    Identify,
+    /// Zero-content-I/O extension lookup mirroring Python's `mimetypes` module.
+    Mimetypes,
+}
+
+impl ClassifierKind {
+    /// Parse a normalized classifier identifier into a native [`ClassifierKind`].
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "identify" => Some(Self::Identify),
+            "mimetypes" => Some(Self::Mimetypes),
+            _ => None,
+        }
+    }
+}
 
 /// Pure-Rust input descriptor for classifying a single path without holding the Python GIL.
 #[derive(Clone, Debug)]
@@ -86,10 +109,120 @@ impl RawClassifiedFile {
     }
 }
 
-/// Classify a single `RawClassifyInput` without holding the Python GIL.
-#[must_use]
-pub fn classify_one_nogil(
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Identify stage borrows decoded metadata, symlink state, and live MIME hint"
+)]
+fn run_identify_stage(
     input: &RawClassifyInput,
+    exists: bool,
+    is_symlink: bool,
+    follow_target: bool,
+    symlink: &SymlinkState,
+    is_file: &mut bool,
+    size_bytes: &mut u64,
+    raw_stat: &mut Option<RawStat>,
+    is_executable: &mut bool,
+    resolved_mime: Option<&str>,
+    registry: &TagRegistry,
+    pathext_upper: Option<&[String]>,
+) -> (BTreeSet<String>, Option<String>, Option<String>) {
+    let buffer = (exists && *is_file && follow_target)
+        .then(|| read_regular_header(&input.path, is_file, size_bytes, raw_stat));
+
+    let (shebang, parsed_shebang, shebang_tags) = match buffer.as_deref() {
+        Some(buf) if *is_file && follow_target => extract_shebang_info(buf, registry),
+        _ => (None, Vec::new(), BTreeSet::new()),
+    };
+
+    *is_executable = check_executable(
+        &input.filename,
+        exists && follow_target,
+        shebang.as_deref(),
+        raw_stat.as_ref(),
+        pathext_upper,
+    );
+
+    let mut tags = if exists && (*is_file || is_symlink) {
+        if let Some(ref buf) = buffer {
+            identify_tags_from_buffer(
+                &input.filename,
+                buf,
+                *is_executable,
+                &parsed_shebang,
+                registry,
+            )
+        } else {
+            identify_tags_without_buffer(
+                &input.path,
+                &input.filename,
+                exists,
+                *is_file || is_symlink,
+                registry,
+            )
+        }
+    } else {
+        registry.tags_from_filename(&input.filename)
+    };
+    tags.extend(shebang_tags);
+
+    augment_symlink_and_mime_tags(
+        &mut tags,
+        input,
+        symlink,
+        *is_executable,
+        pathext_upper.is_some(),
+        resolved_mime,
+        registry,
+    );
+    (tags, shebang, resolved_mime.map(str::to_owned))
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Assembles RawClassifiedFile from decoded stat, symlink, and stage outputs"
+)]
+fn assemble_raw_classified(
+    input: &RawClassifyInput,
+    exists: bool,
+    is_symlink: bool,
+    symlink: SymlinkState,
+    is_executable: bool,
+    size_bytes: u64,
+    raw_stat: Option<&RawStat>,
+    tags: BTreeSet<String>,
+    shebang: Option<String>,
+    mime_type: Option<String>,
+) -> RawClassifiedFile {
+    let is_dir = raw_stat.is_some_and(RawStat::is_dir);
+    let indicator = classification_indicator(is_dir, is_symlink, is_executable, raw_stat);
+    let permissions_str = raw_stat.map(|st| format_filemode(st.mode));
+    RawClassifiedFile {
+        exists,
+        is_dir,
+        symlink,
+        is_executable,
+        size_bytes: input.accumulated_size.unwrap_or(size_bytes),
+        accumulated_size: input.accumulated_size,
+        tags,
+        shebang,
+        mime_type,
+        permissions_str,
+        uid: raw_stat.and_then(|st| st.uid),
+        gid: raw_stat.and_then(|st| st.gid),
+        inode: raw_stat.and_then(|st| st.ino),
+        device: raw_stat.and_then(|st| st.dev),
+        mtime: raw_stat.and_then(|st| st.mtime),
+        ctime: raw_stat.and_then(|st| st.ctime),
+        indicator,
+    }
+}
+
+/// Classify a single `RawClassifyInput` across an ordered `ClassifierKind` priority chain.
+#[must_use]
+pub fn classify_chain_nogil(
+    input: &RawClassifyInput,
+    chain: &[ClassifierKind],
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
@@ -114,95 +247,111 @@ pub fn classify_one_nogil(
     };
 
     let follow_target = !is_symlink || input.follow_symlinks;
-    let buffer = (exists && is_file && follow_target)
-        .then(|| read_regular_header(&input.path, &mut is_file, &mut size_bytes, &mut raw_stat));
-
-    let (shebang, parsed_shebang, shebang_tags) = match buffer.as_deref() {
-        Some(buf) if is_file && follow_target => extract_shebang_info(buf, registry),
-        _ => (None, Vec::new(), BTreeSet::new()),
+    let resolved_mime = match input.pre_guessed_mime {
+        Some(ref pre) => pre.clone(),
+        None => registry.guess_mime_type(&input.str_path),
     };
-
-    let is_executable = check_executable(
+    let mut is_executable = check_executable(
         &input.filename,
         exists && follow_target,
-        shebang.as_deref(),
+        None,
         raw_stat.as_ref(),
         pathext_upper,
     );
 
-    let mut tags = if exists && (is_file || is_symlink) {
-        if let Some(ref buf) = buffer {
-            identify_tags_from_buffer(
-                &input.filename,
-                buf,
-                is_executable,
-                &parsed_shebang,
-                registry,
-            )
-        } else {
-            identify_tags_without_buffer(
-                &input.path,
-                &input.filename,
-                exists,
-                is_file || is_symlink,
-                registry,
-            )
-        }
+    let active_chain = if chain.is_empty() {
+        &[ClassifierKind::Identify][..]
     } else {
-        registry.tags_from_filename(&input.filename)
+        chain
     };
-    tags.extend(shebang_tags);
 
-    let mime_type = match input.pre_guessed_mime {
-        Some(ref pre) => pre.clone(),
-        None => registry.guess_mime_type(&input.str_path),
-    };
-    augment_symlink_and_mime_tags(
-        &mut tags,
+    let mut matched_result: Option<(BTreeSet<String>, Option<String>, Option<String>)> = None;
+    for &stage in active_chain {
+        match stage {
+            ClassifierKind::Mimetypes => {
+                if let Some(ref mt) = resolved_mime {
+                    let mut tags = structural_tags_nogil(
+                        exists && is_file,
+                        &symlink,
+                        is_executable,
+                        pathext_upper.is_some(),
+                    );
+                    let lowered = mt.trim().to_ascii_lowercase();
+                    tags.insert(format!("mime:{lowered}"));
+                    tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
+                    matched_result = Some((tags, None, Some(mt.clone())));
+                    break;
+                }
+            }
+            ClassifierKind::Identify => {
+                matched_result = Some(run_identify_stage(
+                    input,
+                    exists,
+                    is_symlink,
+                    follow_target,
+                    &symlink,
+                    &mut is_file,
+                    &mut size_bytes,
+                    &mut raw_stat,
+                    &mut is_executable,
+                    resolved_mime.as_deref(),
+                    registry,
+                    pathext_upper,
+                ));
+                break;
+            }
+        }
+    }
+
+    let (tags, shebang, mime_type) = matched_result.unwrap_or_else(|| {
+        (
+            structural_tags_nogil(
+                exists && is_file,
+                &symlink,
+                is_executable,
+                pathext_upper.is_some(),
+            ),
+            None,
+            None,
+        )
+    });
+
+    assemble_raw_classified(
         input,
-        &symlink,
-        is_executable,
-        pathext_upper.is_some(),
-        mime_type.as_deref(),
-        registry,
-    );
-
-    let is_dir = raw_stat.as_ref().is_some_and(RawStat::is_dir);
-    let indicator = classification_indicator(is_dir, is_symlink, is_executable, raw_stat.as_ref());
-    let permissions_str = raw_stat.as_ref().map(|st| format_filemode(st.mode));
-
-    RawClassifiedFile {
         exists,
-        is_dir,
+        is_symlink,
         symlink,
         is_executable,
-        size_bytes: input.accumulated_size.unwrap_or(size_bytes),
-        accumulated_size: input.accumulated_size,
+        size_bytes,
+        raw_stat.as_ref(),
         tags,
         shebang,
         mime_type,
-        permissions_str,
-        uid: raw_stat.as_ref().and_then(|st| st.uid),
-        gid: raw_stat.as_ref().and_then(|st| st.gid),
-        inode: raw_stat.as_ref().and_then(|st| st.ino),
-        device: raw_stat.as_ref().and_then(|st| st.dev),
-        mtime: raw_stat.as_ref().and_then(|st| st.mtime),
-        ctime: raw_stat.as_ref().and_then(|st| st.ctime),
-        indicator,
-    }
+    )
 }
 
-/// Classify a batch of candidate files in a single GIL-free pass with optional tag/shebang filtering.
+/// Classify a single `RawClassifyInput` with the default `identify` backend without the GIL.
 #[must_use]
-pub fn classify_batch_nogil(
+pub fn classify_one_nogil(
+    input: &RawClassifyInput,
+    registry: &TagRegistry,
+    pathext_upper: Option<&[String]>,
+) -> RawClassifiedFile {
+    classify_chain_nogil(input, &[ClassifierKind::Identify], registry, pathext_upper)
+}
+
+/// Classify a batch of candidate files across `chain` in a single GIL-free pass.
+#[must_use]
+pub fn classify_batch_nogil_with_chain(
     inputs: &[RawClassifyInput],
+    chain: &[ClassifierKind],
     filter: Option<&FilterCriteria>,
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> Vec<(usize, RawClassifiedFile)> {
     let mut results = Vec::with_capacity(inputs.len());
     for (idx, item) in inputs.iter().enumerate() {
-        let classified = classify_one_nogil(item, registry, pathext_upper);
+        let classified = classify_chain_nogil(item, chain, registry, pathext_upper);
         if filter.is_some_and(|crit| {
             !crit.matches(
                 &classified.tags,
@@ -215,6 +364,23 @@ pub fn classify_batch_nogil(
         results.push((idx, classified));
     }
     results
+}
+
+/// Classify a batch of candidate files in a single GIL-free pass with optional tag/shebang filtering.
+#[must_use]
+pub fn classify_batch_nogil(
+    inputs: &[RawClassifyInput],
+    filter: Option<&FilterCriteria>,
+    registry: &TagRegistry,
+    pathext_upper: Option<&[String]>,
+) -> Vec<(usize, RawClassifiedFile)> {
+    classify_batch_nogil_with_chain(
+        inputs,
+        &[ClassifierKind::Identify],
+        filter,
+        registry,
+        pathext_upper,
+    )
 }
 
 #[cfg(test)]

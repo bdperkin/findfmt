@@ -9,6 +9,8 @@ from typing import Any, NoReturn
 
 import typer
 
+from findfmt.classifiers.registry import normalize_classifier_chain
+from findfmt.exceptions import UnsupportedClassifierError
 from findfmt.formatters import OutputFormat
 from findfmt.i18n import _
 
@@ -70,6 +72,8 @@ _BOOL_KEYS: dict[str, tuple[str, bool]] = {
 _DEPRECATED_FORMAT_BOOL_KEYS: frozenset[str] = frozenset({"tree", "json", "xml"})
 
 _STR_LIST_KEYS: dict[str, str] = {
+    "classifier": "classifier",
+    "classifiers": "classifier",
     "tags": "tags",
     "tag": "tags",
     "type": "tags",
@@ -329,6 +333,22 @@ def _report_unknown_key(raw_key: str, key: str, path: Path) -> NoReturn:
     raise typer.Exit(code=2)
 
 
+def _validate_classifier_list(key: str, val: list[str], path: Path) -> list[str]:
+    """Validate classifier backend names in a configuration file or environment list."""
+    try:
+        return list(normalize_classifier_chain(val))
+    except UnsupportedClassifierError as err:
+        typer.echo(
+            _("Error: Invalid value for '{key}' in '{path}': {error}").format(
+                key=key,
+                path=path,
+                error=err,
+            ),
+            err=True,
+        )
+        raise typer.Exit(code=2) from err
+
+
 def _convert_single_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, Any]:
     """Validate and convert a single configuration entry to (target_name, converted_val)."""
     if key in ("format", "output_format"):
@@ -343,7 +363,12 @@ def _convert_single_key(raw_key: str, key: str, val: object, path: Path) -> tupl
 
         result = (target_name, converted_val)
     elif key in _STR_LIST_KEYS:
-        result = (_STR_LIST_KEYS[key], _convert_str_list(raw_key, val, path))
+        target_name = _STR_LIST_KEYS[key]
+        str_list = _convert_str_list(raw_key, val, path)
+        if target_name == "classifier":
+            str_list = _validate_classifier_list(raw_key, str_list, path)
+
+        result = (target_name, str_list)
     elif key in _STR_KEYS:
         result = (_STR_KEYS[key], _convert_str_val(raw_key, val, path))
     elif key in _INT_KEYS:

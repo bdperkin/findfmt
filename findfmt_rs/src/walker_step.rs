@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::classifier::classify_one_nogil;
+use crate::classifier::classify_chain_nogil;
 use crate::gitignore::GitignoreMatcher;
 use crate::ignore_stack::load_child_specs;
 use crate::patterns::{can_skip_entry_by_tags, tag_prefilter_requirements};
@@ -266,7 +266,11 @@ pub(crate) fn drain_candidate_batch(
     let Some(mut batch) = state.pending_batch.take() else {
         return;
     };
-    let prefilter = tag_prefilter_requirements(&config.filter);
+    let prefilter = if config.is_default_identify_only() {
+        tag_prefilter_requirements(&config.filter)
+    } else {
+        (false, false, false)
+    };
 
     while events.len() < cap {
         let (cand_path, is_symlink) =
@@ -302,7 +306,12 @@ pub(crate) fn drain_candidate_batch(
             accum,
             config,
         );
-        let classified = classify_one_nogil(&raw_in, registry, config.pathext_upper.as_deref());
+        let classified = classify_chain_nogil(
+            &raw_in,
+            &config.classifiers,
+            registry,
+            config.pathext_upper.as_deref(),
+        );
         let is_dir_item = classified.is_dir || classified.tags.contains("directory");
         if !config
             .filter

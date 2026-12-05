@@ -109,6 +109,117 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
     Ok(())
 }
 
+#[test]
+fn classify_mimetypes_kind_parsing_and_structural_symlink() {
+    assert_eq!(
+        ClassifierKind::from_name("identify"),
+        Some(ClassifierKind::Identify)
+    );
+    assert_eq!(
+        ClassifierKind::from_name(" MIMETYPES "),
+        Some(ClassifierKind::Mimetypes)
+    );
+    assert_eq!(ClassifierKind::from_name("unknown"), None);
+    assert_eq!(ClassifierKind::default(), ClassifierKind::Identify);
+
+    let sym_tags = structural_tags_nogil(false, &SymlinkState::Symlink(None), false, false);
+    assert!(sym_tags.contains("symlink"));
+}
+
+#[test]
+fn classify_mimetypes_chain_and_pathext_edges() -> Result<(), Box<dyn std::error::Error>> {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let dir = env::temp_dir().join(format!("findfmt_rs_clsm_{}_{nanos}", std::process::id()));
+    fs::create_dir_all(&dir)?;
+
+    let py_file = dir.join("mod.py");
+    fs::write(&py_file, b"#!/usr/bin/env python3\nx = 1\n")?;
+    let no_ext = dir.join("Makefile");
+    fs::write(&no_ext, b"all:\n\t@true\n")?;
+
+    let reg = TagRegistry::sample_registry();
+    let pathext_py = vec![".PY".to_owned()];
+    let pathext_exe = vec![".EXE".to_owned()];
+
+    let py_input = RawClassifyInput {
+        path: py_file.clone(),
+        str_path: py_file.to_string_lossy().into_owned(),
+        filename: "mod.py".into(),
+        follow_symlinks: false,
+        accumulated_size: None,
+        pre_stat: Some((
+            false,
+            true,
+            true,
+            28,
+            Some(RawStat::from_std_metadata(&fs::metadata(&py_file)?)),
+        )),
+        pre_guessed_mime: None,
+    };
+
+    assert!(
+        classify_chain_nogil(&py_input, &[], &reg, None)
+            .tags
+            .contains("python")
+    );
+
+    let mime_exec = classify_chain_nogil(
+        &py_input,
+        &[ClassifierKind::Mimetypes],
+        &reg,
+        Some(&pathext_py),
+    );
+    assert!(mime_exec.tags.contains("executable"));
+    assert!(mime_exec.tags.contains("mime:text/x-python"));
+    assert!(!mime_exec.tags.contains("python"));
+    assert!(mime_exec.shebang.is_none());
+
+    let mime_nonexec = classify_chain_nogil(
+        &py_input,
+        &[ClassifierKind::Mimetypes, ClassifierKind::Identify],
+        &reg,
+        Some(&pathext_exe),
+    );
+    assert!(mime_nonexec.tags.contains("non-executable"));
+    assert!(!mime_nonexec.tags.contains("python"));
+
+    let no_ext_input = RawClassifyInput {
+        path: no_ext.clone(),
+        str_path: no_ext.to_string_lossy().into_owned(),
+        filename: "Makefile".into(),
+        follow_symlinks: false,
+        accumulated_size: None,
+        pre_stat: Some((
+            false,
+            true,
+            true,
+            12,
+            Some(RawStat::from_std_metadata(&fs::metadata(&no_ext)?)),
+        )),
+        pre_guessed_mime: None,
+    };
+    assert!(
+        classify_chain_nogil(&no_ext_input, &[ClassifierKind::Mimetypes], &reg, None)
+            .mime_type
+            .is_none()
+    );
+    assert!(
+        classify_chain_nogil(
+            &no_ext_input,
+            &[ClassifierKind::Mimetypes, ClassifierKind::Identify],
+            &reg,
+            None,
+        )
+        .tags
+        .contains("makefile")
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}
+
 #[cfg(unix)]
 #[test]
 fn classify_unix_shebang_symlink_socket_and_fifo() -> Result<(), Box<dyn std::error::Error>> {

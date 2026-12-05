@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from findfmt.classifier import _resolve_relative
+from findfmt.classifiers.registry import has_python_only_classifiers
 from findfmt.traversal._pruning import (
     _can_skip_entry_by_tags,
     _check_visited_or_memo,
@@ -103,6 +104,8 @@ def inspect_entries_for_match(
                 root_path=base_root,
                 entry=entry,
                 follow_symlinks=config.follow_symlinks,
+                classifiers=config.classifiers,
+                custom_classifier=config.custom_classifier,
             )
             if matches_filter(
                 info,
@@ -124,7 +127,10 @@ def _make_memo_key(
     config = state.config
     matcher = state.matcher
     has_patterns = matcher is not None and (matcher.has_includes or matcher.has_excludes)
-    if config.follow_symlinks and (has_patterns or bool(target.specs) or config.gitignore_file is not None):
+    has_custom = has_python_only_classifiers(config.classifiers, config.custom_classifier)
+    if config.follow_symlinks and (
+        has_patterns or has_custom or bool(target.specs) or config.gitignore_file is not None
+    ):
         return (*dir_key, _resolve_relative(target.directory, target.base_root))
 
     return dir_key

@@ -6,7 +6,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::classifier::RawClassifiedFile;
+use crate::classifier::{ClassifierKind, RawClassifiedFile};
 use crate::mime::guess_mime_with_lookup;
 use crate::patterns::PatternMatcher;
 use crate::tags::FilterCriteria;
@@ -144,6 +144,14 @@ pub(crate) struct WalkConfig {
     pub pathext_upper: Option<Vec<String>>,
     pub unicode_major: u8,
     pub mime_snapshot: MimeSnapshot,
+    pub classifiers: Vec<ClassifierKind>,
+}
+
+impl WalkConfig {
+    /// Return `true` when only the default `identify` classifier is configured.
+    pub(crate) fn is_default_identify_only(&self) -> bool {
+        self.classifiers.as_slice() == [ClassifierKind::Identify]
+    }
 }
 
 /// OS error captured during GIL-free traversal for chronological `on_error` delivery.

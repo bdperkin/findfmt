@@ -25,6 +25,7 @@ REQUIRED_RS_COMPONENTS: tuple[str, ...] = (
 REQUIRED_COMPONENTS: tuple[str, ...] = (*REQUIRED_PY_COMPONENTS, *REQUIRED_RS_COMPONENTS)
 
 _PY_SUBPACKAGE_TO_COMPONENT: dict[str, str] = {
+    "classifiers": "py_classifier",
     "cli": "py_cli",
     "formatters": "py_formatters",
     "parsers": "py_parsers",

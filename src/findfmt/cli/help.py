@@ -25,6 +25,7 @@ __all__ = [
     "HELP_ALLOW_OUTSIDE_ROOT",
     "HELP_ALL_TAGS",
     "HELP_ANSI_LINES",
+    "HELP_CLASSIFIER",
     "HELP_CLASSIFY",
     "HELP_COLOR",
     "HELP_CONFIG",
@@ -121,6 +122,10 @@ HELP_PATHS = _("One or more directory or file paths to inspect (default: current
 HELP_TAGS = _("Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', 'executable').")
 HELP_EXCLUDE_TAGS = _("Tag or comma-separated tags to exclude.")
 HELP_ALL_TAGS = _("Require matching files to have ALL specified tags rather than ANY tag.")
+HELP_CLASSIFIER = _(
+    "Classification backend or comma-separated priority chain (e.g. 'identify', 'mimetypes', "
+    "'mimetypes,identify').",
+)
 HELP_SHEBANG = _("Filter files whose shebang contains this interpreter or pattern.")
 HELP_NO_IGNORE = _("Do not respect .gitignore rules during traversal.")
 HELP_GITIGNORE_FILE = _("Load and enforce an external gitignore file across the traversal scope.")

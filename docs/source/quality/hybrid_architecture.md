@@ -140,10 +140,18 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   PEP 383 `surrogateescape` glob evaluation (`-P`, `-I`, `--ignore-case`, `--match-dirs`), depth and entry
   boundaries (`-L`, `--filelimit`), single-filesystem confinement (`-x`), symlink cycle detection (`-l`),
   resumable `--prune` discovery, `--du` disk-usage accumulation, and deterministic natural version sorting.
-- **File Classification (`classify_file_rs` / `classify_file` / `classify_batch_rs`)**: Opens regular files in
-  `O_NONBLOCK` mode with `fstat` regular-file verification to prevent hangs on swapped `FIFO` pipes, extracts
-  `#!` shebang tokens (including `env -S` and multiline `nix-shell -i` headers), sniffs text vs. binary magic
-  bytes, and resolves `identify` format and `MIME` tags without holding the `GIL`.
+- **File Classification (`classify_file_rs` / `classify_file` / `classify_batch_rs`)**: Supports configurable
+  classifier priority chains (`identify`, `mimetypes`, `mimetypes,identify`). In `identify` mode, opens
+  regular files in `O_NONBLOCK` mode with `fstat` regular-file verification to prevent hangs on swapped `FIFO`
+  pipes, extracts `#!` shebang tokens (including `env -S` and multiline `nix-shell -i` headers), sniffs text
+  vs. binary magic bytes, and resolves `identify` format and `MIME` tags without holding the `GIL`. In
+  `mimetypes` mode (`--classifier mimetypes`), snapshots Python's live `mimetypes._db` (preserving runtime
+  `mimetypes.add_type()` overrides) and classifies by extension with zero file-content `open`/`read` syscalls,
+  serving as the zero-dependency Tier 1 pure-Python fallback when `findfmt._rust_ext` is unavailable or
+  disabled via `FINDFMT_NO_EXTENSIONS=1`. When Tier 4 custom Python classifiers registered via
+  `register_classifier()` are selected in `classifiers` (e.g. `classifiers=("custom", "identify")`), or when a
+  callback is supplied via `TraversalConfig(custom_classifier=...)`, `src/findfmt/core.py` automatically
+  routes classification through `src/findfmt/_fallback.py`.
 - **Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py` asserts 100% field-by-field
   `FileInfo` identity between `findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based `proptest`
   suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses

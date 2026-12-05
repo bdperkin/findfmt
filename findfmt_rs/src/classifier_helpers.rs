@@ -205,8 +205,39 @@ pub(crate) fn augment_symlink_and_mime_tags(
         }
     }
     if let Some(mt) = mime_type {
-        tags.insert(format!("mime:{mt}"));
-        let primary = mt.split('/').next().unwrap_or(mt);
+        let lowered = mt.trim().to_ascii_lowercase();
+        tags.insert(format!("mime:{lowered}"));
+        let primary = lowered.split('/').next().unwrap_or(&lowered);
         tags.insert(primary.to_owned());
     }
+}
+
+pub(crate) fn structural_tags_nogil(
+    exists_and_file: bool,
+    symlink: &SymlinkState,
+    is_executable: bool,
+    has_pathext: bool,
+) -> BTreeSet<String> {
+    let mut tags = BTreeSet::new();
+    if exists_and_file {
+        tags.insert("file".to_owned());
+        tags.insert(if is_executable {
+            "executable".to_owned()
+        } else {
+            "non-executable".to_owned()
+        });
+    }
+    if symlink.is_symlink() {
+        tags.insert("symlink".to_owned());
+    }
+    if has_pathext {
+        if is_executable {
+            tags.remove("non-executable");
+            tags.insert("executable".to_owned());
+        } else {
+            tags.remove("executable");
+            tags.insert("non-executable".to_owned());
+        }
+    }
+    tags
 }

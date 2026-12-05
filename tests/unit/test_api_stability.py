@@ -194,6 +194,10 @@ def test_no_private_symbols_in_all() -> None:
 def test_root_package_exports() -> None:
     """Verify root findfmt package exports deliberate, stable public contract."""
     expected_exports = {
+        "ClassificationOutcome",
+        "ClassifierBackend",
+        "ClassifierContext",
+        "CustomClassifier",
         "FileInfo",
         "FindFmtError",
         "Formatter",
@@ -204,12 +208,14 @@ def test_root_package_exports() -> None:
         "TraversalConfig",
         "TraversalError",
         "UnsupportedBoxStyleError",
+        "UnsupportedClassifierError",
         "UnsupportedFormatError",
         "UnsupportedTableStyleError",
         "__version__",
         "build_file_uri",
         "calculate_accumulated_sizes",
         "classify_file",
+        "clear_classifiers",
         "detect_locale",
         "detect_locales",
         "extract_metadata",
@@ -230,17 +236,21 @@ def test_root_package_exports() -> None:
         "get_current_translation",
         "get_formatter",
         "get_known_tags",
+        "get_registered_classifiers",
         "get_version",
         "is_rust_backend_active",
         "is_rust_extension_loaded",
         "mask_control_characters",
         "ngettext",
+        "normalize_classifier_chain",
         "override_locale",
         "quote_filename",
+        "register_classifier",
         "reset_locale",
         "set_locale",
         "strip_ansi_escapes",
         "traverse_directory",
+        "unregister_classifier",
     }
 
     assert set(findfmt.__all__) == expected_exports

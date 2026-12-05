@@ -7,6 +7,7 @@ use pyo3::exceptions::PyOverflowError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 
+use crate::classifier::ClassifierKind;
 use crate::patterns::PatternMatcher;
 use crate::py_bridge::extract_tag_set;
 use crate::py_paths::{PyHandles, py_path_to_pathbuf, windows_pathext_upper};
@@ -14,6 +15,12 @@ use crate::tags::FilterCriteria;
 use crate::walker_types::{MimeSnapshot, WalkBounds, WalkConfig, WalkScope, WalkSort, WalkSortKey};
 
 pub(crate) type PreparedWalk = (WalkConfig, VecDeque<Py<PyAny>>, bool);
+
+pub(crate) enum WalkPrep {
+    Native(Box<PreparedWalk>),
+    FromFile,
+    PythonFallback,
+}
 
 fn extract_optional_non_negative(
     py: Python<'_>,
@@ -98,17 +105,78 @@ fn snapshot_live_mime_db(py: Python<'_>) -> PyResult<MimeSnapshot> {
     })
 }
 
-/// Extract `WalkConfig`, ordered pending root objects, and `relative_prefix`, or `None` when `from_file` is set.
+fn extract_config_classifiers(
+    py: Python<'_>,
+    handles: &PyHandles,
+    config_obj: &Bound<'_, PyAny>,
+) -> PyResult<Option<Vec<ClassifierKind>>> {
+    let has_custom_cb = config_obj
+        .getattr_opt("custom_classifier")?
+        .is_some_and(|cb| !cb.is_none());
+    match config_obj
+        .getattr_opt("classifiers")?
+        .filter(|a| !a.is_none())
+    {
+        None => Ok((!has_custom_cb).then(|| vec![ClassifierKind::Identify])),
+        Some(attr) => {
+            let normalized = handles
+                .normalize_classifier_chain
+                .bind(py)
+                .call1((&attr,))?;
+            let mut chain = Vec::new();
+            for item in normalized.try_iter()? {
+                let name: String = item?.extract()?;
+                let Some(kind) = ClassifierKind::from_name(&name) else {
+                    return Ok(None);
+                };
+                chain.push(kind);
+            }
+            Ok((!has_custom_cb).then_some(chain))
+        }
+    }
+}
+
+fn extract_pattern_matcher(
+    py: Python<'_>,
+    handles: &PyHandles,
+    config_obj: &Bound<'_, PyAny>,
+    ignore_case: bool,
+    match_dirs: bool,
+) -> PyResult<PatternMatcher> {
+    let include_patterns = extract_string_vec(&config_obj.getattr("include_patterns")?)?;
+    let exclude_patterns = extract_string_vec(&config_obj.getattr("exclude_patterns")?)?;
+    match PatternMatcher::try_new_for_unicode(
+        &include_patterns,
+        &exclude_patterns,
+        ignore_case,
+        match_dirs,
+        handles.unicode_major,
+    ) {
+        Ok(m) => Ok(m),
+        Err(bad_pat) => {
+            let err = handles
+                .make_invalid_pattern_error
+                .bind(py)
+                .call1((bad_pat,))?;
+            Err(PyErr::from_value(err))
+        }
+    }
+}
+
+/// Extract native `WalkConfig` or signal delegation when `from_file` or Tier 4 Python hooks are set.
 pub(crate) fn prepare_walk_from_py_config<'py>(
     py: Python<'py>,
     handles: &PyHandles,
     config_obj: &Bound<'py, PyAny>,
-) -> PyResult<Option<PreparedWalk>> {
+) -> PyResult<WalkPrep> {
     let max_depth = extract_optional_non_negative(py, handles, config_obj, "max_depth")?;
     let file_limit = extract_optional_non_negative(py, handles, config_obj, "file_limit")?;
+    let Some(classifiers) = extract_config_classifiers(py, handles, config_obj)? else {
+        return Ok(WalkPrep::PythonFallback);
+    };
 
     if !config_obj.getattr("from_file")?.is_none() {
-        return Ok(None);
+        return Ok(WalkPrep::FromFile);
     }
 
     let respect_gitignore: bool = config_obj.getattr("respect_gitignore")?.extract()?;
@@ -130,25 +198,7 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
     let sort_by = extract_sort_key(config_obj)?;
     let reverse_sort: bool = config_obj.getattr("reverse_sort")?.extract()?;
     let dirs_first: bool = config_obj.getattr("dirs_first")?.extract()?;
-
-    let include_patterns = extract_string_vec(&config_obj.getattr("include_patterns")?)?;
-    let exclude_patterns = extract_string_vec(&config_obj.getattr("exclude_patterns")?)?;
-    let matcher = match PatternMatcher::try_new_for_unicode(
-        &include_patterns,
-        &exclude_patterns,
-        ignore_case,
-        match_dirs,
-        handles.unicode_major,
-    ) {
-        Ok(m) => m,
-        Err(bad_pat) => {
-            let err = handles
-                .make_invalid_pattern_error
-                .bind(py)
-                .call1((bad_pat,))?;
-            return Err(PyErr::from_value(err));
-        }
-    };
+    let matcher = extract_pattern_matcher(py, handles, config_obj, ignore_case, match_dirs)?;
 
     let filter = FilterCriteria {
         include_tags: extract_tag_set(Some(&config_obj.getattr("include_tags")?))?,
@@ -203,6 +253,11 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
         pathext_upper: windows_pathext_upper(),
         unicode_major: handles.unicode_major,
         mime_snapshot: snapshot_live_mime_db(py)?,
+        classifiers,
     };
-    Ok(Some((walk_cfg, pending_roots, relative_prefix)))
+    Ok(WalkPrep::Native(Box::new((
+        walk_cfg,
+        pending_roots,
+        relative_prefix,
+    ))))
 }

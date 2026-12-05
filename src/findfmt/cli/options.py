@@ -25,6 +25,7 @@ __all__ = [
     "OptAllTags",
     "OptAllowOutsideRoot",
     "OptAnsiLines",
+    "OptClassifier",
     "OptClassify",
     "OptColor",
     "OptConfig",
@@ -127,6 +128,10 @@ OptExcludeTags = Annotated[
 OptAllTags = Annotated[
     bool,
     typer.Option("--all-tags/--no-all-tags", rich_help_panel=_PT, help=h.HELP_ALL_TAGS),
+]
+OptClassifier = Annotated[
+    list[str] | None,
+    typer.Option("--classifier", rich_help_panel=_PT, help=h.HELP_CLASSIFIER),
 ]
 OptPattern = Annotated[
     list[str] | None,

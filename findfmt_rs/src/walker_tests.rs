@@ -5,6 +5,7 @@ use std::fs;
 use std::sync::Arc;
 
 use super::*;
+use crate::classifier::classify_one_nogil;
 use crate::gitignore::GitignoreMatcher;
 use crate::patterns::PatternMatcher;
 use crate::tags::{FilterCriteria, TagRegistry};
@@ -45,6 +46,7 @@ pub(crate) fn base_walk_cfg() -> WalkConfig {
         pathext_upper: None,
         unicode_major: 16,
         mime_snapshot: MimeSnapshot::default(),
+        classifiers: vec![crate::classifier::ClassifierKind::Identify],
     }
 }
 
@@ -265,5 +267,57 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
         &mut memo,
         &mut pevs,
     );
+    Ok(())
+}
+
+#[test]
+fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn std::error::Error>> {
+    let guard = TestDirGuard::new("findfmt_rs_wkm");
+    let tmp = &guard.path;
+    fs::create_dir_all(tmp)?;
+    fs::write(tmp.join("hit.py"), b"x = 1\n")?;
+    let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
+    let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
+
+    let mut mime_cfg = base_walk_cfg();
+    mime_cfg.classifiers = vec![crate::classifier::ClassifierKind::Mimetypes];
+    mime_cfg
+        .mime_snapshot
+        .strict
+        .insert(".py".into(), "text/x-python".into());
+    mime_cfg.filter.include_tags.insert("text".into());
+    mime_cfg.filter.exclude_tags.insert("python".into());
+    assert!(!mime_cfg.is_default_identify_only());
+    let mut mime_walker = NativeWalker::new(
+        mime_cfg.clone(),
+        reg,
+        vec![make_root(Some(tmp.clone()), None)],
+    );
+    let batch = mime_walker.next_batch(8);
+    assert!(matches!(
+        batch.first(),
+        Some(WalkEvent::Item(item))
+            if item.filename == "hit.py"
+                && item.classified.mime_type.as_deref() == Some("text/x-python")
+    ));
+
+    mime_cfg.scope.dirs_only = true;
+    mime_cfg.bounds.prune_empty = true;
+    let mut mime_memo = HashMap::new();
+    let mut pevs = Vec::new();
+    let mut mime_search = PruneSearch::new(tmp.clone(), Arc::clone(&specs), 1, false);
+    assert!(inspect_prune_dir(
+        &mut mime_search,
+        tmp,
+        &specs,
+        1,
+        false,
+        tmp,
+        None,
+        &mime_cfg,
+        reg,
+        &mut mime_memo,
+        &mut pevs,
+    ));
     Ok(())
 }

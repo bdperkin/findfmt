@@ -8,6 +8,7 @@ from collections import Counter
 from typing import TYPE_CHECKING, Literal
 
 from findfmt import _fallback
+from findfmt.classifiers.registry import has_python_only_classifiers, normalize_classifier_chain
 from findfmt.traversal._pruning import ACTIVE_RUST_BATCH_HOOKS
 
 if TYPE_CHECKING:
@@ -15,6 +16,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
+    from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.models import FileInfo, TraversalConfig
 
 __all__ = [
@@ -85,6 +87,17 @@ def get_active_backend() -> Literal["rust", "python"]:
     return "rust" if is_rust_backend_active() else "python"
 
 
+def _get_rust_ext_for_chain(
+    chain: Sequence[str],
+    custom_classifier: CustomClassifier | None = None,
+) -> ModuleType | None:
+    """Return the active Rust extension when ``chain`` contains no Python-only hooks."""
+    if has_python_only_classifiers(chain, custom_classifier):
+        return None
+
+    return _get_rust_ext()
+
+
 def classify_file(  # noqa: PLR0913 - public API signature parity
     path: Path,
     root_path: Path | None = None,
@@ -93,9 +106,16 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
     *,
     entry: os.DirEntry[str] | None = None,
     follow_symlinks: bool = False,
+    classifiers: Sequence[str] | str | None = None,
+    custom_classifier: CustomClassifier | None = None,
 ) -> FileInfo:
     """Classify a file via findfmt._rust_ext when available, falling back to pure Python."""
-    rust_ext = _get_rust_ext()
+    if custom_classifier is not None and not callable(custom_classifier):
+        msg = "custom_classifier must be callable or None"
+        raise TypeError(msg)
+
+    chain = normalize_classifier_chain(classifiers)
+    rust_ext = _get_rust_ext_for_chain(chain, custom_classifier)
     rust_classify: Callable[..., FileInfo] | None = (
         getattr(rust_ext, "classify_file", None)
         if rust_ext is not None and _is_native_direntry(entry)
@@ -110,6 +130,7 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
                 accumulated_size,
                 entry=entry,
                 follow_symlinks=follow_symlinks,
+                classifiers=chain,
             )
         except BaseException as exc:
             if not _is_rust_panic(exc):
@@ -122,6 +143,8 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
         accumulated_size,
         entry=entry,
         follow_symlinks=follow_symlinks,
+        classifiers=chain,
+        custom_classifier=custom_classifier,
     )
 
 
@@ -132,7 +155,7 @@ def _classify_traversal_batch(
     prefix: Path | None,
 ) -> list[FileInfo] | None:
     """Run combined GIL-released Rust header classification + tag/shebang filtering when active."""
-    rust_ext = _get_rust_ext()
+    rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
     rust_batch: Callable[..., list[FileInfo]] | None = (
         getattr(rust_ext, "classify_batch_rs", None)
         if rust_ext is not None and all(_is_native_direntry(entry) for _, entry, _ in candidates)
@@ -151,6 +174,7 @@ def _classify_traversal_batch(
             exclude_tags=config.exclude_tags,
             all_tags=config.all_tags,
             shebang_filter=config.shebang_filter,
+            classifiers=config.classifiers,
         )
     except BaseException as exc:
         if not _is_rust_panic(exc):
@@ -178,13 +202,27 @@ def _iter_fallback_with_hooks(
         yield item
 
 
+def _replay_after_panic(
+    config: TraversalConfig,
+    on_error: Callable[[OSError], None] | None,
+    remaining_skips: Counter[tuple[Path, Path]],
+) -> Iterator[FileInfo]:
+    """Replay pure-Python traversal after a mid-stream Rust panic without duplicating items."""
+    for file_info in _fallback.find_files(config, on_error=on_error):
+        key = (file_info.path, file_info.relative_path)
+        if remaining_skips[key] > 0:
+            remaining_skips[key] -= 1
+        else:
+            yield file_info
+
+
 def find_files(
     config: TraversalConfig,
     *,
     on_error: Callable[[OSError], None] | None = None,
 ) -> Iterator[FileInfo]:
     """Discover and classify files via findfmt._rust_ext when available, falling back to pure Python."""
-    rust_ext = _get_rust_ext()
+    rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
     rust_find: Callable[..., Iterable[FileInfo]] | None = (
         getattr(rust_ext, "find_files", None) if rust_ext is not None else None
     )
@@ -198,13 +236,7 @@ def find_files(
             if not _is_rust_panic(exc):
                 raise
 
-            for file_info in _fallback.find_files(config, on_error=on_error):
-                key = (file_info.path, file_info.relative_path)
-                if remaining_skips[key] > 0:
-                    remaining_skips[key] -= 1
-                else:
-                    yield file_info
-
+            yield from _replay_after_panic(config, on_error, remaining_skips)
             return
         else:
             return

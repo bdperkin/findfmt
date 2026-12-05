@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
     import pathspec
 
+    from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal.patterns import PatternMatcher
 
@@ -27,6 +28,8 @@ if TYPE_CHECKING:
 
         entry: os.DirEntry[str] | None
         follow_symlinks: bool
+        classifiers: Sequence[str] | str | None
+        custom_classifier: CustomClassifier | None
 
     BatchClassifyHook = Callable[
         [

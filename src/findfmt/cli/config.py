@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING
 
 import typer
 
+from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS
+from findfmt.classifiers.registry import normalize_classifier_chain
+from findfmt.cli.diagnostics import emit_cli_error
 from findfmt.cli.file_config import (
     find_config_file,
     format_config_dump,
@@ -20,6 +23,7 @@ from findfmt.cli.file_config import (
     validate_and_convert_config,
 )
 from findfmt.cli.summary import parse_tag_arguments
+from findfmt.exceptions import UnsupportedClassifierError
 from findfmt.i18n import _
 from findfmt.models import SortKey, TraversalConfig
 from findfmt.traversal.sorting import resolve_sort_key
@@ -97,6 +101,18 @@ def _validate_from_file(from_file: str | None) -> None:
         if not from_file_path.is_file():
             typer.echo(_("Error: Input file '{path}' not found.").format(path=from_file), err=True)
             raise typer.Exit(code=2)
+
+
+def _resolve_cli_classifiers(classifier: list[str] | None) -> tuple[str, ...]:
+    """Normalize CLI classifier list or exit with code 2 on unsupported backend names."""
+    if classifier is None:
+        return DEFAULT_CLASSIFIERS
+
+    try:
+        return normalize_classifier_chain(classifier)
+    except UnsupportedClassifierError as err:
+        emit_cli_error(err)
+        raise typer.Exit(code=2) from err
 
 
 def _validate_ordering(*, dirs_first: bool, files_first: bool) -> None:
@@ -220,6 +236,7 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
     hyperlink_authority: str | None = None,
     csv_safe: bool = False,
     locale: str | None = None,
+    classifier: list[str] | None = None,
 ) -> TraversalConfig:
     """Build and validate TraversalConfig from CLI options.
 
@@ -285,6 +302,7 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
         hyperlink_authority: Optional URI authority component for terminal hyperlinks.
         csv_safe: Whether to neutralize spreadsheet formula injection in CSV/TSV output.
         locale: Optional display locale override string.
+        classifier: Optional classifier backend names or priority-chain tokens.
 
     Returns:
         Configured TraversalConfig instance.
@@ -304,6 +322,7 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
         json=json,
     )
 
+    resolved_classifiers = _resolve_cli_classifiers(classifier)
     root_paths = tuple(paths or (Path(),))
     format_val = str(
         output_format.value if hasattr(output_format, "value") else output_format,
@@ -371,4 +390,5 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
         hyperlink_authority=hyperlink_authority,
         csv_safe=csv_safe,
         locale=locale,
+        classifiers=resolved_classifiers,
     )

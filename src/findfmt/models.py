@@ -7,6 +7,8 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS, CustomClassifier
+from findfmt.classifiers.registry import normalize_classifier_chain
 from findfmt.exceptions import UnsupportedFormatError
 from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
@@ -202,6 +204,8 @@ class TraversalConfig:
         hyperlink_authority: Optional URI authority component for terminal hyperlinks.
         csv_safe: Whether to neutralize spreadsheet formula injection in CSV/TSV output.
         locale: Optional locale string for translations and formatting.
+        classifiers: Ordered priority chain of file classification backend names.
+        custom_classifier: Optional Tier 4 Python classifier hook evaluated first.
     """
 
     root_paths: tuple[Path, ...] = field(default_factory=lambda: (Path(),))
@@ -262,6 +266,8 @@ class TraversalConfig:
     hyperlink_authority: str | None = None
     csv_safe: bool = False
     locale: str | None = None
+    classifiers: tuple[str, ...] = DEFAULT_CLASSIFIERS
+    custom_classifier: CustomClassifier | None = None
 
     def __post_init__(self) -> None:
         """Validate configuration bounds, conflicting flags, format, and normalize tags."""
@@ -271,6 +277,11 @@ class TraversalConfig:
             msg = "Cannot specify both dirs_first and files_first"
             raise ValueError(msg)
 
+        if self.custom_classifier is not None and not callable(self.custom_classifier):
+            msg = "custom_classifier must be callable or None"
+            raise TypeError(msg)
+
         object.__setattr__(self, "output_format", _resolve_output_format(self.output_format))
         object.__setattr__(self, "include_tags", _normalize_tags(self.include_tags))
         object.__setattr__(self, "exclude_tags", _normalize_tags(self.exclude_tags))
+        object.__setattr__(self, "classifiers", normalize_classifier_chain(self.classifiers))
