@@ -149,11 +149,12 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   `mimetypes.add_type()` overrides) and classifies by extension with zero file-content `open`/`read` syscalls,
   serving as the zero-dependency Tier 1 pure-Python fallback when `findfmt._rust_ext` is unavailable or
   disabled via `FINDFMT_NO_EXTENSIONS=1`. When the optional pure-Python `filetype` magic-number backend
-  (`pip install 'findfmt[filetype]'`, `--classifier filetype` — paired with its Rust `infer` counterpart in
-  [#811](https://github.com/bdperkin/findfmt/issues/811)), Tier 4 custom Python classifiers registered via
-  `register_classifier()`, or a `TraversalConfig(custom_classifier=hook)` callback are active,
-  `src/findfmt/core.py` automatically routes classification through `src/findfmt/_fallback.py`, reusing the
-  single non-blocking `O_NONBLOCK` + `fstat` header buffer across chained stages without redundant file opens.
+  (`pip install 'findfmt[filetype]'`, `--classifier filetype` — with a `GIL`-free native Rust `infer`
+  counterpart planned in [#811](https://github.com/bdperkin/findfmt/issues/811)), Tier 4 custom Python
+  classifiers registered via `register_classifier()`, or a `TraversalConfig(custom_classifier=hook)` callback
+  are active, `src/findfmt/core.py` automatically routes classification through `src/findfmt/_fallback.py`,
+  reusing the cached non-blocking `O_NONBLOCK` + `fstat` header buffer when `filetype` runs ahead of
+  `identify` in built-in chains.
 - **Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py` asserts 100% field-by-field
   `FileInfo` identity between `findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based `proptest`
   suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses

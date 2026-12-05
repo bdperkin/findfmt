@@ -45,12 +45,13 @@ least one (`--no-all-tags` disables this requirement).
   `identify`.
 - `filetype` (optional `[filetype]` extra: `pip install 'findfmt[filetype]'`): Pure-Python magic-number
   signature backend powered by the `filetype` library. Inspects up to `8192` bytes from `findfmt`'s
-  non-blocking `O_NONBLOCK` + `fstat` regular-file header buffer (never hanging on `FIFO` pipes or opening a
-  file twice across chained stages). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`),
-  `binary`, the matched format extension tag (such as `png`, `pdf`, `zip`, or `gz`), `mime:<type>`, and the
-  top-level media tag (such as `image`, `audio`, `video`, `font`, or `application`). Unmatched files (such as
-  plain-text source files) fall through to subsequent stages in chains like
-  `--classifier mimetypes,filetype,identify` or `--classifier filetype,identify`.
+  non-blocking `O_NONBLOCK` + `fstat` regular-file header buffer (never hanging on `FIFO` pipes, and reusing
+  that cached read without reopening the file when `filetype` runs before `identify` in built-in chains).
+  Emits structural tags (`file`, `executable`/`non-executable`, `symlink`), `binary`, the matched format
+  extension tag (such as `png`, `pdf`, `zip`, or `gz`), `mime:<type>`, and the top-level media tag (such as
+  `image`, `audio`, `video`, `font`, or `application`). Unmatched files (such as plain-text source files) fall
+  through to subsequent stages in chains like `--classifier mimetypes,filetype,identify` or
+  `--classifier filetype,identify`.
 
 ```{warning}
 **`mimetypes` & `filetype` Trade-Offs**:
@@ -65,17 +66,20 @@ least one (`--no-all-tags` disables this requirement).
    MIME tables.
 3. **Plain-text `#!` scripts & source-code dialects (`mimetypes` & `filetype`)**: Standalone
    `--classifier mimetypes` returns `mime_type=None` on files without an extension, and standalone
-   `--classifier filetype` does not inspect plain-text `#!` headers or source-code dialects. Use
-   `--classifier filetype,identify` (or default `identify`) when `#!` interpreter extraction and language tags
-   are needed on all text files; placing `mimetypes` first (`--classifier mimetypes,filetype,identify`)
-   short-circuits files with recognized extensions before `identify` inspects their `#!` line or language
-   dialect, reserving `identify` strictly for files without a recognized MIME extension.
-4. **Pure-Python `GIL` / `FFI` overhead & shallow container bounds (`filetype`)**: Selecting `filetype` routes
-   classification through the pure-Python engine (`src/findfmt/_fallback.py`) under the `GIL` (making it ideal
-   for pure-Python wheels or `FINDFMT_NO_EXTENSIONS=1`, whereas native hybrid builds prefer `GIL`-free Rust
-   `infer` in [#811](https://github.com/bdperkin/findfmt/issues/811)). In addition, shallow magic-byte headers
-   classify container envelopes such as `.docx`, `.xlsx`, and `.epub` as generic `zip` (`application/zip`)
-   rather than inspecting nested archive members ([#812](https://github.com/bdperkin/findfmt/issues/812)).
+   `--classifier filetype` does not inspect plain-text `#!` headers or source-code dialects. Use default
+   `identify` when `#!` interpreter extraction and language tags are required across all text files: in
+   `--classifier filetype,identify`, any file matching a `filetype` binary signature short-circuits with
+   `shebang=None` while unmatched text files fall through to `identify`; placing `mimetypes` first
+   (`--classifier mimetypes,filetype,identify`) also short-circuits files with recognized extensions before
+   `identify` inspects their `#!` line or language dialect.
+4. **Pure-Python `GIL` / `FFI` overhead & bounded container window (`filetype`)**: Selecting `filetype` routes
+   classification through the pure-Python engine (`src/findfmt/_fallback.py`) under the `GIL` (making it well
+   suited to pure-Python wheels or `FINDFMT_NO_EXTENSIONS=1`, while a `GIL`-free native Rust `infer`
+   counterpart is planned in [#811](https://github.com/bdperkin/findfmt/issues/811)). `filetype` detects
+   `.docx`, `.xlsx`, `.pptx`, `.odt`, and `.epub` when their distinguishing ZIP member headers fall within the
+   `8192`-byte header window, but falls back to generic `zip` (`application/zip`) when distinguishing entries
+   lie past `8192` bytes or for other ZIP-wrapped containers such as `.jar` and `.apk` (planned deep container
+   inspection in [#812](https://github.com/bdperkin/findfmt/issues/812)).
 ```
 
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or

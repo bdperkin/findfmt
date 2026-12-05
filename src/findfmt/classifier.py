@@ -17,7 +17,7 @@ from findfmt.classifiers._inspection import (
     extract_shebang,
     extract_shebang_from_buffer,
 )
-from findfmt.classifiers.filetype_backend import FILETYPE_HEADER_BYTES, classify_with_filetype
+from findfmt.classifiers.filetype_backend import classify_with_filetype
 from findfmt.classifiers.identify_backend import (
     InspectionState,
     classify_with_identify,
@@ -71,6 +71,31 @@ def _finalize_state_outcome(
     return finalize_custom_outcome(base, outcome)
 
 
+_STRUCTURAL_TAG_NAMES: frozenset[str] = frozenset(
+    {"file", "executable", "non-executable", "symlink"},
+)
+
+
+def _refresh_structural_tags(
+    state: InspectionState,
+    outcome: ClassificationOutcome,
+) -> ClassificationOutcome:
+    """Synchronize structural tags with ``state`` refreshed during ``read_header``."""
+    fresh_structural = structural_file_tags(
+        exists=state.exists,
+        is_file=state.is_file,
+        is_symlink=state.is_symlink,
+        is_executable=state.is_executable,
+    )
+    updated = (set(outcome.tags) - _STRUCTURAL_TAG_NAMES) | fresh_structural
+    return ClassificationOutcome(
+        matched=outcome.matched,
+        tags=frozenset(updated),
+        mime_type=outcome.mime_type,
+        shebang=outcome.shebang,
+    )
+
+
 def _eval_chain_stage(
     state: InspectionState,
     stage: str,
@@ -82,8 +107,8 @@ def _eval_chain_stage(
     elif stage == ClassifierBackend.MIMETYPES.value:
         outcome = classify_with_mimetypes(state.to_context())
     elif stage == ClassifierBackend.FILETYPE.value:
-        state.ensure_header(FILETYPE_HEADER_BYTES)
-        outcome = classify_with_filetype(state.to_context())
+        raw_ft = classify_with_filetype(state.to_context())
+        outcome = _refresh_structural_tags(state, raw_ft) if raw_ft.matched else raw_ft
     else:
         hook = get_custom_classifier(stage)
         raw = hook(state.to_context()) if hook is not None else None
