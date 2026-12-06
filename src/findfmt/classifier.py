@@ -30,6 +30,7 @@ from findfmt.classifiers.protocol import (
     finalize_custom_outcome,
     structural_file_tags,
 )
+from findfmt.classifiers.puremagic_backend import classify_state_with_puremagic
 from findfmt.classifiers.registry import (
     ensure_classifier_chain_available,
     get_custom_classifier,
@@ -96,6 +97,21 @@ def _refresh_structural_tags(
     )
 
 
+def _eval_custom_stage(
+    state: InspectionState,
+    stage: str,
+    unmatched_tags: set[str],
+) -> ClassificationOutcome:
+    """Evaluate a registered Tier 4 custom classifier stage and accumulate unmatched tags."""
+    hook = get_custom_classifier(stage)
+    raw = hook(state.to_context()) if hook is not None else None
+    outcome = _finalize_state_outcome(state, raw) if raw is not None else ClassificationOutcome(matched=False)
+    if not outcome.matched:
+        unmatched_tags.update(outcome.tags)
+
+    return outcome
+
+
 def _eval_chain_stage(
     state: InspectionState,
     stage: str,
@@ -109,14 +125,10 @@ def _eval_chain_stage(
     elif stage == ClassifierBackend.FILETYPE.value:
         raw_ft = classify_with_filetype(state.to_context())
         outcome = _refresh_structural_tags(state, raw_ft) if raw_ft.matched else raw_ft
+    elif stage == ClassifierBackend.PUREMAGIC.value:
+        outcome = classify_state_with_puremagic(state)
     else:
-        hook = get_custom_classifier(stage)
-        raw = hook(state.to_context()) if hook is not None else None
-        outcome = (
-            _finalize_state_outcome(state, raw) if raw is not None else ClassificationOutcome(matched=False)
-        )
-        if not outcome.matched:
-            unmatched_tags.update(outcome.tags)
+        outcome = _eval_custom_stage(state, stage, unmatched_tags)
 
     return outcome if outcome.matched else None
 

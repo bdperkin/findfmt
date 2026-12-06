@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:06-0500\n"
+"POT-Creation-Date: 2026-12-05 23:42-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -19,511 +19,512 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/api/findfmt.md:1 00fbea1becc844f7a79dfea893174617
+#: ../../source/api/findfmt.md:1 3b1bab19ae3840f5b36943af806e2893
 msgid "Package Modules"
 msgstr ""
 
-#: ../../source/api/findfmt.md:3 dc208ead4f2c497fb37ecfdf93704ec6
+#: ../../source/api/findfmt.md:3 78d95fe19ca44ea395716a0bee893427
 msgid ""
 "Documentation for `findfmt` public API modules, subsystems, and data "
 "models."
 msgstr ""
 
-#: ../../source/api/findfmt.md:5 bb61d0f823d947dc9e69d06bb9112de6
+#: ../../source/api/findfmt.md:5 9f4d33ed274349a59f28a35ad52f643e
 msgid "1. Core Data Models (`findfmt.models`)"
 msgstr ""
 
-#: 2716c29abda745ddbe0e123390e7f3e1 findfmt.models:1 of
+#: 8d65b4bfc86848f0bf58071cf5fc8239 findfmt.models:1 of
 msgid "Core data models and configurations for findfmt."
 msgstr ""
 
-#: 40ab2a95ff5e4f3cb2e3f5a2de3cf8a3 findfmt.models.FileInfo:1 of
+#: 2c882dcb5747474aa6c4ae3619da852e findfmt.models.FileInfo:1 of
 msgid "Represents file metadata, classification tags, and content attributes."
 msgstr ""
 
-#: ../../source/api/findfmt.md 033731bcf26040d09adddd9ebeb8d33f
-#: 4393a7eb64a941f4a03b99a001b9d914 53d44c78dc48432a9fd1fa769d2db2c1
-#: 90737386e03a4c0c834bcebf78bd5904 a5e4731e5ceb45aab38cea750b825437
+#: ../../source/api/findfmt.md 3f0d1091c9b74958a76e52a8d05afea4
+#: 587bad9d6c2d4e98a2ef5cf11ac86a51 96e4175783b84f458381656e84e7dcb1
+#: e3e2efab747b459294fbb602e633c1bb f2e9710287f34740ba53b678208a705c
 msgid "Variables"
 msgstr ""
 
-#: a7372b543a784d67932ad9b6c88b548b findfmt.models.FileInfo:3 of
+#: 51ba6c91e3bb4e41a283e9123709abd7 findfmt.models.FileInfo:3 of
 msgid "Absolute path to the file."
 msgstr ""
 
-#: 197f617b8e9d4e3889d7cb6c19c8d82e findfmt.models.FileInfo:5 of
+#: 19d1b68b10e54091adf57223a6a5f7fc findfmt.models.FileInfo:5 of
 msgid "Path relative to the traversal root."
 msgstr ""
 
-#: fda549d7c4f347d2ad42c09e56afd26b findfmt.models.FileInfo:7 of
+#: 647baf6aabd04e4997722d96b826be3b findfmt.models.FileInfo:7 of
 msgid "Set of tags assigned by the classifier (e.g., 'python', 'text')."
 msgstr ""
 
-#: 8c43a719852541569ef57b917d476251 findfmt.models.FileInfo:9 of
+#: b039a92e1d604f43a789b066eba07497 findfmt.models.FileInfo:9 of
 msgid "Extracted shebang line if present, otherwise None."
 msgstr ""
 
-#: 325bc84970e54a4290d2381f6778e425 findfmt.models.FileInfo:11 of
+#: 0faead3ce52f470eaa508eaec8e4b604 findfmt.models.FileInfo:11 of
 msgid "Detected MIME type if available, otherwise None."
 msgstr ""
 
-#: bbc112f741fb46019559858f29b660c0 findfmt.models.FileInfo:13 of
+#: f1c93a7d47044227bacc2e57dc82760a findfmt.models.FileInfo:13 of
 msgid "Whether the file has executable permissions."
 msgstr ""
 
-#: 45a8ca54c3674045b15c3e867feb85d4 findfmt.models.FileInfo:15 of
+#: 4a819482631d4d5ebfb87cce8cdfa79a findfmt.models.FileInfo:15 of
 msgid "Whether the path is a symbolic link."
 msgstr ""
 
-#: 37e95acc73ec47659ad738d352e0b0cd findfmt.models.FileInfo:17 of
+#: ff4e3f95677d44e4af4d96b3cb62ac7c findfmt.models.FileInfo:17 of
 msgid "Target path if the file is a symbolic link, otherwise None."
 msgstr ""
 
-#: d88c06579f844b8bb085363556c43eda findfmt.models.FileInfo:19 of
+#: 78992f524dd1483e9cb433f8b4537e52 findfmt.models.FileInfo:19 of
 msgid "File size in bytes."
 msgstr ""
 
-#: d217da2498a84949911c8e709c130d9b findfmt.models.FileInfo:21 of
+#: c7c6c573cb9f41fcb867563663fb8d19 findfmt.models.FileInfo:21 of
 msgid "Formatted file mode in standard ls -l format (e.g. -rw-r--r--)."
 msgstr ""
 
-#: 92fe9efd92fe4c898a5d4112669bb6d4 findfmt.models.FileInfo:23 of
+#: c60f8c649ce3474a95f47c71b395cc68 findfmt.models.FileInfo:23 of
 msgid "File owner username or UID if username is unavailable."
 msgstr ""
 
-#: 2c4b05dfc5b84e848407dfa5bf9d81e8 findfmt.models.FileInfo:25 of
+#: 8a4abff4f4ee47628c8ebf8b2e90c2fd findfmt.models.FileInfo:25 of
 msgid "File owner group name or GID if group name is unavailable."
 msgstr ""
 
-#: 2e643d81de05429c9cd0113b4a11068c findfmt.models.FileInfo:27 of
+#: bd2f0d9462a142cf86f82cf6c208d2c9 findfmt.models.FileInfo:27 of
 msgid "Filesystem inode number (st_ino)."
 msgstr ""
 
-#: cbd897fc28a9463cbda546c8ec7ace63 findfmt.models.FileInfo:29 of
+#: 2432868a501d429e80c20519de7f97c0 findfmt.models.FileInfo:29 of
 msgid "Filesystem device number (st_dev)."
 msgstr ""
 
-#: 4fe8f4b3e15c45f29ebdf565da152379 findfmt.models.FileInfo:31 of
+#: b15d8369034f44018ed1a674ef1ced04 findfmt.models.FileInfo:31 of
 msgid "Accumulated directory disk usage in bytes if --du is active."
 msgstr ""
 
-#: b122669518c24e999e104f8169761d4a findfmt.models.FileInfo.to_dict:1 of
+#: 2a3b0ed34cfc41d6b57fc2679ce190ed findfmt.models.FileInfo.to_dict:1 of
 msgid "Serialize file attributes to a dictionary representation."
 msgstr ""
 
-#: ../../source/api/findfmt.md 012e74335b2d41f5afe0462ee59d5af0
-#: 09fbcfc414244e60957781a3b68320df 0ac95021aefe4a31b47fd9d32f8630a2
-#: 0cc6e0a6dc5e4d04abafe65c72a0fdfd 0d7025acc68a49f8874161d4d0241f05
-#: 0fea5ecd474c410a97fafef463caf317 11d3c8037b1a4717be23dea68ed3039f
-#: 13411438b36a4593bcde21d86e6dc11a 1428c128954d4b2894f7a356e6dee8a8
-#: 14f5507c59454ffda663933fa484cd57 1c30d17d6e834eed86eedb36fb165ca9
-#: 1d4dc5400779407d81f89e7eb622c7aa 1dc7211c2f34452386a99eb6e4a53a03
-#: 219d69bace614d38a33255cea82fbc8e 21e04878bb4748ce895999b3e6081da7
-#: 22b27639946e43a1ad30dff7c1e79190 2482acbd205f43acbef3c906095e2146
-#: 25a9b69bbab241ddb5f18bcd86dfbdab 29db26013757407dac676b7ab04dafd2
-#: 2ed9f80bc6f941d6a47f9a6a022217f6 2fef13181db14d9ca88c8989573adc54
-#: 33da540c7aa44196be9ba3ed3e0bbe01 3664676f755d40b0a4af8c304e0bc458
-#: 36ba819db4b64636a73a505b1070abd7 36e9fa75959f4f9199d33a02a7c66a54
-#: 3890a90ebce14359b605ed349554e72a 38a9b9288cce4657a201085d135b6536
-#: 3a967775d9634cddb9c2f82425888693 41895b1c646d4162b2cb2680e6856ba8
-#: 4536dc93e15749c799bd3df1f2859cc4 459dde6bd1c74cb794327565fda522ed
-#: 47f0281eb11d48c5a4e505e5b8632358 4d573fefc8c64dc496f25404a3cd3a61
-#: 5222f6a83382484fabf44f4403b234fd 5334f77332944145a78b63dfe0766593
-#: 54979205dfe34a2e98301212336383a5 5d188bf586b4450db2108bd84eaa4e9e
-#: 5d189dcc881c4daf811ca4e2750fd27a 6199ddc5f31d4c288a64129344137b27
-#: 677995891ec04926b99fcf6dc6af7734 688517c3e6164cc1bbb5b6ed0a8aac5f
-#: 69c6dddb8fe24ae4ae20d367a7bd2f3b 6b3a5034c6554c84b3c1aab65e4024a0
-#: 6c1abc8c198c4b4396d9ed75564ded53 6d980a2bdf1849f2aa99d20811682b57
-#: 7072a73061c247b29e4dcaa145f9377a 72097904b39740b88e1fb61e32095fcf
-#: 78b0e0ac41a1497c9bcc7bb75ad3d2d2 7b7a350adc104d6cbfc22dc5cace0b6d
-#: 8221f2a6e0bf4bad923db5a4c962ad08 8a85b7b290d3463eb4df4b39e68a2ecc
-#: 8c1cc853b96b44179958895d175e6105 8e19c841366a4a1fbc404aa5d6a2b597
-#: 8f3175cc784e4cac84667076aceabbb0 8fdf1a84ee994bf3a9652feea8e18fe5
-#: 90b09913d1574566965303164076bf34 91e0dd970a214aa78a3f474cfb686588
-#: 9392fa542df44aa29c996a49140ad9ff 94c2d5d7de3441b19efc66a39846d7f4
-#: 96d5b488b7ee41fe98adb65b954ff16c 97b46a873f6a4dcdabd527ffbae8214b
-#: 9a4df4bcbec94e5b8f458281345e80c0 9a66f92e3a384134bf24905049bf79a2
-#: 9ef60788fa1a4150a4c57307555c310d 9fbdc16865f144778f2ab261c36e8eed
-#: a27a654adcd542ff9f3eb12293999c55 a4c30f0cb36744b8b8457fb59f315393
-#: a4f65d98164b40159b266b1859e9cf70 a56e125408b14de5a86a7358e92d411a
-#: a75891d0ea914834b396d526e6c8eb3e ac60029c80e0469396b366e7229d7b41
-#: b14be5cf67fc4a63baf2af5aed3d06ab babd3358a7334babbce06f77c0012ba4
-#: bafd64041eef4e5ba49af1380ec1ce3f bb25fcbdd4314b4ebcbdae07c392ec1d
-#: bbb9c29213804feeb39697da93d5d7b9 bbf03e2597d04017b34de16fe8792b7e
-#: bff4abe6215e4770bc4f9ee834682ee3 c83a9f948cb44a04ad712529cc784956
-#: c8ac1dace3b443f88d30e6908e184b15 d24d18bcbfc9485eaa7db950fa9c6fb8
-#: d3fbcd0966b1401daf5a9d63b19de4f3 d50bfc6d5660440fa99ab9f9683fa845
-#: d6581df204f445d281fe7feb6bbb729d d87a0315343d48b0a2b5c6a0cfbf703d
-#: db0e4b6acef342b596069088b0629a09 dba481b1cb4f43aa89015808555eb7aa
-#: de8bddef1e784467bb44f02eba9a1843 df967e86e72c48cfbdd565755604bc3e
-#: e0ab81f166c040fa8cfd467daeb29544 e105e87db6d34295b6e9b2f2ae0031fa
-#: e2426d6ef19a421b8a96538507538cac e30c7f1dd620426dbec72d50d58d53ac
-#: e36c1509f08444c3b9bbb118c5871286 e3ade7ffe32c4a4e80578f0e3ffb33dc
-#: e76bf74127634b8f9eefbb00e4e93db7 e8635e910edf45b89f9fddaad57ce9c3
-#: ea366377973e499aad40d9e8f9df56d4 eb7f9aca0aa84f0695d707c124762651
-#: eddfe245545640edb411bd9467cb1ce2 ef49452f289249e4919083a24219beaa
-#: f0b1bac5125d4039ae6a783da1d4df17 f1249db85f3f4c5ebe2498979c046d46
-#: f14d5a1a1cd740db969c581403cee0a4 f1cd9671eb8044ddb2f25f932fcfd045
-#: f3b25ad515c44166a40fc68ede2d5297 f6c9ada26f06470fa88e170e0a5c75c7
-#: fa3ac3c0fd1c4bc5a0cec20833eeeb29 fa42ff3c4dc24c6b87b66fe5656549e8
-#: fb817ef6169a41fea7dccf2769a001c4 fe7492aafad741fe9f3118f82fce331e
-#: fee75baf47a74c5e894bbc14bd93f01c
+#: ../../source/api/findfmt.md 00ed98fc01914e178d0efabc7629db60
+#: 01bbd851e2a44f59a2cd5cc5f8c0d71c 0284d9d653d34703b9418a79ac6baeff
+#: 02bda73fc0d4497789d307947ded7ae1 02d5fd89557c4f38b1e17087fbae9d34
+#: 052c397baabc4eac957b227df9c3c764 081401700b32457ab943c8ce892c361e
+#: 08f9527dde9b4b3d888fefc383513e4d 0a205e0b64504f6eb62bf998fffa6682
+#: 0da22f7e2a2b4b93a04a50a500533187 0dfa8f1c721648b9935a5ce1abb32f06
+#: 0f1201de697444248dd6332e34898e0a 0fa4d56a450e4018a97b593980e84b3f
+#: 14c271a392444c3e9158077322820a5d 157639529b6643fba29fe422149fb0e8
+#: 15fe883e60c64feeaecc0c253fcd64bf 165848dc44794960b58db55ca8854c60
+#: 18cb40443f1247ef9d1431112715a98c 1cfa6c73bb7a4b7286bc8d8d56ba8fe2
+#: 1d52ea3980af4fd1914a4b4920bef021 1e62120494fb42af9c7bd059cf8269f2
+#: 22680018df50495495c208ff084f7591 2500d4eccb0648e687f979420147f316
+#: 2a8d52acd56e49998eb81e5c95390a45 2bf11712428b445d9513480d7eccb9cf
+#: 2ea57d56610c48e4b50562f55516e472 301d6586e09d45c6b12f8728e59ccf60
+#: 312f9c0a24b34e9b8eefc518bbb6fcc5 329b8e1cde644e2291c732290310fc4d
+#: 3561dd955e7446b7b21c09442f9202c1 3b5276dfcbcb48c6b870689d2a9ffed2
+#: 3e011c8e20b9498dad6141c256cdc7ac 4140758feca3417a80232b0fce8befbf
+#: 41d5a1bb0c3b44749283220011bf52e0 4324f544400a45c28bc0eeac6d5e5427
+#: 44738fa1f8c44854860086768c903876 45412b9f1f38490f8d0d00375f181f6e
+#: 465b2fd333a54abcbf5a47039bd26d75 492789488b5c419ba32dc74ff9f7e53a
+#: 4bfe725704ff49b9b57c9bcd114e2174 4d9fe1aeaa9a40a1981a30d8468fa2c7
+#: 4f6b10d87f564ecfb9efc8bc23434ab1 571dac06cdc04cab8536d58a04e2080d
+#: 57c38464e7824ebbb72b109b05c72d8c 58d17d18aa214a77bc212095e833b59d
+#: 59ff83f2ed5c448d8e4e5ebf4abe9af1 5c80b8f4f2d44e04bf5f31617887c2de
+#: 5ff7b531576f449397915247cd3d3259 60418742e737467aa59a2e7bb97cb6de
+#: 61b31d7bf1db405da2e4cb08eae9b5f5 6780ef542d084f6fbbb1faae8f03999e
+#: 67d9d3c5313d4101988ea00d58f31b45 69c4cfa0d21d4209a4263071bd124769
+#: 6b5735e412574842ba62df33376c50a1 6ded1068487c4bd59142b74b31419304
+#: 6f60f981600941a7a729e2846cf60451 7098088662dc48e09ca538ad512b49bb
+#: 74dae3490aa44de3a180a3c3aa1313f8 770f91cc8cc14728a327c4eeae2255c3
+#: 79306d3ada9c4b3692b5f751a500208a 7b4c7992815441c09da5f019a5b02b84
+#: 7c073b2fc03b4aa4b7947b28d89cdc25 7c37ba488ba74fdea07d32bcd80300b0
+#: 7dbe1630beec4d42bdfaf43c4b69fa76 7e22f0969c804130a2db0f96a23dc8f9
+#: 7e4a0b42cf7a4342b9b29140f11cae92 878e3f62e8864dee94af0172a79ba573
+#: 880a983a97974baa923f2dcd51b21c7b 8c44778234e9474c921f1ba576fe4c4d
+#: 8c5d78c174804dd985ad79657983f051 8e29fc2c15cb400f88958b18ed5a50a5
+#: 8f5cf3efc7b04e058ea262528248f80a 919a3cf96f4449f38ab63f07f7630dfa
+#: 92ef7afef1bc45d0922c694401eb7b29 9348132b72d74922899e00e4bd1801c4
+#: 97347d84f9af491980c48e4e745eeb57 998e835a9c64434da6da93179440c97d
+#: 9eb6c15365f241ed89657fa01e494678 9fe2e16a9b91464192b14fdddf6ac131
+#: a7d1e0ded3e5469c991447535e085d3a ac3c8ee21f1e4583b9d0d98d7c1e25c9
+#: ad9a76941965482c832a38e2c5922a0f af087002580e4ede8f52063e7bd4c930
+#: b3d44d3de6ce4e478d5e6b72f9a59f0f b41323b5711f409ab5019a37f951a2b6
+#: b54342e5c699468189744b7a82ab6df5 b795fa47dc16432a9c4a9318918802cc
+#: bccd28fe970244319364bb1234adec7e c0bd3cb37988450e9078819f2eade254
+#: c291249c5e3f45c49169c50be791d737 c82abf407d80484db355d5d44f42ef50
+#: c8bbe9d317744f10bc1a240f994c6609 ca974942ff3043de981df660ac242897
+#: cbe2457c2a434fca992a7502ba8da04b d210ef9a7ec941ccba5dfee1201dd7b1
+#: d49a8cd0d2f34effb9eb643180650c50 d7d079ceccc6436fa49db8dc231ee2be
+#: d84cf52c16d14ed096b7f9c6033b4bad d8e46294c084453388c7d363e86b12af
+#: df6caa39a1944969bf03c8fc3801ae0c df8c72ff484d4a2a8a16558642b099ca
+#: e2f4dfadf0994ec1bf143321d954e1eb e32d11d52eea44b89def4ebf37676cee
+#: e5033c94a19b43368c5f976589e7484e eea83e1a0a734181a7e6b0af6c76a05e
+#: ef71bb05ce754ebca3b3b8c73738cb4c f09b42ddc18c45a4947bd61b2d8f731e
+#: f1190e48fbd94f06a60c19a1a57b082b f120a5e1ac344e02a847c82f4abc9407
+#: f32eab79d5f048309f391cf31eea0bd9 f4e4b87fbc20450baa07edd311148322
+#: fd5af8d5e4ee4b6e9c3c38cdb0dcf22b fd7c8e8ea7e84a7d9467b4e6906e8cb6
 msgid "Parameters"
 msgstr ""
 
-#: fa7ba2e6b5b44d6e88666789f2beb82b findfmt.models.FileInfo.to_dict:3 of
+#: c8bcfdf115d5414794a628f915f39656 findfmt.models.FileInfo.to_dict:3 of
 msgid "Whether the 'path' entry contains the absolute path."
 msgstr ""
 
-#: ../../source/api/findfmt.md 026778bdbbca4aa1858988ab2d3583b8
-#: 03a1df9f61ab4f4d85d1f96a52235bcf 07318061169b411a94abf5206c3df79e
-#: 07420b804e224e06acffa86e4cd97bec 0746ad7c538c42f8a16f5a8138f4825c
-#: 0bc6a3dd67064ec6bb4ec91df9dc85c7 1353061fe755453a99c679b015f5a25a
-#: 1a8b258ffc294f48b368492cbe175ecc 1be74888db064999b197dc65ea3d0edc
-#: 2bc326f8fe4e4750882e224377bd9eae 2dc6b1e2ea4148968606444173daec4d
-#: 2e96d19326f24110839b9dd6c93a00bb 2f7e58cc93dc47829789b23cb5148e30
-#: 30703f84906344648ff8e02b82ab7f05 32857529c741485da65df00cf3b1d929
-#: 3a1092a6ec8b4d9697e022e6dd832e4a 3a887caa878043f2b678253cb4115ba0
-#: 3b308e218f814bd0bd61a93f0e0b2027 3bd51177d3524e00a2850fa53de48fd7
-#: 4159c2c1b8024017a9cf8c765894887b 486bf637541f4c82a4ffb822ce780d31
-#: 4bd9f4f6cae947afab839da7097d9f22 4d34cb73c3614d6f8f4f8e39775749ed
-#: 4eae8020526c4f7f9ca93896e364f237 505fdec2f0904a8ebc2c8361c3a1c27f
-#: 51f19edac9b84e7fbe451e7c50ebf910 58618a1852304a3c9ea373025639a2b2
-#: 5b7f4a6390d3451ba600bc74d9b9be0e 5ea68220243f4b6e80e8c3896720bcd2
-#: 5f5f242d9cf24f14862900dcae6743ae 637d81fdc6584cf28e357323b3916c92
-#: 645bbcc372044a0aa0abe078480bc483 66dd46c269244ed6a216d45a312c5458
-#: 69b8ec084d954b149fbe05abb923bcff 6f63130f41d54c02847e7088a9aa7a31
-#: 728477fcb88148679bdaf797ac84b4cd 73fec5af013e422fa7766dfe3417eeae
-#: 768964190b6c45178e372948729eb1b4 76d1d8c79b4840e38b940e47c3646619
-#: 7e3ba64246834269a309d2f4098992b3 8318c8d4adf647a78e2aa41feb34cc05
-#: 84b593f635eb42c19643cdadecc67061 869fddec6f9948c3a71331d98f177500
-#: 88ce2f8f15be4ae89fdfdeda28119165 8c4820e22b044e9ea8ddd1fb8e61f72d
-#: 8e5f8a9f20694f8c8bdf17398f35fd5d 8f4eb09121b54368ac4de7db87d3b4f5
-#: 91f0b5eea0ba4589b1d9cc0bba70a7dd 925b6c52e0c74cd1b36a8da96ddc0e20
-#: 925bc6c011e548c7b306667593c44e6d 9690213a6d374358baca1d504375ac09
-#: 9871b838c78441388a45b0aba884cc39 9f83b9337faf4214878f95b1943306ab
-#: a696b07ede97487cbc03d4b90111fb96 aa9b0a1daf6d4c1390549907bb529f1d
-#: b0003c9adcc8413fae1f579180d41125 b099df75c79a47f8918c6035d5e62144
-#: bcf013115bd447e2b64eb5161aea9daa c1bb352cb2b541f7bd4b48b9624bfc6f
-#: c3421fb57ad14e27bac1fcbd7636e872 c6c166a7b8c540f6af3d0bdc7d53cc7d
-#: c80b77bac0584265be5085492744543f ceb35880fb0f456e866c9e8c2a0efe20
-#: d1049a6039e54d3faeaa17855a464e10 d7758b7e732c443daf5657b1cc8e3d91
-#: d900749ada3c40faaebf2ed4dd67baea dbe9aa8870114cbf996d3e40f86ddaaa
-#: de82cfc9d0f94f4bb924e6aa069452e4 e82633dc8a154516a0af244d7ddbc34a
-#: ee463a1338e645eea436b39b27c9d8ae ee7b649b25ae4ad9a5b88896e8218649
-#: ef6e084fb9484e5a9c110daaf5962b87 f664264b9cba46e1956ec9259f11e945
-#: f8782a9a42e447e2ae4414262721223e fb410789cf4c40e6ad97efe01313601d
-#: fd547dcba9ea4899a59754dc2fc0c7af fe312417eb0445d7afabde686ec93532
-#: ff015276a20d4c519f3f71171c13440c ff4a016cdda142dca616b07dfd3f5b21
+#: ../../source/api/findfmt.md 02cf4679d74a4d73a28bac7451b62870
+#: 032c6f9c33344d8f8fb962c9f918a860 1400e2830f224428bac2b208f56072cb
+#: 146a57f684c4483287850cef4f200724 18f370dbc45142b0ab08d7d8578fc8fa
+#: 1a0d20a851a2428fb5a2e0b786f63991 205fa1519a074329923c31cd9ac36e4c
+#: 21a63e49946842038f6ea163287f9508 242ac746749c4ef8b1c2adc262497765
+#: 2b7586cb3f58493f8652bac0b08106f5 2e9cad60b23f4787ab57d07099ab32d8
+#: 2ee6e0331acc40e9a6b3d068341be953 367ce16baae14d23a76779fdb5efdb36
+#: 37c709e2e7784efbaff5b47b6b2b74ed 3cc597ff3c7340358902414ed0ac9ae3
+#: 3dbeee3be038460fbd180341b24c00ee 3febf4011fc442559be75456f6c4db64
+#: 411ad778627a4d279035def8d06110c2 475dfd1c8e064ba9af5c777bd72d4114
+#: 4854b2928c0d40f2a52338ef90841458 4b1725f5750c4da59b520c797fd02dc2
+#: 4ca95896f319400685e548eb5208489e 4d88ae4913684ac088418effa2a6a352
+#: 50b25502c69f43a899fd92ae87c7a245 520e55d9bc5f4817ac0b840e6616c48d
+#: 52a3425dbabb41fa8d2fcb9e9e915fdc 52cd7853cbe5462a868dc7ef7ee44970
+#: 545871cf6edf4244ad42fa9ae4e6cf81 586af71be91143879158d31fd2cf3d7b
+#: 647e4415399a4838bd47fb1ab469b901 64f48b6573364155a37feab626a076c0
+#: 678f0d89caaf4794a1858764d5ac812d 6a6876d6df184ae292e4461474aa1789
+#: 6cd5e2dd9141400c9f990d3d144015b0 6e953ee05a684aa0a9afd2b454d39f50
+#: 727b83a127ee4c39ac324562f79a873e 7679e0b004b34ccc9a06cf7924ba66d9
+#: 7ce1160a04cc47bfa26b3ab6bd684477 7ce72ae457324c53aeb261514c18788f
+#: 805bf58c6ce143d094453ba45679fe9d 82765ab21fdc45d4887f42b8b760e405
+#: 8324c2e18b5447e686297419d0c5c3ef 850bfa3a425844fc9a531bcb3e558482
+#: 8515e580af734e17822a41a0c3f45d80 867854343e6b4aa6b5706a53170e50cc
+#: 87322172d82d42ffbe07b308778c563c 87a3025739dc4c33bad7ef6d0b5643a4
+#: 8885c2f161f64a6f88a9089631b3dd14 88f027599adb432dbec09d1d6ca5d9c2
+#: 8e07941f0a914cc2ab758c20401dc5b6 8f34456fc56e4bf58a96ef70e7659757
+#: 927136b8eb3d4f56a6aa2ab1a70ad440 94a02c16f2b540ff8856891a7f716157
+#: 95687e5ce6ce4af3ae06dd9cc3319c67 a55ee6eb7ea44a4d9d2747814cd80b2d
+#: a64066cadd234b769d5f4117761464dc a9bfe7fc6c6e460aa46da9284593f8ef
+#: b216f28f48754c37921cf53a242c69f1 b2b13ba021734a9eaab98ff3daefb145
+#: b2fc74fab934431caea7380e9524dc2f b6e342569d414821a7d7b52266c2dd9f
+#: bd3c61d0b1994c248106c8ead3b9368f be2115d678be447a9655a96ce3a66601
+#: bea4eac827f44707bb4bd63953e113ed c015876d3c61459ba698dc9dbc256920
+#: cf2efd6c43af4dfc8a4aaa662367f76b cf5966e422d241d49131cb50e59b67d9
+#: d2dc33c80a8c4dc6b5791de14dd1edc1 d5a6eab95d334d82ba019b952ba7de66
+#: d9ab6da38b224bdeb33146539ce8dd6e dfbcefa530ea474c9a436857d2de0732
+#: e9c43f6f227a4469b34a25c3c08eec89 e9eb55048b8d405085c42a2b6f0fc31a
+#: efd19ecd58fd49dea5752b3ea657cc48 f175226351d0402987bd709f8571a9b6
+#: f22b1d9302cb488ca9d89c4cf8f9e086 f7998e4c7f524b98ab5baea9a0177b48
+#: f86084f683e74fcbbc16130da75637f0 fc94e03600fb408984e826a245253237
+#: ffa21cb22c644c54a63b00dfbb29134b
 msgid "Returns"
 msgstr ""
 
-#: 4be602270e4e4eebb0cd177292842835 findfmt.models.FileInfo.to_dict:5 of
+#: e9ae3f4d89ea4665aec017c5cce7516e findfmt.models.FileInfo.to_dict:5 of
 msgid ""
 "Dictionary mapping attribute names to serialized values. If the path "
 "contains surrogate escapes (non-UTF-8 bytes), a 'path_bytes' entry is "
 "also included containing the raw byte values."
 msgstr ""
 
-#: 91a0d78b893e4edcb717ce292c51493f findfmt.models.SortKey:1 of
+#: 1a01868580e545abbeb93083fb1e041e findfmt.models.SortKey:1 of
 msgid "Sort criteria keys for directory traversal."
 msgstr ""
 
-#: 40494f516c5e443c9508cbf69fd5fb81 findfmt.models.TraversalConfig:1 of
+#: 0bcaaf57398642d2ab54e9e94141e536 findfmt.models.TraversalConfig:1 of
 msgid "Configuration options for repository traversal and format filtering."
 msgstr ""
 
-#: 073152019f3c450cb8cf3234e41a67c6 findfmt.models.TraversalConfig:3 of
+#: 63c348363e384149bf3bc16ff2f2f362 findfmt.models.TraversalConfig:3 of
 msgid "Roots from which to begin file discovery."
 msgstr ""
 
-#: ee8a8e9731a142e88be0e4bbb65fbde1 findfmt.models.TraversalConfig:5 of
+#: c59a9639b677432fa96360aaf61e1f94 findfmt.models.TraversalConfig:5 of
 msgid "Tags that files must have to be included."
 msgstr ""
 
-#: 1662bd12ca8a4b0abbb50580e33cc595 findfmt.models.TraversalConfig:7 of
+#: b5a44791066340cb9666ae03343b76b3 findfmt.models.TraversalConfig:7 of
 msgid "Tags that disqualify a file from inclusion."
 msgstr ""
 
-#: 37580446caac420fa025c41cfd8ab68c findfmt.models.TraversalConfig:9 of
+#: eae13bb9d9224a60b85a80d46279b336 findfmt.models.TraversalConfig:9 of
 msgid "If True, file must match all include_tags; if False, any tag."
 msgstr ""
 
-#: 8803e91960df4bf1afd094ceab8c67a3 findfmt.models.TraversalConfig:11 of
+#: ddd491c25f53440ba305433352346a33 findfmt.models.TraversalConfig:11 of
 msgid "Substring or interpreter name required in shebang."
 msgstr ""
 
-#: 8b79a7b8669d47f7b0ed1970fded8a56 findfmt.models.TraversalConfig:13 of
+#: 8c49b02a47614e5b8d0709cb5d7e68de findfmt.models.TraversalConfig:13 of
 msgid "Whether to ignore paths matched by gitignore rules."
 msgstr ""
 
-#: 56329bbb8cae4049981a0fe96c339ca5 findfmt.models.TraversalConfig:15 of
+#: 2367ae0ac8f34144a13e58856f22f049 findfmt.models.TraversalConfig:15 of
 msgid "External gitignore file path to apply across traversal scope."
 msgstr ""
 
-#: 91f752ca968e4c7db3e4027dca7edb21 findfmt.models.TraversalConfig:17 of
+#: fca5281cbfe941a19654507aeb6dfda4 findfmt.models.TraversalConfig:17 of
 msgid "Whether to inspect hidden files and directories."
 msgstr ""
 
-#: 5ac2847920d5424f81abcb14bf1e6998 findfmt.models.TraversalConfig:19 of
+#: e774b2c9400747739f82ef7cc7182867 findfmt.models.TraversalConfig:19 of
 msgid "Whether to resolve and traverse symbolic links."
 msgstr ""
 
-#: 04fa1aeb4d9047b8990e0ed813e9cd80 findfmt.models.TraversalConfig:21 of
+#: 9821a83a5a3a42feb4f223d43b612cce findfmt.models.TraversalConfig:21 of
 msgid "Whether to list directories only, suppressing file entries."
 msgstr ""
 
-#: 85d79b8532d64191a8eb7781798faa55 findfmt.models.TraversalConfig:23 of
+#: 04c713570d65429f9ba23ccb9e1aa51b findfmt.models.TraversalConfig:23 of
 msgid "Whether to confine traversal to the root filesystem device."
 msgstr ""
 
-#: f03a9b29161b407f893834342070d580 findfmt.models.TraversalConfig:25 of
+#: ae19d548ddc24894ae5108bdf32232b1 findfmt.models.TraversalConfig:25 of
 msgid "Maximum directory descent depth, or None for unlimited."
 msgstr ""
 
-#: 17dbd2f5b39a4df6b0636709446e1598 findfmt.models.TraversalConfig:27 of
+#: 17c41355c28c44f4a2d09db67d2d65c3 findfmt.models.TraversalConfig:27 of
 msgid "Maximum directory entries threshold before skipping descent, or None."
 msgstr ""
 
-#: 536fd9c9a6024c66b74defa6e50c1ac6 findfmt.models.TraversalConfig:29 of
+#: c3c3b5c2c48f42edb54d62de4daf2e04 findfmt.models.TraversalConfig:29 of
 msgid "Whether to prune empty directories or directories with no matching files."
 msgstr ""
 
-#: 760300c6d1b14fb1a7e82e5cca9a2555 findfmt.models.TraversalConfig:31 of
+#: 8c089bcb71a548b7837288e7480f14ca findfmt.models.TraversalConfig:31 of
 msgid "Wildcard/glob patterns for including files (-P)."
 msgstr ""
 
-#: 04d0fb9d315c471496da578037044c85 findfmt.models.TraversalConfig:33 of
+#: ec263173cb474f4ba33b7fcde15366d9 findfmt.models.TraversalConfig:33 of
 msgid "Wildcard/glob patterns for excluding files (-I)."
 msgstr ""
 
-#: f07511d9e98041c9a0a11687832362b8 findfmt.models.TraversalConfig:35 of
+#: 78a2d68572974ad1ab36c3975b480a32 findfmt.models.TraversalConfig:35 of
 msgid "Whether pattern comparisons are case-insensitive."
 msgstr ""
 
-#: 6245c2020fb146ca90eae4d5ae34996b findfmt.models.TraversalConfig:37 of
+#: a67c0e24b7ef45b78b52db255865d172 findfmt.models.TraversalConfig:37 of
 msgid "Whether directory names are matched against patterns and inherit."
 msgstr ""
 
-#: 6dd3660f2c1b41c283d201c7ce323ac7 findfmt.models.TraversalConfig:39 of
+#: 34ac8d2583d048828bb4b930be34f5b8 findfmt.models.TraversalConfig:39 of
 msgid "Whether to output relative paths rather than absolute."
 msgstr ""
 
-#: 815788c7478c469fb5a5a6da985ec653 findfmt.models.TraversalConfig:41 of
+#: 9d265e8322d34792910ea81fbd76a818 findfmt.models.TraversalConfig:41 of
 msgid "Whether to prepend input search path prefix to relative paths."
 msgstr ""
 
-#: f44855d8e31f42b2b15a353b0ca7f950 findfmt.models.TraversalConfig:43 of
+#: b14ff96ff1e84bba9063f6147774d2cb findfmt.models.TraversalConfig:43 of
 msgid "Whether to delimit output paths with NUL bytes (\\0)."
 msgstr ""
 
-#: 9858bf99324b41bc8abf996782880c15 findfmt.models.TraversalConfig:45 of
+#: 809bb51ebb554b188fc26e804b21b59f findfmt.models.TraversalConfig:45 of
 msgid "Whether to print identified tags alongside file paths."
 msgstr ""
 
-#: 721e3a0af9cc4374bb9639025fa7840c findfmt.models.TraversalConfig:47 of
+#: 5a3f6fa0baaa4c6485798ceadfbaab0d findfmt.models.TraversalConfig:47 of
 msgid "Whether to output summary statistics of matches."
 msgstr ""
 
-#: 2850511f019a4254bae17054e5d80dff findfmt.models.TraversalConfig:49 of
+#: 51c7618fcff4432ea58ffe0fc4614952 findfmt.models.TraversalConfig:49 of
 msgid "Requested output serialization format."
 msgstr ""
 
-#: 80cb12fe946744998e8b265b701b9faa findfmt.models.TraversalConfig:51 of
+#: 8d94b0e0279f4bc580903e0aa03a3f9a findfmt.models.TraversalConfig:51 of
 msgid "Criterion for ordering directory traversal entries."
 msgstr ""
 
-#: 13fe8a9feb9d44c6bb48fda915af115b findfmt.models.TraversalConfig:53 of
+#: fb821f1c72974f2eba7ac2c05d0f9f7d findfmt.models.TraversalConfig:53 of
 msgid "Whether to invert the active sort order."
 msgstr ""
 
-#: 5892e065bf0846c0885fa17df45e3ba3 findfmt.models.TraversalConfig:55 of
+#: 450e7a83b5534b96b32695bac3e2754b findfmt.models.TraversalConfig:55 of
 msgid "Whether to list directories before files within directory levels."
 msgstr ""
 
-#: 2dde4405968b4a81a7eaf594a142483d findfmt.models.TraversalConfig:57 of
+#: f0cbdb4a75884d7494dd9ff38fcb57bb findfmt.models.TraversalConfig:57 of
 msgid "Whether to list files before directories within directory levels."
 msgstr ""
 
-#: 4b7fd65ff00b4d039bed8bc17018325f findfmt.models.TraversalConfig:59 of
+#: 04b6fdfc3aa14242a7876fc2614bcdaa findfmt.models.TraversalConfig:59 of
 msgid "Input file path or '-' for stdin to ingest directory structure from."
 msgstr ""
 
-#: 07826064dc134628b8f462ad91a35406 findfmt.models.TraversalConfig:61 of
+#: 97fb943f2c494eb8b846b9e413e04c98 findfmt.models.TraversalConfig:61 of
 msgid "Whether to enforce extension-only classification without disk access."
 msgstr ""
 
-#: 26cb6149cc16462e9de7de918134623b findfmt.models.TraversalConfig:63 of
+#: e3a79e8434084ac0be83ce3741e44480 findfmt.models.TraversalConfig:63 of
 msgid "Whether to allow --from-file entries that resolve outside the root."
 msgstr ""
 
-#: 60b64854f4064144a5fb96650960651e findfmt.models.TraversalConfig:65 of
+#: 5d2838133f6e400eb611045d69096953 findfmt.models.TraversalConfig:65 of
 msgid "Whether to display file permissions in ls -l format."
 msgstr ""
 
-#: 3d0b3cf48c284a42a98ffd224e7f5c60 b50a1a9b585540928ae44f4b8484e313
+#: 9e89c4901df848d88794323e8779cae2 c0c3f69da9a9474593b1688f9038d9e7
 #: findfmt.formatters.text.TextFormatter.__init__:7
 #: findfmt.models.TraversalConfig:67 of
 msgid "Whether to display file owner username or UID."
 msgstr ""
 
-#: 331a2a2047fe4fc4929559276f9e9520 6d815dab87544a6fb2d76388618bf754
+#: 4743845e2aab4911bb4758870f4b7803 f3ba1d60cc724a5cb31425113fbf874f
 #: findfmt.formatters.text.TextFormatter.__init__:8
 #: findfmt.models.TraversalConfig:69 of
 msgid "Whether to display file owner group name or GID."
 msgstr ""
 
-#: 768dcbbaa8b04ce38ad650a64e761c5c findfmt.models.TraversalConfig:71 of
+#: 8bca5c83b93c4c9d99b0fed4e16e558d findfmt.models.TraversalConfig:71 of
 msgid "Whether to display filesystem inode numbers."
 msgstr ""
 
-#: 55c1b2e9d4f54bc7a759a28e9674b281 findfmt.models.TraversalConfig:73 of
+#: f3fd62333aa1462697b19d2f14d0d485 findfmt.models.TraversalConfig:73 of
 msgid "Whether to display filesystem device numbers."
 msgstr ""
 
-#: 18abca9b475a45d6b0fc6edbbff1182b findfmt.models.TraversalConfig:75 of
+#: 35bca33b56fc4ec397b7fab010fc8b3e findfmt.models.TraversalConfig:75 of
 msgid "Whether to display file size in bytes."
 msgstr ""
 
-#: 1ee60a58530e4135bf802cda0b774ad7 findfmt.models.TraversalConfig:77 of
+#: a3dcaa3b0d61468eb79687440187fb0e findfmt.models.TraversalConfig:77 of
 msgid "Whether to format sizes using binary units (powers of 1024)."
 msgstr ""
 
-#: 0de5e33e499740c881667a5ab4d8019b findfmt.models.TraversalConfig:79 of
+#: 5460599f2a5745c3b2c09312ead60ea0 findfmt.models.TraversalConfig:79 of
 msgid "Whether to format sizes using SI metric units (powers of 1000)."
 msgstr ""
 
-#: 1544e370349c4823a4e27b3df7461198 5207135de2e9491b88c103aac823ac14
-#: bd1c53a159874296b52878697a84058e
+#: 4aec218f417a42f6981383b15cab5d81 a0034c8679154d798313e4b9553609fc
+#: da8eea9c6d7c423d90f471c76371c4bc
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:20
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:13
 #: findfmt.models.TraversalConfig:81 of
 msgid "Whether to accumulate recursive directory disk usage."
 msgstr ""
 
-#: 5e9e0e4fe88547dca92e89d3c4405c1c 5f26944a655647389267719839fbf801
+#: b78abdb283794de9be7b8e2ad5cf2285 f22b35b052b24ae0abd59cbeb78c0a5d
 #: findfmt.formatters.text.TextFormatter.__init__:14
 #: findfmt.models.TraversalConfig:83 of
 msgid "Whether to display file modification date/time."
 msgstr ""
 
-#: ab086a331d26467b9317293734a36b8a findfmt.models.TraversalConfig:85 of
+#: 9a816a2e79334901829fc03e97c3d35e findfmt.models.TraversalConfig:85 of
 msgid "Whether to display inode status change date/time."
 msgstr ""
 
-#: 0458e37e739b4330811d52128e0dea35 8a67e34b903f4a7d84f266cb6aabe1aa
+#: 5d513389d9b44a5192fad27aad0911b2 836e5962f345493a9f5edce6ad40d506
 #: findfmt.metadata.format_metadata_parts:14 findfmt.models.TraversalConfig:87
 #: of
 msgid "Optional strftime format string for timestamps."
 msgstr ""
 
-#: 9efa31c962954f38b7c9bd3d9e281b8c findfmt.models.TraversalConfig:89 of
+#: 3bb327748f1648a8a3f4769ea81d944a findfmt.models.TraversalConfig:89 of
 msgid "Whether to append file classification indicators."
 msgstr ""
 
-#: 1396c51f0e5846a5914ceb62c3f4d318 findfmt.models.TraversalConfig:91 of
+#: 5d7732b8032a44b1a7dffc9911e914ab findfmt.models.TraversalConfig:91 of
 msgid "Whether to mask non-printable characters as '?'."
 msgstr ""
 
-#: ee99f8fe749e44b0b139c33aecfcb779 findfmt.models.TraversalConfig:93 of
+#: c4fb19543bff45d5afb0dd73a492c609 findfmt.models.TraversalConfig:93 of
 msgid "Whether to print non-printable characters verbatim."
 msgstr ""
 
-#: 4ab6067381e34f4c82c0ca720da460a2 findfmt.models.TraversalConfig:95 of
+#: fa52bd85e5154c1482c4268ee73360b4 findfmt.models.TraversalConfig:95 of
 msgid "Whether to enclose filenames in double quotes with backslash escaping."
 msgstr ""
 
-#: a4d2a7f26ead47fc8b02ca88cbdc366b findfmt.models.TraversalConfig:97 of
+#: bc581bdc93964f0bafca788e1c46e41b findfmt.models.TraversalConfig:97 of
 msgid "Optional base URL prefix for HTML hyperlinks."
 msgstr ""
 
-#: 53ae3897609146f89b75da8130410ca2 findfmt.models.TraversalConfig:99 of
+#: 12a5dc44f28945b9a1d60a23efd25657 findfmt.models.TraversalConfig:99 of
 msgid "Optional path to HTML fragment file prepended to directory listing."
 msgstr ""
 
-#: e38ee54b9c2e4932a864f044b2c1f28f findfmt.models.TraversalConfig:101 of
+#: e40e1644a95249d8be0a54bd31fd9ea9 findfmt.models.TraversalConfig:101 of
 msgid "Optional path to HTML fragment file appended to directory listing."
 msgstr ""
 
-#: 05ea4c0346e841d3a63c1be26f949d85 findfmt.models.TraversalConfig:103 of
+#: e50334101a6e4113b2ccab6d70b9dd81 findfmt.models.TraversalConfig:103 of
 msgid "Document title and heading for HTML output."
 msgstr ""
 
-#: 5c81d6b8dc324af19e9006737620086e findfmt.models.TraversalConfig:105 of
+#: e670f3ba9c354fd898b8e8f2d142b61f findfmt.models.TraversalConfig:105 of
 msgid "Whether to suppress hyperlinks in HTML mode."
 msgstr ""
 
-#: 45705fae71a7432cb05593d9e4c5ee71 findfmt.models.TraversalConfig:107 of
+#: 6b8a029cf140497387e435ab1e34e683 findfmt.models.TraversalConfig:107 of
 msgid "Whether XML output format flag is active."
 msgstr ""
 
-#: e0265b4ef2aa40da946152a7a6cbc21b findfmt.models.TraversalConfig:109 of
+#: f22cd167f9504b0780a7dce23297c016 findfmt.models.TraversalConfig:109 of
 msgid "Whether to emit OSC 8 terminal hyperlinks for paths."
 msgstr ""
 
-#: a5a51473c55c4adcae54a84a03dd6347 b141bd8cab824c30863477a838967d21
+#: 53c215397278419f87095ca4c12b0500 a0a46d89aa0142cea4645544a5f542a9
 #: findfmt.formatters.text.TextFormatter.__init__:23
 #: findfmt.models.TraversalConfig:111 of
 msgid "URI schema for terminal hyperlinks."
 msgstr ""
 
-#: 52409692a08f4ffeb7756b9b8abdab15 c8871718dddd4c4191c5c303532218de
+#: 971516b433a94db684a44ad9fd2bcddd e742dcc96e864bd789e4489d9dd34ae4
 #: findfmt.formatters.text.TextFormatter.__init__:24
 #: findfmt.models.TraversalConfig:113 of
 msgid "Optional URI authority component for terminal hyperlinks."
 msgstr ""
 
-#: 307c576ee5674b2383a88602d2fc8888 findfmt.models.TraversalConfig:115 of
+#: 235ef2629247460eb540a503f63600c8 findfmt.models.TraversalConfig:115 of
 msgid "Whether to neutralize spreadsheet formula injection in CSV/TSV output."
 msgstr ""
 
-#: b3506f4f7221443c882cddf3d8d4b89e findfmt.models.TraversalConfig:117 of
+#: cd530fb97dbe4bd9a60b2ae170f40342 findfmt.models.TraversalConfig:117 of
 msgid "Optional locale string for translations and formatting."
 msgstr ""
 
-#: 865786d2d430421f82df57a91c99f202 findfmt.models.TraversalConfig:119 of
+#: cc9c971dd09b421fa85307dd80c0a9f8 findfmt.models.TraversalConfig:119 of
 msgid "Ordered priority chain of file classification backend names."
 msgstr ""
 
-#: 19ff19991403446fb7aeb43402228bc4 findfmt.models.TraversalConfig:121 of
+#: 7b1e916edeac425aacc661503e6eedda findfmt.models.TraversalConfig:121 of
 msgid "Optional Tier 4 Python classifier hook evaluated first."
 msgstr ""
 
-#: ../../source/api/findfmt.md:14 eaa8e835b97d488190bf23bb24fb851c
+#: ../../source/api/findfmt.md:14 b3973affb7d64b2c90e64fdab94e6c4c
 msgid "2. File Classifier (`findfmt.classifier` & `findfmt.classifiers`)"
 msgstr ""
 
-#: 51ea0686dd384e258f7fe344b03e4641 findfmt.classifier:1 of
+#: 4d5fcc29e0d14468b8de16aac4d027cd findfmt.classifier:1 of
 msgid "File classification and content analysis engine."
 msgstr ""
 
-#: ed85c4e4e21f487bbdb00e73c6f840d7 findfmt.classifier.classify_file:1 of
+#: ba85364eea964fb1af2b54134cdb3c55 findfmt.classifier.classify_file:1 of
 msgid ""
 "Classify a file path via the configured backend priority chain and "
 "optional Tier 4 hook."
 msgstr ""
 
-#: 0edf620d314a421db989320bd6f66885
+#: 40cbfec79cb84eb3b2da728ac88c053b
 #: findfmt.classifiers._inspection.compute_relative_prefix:1 of
 msgid "Compute relative prefix from an input root path."
 msgstr ""
 
-#: 9fb91b74ffad47c98e180a615447bc09
+#: 805e12f478fa47feab53d6d668509a53
 #: findfmt.classifiers._inspection.compute_relative_prefix:3 of
 msgid "Target search root path."
 msgstr ""
 
-#: 53df1b0973b84255b010663bd628e021
+#: 8f5c443af2b6481fbec22ae4f1947b86
 #: findfmt.classifiers._inspection.compute_relative_prefix:5 of
 msgid "Relative Path prefix to prepend, or None if no prefix is needed."
 msgstr ""
 
-#: fcb86ed62ecc4413a77b4305adde8c68
+#: 00448e01c22b46fdb050bc80cad69179
 #: findfmt.classifiers._inspection.extract_shebang:1 of
 msgid "Extract the shebang interpreter from the top of an executable file."
 msgstr ""
 
-#: 198414d089bb47e69d5ac00f0cf72b22
+#: d8393a2dca05437e82b2f274f43f4fdc
 #: findfmt.classifiers._inspection.extract_shebang:3 of
 msgid ""
 "Opens the target path using non-blocking I/O (``O_NONBLOCK``) and "
@@ -531,149 +532,149 @@ msgid ""
 "block."
 msgstr ""
 
-#: 06f3de0544fe47e48c14df686aa50d7a
+#: cabb9c038b61460591c6a01486bf3d5d
 #: findfmt.classifiers._inspection.extract_shebang:6 of
 msgid "Path to the target file."
 msgstr ""
 
-#: 04f89c3066604c4486860b6c79c6e006
+#: d5546334ea004fd582b9d10d9179b13e
 #: findfmt.classifiers._inspection.extract_shebang:8 of
 msgid "The raw shebang line string if present and readable, or None."
 msgstr ""
 
-#: 692cf4f892d64d9ea270d5aacfe5dcf3
+#: 5f808bea36314f3ca8fea244c03dbc96
 #: findfmt.classifiers._inspection.extract_shebang_from_buffer:1 of
 msgid "Extract shebang interpreter line from a pre-read file buffer."
 msgstr ""
 
-#: d773dc1db1b44ebe857d4ae23a948605
+#: 17b43c1d028d4252a0ea905c6f99627c
 #: findfmt.classifiers._inspection.extract_shebang_from_buffer:3 of
 msgid "Initial bytes read from the file."
 msgstr ""
 
-#: 564e5a006555448ea622665c27149f70
+#: b65358b702384fc0891d7a40bf0ecf48
 #: findfmt.classifiers._inspection.extract_shebang_from_buffer:5 of
 msgid "The raw shebang line string if present and valid, or None."
 msgstr ""
 
-#: 6a8210f69cde4240bd0e7900f80d912b findfmt.classifier.get_known_tags:1 of
+#: 407d90e61cf34123900e3b7db04e9303 findfmt.classifier.get_known_tags:1 of
 msgid "Retrieve all known format and type tags recognized by the engine."
 msgstr ""
 
-#: 030696ba9d1e48b585b7fbe093af4067 findfmt.classifiers:1 of
+#: 0db91a806cd944d88dab1884b32b4546 findfmt.classifiers:1 of
 msgid ""
 "Pluggable file classification backends, protocol types, and Tier 4 "
 "registry (#112)."
 msgstr ""
 
-#: 20d81f35eff4406e9415866b364c1663
+#: 24283e8e76604263a06a6a8ccca06526
 #: findfmt.classifiers.protocol.ClassificationOutcome:1 of
 msgid "Result returned by a single stage in the classifier priority chain."
 msgstr ""
 
-#: 6b7ed692c6bb41f2832b1e622e62cd91
+#: 5b8b5088840e422b9c83dc5117d3db7b
 #: findfmt.classifiers.protocol.ClassificationOutcome:3 of
 msgid "True when this backend resolved the file and short-circuits the chain."
 msgstr ""
 
-#: 96810f6fd5264a1faa88e50c416d930f
+#: f613db5d29a246838dc3d01b55f14a57
 #: findfmt.classifiers.protocol.ClassificationOutcome:5 of
 msgid "Format, structural, and MIME tags contributed by this stage."
 msgstr ""
 
-#: e21e876d9395432cb39ada1cf4076393
+#: bb3e55b3ee4542b7bd397dd37da3c737
 #: findfmt.classifiers.protocol.ClassificationOutcome:7 of
 msgid "Detected MIME type (``type/subtype``) when resolved, else None."
 msgstr ""
 
-#: 47a12239a5b94f2ebe84acfbc654c9f4
+#: d3dce906b536461ab5b3c045d8c2253b
 #: findfmt.classifiers.protocol.ClassificationOutcome:9 of
 msgid "Extracted ``#!`` interpreter line when inspected, else None."
 msgstr ""
 
-#: 09b217a7e7864edab9720ad85a32c3aa
+#: 9a59310f43b649d889ae2397d262d0d8
 #: findfmt.classifiers.protocol.ClassifierBackend:1 of
 msgid "Built-in file classification engine identifiers."
 msgstr ""
 
-#: 99eee1eb1cda496fbd2805d6aa7ce7e4
+#: b3505b9284dc43bd9559ecddd3660adb
 #: findfmt.classifiers.protocol.ClassifierContext:1 of
 msgid "Immutable metadata and lazy content handle passed to classifier backends."
 msgstr ""
 
-#: 838764b4c5b94295bdbfec78a2d8d5ec
+#: 52ee876d798047a18a8d072602957ccf
 #: findfmt.classifiers.protocol.ClassifierContext:3 of
 msgid "Target filesystem path under inspection."
 msgstr ""
 
-#: 3915d253d4364da38c449dd201668d76
+#: f75d68ece9ec4b2fb94cb5cdf7c69e7a
 #: findfmt.classifiers.protocol.ClassifierContext:5 of
 msgid "String representation of ``path`` for extension and MIME matching."
 msgstr ""
 
-#: e2f6c688b9084a43aeb406024ca204d8
+#: 64c114975da145e396169aa007b56dc2
 #: findfmt.classifiers.protocol.ClassifierContext:7 of
 msgid "Whether the path (or dereferenced symlink target) exists."
 msgstr ""
 
-#: a57430fdc8b144e8ad40817bb433bac8
+#: ed3bb2ec05e942c081949288d4647470
 #: findfmt.classifiers.protocol.ClassifierContext:9 of
 msgid "Whether the effective entry is a regular file."
 msgstr ""
 
-#: 0f29e9a61bfd40768ebb16daeb631c18
+#: a181adba8f8747c0b7544a95656ba8de
 #: findfmt.classifiers.protocol.ClassifierContext:11 of
 msgid "Whether the effective entry is a directory."
 msgstr ""
 
-#: b5db59fd0bfd4e6d9af21ef3ece9913e
+#: 626616c92a8b488fade9c5267fecd574
 #: findfmt.classifiers.protocol.ClassifierContext:13 of
 msgid "Whether the entry itself is a symbolic link."
 msgstr ""
 
-#: 65cdbd19984b47238d9ffbc5d824ed18
+#: 197b8d2bb79646e9a637048252351baf
 #: findfmt.classifiers.protocol.ClassifierContext:15 of
 msgid "Whether executable permissions or ``PATHEXT`` apply."
 msgstr ""
 
-#: 0f4b373ef16e45d3b3d65deb54a4099f
+#: fbf528f6ca224eb49b8a64de466aceaf
 #: findfmt.classifiers.protocol.ClassifierContext:17 of
 msgid "Whether symbolic links are being dereferenced."
 msgstr ""
 
-#: c4fc48af4f9749a99c21a9026388e583
+#: 62581a5331a74050ac7b3eb8f7805945
 #: findfmt.classifiers.protocol.ClassifierContext:19 of
 msgid "Destination string if ``is_symlink`` is True, else None."
 msgstr ""
 
-#: cfafbef28264494b89e7dd70fd2d995c
+#: 4e7fce987620459893843e3bc554a97e
 #: findfmt.classifiers.protocol.ClassifierContext:21 of
 msgid "Effective ``os.stat_result`` metadata when available."
 msgstr ""
 
-#: 25cad6894b504d43bbbee3e964613356
+#: 687adfb3da654e0996d5038094ae4678
 #: findfmt.classifiers.protocol.ClassifierContext:23 of
 msgid "Lazy non-blocking header reader ``(max_bytes) -> bytes``."
 msgstr ""
 
-#: adc27c4367c74e11817a3fc969ae1e92
+#: f76a670abbb84e709ac0afdb3cf3b2f5
 #: findfmt.classifiers.protocol.CustomClassifier:1 of
 msgid "Callable protocol for Tier 4 custom Python file classifiers (#112)."
 msgstr ""
 
-#: f3d5885f3cd24e669e4a1d35b0fbefd3
+#: 1266cd8633ec469a83aa21713c14e32d
 #: findfmt.classifiers.protocol.adjust_nt_tags:1 of
 msgid "Synchronize ``executable`` / ``non-executable`` tags on Windows platforms."
 msgstr ""
 
-#: ef5cc31523604440bba0fb10c20068e6
+#: 1d875ca9f1994b6492ff5b117696f0a8
 #: findfmt.classifiers.filetype_backend.classify_with_filetype:1 of
 msgid ""
 "Classify ``ctx`` via magic-number signatures from the non-blocking header"
 " buffer."
 msgstr ""
 
-#: 6274b4688e324a6b95d3896b0e1e9b14
+#: 8eac3d49af704092b5808acec4b7daa3
 #: findfmt.classifiers.filetype_backend.classify_with_filetype:3 of
 msgid ""
 "Reads at most ``FILETYPE_HEADER_BYTES`` (8 KiB) through "
@@ -686,14 +687,14 @@ msgid ""
 "file."
 msgstr ""
 
-#: 6505f149bd6c4cc9a53c0811b091fa11
+#: 54357b9f90504f1fb0948bbcaae07666
 #: findfmt.classifiers.mimetypes_backend.classify_with_mimetypes:1 of
 msgid ""
 "Classify ``ctx`` strictly from path extension via Python's stdlib "
 "``mimetypes`` module."
 msgstr ""
 
-#: 5cc2b7fb7f08485ea03f8da0167f72e9
+#: ebd436a97dba4135a74f213b05423467
 #: findfmt.classifiers.mimetypes_backend.classify_with_mimetypes:3 of
 msgid ""
 "Performs zero file-content disk reads (never invoking "
@@ -704,82 +705,125 @@ msgid ""
 "tiers can inspect the file."
 msgstr ""
 
-#: e656f208e37449e2b13341c2ad3df8f6
+#: aba2b440f3074aa7952786f585f422f0
+#: findfmt.classifiers.puremagic_backend.classify_with_puremagic:1 of
+msgid ""
+"Classify ``ctx`` via ``puremagic`` header/footer and deep container "
+"inspection."
+msgstr ""
+
+#: f5e0777d27864fa4b2a273dad8bd3029
+#: findfmt.classifiers.puremagic_backend.classify_with_puremagic:3 of
+msgid ""
+"Verifies regular-file status via non-blocking ``O_NONBLOCK`` + ``fstat`` "
+"before reading streams so named pipes (FIFOs) never block, falling back "
+"to ``ctx.read_header`` for synthetic in-memory contexts. Honors "
+"``PUREMAGIC_DEEPSCAN=0`` when callers opt out of deep container/text "
+"scanners."
+msgstr ""
+
+#: 5af6150303124bbabdf729521afe1314
 #: findfmt.classifiers.registry.clear_classifiers:1 of
 msgid "Remove all registered Tier 4 custom Python classifiers."
 msgstr ""
 
-#: 5f9053718a5b41669437a356939d2ff2
+#: 08859517cc5947aeba72f2f9112b53b1
 #: findfmt.classifiers.registry.ensure_classifier_chain_available:1 of
 msgid ""
-"Verify optional dependencies for every backend in ``classifiers`` are "
-"installed."
+"Verify optional dependencies and runtime versions for every backend in "
+"``classifiers``."
 msgstr ""
 
-#: 9d30018b3a29474399273a87d2ac7c0b
+#: be5e7b6865bd4178b0ce8dbcf390d703
 #: findfmt.classifiers.registry.ensure_classifier_chain_available:3 of
 msgid "Normalized sequence of classifier backend identifiers."
 msgstr ""
 
-#: ../../source/api/findfmt.md 17ab1ed3ef3240aebcd65f5c74ea6991
-#: 2d6d70a20fa141e09f2e9f3b246d653c 35a7f3b9e63c49209f1b5120aa8fc66e
-#: 66a00403aeef4d59a9646e3d43989fc5 6e2b827a6be54fb3914585094dde762d
-#: 6ff2ee9ecf95439bbc4caa9482f29d0d 76d5bfb423624f59b9bfc53c5f2d60a8
-#: af877eb60ad5474299ae6df8a95caece b8af04bc1da2471198082cc29af04df3
-#: dd9f6b66ced0449d86d0ecfbb398e842 ed27959f8f14415e80dce50bccd4f749
+#: ../../source/api/findfmt.md 0efce6874c214ca786b401d4da94e39c
+#: 2c94fe01c8f3451d86d9243c122a6b68 51605ad5eca94209ae16ebb1c38377f2
+#: 57027acc10a944029de4b1681954010e 75866c6124d54f20b3bcca8100b314ef
+#: 8e4aaa498cc34c05a6a0452fefc089b4 94d1f9c6d6f243cfab2d15cdebdccd66
+#: baa1b5b6a3ae4a71b0cc9b0752e4c922 cc9b8c7627c54cd7b7c1cdf4116b05f3
+#: d35b82d3ee4747009ed9fe5f791686fa d9c3c9298a5a48fa9e7bd0c46839e3ab
+#: f726815552ee47c7bc70a9fe78a97fe6
 msgid "Raises"
 msgstr ""
 
-#: de0c76addfe3448081d2bb628a07811d
+#: 26016e7d195644b79f88ae21d73c0809
 #: findfmt.classifiers.registry.ensure_classifier_chain_available:5 of
 msgid "When an optional backend extra is missing."
 msgstr ""
 
-#: 488c8872c0744b529deaebc65cbfdb9b
+#: 4d8ead88ccdc4512975a9a0dfafed159
+#: findfmt.classifiers.registry.ensure_classifier_chain_available:6 of
+msgid "When a backend requires a newer Python runtime."
+msgstr ""
+
+#: 89bcbdd653f542e6a788380a7b885730
 #: findfmt.classifiers.filetype_backend.ensure_filetype_available:1 of
 msgid "Import and return the optional ``filetype`` module, raising if missing."
 msgstr ""
 
-#: fe4ca100f2a14a9f94a8bd4ee0fa39ef
+#: 57c3c17b55b441628f36ba722a905b39
 #: findfmt.classifiers.filetype_backend.ensure_filetype_available:3 of
 msgid "Loaded ``filetype`` module satisfying ``_FiletypeModule``."
 msgstr ""
 
-#: 55fe44a9502e44dfb5d81e9ec1c5e692
+#: 857d3f59926c47098fcd628dd0957653
 #: findfmt.classifiers.filetype_backend.ensure_filetype_available:5 of
 msgid "When ``filetype`` is not installed or invalid."
 msgstr ""
 
-#: 07a948bfe0b14c9092ed22af5d2baf12
+#: ad088a8adfd04e86b12622a5091c4547
+#: findfmt.classifiers.puremagic_backend.ensure_puremagic_available:1 of
+msgid "Validate Python ``>=3.12`` and import the optional ``puremagic`` package."
+msgstr ""
+
+#: ad53580590224d35993b2e7877a0cc28
+#: findfmt.classifiers.puremagic_backend.ensure_puremagic_available:3 of
+msgid "Loaded ``puremagic`` module satisfying ``_PureMagicModule``."
+msgstr ""
+
+#: ad28ce099acd4d02bd638f67ba767d43
+#: findfmt.classifiers.puremagic_backend.ensure_puremagic_available:5 of
+msgid "When running on Python ``<3.12``."
+msgstr ""
+
+#: 2634244ddc2841e19f78ab588294a5dd
+#: findfmt.classifiers.puremagic_backend.ensure_puremagic_available:6 of
+msgid "When ``puremagic`` is not installed or invalid."
+msgstr ""
+
+#: 9bd41beb377f4a539f3fac7676c7b21a
 #: findfmt.classifiers.protocol.finalize_custom_outcome:1 of
 msgid ""
 "Merge baseline structural and lowercase MIME tags into a Tier 4 custom "
 "outcome."
 msgstr ""
 
-#: 9a091d419c7141339e003a8f6ed47089
+#: 6b56db7ef3c94cbb84515a9fe49419f2
 #: findfmt.classifiers.registry.get_available_classifier_names:1 of
 msgid ""
 "Return sorted identifiers of all built-in and registered custom "
 "classifiers."
 msgstr ""
 
-#: a2f3b559b0374349b7677b54e2b9bd4d
+#: 14af4ff80cd14ad1bdd7a4f0b633565b
 #: findfmt.classifiers.registry.get_custom_classifier:1 of
 msgid "Look up a registered Tier 4 custom classifier by name, or return None."
 msgstr ""
 
-#: 8860eb6e2f39479991bab24a065556da
+#: 7e20a92706ae45bca87f9a4432dfecbb
 #: findfmt.classifiers.registry.get_registered_classifiers:1 of
 msgid "Return a shallow copy of currently registered Tier 4 custom classifiers."
 msgstr ""
 
-#: d648cda57cd149bc83fed983664ba6b3
+#: a6935276ad01421fa4ba8efedda712ea
 #: findfmt.classifiers.registry.has_python_only_classifiers:1 of
 msgid "Return True when Tier 4 Python hooks or Python-only backends are active."
 msgstr ""
 
-#: 8e5a0a36715a4a3da7b6df75f92471b2
+#: 171ff3a05f8943ad9ab71500f51f2f80
 #: findfmt.classifiers.protocol.mime_tags_for_type:1 of
 #, python-brace-format
 msgid ""
@@ -787,617 +831,617 @@ msgid ""
 "or an empty set."
 msgstr ""
 
-#: 51a3d6a2860f4644b78fca65eb11872f
+#: 336574d3c12f41c1ba65c0ebf26c632d
 #: findfmt.classifiers.registry.normalize_classifier_chain:1 of
 msgid ""
 "Validate, normalize, and deduplicate a classifier backend or priority "
 "chain."
 msgstr ""
 
-#: c88f88d39e1e461aa24c451d7cdb6267
+#: 87730545d5434135a7c4183f4dc0bfab
 #: findfmt.classifiers.registry.normalize_classifier_chain:3 of
 msgid "Optional classifier name, comma-separated chain, or iterable of names."
 msgstr ""
 
-#: 40419411b4324778aadb16169b652f4c
+#: d0080d18692740e8956e77dac4cfc6ac
 #: findfmt.classifiers.registry.normalize_classifier_chain:5 of
 msgid ""
 "Ordered tuple of unique lowercase classifier names (defaults to "
 "``('identify',)``)."
 msgstr ""
 
-#: db6bc5a2a26c4e0f87fd164de50dece1
+#: 4bc585d309514c079ad09ce628a5885c
 #: findfmt.classifiers.registry.normalize_classifier_chain:7 of
 msgid "When an empty chain or unknown backend name is supplied."
 msgstr ""
 
-#: 0073911e958346c7917fcc321eb8969d
+#: cb05fa00d4d245d89afc796396d8e4e3
 #: findfmt.classifiers.registry.register_classifier:1 of
 msgid "Register a Tier 4 custom Python classifier under ``name``."
 msgstr ""
 
-#: 6c4b42f9cd344fbc9d613e1fb3e6b04f
+#: 49767ec482a9401f8d63a4a6e460ee1a
 #: findfmt.classifiers.registry.register_classifier:3 of
 msgid "Case-insensitive identifier for the custom classifier."
 msgstr ""
 
-#: bbbb536c8a5f42f8b695e32c34b91d5e
+#: 9db28fb8c1d04c6aa85f5352119d3cc5
 #: findfmt.classifiers.registry.register_classifier:4 of
 msgid "Callable accepting a ``ClassifierContext`` and returning an outcome."
 msgstr ""
 
-#: a77ceee69996411d8efd4f4aec7f39de
+#: c1e157cdd7174698ba7505198610070c
 #: findfmt.classifiers.registry.register_classifier:5 of
 msgid "Whether to overwrite an existing custom classifier with the same name."
 msgstr ""
 
-#: 8e5fd30311a94c299999ffddb848205e
+#: 143737c5a396448ab04ca8505584becf
 #: findfmt.classifiers.registry.register_classifier:7 of
 msgid "Normalized lowercase classifier name."
 msgstr ""
 
-#: 7df00877e1d4439a85377cca621c54ff
+#: 83710eead0ff401c90e634651e421fa8
 #: findfmt.classifiers.registry.register_classifier:9 of
 msgid "If ``classifier`` is not callable."
 msgstr ""
 
-#: e5713d0303db4772b2d3e5a2f6d8f4a3
+#: 70a44620ee034ca8a57b2f40257d8062
 #: findfmt.classifiers.registry.register_classifier:10 of
 msgid ""
 "If ``name`` is empty, collides with a built-in backend, or is already "
 "registered."
 msgstr ""
 
-#: 5d52a20accc64bd0ba0df2a0a70d075f
+#: fe91ea86ef994f04aaeda488a448d3f6
 #: findfmt.classifiers.protocol.structural_file_tags:1 of
 msgid ""
 "Compute baseline structural tags (``file``, ``executable``, ``symlink``) "
 "without content IO."
 msgstr ""
 
-#: f878e3ce463045a895ea41c3d6479a87
+#: fdb5098b40b645148c0445196696bceb
 #: findfmt.classifiers.registry.unregister_classifier:1 of
 msgid "Remove a previously registered Tier 4 custom classifier by name."
 msgstr ""
 
-#: 96e97646bf374984ab965b11e1dee09e
+#: 7929733d0f1b4ae7a9ac06c126124e82
 #: findfmt.classifiers.registry.unregister_classifier:3 of
 msgid "True if a registered classifier was removed, False otherwise."
 msgstr ""
 
-#: ../../source/api/findfmt.md:28 a32f870110a34d5fb9838276129f9c62
+#: ../../source/api/findfmt.md:28 f8ee963651a24d35b7d796e79278e1a5
 msgid "3. Filesystem Metadata (`findfmt.metadata`)"
 msgstr ""
 
-#: 83ed936ef92044e18da4768b09d3cb9b findfmt.metadata:1 of
+#: 417bd28dfeb042e9b3ae58766e1db4d0 findfmt.metadata:1 of
 msgid "POSIX filesystem metadata extraction and caching utilities."
 msgstr ""
 
-#: 7ece8e19149a4d2ea4d9e449dabae4af findfmt.metadata.clear_metadata_cache:1 of
+#: abf10b2b7006431488db83e26bd72910 findfmt.metadata.clear_metadata_cache:1 of
 msgid "Clear in-memory caches for user and group name lookups."
 msgstr ""
 
-#: 93294aedfa1744f6aa956c07f333d719 findfmt.metadata.extract_metadata:1 of
+#: 31469c0833924f878c8cb5cd018b47c0 findfmt.metadata.extract_metadata:1 of
 msgid "Extract POSIX permissions, ownership, and filesystem identifiers safely."
 msgstr ""
 
-#: 701d2f1bdb814d1da6fa66637c25807f findfmt.metadata.extract_metadata:3 of
+#: 8b0f433966ee41b3b67953a086a44954 findfmt.metadata.extract_metadata:3 of
 msgid "Standard library stat_result or None if stat failed."
 msgstr ""
 
-#: 41f4d45175c049aa9a58c21fe5cca7c6 findfmt.metadata.extract_metadata:5 of
+#: a49de806f7b84eeaad12f1e2690e779a findfmt.metadata.extract_metadata:5 of
 msgid "Tuple of (permissions_str, owner_user, owner_group, inode, device)."
 msgstr ""
 
-#: 92c2b3040b6445eaaac031d18eeb0b4f findfmt.metadata.format_metadata_parts:1 of
+#: c7a7b6b045f74885b804cd52901ca33c findfmt.metadata.format_metadata_parts:1 of
 msgid "Format active POSIX metadata fields into string representations."
 msgstr ""
 
-#: 2513f319cc6e4478a236c28d5c87ab81 findfmt.metadata.format_metadata_parts:3 of
+#: f305253ca54e4b99ae87ff4310d7d2ca findfmt.metadata.format_metadata_parts:3 of
 msgid "FileInfo instance containing metadata."
 msgstr ""
 
-#: 4d21bc16dbf04e99a96ac805218a3c18 findfmt.metadata.format_metadata_parts:4 of
+#: 4f3fd1dbbff54beda7dbabb990ecda3a findfmt.metadata.format_metadata_parts:4 of
 msgid "Whether to include inode number."
 msgstr ""
 
-#: b199a37efbaf4539af1edf39a31d4113 findfmt.metadata.format_metadata_parts:5 of
+#: dd386a53a3f34be6acaa4a11659a3414 findfmt.metadata.format_metadata_parts:5 of
 msgid "Whether to include device number."
 msgstr ""
 
-#: 0fab674bd15f41a9918199e409151ee3 303f44665bc64049bba1118cde59316c
-#: 9370cad7fbee4d368da394c2cbda2e11
+#: 7292ce5887944b1887cde1fa6d1d6c39 83419882086441fa8477c2af53b61b4a
+#: db80cd2a1338428c884b338f797d4301
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:12
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:5
 #: findfmt.metadata.format_metadata_parts:6 of
 msgid "Whether to include permissions string."
 msgstr ""
 
-#: a3b42c733d014c48a75446cb8f8bcf7c findfmt.metadata.format_metadata_parts:7 of
+#: b09c18fab3724a5da075df9bced9cc7b findfmt.metadata.format_metadata_parts:7 of
 msgid "Whether to include owner username."
 msgstr ""
 
-#: 8c0ee00e79b9435199eff07d205bd343 findfmt.metadata.format_metadata_parts:8 of
+#: 82f9f3417d024de696a0666da9140742 findfmt.metadata.format_metadata_parts:8 of
 msgid "Whether to include owner group name."
 msgstr ""
 
-#: 0269ac98c21c40b5986b12784388aed2 0ca20d0133634004bac14e861afb24a0
-#: 7ee20e64b60742f5a47653f82daf8dc5
+#: 03187020f3174378b876267ee2569f00 116427d7e6fa44efa152090125be3977
+#: 31f15f0c87a941f79df1e168c5b244a9
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:17
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:10
 #: findfmt.metadata.format_metadata_parts:9 of
 msgid "Whether to include exact byte size."
 msgstr ""
 
-#: 541f1202020a435db69c49ecb02ea31b findfmt.metadata.format_metadata_parts:10
+#: 2ebe8fcde6a04385a26234ad498e7e80 findfmt.metadata.format_metadata_parts:10
 #: of
 msgid "Whether to include binary human-readable size."
 msgstr ""
 
-#: c513f0e1608944f0bc704c1a9e2efe42 findfmt.metadata.format_metadata_parts:11
+#: 669e235d4f104c4396191d7c43ab16ae findfmt.metadata.format_metadata_parts:11
 #: of
 msgid "Whether to include SI metric human-readable size."
 msgstr ""
 
-#: bfb37f9a24c74d35b6a9df517b6787ff findfmt.metadata.format_metadata_parts:12
+#: 67f623c8136a4de0b13019bde9fd790b findfmt.metadata.format_metadata_parts:12
 #: of
 msgid "Whether to include file modification date/time."
 msgstr ""
 
-#: 8e12b82c7df74947976efbde282aa250 findfmt.metadata.format_metadata_parts:13
+#: 770a505730214d998af9a9f09a55f641 findfmt.metadata.format_metadata_parts:13
 #: of
 msgid "Whether to include inode status change date/time."
 msgstr ""
 
-#: 2180f7c9d5144498996e29da661239a9 findfmt.metadata.format_metadata_parts:16
+#: 4426b62412b042d08702acfc5dc811fb findfmt.metadata.format_metadata_parts:16
 #: of
 msgid "List of formatted string metadata fields."
 msgstr ""
 
-#: 9f2e930c115643c5bce3254ae1a3f0e8 findfmt.metadata.format_permissions:1 of
+#: afd771d87c3144959d6b2964e08fab60 findfmt.metadata.format_permissions:1 of
 msgid "Format file mode bits into standard ls -l permissions string."
 msgstr ""
 
-#: 56d2b177994d47f8aa0329de822f161e findfmt.metadata.format_permissions:3 of
+#: f36e01704944418aaf4b7387922f88f6 findfmt.metadata.format_permissions:3 of
 msgid "Integer mode bitmask (e.g., from stat_result.st_mode)."
 msgstr ""
 
-#: daae3e40defd46ef8d7f4882e6b0f0f6 findfmt.metadata.format_permissions:5 of
+#: f368db6298cc4bbfaf34708429259ad2 findfmt.metadata.format_permissions:5 of
 msgid "Standard 10-character permissions string (e.g., '-rw-r--r--')."
 msgstr ""
 
-#: 8344bdd39aa5462eb488769bf76c36cc findfmt.metadata.resolve_group_name:1 of
+#: 8e72a9872b674538a684a782ba944234 findfmt.metadata.resolve_group_name:1 of
 msgid "Resolve file owner group name from numeric GID with caching."
 msgstr ""
 
-#: 634e2414d55c4371a563fb73aa506f30 findfmt.metadata.resolve_group_name:3 of
+#: cd509e76cfd5405297b72692784f33b5 findfmt.metadata.resolve_group_name:3 of
 msgid "Numeric group identifier."
 msgstr ""
 
-#: 8ac51f7756e44fc88426143caded90dc findfmt.metadata.resolve_group_name:5 of
+#: e3f8227ecb564ca3b6ee5859d8c19271 findfmt.metadata.resolve_group_name:5 of
 msgid "Resolved group name if available; otherwise string representation of GID."
 msgstr ""
 
-#: 2185529fb7ba4cdfbb7216a9946407b2 findfmt.metadata.resolve_user_name:1 of
+#: 4000763b2cc543df9352a5b4cb2c143a findfmt.metadata.resolve_user_name:1 of
 msgid "Resolve file owner username from numeric UID with caching."
 msgstr ""
 
-#: 4cb8b83f43144736b195c74118403246 findfmt.metadata.resolve_user_name:3 of
+#: f7c507d4f5be4a7184711aabf3ad45fa findfmt.metadata.resolve_user_name:3 of
 msgid "Numeric user identifier."
 msgstr ""
 
-#: 7a883ec22094423899cb39a153e9352f findfmt.metadata.resolve_user_name:5 of
+#: f3d6f313632143f880e25a7da02fcd8c findfmt.metadata.resolve_user_name:5 of
 msgid "Resolved username if available; otherwise string representation of UID."
 msgstr ""
 
-#: ../../source/api/findfmt.md:37 6be844c766c4422eb77a75b613f684b5
+#: ../../source/api/findfmt.md:37 bf95fd2923a5492cb7e0893f1691a124
 msgid "4. Size Formatting & Accumulation (`findfmt.sizes`)"
 msgstr ""
 
-#: 9202017312fd43899ff05a9e02da6ed3 findfmt.sizes:1 of
+#: 4cef1e90dd2145d2bf09e6b7d33ec5c5 findfmt.sizes:1 of
 msgid "File size calculation, formatting, and disk usage accumulation utilities."
 msgstr ""
 
-#: 61190052a19747f2b39058967f714a78 findfmt.sizes.calculate_accumulated_sizes:1
+#: 12b2add6b11b4caf98985396ca36964d findfmt.sizes.calculate_accumulated_sizes:1
 #: of
 msgid ""
 "Calculate accumulated directory sizes iteratively using post-order "
 "traversal."
 msgstr ""
 
-#: 1bf2f9a8dc42412395fb161d78c5fe69 findfmt.sizes.calculate_accumulated_sizes:3
+#: 525bcfb818bc453b9c49dab160c78d90 findfmt.sizes.calculate_accumulated_sizes:3
 #: of
 msgid "Target directory path to accumulate."
 msgstr ""
 
-#: 0d7e2363281548a3b870d5a1327b92f5 findfmt.sizes.calculate_accumulated_sizes:4
+#: d80773d5399147b187ae03caecaf1ea1 findfmt.sizes.calculate_accumulated_sizes:4
 #: of
 msgid "Whether to traverse directory symlinks."
 msgstr ""
 
-#: 99af2a8157644acca78379bb9e2d28ab findfmt.sizes.calculate_accumulated_sizes:5
+#: c1a17f6a66c24453a19f09284e13ae60 findfmt.sizes.calculate_accumulated_sizes:5
 #: of
 msgid "Whether to include hidden files and directories."
 msgstr ""
 
-#: 2e82ace5e033433fb79888535741ddd4 findfmt.sizes.calculate_accumulated_sizes:6
+#: e6519aed04df4a6aac0247713adae2ec findfmt.sizes.calculate_accumulated_sizes:6
 #: of
 msgid "Set of visited resolved paths to detect and break symlink cycles."
 msgstr ""
 
-#: 0482254c270b417ebb2ddbf7577ad44d findfmt.sizes.calculate_accumulated_sizes:8
+#: eb144fd3075c4741b69c06564157a9ad findfmt.sizes.calculate_accumulated_sizes:8
 #: of
 msgid "Dictionary mapping each directory path to its accumulated size in bytes."
 msgstr ""
 
-#: 8c48a2db6c1d4ab69aa2eba6652d4035 findfmt.sizes.format_size:1 of
+#: e17938d4701e4f518cf8c2cd24c4973c findfmt.sizes.format_size:1 of
 msgid ""
 "Format byte count into human-readable representation according to active "
 "flags."
 msgstr ""
 
-#: 650a7566a5204ec3a793d70220115b51 findfmt.sizes.format_size:3 of
+#: ba32cb112f7844fa9ec540bc99b5b144 findfmt.sizes.format_size:3 of
 msgid "File size in integer bytes."
 msgstr ""
 
-#: 38eec679d4f0445e8c357a8f1897acd5 findfmt.sizes.format_size:4 of
+#: e86333fcc4a84cc1b7ae59137fda67d7 findfmt.sizes.format_size:4 of
 msgid "Whether to format using binary units (powers of 1024: KiB, MiB, GiB)."
 msgstr ""
 
-#: e3ab5624faea4229813ec94d72f33ad5 findfmt.sizes.format_size:5 of
+#: 1bd9dce6dd224097a30ee1c079b731a1 findfmt.sizes.format_size:5 of
 msgid "Whether to format using SI decimal units (powers of 1000: kB, MB, GB)."
 msgstr ""
 
-#: 8469c0eb1d044790b009412f64f15556 findfmt.sizes.format_size:6 of
+#: b2a9be90f42043028132bad2fd783966 findfmt.sizes.format_size:6 of
 msgid "Whether to format using exact bytes."
 msgstr ""
 
-#: 4f256ce90f2944749e7f09d118fe6033 findfmt.sizes.format_size:8 of
+#: c23fecfbaba04addbcd6a139782d7f1e findfmt.sizes.format_size:8 of
 msgid "Formatted size representation string."
 msgstr ""
 
-#: fafd475cdb094f10b72b4bc64c9f5d70 findfmt.sizes.format_size_binary:1 of
+#: 9b29f3385dab4c34b5e63c4272e61b21 findfmt.sizes.format_size_binary:1 of
 msgid ""
 "Format byte count using IEC binary units (powers of 1024: KiB, MiB, GiB, "
 "TiB, PiB, EiB)."
 msgstr ""
 
-#: b7ff7bd01d7143028340d6428d0daed0 cc5d5eed1727427a91b416d0f89e9d70
-#: d56d05d911c9424dab338cbfff6c1e11 findfmt.sizes.format_size_binary:3
+#: 493e02838f0b46f7aebe26a8c48dca89 a7474513ad8545e8bd4c6db7996afde1
+#: ef51ba9fd1504723b4e953350731aef3 findfmt.sizes.format_size_binary:3
 #: findfmt.sizes.format_size_bytes:3 findfmt.sizes.format_size_si:3 of
 msgid "Size in integer bytes."
 msgstr ""
 
-#: 7f102c0d13594ad688dc6b661154c01d findfmt.sizes.format_size_binary:5 of
+#: 6b1a779f8bea4a3e8d23ada11b3095ec findfmt.sizes.format_size_binary:5 of
 msgid "Formatted binary size string (e.g., '1.0 KiB', '2.5 MiB')."
 msgstr ""
 
-#: f766821b237b42b7a3ab0bfa63b165a1 findfmt.sizes.format_size_bytes:1 of
+#: 08ff9787f45d4dde925f1327b588dd7d findfmt.sizes.format_size_bytes:1 of
 msgid "Format byte count into exact byte representation with unit suffix."
 msgstr ""
 
-#: 8747901c3d164940bfad7257f0c8b7a7 findfmt.sizes.format_size_bytes:5 of
+#: 2b956facc7e34e36b357af03c922b242 findfmt.sizes.format_size_bytes:5 of
 msgid "Exact byte count string (e.g., '1024 B')."
 msgstr ""
 
-#: 122fca36807a4d2fba982346541d3428 findfmt.sizes.format_size_si:1 of
+#: 694b0e340e964385918f9735faed21aa findfmt.sizes.format_size_si:1 of
 msgid ""
 "Format byte count using SI decimal metric units (powers of 1000: kB, MB, "
 "GB, TB, PB, EB)."
 msgstr ""
 
-#: cb27aea3b4214e69957cf4bf7253faab findfmt.sizes.format_size_si:5 of
+#: c2b8b7d2ff2c447fba499bd570422dc8 findfmt.sizes.format_size_si:5 of
 msgid "Formatted SI decimal size string (e.g., '1.0 kB', '2.5 MB')."
 msgstr ""
 
-#: ../../source/api/findfmt.md:46 c00c7b3fd2c24b7bbb55f7c2ff9a3f51
+#: ../../source/api/findfmt.md:46 fdf35d10fb8a4f489623d3fd439492d2
 msgid "5. Traversal Subsystem (`findfmt.traversal`)"
 msgstr ""
 
-#: d39664c2dde446f78fd7a5926f399a25 findfmt.traversal:1 of
+#: e5028e07c5134b2f8ac2e32650551fcc findfmt.traversal:1 of
 msgid "Filesystem traversal, filtering, and ignore engine package for findfmt."
 msgstr ""
 
-#: ad4cd79869c0402386217822a160b944 d9052f0648964a488314409843bca298
+#: 65459afc01eb470b9bfa8851b694696a aa8a48e1b389492f973b29a1d1b48962
 #: findfmt.exceptions.InvalidSortCriteriaError:1 of
 msgid "Raised when an invalid sort criteria is passed to resolve_sort_key."
 msgstr ""
 
-#: 6e4bea31e12147acaaa01491a964f0ed 7d0036bf056d4834bd756ab58f3500f2
+#: 549e8ff3fba04517a1d5093f5287ccdb 99ab1cd1ec324dfca460ffb9dcc92b9b
 #: findfmt.exceptions.InvalidSortCriteriaError.__init__:1 of
 msgid "Initialize InvalidSortCriteriaError."
 msgstr ""
 
-#: 8f5d1062fd014b92b53c7840279d5816 a179cab58d08442093e99bb12fd595ed
+#: 7e2f444e5f944a84b65fd32fb3ad4ecc fd5c1c0327d64985a7202c7b46dffe69
 #: findfmt.exceptions.InvalidSortCriteriaError.__init__:3 of
 msgid "The invalid sort criteria value."
 msgstr ""
 
-#: 066bfcbea05440a29466bcc7924de338 findfmt.traversal.patterns.PatternMatcher:1
+#: 9741343439ea4d388ca36ec9965f5938 findfmt.traversal.patterns.PatternMatcher:1
 #: of
 msgid "Compiled pattern matcher for include (-P) and exclude (-I) glob rules."
 msgstr ""
 
-#: f59c8c27009540baa29daf02d16e1bb1
+#: 9f57ded33d5e4c7c8a16ced6eb7f4502
 #: findfmt.traversal.patterns.PatternMatcher.__init__:1 of
 msgid ""
 "Initialize PatternMatcher with compiled inclusion/exclusion "
 "specifications."
 msgstr ""
 
-#: cbf6ac5c87b9410aa39f627e11718176
+#: a51b3ae8437d48cea42aba9f57932773
 #: findfmt.traversal.patterns.PatternMatcher.from_config:1 of
 msgid "Construct PatternMatcher from TraversalConfig options."
 msgstr ""
 
-#: f559feaafb73446a80b342a84f6aa1bc
+#: c1184319659046f6b1adf01277db7116
 #: findfmt.traversal.patterns.PatternMatcher.matches_dir:1 of
 msgid "Determine whether a directory name/path matches include patterns (-P)."
 msgstr ""
 
-#: 73a2b2aa758d4f0780dfae93dc325bbd
+#: 83437e8924bf43c39a6b5ea0377c7781
 #: findfmt.traversal.patterns.PatternMatcher.matches_file:1 of
 msgid "Determine whether a file path satisfies active pattern criteria."
 msgstr ""
 
-#: 95fb4c7c24f742a3a7d8434e8582189d
+#: bc7003a5f7ab4c99b3fbe0ff208675d9
 #: findfmt.traversal.patterns.PatternMatcher.should_exclude:1 of
 msgid "Determine whether a file or directory path matches exclude patterns (-I)."
 msgstr ""
 
-#: d0603b31766b4ba790e73d1c6e5bf884
+#: e9f4cf1abdf0448ebc14d1251ffdd894
 #: findfmt.traversal.patterns.PatternMatcher.should_inherit_match:1 of
 msgid "Determine whether children of a directory inherit pattern inclusion."
 msgstr ""
 
-#: 6f279c0e327948748dd8fb61b3697707
+#: 2831f88400114189bb32b30130cba647
 #: findfmt.traversal.patterns.PatternMatcher.to_posix:1 of
 msgid "Convert path to POSIX relative path and basename string pair."
 msgstr ""
 
-#: 4266f38b44f74cd3b8f57c82b0fecc00 68f02309512745359a1967386b840116
+#: 07eb41e916e0408ab2fba45a4ffeda45 71c3c37d6c7a41bc979e64d52c74649f
 #: findfmt.exceptions.TraversalError:1 of
 msgid "Base exception for directory traversal errors."
 msgstr ""
 
-#: a4214c8aa38142778e7eec99105978ef
+#: 825796153c074520a1f2e6229bf4b46a
 #: findfmt.traversal.patterns.create_pattern_matcher:1 of
 msgid "Create a PatternMatcher instance from TraversalConfig."
 msgstr ""
 
-#: 840a0350e07e49c0b031851377766cd6 findfmt.traversal.engine.find_files:1 of
+#: c5d4e9bb65c54fa1b8e71fec982e01cb findfmt.traversal.engine.find_files:1 of
 msgid ""
 "Discover and classify files across all configured root paths or external "
 "listings."
 msgstr ""
 
-#: 22981629b60e497cb2fbcf0e851145fa findfmt.traversal.ignore.is_path_ignored:1
+#: 6f9bb367141e41769e08419cab5ec978 findfmt.traversal.ignore.is_path_ignored:1
 #: of
 msgid "Check if an entry matches any active gitignore rule."
 msgstr ""
 
-#: c35de52ff9a646a7ad35cca76feedfcc findfmt.traversal.ignore.is_path_ignored:3
+#: 44597c67bb5e44389fe06cce709520b8 findfmt.traversal.ignore.is_path_ignored:3
 #: of
 msgid "Evaluates specs in reverse hierarchical order (deepest to shallowest)."
 msgstr ""
 
-#: 5dfeb5309c5d4cdb81b55e72a72b2f02 findfmt.traversal.ignore.is_path_ignored:5
+#: 848df1159f664c06a5872ec68e2720ce findfmt.traversal.ignore.is_path_ignored:5
 #: of
 msgid "Path of the directory or file entry to test."
 msgstr ""
 
-#: 1da0546042e14897ab37b1150d49ccbb findfmt.traversal.ignore.is_path_ignored:6
+#: adb25da7e9684e819d2e30f260bdf92b findfmt.traversal.ignore.is_path_ignored:6
 #: of
 msgid "Whether the entry is a directory."
 msgstr ""
 
-#: 51e49de88dc94dbdafcdc0424b8d5808 findfmt.traversal.ignore.is_path_ignored:7
+#: 27449a4169b347afb13e239350170f66 findfmt.traversal.ignore.is_path_ignored:7
 #: of
 msgid "Active (base_path, spec) pairs."
 msgstr ""
 
-#: 46d1b88882624f76b2f3fb18c4015932 findfmt.traversal.ignore.is_path_ignored:9
+#: a684e60adda44bfaa66c5f2ec14b8d4e findfmt.traversal.ignore.is_path_ignored:9
 #: of
 msgid "True if the entry is ignored, False otherwise."
 msgstr ""
 
-#: 68b0f5395dd54febb84a3c4f647a2ef4
+#: bfc85185ab4942fb9c3c430aa6f597fa
 #: findfmt.traversal.ignore.load_custom_gitignore_spec:1 of
 msgid "Load custom gitignore patterns from an external specification file."
 msgstr ""
 
-#: 6efa3e489d1344bcbe830280da2486e5
+#: b562b1f42e7e467d9a5912ac5ac42a7a
 #: findfmt.traversal.ignore.load_git_exclude_spec:1 of
 msgid "Load exclude patterns from .git/info/exclude if present."
 msgstr ""
 
-#: 78acd53732894745881f9bd2e9fd9214
+#: f93973529387409fbaf6d31639d62455
 #: findfmt.traversal.ignore.load_git_exclude_spec:3 of
 msgid ""
 "Supports standard Git repositories, submodules, and linked worktrees (via"
 " commondir)."
 msgstr ""
 
-#: ae67416872f041c2889a9abd739d075a
+#: 648ebfc257934d8196e17d078049eb0a
 #: findfmt.traversal.ignore.load_git_exclude_spec:5 of
 msgid "Git repository root directory."
 msgstr ""
 
-#: 421ae5cf3a984dea8bda0cdcf4a6d9cf
+#: f0744abe229f41029c0716facae1561b
 #: findfmt.traversal.ignore.load_git_exclude_spec:7 of
 msgid "PathSpec instance if exclude patterns exist, or None."
 msgstr ""
 
-#: 65380e3c460c463e8594648af6124785
+#: 6b15ff0483be4bc0b944be8ab2bd30bf
 #: findfmt.traversal.ignore.load_gitignore_spec:1 of
 msgid "Load gitignore patterns from a directory if a .gitignore file exists."
 msgstr ""
 
-#: 96739c7901f14043b6fd4d1c65b4442c
+#: ac203e57d1de40e69de4b7e807950cea
 #: findfmt.traversal.ignore.load_gitignore_spec:3 of
 msgid "Directory to check for .gitignore."
 msgstr ""
 
-#: fcf19358094e4ce2a49c72323e42e84e
+#: 406ec5acbafb422c8416c90fb3e8458e
 #: findfmt.traversal.ignore.load_gitignore_spec:5 of
 msgid "PathSpec instance if rules exist, or None."
 msgstr ""
 
-#: 56f9c135b12841fbace8ee8c909f2a3c
+#: 4d706499e41a420bafafe612da133a22
 #: findfmt.traversal.ignore.load_global_gitignore_spec:1 of
 msgid "Load global gitignore patterns from git config or standard user paths."
 msgstr ""
 
-#: 26420d38442444a0a53adc76f1dbb275 findfmt.traversal.filters.matches_filter:1
+#: e089f0c49f224364baff668ab2bcfcd8 findfmt.traversal.filters.matches_filter:1
 #: of
 msgid "Determine whether a classified file satisfies filter criteria."
 msgstr ""
 
-#: 208260773fb5411e8d367426290d3148
+#: 1b443ab8210c4dcfbe940649bfddeb80
 #: findfmt.traversal.sorting.natural_sort_key:1 of
 msgid "Generate natural version sort key chunking embedded integers."
 msgstr ""
 
-#: 7a0e7fe87c5344caa6cd170398624b4b
+#: fd45b8eb0dc846629d15ec1e49f723f3
 #: findfmt.traversal.sorting.natural_sort_key:3 of
 msgid "Entry filename to chunk."
 msgstr ""
 
-#: 170d7c0749724bd999d937de9c49149a
+#: 481a080c89d84171aa917cfb94d93022
 #: findfmt.traversal.sorting.natural_sort_key:4 of
 msgid "Whether string chunks are compared case-insensitively."
 msgstr ""
 
-#: 3fa8406ee5734d22940314f97fadbbd7
+#: fca14ece23b94ab0b9108981bd147d11
 #: findfmt.traversal.sorting.natural_sort_key:6 of
 msgid "Tuple of parsed SortChunk tokens, with filename tie-breaker."
 msgstr ""
 
-#: 19f36085a52d4790bf03a0112a92a36e
+#: c1c2db684eff40c4af2eddef62494aa5
 #: findfmt.traversal.sorting.resolve_sort_key:1 of
 msgid "Resolve CLI sort parameter and unsorted flag to canonical SortKey enum."
 msgstr ""
 
-#: 144cae3ddd81494f8eab87e694c8cf19
+#: fbd961db18c74f91a0046738bb8ae30d
 #: findfmt.traversal.sorting.resolve_sort_key:3 of
 msgid "Input string or SortKey enum from CLI."
 msgstr ""
 
-#: 2af52dafdd534f00aaa48c9822225dde
+#: 3db2a81d6a3340c6889725d3007d681c
 #: findfmt.traversal.sorting.resolve_sort_key:4 of
 msgid "Whether the raw unsorted flag (-U) was passed."
 msgstr ""
 
-#: a910f4229a9d4c10b72f1447114666aa
+#: 020209ad150f47e8bbdc2baea95229d9
 #: findfmt.traversal.sorting.resolve_sort_key:6 of
 msgid "Canonical SortKey enum value."
 msgstr ""
 
-#: 3d92df6be33345dab614009175698d4d
+#: 63838038fd054997b75d0a9bdebbda62
 #: findfmt.traversal.sorting.resolve_sort_key:8 of
 msgid "If input string does not match any recognized criteria."
 msgstr ""
 
-#: c9e882632c4d41d5a34329958fe5567f
+#: 136f305a5637409e95da39c8f5ce67fb
 #: findfmt.traversal._pruning.should_skip_dir:1 of
 msgid "Determine if a directory should be skipped during descent."
 msgstr ""
 
-#: 00e713ef771a4ff5b6cf3fbff0a64edc
+#: dda8a2c6269b4edfb8fcf29191172295
 #: findfmt.traversal.sorting.sort_directory_entries:1 of
 msgid "Sort directory entries according to traversal configuration."
 msgstr ""
 
-#: 5ff343a2cbaf4cb386404417d82e4257
+#: 7527eae9ddb2461686847f075ca9aafa
 #: findfmt.traversal.sorting.sort_directory_entries:3 of
 msgid "Mutable list of os.DirEntry objects to sort."
 msgstr ""
 
-#: bd5b3b4be89c4b19a6f1eaaa45bd408a
+#: b011c6073bdc452b90acb8ee15401d53
 #: findfmt.traversal.sorting.sort_directory_entries:4 of
 msgid "Traversal configuration containing sort criteria."
 msgstr ""
 
-#: 280a8d494e76462f8ccb1fe9842435f3
+#: c5055ff88a2c441f88db2bc26a472384
 #: findfmt.traversal.sorting.sort_directory_entries:6 of
 msgid "Sorted list of directory entries."
 msgstr ""
 
-#: 0ab9faa3c15744ff8e27792807636a75
+#: a41775ebde924444882a3dd0e22a6af8
 #: findfmt.traversal.engine.traverse_directory:1 of
 msgid ""
 "Iteratively traverse a directory hierarchy honoring .gitignore, filters, "
 "and boundaries."
 msgstr ""
 
-#: ../../source/api/findfmt.md:55 03573ed2caae49768c825063eb089aa2
+#: ../../source/api/findfmt.md:55 8eb03149982845a18907e284927756fd
 msgid "6. Input Parsers (`findfmt.parsers`)"
 msgstr ""
 
-#: 0020edb7c4d345f1a3fea4e834a7c96d findfmt.parsers:1 of
+#: 731856782c074b14b65ca1398da32c58 findfmt.parsers:1 of
 msgid "External listing parsers and stream ingestion package."
 msgstr ""
 
-#: 57965e303fde4a3aae4d8d001cb458b5 findfmt.parsers.flat_parser.ParsedEntry:1
+#: af43699ec6574fbd9157bd7b8919193e findfmt.parsers.flat_parser.ParsedEntry:1
 #: of
 msgid "Represents an ingested entry extracted from an external input stream."
 msgstr ""
 
-#: a158ade3b9134be1b3906d796c4bcd22 findfmt.parsers.flat_parser.ParsedEntry:3
+#: c73130402ce14343a430639e8c54a186 findfmt.parsers.flat_parser.ParsedEntry:3
 #: of
 msgid "Reconstructed relative or absolute path string."
 msgstr ""
 
-#: ff013bd4f4a84a6992f020eb48266da8 findfmt.parsers.flat_parser.ParsedEntry:5
+#: 623cb5a110544abe9ab744d023644797 findfmt.parsers.flat_parser.ParsedEntry:5
 #: of
 msgid "Whether the entry was designated as a symbolic link."
 msgstr ""
 
-#: 6e4eca23436740328d18f4c902b8f7b8 findfmt.parsers.flat_parser.ParsedEntry:7
+#: c3b58af7406b48cba9cf46b2b56f9a4b findfmt.parsers.flat_parser.ParsedEntry:7
 #: of
 msgid "Target path if entry is a symlink, otherwise None."
 msgstr ""
 
-#: 5613c0b488f046a58a896d1479d7f438 findfmt.parsers.flat_parser.ParsedEntry:9
+#: 59e86ba0b33140b99d3fc1e8ff700d76 findfmt.parsers.flat_parser.ParsedEntry:9
 #: of
 msgid "Whether the entry represents a directory node."
 msgstr ""
 
-#: 444f5f7fc6244277ac0d883cb65b6825 e23db6a1b7b745e8a376f75d776da6c1
+#: 6a1e89c05955414c8583c3e3d07707b8 7d291d558676458e9a4434d78be629d3
 #: findfmt.exceptions.ParserError:1 of
 msgid "Base exception for external input parsing and outline ingestion errors."
 msgstr ""
 
-#: 29764c53fb0f41c8a43d6a05329bcba8
+#: 41d158f5404142ecb42056e9f3f599c9
 #: findfmt.parsers.engine.classify_file_offline:1 of
 msgid "Classify a file based solely on filename heuristics without filesystem IO."
 msgstr ""
 
-#: f960b84d294048ba9f42e0cf69751cdb
+#: 954c541e636f486888f72875bffe9fd6
 #: findfmt.parsers.engine.detect_input_format:1 of
 msgid ""
 "Auto-detect whether input lines represent NUL-delimited, outline, or flat"
 " listing."
 msgstr ""
 
-#: 40781805d5c44f78916b942b82b11d30
+#: 882d5617df4943dcb19c31c872e6ba52
 #: findfmt.parsers.engine.detect_input_format:3 of
 msgid "List of raw input string lines or NUL-delimited records."
 msgstr ""
 
-#: 8fd65778e1c24306a4d7adbb756fbbf8
+#: d64864eb747341ad8052f3549f93ac22
 #: findfmt.parsers.engine.detect_input_format:5 of
 msgid ""
 "'nul' if NUL-delimited records or embedded newlines are detected, "
 "'outline' if indented hierarchical structure is detected, else 'flat'."
 msgstr ""
 
-#: 374f760c36ed4089a0b16cd9fc393be8 findfmt.parsers.engine.ingest_from_file:1
+#: 91c84821faf148b4b66b5a3813e6b397 findfmt.parsers.engine.ingest_from_file:1
 #: of
 msgid "Ingest path listings from an external file or standard input stream."
 msgstr ""
 
-#: e31e453b2a964a8683c04e1e4640aeed findfmt.parsers.engine.ingest_from_file:3
+#: 254cca5afad54e4d8513201ae034676c findfmt.parsers.engine.ingest_from_file:3
 #: of
 msgid ""
 "Bypasses standard filesystem traversal, parses directory hierarchy or "
@@ -1405,37 +1449,37 @@ msgid ""
 "applies active filter criteria and sorting."
 msgstr ""
 
-#: 94e92fbce0c54a93a8c235e497a4d28a findfmt.parsers.engine.ingest_from_file:7
+#: 0aad2ff1ea8e431a96c95664dc3a8016 findfmt.parsers.engine.ingest_from_file:7
 #: of
 msgid "Traversal configuration containing from_file and offline flags."
 msgstr ""
 
-#: 8a52a60114d6430c9a18fd804ee1c5ce findfmt.parsers.engine.ingest_from_file:8
+#: d4e034f8e00c4a5195cb91f2deac6305 findfmt.parsers.engine.ingest_from_file:8
 #: of
 msgid "Optional input text stream override for testing."
 msgstr ""
 
-#: 57c2c8c2d5e240c08f824f02ff9a332c 5c7add6e90844fb39d0cf44c7ab83ac8
-#: ad73f72783ce48efb008168c5b14935c b6dc6f7097234a50ac4269eb9f6e9ddd
+#: 1deeb72337124240a03dfbcad627f3ce 7bc556cfcb2948cd9ac55b729d80f8d5
+#: c532cb126a91488095edad46e62bddd9 c5cddd55767043c9babb948b4605ec66
 #: findfmt.i18n.override_locale findfmt.parsers.engine.ingest_from_file
 #: findfmt.parsers.flat_parser.parse_flat_listing
 #: findfmt.parsers.tab_parser.parse_tab_outline of
 msgid "Yields"
 msgstr ""
 
-#: 6264a34c2dbf4102a95b983a2cb82bf7 findfmt.parsers.engine.ingest_from_file:10
+#: bc06b1552007455fa9d3e6a90c79ad0d findfmt.parsers.engine.ingest_from_file:10
 #: of
 msgid "Classified and filtered FileInfo instances."
 msgstr ""
 
-#: f64242a726aa4af9892bb0fdde5e7739
+#: 1c73ce3cc7744852b281064d7c76e9bd
 #: findfmt.parsers.flat_parser.parse_flat_listing:1 of
 msgid ""
 "Parse newline- or NUL-delimited flat file paths into structured "
 "ParsedEntry records."
 msgstr ""
 
-#: 83fb971408c74a83be5d50bad55626a1
+#: be180bc083244f3aa0513c9a5b86b6a8
 #: findfmt.parsers.flat_parser.parse_flat_listing:3 of
 msgid ""
 "Supports outputs from standard Unix tools such as 'find', 'find -print0',"
@@ -1443,22 +1487,22 @@ msgid ""
 "leading './' indicators and detecting directory suffixes."
 msgstr ""
 
-#: ac44b72c1b674bba8d8e80464c00e1a3
+#: 422e0a2cbb854806998daa1e61772977
 #: findfmt.parsers.flat_parser.parse_flat_listing:7 of
 msgid "Iterable yielding raw lines or NUL-delimited records of input text."
 msgstr ""
 
-#: 631710177637488d88d37c89558065d5
+#: b1b21e36ead14889a0b596ea705e76b0
 #: findfmt.parsers.flat_parser.parse_flat_listing:9 of
 msgid "ParsedEntry instances for non-empty path records."
 msgstr ""
 
-#: 0e11e51677c641ec92c1d4afddb5eb37
+#: 1c6b4ceaf71a4e74a23029e80627531c
 #: findfmt.parsers.symlink_parser.parse_symlink_target:1 of
 msgid "Parse a symlink token and its target destination if present."
 msgstr ""
 
-#: 4882e7fcb51745598e4de115621d0491
+#: ffe193baf6a44aad9be8263c593bb72e
 #: findfmt.parsers.symlink_parser.parse_symlink_target:3 of
 msgid ""
 "Detects standard Unix symlink notation ('link_name -> target_path') using"
@@ -1467,22 +1511,22 @@ msgid ""
 "quotes."
 msgstr ""
 
-#: 10b3b9b9b21549b580f3fb6dd163c347
+#: 2fa6e6ebc4f54d1cb061dacb14d1a868
 #: findfmt.parsers.symlink_parser.parse_symlink_target:7 of
 msgid "Raw entry string or line segment to inspect."
 msgstr ""
 
-#: ce7bda8c05a0490b937cd1fae3c24439
+#: e5b8536b5aba49a2921d98538050135f
 #: findfmt.parsers.symlink_parser.parse_symlink_target:9 of
 msgid "Tuple of (clean_path, is_symlink, symlink_target)."
 msgstr ""
 
-#: bd8ae01204a14efcabf48053e371359e
+#: b4bdbf7da125485e88a463770341234b
 #: findfmt.parsers.tab_parser.parse_tab_outline:1 of
 msgid "Parse hierarchical outline text into reconstructed full path entries."
 msgstr ""
 
-#: 3c580b0e97cf4cf19addac76a069aca0
+#: 7152320cd0d048478eb7bf1b32004753
 #: findfmt.parsers.tab_parser.parse_tab_outline:3 of
 msgid ""
 "Reconstructs nested directory hierarchies based on indentation depth "
@@ -1490,40 +1534,40 @@ msgid ""
 "relationships and symlink targets."
 msgstr ""
 
-#: 139e5285ce8944758da76cee085229a6
+#: b38e2375473c436e9304930389b0cc6e
 #: findfmt.parsers.tab_parser.parse_tab_outline:7 of
 msgid "Iterable yielding raw lines of outline text."
 msgstr ""
 
-#: c826d40ace35478ab66f203339c7a357
+#: d89b8bf26f614aa8a24dc55869aacb2c
 #: findfmt.parsers.tab_parser.parse_tab_outline:9 of
 msgid "ParsedEntry instances with fully qualified path strings."
 msgstr ""
 
-#: ../../source/api/findfmt.md:64 f04d66a0f8a94632915a21b4a9701917
+#: ../../source/api/findfmt.md:64 75729ebcf9c345ad8d323eee037b166e
 msgid "7. Output Formatters (`findfmt.formatters`)"
 msgstr ""
 
-#: 82758190e0a5474da75ca43537bf72d1 findfmt.formatters:1 of
+#: 4024176ad51a41a1b032b5fb64bf3d64 findfmt.formatters:1 of
 msgid "Output formatting engines for findfmt."
 msgstr ""
 
-#: 0cd5de35b66f48e3be79a3901c11e5ff findfmt.formatters.delimited.CsvFormatter:1
+#: 239656d4c48543c491e5172d90fc8190 findfmt.formatters.delimited.CsvFormatter:1
 #: of
 msgid "RFC 4180 compliant comma-separated values serializer."
 msgstr ""
 
-#: 2268cc542842489eb15e83a02b3f23a0
+#: 9c58abb36c204df49224073b17c7c38d
 #: findfmt.formatters.delimited.CsvFormatter.__init__:1 of
 msgid "Initialize CsvFormatter."
 msgstr ""
 
-#: 041876852e4e481e9ae6acfaf202c8eb 0ab9f272805b48579ee12a1d5dfecf2c
-#: 53190c42e60b481ea259f5cf2e73f9dd 8d22b163e6aa42c481f36c509cf0f401
-#: 9e40042ba364451f87c6413608601742 b0af9f80c56245c4a4e4a3ac8bbd7abf
-#: b24ab4cf18bf41ba82e054f5582fcc67 e0879add540d43e693f1f2a6a3d6ff49
-#: e0f50a251ec649cda6b7a4fb870cc0b2 ea95ca8f8aed4b189c336b94b0406085
-#: ef2768b08c2c4ce7bcd5b6e4bb7c2230 efad6e308c574833840028e43dbffd3a
+#: 20e48c30c1274f2ba354e384b5abe179 3036c84fd90a4ee2b5186e43cb320579
+#: 3572258498964df1adecd1a66cee563e 681d388991b64d7cb4cbc11b11921b51
+#: 6a1c363b178b44829fdecceb3e0093ca 73b8dce9c6e246d8b337b55032951f62
+#: 74b0b035f1b4478d853147e4ec27d384 ab745be2ce744f1b8e8194ca3ae81b0b
+#: bd31faf7e78242c1afe969f7d46a4caa c833ca6b53a54089b3395ec09c319377
+#: d0093c6d7a18403f832deb4a715e5c0a d05d13d94a7d41ebabf78ff6b771c9e9
 #: findfmt.formatters.delimited.CsvFormatter.__init__:3
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:3
 #: findfmt.formatters.delimited.TsvFormatter.__init__:3
@@ -1539,44 +1583,44 @@ msgstr ""
 msgid "Whether to emit absolute paths."
 msgstr ""
 
-#: 85c268efdb254f099fcb299bdc43a153
+#: 9bb39abbe6974c2faafb1ab207413b9c
 #: findfmt.formatters.delimited.CsvFormatter.__init__:4 of
 msgid "Column delimiter character (defaults to comma)."
 msgstr ""
 
-#: 4bc8bdc9f94e4994856196f1591e6391
+#: 3028f78764164b63a0f96e3a0340e6b3
 #: findfmt.formatters.delimited.CsvFormatter.__init__:5 of
 msgid "Quoting mode from standard library csv module."
 msgstr ""
 
-#: 4f0a33fe8da942e1816390467efba58e ba2cbffc73aa459789cc993a01bf9972
+#: 4a47019d6f2a4a0da1e29fe17085c014 81594c841ff34cd699baaa6fe829406e
 #: findfmt.formatters.delimited.CsvFormatter.__init__:6
 #: findfmt.formatters.delimited.TsvFormatter.__init__:4 of
 msgid "Record terminator string (defaults to newline)."
 msgstr ""
 
-#: 1280677ec1f54517954118d3a5f716ff 5fb5e8648bb743cd965a2ccf66a750a5
-#: ae84ebbf85b44a77a7407ea734872bc4
+#: 2a37d366e7914743ae3da82f768f0e95 71256bad62084a33876f7adaf466a791
+#: ad56f199f931490e9cc387a6a764175b
 #: findfmt.formatters.delimited.CsvFormatter.__init__:7
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:7
 #: findfmt.formatters.delimited.TsvFormatter.__init__:5 of
 msgid "Whether to neutralize formula injection triggers with a single quote."
 msgstr ""
 
-#: af9d3f868fed40928450393e8e369abf
+#: e3c3106bf73f4da39898b327fec1c740
 #: findfmt.formatters.delimited.CsvFormatter.format:1 of
 msgid "Format FileInfo objects into an RFC 4180 CSV string."
 msgstr ""
 
-#: 0095058dce6649ae81b7e2513858288a 025d50d43bd54792a4b3281075d0b03a
-#: 052b364673bf4389945ad313ce1302fc 07c2733849344662a0f67094353e1bc7
-#: 1abbdc7c12f143bc827b86f5e69c8a23 2208e45c264a4f0aa0f9d5e1c1aec639
-#: 43dd58aa60f64854b7e8fa3a35867a6c 68d56d6877d54b54beda81fee21df3dc
-#: 6c0d9db69b2d48cd95ef67d0f1f709ad 84fb558241734697bf026c3f38bfe9bc
-#: 8f6cbbb026024646898a08996829b929 9b9bd9e3c3c040ba8db8020c477a58de
-#: a849c9d6bd8245ad8e6dfa227f9e0c1a ae6e841569404da4be4382d39928b954
-#: bd200aa83fe34291a32c83fcc30fb81b c08136555ef046cbb92c9831bb158076
-#: dd95ad07c90f4a97ae5c340a261fd696 findfmt.formatters.base.Formatter.format:3
+#: 05341ab1b9f2456bbc0a0deee164f575 1163106723f44071b3c75200f3b7739b
+#: 32745c65e2f348c79ed68481a5c4e7a1 341fd528710145cbafb2812b056fef0f
+#: 357df4bd9c2147c980dc05e4ed1c5868 65e64cef30084827a03712496de768ac
+#: 92c5d06465cb4fb1940e0dac798774d9 a26cd4d636424d35b5286c76ab3c3904
+#: a62862d62452458ba1816c1431fe4930 bcc05d921ff146ad8c7fbd20d87d06b9
+#: c28cbff8e6874126ba31526dac95c624 cb5a3c969dad4407a7016fc364cd7299
+#: d2164b7e963442438700e549c0dcdd49 de0b8097a3d2460a87eaeb7a508558ab
+#: dfacbe0751364085868bac0e8cc2e406 ea4783feb7cd4473bd2b646c9a857cf2
+#: ff7ca5428c5e4a4f845df16b7e3041b9 findfmt.formatters.base.Formatter.format:3
 #: findfmt.formatters.base.Formatter.stream:3
 #: findfmt.formatters.delimited.CsvFormatter.format:3
 #: findfmt.formatters.delimited.CsvFormatter.stream:3
@@ -1596,20 +1640,20 @@ msgstr ""
 msgid "Iterable of classified file objects."
 msgstr ""
 
-#: a86a8c860e2f4e2dbf73b6a2cf40b6b8
+#: 71bd4f0442734e5a83888940cc98c15c
 #: findfmt.formatters.delimited.CsvFormatter.format:5 of
 msgid "Formatted CSV document with header row."
 msgstr ""
 
-#: cab77bf22a824aeb8cc341a060f98388
+#: 067aa7d6451b4c2294e3a576a25ed8ab
 #: findfmt.formatters.delimited.CsvFormatter.stream:1 of
 msgid "Stream CSV records directly to a text stream."
 msgstr ""
 
-#: 047c7c706cf0425aa2b80952c17af973 1069648bdac74786ab6602c77cc053c7
-#: 2f11f1538e7042cabd54c0f8e7f4e609 44474c33b0dc43cea8e094e82709b908
-#: 5b107cb0b43e4ae99e409b3fe3a9bdbe 654cc6ca9cf1484fb29422263b4a1c16
-#: a10d5670c79d4814919f4c2f5aa97ed6 findfmt.formatters.base.write_stream_safe:7
+#: 01d63869572e4cdd8a929c880060d63e 43d735f707584cd7b44e073315ae9e35
+#: 6624fc98821b4a6cbd93d0e3db2560d1 78f4d7f2b1b649c8894f6ad10d65b706
+#: 8c50cc8d28cb44818dfe4d0b757a70a7 9119768cfd0249f3a6b260f0aa19bbfb
+#: f8d0af6b0ff446b8af0bb61f90b7eaa4 findfmt.formatters.base.write_stream_safe:7
 #: findfmt.formatters.delimited.CsvFormatter.stream:4
 #: findfmt.formatters.delimited.TsvFormatter.stream:4
 #: findfmt.formatters.html_formatter.HtmlFormatter.stream:4
@@ -1619,654 +1663,654 @@ msgstr ""
 msgid "Target text stream."
 msgstr ""
 
-#: 11a1db1f4e5646c6b2741742a3e73175
+#: a7ea607b41ad448283f68e0d16ed5d5d
 #: findfmt.formatters.delimited.CsvTableFormatter:1 of
 msgid "Aligned ASCII/Unicode table constructed directly from CSV schema."
 msgstr ""
 
-#: 4782b21458724dcabacde1f736dc83ca
+#: 2977e08aa5f84ef1bd724f9394de0b30
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:1 of
 msgid "Initialize CsvTableFormatter."
 msgstr ""
 
-#: 4a9885005a96403cbc792c59afac2c84
+#: 5b96d94562b2424483ab6480cd170a74
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:4 of
 msgid "Border style name mapping to rich.box styles."
 msgstr ""
 
-#: 04fa46e13b1c45ec88c2f75703abaaa3 06e67b02eec94f72ab188f345af0b952
+#: 0831dbdc02ae414686196f1a6dd77b62 de81ad4e5d4742389ab78b9d79e3e401
 #: findfmt.cli.terminal.get_console:5
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:5 of
 msgid "Optional terminal output column width override."
 msgstr ""
 
-#: 2555be3810b94521a6b9291a6dd15599 6111970d62d249efb693d6fc38189e7f
-#: 8fb3bf2887d448cabc29c958b6c4cc9d 93347006e2994b0cb476b43c6f3433cd
-#: ad577fa020264bccb1abd5d54f45c2d0 findfmt.cli.summary.write_summary:7
+#: 633886d73d33409bb9479e8eaf1e5d86 76ee3c26ced74ec7a0bf5d6dbad612c0
+#: 8e09dd86e9e54c46951b0b3dd5f2eb36 8ffc3e752f7f4509a9171dd0c9dfb753
+#: d9f243fe94614d9fa1b53a4150e867d4 findfmt.cli.summary.write_summary:7
 #: findfmt.cli.terminal.PagerController.__init__:9
 #: findfmt.cli.terminal.get_console:6 findfmt.cli.terminal.is_color_enabled:13
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:6 of
 msgid "Explicit color enable override flag."
 msgstr ""
 
-#: d1521de81a0a4e408bd65a34c8d6dd69
+#: 943886e4a4b14c14b5fc5bd01e631816
 #: findfmt.formatters.delimited.CsvTableFormatter.__init__:9 of
 msgid "If table_style is not recognized."
 msgstr ""
 
-#: d0b197cf2c93458691c715ae1cec4670
+#: d7ac07875ae649b7a1cbf6e6e2f0d92d
 #: findfmt.formatters.delimited.CsvTableFormatter.format:1 of
 msgid "Render CSV records into an aligned table string."
 msgstr ""
 
-#: 84f2c3d4b9d94a29bc08cf942addd804
+#: 29aca37e488141e1bdcdf52224ed0fef
 #: findfmt.formatters.delimited.CsvTableFormatter.stream:1 of
 msgid "Stream aligned CSV table directly to a text stream."
 msgstr ""
 
-#: 84c7bd81c04d4ed58d1a568f5bfa038c findfmt.formatters.base.Formatter:1 of
+#: fc524551bb1b4a429eb27ecd95dd5d33 findfmt.formatters.base.Formatter:1 of
 msgid "Abstract base class for all findfmt output formatters."
 msgstr ""
 
-#: ad3c29190f444931bd78dd05f0f982cb
+#: 651ac0f4fc3b47f3806e6b4537309d7a
 #: findfmt.formatters.base.Formatter.__init__:1 of
 msgid "Initialize formatter."
 msgstr ""
 
-#: 41aae50af3bb43bb9b2de659e168686c
+#: 874b252155064bbb9b2ab942a8a92fb1
 #: findfmt.formatters.base.Formatter.__init__:3 of
 msgid "Whether to format paths as absolute rather than relative."
 msgstr ""
 
-#: 18e6d7283ecd4a63b725db969c3d92df findfmt.formatters.base.Formatter.format:1
+#: 1cee11aa883044e7b80eded1e3912045 findfmt.formatters.base.Formatter.format:1
 #: of
 msgid "Format an iterable of FileInfo instances into a string."
 msgstr ""
 
-#: 158420a28be34d4194a042fe02ccf0e8 findfmt.formatters.base.Formatter.format:5
+#: 433a430709b649f18494c44edc0fa1b1 findfmt.formatters.base.Formatter.format:5
 #: of
 msgid "Formatted string representation."
 msgstr ""
 
-#: 3ce52e8aee9d4c3eb39e597b3c8aea90 findfmt.formatters.base.Formatter.stream:1
+#: 0636bf4b5bdf4e08a888d27b60f8e40e findfmt.formatters.base.Formatter.stream:1
 #: of
 msgid "Stream formatted output directly to a text stream."
 msgstr ""
 
-#: e322eed911b04298a683c9234a41b0aa findfmt.formatters.base.Formatter.stream:4
+#: 7a6e218f6f5742998c88686b062d716d findfmt.formatters.base.Formatter.stream:4
 #: of
 msgid "Target text output stream (e.g., sys.stdout)."
 msgstr ""
 
-#: 09d04bd250ff418b932717fcb9457173
+#: d35afe19c9634f74b1ace2a5e0501e0a
 #: findfmt.formatters.html_formatter.HtmlFormatter:1 of
 msgid ""
 "Semantic, accessible HTML5 document serializer with intro/outro "
 "templating."
 msgstr ""
 
-#: 03cc25dd22e043709c6ceeffe56e4cdc
+#: 8cb3a3bc90534ceeb8507f43e4a4f727
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:1 of
 msgid "Initialize HtmlFormatter."
 msgstr ""
 
-#: f0c9979cdd194d9faf5f1ba41f6079bd
+#: 22f14fa27afb4cd0a006258495a33fdb
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:4 of
 msgid "Base URL or path prefix for clickable hyperlinks."
 msgstr ""
 
-#: 2064eba1bfb94145916c3102be9297da
+#: 67f5b46afd554381ac3774056dbaedbe
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:5 of
 msgid "Document title and heading text."
 msgstr ""
 
-#: f979d2591fc740bb84094741ba3c204c
+#: 6788b6d736c94c53b8fc38cc7af47dd2
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:6 of
 msgid "Custom HTML fragment string to prepend before directory listing."
 msgstr ""
 
-#: ea22d940c4bf4b309260730a6cfe74d1
+#: b459baae84f34db1abadb564598d7ff4
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:7 of
 msgid "Path to HTML file fragment to prepend."
 msgstr ""
 
-#: 489c3b7195c54d3a9089c3e798800cdf
+#: 36998776cf394923b5b846afbb926552
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:8 of
 msgid "Custom HTML fragment string to append after directory listing."
 msgstr ""
 
-#: 23545ad3731748fe89f405bf046aa633
+#: 2814ea7ca65f41e78c007979c5f9fc57
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:9 of
 msgid "Path to HTML file fragment to append."
 msgstr ""
 
-#: 418b0803604b44eba8cd166a66689435
+#: 98afdee96b4343a28bed2da004ced48c
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:10 of
 msgid "Whether to suppress hyperlinks and render plain text paths."
 msgstr ""
 
-#: 51737a3743f447359d2f06bf81423c71
+#: e864b4f87dcc46158d2f7a8fe5b921fc
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:11 of
 msgid "Whether to suppress indentation lines in tree listing."
 msgstr ""
 
-#: a9e3d24ecfd044d2a6bb448d3d7ad9bb dc48e78161824ed5bfaa097d714dcbd8
+#: 48a86f06887d4d52800ef0c734f8f2da 9306652f66f241d099ce486891e978a2
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:13
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:6 of
 msgid "Whether to include owner username or UID."
 msgstr ""
 
-#: 1146c1c836a0466297098582782534ce 122a452d21964e908667f32d49c8d99d
+#: 3d202b8f081846f1b869116c0d87b05b d560181c45a44bbe9d063f651af332c0
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:14
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:7 of
 msgid "Whether to include owner group or GID."
 msgstr ""
 
-#: 5e28bd24bd7549aca4e5be92de9fba30 d8d43901ed004f2292fc5b0f35b132cc
+#: d9080c02b4f040fc9350119c103d240e dcda122d7f264e41bfc3b8c741f1f87a
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:15
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:8 of
 msgid "Whether to include filesystem inode number."
 msgstr ""
 
-#: 5a7dc81e3dc144d5b6abffbbb81d7353 dc3b0d804de145c090dae922be893605
+#: 23999fdcd4114ab29df4f4cd419f0302 f7f5d59b4e25479f9ec2560379f449c6
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:16
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:9 of
 msgid "Whether to include filesystem device number."
 msgstr ""
 
-#: 101ff1cc9c6b408898b36e66ccae24f0 70b736e7eb334b9194fe7db7d5937920
+#: 4ca91acded80429cb2f9fdef28b5bb2b 576a24b1bab34cc1bff0b15f0356ab16
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:18
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:11 of
 msgid "Whether to format size using binary units."
 msgstr ""
 
-#: c5bf95f2c53e4671bd298b3c7691cb1c f6cb4e35a0584b53bbe45464f7ea6045
+#: 2de0ced96a9f4ca19c11644bea70c15d ec9e55ab3eb0479ea87e510e46b022a5
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:19
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:12 of
 msgid "Whether to format size using SI metric units."
 msgstr ""
 
-#: 50e201baf173452f8aa68ca7efa1b1ac eec08a021eb44d5aa882bdb281973e15
+#: 0c0d747918b54c198a9646a591f31189 c2422eab609e44b693c5d872bcf48871
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:21
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:14 of
 msgid "Whether to include last modification time."
 msgstr ""
 
-#: b57e34dcd2004f47b31a4ad1cc72793e c2e0345691b84861993b0672133071fd
+#: 46df02dd1676423fb5e3e8762d875ca4 c7542a351bec4f7aab4abb6298efe756
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:22
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:15 of
 msgid "Whether to include last status change time."
 msgstr ""
 
-#: c1746e1dc0de441e98a12ac86d0344f6 fff67d29a1a84101ad937ce178c7e82c
+#: 2772f05fafbd437e8a4ee191ea5feb3b b4f63e33be8342cf8515710566e17cac
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:23
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:16 of
 msgid "Optional strftime syntax format string for dates."
 msgstr ""
 
-#: c684c88bb2c24ec4ad1adc8a65a30318 f52dc92fab6848748158d46fcdcc725f
+#: 055d9f4acde3466eaeb2690bb363e384 629512ae4b4a4c8a8c28340ff631d54f
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:24
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:17 of
 msgid "Whether to append file type classification indicator."
 msgstr ""
 
-#: 41d74c21bd6e45a2b4c7557321c261bb 8a828b5d15044d54b31fbcc20a3bfccc
+#: 128d363ee5b04f4c9819b7f204e18f48 7a8996d7fdb14909b2a65b0e0f92b5b3
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:25
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:18 of
 msgid "Whether to mask non-printable characters."
 msgstr ""
 
-#: 5058fcdbd62a454a88be3e4968b7e0a6 6d9f233bc4cf4c5e88a537c686ebcd03
+#: 9b090bd6eb9f4e8e8a71a34a6ce5f558 a0495ffd3aa94fe1865c5c55984dcac6
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:26
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:19 of
 msgid "Whether to emit non-printable characters verbatim."
 msgstr ""
 
-#: 38731750994e4ec2a05fa1e621ee11e5 44f97ee2e02546f38e6d0a80f75e3ba5
-#: c18bd7f2741c4ba382934cf2a1a56a3e
+#: 59d265cf027c48ddb7a4f81298ca4182 643ac754960549fbbbcecc4e2ceef3a4
+#: b16c53ce3338466db63ea3b2529967bf
 #: findfmt.formatters.html_formatter.HtmlFormatter.__init__:27
 #: findfmt.formatters.text.TextFormatter.__init__:21
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:20 of
 msgid "Whether to enclose filenames in double quotes."
 msgstr ""
 
-#: 5e67000a8ae945d2b008499a85613900
+#: 1e3b5f7951f04eb1b8e2d90f5c4bf6b9
 #: findfmt.formatters.html_formatter.HtmlFormatter.format:1 of
 msgid "Format an iterable of FileInfo instances into an HTML5 document string."
 msgstr ""
 
-#: 1ff0887748e04347bac4da1e878b2496
+#: 19729d8e390f4e8b996630a57ed45641
 #: findfmt.formatters.html_formatter.HtmlFormatter.format:5 of
 msgid "Semantic HTML5 document string."
 msgstr ""
 
-#: 88319852f6f2488abac4c439c74d909d
+#: cc0e4a496d4e4a24836298af8cc2d86e
 #: findfmt.formatters.html_formatter.HtmlFormatter.stream:1 of
 msgid "Stream formatted HTML output directly to a text stream."
 msgstr ""
 
-#: 80c834157f3a4a468756cfd183c44113
+#: abcd327d1d7e42fc9096b47e2da71745
 #: findfmt.formatters.structured.IpynbFormatter:1 of
 msgid "Jupyter Notebook v4 JSON serializer pre-populated with analysis code."
 msgstr ""
 
-#: 83f33fe21f68494cb8a8d893ae13908b
+#: 34e1fa674ffe4cc7a012e9174e685ed5
 #: findfmt.formatters.structured.IpynbFormatter.__init__:1 of
 msgid "Initialize IpynbFormatter."
 msgstr ""
 
-#: 0fef7e4776c94b2eb7cc34e339f9ff4d
+#: 53554ef78a3d46908687f24a4d85711e
 #: findfmt.formatters.structured.IpynbFormatter.format:1 of
 msgid "Format FileInfo objects into a valid Jupyter Notebook v4 JSON string."
 msgstr ""
 
-#: 0a8270010ec348338e928e191da63465
+#: 3211df494854447c837100838f296420
 #: findfmt.formatters.structured.IpynbFormatter.format:5 of
 msgid "Formatted Jupyter Notebook JSON string."
 msgstr ""
 
-#: fbc57f9afe37443fb63b57adf2f37074
+#: 6b79ee30d8bc4c14a1f28e2fe2524b31
 #: findfmt.formatters.structured.JsonFormatter:1 of
 msgid "Deterministic JSON array formatter with configurable indentation."
 msgstr ""
 
-#: fd08dba7c281406ea20a4041119984ef
+#: 09d2dfc248bd4b1a80d5a5301540f44f
 #: findfmt.formatters.structured.JsonFormatter.__init__:1 of
 msgid "Initialize JsonFormatter."
 msgstr ""
 
-#: 301f2bf665284ef1b846457d82e66640
+#: e2771df1c0bf48cfa24903f05825a8ec
 #: findfmt.formatters.structured.JsonFormatter.__init__:4 of
 msgid "Indentation spaces for pretty-printing, or None for compact."
 msgstr ""
 
-#: 0ed9349b638646699c47793e7cb86310
+#: 0309d22697324a99ae8bd1a423af2491
 #: findfmt.formatters.structured.JsonFormatter.__init__:5 of
 msgid "Whether to suppress indentation and emit compact JSON."
 msgstr ""
 
-#: d44de7e984194124ae6b2c12b2835911
+#: b5297dcb028646a98705066e9a2d2a43
 #: findfmt.formatters.structured.JsonFormatter.format:1 of
 msgid "Format FileInfo objects into a deterministic JSON array."
 msgstr ""
 
-#: e2c43caa86a54abf9e021c857a38166d
+#: 2a56b4af55054285931ffba329c2a39e
 #: findfmt.formatters.structured.JsonFormatter.format:5 of
 msgid "JSON array string ending with a newline."
 msgstr ""
 
-#: e1e8029b99a844d9a3fb813c1515b340
+#: 1fbec30656db46a6a38d6dcc9fc700e8
 #: findfmt.formatters.structured.JsonlFormatter:1 of
 msgid "Line-delimited JSON (NDJSON) record serializer for streaming pipelines."
 msgstr ""
 
-#: 35843a7a47454912baf645a30ad243b5
+#: d4250406acff43f88d6d317956ec3915
 #: findfmt.formatters.structured.JsonlFormatter.__init__:1 of
 msgid "Initialize JsonlFormatter."
 msgstr ""
 
-#: ff8d88ded609481da3613ff5907dcb59
+#: 206c8c9cf94549c5b874b4016562d2e3
 #: findfmt.formatters.structured.JsonlFormatter.format:1 of
 msgid "Format an iterable of FileInfo objects into line-delimited JSON."
 msgstr ""
 
-#: c6acbae464d04dc98a48fd3a2ca9f87f
+#: beb8d345fc1e41f8bbd7041568344fe2
 #: findfmt.formatters.structured.JsonlFormatter.format:5 of
 msgid "Concatenated JSON lines string."
 msgstr ""
 
-#: 8669274e1bf14f7eab5e9d12b8ec635a
+#: a2298b71250f4573ac2c310407de2577
 #: findfmt.formatters.structured.JsonlFormatter.format_item:1 of
 msgid "Serialize a single FileInfo item to a compact JSON line."
 msgstr ""
 
-#: 5400e0bedb944d0abce0279f0f194b2f c23ed9c855a94599ad0c897bfb064c61
+#: 9dfcaa8292fc446cb13f0f393f3b51a7 d5f09661905c4b5ba9c07344e77b7a15
 #: findfmt.formatters.structured.JsonlFormatter.format_item:3
 #: findfmt.formatters.text.TextFormatter.format_item:3 of
 msgid "Classified file information."
 msgstr ""
 
-#: b1da476df97346b78e3e0dffa298c679
+#: a477d36345dc4cb396169565d42f302e
 #: findfmt.formatters.structured.JsonlFormatter.format_item:5 of
 msgid "Single line JSON string ending with a newline."
 msgstr ""
 
-#: 4e3a5514ad404996a950e05a7b86d6cf
+#: 246338e717254b84bed900b66174775b
 #: findfmt.formatters.structured.JsonlFormatter.stream:1 of
 msgid "Stream FileInfo records as JSON lines directly to the output stream."
 msgstr ""
 
-#: 8a7e6a4e53df4fc59383fe658ed5e37b
+#: 6718e6c44b384e4aaa5051c18e72b2f3
 #: findfmt.formatters.markup.MarkdownFormatter:1 of
 msgid "GitHub Flavored Markdown (GFM) column-aligned table serializer."
 msgstr ""
 
-#: c041394824294ea09ab81e5ec1fc4122
+#: 2683ba789298416e9dba40bf3acd9174
 #: findfmt.formatters.markup.MarkdownFormatter.__init__:1 of
 msgid "Initialize MarkdownFormatter."
 msgstr ""
 
-#: 0b46688e441d4486b22b2f76bab5eccd
+#: 1a48ed63057b4f86acda23020f696d58
 #: findfmt.formatters.markup.MarkdownFormatter.__init__:4 of
 msgid "Whether to strip column whitespace padding."
 msgstr ""
 
-#: 603d9fa02b574145972b7bcbeaae3698
+#: b9e841c1e3fb41ba9c5eea4832aa128b
 #: findfmt.formatters.markup.MarkdownFormatter.format:1 of
 msgid "Format FileInfo objects into a GFM table string."
 msgstr ""
 
-#: cabecf2149d74a40900ca482702aaf29
+#: e3ece4222c0c4cadb6bd66976a9204d1
 #: findfmt.formatters.markup.MarkdownFormatter.stream:1 of
 msgid "Stream formatted Markdown table to a text stream."
 msgstr ""
 
-#: d7e5f18dcd60415eaad7a6e542276d1a findfmt.formatters.base.OutputFormat:1 of
+#: 438ed30fe78e4206866bc799c1bb9336 findfmt.formatters.base.OutputFormat:1 of
 msgid "Supported output serialization formats."
 msgstr ""
 
-#: 73a1a10918bc4542bb4771850713ecee findfmt.formatters.markup.RstFormatter:1 of
+#: e623f632eaa743a29edc51edda6b464c findfmt.formatters.markup.RstFormatter:1 of
 msgid "reStructuredText grid or simple table serializer for Sphinx docs."
 msgstr ""
 
-#: 43caab34da42414dbf7e005485da0ce7
+#: fe57b25efdd24215a38c527519f782e5
 #: findfmt.formatters.markup.RstFormatter.__init__:1 of
 msgid "Initialize RstFormatter."
 msgstr ""
 
-#: de2f25b758e645c2b062e76ed243ca77
+#: 103260cbde7b4308958931b2ca2b73df
 #: findfmt.formatters.markup.RstFormatter.format:1 of
 msgid "Format FileInfo objects into a reStructuredText table string."
 msgstr ""
 
-#: e72f37759acf41ce81dacd943421375f
+#: 6ee3d631494742e1ab9b3715cdd548ba
 #: findfmt.formatters.markup.RstFormatter.stream:1 of
 msgid "Stream formatted reStructuredText table to a text stream."
 msgstr ""
 
-#: 00033669f93d410f901b59405b5c8abc findfmt.formatters.text.TextFormatter:1 of
+#: 53b6cca7446842f3991b7e64d366ae51 findfmt.formatters.text.TextFormatter:1 of
 msgid "Standard line-oriented or NUL-delimited plain text formatter."
 msgstr ""
 
-#: e5fd53356a324476871896373a312266
+#: cca2074038454dbeabbf4af124dbeca0
 #: findfmt.formatters.text.TextFormatter.__init__:1 of
 msgid "Initialize TextFormatter."
 msgstr ""
 
-#: 797754bfb16744b38aad33e4393a11d4
+#: 118665044e9b4262bbeabd1431304d12
 #: findfmt.formatters.text.TextFormatter.__init__:4 of
 msgid "Whether to append classification tags."
 msgstr ""
 
-#: d80998a9c3fa41fc88ebc64331f24cb0
+#: 3617a504660749f4a943c4ddcc58358e
 #: findfmt.formatters.text.TextFormatter.__init__:5 of
 msgid "Line terminator string (typically '\\n' or '\\0')."
 msgstr ""
 
-#: 6fbf4927ea8c461e83f1864492120e91
+#: 8b408a1d495d41e4bf8d13b39fd4fcd0
 #: findfmt.formatters.text.TextFormatter.__init__:6 of
 msgid "Whether to display permissions string in ls -l style."
 msgstr ""
 
-#: 2a94bd68633c40c3a18fe4ea286778d0
+#: 0f7bfa8961e745b79f0c82f1e5020946
 #: findfmt.formatters.text.TextFormatter.__init__:9 of
 msgid "Whether to display filesystem inode number."
 msgstr ""
 
-#: 818703fa07744363af74d04f5ac70cb5
+#: 746eb7b4ff1741bfbe405a206d72da7e
 #: findfmt.formatters.text.TextFormatter.__init__:10 of
 msgid "Whether to display filesystem device number."
 msgstr ""
 
-#: fb2a9ad2bf584b1f8f5de2347aed4dc7
+#: 7843086163b84ac0991a7336fb650bd5
 #: findfmt.formatters.text.TextFormatter.__init__:11 of
 msgid "Whether to display exact byte size."
 msgstr ""
 
-#: 08ca77dab5d24421a55b7803d5a46d78
+#: c89ea21bbbd8495b84f201038f8552d3
 #: findfmt.formatters.text.TextFormatter.__init__:12 of
 msgid "Whether to format sizes using binary units."
 msgstr ""
 
-#: 02318782e68a453f8752dc1a7ad0563d
+#: 68b979f3ff934feebb5295040f33ce6b
 #: findfmt.formatters.text.TextFormatter.__init__:13 of
 msgid "Whether to format sizes using SI metric units."
 msgstr ""
 
-#: b44372305c724e04a752daef351b5d7c
+#: 3916ee84e22143bda9764190faa0adb9
 #: findfmt.formatters.text.TextFormatter.__init__:15 of
 msgid "Whether to display last status change date/time."
 msgstr ""
 
-#: 56bfc658d4b746fd8c153b882ec1d932
+#: 624963269c8a4fb6a5a7cad0d075c848
 #: findfmt.formatters.text.TextFormatter.__init__:16 of
 msgid "Optional strftime syntax format string for dates/times."
 msgstr ""
 
-#: 5bdebcaf1c224655a567e1dbbdc79f94
+#: 77ff50fd1f3041d7ae2d45d4691f39e5
 #: findfmt.formatters.text.TextFormatter.__init__:17 of
 msgid "Whether to append file classification indicator characters."
 msgstr ""
 
-#: 15a575b56bc640cfb753506eb52b4fd5
+#: b14abf20be1e47d6af3bb425f75f3655
 #: findfmt.formatters.text.TextFormatter.__init__:18 of
 msgid ""
 "Whether to mask non-printable and bidirectional control characters with "
 "'?'."
 msgstr ""
 
-#: 2014a973ead0450ca6e7ad4da7eba85e
+#: 03d87f0ba8b34b91b7c1e16646abcee2
 #: findfmt.formatters.text.TextFormatter.__init__:20 of
 msgid "Whether to emit literal control characters."
 msgstr ""
 
-#: f7be08274c4f401495ed0ecbf5aa253e
+#: a832b94476e342a89b04b853a43e1610
 #: findfmt.formatters.text.TextFormatter.__init__:22 of
 msgid "Whether to wrap paths in OSC 8 terminal hyperlink escapes."
 msgstr ""
 
-#: 5d26443e890146ad9debe3d251461dd5
+#: de0f40a04e1d436cb02908ad6fa29e9c
 #: findfmt.formatters.text.TextFormatter.format:1 of
 msgid "Format all files into a concatenated text string."
 msgstr ""
 
-#: 7b283f86690245ee88b74feb6942d80a
+#: 76f445889a4b443a9109e69d1661b5f1
 #: findfmt.formatters.text.TextFormatter.format:5 of
 msgid "Concatenated formatted text string."
 msgstr ""
 
-#: 2250f07261464c06b1602d7779554dc1
+#: 0da617f114cf4784aaa264cb6a227115
 #: findfmt.formatters.text.TextFormatter.format_item:1 of
 msgid "Format an individual file record as a text line."
 msgstr ""
 
-#: cb27cb9332fb4a87bfcfa12227fa5fd5
+#: b5da12cfa28a4e2cac6db8891802dd95
 #: findfmt.formatters.text.TextFormatter.format_item:5 of
 msgid "Formatted line string including trailing delimiter."
 msgstr ""
 
-#: ac029d8a3a73489e85a8a30ea7b7c33d
+#: d35368d80fb748ab905679a767c98072
 #: findfmt.formatters.text.TextFormatter.stream:1 of
 msgid "Stream formatted text items directly to the output stream."
 msgstr ""
 
-#: b3e9456a1c1044198deaac1db0d4775c findfmt.formatters.delimited.TsvFormatter:1
+#: 73c10c747a4e4da89deebb01942477e6 findfmt.formatters.delimited.TsvFormatter:1
 #: of
 msgid "Tab-separated values (TSV) serializer for Unix pipelines."
 msgstr ""
 
-#: fa5bc677e83f40faa42a30cf3ef94ef0
+#: afcbdc54d6844b30b63e7133739b6d04
 #: findfmt.formatters.delimited.TsvFormatter.__init__:1 of
 msgid "Initialize TsvFormatter."
 msgstr ""
 
-#: 515db696bb5d40ebb6585107583c4639
+#: 7e0e4792619d488aa5e162905c4b0749
 #: findfmt.formatters.delimited.TsvFormatter.format:1 of
 msgid "Format FileInfo objects into a TSV string."
 msgstr ""
 
-#: 499003cc709c4f4382388be2b3e384b2
+#: fbbcb6d20bc840ff895dd527e96056f9
 #: findfmt.formatters.delimited.TsvFormatter.format:5 of
 msgid "Formatted TSV document with header row."
 msgstr ""
 
-#: d2471c90f4d045218ad84b45f3e14ab2
+#: 9c2ef14da8984dfa941c3298add73ec3
 #: findfmt.formatters.delimited.TsvFormatter.stream:1 of
 msgid "Stream TSV records directly to a text stream."
 msgstr ""
 
-#: 0e136fc5d63246fea8889158e4954c3a 526788c9503d4cf3ba517e7306978cee
+#: 2394451b953d4800801aab4035af9c34 5e3c3607ef8a448c91880815629a42e6
 #: findfmt.exceptions.UnsupportedBoxStyleError:1 of
 msgid ""
 "Raised when an unsupported table border style is requested in Rich table "
 "formatters."
 msgstr ""
 
-#: 3b1e7c9719fa43efa94e8e678d0895a6 9288e656fadf42278636523f40584ec7
+#: 207ec2ee20f241f19e5a4714a9075f94 a0897304fda34e928f8c136836646113
 #: findfmt.exceptions.UnsupportedBoxStyleError.__init__:1 of
 msgid "Initialize UnsupportedBoxStyleError."
 msgstr ""
 
-#: 7e0e21f1859c41af9c1627212d0b3c6e 8fddd5383523411cbe73089b20735aca
-#: c0dab3db1a8d48ca80af081ad87612cf d47f35c006ad4c358f119a0f72c86433
+#: 087c0565cd65404fb01b2758f8c50dcc 942288ff0dc3491dbcb9b045aba0ff8d
+#: a323d3623d1f4f148ae2bcfd3a8a2d58 d92644ad89174072a0e3eaf7b17b3f5b
 #: findfmt.exceptions.UnsupportedBoxStyleError.__init__:3
 #: findfmt.exceptions.UnsupportedTableStyleError.__init__:3 of
 msgid "The invalid table style requested."
 msgstr ""
 
-#: 24259ed471624ea9aa6f57a115d8bcec d494edc315a041aa88b001da88940fb8
+#: 9dfeae4982a84d658cf027ce8e6dfbc8 f040e733ae9c4cd2856b2dfb37ccd45e
 #: findfmt.exceptions.UnsupportedBoxStyleError.__init__:4 of
 msgid "Comma-separated list of valid box styles."
 msgstr ""
 
-#: 3fd66b61c1ea4d2cbffde8ce9be0e547 fe3a73f9ba5444aca2a6e2087937e52d
+#: 9d19acce6cd84917aafef440c0ae4cfb f9182d75bf4843bfb8f26bc1f6127790
 #: findfmt.exceptions.UnsupportedFormatError:1 of
 msgid "Raised when an unsupported output format is requested."
 msgstr ""
 
-#: 735c159ad8aa4299a13e71e17c680a8e 94955fb12874478285b978b4d96171de
+#: 8907950c1195486b9cb8d8c08647b29a 927a1a7c2fc8433abe99fb38de1d1f34
 #: findfmt.exceptions.UnsupportedFormatError.__init__:1 of
 msgid "Initialize UnsupportedFormatError."
 msgstr ""
 
-#: 35b156d8118341758142c86793d170c1 cf7cd4da136d448caeb6ae7f9f57b796
+#: 107dc1d89ea843b7a4d4f7e98acfe80c bf7b1ad0466545eaa5a7ded12760bc2e
 #: findfmt.exceptions.UnsupportedFormatError.__init__:3 of
 msgid "The invalid format requested."
 msgstr ""
 
-#: 18484edc92b14350a407465aad711a24 8169374bbc6d4f779f8ce8d8383b90ea
+#: 5461e47426954e1f912715df3d4304b1 97641a8d771f452abeece2a90f1bb8a4
 #: findfmt.exceptions.UnsupportedFormatError.__init__:4 of
 msgid "Comma-separated list of valid formats."
 msgstr ""
 
-#: 7960079991604709b3c3c38f50862c02 9753442f910d4d24a1a59ddbfdf4e870
+#: 7115318c41d44ade92a3363c48fb5adb 7c9943485d4a4078bec3de52ac2b6f07
 #: findfmt.exceptions.UnsupportedTableStyleError:1 of
 msgid ""
 "Raised when an unsupported table border style is requested in RST "
 "formatter."
 msgstr ""
 
-#: 363e84c013b44797be706eb2ebc232ae 8075dbc0c4b64837a5ca34d1c9ad9002
+#: a56079fa434d4a3181500ff81fb89e13 f37954430c664a6eb22749af9d4dbfbe
 #: findfmt.exceptions.UnsupportedTableStyleError.__init__:1 of
 msgid "Initialize UnsupportedTableStyleError."
 msgstr ""
 
-#: cf9b264d0eb0418f8c9745aa62bce66b
+#: a45449dba5aa41dbb75d43567def4e91
 #: findfmt.formatters.xml_formatter.XmlFormatter:1 of
 msgid "Hierarchical XML document serializer utilizing ElementTree."
 msgstr ""
 
-#: 3d8af41e2f88418e86a95eda245cb4cd
+#: b981e8a3fb3b4473b732cbbe757cf7af
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:1 of
 msgid "Initialize XmlFormatter."
 msgstr ""
 
-#: 135e96bca2f64c55bb0c06a987fe50d4
+#: 532f595569494efc8fd9d55c402a8bb4
 #: findfmt.formatters.xml_formatter.XmlFormatter.__init__:4 of
 msgid "Whether to suppress pretty-printing indentation."
 msgstr ""
 
-#: e5fe70ed9bf048d193e6681d68e4a36b
+#: f2d5694af34642aba05ad862ea905344
 #: findfmt.formatters.xml_formatter.XmlFormatter.format:1 of
 msgid "Format an iterable of FileInfo instances into an XML document string."
 msgstr ""
 
-#: a542c63a55ed40e498c337e58c690373
+#: 9772c3d5c1b94d008c9b9cbd269cba73
 #: findfmt.formatters.xml_formatter.XmlFormatter.format:5 of
 msgid "Well-formed XML document string ending with a newline."
 msgstr ""
 
-#: 228af187f5544fd895d5a54eb7d811cc
+#: 5358c7d57cf243b1bdd7cb00c8448bc5
 #: findfmt.formatters.xml_formatter.XmlFormatter.stream:1 of
 msgid "Stream formatted XML output directly to a text stream."
 msgstr ""
 
-#: 3a872d2e991649b3af6ecfec3a38debc
+#: 93d52a81ce2748d8a6a2dd04a90649ae
 #: findfmt.formatters.structured.YamlFormatter:1 of
 msgid "Block-style YAML document serializer using PyYAML."
 msgstr ""
 
-#: 6bf4f5fad17342adbd81d950b15ea90a
+#: 26e13c7909af462588c23a936efada82
 #: findfmt.formatters.structured.YamlFormatter.__init__:1 of
 msgid "Initialize YamlFormatter."
 msgstr ""
 
-#: fe56d1804222458688eb7c14ad73fc28
+#: c46add63c76d400cbcfdedb9c4388f8f
 #: findfmt.formatters.structured.YamlFormatter.__init__:4 of
 msgid "Indentation spaces for nested YAML structures."
 msgstr ""
 
-#: 4aa9987cb48d4e14994b91ecd3beff41
+#: 3b923e2a26a74b41a6c56c919a5cce7c
 #: findfmt.formatters.structured.YamlFormatter.__init__:5 of
 msgid "Whether to suppress indentation and emit compact YAML."
 msgstr ""
 
-#: 96314f2953ec49b9a7eb2e9aa28402b0
+#: d669a400cb554f67a21498efd98bdebf
 #: findfmt.formatters.structured.YamlFormatter.format:1 of
 msgid "Format FileInfo objects into a clean YAML document string."
 msgstr ""
 
-#: 2d3d3cff6e8447b5b64478d03a5377f1
+#: b014712e8b45456fa7565aeae5afb7c2
 #: findfmt.formatters.structured.YamlFormatter.format:5 of
 msgid "YAML document string ending with a newline."
 msgstr ""
 
-#: d2e2dc4ab64548abbee797e694d9f04b findfmt.formatters.get_formatter:1 of
+#: f855d0219d54407cb6d90259a2108655 findfmt.formatters.get_formatter:1 of
 msgid "Retrieve the appropriate formatter instance for the given format."
 msgstr ""
 
-#: 1c27340f5edb4dd7b8b5fcf864b6fe03 findfmt.formatters.get_formatter:3 of
+#: b86a4777b7cf4bd995bd1cea563890f4 findfmt.formatters.get_formatter:3 of
 msgid "Requested output format enum or string name."
 msgstr ""
 
-#: af1a0c7fe5e64a15a4223232406566da findfmt.formatters.get_formatter:5 of
+#: d8a29630098843a9afbaf545c986bf63 findfmt.formatters.get_formatter:5 of
 msgid "Whether to display tags (for text format)."
 msgstr ""
 
-#: 93dcb343f00149b48dee00bb6cea2d5d findfmt.formatters.get_formatter:6 of
+#: 7c33d395c307456ab04c616ee34cb5b2 findfmt.formatters.get_formatter:6 of
 msgid "Optional delimiter string (for text/csv format)."
 msgstr ""
 
-#: 349d8bb4ad364a9480db185e81917dad findfmt.formatters.get_formatter:7 of
+#: f1e5939635ed4dfd9fbca78d30eb1692 findfmt.formatters.get_formatter:7 of
 msgid "Extra formatter configuration arguments."
 msgstr ""
 
-#: d98c142ae1644b4c971ee611320241a9 findfmt.formatters.get_formatter:9 of
+#: 64780f73c5804021986329155ae32428 findfmt.formatters.get_formatter:9 of
 msgid "Configured Formatter instance."
 msgstr ""
 
-#: 0ee0b26650014d27a97837d789235dd0 findfmt.formatters.get_formatter:11 of
+#: cba8577bfe354d39a0647b589dab19f1 findfmt.formatters.get_formatter:11 of
 msgid "If format_type is not a recognized output format."
 msgstr ""
 
-#: 3d8f64d08ad644fa86e80174cd1f3bcb
+#: 37dcb09ca74441bebb01eb5a33611d7e
 #: findfmt.formatters.delimited.sanitize_csv_cell:1 of
 msgid ""
 "Neutralize spreadsheet formula injection by prefixing trigger characters "
 "with a single quote."
 msgstr ""
 
-#: df1fa592050b4abd915c64e3c5b95352
+#: 472b033fdf824a7ca215302c39e7c631
 #: findfmt.formatters.delimited.sanitize_csv_cell:3 of
 msgid ""
 "Spreadsheet applications (e.g. Excel, LibreOffice Calc, Google Sheets) "
@@ -2275,24 +2319,24 @@ msgid ""
 " (') forces spreadsheet engines to treat the content strictly as text."
 msgstr ""
 
-#: bbc13735534b440680fde7289bdd0ca2
+#: d675702dc2ca4d0abc5d0e9d98f74b6e
 #: findfmt.formatters.delimited.sanitize_csv_cell:8 of
 msgid "Raw cell string value."
 msgstr ""
 
-#: 1201ddd49d2f44199fd8cd83101e2372
+#: 847b06acb77d4a049375942c5fddef12
 #: findfmt.formatters.delimited.sanitize_csv_cell:10 of
 msgid ""
 "Sanitized cell string prefixed with \"'\" if beginning with a formula "
 "trigger, else unchanged."
 msgstr ""
 
-#: 43ba94c4839549e48e2f527416906b91 findfmt.formatters.base.write_stream_safe:1
+#: a119c5ec9ee84924b61a33a0b4d3a41a findfmt.formatters.base.write_stream_safe:1
 #: of
 msgid "Write text content to a text stream, handling surrogate escapes safely."
 msgstr ""
 
-#: 5e95fbc1ccc84f17bb030408857323ae findfmt.formatters.base.write_stream_safe:3
+#: 34456c2212e04418ac22719c30aa27f4 findfmt.formatters.base.write_stream_safe:3
 #: of
 msgid ""
 "If the target stream or its wrapper raises UnicodeEncodeError, this "
@@ -2300,178 +2344,178 @@ msgid ""
 "the stream's underlying binary buffer."
 msgstr ""
 
-#: 4c7db1133ceb4ff99b66ee37c268a267 findfmt.formatters.base.write_stream_safe:8
+#: 766046bacf994831afc470639fc1e144 findfmt.formatters.base.write_stream_safe:8
 #: of
 msgid "String content potentially containing surrogate code points."
 msgstr ""
 
-#: ../../source/api/findfmt.md:73 dea5d47023454262a37bfa8bd196ef0b
+#: ../../source/api/findfmt.md:73 f4e486f5a1c5476f988881babb89727d
 msgid "8. Command-Line Interface (`findfmt.cli`)"
 msgstr ""
 
-#: d92d0391f2ec4f66891016775714e19e findfmt.cli:1 of
+#: 0681e4524ecb4f2db004e9ce3e5cd30e findfmt.cli:1 of
 msgid "Command-line interface package for findfmt."
 msgstr ""
 
-#: ../../source/api/findfmt.md:82 0bc67ed31b874164949a23970204b03a
+#: ../../source/api/findfmt.md:82 cab4f41620f4404cbe7306e45ed9c436
 msgid "9. Internationalization (`findfmt.i18n`)"
 msgstr ""
 
-#: c22917f544944972a83940a706e0d98e findfmt.i18n:1 of
+#: 9db34fcf2fa645c7bba85dd24bd11e2c findfmt.i18n:1 of
 msgid ""
 "Internationalization (i18n) and localization (l10n) runtime engine for "
 "findfmt."
 msgstr ""
 
-#: be55a72a837d4e2280595af060448c1d findfmt.i18n.detect_locale:1 of
+#: 3979b9d051484b8bad2617fe13259335 findfmt.i18n.detect_locale:1 of
 msgid "Detect the active locale following POSIX precedence order."
 msgstr ""
 
-#: 81afd1feb5f141cb8e11e3f87a3ad232 findfmt.i18n.detect_locale:3 of
+#: c344ddf3a7fb44509d888c31fc2d6366 findfmt.i18n.detect_locale:3 of
 msgid "Order: LANGUAGE -> LC_ALL -> LC_MESSAGES -> LANG -> fallback 'C'."
 msgstr ""
 
-#: 41ea97336a5240d6ba7997374c639016 a065b6dc9c7f4231af1283487f728abf
+#: 225b8ca5ac2f43bdb40499784cdf3cba eff400b90f1c4f16bbbbc6c0423ddf6b
 #: findfmt.i18n.detect_locale:5 findfmt.i18n.detect_locales:5 of
 msgid "Optional mapping of environment variables (defaults to os.environ)."
 msgstr ""
 
-#: 9650de2ce04a4c6fb3213e663c3fc2f3 findfmt.i18n.detect_locale:7 of
+#: d3ef37e39d8c4fe5ba43e3c28e105816 findfmt.i18n.detect_locale:7 of
 msgid "The highest-precedence detected locale code string, or 'C'."
 msgstr ""
 
-#: 88ea306392294dbdb4adf479a390e49e findfmt.i18n.detect_locales:1 of
+#: 6c3d802f798744a2bf49c2afa66ebac2 findfmt.i18n.detect_locales:1 of
 msgid ""
 "Return a deduplicated list of preferred locale codes in order of "
 "precedence."
 msgstr ""
 
-#: 663cdc3ebc8341e4b30d999edfccefdb findfmt.i18n.detect_locales:3 of
+#: 21248364e9914f91b9cc1399f2bf7c22 findfmt.i18n.detect_locales:3 of
 msgid ""
 "Order: LANGUAGE (split by ':') -> LC_ALL -> LC_MESSAGES -> LANG -> "
 "fallback ['C']."
 msgstr ""
 
-#: dcf92944b93a4b318020762e4e69db83 findfmt.i18n.detect_locales:7 of
+#: ce8835fe20e74db0a5942b8f5b6dca31 findfmt.i18n.detect_locales:7 of
 msgid "List of preferred locale code strings."
 msgstr ""
 
-#: 409357d380b04b0b8bc4ac25add547dc findfmt.i18n.format_integer:1 of
+#: 62328af2a1cf44eab0fd9dde9f7bb65c findfmt.i18n.format_integer:1 of
 msgid "Format an integer respecting LC_NUMERIC thousands separator if requested."
 msgstr ""
 
-#: c4b2df04c8b548dc81e9c82e579c036a findfmt.i18n.format_integer:3 of
+#: 0044ccda2d84477098f727b0d7c4d5f4 findfmt.i18n.format_integer:3 of
 msgid "Integer value to format."
 msgstr ""
 
-#: 0df998da88cf4aafb36863ed916120ff b4762273c0b04652b4878fc124632f5e
+#: 48b750a096ab4d03b113504bdb7dd7ce d5c74111755e4240b7b7fe1041e39a47
 #: findfmt.i18n.format_integer:4 findfmt.i18n.format_number:5 of
 msgid "Whether to insert thousands grouping separators."
 msgstr ""
 
-#: 6554b6e024854cf4b698c9494bb25940 findfmt.i18n.format_integer:6 of
+#: 6fc6331a58ae4547ba92669b7b715110 findfmt.i18n.format_integer:6 of
 msgid "Formatted integer string."
 msgstr ""
 
-#: a605da084ecc460db21eb6de44552dc8 findfmt.i18n.format_number:1 of
+#: 13d781a42e4c4d9bb661f9a878a31dcd findfmt.i18n.format_number:1 of
 msgid "Format a floating point number respecting LC_NUMERIC decimal separator."
 msgstr ""
 
-#: 36df9b4a2e644471a1e5d3ff1d90b533 findfmt.i18n.format_number:3 of
+#: 90446da0fc174e92912849e3e63d2aa2 findfmt.i18n.format_number:3 of
 msgid "Float or int value to format."
 msgstr ""
 
-#: 8df07496828745449027e931813060b2 findfmt.i18n.format_number:4 of
+#: 380e1fdb411640aca55ed625ab651963 findfmt.i18n.format_number:4 of
 msgid "Number of decimal places."
 msgstr ""
 
-#: 8d1f02a1d1924069853ce2950105950b findfmt.i18n.format_number:7 of
+#: 58d0cce9a7a446bfa2c7d60cd6e932d8 findfmt.i18n.format_number:7 of
 msgid "Formatted number string."
 msgstr ""
 
-#: cdd9ea3e97854e54908d4c05d0a9ee78 findfmt.i18n.get_current_locale:1 of
+#: b7e33e7751ae4eb698cab0c74ad47474 findfmt.i18n.get_current_locale:1 of
 msgid "Return the currently active locale identifier."
 msgstr ""
 
-#: 2e77a9cc0e704b3c83dfaaedd836080c findfmt.i18n.get_current_locale:3 of
+#: bd445c20fead455a8e561c5bfee36470 findfmt.i18n.get_current_locale:3 of
 msgid "Active locale string (e.g. 'en_US', 'es', 'C')."
 msgstr ""
 
-#: 64d714708807403e9cf8ade22dd70b9b findfmt.i18n.get_current_translation:1 of
+#: 353d8c70a8af4ecfad20051b1faea9d8 findfmt.i18n.get_current_translation:1 of
 msgid "Return the active gettext translation catalog object."
 msgstr ""
 
-#: 445677a3f8634dc1b779a62de9729916 findfmt.i18n.get_current_translation:3 of
+#: db4df7cbec4f4a18b30898216f2515e7 findfmt.i18n.get_current_translation:3 of
 msgid "Active gettext.NullTranslations or GNUTranslations instance."
 msgstr ""
 
-#: 3a73d1fd101140e28e819546ef8858f2 findfmt.i18n.locale_callback:1 of
+#: b6901765323c4d87946a899d03283daa findfmt.i18n.locale_callback:1 of
 msgid "Typer/Click callback for --locale / --lang option."
 msgstr ""
 
-#: 16297e99a1e640b2b6d13e7832327015 findfmt.i18n.locale_callback:3 of
+#: ae1b78133781486a92ae66e121314f7e findfmt.i18n.locale_callback:3 of
 msgid "Explicit locale override string, or None if omitted."
 msgstr ""
 
-#: eec5209200c24b438a3a301aa9b1bab6 findfmt.i18n.locale_callback:5 of
+#: c5ad07b85c864442bd04da8ced02a0a5 findfmt.i18n.locale_callback:5 of
 msgid "The locale string value passed in."
 msgstr ""
 
-#: 5f6fc86fdafb4e8a935194c99fa4a7c5 findfmt.i18n.ngettext:1 of
+#: c65ee5609bdf4b258e9b1bbcb6a925c8 findfmt.i18n.ngettext:1 of
 msgid "Translate singular or plural message string according to count n."
 msgstr ""
 
-#: 1bd50babc0d440cab00c02d1213ff634 findfmt.i18n.ngettext:3 of
+#: c8c3203084d94f8cb42ccfcfa79ee8de findfmt.i18n.ngettext:3 of
 msgid "Singular message template."
 msgstr ""
 
-#: 24586dbd9877404d829e33ffb4ca6234 findfmt.i18n.ngettext:4 of
+#: 9c967de9d3554feb86c06298ca3d080c findfmt.i18n.ngettext:4 of
 msgid "Plural message template."
 msgstr ""
 
-#: 32fc80f3908746c7b864d88c3e6cf468 findfmt.i18n.ngettext:5 of
+#: 7836eaf2ec9246a587b45a4649e974f7 findfmt.i18n.ngettext:5 of
 msgid "Quantity determining singular or plural form."
 msgstr ""
 
-#: b15357cb86284b54b5ca911b6907fb49 findfmt.i18n.ngettext:7 of
+#: b2376296f2b4453b9a3959e73d13dd0b findfmt.i18n.ngettext:7 of
 msgid "Translated string matching plural rules for n."
 msgstr ""
 
-#: f3a927fa0b324e0e8a0a7b364382ec17 findfmt.i18n.override_locale:1 of
+#: f47c8a63ca5c4d82aba95a116944cdf3 findfmt.i18n.override_locale:1 of
 msgid "Context manager to temporarily override active locale and restore on exit."
 msgstr ""
 
-#: 43558e549f9844cdadf2e734c4d12e31 findfmt.i18n.override_locale:3 of
+#: 67a854ee659543fa9763814b533a3cfa findfmt.i18n.override_locale:3 of
 msgid "Target locale identifier to activate."
 msgstr ""
 
-#: 599d9c8ac3414fbab5f3d4a4c2f36f92 findfmt.i18n.override_locale:4 of
+#: 4b41646c6d2943c586e2976202392c5a findfmt.i18n.override_locale:4 of
 msgid "Optional custom catalog directory."
 msgstr ""
 
-#: 2375ef6ff4124334ba3e5ab7233e3ced findfmt.i18n.override_locale:5 of
+#: 8ec72387003d4acc9f1bab1c94a21ae8 findfmt.i18n.override_locale:5 of
 msgid "Translation domain name."
 msgstr ""
 
-#: a8610c27cee24b6ca77e772f746d19e2 findfmt.i18n.override_locale:7 of
+#: 1cfc54ae9f0d415da9c5d517d8306903 findfmt.i18n.override_locale:7 of
 msgid "The activated locale name."
 msgstr ""
 
-#: a2073231754c4dc198a67e5146c1b1e5 findfmt.i18n.reset_locale:1 of
+#: 21d794af24b04165a79b6416387ee538 findfmt.i18n.reset_locale:1 of
 msgid ""
 "Reset locale and translation catalog based on current environment "
 "variables."
 msgstr ""
 
-#: 1f051034f0394365be32860c30570f19 findfmt.i18n.reset_locale:3 of
+#: 384b769b0e05443283d1e822781a207b findfmt.i18n.reset_locale:3 of
 msgid "The detected active locale code."
 msgstr ""
 
-#: 0793a2ef3adb4fdca86cd0fc4c8321c4 findfmt.i18n.set_locale:1 of
+#: fef9ca9c80a54c6fa96dc035440d6401 findfmt.i18n.set_locale:1 of
 msgid "Set the active translation locale and initialize the gettext catalog."
 msgstr ""
 
-#: 9aaf4b4fc5e248d88e4e0196c09cc2f5 findfmt.i18n.set_locale:3 of
+#: 1e4966575e8644ecad5cafc7fdb21260 findfmt.i18n.set_locale:3 of
 msgid ""
 "If locale_name is None, detect_locales() will be called to resolve "
 "candidate languages from environment variables. If locale_name is 'C' or "
@@ -2480,37 +2524,37 @@ msgid ""
 "NullTranslations if not found."
 msgstr ""
 
-#: a25163961e2546a6ad91875b59c4aadf findfmt.i18n.set_locale:8 of
+#: 6e4df348067240fbbf2a6ed97e793655 findfmt.i18n.set_locale:8 of
 msgid "Explicit locale identifier (e.g. 'es_ES', 'fr'), or None."
 msgstr ""
 
-#: d2a9c75ac8df406880dd999b44d965ae findfmt.i18n.set_locale:9 of
+#: 27c172efe788423a87c48aa040f335a9 findfmt.i18n.set_locale:9 of
 msgid "Directory containing locale message catalogs."
 msgstr ""
 
-#: ea4e1eca5f13456e892d5dd9d2cfcfab findfmt.i18n.set_locale:10 of
+#: c2c2b140a11f492288ea33e9dcc98030 findfmt.i18n.set_locale:10 of
 msgid "Translation domain name (default: 'findfmt')."
 msgstr ""
 
-#: 328bbdb7fdb14f8e98387f028ddb7477 findfmt.i18n.set_locale:12 of
+#: 5a7d5e1d660e4cfd9829e263ea7984d5 findfmt.i18n.set_locale:12 of
 msgid "The resolved active locale code."
 msgstr ""
 
-#: ../../source/api/findfmt.md:91 798a16b8ac464e4c8941cf47a43e2bdd
+#: ../../source/api/findfmt.md:91 f322c5f132e84163a75e0d43f967578f
 msgid "10. Runtime Diagnostics (`findfmt.cli.diagnostics`)"
 msgstr ""
 
-#: 726c38d0ed7e4492b0a8d937a0bca9ee findfmt.cli.diagnostics:1 of
+#: e5c27bf2de5a42adb961f11297a52eb6 findfmt.cli.diagnostics:1 of
 msgid "System diagnostics and runtime environment inspection."
 msgstr ""
 
-#: 489b9ad9fd414aceaec15115de5df28d
+#: 264530b53b9f4742b907760423045315
 #: findfmt.cli.diagnostics.diagnostics_callback:1 of
 msgid "Display runtime environment diagnostics and exit."
 msgstr ""
 
-#: 6bed3e5cefa0456aa7397c4d0354a6e1 771abe0918ab463aaa74d661a75dd4b6
-#: 9f121c82e9d143ffbf4d9cb0be647ba1 ee64797d80394466bb6d0c044a7f0099
+#: 59af86b261a8469cad8fa58ef613aad1 882a7453a1e749049945e9b94760dc95
+#: 927d73e6de0d4faaab3d0c3098fccaf0 a12f7019870c4296b17f05d55f90f057
 #: findfmt.cli.diagnostics.diagnostics_callback:3
 #: findfmt.cli.diagnostics.generate_config_callback:3
 #: findfmt.cli.diagnostics.show_config_callback:3
@@ -2518,248 +2562,248 @@ msgstr ""
 msgid "Typer context, if provided by Click callback."
 msgstr ""
 
-#: 140441df91554998ba6682940cac384d
+#: b6b0fd97cd624dde8ed80cf34c0014bd
 #: findfmt.cli.diagnostics.diagnostics_callback:4 of
 msgid "Boolean flag indicating if diagnostics flag was passed."
 msgstr ""
 
-#: 44a41b5829204f619709b144e7a59623
+#: e1e149b2d7434e3d9983cffed0d3260f
 #: findfmt.cli.diagnostics.diagnostics_callback:6 of
 msgid "Upon printing diagnostics."
 msgstr ""
 
-#: 7b0b9f47d0a64baeb357efd47af2d06c
+#: bb63227ebb2a4a3ab6476c683784ef53
 #: findfmt.cli.diagnostics.generate_config_callback:1 of
 msgid "Output the annotated reference TOML configuration and exit."
 msgstr ""
 
-#: a22f26fc64bc4a03bf425ba2419a8eeb
+#: 05a676ed6a1444a1b8d025dc742eae9d
 #: findfmt.cli.diagnostics.generate_config_callback:4 of
 msgid "Boolean flag indicating if generate-config flag was passed."
 msgstr ""
 
-#: 60c7f173d2504bf49ddfa5cac15f19a2
+#: 6dfac616af134f2c8af39b2594827fa1
 #: findfmt.cli.diagnostics.generate_config_callback:6 of
 msgid "Upon printing the reference configuration."
 msgstr ""
 
-#: 5510c2475f1247afbb83f132313f62dc findfmt.cli.diagnostics.get_diagnostics:1
+#: 4f526f0f676a4c489e9b47e5521c9522 findfmt.cli.diagnostics.get_diagnostics:1
 #: of
 msgid "Compile runtime environment diagnostics."
 msgstr ""
 
-#: 1afb5381dfa8422489da7a9752efe428 findfmt.cli.diagnostics.get_diagnostics:3
+#: 9324382cfc1e43c3b1b7fbf2bd05e4a1 findfmt.cli.diagnostics.get_diagnostics:3
 #: of
 msgid "Optional Click/Typer context."
 msgstr ""
 
-#: c7082882a61a44fdb79269ee8d932306 findfmt.cli.diagnostics.get_diagnostics:5
+#: edfe3b4c9fab4f95bb703538962068fd findfmt.cli.diagnostics.get_diagnostics:5
 #: of
 msgid "Formatted multi-line diagnostics string ending in a newline."
 msgstr ""
 
-#: d5e721011343443e9f75d92adad39730 findfmt.cli.diagnostics.get_git_version:1
+#: 62d125cad3054dad91912cf16107afa4 findfmt.cli.diagnostics.get_git_version:1
 #: of
 msgid "Retrieve git executable version string if git is available."
 msgstr ""
 
-#: 52a83784e96742fa90853607436984df findfmt.cli.diagnostics.get_git_version:3
+#: 598f78ff43ea4676a58ecff74eec63c1 findfmt.cli.diagnostics.get_git_version:3
 #: of
 msgid "Git version string or None if git is not detected."
 msgstr ""
 
-#: 36243d10008b4219a1fa8f404d9c0194 findfmt.cli.diagnostics.get_version:1 of
+#: 348ac89a5e704f3091459e6d8ccf7a1a findfmt.cli.diagnostics.get_version:1 of
 msgid "Retrieve package version or fallback string."
 msgstr ""
 
-#: a55b617df0e7468ab63c8b48d690aa9f findfmt.cli.diagnostics.get_version:3 of
+#: 95ad1a05c21c4dbc9369326134481988 findfmt.cli.diagnostics.get_version:3 of
 msgid "Version string."
 msgstr ""
 
-#: 707ae635bf6a4689a3301a4dbe779e03
+#: 55fa5b73c78a4344afaf7bd6590077d0
 #: findfmt.cli.diagnostics.show_config_callback:1 of
 msgid "Display active configuration settings and exit."
 msgstr ""
 
-#: 0eb8a21170cc4a80b4ddd7fae1738d65
+#: ce007f4a02d641aba4934ec83eb66e22
 #: findfmt.cli.diagnostics.show_config_callback:4 of
 msgid "Boolean flag indicating if show-config flag was passed."
 msgstr ""
 
-#: 16a83dce458443b2b1f6a2777bb29146
+#: ae639e5e529f4702bec83b8e5ff1eca9
 #: findfmt.cli.diagnostics.show_config_callback:6 of
 msgid "Upon printing configuration settings."
 msgstr ""
 
-#: 34638a4fbb7c43c4a7e0fca8e84be5f3 findfmt.cli.diagnostics.version_callback:1
+#: 2f8b30186f7843468a98a8be2b699fb0 findfmt.cli.diagnostics.version_callback:1
 #: of
 msgid "Display the version of findfmt and exit."
 msgstr ""
 
-#: c4b189285f9e408d8406b9fcaecfa529 findfmt.cli.diagnostics.version_callback:4
+#: 55e01e7a514746e8973e986c6a8425c0 findfmt.cli.diagnostics.version_callback:4
 #: of
 msgid "Boolean flag indicating if version flag was passed."
 msgstr ""
 
-#: 7efd292e65184ac5bd2663f1f41c0fe3 findfmt.cli.diagnostics.version_callback:6
+#: 405bec6ef77b42b5b0d6e8f85173a09f findfmt.cli.diagnostics.version_callback:6
 #: of
 msgid "Upon printing version."
 msgstr ""
 
-#: ../../source/api/findfmt.md:100 e294294cd51a4640964291842b8ccf3c
+#: ../../source/api/findfmt.md:100 113b4b33d1954e3e86bd203e1e6628da
 msgid "11. Match Summaries (`findfmt.cli.summary`)"
 msgstr ""
 
-#: cc68e295439d424e893247f5ed359d78 findfmt.cli.summary:1 of
+#: aa14a3cc93c5473395459819b0dbe31c findfmt.cli.summary:1 of
 msgid "CLI summary reporting and tag argument normalization helpers."
 msgstr ""
 
-#: 0a94ba23d0544c5c8bbfd852b6e19042 findfmt.cli.summary.parse_tag_arguments:1
+#: c7e3b46627bf49c099f231a725b15055 findfmt.cli.summary.parse_tag_arguments:1
 #: of
 msgid ""
 "Parse repeatable or comma-delimited tag arguments into a normalized "
 "frozenset."
 msgstr ""
 
-#: 460a6806998d4c98a6d8ff809e32d07a findfmt.cli.summary.parse_tag_arguments:3
+#: 2b6c05142bf54d369c7a5815215ad436 findfmt.cli.summary.parse_tag_arguments:3
 #: of
 msgid "Raw arguments provided to tag filter flags."
 msgstr ""
 
-#: ef6f88bc02e249d49fb6b02b8d05d9e9 findfmt.cli.summary.parse_tag_arguments:5
+#: 14ceea012ab849dab613ea99c273f73a findfmt.cli.summary.parse_tag_arguments:5
 #: of
 msgid "frozenset of lowercase tag strings."
 msgstr ""
 
-#: dd23ad076de04c118794b4f134b6b8ed findfmt.cli.summary.write_summary:1 of
+#: 40a00fc2c41a45bdaf7fa8faf25edeed findfmt.cli.summary.write_summary:1 of
 msgid "Write Rich-formatted execution summary to stderr."
 msgstr ""
 
-#: c41d0d0362e44f1192dc730fa79eccda findfmt.cli.summary.write_summary:3 of
+#: 76de858b34f6443ab68cc3ddba8f30c9 findfmt.cli.summary.write_summary:3 of
 msgid "Total number of files matched."
 msgstr ""
 
-#: b9742c6c53b44c5babeaae751fe7eae7 findfmt.cli.summary.write_summary:4 of
+#: 1a69ca71e9dc48068e22c14d561f2e15 findfmt.cli.summary.write_summary:4 of
 msgid "Frequency counter of tags matched."
 msgstr ""
 
-#: adfe1fd81165457e90074ba7408d7d1e findfmt.cli.summary.write_summary:5 of
+#: d4963032daa34abab44641bf58fdb779 findfmt.cli.summary.write_summary:5 of
 msgid "Optional total size in bytes of matched files."
 msgstr ""
 
-#: d136d5b4a9644ccbb83918abc4847603 findfmt.cli.summary.write_summary:6 of
+#: 3b06bc66aac8475ca6e9a3855b75b3f3 findfmt.cli.summary.write_summary:6 of
 msgid "Optional target output stream (defaults to sys.stderr)."
 msgstr ""
 
-#: ../../source/api/findfmt.md:109 461ed28093ba478e8cdb42ceab00e897
+#: ../../source/api/findfmt.md:109 45b5fa15d897428fbf94c19c5f43c99d
 msgid "12. Terminal Utilities (`findfmt.cli.terminal`)"
 msgstr ""
 
-#: f879214d06ad4168873c5f9e911cc73c findfmt.cli.terminal:1 of
+#: 30360a201f534913af855bf086acf5e5 findfmt.cli.terminal:1 of
 msgid "Terminal control, interactive paging, and ANSI color management."
 msgstr ""
 
-#: c2708fc3809f457490c7b23bc0d52c1c findfmt.cli.terminal.PagerController:1 of
+#: 493f737906954376af69657d1b75e20d findfmt.cli.terminal.PagerController:1 of
 msgid "Controller for interactive terminal paging and TTY/color handling."
 msgstr ""
 
-#: e3748aea47884c108af79ec4b7ca3808
+#: 564729dba9b544088fbb271ffde13496
 #: findfmt.cli.terminal.PagerController.__init__:1 of
 msgid "Initialize PagerController."
 msgstr ""
 
-#: 7c62ad8fc44745b094110530d5c80704
+#: cf6512a8e9f74e9aa4aca1fc87253359
 #: findfmt.cli.terminal.PagerController.__init__:3 of
 msgid "Pager override flag (True=force, False=disable, None=auto)."
 msgstr ""
 
-#: 3883011478fa4ba485bb01e7c9d73ea5 bd524edbc557452fa44e345d2f38765c
-#: da53b2b308024e07bce23d36195484e1
+#: 2c86dd17aafa4268a29921da220f0a1f a1ffcba7e5e94d16a56bb40448b17d04
+#: e0f09060a6ef4757b951969648f78bc8
 #: findfmt.cli.terminal.PagerController.__init__:4
 #: findfmt.cli.terminal.get_console:3 findfmt.cli.terminal.is_color_enabled:11
 #: of
 msgid "Target output text stream (defaults to sys.stdout)."
 msgstr ""
 
-#: 8e281fb842d847959940926fb5a206e4
+#: fa03baaccfa04fcea2435ef4cfc4b482
 #: findfmt.cli.terminal.PagerController.__init__:5 of
 msgid "Terminal height override for testing."
 msgstr ""
 
-#: 5e99a400edc0420594229736fbf04f92
+#: fef68d919e364cb48c9a1dc1eaa7bc15
 #: findfmt.cli.terminal.PagerController.__init__:6 of
 msgid "Optional pre-configured Rich Console."
 msgstr ""
 
-#: 57ff63487db3420594983e7504a4d278
+#: 181c8642b208424ca9ccbc56705050cc
 #: findfmt.cli.terminal.PagerController.__init__:7 of
 msgid "Optional custom Rich Pager instance."
 msgstr ""
 
-#: 5284f6e5fe14453fac00730d9d822b44
+#: 8c175fee4e4a4052b29f013b8d61a9bf
 #: findfmt.cli.terminal.PagerController.__init__:8 of
 msgid "Optional environment mapping for color resolution."
 msgstr ""
 
-#: 4c81350186bd4c098964406e4b587934
+#: 5d7b18d08e674664a66004441f9000fc
 #: findfmt.cli.terminal.PagerController.display:1 of
 msgid "Route formatted content to pager or write directly to target stream."
 msgstr ""
 
-#: 0a746844ba0148e9b72609b60fec3a83
+#: a9e854023bbd4c189e8f7bb28c33c35c
 #: findfmt.cli.terminal.PagerController.display:3 of
 msgid "Formatted output string to display."
 msgstr ""
 
-#: 244b92c12c0e4b3bb79078da9be5aba7
+#: 85a8ee1a844843549edd40c9b952c962
 #: findfmt.cli.terminal.PagerController.should_page:1 of
 msgid "Determine whether output with line_count should be routed through a pager."
 msgstr ""
 
-#: fe8e2b9d5105435c80bfe66068cc0e70
+#: 2c68456384ab4a49b9ed759265015cfc
 #: findfmt.cli.terminal.PagerController.should_page:3 of
 msgid "Number of lines in output."
 msgstr ""
 
-#: f726992d16264f3b9e7d5b8507fa0077
+#: 8ff06419fde74092b1de63ccc17e0983
 #: findfmt.cli.terminal.PagerController.should_page:5 of
 msgid "True if pager should be invoked, False otherwise."
 msgstr ""
 
-#: c06be5f82e1c444fb99e9b2830c72fb9 findfmt.cli.terminal.get_console:1 of
+#: 7d4276276bbf4ed48890d483a8efc48d findfmt.cli.terminal.get_console:1 of
 msgid "Construct a Rich Console honoring environment variables and TTY settings."
 msgstr ""
 
-#: 9b3aba537a894d9e8ab6f663955ac465 a05bf3a02ccf4882b9a01993063d1772
+#: af456be76573466bbed6420b89d15f8c c7b230c6d692410a8e0d30b799ffdb2d
 #: findfmt.cli.terminal.get_console:4 findfmt.cli.terminal.is_color_enabled:12
 #: of
 msgid "Environment variable mapping override."
 msgstr ""
 
-#: bafd8a2c09f34151b8e1f2f91576bf79 findfmt.cli.terminal.get_console:8 of
+#: 9f056b6b169a41c98622271acf693067 findfmt.cli.terminal.get_console:8 of
 msgid "Configured Rich Console instance."
 msgstr ""
 
-#: 745991f5ea9c4ac4a425eed82b3b7673 findfmt.cli.terminal.get_terminal_height:1
+#: acb74b6b65534b7fa44bb4f8a3e6c9ec findfmt.cli.terminal.get_terminal_height:1
 #: of
 msgid "Return current terminal height in lines with fallback."
 msgstr ""
 
-#: f750964aae434a7a982e6eed9d2c6086 findfmt.cli.terminal.get_terminal_height:3
+#: 9e78311e20c346f3a49033e263684f46 findfmt.cli.terminal.get_terminal_height:3
 #: of
 msgid "Fallback row count when terminal size query fails."
 msgstr ""
 
-#: f93847a44f7446969e1ec2508a946d26 findfmt.cli.terminal.get_terminal_height:5
+#: 589c3b54a1d4454c85e8d4fe7599c884 findfmt.cli.terminal.get_terminal_height:5
 #: of
 msgid "Detected terminal height row count."
 msgstr ""
 
-#: 0d1ff4bf00534e24a52b5fcd795dc8df findfmt.cli.terminal.is_color_enabled:1 of
+#: b6e0b56fb7ba4f61b095bb1a6ab575ff findfmt.cli.terminal.is_color_enabled:1 of
 msgid "Evaluate whether ANSI color sequences should be emitted."
 msgstr ""
 
-#: 32b84bd7d708470ba5e32f33e104018f findfmt.cli.terminal.is_color_enabled:3 of
+#: dfe42da4faa64214a80e041417238a13 findfmt.cli.terminal.is_color_enabled:3 of
 msgid ""
 "Precedence order: 1. If force_color is explicitly set, its boolean value "
 "is honored. 2. If NO_COLOR is present and non-empty, color is disabled. "
@@ -2769,449 +2813,470 @@ msgid ""
 "color is enabled only if stream is an interactive TTY."
 msgstr ""
 
-#: b0bb0d5a63a64a658952eb36db860737 findfmt.cli.terminal.is_color_enabled:15 of
+#: 3f0758fb169f4501b25c1a14c38d29b4 findfmt.cli.terminal.is_color_enabled:15 of
 msgid "True if colors should be emitted, False otherwise."
 msgstr ""
 
-#: fc36948039d84665a727d45908c7e005 findfmt.cli.terminal.should_use_pager:1 of
+#: 0795da78211a49c383c44df19404486c findfmt.cli.terminal.should_use_pager:1 of
 msgid "Determine whether output should be routed through an interactive pager."
 msgstr ""
 
-#: c81ec28e23d549e38a44a398d2922e9c findfmt.cli.terminal.should_use_pager:3 of
+#: a23d78f16e1841438ecf0dc9984133fa findfmt.cli.terminal.should_use_pager:3 of
 msgid "Number of lines in the rendered output."
 msgstr ""
 
-#: 8dd2c7816cb6460c9cbf4f6bfbe92c09 findfmt.cli.terminal.should_use_pager:4 of
+#: c9f7e55fba6b4202ad428bf8190fea84 findfmt.cli.terminal.should_use_pager:4 of
 msgid "Explicit CLI override (True=force, False=disable, None=auto)."
 msgstr ""
 
-#: 95cf0c7c24bd4dafae2e0bf0c48cc229 findfmt.cli.terminal.should_use_pager:5 of
+#: 35026dbc67bb4ff99dc37082a4408a6d findfmt.cli.terminal.should_use_pager:5 of
 msgid "Target output stream (defaults to sys.stdout)."
 msgstr ""
 
-#: c410c033a2f84bdcb059b999dd387e20 findfmt.cli.terminal.should_use_pager:6 of
+#: c829986923a74c9d9e8996f660fa250e findfmt.cli.terminal.should_use_pager:6 of
 msgid "Terminal height override (defaults to detected terminal height)."
 msgstr ""
 
-#: 29ccad4eade74e9caadb0099664d3fc0 findfmt.cli.terminal.should_use_pager:8 of
+#: 1857a74823ed41699d9eb659f15339e7 findfmt.cli.terminal.should_use_pager:8 of
 msgid "True if interactive pager should be activated, False otherwise."
 msgstr ""
 
-#: 5f49f930f8bb4f7498db86e5a24c2073 findfmt.cli.terminal.strip_ansi:1 of
+#: 5ac29a9a1a7741c9bc20e4f47af4fc59 findfmt.cli.terminal.strip_ansi:1 of
 msgid "Remove ANSI escape sequences from text string."
 msgstr ""
 
-#: 4e2dca47079c41b29b00ae509dc2209c findfmt.cli.terminal.strip_ansi:3 of
+#: d3221f3919a94652b531c433d8b5f8ab findfmt.cli.terminal.strip_ansi:3 of
 msgid "Input string potentially containing ANSI escapes."
 msgstr ""
 
-#: a87b065a977c47c9b67b60b236f2f60f findfmt.cli.terminal.strip_ansi:5 of
+#: be0c88d9a9904997a494efd1b4dd0b59 findfmt.cli.terminal.strip_ansi:5 of
 msgid "Clean string free of ANSI escape sequences."
 msgstr ""
 
-#: ../../source/api/findfmt.md:118 04326796d6ad4cb28fc099714e0a37b3
+#: ../../source/api/findfmt.md:118 e6cfdd407bb54e1e866ff9e09523cf58
 msgid "13. Common Utilities (`findfmt.utils`)"
 msgstr ""
 
-#: 6be2d52c982c49adb9e17187be0dc94b findfmt.utils:1 of
+#: add23d62abc14e47ba322d44a2c8ad3a findfmt.utils:1 of
 msgid "Utility functions and helpers for findfmt."
 msgstr ""
 
-#: 6cd63b303e684890ad4b5003e456c061 findfmt.utils.hyperlinks.build_file_uri:1
+#: d809b0e3d4b5439288beb13f5b9919f7 findfmt.utils.hyperlinks.build_file_uri:1
 #: of
 msgid "Construct a well-formed URI for a filesystem path."
 msgstr ""
 
-#: c2f99cbb0c4b4f3fa50ebafb94ca664d findfmt.utils.hyperlinks.build_file_uri:3
+#: d3d492bba16746e7afb0eb143cd4ecbc findfmt.utils.hyperlinks.build_file_uri:3
 #: of
 msgid "Filesystem path object or string."
 msgstr ""
 
-#: a37f18ae7b6441b1aef98e91a26a4ff7 findfmt.utils.hyperlinks.build_file_uri:4
+#: 3f340651a2cb48c2905182af5551da2d findfmt.utils.hyperlinks.build_file_uri:4
 #: of
 msgid "URI schema prefix (e.g. 'file://', 'vscode://file/', 'subl://')."
 msgstr ""
 
-#: 962884517add436ebabfec1a7682f7ef findfmt.utils.hyperlinks.build_file_uri:5
+#: 8648fd9a233740fcadcf6232da8e1cb3 findfmt.utils.hyperlinks.build_file_uri:5
 #: of
 msgid "Optional URI authority component (e.g. 'localhost', hostname)."
 msgstr ""
 
-#: c0f6c706eddf4a1cb36215af2b6f040a findfmt.utils.hyperlinks.build_file_uri:7
+#: c1bdab20a1e1405eb5ea8b9a7527a51b findfmt.utils.hyperlinks.build_file_uri:7
 #: of
 msgid "Fully qualified, URL-encoded URI string."
 msgstr ""
 
-#: 92eed78253c047499bfba53a88f330ed findfmt.utils.strings.cell_width:1 of
+#: 0b22658798df46a2ac7ff5c316bd9ddd findfmt.utils.strings.cell_width:1 of
 msgid "Calculate the terminal monospace cell display width of a string."
 msgstr ""
 
-#: 2c79fd189c5c4eaba0b50b37c6b7f77a findfmt.utils.strings.cell_width:3 of
+#: 4e4bf2f731cc4018aba9bc5b96eebdc8 findfmt.utils.strings.cell_width:3 of
 msgid ""
 "Accounts for ANSI escape sequences (which occupy 0 display cells) and "
 "East Asian full-width/double-width characters (which occupy 2 display "
 "cells)."
 msgstr ""
 
-#: 1ead87d32e7f4b73900eb6a37807efb5 findfmt.utils.strings.cell_width:6 of
+#: 7566896cf94941558084bd7afcf86250 findfmt.utils.strings.cell_width:6 of
 msgid "String whose display width is to be measured."
 msgstr ""
 
-#: 46e3ed4fbc7f41469e4da4325d74f1b4 findfmt.utils.strings.cell_width:8 of
+#: 537f817f6026443b893d7650dfdc7c7d findfmt.utils.strings.cell_width:8 of
 msgid "Total number of terminal display cells occupied by the string."
 msgstr ""
 
-#: 63108a19ef6f4ee28e5641ca0effb13b findfmt.utils.strings.format_display_path:1
+#: 85b68955b2b5477c926263bbe93d94ac findfmt.utils.strings.format_display_path:1
 #: of
 msgid ""
 "Format path string applying control character masking, quoting, "
 "indicators, and links."
 msgstr ""
 
-#: 45139e5a08fd482f868a3d5849605f3b findfmt.utils.strings.format_display_path:3
+#: 81286a6958964f45aa2ba16f7a56f596 findfmt.utils.strings.format_display_path:3
 #: of
 msgid "Raw path or filename string."
 msgstr ""
 
-#: 39faee2b8a9847ef808fc2ff72c8332f findfmt.utils.strings.format_display_path:4
+#: c30fd6e8ff46443388f5902001e43cb6 findfmt.utils.strings.format_display_path:4
 #: of
 msgid "Whether to enclose in double quotes with backslash escaping."
 msgstr ""
 
-#: 5af9edeec9ff4421815995bc00c56107 findfmt.utils.strings.format_display_path:5
+#: ff91fcd57afe4688b29df20d0862afc4 findfmt.utils.strings.format_display_path:5
 #: of
 msgid "Whether to mask non-printable and bidirectional control characters as '?'."
 msgstr ""
 
-#: e6e14f7f2c9d4aaf913b9d7f39ba9c64 findfmt.utils.strings.format_display_path:7
+#: b0f6243587a841a9b39fb15602af6d30 findfmt.utils.strings.format_display_path:7
 #: of
 msgid "Whether to output characters verbatim without masking."
 msgstr ""
 
-#: 0481c57614f1450689a3d0e12f45d251 findfmt.utils.strings.format_display_path:8
+#: 30838c8c6694476ba4455d0caa4a6d74 findfmt.utils.strings.format_display_path:8
 #: of
 msgid "Optional classification indicator character to append."
 msgstr ""
 
-#: 8869474577e9408f83af629395a09883 findfmt.utils.strings.format_display_path:9
+#: b91e912ad4f549b5908bd643875e15f7 findfmt.utils.strings.format_display_path:9
 #: of
 msgid "Whether to wrap formatted path in an OSC 8 terminal hyperlink."
 msgstr ""
 
-#: 78ef46fa5e3d4a91915a50e1e13217df
+#: 426022217da44886a95fbc123cbc5f02
 #: findfmt.utils.strings.format_display_path:10 of
 msgid "Target destination URI for terminal hyperlink."
 msgstr ""
 
-#: e17142d11d6e4b48bbcea28e7c12439d
+#: a676438b76924156b99aa3a818f1373e
 #: findfmt.utils.strings.format_display_path:11 of
 msgid "Whether to escape Rich console markup characters ([ and ])."
 msgstr ""
 
-#: 5333e3c2581b46be9d7899785b2603df
+#: c45ce5d97c994f6e8e6f9ddb20d553df
 #: findfmt.utils.strings.format_display_path:13 of
 msgid "Formatted path or filename string."
 msgstr ""
 
-#: 2b7dc6c1bc2a4a7fa9499751942dddf0 findfmt.utils.hyperlinks.format_hyperlink:1
+#: b8bc31404b63458f996cd56605979397 findfmt.utils.hyperlinks.format_hyperlink:1
 #: of
 msgid ""
 "Format a clickable hyperlink using either raw OSC 8 escapes or Rich "
 "markup."
 msgstr ""
 
-#: 26bc16dd4ce54a75b263f6dbc75ce91d 8654a715b6b9486f83f770f51e67014c
-#: fb306dc2e33c42ce9e1fa41672232236 findfmt.utils.hyperlinks.format_hyperlink:3
+#: 29838e3a8ee64040859626df960176f6 cf0252489fec4c5c84312d69f88ef4cf
+#: cf6870481ba145c5b17da2bdeaef3866 findfmt.utils.hyperlinks.format_hyperlink:3
 #: findfmt.utils.hyperlinks.format_rich_link:3
 #: findfmt.utils.strings.format_osc8_link:3 of
 msgid "Display text visible in terminal."
 msgstr ""
 
-#: 89380d30e57841ce98cda4d3e0438868 8ff3dae8663c452c8fe2a4079d293cba
-#: adc603e13c494462a596bd26e7f95be9 findfmt.utils.hyperlinks.format_hyperlink:4
+#: 05f5d8c91cf84d719dd7a00912850586 5bbad8b3f0f44f5694f02211df45c195
+#: ed0ed78926b348968bda099785508504 findfmt.utils.hyperlinks.format_hyperlink:4
 #: findfmt.utils.hyperlinks.format_rich_link:4
 #: findfmt.utils.strings.format_osc8_link:4 of
 msgid "Destination hyperlink target URI."
 msgstr ""
 
-#: 5d72e0b094944761944773dee64d16d5 findfmt.utils.hyperlinks.format_hyperlink:5
+#: cc660deda1534ce7b93aa321c41df634 findfmt.utils.hyperlinks.format_hyperlink:5
 #: of
 msgid "If True, returns Rich markup; otherwise raw OSC 8 sequence."
 msgstr ""
 
-#: f5a6188194104644a12b09d1be389707 findfmt.utils.hyperlinks.format_hyperlink:7
+#: d8e764c0baa4428d93ff1fa0fb7085de findfmt.utils.hyperlinks.format_hyperlink:7
 #: of
 msgid "Formatted hyperlink string."
 msgstr ""
 
-#: 2387f1f455af4ec4b93e3fb9ad85ca8e findfmt.utils.strings.format_osc8_link:1 of
+#: db31f1f13735409ba2f4fca3f5a8156b findfmt.utils.strings.format_osc8_link:1 of
 msgid "Wrap text in an OSC 8 terminal hyperlink escape sequence."
 msgstr ""
 
-#: 144cb8541ea244b08e9481e24809ce19 findfmt.utils.strings.format_osc8_link:6 of
+#: 5732826954a942caa5ce12d4062b5392 findfmt.utils.strings.format_osc8_link:6 of
 msgid "ANSI string containing OSC 8 escape sequences wrapping the text."
 msgstr ""
 
-#: 9d322dd948e5486cbcdd404ef1596abc findfmt.utils.hyperlinks.format_rich_link:1
+#: c92543a1fddd4354bb7998d9a9feac62 findfmt.utils.hyperlinks.format_rich_link:1
 #: of
 msgid "Format text as Rich console hyperlink markup."
 msgstr ""
 
-#: 37f65adb4be34c669cb482877620ab13 findfmt.utils.hyperlinks.format_rich_link:6
+#: 861ef33803bb4b6b82cdfff03a4a4720 findfmt.utils.hyperlinks.format_rich_link:6
 #: of
 msgid "Rich markup string in [link=uri]text[/link] format."
 msgstr ""
 
-#: 9ba09dbbe37249a3b7c55d8d4f5a3565 findfmt.utils.strings.format_timestamp:1 of
+#: 6c720d71381d4e52825c9e5786fcff30 findfmt.utils.strings.format_timestamp:1 of
 msgid "Format POSIX timestamp into a human-readable date/time string."
 msgstr ""
 
-#: 7adae1a5e787477a93e1e5f11a429a57 findfmt.utils.strings.format_timestamp:3 of
+#: c8fcb450bffb48899d7a9b7c549d0453 findfmt.utils.strings.format_timestamp:3 of
 msgid "Epoch timestamp in seconds, or None if unavailable."
 msgstr ""
 
-#: 3c2199235f0e48c797d8459561d0e23c findfmt.utils.strings.format_timestamp:4 of
+#: 51c4e27be4a246b8a929b3e5a172d6e3 findfmt.utils.strings.format_timestamp:4 of
 #, python-format
 msgid ""
 "Optional strftime format string (defaults to localized format or '%b %d "
 "%H:%M')."
 msgstr ""
 
-#: cf589f19beaf43efaeb743d63fbc9a4b findfmt.utils.strings.format_timestamp:6 of
+#: 9a45744a29984866b9eed42945676f66 findfmt.utils.strings.format_timestamp:6 of
 msgid ""
 "Formatted date/time string, or '-' if timestamp is None or cannot be "
 "formatted."
 msgstr ""
 
-#: 4328baa191ea4c888ea37362908e7f12
+#: 82894d60bceb424d827e1d966180b460
 #: findfmt.utils.strings.get_classification_indicator:1 of
 msgid "Return the POSIX classification indicator character for a file."
 msgstr ""
 
-#: ad02b6ab6f034b7d820f9a6b6c5a9cbd
+#: 780ead62e4d64740b6d9e2c0e3c938cf
 #: findfmt.utils.strings.get_classification_indicator:3 of
 msgid "Whether the path represents a directory."
 msgstr ""
 
-#: ffdec7b6521144a8b7367f7c0a6ce509
+#: a2db06388303437988ba2117330ccaea
 #: findfmt.utils.strings.get_classification_indicator:4 of
 msgid "Whether the path represents a symbolic link."
 msgstr ""
 
-#: 2248ec56dbaf4a78b5c0c49da7138c2c
+#: 487d7fc7f54a409ba31a98a11cef68d7
 #: findfmt.utils.strings.get_classification_indicator:5 of
 msgid "Whether the path is executable."
 msgstr ""
 
-#: 5a216c9536f14ee1908778bcf9c38bb1
+#: c4c909efd0d64657a3608cbbdb3e8fb0
 #: findfmt.utils.strings.get_classification_indicator:6 of
 msgid "Optional stat_result for inspecting mode bits."
 msgstr ""
 
-#: 4b7fe63ac3cc49799834e414503214fa
+#: 486bb05d6eb348ae8704e83389c83536
 #: findfmt.utils.strings.get_classification_indicator:8 of
 msgid "Indicator character ('/', '*', '@', '=', '|', '>') or None."
 msgstr ""
 
-#: e107c215de834fa5a1e619588ff4d3de
+#: ccf1122fd036423789313f1ecb92ef5e
 #: findfmt.utils.strings.mask_control_characters:1 of
 msgid ""
 "Replace non-printable and bidirectional control characters with question "
 "marks."
 msgstr ""
 
-#: dfc0348ca36a438a9a6fe80281d215ed
+#: 3838696b3b3f4133bd37a35068ac282e
 #: findfmt.utils.strings.mask_control_characters:3 of
 msgid "Input string potentially containing control characters."
 msgstr ""
 
-#: 17e89102620b475aa83fb7e15c5a04ae
+#: 6ad43b228e3240d29d3991aee2c83c7b
 #: findfmt.utils.strings.mask_control_characters:5 of
 msgid ""
 "String with C0 (ord < 32), DEL (ord == 127), C1 (128 <= ord <= 159), and "
 "Unicode format (Cf) control characters replaced by '?'."
 msgstr ""
 
-#: ff94687343904af68efef63c5c990c16 findfmt.utils.strings.pad_to_cell_width:1
+#: 38041bba87224decba3f2a4d597b548a findfmt.utils.strings.pad_to_cell_width:1
 #: of
 msgid "Pad a string to target cell width respecting double-width CJK characters."
 msgstr ""
 
-#: bfc546b17e6e4da5b2ce5236c0fdba37 findfmt.utils.strings.pad_to_cell_width:3
+#: 5aa897a6dc54455bbfeaee1dcdf208f6 findfmt.utils.strings.pad_to_cell_width:3
 #: of
 msgid "Input string to pad."
 msgstr ""
 
-#: b68617c2cd8b4ebabcf5d252ffc359b0 findfmt.utils.strings.pad_to_cell_width:4
+#: ea481f17ca0b4f61b3d15e204d395570 findfmt.utils.strings.pad_to_cell_width:4
 #: of
 msgid "Desired display width in terminal cells."
 msgstr ""
 
-#: 76a7ece9268b4ee497dd9ffc730defa9 findfmt.utils.strings.pad_to_cell_width:5
+#: 1d886b22617246e49f32c8b81eb59f00 findfmt.utils.strings.pad_to_cell_width:5
 #: of
 msgid "Alignment direction ('left', 'right', or 'center')."
 msgstr ""
 
-#: e5fe3f28e73f466bac5f78b18304d67c findfmt.utils.strings.pad_to_cell_width:6
+#: db7a3da1f23b41fdaa891d98a2e5949a findfmt.utils.strings.pad_to_cell_width:6
 #: of
 msgid "Single-width character used for padding (defaults to ' ')."
 msgstr ""
 
-#: 35b1ccb535e7491c9b0a26487a1f08e3 findfmt.utils.strings.pad_to_cell_width:8
+#: b9bf10351a6e4e2da819b1024d6a9436 findfmt.utils.strings.pad_to_cell_width:8
 #: of
 msgid "Padded string with target cell width."
 msgstr ""
 
-#: 923d6f8037ed4b6a8b9a2710ce4cf7e6 findfmt.utils.strings.quote_filename:1 of
+#: 7288c7f583ff49f1ba4f808f83b72d76 findfmt.utils.strings.quote_filename:1 of
 msgid ""
 "Enclose filename in double quotes, escaping embedded quotes and "
 "backslashes."
 msgstr ""
 
-#: 9ecc492f79054532990ab1189472f120 findfmt.utils.strings.quote_filename:3 of
+#: dd36eff399014fe58240cebf1bf5eac0 findfmt.utils.strings.quote_filename:3 of
 msgid "Input filename or path string."
 msgstr ""
 
-#: 97af52b7f1b24e96b3498e3eb4316020 findfmt.utils.strings.quote_filename:5 of
+#: 3fec22865d9d4c6a80667d948b84fa47 findfmt.utils.strings.quote_filename:5 of
 msgid "Double-quoted string with interior backslashes and double quotes escaped."
 msgstr ""
 
-#: 34adcce994c443a08582e5d0fab23388 findfmt.utils.strings.strip_ansi_escapes:1
+#: 11193de3eb974b31b64969c590cb46cb findfmt.utils.strings.strip_ansi_escapes:1
 #: of
 msgid "Strip ANSI escape sequences (CSI, OSC, and 8-bit C1 sequences) from text."
 msgstr ""
 
-#: 1442f3ba688e47eaaeb1a392f9f54f69 findfmt.utils.strings.strip_ansi_escapes:3
+#: 8135fab1ccc348649dd7070625d674d0 findfmt.utils.strings.strip_ansi_escapes:3
 #: of
 msgid "Input string potentially containing ANSI escape sequences."
 msgstr ""
 
-#: 5602322995eb4cbab68b4f328d6e91ae findfmt.utils.strings.strip_ansi_escapes:5
+#: a0c4b5ed1ae4408c908711c1370a36d2 findfmt.utils.strings.strip_ansi_escapes:5
 #: of
 msgid "String with all recognized ANSI escape sequences removed."
 msgstr ""
 
-#: ../../source/api/findfmt.md:127 a98a6b61df1a45acadb312829fe610a1
+#: ../../source/api/findfmt.md:127 d951b144a6c548cd9120db1304adc73e
 msgid "14. Runtime Dispatch Gateway (`findfmt.core`)"
 msgstr ""
 
-#: 4a4f96b030a6483f8ff48fe8ea9e757a findfmt.core:1 of
+#: fe799030f447452b9c41ba2dcb767cd0 findfmt.core:1 of
 msgid ""
 "Runtime dispatch gateway between findfmt._rust_ext and pure-Python "
 "fallback (#578, #583)."
 msgstr ""
 
-#: 043c54bdf1fa4e37a1b1689948375d96 findfmt.core.classify_file:1 of
+#: b89507460a4445469f79d7dd19c0f354 findfmt.core.classify_file:1 of
 msgid ""
 "Classify a file via findfmt._rust_ext when available, falling back to "
 "pure Python."
 msgstr ""
 
-#: a4ff4cac87914345868d39cbcf6e8fbc findfmt.core.find_files:1 of
+#: 5a1e614cd4eb430999630917b3c00de4 findfmt.core.find_files:1 of
 msgid ""
 "Discover and classify files via findfmt._rust_ext when available, falling"
 " back to pure Python."
 msgstr ""
 
-#: b701e41ae9214e9ab87d956b28f7b43f findfmt.core.get_active_backend:1 of
+#: 38beffd2f9464db5b8a765c248d8cca2 findfmt.core.get_active_backend:1 of
 msgid ""
 "Return the active runtime execution backend identifier ('rust' or "
 "'python')."
 msgstr ""
 
-#: 6a38e66b33e2448cb819ad58da07872f findfmt.core.is_rust_backend_active:1 of
+#: 2fe732b4f8ea4654bccc1f8e55a5a101 findfmt.core.is_rust_backend_active:1 of
 msgid ""
 "Return True when findfmt._rust_ext is enabled and exposes gateway "
 "entrypoints."
 msgstr ""
 
-#: 14ed85776dd3425d84f7d5bcd8f01aed findfmt.core.is_rust_extension_loaded:1 of
+#: 7f5852f4197a4128b2373e07373557bb findfmt.core.is_rust_extension_loaded:1 of
 msgid "Return True when findfmt._rust_ext imported cleanly and is not disabled."
 msgstr ""
 
-#: ../../source/api/findfmt.md:136 00905549b297422ebe023be017fa5dcf
+#: ../../source/api/findfmt.md:136 976fb695ec7f4fa7b75c3e0d72d1eb59
 msgid "15. Domain Exceptions (`findfmt.exceptions`)"
 msgstr ""
 
-#: 05fc1ca5d15c4ccbb1d0f11edda441c1 findfmt.exceptions:1 of
+#: 29cfec64d1734442b6c1e8b3ed26ee48 findfmt.exceptions:1 of
 msgid "Exception hierarchy for the findfmt package."
 msgstr ""
 
-#: 9827def316dc49098235cb9e1b2a3cc2 findfmt.exceptions.FindFmtError:1 of
+#: 289821dde19444efacba81ca9053d758 findfmt.exceptions.FindFmtError:1 of
 msgid "Base exception for all findfmt library errors."
 msgstr ""
 
-#: c19cbcf934194795b8e55f6370491aea findfmt.exceptions.FindFmtError:3 of
+#: 15d465143b2f4d1887fb0df253892af4 findfmt.exceptions.FindFmtError:3 of
 msgid ""
 "Downstream callers can catch this exception to handle any findfmt-"
 "specific failure without having to catch generic exceptions."
 msgstr ""
 
-#: 445df1b76aa5435782732d3227d37273
+#: 7a28e7da06784b8695e3cb32780c524a
 #: findfmt.exceptions.MissingClassifierDependencyError:1 of
 msgid ""
 "Raised when an optional classifier backend dependency extra is not "
 "installed."
 msgstr ""
 
-#: 2e2afb05225840b2931c745900702012
+#: cb990f7342394d4a9e1660b924205b8c
 #: findfmt.exceptions.MissingClassifierDependencyError.__init__:1 of
 msgid "Initialize MissingClassifierDependencyError."
 msgstr ""
 
-#: 2c45abc1a4dc42a5a1cea8b0f985d832
-#: findfmt.exceptions.MissingClassifierDependencyError.__init__:3 of
+#: ac00116c587a4994ad27aa3ecdb39344 bc22ac588d184b759ecd7c4a27c16ace
+#: findfmt.exceptions.MissingClassifierDependencyError.__init__:3
+#: findfmt.exceptions.UnsupportedClassifierRuntimeError.__init__:3 of
 msgid "Identifier of the requested classifier backend."
 msgstr ""
 
-#: 039972fc2b18497d8eb9ccaec611bf18
+#: 8e2f895aa2ff43eaafc10294dc0ea90d
 #: findfmt.exceptions.MissingClassifierDependencyError.__init__:4 of
 msgid "Importable Python package name required by the backend."
 msgstr ""
 
-#: 0f59c35e7f3e46d499d31ad2bd386152
+#: 6648b528b11f4d6b82f8390ab9ca832d
 #: findfmt.exceptions.MissingClassifierDependencyError.__init__:5 of
 msgid "Optional ``findfmt`` extra name used to install the dependency."
 msgstr ""
 
-#: 309afa0eeea24d24b092af273244d6a2
+#: 2bbdbcb9b9404b908823dc3477460b62
 #: findfmt.exceptions.UnsupportedClassifierError:1 of
 msgid "Raised when an unknown or empty classifier backend is requested."
 msgstr ""
 
-#: 645cf652b1684206955c33b59fa2142a
+#: 4a686731e6d84d8191c1c28056ca22eb
 #: findfmt.exceptions.UnsupportedClassifierError.__init__:1 of
 msgid "Initialize UnsupportedClassifierError."
 msgstr ""
 
-#: 09495641a03b40e19a7c7ee7b60507cd
+#: 99eef04e4ebb40fdbee9da40c6071bae
 #: findfmt.exceptions.UnsupportedClassifierError.__init__:3 of
 msgid "The invalid or empty classifier identifier requested."
 msgstr ""
 
-#: 326e787ab5a8473d89c9232ead702931
+#: ec4450aa00654900acb11c94cc82dc01
 #: findfmt.exceptions.UnsupportedClassifierError.__init__:4 of
 msgid "Comma-separated list of valid classifier identifiers."
 msgstr ""
 
-#: ../../source/api/findfmt.md:145 30590309119c4e6f95cc6c125286bc05
+#: 2db475e6957f415cba3a4722bdee771c
+#: findfmt.exceptions.UnsupportedClassifierRuntimeError:1 of
+msgid "Raised when a classifier backend requires a newer Python runtime version."
+msgstr ""
+
+#: 05170c25cd4346b5b488ed6e8b619346
+#: findfmt.exceptions.UnsupportedClassifierRuntimeError.__init__:1 of
+msgid "Initialize UnsupportedClassifierRuntimeError."
+msgstr ""
+
+#: 4ccc57ed320146ebad020d077367e0d7
+#: findfmt.exceptions.UnsupportedClassifierRuntimeError.__init__:4 of
+msgid "Minimum required Python ``major.minor`` version string."
+msgstr ""
+
+#: 49d86cae4ff045bc97091e138695afa2
+#: findfmt.exceptions.UnsupportedClassifierRuntimeError.__init__:5 of
+msgid "Active Python ``major.minor`` version string."
+msgstr ""
+
+#: ../../source/api/findfmt.md:145 7e3f64122cc24b7a8e039dbd667b4f5d
 msgid "16. Native Rust Extension (`findfmt._rust_ext`)"
 msgstr ""
 
-#: ../../docstring b387af9b7d114929aee1ecf328fcd962 findfmt._rust_ext:1 of
+#: ../../docstring 95994b684d594b8793ccccf0c61b1d4a findfmt._rust_ext:1 of
 msgid ""
 "Native ``PyO3`` acceleration module for ``findfmt`` directory traversal "
 "and file classification."
 msgstr ""
 
-#: ../../docstring 59a530970544414699abf6d716498943
+#: ../../docstring 23bce17cddbd40ae8ab560243d7b5dcd
 #: findfmt._rust_ext.RustFileIterator:1 of
 msgid ""
 "Lazy, streaming ``Iterator[FileInfo]`` backed by the GIL-free Rust "
 "directory walker."
 msgstr ""
 
-#: ../../docstring c2c1de8e4d07415ca5b46bac40f67e36
+#: ../../docstring 967ed236c0c4485384da4403f76c4a25
 #: findfmt._rust_ext.RustFileIterator:3 of
 msgid ""
 "Advances native filesystem traversal in GIL-released batches of ``256`` "
@@ -3219,71 +3284,71 @@ msgid ""
 "iterates."
 msgstr ""
 
-#: ../../docstring 9e50a1a35c474e9294c3afa9ccb1d054
+#: ../../docstring 2b351ca62b454bf492144951d79f38c2
 #: findfmt._rust_ext.backend_name:1 of
 msgid "Return the identifier of the active native backend (``\"rust\"``)."
 msgstr ""
 
-#: ../../docstring 3221cd0814504c3d83633dd4398e5cd0
+#: ../../docstring bcbeff2601624328a7d2963278f6f5df
 #: findfmt._rust_ext.backend_name:3 of
 msgid "The literal backend identifier string ``\"rust\"``."
 msgstr ""
 
-#: ../../docstring 960b6ccb59ee4415a015d1a757e82cd2
+#: ../../docstring 6314bd7f70a7461a8393fafe08dd0c33
 #: findfmt._rust_ext.classify_batch_rs:1 of
 msgid ""
 "Classify and filter a batch of ``(path, entry, accumulated_size)`` items "
 "in one GIL-free pass."
 msgstr ""
 
-#: ../../docstring 67f7e9fc2a894acc9d747b443c371eba
+#: ../../docstring a8aa7d2590c5427f833a5281d129205d
 #: findfmt._rust_ext.classify_batch_rs:3 of
 msgid "Iterable of ``(path, entry, accumulated_size)`` candidate tuples."
 msgstr ""
 
-#: ../../docstring 35469830f14b46fc9e8133e3c0de96ae
-#: 3870477a5822473f90cf079e8fad2ce0 7b91d4bff7ad457d8ceacce1b20ff005
+#: ../../docstring 1767c423dcc347d5a993b579af8834b8
+#: 2bd6074979a34bc09f610eb91336fd46 c2578172b6ea410ca7392a77864ff41c
 #: findfmt._rust_ext.classify_batch_rs:4 findfmt._rust_ext.classify_file:4
 #: findfmt._rust_ext.classify_file_rs:4 of
 msgid "Optional traversal root used to compute ``relative_path``."
 msgstr ""
 
-#: ../../docstring 2b2e7c647f79497cbc6c3480d27019ea
-#: 9baa502829e5434db2d492343d5d384f afeecb2921c44320a616e7dfd514d900
+#: ../../docstring 6e1be36ec181429496e267d73dd06001
+#: 8293283aa1b74c2983920195d99ad70d af06064e34094975b7388633384dacd6
 #: findfmt._rust_ext.classify_batch_rs:5 findfmt._rust_ext.classify_file:5
 #: findfmt._rust_ext.classify_file_rs:5 of
 msgid "Optional display prefix prepended to ``relative_path``."
 msgstr ""
 
-#: ../../docstring 14b5c62db44b49e080b7c8b59ad8bbca
-#: 6ebec2f20ecb493bb52172209e5e415a d56b4e12bd894e7d8f9195f1792d9a89
+#: ../../docstring 0f829eeb6f0a43f59de4fe5f5cf2f727
+#: 4da0be53d6354bfc985df0ecc8e711ec 87e624f34cce43cd852be8082bd6fccf
 #: findfmt._rust_ext.classify_batch_rs:6 findfmt._rust_ext.classify_file:8
 #: findfmt._rust_ext.classify_file_rs:8 of
 msgid "Whether to dereference symbolic links during stat and header reads."
 msgstr ""
 
-#: ../../docstring 2c3c86448d0b4f69bfd0f3f1ea498bcb
+#: ../../docstring 7981cd828c564ef2bee511acd3e54bda
 #: findfmt._rust_ext.classify_batch_rs:7 of
 msgid "Optional iterable of required format or MIME tags."
 msgstr ""
 
-#: ../../docstring ac3846cabe79487c935347bf4e9e9491
+#: ../../docstring ede6b1ca9a6b4ce19f774172b1f341e7
 #: findfmt._rust_ext.classify_batch_rs:8 of
 msgid "Optional iterable of excluded format or MIME tags."
 msgstr ""
 
-#: ../../docstring 8500dd6f45f844c48b58cba15d7991cf
+#: ../../docstring 528404b0dfcd4c56b7b7b279e5ebde35
 #: findfmt._rust_ext.classify_batch_rs:9 of
 msgid "When ``True``, require every tag in ``include_tags`` rather than any tag."
 msgstr ""
 
-#: ../../docstring 684c07020800403ea353f3a8d992d95e
+#: ../../docstring dafa41692a6241c2a3787bed784bbd4a
 #: findfmt._rust_ext.classify_batch_rs:10 of
 msgid "Optional substring or glob expression matched against detected shebangs."
 msgstr ""
 
-#: ../../docstring 9b45da7d11274727b9c26b8fe40e1da5
-#: a9a08482f34340f2961ba23344d9e6b7 f8fd42d9860540e9b8b4dfba2ef62c06
+#: ../../docstring 981021f961d942768c9584adb6e16bb9
+#: 9bf387d6e7e34acb8dd3e1ed2a8bf6cb cb63ad929f9c481db3ed7c58783dd6b8
 #: findfmt._rust_ext.classify_batch_rs:11 findfmt._rust_ext.classify_file:9
 #: findfmt._rust_ext.classify_file_rs:9 of
 msgid ""
@@ -3291,93 +3356,93 @@ msgid ""
 "``\"mimetypes\"``)."
 msgstr ""
 
-#: ../../docstring fece8c5e76b54eb9846d4ad6ab9e9b08
+#: ../../docstring 4c43581d728f49e590f1cd1b08c2a328
 #: findfmt._rust_ext.classify_batch_rs:13 of
 msgid ""
 "List of ``FileInfo`` records that satisfied all active tag and shebang "
 "filters."
 msgstr ""
 
-#: ../../docstring e6cc90e8d1be461c818b8b1701d0874f
+#: ../../docstring fbfa199a61b74b2681554a6e9fe098ea
 #: findfmt._rust_ext.classify_file:1 of
 msgid ""
 "Gateway alias for ``classify_file_rs`` dispatched by "
 "``src/findfmt/core.py`` (#578, #583)."
 msgstr ""
 
-#: ../../docstring 5833f2cb72654a8690d2ef566e1d701b
-#: 7ad8e75f436048cf8437baec339f8380 findfmt._rust_ext.classify_file:3
+#: ../../docstring 4ba0546d5ddf46d0995ad61cff7dbd48
+#: 6e4265502e0b43bda8397ffb75be3d03 findfmt._rust_ext.classify_file:3
 #: findfmt._rust_ext.classify_file_rs:3 of
 msgid "Target filesystem path to inspect."
 msgstr ""
 
-#: ../../docstring 109668a54542454c8c237f5a2cdc40e4
-#: 1fc56b41ef744984bc74cc1b15f8c51d findfmt._rust_ext.classify_file:6
+#: ../../docstring 2269028017204377b0c8e016b37d8d46
+#: 2f693a10056446b493756f9d595decc1 findfmt._rust_ext.classify_file:6
 #: findfmt._rust_ext.classify_file_rs:6 of
 msgid "Optional precomputed directory subtree byte total."
 msgstr ""
 
-#: ../../docstring 06468aa569a445fbb461025cd873c7fd
-#: 38d359612bdb46daa8fd5d76be6e3f42 findfmt._rust_ext.classify_file:7
+#: ../../docstring e869dd764c7f421f9116f7379f729e5e
+#: fe6d52cb51ca450fb18109e063c5779f findfmt._rust_ext.classify_file:7
 #: findfmt._rust_ext.classify_file_rs:7 of
 msgid "Optional ``os.DirEntry`` handle supplying cached directory entry metadata."
 msgstr ""
 
-#: ../../docstring 475b7bc8d3144508bc1e3d1069c41b99
-#: aed8f165e6904c9e87662225d070630b findfmt._rust_ext.classify_file:11
+#: ../../docstring 541b21af6c1c408ab7c4bfda8e3f96c5
+#: 8f953ab3793b49f798f24742fc9e7fc3 findfmt._rust_ext.classify_file:11
 #: findfmt._rust_ext.classify_file_rs:11 of
 msgid ""
 "Populated ``FileInfo`` model with tags, MIME type, shebang, and POSIX "
 "metadata."
 msgstr ""
 
-#: ../../docstring 0107d327d1774331a9427a9e609846f1
+#: ../../docstring 4cc78241288943559e39ef5d4a0a2353
 #: findfmt._rust_ext.classify_file_rs:1 of
 msgid ""
 "Classify a single file path via the GIL-released native Rust inspection "
 "engine (#583)."
 msgstr ""
 
-#: ../../docstring da3c2c8228e7496a94d7e49337d14226
+#: ../../docstring 99710824fc524a939b91ae63d6da33cc
 #: findfmt._rust_ext.find_files:1 of
 msgid ""
 "Gateway alias for ``find_files_rs`` dispatched by ``src/findfmt/core.py``"
 " (#578, #582)."
 msgstr ""
 
-#: ../../docstring 36a2aa17008b487d85504a39ed260fa4
-#: 6464efcb9368450cbe46b853959bd8e6 findfmt._rust_ext.find_files:3
+#: ../../docstring 30720aaac4bd404cb553fb317f31e3f2
+#: db6810fe9fab486baab802be627ab32e findfmt._rust_ext.find_files:3
 #: findfmt._rust_ext.find_files_rs:3 of
 msgid ""
 "Immutable traversal, ignore, pattern, tag, depth, and sorting "
 "configuration."
 msgstr ""
 
-#: ../../docstring 6c7b53735b3d43398d08b43ea8979f5d
-#: 7d155da2ce4f44b78d5adfdeaba6618f findfmt._rust_ext.find_files:4
+#: ../../docstring 244961ce5e0a4bea90784e827140a9b0
+#: 4d6e71b12e494117a35f58280caa06fa findfmt._rust_ext.find_files:4
 #: findfmt._rust_ext.find_files_rs:4 of
 msgid "Optional callback invoked with an ``OSError`` when directory access fails."
 msgstr ""
 
-#: ../../docstring a4b442fb96b2415ba02fe7308568734f
-#: cf010afc4f4546eb99fd3db379510975 findfmt._rust_ext.find_files:6
+#: ../../docstring 2648743eb1fb4dac90659e306da3f3bc
+#: 4a6ae53bfd4042d99a45083164b6d2dc findfmt._rust_ext.find_files:6
 #: findfmt._rust_ext.find_files_rs:6 of
 msgid "A streaming ``RustFileIterator`` yielding classified ``FileInfo`` records."
 msgstr ""
 
-#: ../../docstring 77622cba19414860bdd0c8c6bb4e98e9
+#: ../../docstring 38ea4b29be4f4a1f8fd9a9923aad3de4
 #: findfmt._rust_ext.find_files_rs:1 of
 msgid ""
 "Discover and classify files via the GIL-released native Rust directory "
 "walker (#582)."
 msgstr ""
 
-#: ../../docstring 28156d3f7b9f4be98bddd237c9034f56
+#: ../../docstring 9c046d114e41428a9d57eb0626bbbd15
 #: findfmt._rust_ext.rust_ext_version:1 of
 msgid "Return the Cargo package version of ``findfmt_rs``."
 msgstr ""
 
-#: ../../docstring c8cfa952640b4f208e0a47b3ab7154e7
+#: ../../docstring b3ba9ab95ca146049bc0013c68063046
 #: findfmt._rust_ext.rust_ext_version:3 of
 msgid "The compiled semantic version string from ``Cargo.toml``."
 msgstr ""

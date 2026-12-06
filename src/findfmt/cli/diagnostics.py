@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import typer
 
 from findfmt import _FALLBACK_VERSION
+from findfmt.classifiers.puremagic_backend import PUREMAGIC_MIN_PYTHON, get_python_version_pair
 from findfmt.core import get_active_backend
 from findfmt.exceptions import _sanitize_diagnostic_text as sanitize_diagnostic_text
 from findfmt.i18n import _
@@ -117,6 +118,14 @@ def _get_package_status(package_name: str) -> str:
         return _("not installed")
 
 
+def _get_puremagic_status() -> str:
+    """Return installed ``puremagic`` version, missing-extra status, or Python >=3.12 note."""
+    if get_python_version_pair() < PUREMAGIC_MIN_PYTHON:
+        return _("requires Python >={min_python}").format(min_python="3.12")
+
+    return _get_package_status("puremagic")
+
+
 def get_diagnostics(ctx: typer.Context | None = None) -> str:
     """Compile runtime environment diagnostics.
 
@@ -133,6 +142,7 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     lines.append(f"Backend: {get_active_backend()}")
     lines.append(f"identify: {_get_package_status('identify')}")
     lines.append(f"filetype: {_get_package_status('filetype')}")
+    lines.append(f"puremagic: {_get_puremagic_status()}")
 
     git_ver = get_git_version()
     lines.append(f"Git: {git_ver or _('not found')}")

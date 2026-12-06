@@ -23,6 +23,7 @@ from findfmt.exceptions import (
     TraversalError,
     UnsupportedBoxStyleError,
     UnsupportedClassifierError,
+    UnsupportedClassifierRuntimeError,
     UnsupportedFormatError,
     UnsupportedTableStyleError,
 )
@@ -59,6 +60,8 @@ def test_exception_hierarchy_inheritance() -> None:
     assert issubclass(UnsupportedClassifierError, ValueError)
     assert issubclass(MissingClassifierDependencyError, FindFmtError)
     assert issubclass(MissingClassifierDependencyError, ImportError)
+    assert issubclass(UnsupportedClassifierRuntimeError, FindFmtError)
+    assert issubclass(UnsupportedClassifierRuntimeError, RuntimeError)
 
 
 def test_exception_instantiation_and_attributes() -> None:
@@ -218,6 +221,7 @@ def test_root_package_exports() -> None:
         "TraversalError",
         "UnsupportedBoxStyleError",
         "UnsupportedClassifierError",
+        "UnsupportedClassifierRuntimeError",
         "UnsupportedFormatError",
         "UnsupportedTableStyleError",
         "__version__",

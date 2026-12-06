@@ -32,6 +32,7 @@ class ClassifierBackend(StrEnum):
     FILETYPE = "filetype"
     IDENTIFY = "identify"
     MIMETYPES = "mimetypes"
+    PUREMAGIC = "puremagic"
 
 
 BUILTIN_CLASSIFIERS: frozenset[str] = frozenset(member.value for member in ClassifierBackend)

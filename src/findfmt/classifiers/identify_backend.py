@@ -170,7 +170,7 @@ class InspectionState:
             stat_result=opened_stat,
         )
 
-    def _apply_opened_header(
+    def record_opened_header(
         self,
         buf: bytes,
         opened_stat: os.stat_result | None,
@@ -196,7 +196,7 @@ class InspectionState:
                 self.header_complete = True
             else:
                 buf, opened_stat = _read_initial_buffer(self.path, max_bytes=limit)
-                self._apply_opened_header(buf, opened_stat, limit)
+                self.record_opened_header(buf, opened_stat, limit)
 
         return (self.buffer or b"")[:limit]
 

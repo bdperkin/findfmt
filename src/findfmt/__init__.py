@@ -33,6 +33,7 @@ from findfmt.exceptions import (
     TraversalError,
     UnsupportedBoxStyleError,
     UnsupportedClassifierError,
+    UnsupportedClassifierRuntimeError,
     UnsupportedFormatError,
     UnsupportedTableStyleError,
 )
@@ -102,6 +103,7 @@ __all__ = [
     "TraversalError",
     "UnsupportedBoxStyleError",
     "UnsupportedClassifierError",
+    "UnsupportedClassifierRuntimeError",
     "UnsupportedFormatError",
     "UnsupportedTableStyleError",
     "__version__",
