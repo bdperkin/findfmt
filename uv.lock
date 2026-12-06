@@ -755,6 +755,9 @@ dependencies = [
 filetype = [
     { name = "filetype" },
 ]
+puremagic = [
+    { name = "puremagic", marker = "python_full_version >= '3.12'" },
+]
 
 [package.dev-dependencies]
 build = [
@@ -789,6 +792,7 @@ dev = [
     { name = "myst-parser" },
     { name = "pip-audit" },
     { name = "pre-commit" },
+    { name = "puremagic", marker = "python_full_version >= '3.12'" },
     { name = "pylint" },
     { name = "pyroma" },
     { name = "pytest" },
@@ -862,6 +866,7 @@ test = [
     { name = "hatch-maturin-build" },
     { name = "hatchling" },
     { name = "maturin" },
+    { name = "puremagic", marker = "python_full_version >= '3.12'" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-mock" },
@@ -872,12 +877,13 @@ requires-dist = [
     { name = "filetype", marker = "extra == 'filetype'", specifier = ">=1.2" },
     { name = "identify", specifier = ">=2.6" },
     { name = "pathspec", specifier = ">=1.0.1" },
+    { name = "puremagic", marker = "python_full_version >= '3.12' and extra == 'puremagic'", specifier = ">=2.1" },
     { name = "pyyaml", specifier = ">=6.0.1" },
     { name = "rich", specifier = ">=13.8" },
     { name = "typer", specifier = ">=0.16" },
     { name = "typing-extensions", marker = "python_full_version < '3.12'", specifier = ">=4.4" },
 ]
-provides-extras = ["filetype"]
+provides-extras = ["filetype", "puremagic"]
 
 [package.metadata.requires-dev]
 build = [
@@ -911,6 +917,7 @@ dev = [
     { name = "myst-parser", specifier = ">=4" },
     { name = "pip-audit", specifier = ">=2.9" },
     { name = "pre-commit", specifier = ">=4" },
+    { name = "puremagic", marker = "python_full_version >= '3.12'", specifier = ">=2.1" },
     { name = "pylint", specifier = ">=4.1" },
     { name = "pyroma", specifier = ">=4.2" },
     { name = "pytest", specifier = ">=8.4" },
@@ -979,6 +986,7 @@ test = [
     { name = "hatch-maturin-build", specifier = ">=0.1.1" },
     { name = "hatchling", specifier = ">=1.27" },
     { name = "maturin", specifier = ">=1.14" },
+    { name = "puremagic", marker = "python_full_version >= '3.12'", specifier = ">=2.1" },
     { name = "pytest", specifier = ">=8.4" },
     { name = "pytest-cov", specifier = ">=7" },
     { name = "pytest-mock", specifier = ">=3.14" },
@@ -1860,6 +1868,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/3a/c3/6965c2690ddce885ec75121572d065a5b94c5a5d8d3e657927ecda9fd715/pre_commit-4.7.0.tar.gz", hash = "sha256:1f3deee12b914c8fa184bd2b5953391c2e4f36763e403d4a23dc9983fa7c6e86", size = 198120, upload-time = "2026-10-12T20:45:40.32Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/eb/83/ce0a196e4f7b20b11ce3aa1fc72fb973f64b7628d51c1b8aebad37fb7f81/pre_commit-4.7.0-py2.py3-none-any.whl", hash = "sha256:2e229038ad3656081b70c27913157e4b636ef306f643f024a8a8e3f0f7b2f877", size = 226261, upload-time = "2026-10-12T20:45:38.858Z" },
+]
+
+[[package]]
+name = "puremagic"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/8d/4d60110e23f445e2dc106340f9bd5f422bb6c540f4fb21086d3ee44b52ab/puremagic-2.3.0.tar.gz", hash = "sha256:b54e4a69dd37c50bacc879380f132382ab4e9a935529628c8975abcc73e10640", size = 1214491, upload-time = "2026-11-16T04:55:04.12Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8c/40/72fcaa2f4b850da0207c111be7d2748a57a1c8e8ab149fdc1618323a0b87/puremagic-2.3.0-py3-none-any.whl", hash = "sha256:15ce035fe4c3f23e884a105d07448a5a81dd2e297985bdb636928ddf89bb3fe7", size = 73366, upload-time = "2026-11-16T04:55:02.784Z" },
 ]
 
 [[package]]

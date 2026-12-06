@@ -52,9 +52,18 @@ least one (`--no-all-tags` disables this requirement).
   `image`, `audio`, `video`, `font`, or `application`). Unmatched files (such as plain-text source files) fall
   through to subsequent stages in chains like `--classifier mimetypes,filetype,identify` or
   `--classifier filetype,identify`.
+- `puremagic` (optional `[puremagic]` extra on Python `>=3.12`: `pip install 'findfmt[puremagic]'`):
+  Pure-Python deep magic-signature and container backend powered by `puremagic` v2.1+. Verifies regular-file
+  status via non-blocking `O_NONBLOCK` + `fstat` before inspecting header/footer signatures and deep container
+  members (such as `.docx`, `.xlsx`, `.pptx`, `.odt`, `.apk`, `.jar`, legacy `CFBF` `.doc`/`.xls`, `JSON`, and
+  Python/text streams), never hanging on `FIFO` pipes. Emits structural tags (`file`,
+  `executable`/`non-executable`, `symlink`), `text` or `binary`, normalized extension tags (such as `docx`,
+  `apk`, `png`, or `json`), `mime:<type>`, and `<media_type>`. Set `PUREMAGIC_DEEPSCAN=0` in the environment
+  to restrict `puremagic` to shallow header/footer table matching without invoking deep container or text
+  scanners.
 
 ```{warning}
-**`mimetypes` & `filetype` Trade-Offs**:
+**`mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
 1. **Extension-only matching (`mimetypes`, untrusted uploads)**: Because `mimetypes` never inspects magic bytes
    or file headers, renaming an executable or script to `.jpg` or `.png` produces `image/jpeg` or `image/png`.
    Do not rely on `--classifier mimetypes` alone to validate untrusted file uploads.
@@ -64,22 +73,21 @@ least one (`--no-all-tags` disables this requirement).
    made afterward apply to subsequent traversals rather than the active traversal). Edge-case extension
    mappings can therefore vary across Linux, macOS, and Windows environments compared to compile-time static
    MIME tables.
-3. **Plain-text `#!` scripts & source-code dialects (`mimetypes` & `filetype`)**: Standalone
-   `--classifier mimetypes` returns `mime_type=None` on files without an extension, and standalone
-   `--classifier filetype` does not inspect plain-text `#!` headers or source-code dialects. Use default
-   `identify` when `#!` interpreter extraction and language tags are required across all text files: in
-   `--classifier filetype,identify`, any file matching a `filetype` binary signature short-circuits with
-   `shebang=None` while unmatched text files fall through to `identify`; placing `mimetypes` first
-   (`--classifier mimetypes,filetype,identify`) also short-circuits files with recognized extensions before
-   `identify` inspects their `#!` line or language dialect.
-4. **Pure-Python `GIL` / `FFI` overhead & bounded container window (`filetype`)**: Selecting `filetype` routes
-   classification through the pure-Python engine (`src/findfmt/_fallback.py`) under the `GIL` (making it well
-   suited to pure-Python wheels or `FINDFMT_NO_EXTENSIONS=1`, while a `GIL`-free native Rust `infer`
-   counterpart is planned in [#811](https://github.com/bdperkin/findfmt/issues/811)). `filetype` detects
-   `.docx`, `.xlsx`, `.pptx`, `.odt`, and `.epub` when their distinguishing ZIP member headers fall within the
-   `8192`-byte header window, but falls back to generic `zip` (`application/zip`) when distinguishing entries
-   lie past `8192` bytes or for other ZIP-wrapped containers such as `.jar` and `.apk` (planned deep container
-   inspection in [#812](https://github.com/bdperkin/findfmt/issues/812)).
+3. **Plain-text `#!` scripts & source-code dialects (`mimetypes`, `filetype`, & `puremagic`)**: Neither
+   `mimetypes`, `filetype`, nor `puremagic` extracts `#!` shebang interpreter lines (`shebang=None`). Use
+   default `identify` when `#!` interpreter extraction and language tags are required across all text files:
+   any stage matched earlier in a chain short-circuits before `identify` runs (including `puremagic`'s default
+   text/JSON/Python deep scanners unless `PUREMAGIC_DEEPSCAN=0` is set).
+4. **Pure-Python `GIL` / `FFI` overhead, container windows, & Python `>=3.12` gating (`filetype` &
+   `puremagic`)**: Selecting `filetype` or `puremagic` routes classification through the pure-Python engine
+   (`src/findfmt/_fallback.py`) under the `GIL` (making both well suited to pure-Python wheels or
+   `FINDFMT_NO_EXTENSIONS=1`, while `GIL`-free native Rust counterparts are planned in
+   [#811](https://github.com/bdperkin/findfmt/issues/811) for `infer` and
+   [#812](https://github.com/bdperkin/findfmt/issues/812) for `file-format` / `mimetype-detector`). `filetype`
+   inspects up to `8192` header bytes (falling back to generic `zip` when distinguishing container entries lie
+   past `8192` bytes or for `.jar`/`.apk`), whereas `puremagic` v2+ inspects headers, footers, and ZIP/`CFBF`
+   containers at higher per-file I/O cost and requires Python `>=3.12` (invoking `--classifier puremagic` on
+   Python `3.11` exits with code `2` and a localized diagnostic).
 ```
 
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or

@@ -146,6 +146,7 @@
 (?i)posix
 (?i)pre-commit
 (?i)proselint
+(?i)puremagic
 (?i)pymarkdown
 (?i)pyo3
 (?i)pypi

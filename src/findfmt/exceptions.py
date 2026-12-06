@@ -26,6 +26,7 @@ __all__ = [
     "TraversalError",
     "UnsupportedBoxStyleError",
     "UnsupportedClassifierError",
+    "UnsupportedClassifierRuntimeError",
     "UnsupportedFormatError",
     "UnsupportedTableStyleError",
 ]
@@ -106,6 +107,35 @@ class MissingClassifierDependencyError(FindFmtError, ImportError):
                 classifier=safe_classifier,
                 package=safe_package,
                 extra=safe_extra,
+            ),
+        )
+
+
+class UnsupportedClassifierRuntimeError(FindFmtError, RuntimeError):
+    """Raised when a classifier backend requires a newer Python runtime version."""
+
+    def __init__(self, classifier: str, *, min_python: str, current_python: str) -> None:
+        """Initialize UnsupportedClassifierRuntimeError.
+
+        Args:
+            classifier: Identifier of the requested classifier backend.
+            min_python: Minimum required Python ``major.minor`` version string.
+            current_python: Active Python ``major.minor`` version string.
+        """
+        safe_classifier = _sanitize_diagnostic_text(classifier)
+        safe_min = _sanitize_diagnostic_text(min_python)
+        safe_current = _sanitize_diagnostic_text(current_python)
+        self.classifier = safe_classifier
+        self.min_python = safe_min
+        self.current_python = safe_current
+        super().__init__(
+            _(
+                "Classifier backend '{classifier}' requires Python >={min_python} "
+                "(running Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' instead.",
+            ).format(
+                classifier=safe_classifier,
+                min_python=safe_min,
+                current_python=safe_current,
             ),
         )
 

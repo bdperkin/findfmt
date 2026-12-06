@@ -18,6 +18,7 @@ from findfmt.classifiers.protocol import (
     mime_tags_for_type,
     structural_file_tags,
 )
+from findfmt.classifiers.puremagic_backend import classify_with_puremagic
 from findfmt.classifiers.registry import (
     ensure_classifier_chain_available,
     get_custom_classifier,
@@ -102,6 +103,9 @@ def _eval_virtual_stage(
 
     if stage == ClassifierBackend.FILETYPE.value:
         return classify_with_filetype(ctx)
+
+    if stage == ClassifierBackend.PUREMAGIC.value:
+        return classify_with_puremagic(ctx)
 
     hook = get_custom_classifier(stage)
     raw = hook(ctx) if hook is not None else None
