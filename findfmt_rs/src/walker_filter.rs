@@ -4,7 +4,7 @@ use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::classifier::RawClassifyInput;
+use crate::classifier::{RawClassifyInput, chain_uses_python_mimetypes};
 use crate::gitignore::GitignoreMatcher;
 use crate::ignore_stack::is_path_ignored;
 use crate::walker_types::{ScannedEntry, WalkConfig};
@@ -221,7 +221,8 @@ pub(crate) fn build_raw_classify_input(
     let filename = path
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let pre_guessed_mime = Some(config.mime_snapshot.guess_mime_type(&str_path));
+    let pre_guessed_mime = chain_uses_python_mimetypes(&config.classifiers)
+        .then(|| config.mime_snapshot.guess_mime_type(&str_path));
     #[cfg(not(unix))]
     let pre_stat = {
         use crate::metadata::RawStat;

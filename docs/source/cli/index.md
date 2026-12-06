@@ -29,13 +29,23 @@ specified multiple times or comma-separated (`-t python,shell`).
 least one (`--no-all-tags` disables this requirement).
 
 `--classifier BACKEND` : Select the file classification backend or ordered fallback priority chain (default:
-`identify`). Accepts a single backend name (`--classifier mimetypes`), a comma-separated chain
-(`--classifier mimetypes,identify`), or repeated `--classifier` flags
-(`--classifier mimetypes --classifier identify`):
+`identify`). Accepts a single backend name (`--classifier mime_guess`), a comma-separated chain
+(`--classifier mime_guess,identify`), or repeated `--classifier` flags
+(`--classifier mime_guess --classifier identify`):
 
 - `identify` (default): Full content-aware classification combining filename/extension tables, non-blocking
   header sniffing (`text` vs. `binary`), `#!` shebang interpreter extraction, and `mimetypes` `mime:<type>`
   enrichment.
+- `mime_guess` (alias `mime-guess`): Zero-I/O, deterministic compile-time extension lookup powered natively in
+  Rust (`findfmt._rust_ext`) by the `mime_guess` crate. Resolves trailing file extensions entirely inside
+  `GIL`-released Rust traversal and batch classification (`51,008 files/s` on the `12,000`-file medium
+  benchmark tier) without opening candidate files or bridging to Python's `mimetypes._db`, producing identical
+  `MIME` mappings across Linux, macOS, and Windows (for example, `.rs` -> `text/x-rust`, `.json` ->
+  `application/json`, `.png` -> `image/png`, `.py` -> `text/plain`). Emits structural tags (`file`,
+  `executable`/`non-executable`, `symlink`) alongside `mime:<type>` and top-level media tags (`text`, `image`,
+  `application`, etc.) with `shebang=None`. When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or
+  unavailable (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `mime_guess` automatically falls back to Python's
+  standard library `mimetypes` backend (`src/findfmt/_fallback.py`).
 - `mimetypes`: Zero-content-I/O extension lookup backed by Python's standard library `mimetypes` database
   (mirrored into GIL-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
   fallback mode). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`) alongside
@@ -66,21 +76,24 @@ least one (`--no-all-tags` disables this requirement).
   archive tags instead of inner container tags.
 
 ```{warning}
-**`mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
-1. **Extension-only matching (`mimetypes`, untrusted uploads)**: Because `mimetypes` never inspects magic bytes
-   or file headers, renaming an executable or script to `.jpg` or `.png` produces `image/jpeg` or `image/png`.
-   Do not rely on `--classifier mimetypes` alone to validate untrusted file uploads.
-2. **OS-registry variability (`mimetypes`)**: Python's `mimetypes` module merges host operating system MIME
-   files and Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()`
-   registrations (native traversal snapshots these mappings when its iterator initializes, so registrations
-   made afterward apply to subsequent traversals rather than the active traversal). Edge-case extension
-   mappings can therefore vary across Linux, macOS, and Windows environments compared to compile-time static
-   MIME tables.
-3. **Plain-text `#!` scripts & source-code dialects (`mimetypes`, `filetype`, & `puremagic`)**: Neither
-   `mimetypes`, `filetype`, nor `puremagic` extracts `#!` shebang interpreter lines (`shebang=None`). Use
-   default `identify` when `#!` interpreter extraction and language tags are required across all text files:
-   any stage matched earlier in a chain short-circuits before `identify` runs (including `puremagic`'s default
-   text/JSON/Python deep scanners unless `PUREMAGIC_DEEPSCAN=0` is set).
+**`mime_guess`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
+1. **Extension-only matching (`mime_guess` & `mimetypes`, untrusted uploads)**: Because `mime_guess` and
+   `mimetypes` never inspect magic bytes or file headers, renaming an executable or script to `.jpg` or `.png`
+   produces `image/jpeg` or `image/png`. Do not rely on `--classifier mime_guess` or `--classifier mimetypes`
+   alone to validate untrusted file uploads.
+2. **Static determinism vs. OS-registry overrides (`mime_guess` vs. `mimetypes`)**: Rust `mime_guess` uses a
+   fixed compile-time lookup table that guarantees identical mappings across Linux, macOS, and Windows, so
+   runtime `mimetypes.add_type()` calls in Python do not affect native `mime_guess` unless layered via a Tier 4
+   custom classifier (`register_classifier`) or chained ahead of `mimetypes` (`--classifier mime_guess,mimetypes`
+   for unmapped extensions). Conversely, Python's `mimetypes` module merges host operating system `MIME` files
+   and Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()` registrations
+   (native traversal snapshots these mappings when its iterator initializes, so registrations made afterward
+   apply to subsequent traversals rather than the active traversal).
+3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `mimetypes`, `filetype`, & `puremagic`)**:
+   None of `mime_guess`, `mimetypes`, `filetype`, or `puremagic` extracts `#!` shebang interpreter lines
+   (`shebang=None`). Use default `identify` when `#!` interpreter extraction and language tags are required
+   across all text files: any stage matched earlier in a chain short-circuits before `identify` runs (including
+   `puremagic`'s default text/JSON/Python deep scanners unless `PUREMAGIC_DEEPSCAN=0` is set).
 4. **Pure-Python `GIL` / `FFI` overhead, container windows, & Python `>=3.12` gating (`filetype` &
    `puremagic`)**: Selecting `filetype` or `puremagic` routes classification through the pure-Python engine
    (`src/findfmt/_fallback.py`) under the `GIL` (making both well suited to pure-Python wheels or

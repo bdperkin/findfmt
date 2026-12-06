@@ -32,6 +32,7 @@ class ClassifierBackend(StrEnum):
     FILETYPE = "filetype"
     IDENTIFY = "identify"
     MIMETYPES = "mimetypes"
+    MIME_GUESS = "mime_guess"
     PUREMAGIC = "puremagic"
 
 
@@ -40,6 +41,7 @@ NATIVE_CLASSIFIERS: frozenset[str] = frozenset(
     {
         ClassifierBackend.IDENTIFY.value,
         ClassifierBackend.MIMETYPES.value,
+        ClassifierBackend.MIME_GUESS.value,
     },
 )
 DEFAULT_CLASSIFIERS: tuple[str, ...] = (ClassifierBackend.IDENTIFY.value,)

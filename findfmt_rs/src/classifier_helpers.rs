@@ -60,6 +60,30 @@ pub(crate) fn inspect_unix_metadata(
     (is_symlink, true, is_file, size, Some(raw))
 }
 
+pub(crate) fn resolve_entry_stat(
+    input: &RawClassifyInput,
+) -> (bool, bool, bool, u64, Option<RawStat>, SymlinkState) {
+    let (is_symlink, exists, is_file, size_bytes, raw_stat) = if let Some(ref pre) = input.pre_stat
+    {
+        pre.clone()
+    } else {
+        #[cfg(unix)]
+        {
+            inspect_unix_metadata(&input.path, input.follow_symlinks)
+        }
+        #[cfg(not(unix))]
+        {
+            (false, false, false, 0, None)
+        }
+    };
+    let symlink = if is_symlink {
+        SymlinkState::Symlink(fs::read_link(&input.path).ok())
+    } else {
+        SymlinkState::NotSymlink
+    };
+    (is_symlink, exists, is_file, size_bytes, raw_stat, symlink)
+}
+
 pub(crate) fn check_executable(
     filename: &str,
     exists_and_followed: bool,
@@ -240,4 +264,18 @@ pub(crate) fn structural_tags_nogil(
         }
     }
     tags
+}
+
+pub(crate) fn mime_stage_outcome(
+    mt: &str,
+    exists_and_file: bool,
+    symlink: &SymlinkState,
+    is_executable: bool,
+    has_pathext: bool,
+) -> (BTreeSet<String>, Option<String>, Option<String>) {
+    let mut tags = structural_tags_nogil(exists_and_file, symlink, is_executable, has_pathext);
+    let lowered = mt.trim().to_ascii_lowercase();
+    tags.insert(format!("mime:{lowered}"));
+    tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
+    (tags, None, Some(mt.to_owned()))
 }

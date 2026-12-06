@@ -32,11 +32,15 @@ __all__ = [
 ]
 
 _CUSTOM_CLASSIFIERS: dict[str, CustomClassifier] = {}
+_CLASSIFIER_ALIASES: dict[str, str] = {
+    "mime-guess": ClassifierBackend.MIME_GUESS.value,
+}
 
 
 def _normalize_name(name: str) -> str:
-    """Normalize a classifier identifier by stripping whitespace and lowercasing."""
-    return name.strip().lower()
+    """Normalize a classifier identifier by stripping whitespace, lowercasing, and resolving aliases."""
+    cleaned = name.strip().lower()
+    return _CLASSIFIER_ALIASES.get(cleaned, cleaned)
 
 
 def register_classifier(
@@ -114,7 +118,7 @@ def _iter_raw_tokens(classifiers: Iterable[str] | str) -> list[str]:
     items = [classifiers] if isinstance(classifiers, str) else list(classifiers)
     tokens: list[str] = []
     for item in items:
-        tokens.extend(part.strip().lower() for part in str(item).split(",") if part.strip())
+        tokens.extend(_normalize_name(part) for part in str(item).split(",") if part.strip())
 
     return tokens
 

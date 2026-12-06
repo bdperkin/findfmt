@@ -17,6 +17,7 @@ from tools.benchmark_backends import resolve_find_files_backend
 from tools.benchmark_models import BenchmarkMetric
 from tools.benchmark_topologies import count_directories
 
+from findfmt.classifiers.registry import has_python_only_classifiers, normalize_classifier_chain
 from findfmt.formatters import (
     CsvFormatter,
     JsonFormatter,
@@ -29,7 +30,7 @@ from findfmt.formatters import (
 from findfmt.models import TraversalConfig
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Iterable, Iterator, Sequence
     from pathlib import Path
     from types import ModuleType
 
@@ -100,13 +101,19 @@ def _run_single_traversal(  # noqa: PLR0913 - wide CLI/config signature
     output_format: str = "traversal",
     show_tags: bool = False,
     backend: str = "auto",
+    classifiers: Sequence[str] | str | None = None,
 ) -> BenchmarkMetric:
     """Execute a single traversal measurement run against the requested backend."""
+    normalized_classifiers = normalize_classifier_chain(classifiers)
     backend_label, find_fn = resolve_find_files_backend(backend)
+    if backend_label == "rust" and has_python_only_classifiers(normalized_classifiers):
+        backend_label = "rust (fallback)" if backend == "rust" else "python"
+
     config = TraversalConfig(
         root_paths=(target_path,),
         respect_gitignore=True,
         include_tags=frozenset(filter(None, [tag_filter])),
+        classifiers=normalized_classifiers,
     )
     tracemalloc.start()
     start_time = time.perf_counter()
@@ -187,6 +194,7 @@ def measure_traversal(  # noqa: PLR0913 - wide CLI/config signature
     output_format: str = "traversal",
     show_tags: bool = False,
     backend: str = "auto",
+    classifiers: Sequence[str] | str | None = None,
 ) -> BenchmarkMetric:
     """Measure throughput, latency to first file, and peak heap memory."""
     dirs_count = total_dirs if total_dirs is not None else count_directories(target_path)
@@ -199,6 +207,7 @@ def measure_traversal(  # noqa: PLR0913 - wide CLI/config signature
             output_format=output_format,
             show_tags=show_tags,
             backend=backend,
+            classifiers=classifiers,
         )
 
     results = [
@@ -210,6 +219,7 @@ def measure_traversal(  # noqa: PLR0913 - wide CLI/config signature
             output_format=output_format,
             show_tags=show_tags,
             backend=backend,
+            classifiers=classifiers,
         )
         for _ in range(max(1, runs))
     ]

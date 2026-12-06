@@ -7,8 +7,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyFrozenSet, PyList};
 
 use crate::classifier::{
-    ClassifierKind, RawClassifiedFile, RawClassifyInput, classify_batch_nogil_with_chain,
-    classify_chain_nogil,
+    ClassifierKind, RawClassifiedFile, RawClassifyInput, chain_uses_python_mimetypes,
+    classify_batch_nogil_with_chain, classify_chain_nogil,
 };
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
@@ -123,12 +123,23 @@ pub(crate) fn extract_classifier_chain<'py>(
             let err = handles
                 .unsupported_classifier_error_cls
                 .bind(py)
-                .call1((name, "identify, mimetypes"))?;
+                .call1((name, "identify, mime_guess, mimetypes"))?;
             return Err(PyErr::from_value(err));
         };
         chain.push(kind);
     }
     Ok(chain)
+}
+
+fn optional_live_mime_db<'py>(
+    py: Python<'py>,
+    chain: &[ClassifierKind],
+) -> PyResult<Option<LiveMimeDb<'py>>> {
+    if chain_uses_python_mimetypes(chain) {
+        Ok(Some(LiveMimeDb::from_python(py)?))
+    } else {
+        Ok(None)
+    }
 }
 
 /// Execute single-file native classification (`classify_file` and `classify_file_rs`).
@@ -149,9 +160,9 @@ pub(crate) fn classify_single_py<'py>(
     let handles = get_handles(py)?;
     let chain = extract_classifier_chain(py, handles, classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
-    let mime_db = LiveMimeDb::from_python(py)?;
+    let mime_db = optional_live_mime_db(py, &chain)?;
     let (pb, str_path, filename, is_abs) = py_path_to_pathbuf(py, handles, path)?;
-    let pre_guessed_mime = Some(mime_db.guess_mime_type(&str_path));
+    let pre_guessed_mime = mime_db.as_ref().map(|db| db.guess_mime_type(&str_path));
     let root_decoded = match root_path {
         Some(rp) => Some((rp, py_path_to_pathbuf(py, handles, rp)?.0)),
         None => None,
@@ -224,7 +235,7 @@ pub(crate) fn classify_batch_py<'py>(
     let handles = get_handles(py)?;
     let chain = extract_classifier_chain(py, handles, classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
-    let mime_db = LiveMimeDb::from_python(py)?;
+    let mime_db = optional_live_mime_db(py, &chain)?;
     let root_decoded = match root_path {
         Some(rp) => Some((rp, py_path_to_pathbuf(py, handles, rp)?.0)),
         None => None,
@@ -243,7 +254,7 @@ pub(crate) fn classify_batch_py<'py>(
         let has_entry = !entry_obj.is_none();
         let accum_opt: Option<u64> = tup.get_item(2)?.extract()?;
         let (pb, str_path, filename, is_abs) = py_path_to_pathbuf(py, handles, &path_obj)?;
-        let pre_guessed_mime = Some(mime_db.guess_mime_type(&str_path));
+        let pre_guessed_mime = mime_db.as_ref().map(|db| db.guess_mime_type(&str_path));
         #[cfg(not(unix))]
         let pre_stat = Some(fetch_windows_pre_stat(
             py,

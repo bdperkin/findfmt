@@ -1,21 +1,20 @@
-//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112).
+//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810).
 
+use std::cell::OnceCell;
 use std::collections::BTreeSet;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 pub use crate::classifier_helpers::SymlinkState;
-#[cfg(unix)]
-use crate::classifier_helpers::inspect_unix_metadata;
 use crate::classifier_helpers::{
     augment_symlink_and_mime_tags, check_executable, extract_shebang_info,
-    identify_tags_from_buffer, identify_tags_without_buffer, read_regular_header,
-    structural_tags_nogil,
+    identify_tags_from_buffer, identify_tags_without_buffer, mime_stage_outcome,
+    read_regular_header, resolve_entry_stat, structural_tags_nogil,
 };
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
+use crate::mime::guess_static_mime_type;
 use crate::tags::{FilterCriteria, TagRegistry};
 
-/// Built-in native classification backend variants (#112).
+/// Built-in native classification backend variants (#112, #810).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ClassifierKind {
     /// Default `identify` + shebang + `mimetypes` enrichment backend.
@@ -23,6 +22,8 @@ pub enum ClassifierKind {
     Identify,
     /// Zero-content-I/O extension lookup mirroring Python's `mimetypes` module.
     Mimetypes,
+    /// Zero-I/O deterministic compile-time extension lookup via `mime_guess` (#810).
+    MimeGuess,
 }
 
 impl ClassifierKind {
@@ -32,9 +33,19 @@ impl ClassifierKind {
         match name.trim().to_ascii_lowercase().as_str() {
             "identify" => Some(Self::Identify),
             "mimetypes" => Some(Self::Mimetypes),
+            "mime_guess" | "mime-guess" => Some(Self::MimeGuess),
             _ => None,
         }
     }
+}
+
+/// Return `true` when `chain` requires Python `mimetypes._db` lookup (`identify` or `mimetypes`).
+#[must_use]
+pub fn chain_uses_python_mimetypes(chain: &[ClassifierKind]) -> bool {
+    chain.is_empty()
+        || chain
+            .iter()
+            .any(|k| matches!(k, ClassifierKind::Identify | ClassifierKind::Mimetypes))
 }
 
 /// Pure-Rust input descriptor for classifying a single path without holding the Python GIL.
@@ -226,31 +237,10 @@ pub fn classify_chain_nogil(
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
-    let (is_symlink, exists, mut is_file, mut size_bytes, mut raw_stat) =
-        if let Some(ref pre) = input.pre_stat {
-            pre.clone()
-        } else {
-            #[cfg(unix)]
-            {
-                inspect_unix_metadata(&input.path, input.follow_symlinks)
-            }
-            #[cfg(not(unix))]
-            {
-                (false, false, false, 0, None)
-            }
-        };
-
-    let symlink = if is_symlink {
-        SymlinkState::Symlink(fs::read_link(&input.path).ok())
-    } else {
-        SymlinkState::NotSymlink
-    };
+    let (is_symlink, exists, mut is_file, mut size_bytes, mut raw_stat, symlink) =
+        resolve_entry_stat(input);
 
     let follow_target = !is_symlink || input.follow_symlinks;
-    let resolved_mime = match input.pre_guessed_mime {
-        Some(ref pre) => pre.clone(),
-        None => registry.guess_mime_type(&input.str_path),
-    };
     let mut is_executable = check_executable(
         &input.filename,
         exists && follow_target,
@@ -265,25 +255,45 @@ pub fn classify_chain_nogil(
         chain
     };
 
+    let cached_py_mime: OnceCell<Option<String>> = OnceCell::new();
+    let resolve_py_mime = || -> Option<&str> {
+        cached_py_mime
+            .get_or_init(|| match input.pre_guessed_mime {
+                Some(ref pre) => pre.clone(),
+                None => registry.guess_mime_type(&input.str_path),
+            })
+            .as_deref()
+    };
+
     let mut matched_result: Option<(BTreeSet<String>, Option<String>, Option<String>)> = None;
     for &stage in active_chain {
         match stage {
-            ClassifierKind::Mimetypes => {
-                if let Some(ref mt) = resolved_mime {
-                    let mut tags = structural_tags_nogil(
+            ClassifierKind::MimeGuess => {
+                if let Some(mt) = guess_static_mime_type(&input.str_path) {
+                    matched_result = Some(mime_stage_outcome(
+                        mt,
                         exists && is_file,
                         &symlink,
                         is_executable,
                         pathext_upper.is_some(),
-                    );
-                    let lowered = mt.trim().to_ascii_lowercase();
-                    tags.insert(format!("mime:{lowered}"));
-                    tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
-                    matched_result = Some((tags, None, Some(mt.clone())));
+                    ));
+                    break;
+                }
+            }
+            ClassifierKind::Mimetypes => {
+                if let Some(mt) = resolve_py_mime() {
+                    matched_result = Some(mime_stage_outcome(
+                        mt,
+                        exists && is_file,
+                        &symlink,
+                        is_executable,
+                        pathext_upper.is_some(),
+                    ));
                     break;
                 }
             }
             ClassifierKind::Identify => {
+                let py_mime = resolve_py_mime();
                 matched_result = Some(run_identify_stage(
                     input,
                     exists,
@@ -294,7 +304,7 @@ pub fn classify_chain_nogil(
                     &mut size_bytes,
                     &mut raw_stat,
                     &mut is_executable,
-                    resolved_mime.as_deref(),
+                    py_mime,
                     registry,
                     pathext_upper,
                 ));

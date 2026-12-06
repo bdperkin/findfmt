@@ -33,7 +33,7 @@ mod walker_step;
 mod walker_types;
 
 use pyo3::prelude::*;
-use pyo3::types::PyList;
+use pyo3::types::{PyList, PyString};
 
 use crate::py_walker::RustFileIterator;
 
@@ -95,7 +95,7 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -147,7 +147,7 @@ fn classify_file_rs<'py>(
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -201,7 +201,7 @@ fn classify_file<'py>(
 ///     `exclude_tags`: Optional iterable of excluded format or MIME tags.
 ///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
 ///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     List of `FileInfo` records that satisfied all active tag and shebang filters.
@@ -250,12 +250,25 @@ fn classify_batch_rs<'py>(
     )
 }
 
+/// Return a deterministic static MIME type from `path`'s extension via `mime_guess` (#810).
+///
+/// Args:
+///     `path`: Path string (including PEP 383 surrogate-escaped strings) matched without disk I/O.
+///
+/// Returns:
+///     Static MIME type string (`type/subtype`) when recognized, or `None`.
+#[pyfunction]
+fn guess_mime_rs(path: &Bound<'_, PyString>) -> Option<&'static str> {
+    mime::guess_static_mime_type(&path.to_string_lossy())
+}
+
 /// Native `PyO3` acceleration module for `findfmt` directory traversal and file classification.
 #[pymodule(name = "_rust_ext")]
 fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<RustFileIterator>()?;
     m.add_function(wrap_pyfunction!(backend_name, m)?)?;
     m.add_function(wrap_pyfunction!(rust_ext_version, m)?)?;
+    m.add_function(wrap_pyfunction!(guess_mime_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files, m)?)?;
     m.add_function(wrap_pyfunction!(classify_file_rs, m)?)?;

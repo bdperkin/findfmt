@@ -22,6 +22,8 @@ from tools.benchmark_models import (
 from tools.benchmark_topologies import generate_synthetic_tree
 
 from findfmt import _fallback, core, get_version
+from findfmt.classifiers.protocol import BUILTIN_CLASSIFIERS
+from findfmt.classifiers.registry import has_python_only_classifiers, normalize_classifier_chain
 
 if TYPE_CHECKING:
     import argparse
@@ -126,6 +128,10 @@ def _build_subprocess_cmd(
 
     if args.tag:
         cmd.extend(["--tag", str(args.tag)])
+
+    classifier_arg = getattr(args, "classifier", None)
+    if classifier_arg is not None:
+        cmd.extend(["--classifier", str(classifier_arg)])
 
     return cmd
 
@@ -242,18 +248,36 @@ def _prepare_compare_scenarios(
     return scenarios
 
 
+def _resolve_compare_rust_target(normalized_classifiers: tuple[str, ...]) -> tuple[str, str, str]:
+    """Resolve `(sub_backend, status, metric_label)` for the Rust side of compare mode."""
+    custom_names = [name for name in normalized_classifiers if name not in BUILTIN_CLASSIFIERS]
+    if custom_names:
+        msg = (
+            f"Process-local custom classifiers {custom_names} cannot be transferred to "
+            "isolated compare-mode subprocesses."
+        )
+        raise RuntimeError(msg)
+
+    python_only_chain = has_python_only_classifiers(normalized_classifiers)
+    if is_native_rust_find_available() and not python_only_chain:
+        return "rust", "native", "rust"
+
+    reason = (
+        f"classifier chain {list(normalized_classifiers)} delegates to pure-Python"
+        if python_only_chain
+        else "findfmt._rust_ext.find_files is not available"
+    )
+    sys.stderr.write(
+        f"Warning: {reason}; measuring findfmt.core gateway fallback against _fallback.\n",
+    )
+    return "auto", "fallback", "rust (fallback)"
+
+
 def run_compare_mode(args: argparse.Namespace) -> BackendComparisonReport | None:
     """Run side-by-side Rust vs. Python benchmarks across selected scenarios in isolated subprocesses."""
+    normalized_classifiers = normalize_classifier_chain(getattr(args, "classifier", None))
     selected_formats = list(ALL_FORMATS) if args.format == "all" else [str(args.format)]
-    native_rust = is_native_rust_find_available()
-    rust_sub_backend = "rust" if native_rust else "auto"
-    rust_status = "native" if native_rust else "fallback"
-    rust_metric_label = "rust" if native_rust else "rust (fallback)"
-    if not native_rust:
-        sys.stderr.write(
-            "Warning: findfmt._rust_ext.find_files is not available; "
-            "measuring findfmt.core gateway fallback against _fallback.\n",
-        )
+    rust_sub_backend, rust_status, rust_metric_label = _resolve_compare_rust_target(normalized_classifiers)
 
     cleanups: list[tempfile.TemporaryDirectory[str]] = []
     try:
@@ -294,6 +318,7 @@ def run_compare_mode(args: argparse.Namespace) -> BackendComparisonReport | None
             python_metrics=python_metrics,
             rust_metrics=rust_metrics,
             comparisons=comparisons,
+            classifiers=normalized_classifiers,
         )
     finally:
         for td in cleanups:

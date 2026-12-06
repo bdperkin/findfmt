@@ -9,12 +9,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::classifier::{
-    ClassifierKind, RawClassifyInput, classify_batch_nogil, classify_one_nogil,
+    ClassifierKind, RawClassifyInput, classify_batch_nogil, classify_chain_nogil,
+    classify_one_nogil,
 };
 use crate::gitignore::{GitignoreMatcher, compile_glob_matcher, trim_gitignore_line};
 use crate::header::is_text_buffer;
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
-use crate::mime::py_splitext;
+use crate::mime::{guess_static_mime_type, py_splitext};
 use crate::patterns::PatternMatcher;
 use crate::shebang::{extract_shebang_from_buffer, parse_shebang_tokens, py_strip, shebang_split};
 use crate::sorting::{NaturalSortKey, compare_natural, natural_sort_key};
@@ -128,6 +129,7 @@ pub(crate) fn fuzz_classifier_and_tags_in(
     let _ = registry.tags_from_filename(&raw_name);
     let _ = registry.tags_from_interpreter(&raw_name);
     let _ = registry.guess_mime_type(&raw_name);
+    let _ = guess_static_mime_type(&raw_name);
 
     let mode_bits = data
         .iter()
@@ -180,6 +182,12 @@ pub(crate) fn fuzz_classifier_and_tags_in(
         .is_some_and(|b| (b & 1) == 1)
         .then(|| vec![".EXE".to_owned(), ".PY".to_owned()]);
     let classified = classify_one_nogil(&input, registry, pathext.as_deref());
+    let _ = classify_chain_nogil(
+        &input,
+        &[ClassifierKind::MimeGuess, ClassifierKind::Identify],
+        registry,
+        pathext.as_deref(),
+    );
 
     let filter = FilterCriteria {
         include_tags: BTreeSet::from(["file".to_owned()]),

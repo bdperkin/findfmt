@@ -22,7 +22,10 @@ from findfmt.classifiers.identify_backend import (
     InspectionState,
     classify_with_identify,
 )
-from findfmt.classifiers.mimetypes_backend import classify_with_mimetypes
+from findfmt.classifiers.mimetypes_backend import (
+    classify_with_mime_guess,
+    classify_with_mimetypes,
+)
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
@@ -122,6 +125,8 @@ def _eval_chain_stage(
         outcome = classify_with_identify(state)
     elif stage == ClassifierBackend.MIMETYPES.value:
         outcome = classify_with_mimetypes(state.to_context())
+    elif stage == ClassifierBackend.MIME_GUESS.value:
+        outcome = classify_with_mime_guess(state.to_context())
     elif stage == ClassifierBackend.FILETYPE.value:
         raw_ft = classify_with_filetype(state.to_context())
         outcome = _refresh_structural_tags(state, raw_ft) if raw_ft.matched else raw_ft

@@ -20,6 +20,7 @@
     "FILETYPE": "filetype",
     "IDENTIFY": "identify",
     "MIMETYPES": "mimetypes",
+    "MIME_GUESS": "mime_guess",
     "PUREMAGIC": "puremagic"
    }
   },
@@ -481,6 +482,7 @@
     "FILETYPE": "filetype",
     "IDENTIFY": "identify",
     "MIMETYPES": "mimetypes",
+    "MIME_GUESS": "mime_guess",
     "PUREMAGIC": "puremagic"
    }
   },
@@ -527,6 +529,10 @@
    "signature": "(tags: 'set[str]', *, is_executable: 'bool') -> 'None'"
   },
   "classify_with_filetype": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "classify_with_mime_guess": {
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
@@ -644,9 +650,17 @@
   }
  },
  "findfmt.classifiers.mimetypes_backend": {
+  "ACTIVE_RUST_MIME_GUESS": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
   "classify_virtual_entry": {
    "kind": "function",
    "signature": "(path: 'Path', *, is_symlink: 'bool' = False, symlink_target: 'str | None' = None, classifiers: 'Sequence[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'tuple[frozenset[str], str | None, str | None, bool]'"
+  },
+  "classify_with_mime_guess": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
   "classify_with_mimetypes": {
    "kind": "function",
@@ -678,6 +692,7 @@
     "FILETYPE": "filetype",
     "IDENTIFY": "identify",
     "MIMETYPES": "mimetypes",
+    "MIME_GUESS": "mime_guess",
     "PUREMAGIC": "puremagic"
    }
   },
