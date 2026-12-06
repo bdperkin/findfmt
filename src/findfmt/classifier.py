@@ -22,6 +22,10 @@ from findfmt.classifiers.identify_backend import (
     InspectionState,
     classify_with_identify,
 )
+from findfmt.classifiers.infer_backend import (
+    classify_with_infer,
+    resolve_effective_chain,
+)
 from findfmt.classifiers.mimetypes_backend import (
     classify_with_mime_guess,
     classify_with_mimetypes,
@@ -115,6 +119,16 @@ def _eval_custom_stage(
     return outcome
 
 
+_PURE_CTX_STAGES = {
+    ClassifierBackend.MIMETYPES.value: classify_with_mimetypes,
+    ClassifierBackend.MIME_GUESS.value: classify_with_mime_guess,
+}
+_HEADER_CTX_STAGES = {
+    ClassifierBackend.INFER.value: classify_with_infer,
+    ClassifierBackend.FILETYPE.value: classify_with_filetype,
+}
+
+
 def _eval_chain_stage(
     state: InspectionState,
     stage: str,
@@ -123,13 +137,11 @@ def _eval_chain_stage(
     """Evaluate a single priority-chain stage, returning a matched outcome or None."""
     if stage == ClassifierBackend.IDENTIFY.value:
         outcome = classify_with_identify(state)
-    elif stage == ClassifierBackend.MIMETYPES.value:
-        outcome = classify_with_mimetypes(state.to_context())
-    elif stage == ClassifierBackend.MIME_GUESS.value:
-        outcome = classify_with_mime_guess(state.to_context())
-    elif stage == ClassifierBackend.FILETYPE.value:
-        raw_ft = classify_with_filetype(state.to_context())
-        outcome = _refresh_structural_tags(state, raw_ft) if raw_ft.matched else raw_ft
+    elif stage in _PURE_CTX_STAGES:
+        outcome = _PURE_CTX_STAGES[stage](state.to_context())
+    elif stage in _HEADER_CTX_STAGES:
+        raw = _HEADER_CTX_STAGES[stage](state.to_context())
+        outcome = _refresh_structural_tags(state, raw) if raw.matched else raw
     elif stage == ClassifierBackend.PUREMAGIC.value:
         outcome = classify_state_with_puremagic(state)
     else:
@@ -154,7 +166,7 @@ def _run_classifier_chain(
 
             unmatched_tags.update(finalized.tags)
 
-    for stage in chain:
+    for stage in resolve_effective_chain(chain):
         matched = _eval_chain_stage(state, stage, unmatched_tags)
         if matched is not None:
             return matched

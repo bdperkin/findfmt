@@ -31,6 +31,7 @@ class ClassifierBackend(StrEnum):
 
     FILETYPE = "filetype"
     IDENTIFY = "identify"
+    INFER = "infer"
     MIMETYPES = "mimetypes"
     MIME_GUESS = "mime_guess"
     PUREMAGIC = "puremagic"
@@ -40,6 +41,7 @@ BUILTIN_CLASSIFIERS: frozenset[str] = frozenset(member.value for member in Class
 NATIVE_CLASSIFIERS: frozenset[str] = frozenset(
     {
         ClassifierBackend.IDENTIFY.value,
+        ClassifierBackend.INFER.value,
         ClassifierBackend.MIMETYPES.value,
         ClassifierBackend.MIME_GUESS.value,
     },

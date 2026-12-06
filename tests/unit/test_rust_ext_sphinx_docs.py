@@ -107,6 +107,7 @@ def test_api_findfmt_md_and_conf_py_expose_rust_ext() -> None:
         "backend_name",
         "rust_ext_version",
         "guess_mime_rs",
+        "infer_buffer_rs",
         "find_files_rs",
         "find_files",
         "classify_file_rs",

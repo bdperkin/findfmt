@@ -6,6 +6,7 @@ use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::*;
+use crate::classifier_helpers::read_regular_header_bounded;
 
 #[test]
 fn classify_portable_pathext_batch_vanished_and_swapped_stat()
@@ -73,7 +74,14 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
     let mut sz = 0;
     let mut raw_st = None;
     assert_eq!(
-        read_regular_header(&dir.join("vanished"), &mut is_file, &mut sz, &mut raw_st).len(),
+        read_regular_header_bounded(
+            &dir.join("vanished"),
+            MAX_HEADER_BYTES,
+            &mut is_file,
+            &mut sz,
+            &mut raw_st,
+        )
+        .len(),
         0
     );
 

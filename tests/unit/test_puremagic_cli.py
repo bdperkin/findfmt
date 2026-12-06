@@ -144,7 +144,7 @@ def test_puremagic_cli_traversal_offline_and_rust_bridge_routing(
 ) -> None:
     """Verify CLI traversal, `--from-file` / `--offline`, registry guards, and `_rust_ext` delegation."""
     assert normalize_classifier_chain("puremagic, mimetypes, PUREMAGIC") == ("puremagic", "mimetypes")
-    assert frozenset({"identify", "mime_guess", "mimetypes"}) == NATIVE_CLASSIFIERS
+    assert frozenset({"identify", "infer", "mime_guess", "mimetypes"}) == NATIVE_CLASSIFIERS
     assert has_python_only_classifiers(("puremagic",)) is True
     assert has_python_only_classifiers(("mimetypes", "puremagic")) is True
 

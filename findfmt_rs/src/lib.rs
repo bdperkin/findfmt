@@ -95,7 +95,7 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`, `"mime_guess"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -147,7 +147,7 @@ fn classify_file_rs<'py>(
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`, `"mime_guess"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -201,7 +201,7 @@ fn classify_file<'py>(
 ///     `exclude_tags`: Optional iterable of excluded format or MIME tags.
 ///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
 ///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"mimetypes"`, `"mime_guess"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     List of `FileInfo` records that satisfied all active tag and shebang filters.
@@ -262,6 +262,18 @@ fn guess_mime_rs(path: &Bound<'_, PyString>) -> Option<&'static str> {
     mime::guess_static_mime_type(&path.to_string_lossy())
 }
 
+/// Match leading magic-number bytes via `infer`, returning `(mime_type, extension)` (#811).
+///
+/// Args:
+///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
+///
+/// Returns:
+///     `(mime_type, extension)` tuple when a signature matches, or `None`.
+#[pyfunction]
+fn infer_buffer_rs(data: &[u8]) -> Option<(&'static str, &'static str)> {
+    header::infer_magic_signature(data)
+}
+
 /// Native `PyO3` acceleration module for `findfmt` directory traversal and file classification.
 #[pymodule(name = "_rust_ext")]
 fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -269,6 +281,7 @@ fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(backend_name, m)?)?;
     m.add_function(wrap_pyfunction!(rust_ext_version, m)?)?;
     m.add_function(wrap_pyfunction!(guess_mime_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(infer_buffer_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files, m)?)?;
     m.add_function(wrap_pyfunction!(classify_file_rs, m)?)?;

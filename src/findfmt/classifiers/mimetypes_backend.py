@@ -10,6 +10,10 @@ from typing import TYPE_CHECKING
 import identify.identify as identify_engine
 
 from findfmt.classifiers.filetype_backend import classify_with_filetype
+from findfmt.classifiers.infer_backend import (
+    classify_with_infer,
+    resolve_effective_chain,
+)
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
@@ -116,6 +120,15 @@ def classify_with_mime_guess(ctx: ClassifierContext) -> ClassificationOutcome:
     return _build_mime_outcome(tags, rust_hook(ctx.str_path))
 
 
+_VIRTUAL_CTX_HANDLERS = {
+    ClassifierBackend.MIMETYPES.value: classify_with_mimetypes,
+    ClassifierBackend.MIME_GUESS.value: classify_with_mime_guess,
+    ClassifierBackend.INFER.value: classify_with_infer,
+    ClassifierBackend.FILETYPE.value: classify_with_filetype,
+    ClassifierBackend.PUREMAGIC.value: classify_with_puremagic,
+}
+
+
 def _eval_virtual_stage(
     stage: str,
     ctx: ClassifierContext,
@@ -129,17 +142,9 @@ def _eval_virtual_stage(
         tags = set(filename_tags) | base_tags | mime_tags_for_type(mime_type)
         return ClassificationOutcome(matched=matched, tags=frozenset(tags), mime_type=mime_type)
 
-    if stage == ClassifierBackend.MIMETYPES.value:
-        return classify_with_mimetypes(ctx)
-
-    if stage == ClassifierBackend.MIME_GUESS.value:
-        return classify_with_mime_guess(ctx)
-
-    if stage == ClassifierBackend.FILETYPE.value:
-        return classify_with_filetype(ctx)
-
-    if stage == ClassifierBackend.PUREMAGIC.value:
-        return classify_with_puremagic(ctx)
+    ctx_handler = _VIRTUAL_CTX_HANDLERS.get(stage)
+    if ctx_handler is not None:
+        return ctx_handler(ctx)
 
     hook = get_custom_classifier(stage)
     raw = hook(ctx) if hook is not None else None
@@ -194,7 +199,7 @@ def classify_virtual_entry(
 
             unmatched_tags.update(fin.tags)
 
-    for stage in chain:
+    for stage in resolve_effective_chain(chain):
         outcome = _eval_virtual_stage(stage, ctx, base_tags)
         if outcome.matched:
             return outcome.tags, outcome.mime_type, outcome.shebang, is_executable

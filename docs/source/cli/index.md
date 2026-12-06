@@ -46,6 +46,19 @@ least one (`--no-all-tags` disables this requirement).
   `application`, etc.) with `shebang=None`. When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or
   unavailable (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `mime_guess` automatically falls back to Python's
   standard library `mimetypes` backend (`src/findfmt/_fallback.py`).
+- `infer`: Rapid zero-`C`-dependency magic-number signature backend powered natively in Rust
+  (`findfmt._rust_ext`) by the `infer` crate (`32,028 files/s` vs. `8,050 files/s` for pure-Python `filetype`
+  on the `8,101`-file medium streaming tag benchmark — a **3.98x** speedup). Inspects up to `8192` bytes from
+  `findfmt_rs`'s single `GIL`-released non-blocking `O_NONBLOCK` + `fstat` regular-file header read (never
+  blocking on `FIFO` pipes, making zero `FFI` calls to Python's `mimetypes._db`, and sharing that single
+  cached header read with `identify` when `infer` misses on plain-text files in chains such as
+  `--classifier infer,identify` or `--classifier mime_guess,infer,identify`). Emits structural tags (`file`,
+  `executable`/`non-executable`, `symlink`), `binary` (or `text` for `text/*` signatures such as
+  `HTML`/`XML`), the matched format extension tag (such as `png`, `pdf`, `zip`, or `wasm`), `mime:<type>`, and
+  the top-level media tag (`shebang=None`; `#!` scripts pass through to `identify` so non-shell interpreters
+  are never mislabeled as `sh`). When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or
+  unavailable (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to `filetype` when installed,
+  or cleanly degrades to `identify` (standalone) / pass-through (chained) on zero-extra pure-Python installs.
 - `mimetypes`: Zero-content-I/O extension lookup backed by Python's standard library `mimetypes` database
   (mirrored into GIL-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
   fallback mode). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`) alongside
@@ -76,11 +89,13 @@ least one (`--no-all-tags` disables this requirement).
   archive tags instead of inner container tags.
 
 ```{warning}
-**`mime_guess`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
-1. **Extension-only matching (`mime_guess` & `mimetypes`, untrusted uploads)**: Because `mime_guess` and
-   `mimetypes` never inspect magic bytes or file headers, renaming an executable or script to `.jpg` or `.png`
-   produces `image/jpeg` or `image/png`. Do not rely on `--classifier mime_guess` or `--classifier mimetypes`
-   alone to validate untrusted file uploads.
+**`mime_guess`, `infer`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
+1. **Discovery metadata vs. untrusted upload validation**: Classifier outputs are intended for file discovery
+   and are not a security boundary for untrusted uploads. `mime_guess` and `mimetypes` never inspect file bytes
+   (so an executable renamed to `.jpg` resolves as `image/jpeg`, and an extension-first chain such as
+   `mime_guess,infer` stops before `infer` runs), standalone `infer` degrades to `identify` on zero-extra
+   pure-Python installs, and leading magic bytes do not validate full file payloads. Validate untrusted inputs
+   with dedicated format parsers.
 2. **Static determinism vs. OS-registry overrides (`mime_guess` vs. `mimetypes`)**: Rust `mime_guess` uses a
    fixed compile-time lookup table that guarantees identical mappings across Linux, macOS, and Windows, so
    runtime `mimetypes.add_type()` calls in Python do not affect native `mime_guess` unless layered via a Tier 4
@@ -89,21 +104,23 @@ least one (`--no-all-tags` disables this requirement).
    and Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()` registrations
    (native traversal snapshots these mappings when its iterator initializes, so registrations made afterward
    apply to subsequent traversals rather than the active traversal).
-3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `mimetypes`, `filetype`, & `puremagic`)**:
-   None of `mime_guess`, `mimetypes`, `filetype`, or `puremagic` extracts `#!` shebang interpreter lines
-   (`shebang=None`). Use default `identify` when `#!` interpreter extraction and language tags are required
-   across all text files: any stage matched earlier in a chain short-circuits before `identify` runs (including
-   `puremagic`'s default text/JSON/Python deep scanners unless `PUREMAGIC_DEEPSCAN=0` is set).
-4. **Pure-Python `GIL` / `FFI` overhead, container windows, & Python `>=3.12` gating (`filetype` &
-   `puremagic`)**: Selecting `filetype` or `puremagic` routes classification through the pure-Python engine
-   (`src/findfmt/_fallback.py`) under the `GIL` (making both well suited to pure-Python wheels or
-   `FINDFMT_NO_EXTENSIONS=1`, while `GIL`-free native Rust counterparts are planned in
-   [#811](https://github.com/bdperkin/findfmt/issues/811) for `infer` and
-   [#812](https://github.com/bdperkin/findfmt/issues/812) for `file-format` / `mimetype-detector`). `filetype`
-   inspects up to `8192` header bytes (falling back to generic `zip` when distinguishing container entries lie
-   past `8192` bytes or for `.jar`/`.apk`), whereas `puremagic` v2+ inspects headers, footers, and ZIP/`CFBF`
-   containers at higher per-file I/O cost and requires Python `>=3.12` (invoking `--classifier puremagic` on
-   Python `3.11` exits with code `2` and a localized diagnostic).
+3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `infer`, `mimetypes`, `filetype`, &
+   `puremagic`)**: None of `mime_guess`, `infer`, `mimetypes`, `filetype`, or `puremagic` extracts `#!` shebang
+   interpreter lines (`shebang=None`). Use default `identify` when `#!` interpreter extraction and `identify`
+   language tags are required across every plain-text file, or `--classifier infer,identify` to pair binary
+   magic-number detection with `identify` fallthrough on plain-text files without `HTML`/`XML` magic headers:
+   any stage matched earlier in a chain short-circuits before `identify` runs (for example, `infer` matches
+   leading `HTML`/`XML` signatures directly, `mime_guess,infer,identify` resolves known extensions like `.py` in
+   `mime_guess` with `shebang=None`, and `puremagic`'s default text/`JSON`/Python deep scanners match text
+   streams unless `PUREMAGIC_DEEPSCAN=0` is set).
+4. **Shallow header envelopes vs. deep container scanning (`infer` & `filetype` vs. `puremagic`)**: Both native
+   Rust `infer` (`GIL`-free, built into all compiled wheels) and optional pure-Python `filetype` (`GIL`-bound
+   compatibility backend for `FINDFMT_NO_EXTENSIONS=1` / pure-Python wheels) inspect at most `8192` leading
+   header bytes, so subtype detection depends on fixed-offset signatures inside the inspected header and
+   archive-wrapped formats without leading subtype bytes stop at generic container envelopes (`ZIP` for
+   `.docx`/`.xlsx`/`.pptx`/`.jar`) rather than parsing archive directories (covered in pure Python by
+   `puremagic` on Python `>=3.12` at higher per-file `I/O` cost, with `GIL`-free Rust `file-format` /
+   `mimetype-detector` counterparts planned in [#812](https://github.com/bdperkin/findfmt/issues/812)).
 ```
 
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or

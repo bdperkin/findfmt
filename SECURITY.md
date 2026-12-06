@@ -75,9 +75,12 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 
 - **Threat Vector**: Reading untrusted, multi-gigabyte or stream-backed files into memory to inspect shebangs
   or content signatures can trigger out-of-memory (OOM) denial-of-service conditions.
-- **Mitigation**: Content inspection never reads entire files. Both `classifier.py` (`_read_initial_buffer`)
-  and `findfmt_rs/src/header.rs` (`MAX_HEADER_BYTES`) cap regular-file header inspection to a single bounded
-  `2,048`-byte read (`512` bytes for standalone `extract_shebang` calls).
+- **Mitigation**: Content inspection never reads entire unbounded files into memory. Default `identify` header
+  inspection in `src/findfmt/classifiers/_inspection.py` (`_read_initial_buffer`) and
+  `findfmt_rs/src/header.rs` (`MAX_HEADER_BYTES`) caps regular-file reads at `2,048` bytes (`512` bytes for
+  standalone `extract_shebang` calls), `infer` (`INFER_HEADER_BYTES`) and `filetype` (`FILETYPE_HEADER_BYTES`)
+  cap magic-signature header reads at `8,192` bytes, and optional `puremagic` bounds header/footer probes and
+  enforces `32 MiB` staging and `65,536`-entry / `16 MiB` `ZIP` metadata limits.
 
 #### 3.2.2. Special Files, Named Pipes (FIFOs), & TOCTOU FIFO Swapping
 

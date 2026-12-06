@@ -7,6 +7,11 @@ from findfmt.classifiers.filetype_backend import (
     classify_with_filetype,
     ensure_filetype_available,
 )
+from findfmt.classifiers.infer_backend import (
+    INFER_HEADER_BYTES,
+    classify_with_infer,
+    is_filetype_installed,
+)
 from findfmt.classifiers.mimetypes_backend import (
     classify_with_mime_guess,
     classify_with_mimetypes,
@@ -45,6 +50,7 @@ __all__ = [
     "BUILTIN_CLASSIFIERS",
     "DEFAULT_CLASSIFIERS",
     "FILETYPE_HEADER_BYTES",
+    "INFER_HEADER_BYTES",
     "NATIVE_CLASSIFIERS",
     "PUREMAGIC_MIN_PYTHON",
     "ClassificationOutcome",
@@ -53,6 +59,7 @@ __all__ = [
     "CustomClassifier",
     "adjust_nt_tags",
     "classify_with_filetype",
+    "classify_with_infer",
     "classify_with_mime_guess",
     "classify_with_mimetypes",
     "classify_with_puremagic",
@@ -65,6 +72,7 @@ __all__ = [
     "get_custom_classifier",
     "get_registered_classifiers",
     "has_python_only_classifiers",
+    "is_filetype_installed",
     "mime_tags_for_type",
     "normalize_classifier_chain",
     "register_classifier",

@@ -1,0 +1,97 @@
+"""Optional Rust ``infer`` magic-number classifier and pure-Python fallback (#811)."""
+
+from __future__ import annotations
+
+from contextvars import ContextVar
+from typing import TYPE_CHECKING
+
+from findfmt.classifiers.filetype_backend import (
+    FILETYPE_HEADER_BYTES,
+    classify_with_filetype,
+    ensure_filetype_available,
+)
+from findfmt.classifiers.protocol import (
+    ClassificationOutcome,
+    ClassifierContext,
+    mime_tags_for_type,
+    structural_file_tags,
+)
+from findfmt.exceptions import MissingClassifierDependencyError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+__all__ = [
+    "ACTIVE_RUST_INFER",
+    "INFER_HEADER_BYTES",
+    "classify_with_infer",
+    "is_filetype_installed",
+    "resolve_effective_chain",
+]
+
+INFER_HEADER_BYTES: int = FILETYPE_HEADER_BYTES
+
+ACTIVE_RUST_INFER: ContextVar[Callable[[bytes], tuple[str, str] | None] | None] = ContextVar(
+    "ACTIVE_RUST_INFER",
+    default=None,
+)
+
+
+def is_filetype_installed() -> bool:
+    """Return True when the optional pure-Python ``filetype`` extra is importable."""
+    try:
+        ensure_filetype_available()
+    except MissingClassifierDependencyError:
+        return False
+
+    return True
+
+
+def resolve_effective_chain(chain: tuple[str, ...]) -> tuple[str, ...]:
+    """Substitute standalone ``('infer',)`` with ``('identify',)`` on zero-extra pure Python."""
+    if chain == ("infer",) and ACTIVE_RUST_INFER.get() is None and not is_filetype_installed():
+        return ("identify",)
+
+    return chain
+
+
+def classify_with_infer(ctx: ClassifierContext) -> ClassificationOutcome:
+    """Classify ``ctx`` via native ``infer`` when active, falling back to ``filetype`` (#811)."""
+    rust_hook = ACTIVE_RUST_INFER.get()
+    if rust_hook is None:
+        if is_filetype_installed():
+            return classify_with_filetype(ctx)
+
+        tags = structural_file_tags(
+            exists=ctx.exists,
+            is_file=ctx.is_file,
+            is_symlink=ctx.is_symlink,
+            is_executable=ctx.is_executable,
+        )
+        return ClassificationOutcome(matched=False, tags=frozenset(tags))
+
+    buffer = ctx.read_header(INFER_HEADER_BYTES) if (ctx.exists and ctx.is_file) else b""
+    tags = structural_file_tags(
+        exists=ctx.exists,
+        is_file=ctx.is_file,
+        is_symlink=ctx.is_symlink,
+        is_executable=ctx.is_executable,
+    )
+    matched_sig = rust_hook(buffer) if buffer else None
+    if matched_sig is not None:
+        mime_type, ext = matched_sig
+        lowered_mime = mime_type.strip().lower()
+        tags.add("text" if lowered_mime.startswith("text/") else "binary")
+        clean_ext = ext.strip().lower()
+        if clean_ext:
+            tags.add(clean_ext)
+
+        tags.update(mime_tags_for_type(mime_type))
+        return ClassificationOutcome(
+            matched=True,
+            tags=frozenset(tags),
+            mime_type=mime_type,
+            shebang=None,
+        )
+
+    return ClassificationOutcome(matched=False, tags=frozenset(tags))

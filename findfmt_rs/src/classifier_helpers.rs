@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::classifier::RawClassifyInput;
-use crate::header::{MAX_HEADER_BYTES, is_text_buffer, read_header_nonblocking};
+use crate::header::{is_text_buffer, read_header_nonblocking};
 use crate::metadata::RawStat;
 use crate::shebang::{extract_shebang_from_buffer, parse_shebang_tokens};
 use crate::tags::TagRegistry;
@@ -165,13 +165,14 @@ pub(crate) fn identify_tags_without_buffer(
     registry.tags_from_filename(filename)
 }
 
-pub(crate) fn read_regular_header(
+pub(crate) fn read_regular_header_bounded(
     path: &Path,
+    max_bytes: usize,
     is_file: &mut bool,
     size_bytes: &mut u64,
     raw_stat: &mut Option<RawStat>,
 ) -> Vec<u8> {
-    match read_header_nonblocking(path, MAX_HEADER_BYTES) {
+    match read_header_nonblocking(path, max_bytes) {
         Some(hdr) => {
             if let Some(ref opened) = hdr.opened_meta
                 && !opened.file_type().is_file()
@@ -183,6 +184,88 @@ pub(crate) fn read_regular_header(
             hdr.buffer
         }
         None => Vec::new(),
+    }
+}
+
+pub(crate) enum HeaderCache {
+    Unloaded,
+    Skipped,
+    Loaded(Vec<u8>),
+}
+
+pub(crate) struct ChainEntryState {
+    pub(crate) exists: bool,
+    pub(crate) is_file: bool,
+    pub(crate) is_executable: bool,
+    pub(crate) size_bytes: u64,
+    pub(crate) raw_stat: Option<RawStat>,
+    pub(crate) symlink: SymlinkState,
+    header_cache: HeaderCache,
+}
+
+impl ChainEntryState {
+    pub(crate) fn from_input(input: &RawClassifyInput, pathext_upper: Option<&[String]>) -> Self {
+        let (_is_symlink, exists, is_file, size_bytes, raw_stat, symlink) =
+            resolve_entry_stat(input);
+        let follow_target = !symlink.is_symlink() || input.follow_symlinks;
+        let is_executable = check_executable(
+            &input.filename,
+            exists && follow_target,
+            None,
+            raw_stat.as_ref(),
+            pathext_upper,
+        );
+        Self {
+            exists,
+            is_file,
+            is_executable,
+            size_bytes,
+            raw_stat,
+            symlink,
+            header_cache: HeaderCache::Unloaded,
+        }
+    }
+
+    pub(crate) const fn follow_target(&self, input: &RawClassifyInput) -> bool {
+        !self.symlink.is_symlink() || input.follow_symlinks
+    }
+
+    pub(crate) fn ensure_header(
+        &mut self,
+        max_bytes: usize,
+        input: &RawClassifyInput,
+        pathext_upper: Option<&[String]>,
+    ) {
+        if matches!(self.header_cache, HeaderCache::Unloaded) {
+            self.header_cache = if self.exists && self.is_file && self.follow_target(input) {
+                let buf = read_regular_header_bounded(
+                    &input.path,
+                    max_bytes,
+                    &mut self.is_file,
+                    &mut self.size_bytes,
+                    &mut self.raw_stat,
+                );
+                if !self.is_file {
+                    self.is_executable = check_executable(
+                        &input.filename,
+                        false,
+                        None,
+                        self.raw_stat.as_ref(),
+                        pathext_upper,
+                    );
+                }
+                HeaderCache::Loaded(buf)
+            } else {
+                HeaderCache::Skipped
+            };
+        }
+    }
+
+    pub(crate) fn header_bytes(&self) -> Option<&[u8]> {
+        match self.header_cache {
+            HeaderCache::Loaded(ref buf) => Some(buf.as_slice()),
+            HeaderCache::Unloaded | HeaderCache::Skipped => None,
+        }
     }
 }
 
@@ -275,6 +358,30 @@ pub(crate) fn mime_stage_outcome(
 ) -> (BTreeSet<String>, Option<String>, Option<String>) {
     let mut tags = structural_tags_nogil(exists_and_file, symlink, is_executable, has_pathext);
     let lowered = mt.trim().to_ascii_lowercase();
+    tags.insert(format!("mime:{lowered}"));
+    tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
+    (tags, None, Some(mt.to_owned()))
+}
+
+pub(crate) fn infer_stage_outcome(
+    mt: &str,
+    ext: &str,
+    exists_and_file: bool,
+    symlink: &SymlinkState,
+    is_executable: bool,
+    has_pathext: bool,
+) -> (BTreeSet<String>, Option<String>, Option<String>) {
+    let mut tags = structural_tags_nogil(exists_and_file, symlink, is_executable, has_pathext);
+    let lowered = mt.trim().to_ascii_lowercase();
+    tags.insert(if lowered.starts_with("text/") {
+        "text".to_owned()
+    } else {
+        "binary".to_owned()
+    });
+    let clean_ext = ext.trim().to_ascii_lowercase();
+    if !clean_ext.is_empty() {
+        tags.insert(clean_ext);
+    }
     tags.insert(format!("mime:{lowered}"));
     tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
     (tags, None, Some(mt.to_owned()))

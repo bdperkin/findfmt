@@ -13,7 +13,7 @@ use crate::classifier::{
     classify_one_nogil,
 };
 use crate::gitignore::{GitignoreMatcher, compile_glob_matcher, trim_gitignore_line};
-use crate::header::is_text_buffer;
+use crate::header::{infer_magic_signature, is_text_buffer};
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::mime::{guess_static_mime_type, py_splitext};
 use crate::patterns::PatternMatcher;
@@ -39,6 +39,7 @@ fn shared_registry() -> &'static TagRegistry {
 #[must_use]
 pub fn fuzz_shebang_and_header_bytes(data: &[u8]) -> (bool, Option<String>, Vec<String>) {
     let text_ok = is_text_buffer(data);
+    let _ = infer_magic_signature(data);
     let raw_shebang = extract_shebang_from_buffer(data);
     let parsed = parse_shebang_tokens(data);
 
@@ -184,7 +185,11 @@ pub(crate) fn fuzz_classifier_and_tags_in(
     let classified = classify_one_nogil(&input, registry, pathext.as_deref());
     let _ = classify_chain_nogil(
         &input,
-        &[ClassifierKind::MimeGuess, ClassifierKind::Identify],
+        &[
+            ClassifierKind::MimeGuess,
+            ClassifierKind::Infer,
+            ClassifierKind::Identify,
+        ],
         registry,
         pathext.as_deref(),
     );

@@ -274,6 +274,10 @@ uv run python tools/benchmark.py --backend compare --tier medium --runs 3 --warm
 # Benchmark zero-I/O Tier 1 extension classification (mime_guess vs. mimetypes fallback)
 uv run python tools/benchmark.py --backend compare --tier medium --classifier mime_guess --runs 3 --warmup 1
 
+# Benchmark Tier 2 magic-number header inspection (Rust infer vs. pure-Python filetype)
+uv run python tools/benchmark.py --backend rust --tier medium --classifier infer --runs 3 --warmup 1
+uv run python tools/benchmark.py --backend python --tier medium --classifier filetype --runs 3 --warmup 1
+
 # Emit structured JSON comparison report across topologies
 uv run python tools/benchmark.py --backend compare --topology real-world --json
 ```
@@ -341,6 +345,25 @@ Subprocess-isolated release-profile measurements on the Standard Medium tier (`1
 dictionary snapshotting, delivering `22.9%` higher Rust throughput than `identify`, `5.8%` higher throughput
 than `mimetypes`, `1.3 MB` lower peak RSS, and deterministic `MIME` mappings across Linux, macOS, and Windows
 while falling back cleanly to `mimetypes` when `FINDFMT_NO_EXTENSIONS=1` is set.*
+
+### 6.5. Tier 2 Magic-Number Header Classifier Comparison (`infer` vs. `filetype`)
+
+Subprocess-isolated release-profile measurements on the Standard Medium tier augmented with `200` binary `PNG`
+assets (`8,101` matched files, `--format text --list-tags --runs 5 --warmup 2`, CPython `3.14`, Linux
+`x86_64`) compare native Rust `infer` (`#811`) against pure-Python `filetype` (`#113`), default `identify`,
+and the three-tier `mime_guess,infer,identify` pipeline:
+
+| Classifier (`--classifier`)     | Execution Backend | Matched Files | Duration   | Throughput (files/s) | TTFR Latency | Peak RSS |
+| :------------------------------ | :---------------- | :------------ | :--------- | :------------------- | :----------- | :------- |
+| **`filetype` (`#113`)**         | Pure Python       | 8,101         | 1,006.4 ms | 8,050 f/s            | 24.42 ms     | 32.2 MB  |
+| **`identify` (default)**        | Native Rust       | 8,101         | 290.8 ms   | 27,866 f/s           | 8.23 ms      | 31.7 MB  |
+| **`mime_guess,infer,identify`** | Native Rust       | 8,101         | 258.9 ms   | 31,289 f/s           | 6.73 ms      | 31.7 MB  |
+| **`infer` (`#811`)**            | Native Rust       | 8,101         | 253.0 ms   | 32,028 f/s           | 8.11 ms      | 30.5 MB  |
+
+*Note: Native Rust `infer` (`32,028 f/s`) delivers a **3.98x speedup** and `1.7 MB` lower peak RSS over
+pure-Python `filetype` (`8,050 f/s`) by reusing a single `GIL`-released non-blocking `O_NONBLOCK` + `fstat`
+header read (`8,192` bytes) inside `findfmt_rs` with zero `FFI` round-trips or Python `mimetypes._db` lookups,
+and shares that single cached read with `identify` when `infer` misses on plain-text files.*
 
 ______________________________________________________________________
 
