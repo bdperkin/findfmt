@@ -26,7 +26,11 @@ from findfmt.cli.file_config import (
     validate_and_convert_config,
 )
 from findfmt.cli.summary import parse_tag_arguments
-from findfmt.exceptions import MissingClassifierDependencyError, UnsupportedClassifierError
+from findfmt.exceptions import (
+    MissingClassifierDependencyError,
+    UnsupportedClassifierError,
+    UnsupportedClassifierRuntimeError,
+)
 from findfmt.i18n import _
 from findfmt.models import SortKey, TraversalConfig
 from findfmt.traversal.sorting import resolve_sort_key
@@ -114,7 +118,11 @@ def _resolve_cli_classifiers(classifier: list[str] | None) -> tuple[str, ...]:
     try:
         resolved = normalize_classifier_chain(classifier)
         ensure_classifier_chain_available(resolved)
-    except (UnsupportedClassifierError, MissingClassifierDependencyError) as err:
+    except (
+        UnsupportedClassifierError,
+        MissingClassifierDependencyError,
+        UnsupportedClassifierRuntimeError,
+    ) as err:
         emit_cli_error(err)
         raise typer.Exit(code=2) from err
 

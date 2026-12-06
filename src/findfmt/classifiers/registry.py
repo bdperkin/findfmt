@@ -11,6 +11,7 @@ from findfmt.classifiers.protocol import (
     NATIVE_CLASSIFIERS,
     ClassifierBackend,
 )
+from findfmt.classifiers.puremagic_backend import ensure_puremagic_available
 from findfmt.exceptions import UnsupportedClassifierError
 
 if TYPE_CHECKING:
@@ -157,16 +158,20 @@ def normalize_classifier_chain(
 
 
 def ensure_classifier_chain_available(classifiers: Sequence[str]) -> None:
-    """Verify optional dependencies for every backend in ``classifiers`` are installed.
+    """Verify optional dependencies and runtime versions for every backend in ``classifiers``.
 
     Args:
         classifiers: Normalized sequence of classifier backend identifiers.
 
     Raises:
         MissingClassifierDependencyError: When an optional backend extra is missing.
+        UnsupportedClassifierRuntimeError: When a backend requires a newer Python runtime.
     """
     if ClassifierBackend.FILETYPE.value in classifiers:
         ensure_filetype_available()
+
+    if ClassifierBackend.PUREMAGIC.value in classifiers:
+        ensure_puremagic_available()
 
 
 def has_python_only_classifiers(

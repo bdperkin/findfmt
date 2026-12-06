@@ -51,6 +51,9 @@ pip install findfmt
 
 # Optional pure-Python magic-number signature extra (--classifier filetype)
 pip install 'findfmt[filetype]'
+
+# Optional pure-Python deep magic & container extra (--classifier puremagic; Python >=3.12)
+pip install 'findfmt[puremagic]'
 ```
 
 ### 1.5. Container Image via GitHub Container Registry

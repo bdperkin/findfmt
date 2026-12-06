@@ -21,6 +21,11 @@ from findfmt.classifiers.protocol import (
     mime_tags_for_type,
     structural_file_tags,
 )
+from findfmt.classifiers.puremagic_backend import (
+    PUREMAGIC_MIN_PYTHON,
+    classify_with_puremagic,
+    ensure_puremagic_available,
+)
 from findfmt.classifiers.registry import (
     clear_classifiers,
     ensure_classifier_chain_available,
@@ -38,6 +43,7 @@ __all__ = [
     "DEFAULT_CLASSIFIERS",
     "FILETYPE_HEADER_BYTES",
     "NATIVE_CLASSIFIERS",
+    "PUREMAGIC_MIN_PYTHON",
     "ClassificationOutcome",
     "ClassifierBackend",
     "ClassifierContext",
@@ -45,9 +51,11 @@ __all__ = [
     "adjust_nt_tags",
     "classify_with_filetype",
     "classify_with_mimetypes",
+    "classify_with_puremagic",
     "clear_classifiers",
     "ensure_classifier_chain_available",
     "ensure_filetype_available",
+    "ensure_puremagic_available",
     "finalize_custom_outcome",
     "get_available_classifier_names",
     "get_custom_classifier",
