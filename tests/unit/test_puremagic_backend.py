@@ -66,7 +66,7 @@ def test_puremagic_protocol_matches_text_vs_binary_and_single_open_chain(
     tar_gz = tmp_path / "archive.tgz"
     tar_gz.write_bytes(b"\x1f\x8b\x08\x00TGZ")
     json_doc = tmp_path / "data.json"
-    json_doc.write_text('{"ok": true}\n', encoding="utf-8")
+    json_doc.write_bytes(b'{"ok": true}\n')
     blank_ext = tmp_path / "custom.dat"
     blank_ext.write_bytes(b"\x00CUSTOM")
     octet_miss = tmp_path / "unknown.bin"
@@ -74,7 +74,7 @@ def test_puremagic_protocol_matches_text_vs_binary_and_single_open_chain(
     ext_only_miss = tmp_path / "spoofed.yaml"
     ext_only_miss.write_bytes(b"\x00SPOOF_YAML")
     script_miss = tmp_path / "runner"
-    script_miss.write_text("#!/usr/bin/env python3\nprint(1)\n", encoding="utf-8")
+    script_miss.write_bytes(b"#!/usr/bin/env python3\nprint(1)\n")
     script_miss.chmod(script_miss.stat().st_mode | stat.S_IXUSR)
     empty_file = tmp_path / "empty.dat"
     empty_file.write_bytes(b"")
