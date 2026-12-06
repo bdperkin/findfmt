@@ -59,6 +59,7 @@ def test_puremagic_protocol_matches_text_vs_binary_and_single_open_chain(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Exercise all `puremagic_backend` match, compound-ext, text/binary, and chain branches."""
+    monkeypatch.setenv("PUREMAGIC_DEEPSCAN", "1")
     monkeypatch.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
 
     bin_doc = tmp_path / "report.bin"

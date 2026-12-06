@@ -22,6 +22,7 @@ def test_puremagic_scan_suffix_and_descriptor_staging(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verify symlink procfs binding, non-procfs spool fallback, and compound/unsafe suffixes."""
+    monkeypatch.setenv("PUREMAGIC_DEEPSCAN", "1")
     monkeypatch.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
     observed: list[tuple[str | None, tuple[int, int] | None]] = []
 
@@ -80,11 +81,71 @@ def test_puremagic_scan_suffix_and_descriptor_staging(
     assert observed[-1][0] == "scan"
 
 
+def test_puremagic_scan_staging_errors_and_concurrent_growth(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify `mkdtemp`/entry `OSError` and concurrent growth past `_MAX_SPOOL_BYTES` yield `None`."""
+    monkeypatch.setenv("PUREMAGIC_DEEPSCAN", "1")
+    monkeypatch.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
+    seen_paths: list[Path | str | None] = []
+    monkeypatch.setitem(
+        sys.modules,
+        "puremagic",
+        _make_fake_puremagic(
+            lambda _d, fn: (
+                seen_paths.append(fn) or [SimpleNamespace(extension=".pdf", mime_type="application/pdf")]
+            ),
+        ),
+    )
+
+    growing = tmp_path / "growing.pdf"
+    growing.write_bytes(PDF_BYTES)
+
+    def _extend_after_fstat(_fd: int) -> Path:
+        with growing.open("ab") as fh:
+            fh.write(b"CONCURRENT_TAIL")
+
+        return tmp_path / "absent"
+
+    with (
+        monkeypatch.context() as mp,
+        patch.object(_puremagic_scan, "_proc_fd_candidate", side_effect=_extend_after_fstat),
+    ):
+        mp.setattr(_puremagic_scan, "_MAX_SPOOL_BYTES", len(PDF_BYTES))
+        assert "pdf" in core.classify_file(growing, classifiers=("puremagic",)).tags
+        assert seen_paths[-1] is None
+
+    target = tmp_path / "target.pdf"
+    target.write_bytes(PDF_BYTES)
+    staging_root = tmp_path / "staging_root"
+    staging_root.mkdir()
+
+    with patch.object(_puremagic_scan.tempfile, "mkdtemp", side_effect=OSError("disk full")):
+        assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
+        assert seen_paths[-1] is None
+
+    def _tracked_mkdtemp(*, prefix: str) -> str:
+        created = staging_root / f"{prefix}dir"
+        created.mkdir()
+        return str(created)
+
+    with (
+        patch.object(_puremagic_scan, "_proc_fd_candidate", return_value=tmp_path / "absent"),
+        patch.object(_puremagic_scan.tempfile, "mkdtemp", side_effect=_tracked_mkdtemp),
+        patch.object(_puremagic_scan, "_spool_bounded", side_effect=OSError("spool failed")),
+    ):
+        assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
+        assert seen_paths[-1] is None
+        assert list(staging_root.iterdir()) == []
+
+
 def test_puremagic_zip_decompression_and_version_safety_bounds(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verify corrupted, unsupported-version, or oversized ZIP members fall back to stream-only."""
+    monkeypatch.setenv("PUREMAGIC_DEEPSCAN", "1")
     monkeypatch.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
     seen_names: list[str | None] = []
     monkeypatch.setitem(

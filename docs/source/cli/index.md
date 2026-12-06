@@ -60,7 +60,10 @@ least one (`--no-all-tags` disables this requirement).
   `executable`/`non-executable`, `symlink`), `text` or `binary`, normalized extension tags (such as `docx`,
   `apk`, `png`, or `json`), `mime:<type>`, and `<media_type>`. Set `PUREMAGIC_DEEPSCAN=0` in the environment
   to restrict `puremagic` to shallow header/footer table matching without invoking deep container or text
-  scanners.
+  scanners. Deep container scanning also falls back automatically to shallow stream matching when
+  `/proc/self/fd` is unavailable and a file exceeds `32 MiB`, when staging fails, or when a `ZIP` archive
+  exceeds safety bounds (`65,536` entries or `16 MiB` inspected metadata members), which can yield generic
+  archive tags instead of inner container tags.
 
 ```{warning}
 **`mimetypes`, `filetype`, & `puremagic` Trade-Offs**:

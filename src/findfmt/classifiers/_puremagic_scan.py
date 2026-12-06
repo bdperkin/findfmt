@@ -90,6 +90,46 @@ def _is_deep_scan_permitted(probe: bytes, stream: BinaryIO) -> bool:
     return not probe.startswith(b"PK\x03\x04") or _is_zip_safe_for_deep_scan(stream)
 
 
+def _spool_bounded(stream: BinaryIO, dest: Path, max_bytes: int) -> bool:
+    """Copy ``stream`` into ``dest`` while enforcing ``max_bytes`` against concurrent growth."""
+    stream.seek(0)
+    remaining = max_bytes
+    with dest.open("wb") as out:
+        while chunk := stream.read(min(65_536, remaining + 1)):
+            if len(chunk) > remaining:
+                return False
+
+            out.write(chunk)
+            remaining -= len(chunk)
+
+    return True
+
+
+def _stage_scan_entry(
+    proc_path: Path | None,
+    path: Path,
+    stream: BinaryIO,
+) -> tuple[Path | None, Path | None]:
+    """Stage a private descriptor-bound entry, returning ``(None, None)`` if staging fails."""
+    try:
+        tmp_dir = Path(tempfile.mkdtemp(prefix="findfmt-pm-"))
+    except OSError:
+        return None, None
+
+    entry = tmp_dir / f"scan{_extract_scan_suffix(path)}"
+    try:
+        if proc_path is not None:
+            entry.symlink_to(proc_path)
+        elif not _spool_bounded(stream, entry, _MAX_SPOOL_BYTES):
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return None, None
+    except OSError:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        return None, None
+
+    return tmp_dir, entry
+
+
 @contextlib.contextmanager
 def bound_deep_scan_path(
     fd: int,
@@ -99,26 +139,15 @@ def bound_deep_scan_path(
     stream: BinaryIO,
 ) -> Generator[Path | None]:
     """Yield an extension-preserving regular-file path bound to ``fd`` without reopening ``path``."""
-    if not _is_deep_scan_permitted(probe, stream):
+    if not _is_deep_scan_permitted(probe, stream) or (
+        (proc_path := _resolve_proc_fd_path(fd, st)) is None and st.st_size > _MAX_SPOOL_BYTES
+    ):
         yield None
         return
 
-    proc_path = _resolve_proc_fd_path(fd, st)
-    if proc_path is None and st.st_size > _MAX_SPOOL_BYTES:
-        yield None
-        return
-
-    tmp_dir = Path(tempfile.mkdtemp(prefix="findfmt-pm-"))
-    entry = tmp_dir / f"scan{_extract_scan_suffix(path)}"
+    tmp_dir, entry = _stage_scan_entry(proc_path, path, stream)
     try:
-        if proc_path is not None:
-            entry.symlink_to(proc_path)
-        else:
-            stream.seek(0)
-            with entry.open("wb") as out:
-                shutil.copyfileobj(stream, out)
-
         yield entry
     finally:
-        entry.unlink(missing_ok=True)
-        tmp_dir.rmdir()
+        if tmp_dir is not None:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
