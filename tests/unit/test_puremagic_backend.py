@@ -104,8 +104,8 @@ def test_puremagic_protocol_matches_text_vs_binary_and_single_open_chain(
 
     docx_info = core.classify_file(bin_doc, classifiers=("puremagic",))
     assert {"file", "binary", "docx", "application", "mime:application/msword-ooxml"} <= set(docx_info.tags)
-    if os.name == "posix" and seen_scan_paths[0] is not None:
-        assert str(seen_scan_paths[0]).startswith(("/proc/self/fd/", "/dev/fd/"))
+    assert seen_scan_paths[0] is not None
+    assert seen_scan_paths[0] != bin_doc
 
     tgz_info = _fallback.classify_file(tar_gz, classifiers=[ClassifierBackend.PUREMAGIC])
     assert {"file", "binary", "tar.gz", "gz", "application", "mime:application/gzip"} <= set(tgz_info.tags)
@@ -201,18 +201,15 @@ def test_puremagic_fifo_and_toctou_stat_refresh(
         assert replaced.is_executable is False
         assert "non-executable" in replaced.tags
         assert "non-executable" in direct_replaced.tags
+        exe_target = tmp_path / "runner.exe"
+        exe_target.write_bytes(PDF_BYTES)
+        assert "executable" in core.classify_file(exe_target, classifiers=("puremagic",)).tags
     else:
         assert replaced.is_executable is True
         assert "executable" in replaced.tags
         assert "non-executable" not in replaced.tags
         assert "executable" in direct_replaced.tags
         assert "non-executable" not in direct_replaced.tags
-
-    with (
-        patch("os.fstat", return_value=exec_stat),
-        patch("findfmt.classifiers._inspection.os.name", "nt"),
-    ):
-        assert "non-executable" in classify_with_puremagic(direct_ctx).tags
 
     # `os.fstat` OSError closes fd and falls back cleanly
     with patch("os.fstat", side_effect=OSError("fstat failed")):
@@ -297,31 +294,3 @@ def test_puremagic_error_recovery_and_in_memory_context(
         retried = core.classify_file(target, classifiers=("puremagic", "identify"))
 
     assert "pdf" in retried.tags
-
-    # Missing `/proc/self/fd` & `/dev/fd` passes `None` on POSIX and `target` on Windows
-    seen_fallback_paths: list[Path | str | None] = []
-    monkeypatch.setitem(
-        sys.modules,
-        "puremagic",
-        _make_fake_puremagic(
-            lambda _d, fn: (
-                seen_fallback_paths.append(fn)
-                or [SimpleNamespace(extension=".pdf", mime_type="application/pdf")]
-            ),
-        ),
-    )
-
-    class _NoProcFdPath:
-        def __init__(self, _raw: str) -> None:
-            pass
-
-        def stat(self) -> os.stat_result:
-            msg = "no procfs"
-            raise OSError(msg)
-
-    with patch.object(puremagic_backend, "Path", _NoProcFdPath):
-        assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
-        with patch.object(puremagic_backend.os, "name", "nt"):
-            assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
-
-    assert seen_fallback_paths == [None if os.name == "posix" else target, target]

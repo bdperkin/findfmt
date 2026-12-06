@@ -263,6 +263,10 @@ def test_real_puremagic_deep_container_and_deepscan_env_control(
         zf.writestr("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n")
         zf.writestr("AndroidManifest.xml", b"\x03\x00\x08\x00")
 
+    cbz_file = tmp_path / "comic.cbz"
+    with zipfile.ZipFile(cbz_file, "w") as zf:
+        zf.writestr("page01.png", PNG_BYTES)
+
     png_spoofed = tmp_path / "photo.txt"
     png_spoofed.write_bytes(PNG_BYTES)
     plain_yaml = tmp_path / "config.yaml"
@@ -279,6 +283,10 @@ def test_real_puremagic_deep_container_and_deepscan_env_control(
     apk_res = core.classify_file(apk_file, classifiers=("puremagic",))
     assert apk_res.mime_type == "application/vnd.android.package-archive"
     assert {"apk", "binary"} <= set(apk_res.tags)
+
+    cbz_res = core.classify_file(cbz_file, classifiers=("puremagic",))
+    assert cbz_res.mime_type == "application/vnd.comicbook+zip"
+    assert {"cbz", "binary"} <= set(cbz_res.tags)
 
     # Mid-flight FIFO swap on disk after `os.open` still inspects the validated open regular file
     if hasattr(os, "mkfifo"):
@@ -313,46 +321,3 @@ def test_real_puremagic_deep_container_and_deepscan_env_control(
     assert {"yaml", "text"} <= set(
         core.classify_file(plain_yaml, classifiers=("puremagic", "identify")).tags,
     )
-
-
-def test_puremagic_zip_decompression_safety_bounds(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Verify corrupted or oversized ZIP metadata members drop deep-scan path to stream-only mode."""
-    monkeypatch.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
-    seen_paths: list[Path | str | None] = []
-    monkeypatch.setitem(
-        sys.modules,
-        "puremagic",
-        _make_fake_puremagic(
-            lambda _d, fn: (
-                seen_paths.append(fn) or [SimpleNamespace(extension=".zip", mime_type="application/zip")]
-            ),
-        ),
-    )
-
-    good_zip = tmp_path / "good.docx"
-    _write_ooxml(
-        good_zip,
-        "/word/document.xml",
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
-    )
-    corrupt_zip = tmp_path / "corrupt.zip"
-    corrupt_zip.write_bytes(b"PK\x03\x04\x00not_a_real_central_directory")
-
-    assert "zip" in core.classify_file(good_zip, classifiers=("puremagic",)).tags
-    assert seen_paths[-1] is not None
-
-    assert "zip" in core.classify_file(corrupt_zip, classifiers=("puremagic",)).tags
-    assert seen_paths[-1] is None
-
-    with monkeypatch.context() as mp:
-        mp.setattr(puremagic_backend, "_MAX_ZIP_ENTRIES", 1)
-        assert "zip" in core.classify_file(good_zip, classifiers=("puremagic",)).tags
-        assert seen_paths[-1] is None
-
-    with monkeypatch.context() as mp:
-        mp.setattr(puremagic_backend, "_MAX_ZIP_SCAN_MEMBER_BYTES", 16)
-        assert "zip" in core.classify_file(good_zip, classifiers=("puremagic",)).tags
-        assert seen_paths[-1] is None

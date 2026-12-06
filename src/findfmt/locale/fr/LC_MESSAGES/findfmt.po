@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-05 23:42-0500\n"
+"POT-Creation-Date: 2026-12-06 11:14-0500\n"
 "PO-Revision-Date: 2026-11-09 07:00-0500\n"
 "Last-Translator: Brandon Perkins <bperkins@redhat.com>\n"
 "Language: fr\n"
@@ -240,18 +240,18 @@ msgstr ""
 "Erreur : clés de configuration en conflit '{first}' et '{second}' dans "
 "'{path}'."
 
-#: src/findfmt/cli/config_template.py:288
+#: src/findfmt/cli/config_template.py:291
 msgid "(none)"
 msgstr "(aucune)"
 
-#: src/findfmt/cli/config_template.py:290
+#: src/findfmt/cli/config_template.py:293
 #, python-brace-format
 msgid "Active configuration: {path} (using built-in defaults)\n"
 msgstr ""
 "Configuration active : {path} (utilisation des valeurs par défaut "
 "intégrées)\n"
 
-#: src/findfmt/cli/config_template.py:296
+#: src/findfmt/cli/config_template.py:299
 #, python-brace-format
 msgid "Active configuration: {path}"
 msgstr "Configuration active : {path}"

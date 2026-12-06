@@ -7,13 +7,12 @@ import io
 import os
 import stat
 import sys
-import zipfile
-from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, Protocol, cast
 
 import identify.identify as identify_engine
 
 from findfmt.classifiers._inspection import _check_executable
+from findfmt.classifiers._puremagic_scan import bound_deep_scan_path
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
@@ -28,6 +27,7 @@ from findfmt.exceptions import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
+    from pathlib import Path
 
     from findfmt.classifiers.identify_backend import InspectionState
 
@@ -42,17 +42,6 @@ __all__ = [
 PUREMAGIC_MIN_PYTHON: tuple[int, int] = (3, 12)
 _PROBE_HEADER_BYTES = 2048
 _FALLBACK_BUFFER_BYTES = 36870
-_MAX_ZIP_SCAN_MEMBER_BYTES = 16 * 1024 * 1024
-_MAX_ZIP_ENTRIES = 65_536
-_ZIP_INSPECTED_MEMBERS: frozenset[str] = frozenset(
-    {
-        "[Content_Types].xml",
-        "mimetype",
-        "docProps/app.xml",
-        "version.json",
-        "install.rdf",
-    },
-)
 
 
 class _PureMagicMatch(Protocol):
@@ -68,7 +57,7 @@ class _PureMagicMatch(Protocol):
 
 
 class _PureMagicModule(Protocol):
-    """Structural protocol for the optional ``puremagic`` v2+ Python package."""
+    """Structural protocol for the optional ``puremagic`` v2.1+ Python package."""
 
     @property
     def magic_stream(
@@ -120,61 +109,6 @@ def ensure_puremagic_available() -> _PureMagicModule:
     return cast("_PureMagicModule", module)
 
 
-def _resolve_bound_scan_path(
-    fd: int,
-    expected_stat: os.stat_result,
-    fallback_path: Path,
-) -> Path | None:
-    """Resolve an fd-bound path on POSIX so deep scanners never reopen an unverified pathname."""
-    for prefix in ("/proc/self/fd", "/dev/fd"):
-        candidate = Path(f"{prefix}/{fd}")
-        try:
-            cand_stat = candidate.stat()
-        except OSError:
-            continue
-
-        if stat.S_ISREG(cand_stat.st_mode) and (cand_stat.st_dev, cand_stat.st_ino) == (
-            expected_stat.st_dev,
-            expected_stat.st_ino,
-        ):
-            return candidate
-
-    return fallback_path if os.name != "posix" else None
-
-
-def _is_zip_safe_for_deep_scan(stream: BinaryIO) -> bool:
-    """Reject ZIP archives whose inspected metadata members exceed safe decompression bounds."""
-    try:
-        with zipfile.ZipFile(stream) as zf:
-            infos = zf.infolist()
-    except (zipfile.BadZipFile, OSError, ValueError):
-        return False
-
-    if len(infos) > _MAX_ZIP_ENTRIES:
-        return False
-
-    return not any(
-        info.file_size > _MAX_ZIP_SCAN_MEMBER_BYTES
-        and (info.filename in _ZIP_INSPECTED_MEMBERS or info.filename.endswith(".fb2"))
-        for info in infos
-    )
-
-
-def _select_deep_scan_path(
-    fd: int,
-    st: os.stat_result,
-    path: Path,
-    probe: bytes,
-    stream: BinaryIO,
-) -> Path | None:
-    """Return an fd-bound deep-scan path when safe, or ``None`` for stream-only matching."""
-    scan_path = _resolve_bound_scan_path(fd, st, path)
-    if scan_path is not None and probe.startswith(b"PK\x03\x04") and not _is_zip_safe_for_deep_scan(stream):
-        return None
-
-    return scan_path
-
-
 def _scan_opened_fd(
     fd: int,
     st: os.stat_result,
@@ -191,12 +125,12 @@ def _scan_opened_fd(
         if not probe:
             return (), b"", st
 
-        scan_path = _select_deep_scan_path(fd, st, path, probe, stream)
-        try:
-            stream.seek(0)
-            matches = puremagic_mod.magic_stream(stream, scan_path)
-        except (LookupError, ValueError, OSError):
-            return (), probe, st
+        with bound_deep_scan_path(fd, st, path, probe, stream) as scan_path:
+            try:
+                stream.seek(0)
+                matches = puremagic_mod.magic_stream(stream, scan_path)
+            except (LookupError, ValueError, OSError):
+                return (), probe, st
 
     return matches, probe, st
 

@@ -53,7 +53,7 @@ least one (`--no-all-tags` disables this requirement).
   through to subsequent stages in chains like `--classifier mimetypes,filetype,identify` or
   `--classifier filetype,identify`.
 - `puremagic` (optional `[puremagic]` extra on Python `>=3.12`: `pip install 'findfmt[puremagic]'`):
-  Pure-Python deep magic-signature and container backend powered by `puremagic` v2+. Verifies regular-file
+  Pure-Python deep magic-signature and container backend powered by `puremagic` v2.1+. Verifies regular-file
   status via non-blocking `O_NONBLOCK` + `fstat` before inspecting header/footer signatures and deep container
   members (such as `.docx`, `.xlsx`, `.pptx`, `.odt`, `.apk`, `.jar`, legacy `CFBF` `.doc`/`.xls`, `JSON`, and
   Python/text streams), never hanging on `FIFO` pipes. Emits structural tags (`file`,
