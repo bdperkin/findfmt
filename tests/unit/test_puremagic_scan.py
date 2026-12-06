@@ -5,16 +5,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
 from unittest.mock import patch
+
+import pytest
 
 from findfmt import core
 from findfmt.classifiers import _puremagic_scan, puremagic_backend
 from tests.unit.test_puremagic_backend import PDF_BYTES, _make_fake_puremagic
 from tests.unit.test_puremagic_cli import _write_ooxml
-
-if TYPE_CHECKING:
-    import pytest
 
 
 def test_puremagic_scan_suffix_and_descriptor_staging(
@@ -138,6 +136,16 @@ def test_puremagic_scan_staging_errors_and_concurrent_growth(
         assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
         assert seen_paths[-1] is None
         assert list(staging_root.iterdir()) == []
+
+    with (
+        patch.object(_puremagic_scan, "_proc_fd_candidate", return_value=tmp_path / "absent"),
+        patch.object(_puremagic_scan.tempfile, "mkdtemp", side_effect=_tracked_mkdtemp),
+        patch.object(_puremagic_scan, "_spool_bounded", side_effect=KeyboardInterrupt),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        core.classify_file(target, classifiers=("puremagic",))
+
+    assert list(staging_root.iterdir()) == []
 
 
 def test_puremagic_zip_decompression_and_version_safety_bounds(

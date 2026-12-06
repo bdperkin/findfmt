@@ -105,29 +105,25 @@ def _spool_bounded(stream: BinaryIO, dest: Path, max_bytes: int) -> bool:
     return True
 
 
-def _stage_scan_entry(
+def _populate_scan_entry(
+    tmp_dir: Path,
     proc_path: Path | None,
     path: Path,
     stream: BinaryIO,
-) -> tuple[Path | None, Path | None]:
-    """Stage a private descriptor-bound entry, returning ``(None, None)`` if staging fails."""
-    try:
-        tmp_dir = Path(tempfile.mkdtemp(prefix="findfmt-pm-"))
-    except OSError:
-        return None, None
-
+) -> Path | None:
+    """Populate ``tmp_dir`` with a descriptor-bound entry, returning ``None`` on ``OSError``."""
     entry = tmp_dir / f"scan{_extract_scan_suffix(path)}"
     try:
         if proc_path is not None:
             entry.symlink_to(proc_path)
         elif not _spool_bounded(stream, entry, _MAX_SPOOL_BYTES):
-            shutil.rmtree(tmp_dir, ignore_errors=True)
-            return None, None
+            entry.unlink(missing_ok=True)
+            return None
     except OSError:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
-        return None, None
+        entry.unlink(missing_ok=True)
+        return None
 
-    return tmp_dir, entry
+    return entry
 
 
 @contextlib.contextmanager
@@ -145,9 +141,13 @@ def bound_deep_scan_path(
         yield None
         return
 
-    tmp_dir, entry = _stage_scan_entry(proc_path, path, stream)
     try:
-        yield entry
+        tmp_dir = Path(tempfile.mkdtemp(prefix="findfmt-pm-"))
+    except OSError:
+        yield None
+        return
+
+    try:
+        yield _populate_scan_entry(tmp_dir, proc_path, path, stream)
     finally:
-        if tmp_dir is not None:
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
