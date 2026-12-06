@@ -46,6 +46,14 @@ def test_puremagic_scan_suffix_and_descriptor_staging(
 
     assert observed[-1] == ("scan.pdf", target_id)
 
+    other = tmp_path / "other.pdf"
+    other.write_bytes(PDF_BYTES)
+    with patch.object(_puremagic_scan, "_proc_fd_candidate", return_value=other):
+        assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
+
+    assert observed[-1][0] == "scan.pdf"
+    assert observed[-1][1] != target_id
+
     with patch.object(_puremagic_scan, "_proc_fd_candidate", return_value=tmp_path / "absent"):
         assert "pdf" in core.classify_file(target, classifiers=("puremagic",)).tags
         assert observed[-1][0] == "scan.pdf"
