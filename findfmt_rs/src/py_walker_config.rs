@@ -7,7 +7,7 @@ use pyo3::exceptions::PyOverflowError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 
-use crate::classifier::ClassifierKind;
+use crate::classifier::{ClassifierKind, chain_uses_python_mimetypes};
 use crate::patterns::PatternMatcher;
 use crate::py_bridge::extract_tag_set;
 use crate::py_paths::{PyHandles, py_path_to_pathbuf, windows_pathext_upper};
@@ -252,7 +252,11 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
         home_dir,
         pathext_upper: windows_pathext_upper(),
         unicode_major: handles.unicode_major,
-        mime_snapshot: snapshot_live_mime_db(py)?,
+        mime_snapshot: if chain_uses_python_mimetypes(&classifiers) {
+            snapshot_live_mime_db(py)?
+        } else {
+            MimeSnapshot::default()
+        },
         classifiers,
     };
     Ok(WalkPrep::Native(Box::new((

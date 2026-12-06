@@ -45,6 +45,7 @@ from tools.benchmark_models import (
     ComparisonRow,
     compute_backend_comparisons,
     compute_comparisons,
+    load_baseline_classifiers,
     load_baseline_report,
     save_baseline_report,
 )
@@ -65,6 +66,8 @@ from tools.benchmark_topologies import (
 )
 
 from findfmt import get_version
+from findfmt.classifiers.registry import normalize_classifier_chain
+from findfmt.exceptions import FindFmtError
 
 DEFAULT_RUNS = 1
 
@@ -138,6 +141,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--runs", "-r", type=int, default=DEFAULT_RUNS)
     p.add_argument("--warmup", type=int, default=0)
     p.add_argument("--tag", type=str)
+    p.add_argument(
+        "--classifier",
+        "-C",
+        type=str,
+        default=None,
+        help="Classifier backend or comma-separated priority chain (e.g. identify, mime_guess).",
+    )
     p.add_argument("--baseline", "-b", type=Path)
     p.add_argument("--save-baseline", type=Path)
     p.add_argument("--threshold", type=float)
@@ -168,6 +178,7 @@ def _measure_custom_target(
             output_format=fmt,
             show_tags=args.show_tags,
             backend=backend_choice,
+            classifiers=getattr(args, "classifier", None),
         )
         for fmt in selected_formats
     ]
@@ -222,6 +233,7 @@ def _collect_metrics(
                         output_format=fmt,
                         show_tags=args.show_tags,
                         backend=backend_choice,
+                        classifiers=getattr(args, "classifier", None),
                     ),
                 )
 
@@ -280,7 +292,7 @@ def _run_compare_cli(args: argparse.Namespace) -> int:
 
     try:
         compare_report = run_compare_mode(args)
-    except RuntimeError as exc:
+    except (RuntimeError, FindFmtError) as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 1
 
@@ -295,13 +307,22 @@ def _load_comparisons(
     baseline_path: Path | None,
     metrics: list[BenchmarkMetric],
     threshold_pct: float | None,
+    current_classifiers: tuple[str, ...] = ("identify",),
 ) -> list[ComparisonRow] | None:
-    """Load baseline metrics and compute deltas, returning None if baseline is missing."""
+    """Load baseline metrics and compute deltas, returning None on missing or mismatched baseline."""
     if baseline_path is None:
         return []
 
     if not baseline_path.exists():
         sys.stderr.write(f"Error: Baseline file not found: {baseline_path}\n")
+        return None
+
+    base_classifiers = load_baseline_classifiers(baseline_path)
+    if base_classifiers != current_classifiers:
+        sys.stderr.write(
+            f"Error: Baseline classifier chain {list(base_classifiers)} "
+            f"does not match current chain {list(current_classifiers)}.\n",
+        )
         return None
 
     base_metrics = load_baseline_report(baseline_path)
@@ -310,6 +331,7 @@ def _load_comparisons(
 
 def _emit_report_and_check_regressions(args: argparse.Namespace, metrics: list[BenchmarkMetric]) -> int:
     """Build BenchmarkReport, compare against baseline if given, and emit formatted output."""
+    current_classifiers = normalize_classifier_chain(getattr(args, "classifier", None))
     active_backend = metrics[0].backend if metrics else str(args.backend)
     report = BenchmarkReport(
         datetime.now(UTC).isoformat(),
@@ -319,8 +341,9 @@ def _emit_report_and_check_regressions(args: argparse.Namespace, metrics: list[B
         args.seed,
         metrics,
         backend=active_backend,
+        classifiers=current_classifiers,
     )
-    comparisons = _load_comparisons(args.baseline, metrics, args.threshold)
+    comparisons = _load_comparisons(args.baseline, metrics, args.threshold, current_classifiers)
     if comparisons is None:
         return 1
 
@@ -343,7 +366,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         metrics, cleanups = _collect_metrics(args)
-    except BackendUnavailableError as exc:
+    except (BackendUnavailableError, FindFmtError) as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 1
 

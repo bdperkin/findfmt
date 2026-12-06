@@ -17,6 +17,7 @@ __all__ = [
     "ComparisonRow",
     "compute_backend_comparisons",
     "compute_comparisons",
+    "load_baseline_classifiers",
     "load_baseline_report",
     "save_baseline_report",
 ]
@@ -62,6 +63,7 @@ class BenchmarkReport(_DictMixin):
     metrics: list[BenchmarkMetric]
     measured_in: str = "subprocess"
     backend: str = "python"
+    classifiers: tuple[str, ...] = ("identify",)
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +123,7 @@ class BackendComparisonReport(_DictMixin):
     python_metrics: list[BenchmarkMetric]
     rust_metrics: list[BenchmarkMetric]
     comparisons: list[BackendComparisonRow]
+    classifiers: tuple[str, ...] = ("identify",)
 
 
 def _pct_delta(base: float, curr: float) -> float:
@@ -218,6 +221,16 @@ def compute_backend_comparisons(
 def save_baseline_report(report: BenchmarkReport, file_path: Path) -> None:
     """Save benchmark report to a JSON baseline file."""
     file_path.write_text(json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8")
+
+
+def load_baseline_classifiers(file_path: Path) -> tuple[str, ...]:
+    """Load the recorded classifier priority chain from a JSON baseline file."""
+    data = json.loads(file_path.read_text(encoding="utf-8"))
+    raw = data.get("classifiers")
+    if isinstance(raw, list) and raw:
+        return tuple(str(item) for item in raw)
+
+    return ("identify",)
 
 
 def load_baseline_report(file_path: Path) -> list[BenchmarkMetric]:

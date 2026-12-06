@@ -66,6 +66,27 @@ pub fn py_splitext(path: &str) -> (String, String) {
     py_splitext_mode(path, false)
 }
 
+/// Extract the trailing file extension (without `'.'`) while ignoring leading-dot stems (#810).
+#[must_use]
+pub fn trailing_extension(path: &str) -> Option<&str> {
+    #[cfg(windows)]
+    let sep_idx = path.rfind(['/', '\\']);
+    #[cfg(not(windows))]
+    let sep_idx = path.rfind('/');
+    let filename = sep_idx.map_or(path, |i| &path[i + 1..]);
+    let non_dot = filename.bytes().position(|b| b != b'.')?;
+    let after_leading_dots = &filename[non_dot..];
+    let dot_rel = after_leading_dots.rfind('.')?;
+    let ext = &after_leading_dots[dot_rel + 1..];
+    (!ext.is_empty()).then_some(ext)
+}
+
+/// Look up a deterministic compile-time MIME type via `mime_guess` with zero I/O (#810).
+#[must_use]
+pub fn guess_static_mime_type(path: &str) -> Option<&'static str> {
+    trailing_extension(path).and_then(|ext| mime_guess::from_ext(ext).first_raw())
+}
+
 pub(crate) fn py_splitext_mode(path: &str, posix_only: bool) -> (String, String) {
     #[cfg(windows)]
     let sep_idx = if posix_only {
@@ -248,3 +269,7 @@ where
     }
     lookup_type(&ext.to_lowercase())
 }
+
+#[cfg(test)]
+#[path = "mime_guess_tests.rs"]
+mod tests;

@@ -271,6 +271,9 @@ Select an execution backend (`auto`, `rust`, `python`) or run subprocess-isolate
 # Compare native Rust (_rust_ext) vs. pure-Python (_fallback) throughput and peak RSS
 uv run python tools/benchmark.py --backend compare --tier medium --runs 3 --warmup 1
 
+# Benchmark zero-I/O Tier 1 extension classification (mime_guess vs. mimetypes fallback)
+uv run python tools/benchmark.py --backend compare --tier medium --classifier mime_guess --runs 3 --warmup 1
+
 # Emit structured JSON comparison report across topologies
 uv run python tools/benchmark.py --backend compare --topology real-world --json
 ```
@@ -321,6 +324,23 @@ compare `findfmt._rust_ext` against `src/findfmt/_fallback.py`:
 | **Flat (10k files in 1 dir)**  | 8,261         | 12,213 f/s       | 46,195 f/s     | **3.78x** | 64.5 MB    | 33.9 MB  |
 | **Deep (20 levels, 5k files)** | 4,119         | 5,696 f/s        | 34,010 f/s     | **5.97x** | 29.8 MB    | 30.6 MB  |
 | **Real-World Monorepo**        | 663           | 7,900 f/s        | 28,400 f/s     | **3.60x** | 29.7 MB    | 30.3 MB  |
+
+### 6.4. Tier 1 Zero-I/O Extension Classifier Comparison (`identify` vs. `mimetypes` vs. `mime_guess`)
+
+Subprocess-isolated release-profile measurements on the Standard Medium tier (`12,000` generated files,
+`7,901` matched files, `--runs 3 --warmup 1`, CPython `3.14`, Linux `x86_64`) compare default content-aware
+`identify` against zero-content-I/O `mimetypes` (`#112`) and deterministic static Rust `mime_guess` (`#810`):
+
+| Classifier (`--classifier`) | Matched Files | Python (files/s) | Rust (files/s) | Speedup   | Rust TTFR | Rust RSS |
+| :-------------------------- | :------------ | :--------------- | :------------- | :-------- | :-------- | :------- |
+| **`identify` (default)**    | 7,901         | 9,376 f/s        | 41,494 f/s     | **4.43x** | 8.95 ms   | 31.5 MB  |
+| **`mimetypes` (`#112`)**    | 7,901         | 12,066 f/s       | 48,213 f/s     | **4.00x** | 7.32 ms   | 31.5 MB  |
+| **`mime_guess` (`#810`)**   | 7,901         | 12,168 f/s       | 51,008 f/s     | **4.19x** | 6.18 ms   | 30.2 MB  |
+
+*Note: Native `mime_guess` bypasses both file-content `open`/`read` syscalls and Python `mimetypes._db`
+dictionary snapshotting, delivering `22.9%` higher Rust throughput than `identify`, `5.8%` higher throughput
+than `mimetypes`, `1.3 MB` lower peak RSS, and deterministic `MIME` mappings across Linux, macOS, and Windows
+while falling back cleanly to `mimetypes` when `FINDFMT_NO_EXTENSIONS=1` is set.*
 
 ______________________________________________________________________
 

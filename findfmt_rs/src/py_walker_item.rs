@@ -6,7 +6,7 @@ use pyo3::prelude::*;
 
 use crate::classifier::RawClassifyInput;
 #[cfg(not(unix))]
-use crate::classifier::{RawClassifiedFile, classify_chain_nogil};
+use crate::classifier::{RawClassifiedFile, chain_uses_python_mimetypes, classify_chain_nogil};
 use crate::py_bridge::build_py_file_info;
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
@@ -51,6 +51,8 @@ fn refresh_windows_yield_item(
                 };
         }
     }
+    let pre_guessed_mime = chain_uses_python_mimetypes(&walk_cfg.classifiers)
+        .then(|| walk_cfg.mime_snapshot.guess_mime_type(&item.str_path));
     let win_in = RawClassifyInput {
         path: item.path,
         str_path: item.str_path,
@@ -58,7 +60,7 @@ fn refresh_windows_yield_item(
         follow_symlinks: item.follow_symlinks,
         accumulated_size: item.classified.accumulated_size,
         pre_stat: Some(pre),
-        pre_guessed_mime: Some(item.classified.mime_type.clone()),
+        pre_guessed_mime,
     };
     let pathext_ref = walk_cfg.pathext_upper.as_deref();
     let refreshed =

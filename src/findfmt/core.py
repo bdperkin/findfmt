@@ -5,9 +5,10 @@ from __future__ import annotations
 import importlib
 import os
 from collections import Counter
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from findfmt import _fallback
+from findfmt.classifiers.mimetypes_backend import ACTIVE_RUST_MIME_GUESS
 from findfmt.classifiers.registry import (
     ensure_classifier_chain_available,
     has_python_only_classifiers,
@@ -91,6 +92,13 @@ def get_active_backend() -> Literal["rust", "python"]:
     return "rust" if is_rust_backend_active() else "python"
 
 
+def _get_rust_mime_guess() -> Callable[[str], str | None] | None:
+    """Return ``_rust_ext.guess_mime_rs`` when active and callable, else None."""
+    rust_ext = _get_rust_ext()
+    candidate = getattr(rust_ext, "guess_mime_rs", None) if rust_ext is not None else None
+    return cast("Callable[[str], str | None]", candidate) if callable(candidate) else None
+
+
 def _get_rust_ext_for_chain(
     chain: Sequence[str],
     custom_classifier: CustomClassifier | None = None,
@@ -125,6 +133,7 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
         if rust_ext is not None and _is_native_direntry(entry)
         else None
     )
+    panicked = False
     if rust_classify is not None:
         try:
             return rust_classify(
@@ -140,16 +149,22 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
             if not _is_rust_panic(exc):
                 raise
 
-    return _fallback.classify_file(
-        path,
-        root_path,
-        prefix,
-        accumulated_size,
-        entry=entry,
-        follow_symlinks=follow_symlinks,
-        classifiers=chain,
-        custom_classifier=custom_classifier,
-    )
+            panicked = True
+
+    mime_token = ACTIVE_RUST_MIME_GUESS.set(None if panicked else _get_rust_mime_guess())
+    try:
+        return _fallback.classify_file(
+            path,
+            root_path,
+            prefix,
+            accumulated_size,
+            entry=entry,
+            follow_symlinks=follow_symlinks,
+            classifiers=chain,
+            custom_classifier=custom_classifier,
+        )
+    finally:
+        ACTIVE_RUST_MIME_GUESS.reset(mime_token)
 
 
 def _classify_traversal_batch(
@@ -191,17 +206,20 @@ def _iter_fallback_with_hooks(
     config: TraversalConfig,
     on_error: Callable[[OSError], None] | None,
     hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
+    mime_hook: Callable[[str], str | None] | None = None,
 ) -> Iterator[FileInfo]:
-    """Advance _fallback.find_files step-by-step while scoping ACTIVE_RUST_BATCH_HOOKS per step."""
+    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
     fallback_iter = _fallback.find_files(config, on_error=on_error)
     while True:
-        token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
+        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
+        mime_token = ACTIVE_RUST_MIME_GUESS.set(mime_hook)
         try:
             item = next(fallback_iter)
         except StopIteration:
             return
         finally:
-            ACTIVE_RUST_BATCH_HOOKS.reset(token)
+            ACTIVE_RUST_MIME_GUESS.reset(mime_token)
+            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
 
         yield item
 
@@ -231,10 +249,20 @@ def find_files(
     rust_find: Callable[..., Iterable[FileInfo]] | None = (
         getattr(rust_ext, "find_files", None) if rust_ext is not None else None
     )
+    mime_hook = _get_rust_mime_guess()
     if rust_find is not None:
         remaining_skips: Counter[tuple[Path, Path]] = Counter()
         try:
-            for file_info in rust_find(config, on_error=on_error):
+            rust_iter = iter(rust_find(config, on_error=on_error))
+            while True:
+                mime_token = ACTIVE_RUST_MIME_GUESS.set(mime_hook)
+                try:
+                    file_info = next(rust_iter)
+                except StopIteration:
+                    break
+                finally:
+                    ACTIVE_RUST_MIME_GUESS.reset(mime_token)
+
                 remaining_skips[(file_info.path, file_info.relative_path)] += 1
                 yield file_info
         except BaseException as exc:
@@ -247,4 +275,4 @@ def find_files(
             return
 
     hooks = (classify_file, _classify_traversal_batch) if rust_ext is not None else None
-    yield from _iter_fallback_with_hooks(config, on_error, hooks)
+    yield from _iter_fallback_with_hooks(config, on_error, hooks, mime_hook)

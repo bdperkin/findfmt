@@ -8,8 +8,8 @@ This file lists the open-source licenses and copyright attributions for third-pa
 
 ## Overview
 
-- **Apache License 2.0** (`Apache-2.0`) — 20 crate(s)
-- **MIT License** (`MIT`) — 5 crate(s)
+- **Apache License 2.0** (`Apache-2.0`) — 22 crate(s)
+- **MIT License** (`MIT`) — 6 crate(s)
 - **Unicode License v3** (`Unicode-3.0`) — 1 crate(s)
 
 ## License Texts
@@ -463,9 +463,11 @@ Used by:
 - [`bstr` `1.14.0`](https://github.com/BurntSushi/bstr)
 - [`heck` `0.5.0`](https://github.com/withoutboats/heck)
 - [`log` `0.4.35`](https://github.com/rust-lang/log)
+- [`mime` `0.3.18`](https://github.com/hyperium/mime)
 - [`once_cell` `1.21.4`](https://github.com/matklad/once_cell)
 - [`regex-automata` `0.4.19`](https://github.com/rust-lang/regex)
 - [`regex-syntax` `0.8.12`](https://github.com/rust-lang/regex)
+- [`unicase` `2.10.0`](https://github.com/seanmonstar/unicase)
 
 ```text
                               Apache License
@@ -860,7 +862,39 @@ THE SOFTWARE.
 
 ```
 
-### [7] Unicode License v3 (`Unicode-3.0`)
+### [7] MIT License (`MIT`)
+
+Used by:
+
+- [`mime_guess` `2.0.5`](https://github.com/abonander/mime_guess)
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2015 Austin Bonander
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+```
+
+### [8] Unicode License v3 (`Unicode-3.0`)
 
 Used by:
 

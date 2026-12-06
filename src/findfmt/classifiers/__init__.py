@@ -7,7 +7,10 @@ from findfmt.classifiers.filetype_backend import (
     classify_with_filetype,
     ensure_filetype_available,
 )
-from findfmt.classifiers.mimetypes_backend import classify_with_mimetypes
+from findfmt.classifiers.mimetypes_backend import (
+    classify_with_mime_guess,
+    classify_with_mimetypes,
+)
 from findfmt.classifiers.protocol import (
     BUILTIN_CLASSIFIERS,
     DEFAULT_CLASSIFIERS,
@@ -50,6 +53,7 @@ __all__ = [
     "CustomClassifier",
     "adjust_nt_tags",
     "classify_with_filetype",
+    "classify_with_mime_guess",
     "classify_with_mimetypes",
     "classify_with_puremagic",
     "clear_classifiers",

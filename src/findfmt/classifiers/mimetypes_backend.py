@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import mimetypes
 import os
+from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
 import identify.identify as identify_engine
@@ -26,10 +27,20 @@ from findfmt.classifiers.registry import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
     from pathlib import Path
 
-__all__ = ["classify_virtual_entry", "classify_with_mimetypes"]
+__all__ = [
+    "ACTIVE_RUST_MIME_GUESS",
+    "classify_virtual_entry",
+    "classify_with_mime_guess",
+    "classify_with_mimetypes",
+]
+
+ACTIVE_RUST_MIME_GUESS: ContextVar[Callable[[str], str | None] | None] = ContextVar(
+    "ACTIVE_RUST_MIME_GUESS",
+    default=None,
+)
 
 
 def _empty_header(_max_bytes: int = 2048) -> bytes:
@@ -52,22 +63,8 @@ def _offline_nt_executable(path: Path) -> bool:
     )
 
 
-def classify_with_mimetypes(ctx: ClassifierContext) -> ClassificationOutcome:
-    """Classify ``ctx`` strictly from path extension via Python's stdlib ``mimetypes`` module.
-
-    Performs zero file-content disk reads (never invoking ``ctx.read_header``). When
-    ``mimetypes.guess_type`` resolves a MIME type, returns ``matched=True`` to short-circuit
-    downstream priority-chain tiers; when ``None`` is returned (extensionless or unknown
-    extensions), returns ``matched=False`` with baseline structural tags so subsequent
-    tiers can inspect the file.
-    """
-    tags = structural_file_tags(
-        exists=ctx.exists,
-        is_file=ctx.is_file,
-        is_symlink=ctx.is_symlink,
-        is_executable=ctx.is_executable,
-    )
-    mime_type, _ = mimetypes.guess_type(ctx.str_path)
+def _build_mime_outcome(tags: set[str], mime_type: str | None) -> ClassificationOutcome:
+    """Construct a matched or unmatched ``ClassificationOutcome`` from ``mime_type``."""
     if mime_type is not None:
         tags.update(mime_tags_for_type(mime_type))
         return ClassificationOutcome(
@@ -85,6 +82,40 @@ def classify_with_mimetypes(ctx: ClassifierContext) -> ClassificationOutcome:
     )
 
 
+def classify_with_mimetypes(ctx: ClassifierContext) -> ClassificationOutcome:
+    """Classify ``ctx`` strictly from path extension via Python's stdlib ``mimetypes`` module.
+
+    Performs zero file-content disk reads (never invoking ``ctx.read_header``). When
+    ``mimetypes.guess_type`` resolves a MIME type, returns ``matched=True`` to short-circuit
+    downstream priority-chain tiers; when ``None`` is returned (extensionless or unknown
+    extensions), returns ``matched=False`` with baseline structural tags so subsequent
+    tiers can inspect the file.
+    """
+    tags = structural_file_tags(
+        exists=ctx.exists,
+        is_file=ctx.is_file,
+        is_symlink=ctx.is_symlink,
+        is_executable=ctx.is_executable,
+    )
+    mime_type, _ = mimetypes.guess_type(ctx.str_path)
+    return _build_mime_outcome(tags, mime_type)
+
+
+def classify_with_mime_guess(ctx: ClassifierContext) -> ClassificationOutcome:
+    """Classify ``ctx`` via native ``mime_guess`` when active, falling back to ``mimetypes`` (#810)."""
+    rust_hook = ACTIVE_RUST_MIME_GUESS.get()
+    if rust_hook is None:
+        return classify_with_mimetypes(ctx)
+
+    tags = structural_file_tags(
+        exists=ctx.exists,
+        is_file=ctx.is_file,
+        is_symlink=ctx.is_symlink,
+        is_executable=ctx.is_executable,
+    )
+    return _build_mime_outcome(tags, rust_hook(ctx.str_path))
+
+
 def _eval_virtual_stage(
     stage: str,
     ctx: ClassifierContext,
@@ -100,6 +131,9 @@ def _eval_virtual_stage(
 
     if stage == ClassifierBackend.MIMETYPES.value:
         return classify_with_mimetypes(ctx)
+
+    if stage == ClassifierBackend.MIME_GUESS.value:
+        return classify_with_mime_guess(ctx)
 
     if stage == ClassifierBackend.FILETYPE.value:
         return classify_with_filetype(ctx)
