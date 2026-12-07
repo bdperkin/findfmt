@@ -105,6 +105,7 @@ component_management:
         - findfmt_rs/src/shebang.rs
         - findfmt_rs/src/tags.rs
         - findfmt_rs/src/tree_magic.rs
+        - findfmt_rs/src/zip_safety.rs
     - component_id: rs_core
       name: rs_core
       paths:

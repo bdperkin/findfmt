@@ -21,10 +21,13 @@ from findfmt import (
 from findfmt._native_hooks import read_feature_status
 from findfmt.classifiers import (
     classify_with_file_format,
+    classify_with_mimetype_detector,
     is_puremagic_installed,
     magic_rust_backends,
     puremagic_backend,
 )
+from findfmt.classifiers.identify_backend import InspectionState
+from findfmt.classifiers.magic_rust_backends import classify_state_with_mimetype_detector
 from findfmt.cli import _tree_magic_diagnostics as tm_diag
 from findfmt.cli._tree_magic_diagnostics import (
     emit_optional_backend_warnings,
@@ -103,15 +106,13 @@ def _fake_png_puremagic() -> object:
     )
 
 
-def test_pure_python_fallback_with_and_without_puremagic_and_offline(
+def test_pure_python_fallback_with_puremagic_and_uncompiled_gateway(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verify `FINDFMT_NO_EXTENSIONS=1`, uncompiled `puremagic` delegation, and mixed chains."""
     spoofed_png = tmp_path / "photo.dat"
     spoofed_png.write_bytes(PNG_BYTES)
-    py_script = tmp_path / "worker.py"
-    py_script.write_bytes(b"#!/usr/bin/env python3\nx = 1\n")
 
     # 1. `FINDFMT_NO_EXTENSIONS=1` WITH `puremagic` available delegates to `puremagic`
     with monkeypatch.context() as mp:
@@ -132,9 +133,28 @@ def test_pure_python_fallback_with_and_without_puremagic_and_offline(
             )
             assert pm_chain.mime_type == "image/png"
 
-            # Directory / non-file entry with `FINDFMT_NO_EXTENSIONS=1` passes unmatched cleanly
+            # Directory / non-file entry with `FINDFMT_NO_EXTENSIONS=1` passes unmatched cleanly,
+            # including TOCTOU directory swaps via `classify_state_with_mimetype_detector`!
             dir_info = findfmt.classify_file(tmp_path, classifiers=stage)
             assert dir_info.mime_type is None
+
+        swapped_state = InspectionState(
+            path=tmp_path,
+            str_path=str(tmp_path),
+            exists=True,
+            is_file=True,
+            is_symlink=False,
+            follow_symlinks=False,
+            follow_target=True,
+            symlink_target=None,
+            size_bytes=64,
+            stat_result=spoofed_png.stat(),
+            is_executable=False,
+        )
+        swapped_out = classify_state_with_mimetype_detector(swapped_state)
+        assert swapped_out.matched is False
+        assert swapped_state.is_file is False
+        assert "file" not in swapped_out.tags
 
     # Uncompiled native extension (`not_compiled`) routes through `puremagic` via gateway
     # while still preserving active native `infer_buffer_rs` in mixed `("infer", "file_format")` chains!
@@ -169,7 +189,15 @@ def test_pure_python_fallback_with_and_without_puremagic_and_offline(
         assert [item.path.name for item in mixed_walk] == ["photo.dat"]
         assert len(infer_calls) >= 2
 
-    # 2. `FINDFMT_NO_EXTENSIONS=1` WITHOUT `puremagic` (or Python <3.12) degrades gracefully
+
+def test_pure_python_fallback_without_puremagic_degradation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify `FINDFMT_NO_EXTENSIONS=1` without `puremagic` (and Python 3.11) degrades cleanly."""
+    py_script = tmp_path / "worker.py"
+    py_script.write_bytes(b"#!/usr/bin/env python3\nx = 1\n")
+
     with monkeypatch.context() as mp:
         mp.setenv("FINDFMT_NO_EXTENSIONS", "1")
         mp.setitem(sys.modules, "puremagic", None)
@@ -341,9 +369,11 @@ def test_direct_classify_with_file_format_branches(
         pm_out = classify_with_file_format(ctx)
         assert pm_out.matched is True
         assert pm_out.mime_type == "image/png"
+        assert classify_with_mimetype_detector(ctx).mime_type == "image/png"
 
     with monkeypatch.context() as mp:
         mp.setitem(sys.modules, "puremagic", None)
         miss_out = classify_with_file_format(ctx)
         assert miss_out.matched is False
         assert "file" in miss_out.tags
+        assert classify_with_mimetype_detector(ctx).matched is False

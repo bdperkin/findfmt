@@ -108,61 +108,9 @@ mod feature_enabled_tests {
         classify_file_format_path, file_format_status_code, is_file_format_compiled,
         make_raw_input, scan_file_format_path, temp_test_dir,
     };
+    use crate::zip_safety::tests::build_stored_zip;
 
     const PDF_DOC: &[u8] = b"%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n";
-
-    fn crc32(bytes: &[u8]) -> u32 {
-        let mut crc = 0xFFFF_FFFF_u32;
-        for &b in bytes {
-            crc ^= u32::from(b);
-            for _ in 0..8 {
-                let mask = (crc & 1).wrapping_neg();
-                crc = (crc >> 1) ^ (0xEDB8_8320 & mask);
-            }
-        }
-        !crc
-    }
-
-    fn build_stored_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
-        let mut out = Vec::new();
-        let mut cd = Vec::new();
-        for &(name, data) in entries {
-            let local_off = u32::try_from(out.len()).unwrap_or(0);
-            let name_b = name.as_bytes();
-            let name_len = u16::try_from(name_b.len()).unwrap_or(0);
-            let data_len = u32::try_from(data.len()).unwrap_or(0);
-            let sum = crc32(data);
-
-            out.extend_from_slice(b"PK\x03\x04\x14\x00\x00\x00\x00\x00\x00\x00\x00\x00");
-            out.extend_from_slice(&sum.to_le_bytes());
-            out.extend_from_slice(&data_len.to_le_bytes());
-            out.extend_from_slice(&data_len.to_le_bytes());
-            out.extend_from_slice(&name_len.to_le_bytes());
-            out.extend_from_slice(&0_u16.to_le_bytes());
-            out.extend_from_slice(name_b);
-            out.extend_from_slice(data);
-
-            cd.extend_from_slice(b"PK\x01\x02\x14\x00\x14\x00\x00\x00\x00\x00\x00\x00\x00\x00");
-            cd.extend_from_slice(&sum.to_le_bytes());
-            cd.extend_from_slice(&data_len.to_le_bytes());
-            cd.extend_from_slice(&data_len.to_le_bytes());
-            cd.extend_from_slice(&name_len.to_le_bytes());
-            cd.extend_from_slice(&[0_u8; 12]);
-            cd.extend_from_slice(&local_off.to_le_bytes());
-            cd.extend_from_slice(name_b);
-        }
-        let cd_off = u32::try_from(out.len()).unwrap_or(0);
-        let cd_len = u32::try_from(cd.len()).unwrap_or(0);
-        let count = u16::try_from(entries.len()).unwrap_or(0);
-        out.extend_from_slice(&cd);
-        out.extend_from_slice(b"PK\x05\x06\x00\x00\x00\x00");
-        out.extend_from_slice(&count.to_le_bytes());
-        out.extend_from_slice(&count.to_le_bytes());
-        out.extend_from_slice(&cd_len.to_le_bytes());
-        out.extend_from_slice(&cd_off.to_le_bytes());
-        out.extend_from_slice(&0_u16.to_le_bytes());
-        out
-    }
 
     fn build_cfb_with_clsid(clsid_le: [u8; 16]) -> Vec<u8> {
         let mut buf = vec![0_u8; 1024];

@@ -740,6 +740,10 @@
    "kind": "function",
    "signature": "(state: 'InspectionState') -> 'ClassificationOutcome'"
   },
+  "classify_state_with_mimetype_detector": {
+   "kind": "function",
+   "signature": "(state: 'InspectionState') -> 'ClassificationOutcome'"
+  },
   "classify_with_file_format": {
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"

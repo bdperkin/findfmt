@@ -74,7 +74,8 @@ least one (`--no-all-tags` disables this requirement).
   magic-signature backend powered in Rust by zero-dependency `file-format` (`reader-cfb`, `reader-ebml`,
   `reader-exe`, `reader-mp4`, `reader-pdf`, `reader-txt`, `reader-xml`, `reader-zip`). Verifies regular-file
   status via `O_NONBLOCK` + `fstat` before random-access container inspection with the `GIL` released,
-  accurately disambiguating `.docx` (even with `>3 KiB` leading entries), `.xlsx`, `.epub`, `.mkv`
+  accurately disambiguating `.docx` (even with `>3 KiB` leading entries; `file-format` inspects up to `1,024`
+  `ZIP` central-directory entries before falling back to `application/zip`), `.xlsx`, `.epub`, `.mkv`
   (`Matroska`), `.pdf`, legacy `CFB` `.doc`/`.xls`, and generic `.zip` while treating generic `text/plain` /
   `application/octet-stream` / empty outputs as unmatched and delegating to `puremagic` (or `identify` /
   pass-through) when native extensions are inactive.
@@ -131,9 +132,11 @@ least one (`--no-all-tags` disables this requirement).
 1. **Discovery metadata vs. untrusted upload validation**: Classifier outputs are intended for file discovery
    and are not a security boundary for untrusted uploads. `mime_guess` and `mimetypes` never inspect file bytes
    (so an executable renamed to `.jpg` resolves as `image/jpeg`, and an extension-first chain such as
-   `mime_guess,infer` stops before `infer` runs), standalone `infer`, `mimetype_detector`, `file_format`, and
-   `tree_magic` degrade to `identify` when unavailable, and leading magic bytes do not validate full file
-   payloads. Validate untrusted inputs with dedicated format parsers.
+   `mime_guess,infer` stops before `infer` runs), standalone `infer` (when `filetype` is absent) and
+   `tree_magic` degrade to `identify` when unavailable, standalone `mimetype_detector` and `file_format`
+   delegate to `puremagic` on Python `>=3.12` (online) when native hooks are unavailable and degrade to
+   `identify` only when `puremagic` is also unavailable (or in `--offline` mode), and leading magic bytes do
+   not validate full file payloads. Validate untrusted inputs with dedicated format parsers.
 2. **Static determinism vs. OS-registry overrides (`mime_guess` vs. `mimetypes`)**: Rust `mime_guess` uses a
    fixed compile-time lookup table that guarantees identical mappings across Linux, macOS, and Windows, so
    runtime `mimetypes.add_type()` calls in Python do not affect native `mime_guess` unless layered via a Tier 4

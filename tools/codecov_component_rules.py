@@ -61,6 +61,7 @@ _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
             "shebang",
             "tags",
             "tree_magic",
+            "zip_safety",
         ),
         "rs_classifier",
     ),

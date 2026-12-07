@@ -52,12 +52,14 @@ mod imp {
 
 #[cfg(feature = "classifier-file-format")]
 mod imp {
+    use std::io::{Cursor, Read, Seek};
     use std::path::Path;
 
     use file_format::FileFormat;
 
     use super::FileFormatPathScan;
     use crate::header::open_regular_nonblocking;
+    use crate::zip_safety::{ZipPrecheck, precheck_zip_mimetype};
 
     fn map_detected_format(fmt: FileFormat) -> Option<(String, String)> {
         if matches!(
@@ -69,11 +71,27 @@ mod imp {
         Some((fmt.media_type().to_owned(), fmt.extension().to_owned()))
     }
 
+    fn classify_seekable_reader<R: Read + Seek>(
+        mut reader: R,
+        stream_len: u64,
+    ) -> Option<(String, String)> {
+        match precheck_zip_mimetype(&mut reader, stream_len) {
+            ZipPrecheck::CorruptMimetype => None,
+            ZipPrecheck::OversizedGenericZip => {
+                Some(("application/zip".to_owned(), "zip".to_owned()))
+            }
+            ZipPrecheck::Proceed => FileFormat::from_reader(reader)
+                .ok()
+                .and_then(map_detected_format),
+        }
+    }
+
     pub(super) fn classify_buffer(buffer: &[u8]) -> Option<(String, String)> {
         if buffer.is_empty() {
             return None;
         }
-        map_detected_format(FileFormat::from_bytes(buffer))
+        let len = u64::try_from(buffer.len()).unwrap_or(u64::MAX);
+        classify_seekable_reader(Cursor::new(buffer), len)
     }
 
     pub(super) fn scan_path(path: &Path) -> FileFormatPathScan {
@@ -83,10 +101,7 @@ mod imp {
         let Some(file) = maybe_file else {
             return FileFormatPathScan::NonRegular(meta);
         };
-        match FileFormat::from_reader(file)
-            .ok()
-            .and_then(map_detected_format)
-        {
+        match classify_seekable_reader(file, meta.len()) {
             Some((mime, ext)) => FileFormatPathScan::Matched(mime, ext),
             None => FileFormatPathScan::Unmatched,
         }

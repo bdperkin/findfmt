@@ -322,6 +322,8 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
     assert classify_with_file_format(absent_ctx).matched is False
     assert classify_with_mimetype_detector(absent_ctx).matched is False
 
+    empty_file = tmp_path / "empty.dat"
+    empty_file.write_bytes(b"")
     synth_ctx = _synthetic_ctx(tmp_path / "virtual_only.bin", payload=b"ARCHIVE")
     empty_synth_ctx = _synthetic_ctx(tmp_path / "virtual_empty.bin")
     ff_tok = ACTIVE_RUST_FILE_FORMAT_BUFFER.set(
@@ -331,7 +333,7 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
         lambda buf: (
             ("application/x-tar", "tar.gz", ["application/gzip"])
             if buf == b"ARCHIVE"
-            else (("image/svg+xml", "svg", ["text/plain"]) if buf == b"SVG" else None)
+            else (("image/svg+xml", "svg", ["text/plain"]) if buf in {b"SVG", SVG_BYTES} else None)
         ),
     )
     try:
@@ -356,6 +358,13 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
             is False
         )
         assert classify_with_mimetype_detector(empty_synth_ctx).matched is False
+        assert py_classifier.classify_file(svg_file, classifiers="mimetype_detector").mime_type == (
+            "image/svg+xml"
+        )
+        assert py_classifier.classify_file(
+            empty_file,
+            classifiers=("mimetype_detector", "tail_custom"),
+        ).mime_type == ("text/x-custom")
     finally:
         ACTIVE_RUST_MIMETYPE_DETECTOR.reset(md_tok)
         ACTIVE_RUST_FILE_FORMAT_BUFFER.reset(ff_tok)

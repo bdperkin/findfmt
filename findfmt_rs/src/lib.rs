@@ -36,6 +36,8 @@ mod walker_prune_inspect;
 mod walker_sort;
 mod walker_step;
 mod walker_types;
+#[cfg(feature = "classifier-file-format")]
+mod zip_safety;
 
 use pyo3::prelude::*;
 use pyo3::types::PyList;

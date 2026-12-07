@@ -34,6 +34,7 @@ __all__ = [
     "MIMETYPE_DETECTOR_HEADER_BYTES",
     "RustFeatureStatusCode",
     "classify_state_with_file_format",
+    "classify_state_with_mimetype_detector",
     "classify_with_file_format",
     "classify_with_mimetype_detector",
     "is_puremagic_installed",
@@ -210,3 +211,33 @@ def classify_with_mimetype_detector(ctx: ClassifierContext) -> ClassificationOut
     buffer = ctx.read_header(MIMETYPE_DETECTOR_HEADER_BYTES)
     matched_sig = rust_hook(buffer) if buffer else None
     return _build_mimetype_detector_outcome(tags, matched_sig)
+
+
+def classify_state_with_mimetype_detector(state: InspectionState) -> ClassificationOutcome:
+    """Classify mutable ``InspectionState`` via native ``mimetype-detector`` or ``puremagic`` (#812)."""
+    tags = structural_file_tags(
+        exists=state.exists,
+        is_file=state.is_file,
+        is_symlink=state.is_symlink,
+        is_executable=state.is_executable,
+    )
+    if not (state.exists and state.is_file and state.follow_target):
+        return ClassificationOutcome(matched=False, tags=frozenset(tags))
+
+    rust_hook = ACTIVE_RUST_MIMETYPE_DETECTOR.get()
+    if rust_hook is None:
+        return (
+            classify_state_with_puremagic(state)
+            if is_puremagic_installed()
+            else ClassificationOutcome(matched=False, tags=frozenset(tags))
+        )
+
+    buffer = state.ensure_header(MIMETYPE_DETECTOR_HEADER_BYTES)
+    fresh_tags = structural_file_tags(
+        exists=state.exists,
+        is_file=state.is_file,
+        is_symlink=state.is_symlink,
+        is_executable=state.is_executable,
+    )
+    matched_sig = rust_hook(buffer) if buffer else None
+    return _build_mimetype_detector_outcome(fresh_tags, matched_sig)
