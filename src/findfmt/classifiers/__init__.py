@@ -45,6 +45,10 @@ from findfmt.classifiers.registry import (
     register_classifier,
     unregister_classifier,
 )
+from findfmt.classifiers.tree_magic_backend import (
+    TREE_MAGIC_HEADER_BYTES,
+    classify_with_tree_magic,
+)
 
 __all__ = [
     "BUILTIN_CLASSIFIERS",
@@ -53,6 +57,7 @@ __all__ = [
     "INFER_HEADER_BYTES",
     "NATIVE_CLASSIFIERS",
     "PUREMAGIC_MIN_PYTHON",
+    "TREE_MAGIC_HEADER_BYTES",
     "ClassificationOutcome",
     "ClassifierBackend",
     "ClassifierContext",
@@ -63,6 +68,7 @@ __all__ = [
     "classify_with_mime_guess",
     "classify_with_mimetypes",
     "classify_with_puremagic",
+    "classify_with_tree_magic",
     "clear_classifiers",
     "ensure_classifier_chain_available",
     "ensure_filetype_available",

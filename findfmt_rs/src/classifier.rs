@@ -14,8 +14,11 @@ use crate::header::{INFER_HEADER_BYTES, MAX_HEADER_BYTES, infer_magic_signature}
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::mime::guess_static_mime_type;
 use crate::tags::{FilterCriteria, TagRegistry};
+use crate::tree_magic::{
+    TreeMagicStatus, classify_tree_magic_buffer, tree_magic_stage_outcome, tree_magic_status,
+};
 
-/// Built-in native classification backend variants (#112, #810, #811).
+/// Built-in native classification backend variants (#112, #810, #811, #813).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ClassifierKind {
     /// Default `identify` + shebang + `mimetypes` enrichment backend.
@@ -23,6 +26,8 @@ pub enum ClassifierKind {
     Identify,
     /// Rapid magic-number header signature backend via `infer` (#811).
     Infer,
+    /// Optional subclass-aware `FreeDesktop` MIME hierarchy backend via `tree_magic_mini` (#813).
+    TreeMagic,
     /// Zero-content-I/O extension lookup mirroring Python's `mimetypes` module.
     Mimetypes,
     /// Zero-I/O deterministic compile-time extension lookup via `mime_guess` (#810).
@@ -36,6 +41,9 @@ impl ClassifierKind {
         match name.trim().to_ascii_lowercase().as_str() {
             "identify" => Some(Self::Identify),
             "infer" => Some(Self::Infer),
+            "tree_magic" | "tree-magic" | "tree_magic_mini" | "tree-magic-mini" => {
+                Some(Self::TreeMagic)
+            }
             "mimetypes" => Some(Self::Mimetypes),
             "mime_guess" | "mime-guess" => Some(Self::MimeGuess),
             _ => None,
@@ -47,6 +55,8 @@ impl ClassifierKind {
 #[must_use]
 pub fn chain_uses_python_mimetypes(chain: &[ClassifierKind]) -> bool {
     chain.is_empty()
+        || (chain == [ClassifierKind::TreeMagic]
+            && !matches!(tree_magic_status(), TreeMagicStatus::Active(_)))
         || chain
             .iter()
             .any(|k| matches!(k, ClassifierKind::Identify | ClassifierKind::Mimetypes))
@@ -138,6 +148,31 @@ fn run_infer_stage(
     Some(infer_stage_outcome(
         mt,
         ext,
+        state.exists && state.is_file,
+        &state.symlink,
+        state.is_executable,
+        pathext_upper.is_some(),
+    ))
+}
+
+fn run_tree_magic_stage(
+    input: &RawClassifyInput,
+    state: &mut ChainEntryState,
+    header_limit: usize,
+    pathext_upper: Option<&[String]>,
+    tree_magic_active: bool,
+) -> Option<(BTreeSet<String>, Option<String>, Option<String>)> {
+    if !tree_magic_active {
+        return None;
+    }
+    state.ensure_header(header_limit, input, pathext_upper);
+    let (mt, ancestors) = state
+        .header_bytes()
+        .filter(|_| state.is_file)
+        .and_then(classify_tree_magic_buffer)?;
+    Some(tree_magic_stage_outcome(
+        &mt,
+        &ancestors,
         state.exists && state.is_file,
         &state.symlink,
         state.is_executable,
@@ -252,12 +287,17 @@ pub fn classify_chain_nogil(
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
     let mut state = ChainEntryState::from_input(input, pathext_upper);
-    let active_chain = if chain.is_empty() {
-        &[ClassifierKind::Identify][..]
-    } else {
-        chain
-    };
-    let header_limit = if active_chain.contains(&ClassifierKind::Infer) {
+    let tree_magic_active = matches!(tree_magic_status(), TreeMagicStatus::Active(_));
+    let active_chain =
+        if chain.is_empty() || (chain == [ClassifierKind::TreeMagic] && !tree_magic_active) {
+            &[ClassifierKind::Identify][..]
+        } else {
+            chain
+        };
+    let header_limit = if active_chain.iter().any(|k| {
+        matches!(k, ClassifierKind::Infer)
+            || (tree_magic_active && matches!(k, ClassifierKind::TreeMagic))
+    }) {
         INFER_HEADER_BYTES
     } else {
         MAX_HEADER_BYTES
@@ -302,6 +342,18 @@ pub fn classify_chain_nogil(
             }
             ClassifierKind::Infer => {
                 if let Some(res) = run_infer_stage(input, &mut state, header_limit, pathext_upper) {
+                    matched_result = Some(res);
+                    break;
+                }
+            }
+            ClassifierKind::TreeMagic => {
+                if let Some(res) = run_tree_magic_stage(
+                    input,
+                    &mut state,
+                    header_limit,
+                    pathext_upper,
+                    tree_magic_active,
+                ) {
                     matched_result = Some(res);
                     break;
                 }

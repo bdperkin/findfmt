@@ -55,6 +55,7 @@ FUNCTIONAL_ORDER_MULTI_HOOK_REPOS: dict[str, list[tuple[str, str]]] = {
         ("cargo-check", ""),
         ("clippy", "cargo-clippy"),
         ("clippy", "cargo-clippy-all-targets"),
+        ("clippy", "cargo-clippy-features"),
     ],
     "https://github.com/djlint/djLint": [
         ("djlint-reformat-jinja", ""),

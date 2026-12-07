@@ -62,6 +62,25 @@ least one (`--no-all-tags` disables this requirement).
   rule). When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable
   (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to `filetype` when installed, or cleanly
   degrades to `identify` (standalone) / pass-through (chained) on zero-extra pure-Python installs.
+- `tree_magic` (aliases `tree-magic`, `tree_magic_mini`, `tree-magic-mini`; opt-in Cargo feature
+  `classifier-tree-magic`): Subclass-aware `FreeDesktop` `shared-mime-info` hierarchy backend powered in Rust
+  by `tree_magic_mini`. Walks the directed `MIME` subclass graph (for example, `text/plain` ->
+  `application/xml` -> `image/svg+xml` or `application/xhtml+xml`) across up to `8192` bytes from
+  `findfmt_rs`'s non-blocking `O_NONBLOCK` + `fstat` regular-file header read in native chains (or via
+  `GIL`-released `tree_magic_buffer_rs` in mixed chains). Sets `FileInfo.mime_type` to the most specific
+  matched subtype and enriches `tags` with structural tags (`file`, `executable`/`non-executable`, `symlink`),
+  `text` (when the matched `MIME` or any ancestor has `text/*` lineage) or `binary`, `mime:<detected>`,
+  ancestor `mime:<parent>` tags (such as `mime:application/xml` and `mime:text/plain` for `SVG`/`XHTML`), and
+  primary media tags (`shebang=None`), while treating generic base fallbacks (`text/plain`,
+  `application/octet-stream`) as unmatched so plain-text source files and unrecognized binaries fall through
+  to downstream stages (`--classifier tree_magic,infer,identify`). Loads the host's `FreeDesktop`
+  `shared-mime-info` database at runtime from `TREE_MAGIC_DIR` or `XDG` data directories
+  (`/usr/local/share/mime`, `/usr/share/mime`, `$XDG_DATA_HOME/mime`, and `/opt/homebrew/share/mime` on macOS)
+  so default `MIT` wheels never bundle the `GPL-2.0-or-later` `tree_magic_db` crate. When
+  `classifier-tree-magic` is not compiled in, `FINDFMT_NO_EXTENSIONS=1` is set, or no valid host
+  `shared-mime-info` database is present (common on Windows and vanilla macOS), `findfmt` emits a localized
+  warning to `stderr` (and reports status in `findfmt --diagnostics`), falling back to `identify` when
+  standalone or skipping to the next stage in chains.
 - `mimetypes`: Zero-content-I/O extension lookup backed by Python's standard library `mimetypes` database
   (mirrored into GIL-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
   fallback mode). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`) alongside
@@ -92,12 +111,12 @@ least one (`--no-all-tags` disables this requirement).
   archive tags instead of inner container tags.
 
 ```{warning}
-**`mime_guess`, `infer`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
+**`mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
 1. **Discovery metadata vs. untrusted upload validation**: Classifier outputs are intended for file discovery
    and are not a security boundary for untrusted uploads. `mime_guess` and `mimetypes` never inspect file bytes
    (so an executable renamed to `.jpg` resolves as `image/jpeg`, and an extension-first chain such as
-   `mime_guess,infer` stops before `infer` runs), standalone `infer` degrades to `identify` on zero-extra
-   pure-Python installs, and leading magic bytes do not validate full file payloads. Validate untrusted inputs
+   `mime_guess,infer` stops before `infer` runs), standalone `infer` and `tree_magic` degrade to `identify` when
+   unavailable, and leading magic bytes do not validate full file payloads. Validate untrusted inputs
    with dedicated format parsers.
 2. **Static determinism vs. OS-registry overrides (`mime_guess` vs. `mimetypes`)**: Rust `mime_guess` uses a
    fixed compile-time lookup table that guarantees identical mappings across Linux, macOS, and Windows, so
@@ -107,24 +126,32 @@ least one (`--no-all-tags` disables this requirement).
    and Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()` registrations
    (native traversal snapshots these mappings when its iterator initializes, so registrations made afterward
    apply to subsequent traversals rather than the active traversal).
-3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `infer`, `mimetypes`, `filetype`, &
-   `puremagic`)**: None of `mime_guess`, `infer`, `mimetypes`, `filetype`, or `puremagic` extracts `#!` shebang
-   interpreter lines directly (`shebang=None`, except when standalone `infer` degrades to `identify` on
-   zero-extra pure-Python installs). Use default `identify` when `#!` interpreter extraction and `identify`
+3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `infer`, `tree_magic`, `mimetypes`,
+   `filetype`, & `puremagic`)**: None of `mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, or
+   `puremagic` extracts `#!` shebang interpreter lines directly (`shebang=None`, except when standalone `infer`
+   or `tree_magic` degrades to `identify`). Use default `identify` when `#!` interpreter extraction and `identify`
    language tags are required across every plain-text file, or `--classifier infer,identify` to pair binary
    magic-number detection with `identify` fallthrough on plain-text files without `HTML`/`XML` magic headers:
    any stage matched earlier in a chain short-circuits before `identify` runs (for example, `infer` matches
-   leading `HTML`/`XML` signatures directly, `mime_guess,infer,identify` resolves known extensions like `.py` in
+   leading `HTML`/`XML` signatures directly, host `shared-mime-info` rules in `tree_magic` match `#!` script
+   magic headers with `shebang=None`, `mime_guess,infer,identify` resolves known extensions like `.py` in
    `mime_guess` with `shebang=None`, and `puremagic`'s default text/`JSON`/Python deep scanners match text
    streams unless `PUREMAGIC_DEEPSCAN=0` is set).
-4. **Shallow header envelopes vs. deep container scanning (`infer` & `filetype` vs. `puremagic`)**: Both native
-   Rust `infer` (`GIL`-free, built into all compiled wheels) and optional pure-Python `filetype` (`GIL`-bound
-   compatibility backend for `FINDFMT_NO_EXTENSIONS=1` / pure-Python wheels) inspect at most `8192` leading
-   header bytes, so subtype detection depends on fixed-offset signatures inside the inspected header and
-   archive-wrapped formats without leading subtype bytes stop at generic container envelopes (`ZIP` for
-   `.docx`/`.xlsx`/`.pptx`/`.jar`) rather than parsing archive directories (covered in pure Python by
+4. **Shallow header envelopes vs. deep container scanning (`infer`, `tree_magic`, & `filetype` vs.
+   `puremagic`)**: Native Rust `infer`, opt-in `tree_magic`, and optional pure-Python `filetype` inspect at most
+   `8192` leading header bytes, so subtype detection depends on fixed-offset signatures inside the inspected
+   header and archive-wrapped formats without leading subtype bytes stop at generic container envelopes (`ZIP`
+   for `.docx`/`.xlsx`/`.pptx`/`.jar`) rather than parsing archive directories (covered in pure Python by
    `puremagic` on Python `>=3.12` at higher per-file `I/O` cost, with `GIL`-free Rust `file-format` /
    `mimetype-detector` counterparts planned in [#812](https://github.com/bdperkin/findfmt/issues/812)).
+5. **Host `FreeDesktop` database & `GPL` licensing boundary (`tree_magic`)**: `tree_magic_mini` splits the
+   compiled `FreeDesktop` magic database into a separate `GPL-2.0-or-later` crate (`tree_magic_db`, enabled via
+   `tree_magic_mini/with-gpl-data`). Because `findfmt` is distributed under the `MIT` license and enforces a
+   permissive-only dependency policy (`findfmt_rs/deny.toml`), `findfmt` never enables `with-gpl-data` or
+   bundles `tree_magic_db` into wheels; instead, source builds opting into
+   `--features classifier-tree-magic` load host `shared-mime-info` files dynamically at runtime (any downstream
+   distributor who patches in `tree_magic_db` assumes `GPL-2.0-or-later` copyleft obligations for the resulting
+   binary).
 ```
 
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or

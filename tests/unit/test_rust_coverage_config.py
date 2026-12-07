@@ -223,7 +223,7 @@ def test_collect_rust_coverage_pipeline_and_failure_modes(
     with patch("tools.rust_coverage.subprocess.run", side_effect=fake_run):
         assert main(["--output-path", str(lcov_out), "--pytest-cov"]) == 0
 
-    assert len(recorded_cmds) == 7
+    assert len(recorded_cmds) == 8
     pytest_cmd = next(c for c in recorded_cmds if "pytest" in c)
     assert "--no-cov" not in pytest_cmd
     normalized = lcov_out.read_text(encoding="utf-8")
@@ -242,7 +242,7 @@ def test_collect_rust_coverage_pipeline_and_failure_modes(
     with patch("tools.rust_coverage.subprocess.run", side_effect=fake_run):
         assert collect_rust_coverage(output_path=str(lcov_out), pytest_mode="skip") == 0
 
-    assert len(recorded_cmds) == 5
+    assert len(recorded_cmds) == 6
     assert not any("maturin" in c for c in recorded_cmds)
 
     assert verify_lcov_line_coverage(tmp_path / "missing.info", 100.0) == 1

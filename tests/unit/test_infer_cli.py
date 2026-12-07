@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -138,7 +139,7 @@ def test_infer_zstd_skippable_frame_and_mixed_chain_panic_recovery(
         raise ValueError(msg)
 
     with monkeypatch.context() as mp:
-        mp.setattr(core, "_get_rust_infer", lambda: _panicking_infer)
+        mp.setattr(core, "_get_rust_ext", lambda: SimpleNamespace(infer_buffer_rs=_panicking_infer))
         recovered = core.classify_file(
             second_png,
             classifiers="infer",
@@ -158,7 +159,7 @@ def test_infer_zstd_skippable_frame_and_mixed_chain_panic_recovery(
         assert sorted(item.relative_path.name for item in walk_recovered) == ["crafted.bin", "valid.txt"]
 
     with monkeypatch.context() as mp:
-        mp.setattr(core, "_get_rust_infer", lambda: _raising_infer)
+        mp.setattr(core, "_get_rust_ext", lambda: SimpleNamespace(infer_buffer_rs=_raising_infer))
         with pytest.raises(ValueError, match="non-panic failure"):
             core.classify_file(
                 second_png,

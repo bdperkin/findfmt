@@ -257,7 +257,7 @@ repos:
           - src
           - tools
 
-  # Rust Cargo formatter, locked compiler check, and dual-target Clippy lints
+  # Rust Cargo formatter, locked compiler check, and multi-target Clippy lints
   - repo: https://github.com/doublify/pre-commit-rust
     rev: v1.0
     hooks:
@@ -272,8 +272,7 @@ repos:
           - toml
         pass_filenames: false  # cargo fmt formats the entire crate via --manifest-path
         args:
-          - --manifest-path
-          - findfmt_rs/Cargo.toml
+          - --manifest-path=findfmt_rs/Cargo.toml
       - id: cargo-check
         name: cargo-check (Rust compiler check)
         files: ^findfmt_rs/
@@ -283,8 +282,7 @@ repos:
           - rust
           - toml
         args:
-          - --manifest-path
-          - findfmt_rs/Cargo.toml
+          - --manifest-path=findfmt_rs/Cargo.toml
           - --locked
       - id: clippy
         alias: cargo-clippy
@@ -296,13 +294,11 @@ repos:
           - rust
           - toml
         args:
-          - --manifest-path
-          - findfmt_rs/Cargo.toml
+          - --manifest-path=findfmt_rs/Cargo.toml
           - --locked
           - --lib  # Lint PyO3 cdylib/extension-module target with default features
           - --
-          - -D
-          - warnings
+          - -Dwarnings
       - id: clippy
         alias: cargo-clippy-all-targets
         name: cargo-clippy (all targets)
@@ -313,14 +309,29 @@ repos:
           - rust
           - toml
         args:
-          - --manifest-path
-          - findfmt_rs/Cargo.toml
+          - --manifest-path=findfmt_rs/Cargo.toml
           - --locked
           - --no-default-features  # Disable extension-module so unit/proptest test binaries link
           - --all-targets
           - --
-          - -D
-          - warnings
+          - -Dwarnings
+      - id: clippy
+        alias: cargo-clippy-features
+        name: cargo-clippy (optional features)
+        files: ^findfmt_rs/
+        types:
+          - file
+        types_or:
+          - rust
+          - toml
+        args:
+          - --manifest-path=findfmt_rs/Cargo.toml
+          - --locked
+          - --no-default-features
+          - --features=classifier-tree-magic
+          - --all-targets
+          - --
+          - -Dwarnings
 
   # Auto-format YAML configuration and workflow files (runs before yamllint)
   - repo: https://github.com/lyz-code/yamlfix

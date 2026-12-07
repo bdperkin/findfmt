@@ -113,6 +113,8 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
         "rust_ext_version": "str",
         "guess_mime_rs": "str | None",
         "infer_buffer_rs": "tuple[str, str] | None",
+        "tree_magic_status_rs": "tuple[str, str | None]",
+        "tree_magic_buffer_rs": "tuple[str, list[str]] | None",
         "find_files_rs": "Iterator[FileInfo]",
         "find_files": "Iterator[FileInfo]",
         "classify_file_rs": "FileInfo",
@@ -133,6 +135,8 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
     assert rust_ext.rust_ext_version() == cargo_version
     assert callable(rust_ext.guess_mime_rs)
     assert callable(rust_ext.infer_buffer_rs)
+    assert callable(rust_ext.tree_magic_status_rs)
+    assert callable(rust_ext.tree_magic_buffer_rs)
     assert callable(rust_ext.find_files_rs)
     assert callable(rust_ext.find_files)
     assert callable(rust_ext.classify_file_rs)

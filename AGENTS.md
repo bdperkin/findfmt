@@ -23,9 +23,10 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   strict PEP 484 type stubs, `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets
   (`findfmt_rs/fuzz/`), formatting and complexity configurations (`rustfmt.toml`, `clippy.toml`), and Cargo
   license and supply chain configuration files (`deny.toml`, `about.toml`).
-- `src/findfmt/core.py` & `src/findfmt/_fallback.py`: Unified runtime dispatch gateway and pure-Python
-  fallback module. Honors `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException`
-  cleanly to the pure-Python traversal and classification engines.
+- `src/findfmt/core.py`, `src/findfmt/_native_hooks.py`, & `src/findfmt/_fallback.py`: Unified runtime
+  dispatch gateway, native classifier hook lifetime management, and pure-Python fallback module. Honors
+  `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException` cleanly to the
+  pure-Python traversal and classification engines.
 - `src/findfmt/cli/`: Command-line interface powered by `Typer` and `Rich`:
   - `main.py`: Primary `Typer` application (`app`) and CLI invocation entry point.
   - `options.py`: CLI option declarations (`--hidden`, `--tag`, `--list-tags`, `--format`, etc.).
@@ -38,8 +39,8 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
     signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean teardown).
   - `entrypoints.py`: Specialized CLI wrapper commands (`findfiles`, `findfilefmt`, `findfilemime`,
     `findfmt0`, `findshebang`, `findsummary`).
-  - `diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics, summary frequency tables, and
-    terminal sanitization.
+  - `diagnostics.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics,
+    optional backend availability/fallback warnings, summary frequency tables, and terminal sanitization.
 - `src/findfmt/traversal/`: Directory walking and filtering engine:
   - `engine.py`: Core traversal loop yielding matched `FileInfo` records.
   - `ignore.py`: Hierarchical `.gitignore`, `.git/info/exclude`, and global ignore evaluation via `pathspec`.
@@ -48,10 +49,11 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   - `boundaries.py`, `devices.py`, `symlinks.py`, `sorting.py`: Depth limits (`-L`), `--filelimit`,
     single-filesystem confinement (`-x`), symlink loop detection (`-l`), and deterministic sorting.
 - `src/findfmt/classifier.py` & `src/findfmt/classifiers/`: File content inspection, extension/filename
-  lookup, magic-byte sniffing, shebang interpreter extraction, `identify`, `mime_guess`, `infer`, `mimetypes`,
-  and optional `filetype` / `puremagic` backend priority chains, and Tier 4 custom classifier registration
-  (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`, `mimetypes_backend.py`,
-  `filetype_backend.py`, `puremagic_backend.py`, `_puremagic_scan.py`, `_inspection.py`).
+  lookup, magic-byte sniffing, shebang interpreter extraction, `identify`, `mime_guess`, `infer`, `tree_magic`
+  (`tree_magic_mini`), `mimetypes`, and optional `filetype` / `puremagic` backend priority chains, and Tier 4
+  custom classifier registration (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`,
+  `tree_magic_backend.py`, `mimetypes_backend.py`, `filetype_backend.py`, `puremagic_backend.py`,
+  `_puremagic_scan.py`, `_inspection.py`).
 - `src/findfmt/formatters/`: Pluggable output serializers (`base.py`, `text.py`, `delimited.py`,
   `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`, `xml_formatter.py`, `badges.py`,
   `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`,

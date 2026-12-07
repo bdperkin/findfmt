@@ -22,7 +22,8 @@
     "INFER": "infer",
     "MIMETYPES": "mimetypes",
     "MIME_GUESS": "mime_guess",
-    "PUREMAGIC": "puremagic"
+    "PUREMAGIC": "puremagic",
+    "TREE_MAGIC": "tree_magic"
    }
   },
   "ClassifierContext": {
@@ -485,7 +486,8 @@
     "INFER": "infer",
     "MIMETYPES": "mimetypes",
     "MIME_GUESS": "mime_guess",
-    "PUREMAGIC": "puremagic"
+    "PUREMAGIC": "puremagic",
+    "TREE_MAGIC": "tree_magic"
    }
   },
   "ClassifierContext": {
@@ -530,6 +532,10 @@
    "kind": "data",
    "type": "tuple"
   },
+  "TREE_MAGIC_HEADER_BYTES": {
+   "kind": "data",
+   "type": "int"
+  },
   "adjust_nt_tags": {
    "kind": "function",
    "signature": "(tags: 'set[str]', *, is_executable: 'bool') -> 'None'"
@@ -551,6 +557,10 @@
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
   "classify_with_puremagic": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "classify_with_tree_magic": {
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
@@ -730,7 +740,8 @@
     "INFER": "infer",
     "MIMETYPES": "mimetypes",
     "MIME_GUESS": "mime_guess",
-    "PUREMAGIC": "puremagic"
+    "PUREMAGIC": "puremagic",
+    "TREE_MAGIC": "tree_magic"
    }
   },
   "ClassifierContext": {
@@ -838,6 +849,24 @@
   "unregister_classifier": {
    "kind": "function",
    "signature": "(name: 'str') -> 'bool'"
+  }
+ },
+ "findfmt.classifiers.tree_magic_backend": {
+  "ACTIVE_RUST_TREE_MAGIC": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
+  "TREE_MAGIC_HEADER_BYTES": {
+   "kind": "data",
+   "type": "int"
+  },
+  "TreeMagicStatusCode": {
+   "kind": "type alias",
+   "value": "typing.Literal['active', 'missing_db', 'not_compiled', 'disabled']"
+  },
+  "classify_with_tree_magic": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   }
  },
  "findfmt.cli": {
@@ -2108,6 +2137,10 @@
   "get_active_backend": {
    "kind": "function",
    "signature": "() -> \"Literal['rust', 'python']\""
+  },
+  "get_tree_magic_status": {
+   "kind": "function",
+   "signature": "() -> 'tuple[TreeMagicStatusCode, str | None]'"
   },
   "is_rust_backend_active": {
    "kind": "function",

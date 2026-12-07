@@ -239,6 +239,19 @@ def collect_rust_coverage(
             "Run Instrumented Rust Unit & Proptest Suites",
             ("cargo", "test", "--manifest-path", manifest_path, "--locked", "--no-default-features"),
         ),
+        (
+            "Run Instrumented Rust Optional-Feature Suites",
+            (
+                "cargo",
+                "test",
+                "--manifest-path",
+                manifest_path,
+                "--locked",
+                "--no-default-features",
+                "--features",
+                "classifier-tree-magic",
+            ),
+        ),
     ]
     if pytest_mode != "skip":
         pytest_cmd: tuple[str, ...] = (

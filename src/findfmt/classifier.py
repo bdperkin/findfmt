@@ -43,6 +43,7 @@ from findfmt.classifiers.registry import (
     get_custom_classifier,
     normalize_classifier_chain,
 )
+from findfmt.classifiers.tree_magic_backend import classify_with_tree_magic
 from findfmt.metadata import extract_metadata
 from findfmt.models import FileInfo
 
@@ -125,6 +126,7 @@ _PURE_CTX_STAGES = {
 }
 _HEADER_CTX_STAGES = {
     ClassifierBackend.INFER.value: classify_with_infer,
+    ClassifierBackend.TREE_MAGIC.value: classify_with_tree_magic,
     ClassifierBackend.FILETYPE.value: classify_with_filetype,
 }
 

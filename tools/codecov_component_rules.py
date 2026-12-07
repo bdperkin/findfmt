@@ -36,6 +36,7 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "__init__.py": "py_core",
     "__main__.py": "py_cli",
     "_fallback.py": "py_core",
+    "_native_hooks.py": "py_core",
     "classifier.py": "py_classifier",
     "core.py": "py_core",
     "diagnostics.py": "py_cli",
@@ -49,7 +50,7 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "terminal.py": "py_cli",
 }
 _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("classifier", "header", "metadata", "mime", "shebang", "tags"), "rs_classifier"),
+    (("classifier", "header", "metadata", "mime", "shebang", "tags", "tree_magic"), "rs_classifier"),
     (("fuzz_entrypoints", "lib", "py_bridge", "py_paths"), "rs_core"),
     (("gitignore", "glob_", "ignore_stack", "patterns"), "rs_glob"),
     (("py_walker", "sorting", "walker"), "rs_walker"),
