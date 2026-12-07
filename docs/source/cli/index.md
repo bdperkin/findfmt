@@ -48,17 +48,20 @@ least one (`--no-all-tags` disables this requirement).
   standard library `mimetypes` backend (`src/findfmt/_fallback.py`).
 - `infer`: Rapid zero-`C`-dependency magic-number signature backend powered natively in Rust
   (`findfmt._rust_ext`) by the `infer` crate (`32,028 files/s` vs. `8,050 files/s` for pure-Python `filetype`
-  on the `8,101`-file medium streaming tag benchmark — a **3.98x** speedup). Inspects up to `8192` bytes from
-  `findfmt_rs`'s single `GIL`-released non-blocking `O_NONBLOCK` + `fstat` regular-file header read (never
-  blocking on `FIFO` pipes, making zero `FFI` calls to Python's `mimetypes._db`, and sharing that single
-  cached header read with `identify` when `infer` misses on plain-text files in chains such as
-  `--classifier infer,identify` or `--classifier mime_guess,infer,identify`). Emits structural tags (`file`,
-  `executable`/`non-executable`, `symlink`), `binary` (or `text` for `text/*` signatures such as
-  `HTML`/`XML`), the matched format extension tag (such as `png`, `pdf`, `zip`, or `wasm`), `mime:<type>`, and
-  the top-level media tag (`shebang=None`; `#!` scripts pass through to `identify` so non-shell interpreters
-  are never mislabeled as `sh`). When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or
-  unavailable (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to `filetype` when installed,
-  or cleanly degrades to `identify` (standalone) / pass-through (chained) on zero-extra pure-Python installs.
+  on the `8,101`-file medium streaming tag benchmark — a **3.98x** speedup). In native built-in chains,
+  inspects up to `8192` bytes from `findfmt_rs`'s single `GIL`-released non-blocking `O_NONBLOCK` + `fstat`
+  regular-file header read (never blocking on `FIFO` pipes, making zero `FFI` calls to Python's
+  `mimetypes._db`, and sharing that single cached header read with `identify` when `infer` misses on
+  plain-text files in chains such as `--classifier infer,identify` or
+  `--classifier mime_guess,infer,identify`; in mixed chains with Python-only classifiers or custom hooks,
+  Python reads the bounded header and delegates signature matching to `GIL`-released `infer_buffer_rs`). Emits
+  structural tags (`file`, `executable`/`non-executable`, `symlink`), `binary` (or `text` for `text/*`
+  signatures such as `HTML`/`XML`), the matched format extension tag (such as `png`, `pdf`, `zip`, or `wasm`),
+  `mime:<type>`, and the top-level media tag (`shebang=None`; in chains followed by `identify` such as
+  `infer,identify`, unmatched `#!` scripts fall through to `identify` rather than matching `infer`'s `sh`
+  rule). When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable
+  (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to `filetype` when installed, or cleanly
+  degrades to `identify` (standalone) / pass-through (chained) on zero-extra pure-Python installs.
 - `mimetypes`: Zero-content-I/O extension lookup backed by Python's standard library `mimetypes` database
   (mirrored into GIL-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
   fallback mode). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`) alongside
@@ -106,7 +109,8 @@ least one (`--no-all-tags` disables this requirement).
    apply to subsequent traversals rather than the active traversal).
 3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `infer`, `mimetypes`, `filetype`, &
    `puremagic`)**: None of `mime_guess`, `infer`, `mimetypes`, `filetype`, or `puremagic` extracts `#!` shebang
-   interpreter lines (`shebang=None`). Use default `identify` when `#!` interpreter extraction and `identify`
+   interpreter lines directly (`shebang=None`, except when standalone `infer` degrades to `identify` on
+   zero-extra pure-Python installs). Use default `identify` when `#!` interpreter extraction and `identify`
    language tags are required across every plain-text file, or `--classifier infer,identify` to pair binary
    magic-number detection with `identify` fallthrough on plain-text files without `HTML`/`XML` magic headers:
    any stage matched earlier in a chain short-circuits before `identify` runs (for example, `infer` matches

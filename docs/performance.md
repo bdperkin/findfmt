@@ -348,10 +348,13 @@ while falling back cleanly to `mimetypes` when `FINDFMT_NO_EXTENSIONS=1` is set.
 
 ### 6.5. Tier 2 Magic-Number Header Classifier Comparison (`infer` vs. `filetype`)
 
-Subprocess-isolated release-profile measurements on the Standard Medium tier augmented with `200` binary `PNG`
-assets (`8,101` matched files, `--format text --list-tags --runs 5 --warmup 2`, CPython `3.14`, Linux
-`x86_64`) compare native Rust `infer` (`#811`) against pure-Python `filetype` (`#113`), default `identify`,
-and the three-tier `mime_guess,infer,identify` pipeline:
+Subprocess-isolated release-profile measurements on the Standard Medium tier
+(`generate_dataset(root, tier="medium", topology="standard", seed=42)` yielding `7,901` matched files across
+`pkg_00`–`pkg_59`) augmented with `200` valid `1x1` `PNG` files (`img_000.png`–`img_199.png` distributed
+evenly across `pkg_00`–`pkg_59`, `8,101` total matched files, measured via
+`uv run python tools/benchmark.py --target-dir <dir> --format text --list-tags --runs 5 --warmup 2` on CPython
+`3.14`, Linux `x86_64`) compare native Rust `infer` (`#811`) against pure-Python `filetype` (`#113`), default
+`identify`, and the three-tier `mime_guess,infer,identify` pipeline:
 
 | Classifier (`--classifier`)     | Execution Backend | Matched Files | Duration   | Throughput (files/s) | TTFR Latency | Peak RSS |
 | :------------------------------ | :---------------- | :------------ | :--------- | :------------------- | :----------- | :------- |

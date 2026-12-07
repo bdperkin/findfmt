@@ -11,7 +11,9 @@ from typer.testing import CliRunner
 import findfmt
 from findfmt import (
     ClassificationOutcome,
+    TraversalConfig,
     clear_classifiers,
+    core,
     register_classifier,
 )
 from findfmt.classifiers import is_filetype_installed
@@ -105,3 +107,72 @@ def test_infer_pure_python_fallback_with_and_without_filetype_and_cli(
     fb_miss = findfmt.classify_file(py_script, classifiers=("infer", "miss_always"))
     assert fb_miss.mime_type is None
     assert "file" in fb_miss.tags
+
+
+def test_infer_zstd_skippable_frame_and_mixed_chain_panic_recovery(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify crafted Zstd skippable frames and mixed-chain Rust hook panic recovery (#811)."""
+    zstd_skip = tmp_path / "crafted.bin"
+    zstd_skip.write_bytes(b"\x50\x2a\x4d\x18\xff\xff\xff\xff")
+    second_png = tmp_path / "valid.txt"
+    second_png.write_bytes(PNG_BYTES)
+
+    info_zst = findfmt.classify_file(
+        zstd_skip,
+        classifiers="infer",
+        custom_classifier=lambda _ctx: None,
+    )
+    assert info_zst.mime_type is None
+    assert "file" in info_zst.tags
+
+    fake_panic_cls = type("PanicException", (BaseException,), {"__module__": "pyo3_runtime"})
+
+    def _panicking_infer(_buf: bytes) -> tuple[str, str] | None:
+        msg = "panic"
+        raise fake_panic_cls(msg)
+
+    def _raising_infer(_buf: bytes) -> tuple[str, str] | None:
+        msg = "non-panic failure"
+        raise ValueError(msg)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(core, "_get_rust_infer", lambda: _panicking_infer)
+        recovered = core.classify_file(
+            second_png,
+            classifiers="infer",
+            custom_classifier=lambda _ctx: None,
+        )
+        assert recovered.mime_type == "image/png"
+
+        walk_recovered = list(
+            core.find_files(
+                TraversalConfig(
+                    root_paths=(tmp_path,),
+                    classifiers=("infer",),
+                    custom_classifier=lambda _ctx: None,
+                ),
+            ),
+        )
+        assert sorted(item.relative_path.name for item in walk_recovered) == ["crafted.bin", "valid.txt"]
+
+    with monkeypatch.context() as mp:
+        mp.setattr(core, "_get_rust_infer", lambda: _raising_infer)
+        with pytest.raises(ValueError, match="non-panic failure"):
+            core.classify_file(
+                second_png,
+                classifiers="infer",
+                custom_classifier=lambda _ctx: None,
+            )
+
+        with pytest.raises(ValueError, match="non-panic failure"):
+            list(
+                core.find_files(
+                    TraversalConfig(
+                        root_paths=(tmp_path,),
+                        classifiers=("infer",),
+                        custom_classifier=lambda _ctx: None,
+                    ),
+                ),
+            )

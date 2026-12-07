@@ -6,6 +6,7 @@ import importlib
 import os
 from collections import Counter
 from contextlib import contextmanager
+from functools import partial
 from typing import TYPE_CHECKING, Literal, cast
 
 from findfmt import _fallback
@@ -134,6 +135,24 @@ def _get_rust_ext_for_chain(
     return _get_rust_ext()
 
 
+def _invoke_with_scoped_hooks(
+    run_fallback: Callable[[], FileInfo],
+    *,
+    panicked: bool,
+) -> FileInfo:
+    """Execute ``run_fallback`` with scoped Rust hooks, retrying cleanly if a hook panics."""
+    if not panicked:
+        try:
+            with _scoped_rust_hooks(_get_rust_mime_guess(), _get_rust_infer()):
+                return run_fallback()
+        except BaseException as exc:
+            if not _is_rust_panic(exc):
+                raise
+
+    with _scoped_rust_hooks(None, None):
+        return run_fallback()
+
+
 def classify_file(  # noqa: PLR0913 - public API signature parity
     path: Path,
     root_path: Path | None = None,
@@ -175,11 +194,9 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
 
             panicked = True
 
-    with _scoped_rust_hooks(
-        None if panicked else _get_rust_mime_guess(),
-        None if panicked else _get_rust_infer(),
-    ):
-        return _fallback.classify_file(
+    return _invoke_with_scoped_hooks(
+        partial(
+            _fallback.classify_file,
             path,
             root_path,
             prefix,
@@ -188,7 +205,9 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
             follow_symlinks=follow_symlinks,
             classifiers=chain,
             custom_classifier=custom_classifier,
-        )
+        ),
+        panicked=panicked,
+    )
 
 
 def _classify_traversal_batch(
@@ -226,28 +245,6 @@ def _classify_traversal_batch(
         return None
 
 
-def _iter_fallback_with_hooks(
-    config: TraversalConfig,
-    on_error: Callable[[OSError], None] | None,
-    hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
-    mime_hook: Callable[[str], str | None] | None = None,
-    infer_hook: Callable[[bytes], tuple[str, str] | None] | None = None,
-) -> Iterator[FileInfo]:
-    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
-    fallback_iter = _fallback.find_files(config, on_error=on_error)
-    while True:
-        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
-        try:
-            with _scoped_rust_hooks(mime_hook, infer_hook):
-                item = next(fallback_iter)
-        except StopIteration:
-            return
-        finally:
-            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
-
-        yield item
-
-
 def _replay_after_panic(
     config: TraversalConfig,
     on_error: Callable[[OSError], None] | None,
@@ -260,6 +257,36 @@ def _replay_after_panic(
             remaining_skips[key] -= 1
         else:
             yield file_info
+
+
+def _iter_fallback_with_hooks(
+    config: TraversalConfig,
+    on_error: Callable[[OSError], None] | None,
+    hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
+    mime_hook: Callable[[str], str | None] | None = None,
+    infer_hook: Callable[[bytes], tuple[str, str] | None] | None = None,
+) -> Iterator[FileInfo]:
+    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
+    remaining_skips: Counter[tuple[Path, Path]] = Counter()
+    fallback_iter = _fallback.find_files(config, on_error=on_error)
+    while True:
+        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
+        try:
+            with _scoped_rust_hooks(mime_hook, infer_hook):
+                item = next(fallback_iter)
+        except StopIteration:
+            return
+        except BaseException as exc:
+            if not _is_rust_panic(exc):
+                raise
+
+            yield from _replay_after_panic(config, on_error, remaining_skips)
+            return
+        finally:
+            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
+
+        remaining_skips[(item.path, item.relative_path)] += 1
+        yield item
 
 
 def find_files(

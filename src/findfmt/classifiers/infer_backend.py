@@ -56,7 +56,13 @@ def resolve_effective_chain(chain: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def classify_with_infer(ctx: ClassifierContext) -> ClassificationOutcome:
-    """Classify ``ctx`` via native ``infer`` when active, falling back to ``filetype`` (#811)."""
+    """Classify ``ctx`` via native ``infer`` or ``filetype``, or pass unmatched (#811).
+
+    When neither ``findfmt._rust_ext`` nor ``filetype`` is active, standalone
+    ``('infer',)`` chains are substituted with ``('identify',)`` by
+    :func:`resolve_effective_chain`, while multi-stage chains pass unmatched
+    (``matched=False``) with structural tags.
+    """
     rust_hook = ACTIVE_RUST_INFER.get()
     if rust_hook is None:
         if is_filetype_installed():

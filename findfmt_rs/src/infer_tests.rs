@@ -34,6 +34,14 @@ fn infer_signature_and_kind_parsing() {
         Some(("text/html", "html"))
     );
     assert_eq!(infer_magic_signature(OLE2_HEADER), None);
+    assert_eq!(
+        infer_magic_signature(b"\x50\x2a\x4d\x18\xff\xff\xff\xff"),
+        None
+    );
+    assert_eq!(
+        infer_magic_signature(b"\x50\x2a\x4d\x18\x02\x00\x00\x00\xaa\xbb\x28\xb5\x2f\xfd"),
+        Some(("application/zstd", "zst"))
+    );
     assert_eq!(infer_magic_signature(b"plain ascii text\n"), None);
     assert_eq!(infer_magic_signature(b""), None);
 

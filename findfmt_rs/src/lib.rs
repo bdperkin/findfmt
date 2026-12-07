@@ -262,7 +262,11 @@ fn guess_mime_rs(path: &Bound<'_, PyString>) -> Option<&'static str> {
     mime::guess_static_mime_type(&path.to_string_lossy())
 }
 
-/// Match leading magic-number bytes via `infer`, returning `(mime_type, extension)` (#811).
+/// Match leading magic-number bytes via `infer` with the GIL released, returning
+/// `(mime_type, extension)` (#811).
+///
+/// Excludes `infer`'s two-byte `#!` (`text/x-shellscript`) and 8-byte `OLE2`
+/// (`\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1`) catch-alls, returning `None` for both.
 ///
 /// Args:
 ///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
@@ -270,8 +274,8 @@ fn guess_mime_rs(path: &Bound<'_, PyString>) -> Option<&'static str> {
 /// Returns:
 ///     `(mime_type, extension)` tuple when a signature matches, or `None`.
 #[pyfunction]
-fn infer_buffer_rs(data: &[u8]) -> Option<(&'static str, &'static str)> {
-    header::infer_magic_signature(data)
+fn infer_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(&'static str, &'static str)> {
+    py.detach(|| header::infer_magic_signature(data))
 }
 
 /// Native `PyO3` acceleration module for `findfmt` directory traversal and file classification.
