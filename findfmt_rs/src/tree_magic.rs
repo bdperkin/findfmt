@@ -295,11 +295,8 @@ pub(crate) mod imp {
     }
 
     fn read_db_regular_file(path: &Path) -> DbFileRead {
-        let Ok(sym_meta) = fs::symlink_metadata(path) else {
+        if fs::symlink_metadata(path).is_err() {
             return DbFileRead::Missing;
-        };
-        if !sym_meta.file_type().is_file() && !sym_meta.file_type().is_symlink() {
-            return DbFileRead::Invalid;
         }
         match crate::header::read_header_nonblocking(path, MAX_MIME_DB_FILE_BYTES) {
             Some(insp)

@@ -382,9 +382,6 @@ mod feature_enabled_tests {
 
         write_synthetic_mime_db(&nonreg_alias)?;
         fs::remove_file(nonreg_alias.join("aliases"))?;
-        #[cfg(unix)]
-        std::os::unix::fs::symlink(&*dir, nonreg_alias.join("aliases"))?;
-        #[cfg(not(unix))]
         fs::create_dir_all(nonreg_alias.join("aliases"))?;
         assert!(load_hierarchy_from_dirs(&[nonreg_alias]).is_none());
         Ok(())
