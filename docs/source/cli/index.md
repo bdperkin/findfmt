@@ -62,6 +62,22 @@ least one (`--no-all-tags` disables this requirement).
   rule). When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable
   (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to `filetype` when installed, or cleanly
   degrades to `identify` (standalone) / pass-through (chained) on zero-extra pure-Python installs.
+- `mimetype_detector` (alias `mimetype-detector`; default Cargo feature `classifier-mimetype-detector`):
+  Bounded `3072`-byte (`3 KiB`) header-tree `MIME` backend powered in Rust by zero-dependency
+  `mimetype-detector` (~570 formats). Reuses `findfmt_rs`'s non-blocking `O_NONBLOCK` + `fstat` regular-file
+  header read with the `GIL` released, strips `; charset=...` parameters, emits normalized extension tags,
+  `mime:<type>`, and parent `mime:<parent>` lineage tags (such as `mime:application/zip` for compact `.docx`),
+  and treats generic `text/plain` / `application/octet-stream` outputs as unmatched. Falls back to `puremagic`
+  when native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) and `puremagic` is installed on Python
+  `>=3.12`, or degrades cleanly to `identify` (standalone) / pass-through (chained).
+- `file_format` (alias `file-format`; default Cargo feature `classifier-file-format`): Deep container and
+  magic-signature backend powered in Rust by zero-dependency `file-format` (`reader-cfb`, `reader-ebml`,
+  `reader-exe`, `reader-mp4`, `reader-pdf`, `reader-txt`, `reader-xml`, `reader-zip`). Verifies regular-file
+  status via `O_NONBLOCK` + `fstat` before random-access container inspection with the `GIL` released,
+  accurately disambiguating `.docx` (even with `>3 KiB` leading entries), `.xlsx`, `.epub`, `.mkv`
+  (`Matroska`), `.pdf`, legacy `CFB` `.doc`/`.xls`, and generic `.zip` while treating generic `text/plain` /
+  `application/octet-stream` / empty outputs as unmatched and delegating to `puremagic` (or `identify` /
+  pass-through) when native extensions are inactive.
 - `tree_magic` (aliases `tree-magic`, `tree_magic_mini`, `tree-magic-mini`; opt-in Cargo feature
   `classifier-tree-magic`): Subclass-aware `FreeDesktop` `shared-mime-info` hierarchy backend powered in Rust
   by `tree_magic_mini`. Walks the directed `MIME` subclass graph (for example, `text/plain` ->
@@ -111,13 +127,13 @@ least one (`--no-all-tags` disables this requirement).
   archive tags instead of inner container tags.
 
 ```{warning}
-**`mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
+**`mime_guess`, `infer`, `mimetype_detector`, `file_format`, `tree_magic`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
 1. **Discovery metadata vs. untrusted upload validation**: Classifier outputs are intended for file discovery
    and are not a security boundary for untrusted uploads. `mime_guess` and `mimetypes` never inspect file bytes
    (so an executable renamed to `.jpg` resolves as `image/jpeg`, and an extension-first chain such as
-   `mime_guess,infer` stops before `infer` runs), standalone `infer` and `tree_magic` degrade to `identify` when
-   unavailable, and leading magic bytes do not validate full file payloads. Validate untrusted inputs
-   with dedicated format parsers.
+   `mime_guess,infer` stops before `infer` runs), standalone `infer`, `mimetype_detector`, `file_format`, and
+   `tree_magic` degrade to `identify` when unavailable, and leading magic bytes do not validate full file
+   payloads. Validate untrusted inputs with dedicated format parsers.
 2. **Static determinism vs. OS-registry overrides (`mime_guess` vs. `mimetypes`)**: Rust `mime_guess` uses a
    fixed compile-time lookup table that guarantees identical mappings across Linux, macOS, and Windows, so
    runtime `mimetypes.add_type()` calls in Python do not affect native `mime_guess` unless layered via a Tier 4
@@ -137,13 +153,16 @@ least one (`--no-all-tags` disables this requirement).
    magic headers with `shebang=None`, `mime_guess,infer,identify` resolves known extensions like `.py` in
    `mime_guess` with `shebang=None`, and `puremagic`'s default text/`JSON`/Python deep scanners match text
    streams unless `PUREMAGIC_DEEPSCAN=0` is set).
-4. **Shallow header envelopes vs. deep container scanning (`infer`, `tree_magic`, & `filetype` vs.
-   `puremagic`)**: Native Rust `infer`, opt-in `tree_magic`, and optional pure-Python `filetype` inspect at most
-   `8192` leading header bytes, so subtype detection depends on fixed-offset signatures inside the inspected
-   header and archive-wrapped formats without leading subtype bytes stop at generic container envelopes (`ZIP`
-   for `.docx`/`.xlsx`/`.pptx`/`.jar`) rather than parsing archive directories (covered in pure Python by
-   `puremagic` on Python `>=3.12` at higher per-file `I/O` cost, with `GIL`-free Rust `file-format` /
-   `mimetype-detector` counterparts planned in [#812](https://github.com/bdperkin/findfmt/issues/812)).
+4. **Shallow header envelopes vs. deep container scanning (`mimetype_detector`, `infer`, `tree_magic`, &
+   `filetype` vs. `file_format` & `puremagic`)**: Bounded-header backends inspect only leading file bytes
+   (`3072` bytes for `mimetype_detector`; `8192` bytes for `infer`, opt-in `tree_magic`, and optional
+   pure-Python `filetype`), so archive-wrapped formats whose distinguishing entries sit past the inspected
+   header window stop at generic container envelopes (`application/zip` for `>3 KiB` padded `.docx`/`.xlsx`).
+   For random-access container disambiguation across `ZIP` (`OOXML`, `ODF`, `EPUB`) and `CFB` (`.doc`/`.xls`)
+   envelopes, use default native Rust `file_format` (`#812`, `GIL`-released `O_NONBLOCK` + `fstat` readers,
+   falling back to optional pure-Python `puremagic` on Python `>=3.12`), and place `file_format` before
+   `mimetype_detector` or `infer` in multi-stage chains (`--classifier file_format,mimetype_detector,identify`)
+   so shallow `application/zip` matches do not short-circuit deep container detection.
 5. **Host `FreeDesktop` database & `GPL` licensing boundary (`tree_magic`)**: `tree_magic_mini` splits the
    compiled `FreeDesktop` magic database into a separate `GPL-2.0-or-later` crate (`tree_magic_db`, enabled via
    `tree_magic_mini/with-gpl-data`). Because `findfmt` is distributed under the `MIT` license and enforces a

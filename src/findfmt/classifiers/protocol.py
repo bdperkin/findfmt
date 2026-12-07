@@ -30,9 +30,11 @@ class ClassifierBackend(StrEnum):
     """Built-in file classification engine identifiers."""
 
     FILETYPE = "filetype"
+    FILE_FORMAT = "file_format"
     IDENTIFY = "identify"
     INFER = "infer"
     MIMETYPES = "mimetypes"
+    MIMETYPE_DETECTOR = "mimetype_detector"
     MIME_GUESS = "mime_guess"
     PUREMAGIC = "puremagic"
     TREE_MAGIC = "tree_magic"
@@ -41,9 +43,11 @@ class ClassifierBackend(StrEnum):
 BUILTIN_CLASSIFIERS: frozenset[str] = frozenset(member.value for member in ClassifierBackend)
 NATIVE_CLASSIFIERS: frozenset[str] = frozenset(
     {
+        ClassifierBackend.FILE_FORMAT.value,
         ClassifierBackend.IDENTIFY.value,
         ClassifierBackend.INFER.value,
         ClassifierBackend.MIMETYPES.value,
+        ClassifierBackend.MIMETYPE_DETECTOR.value,
         ClassifierBackend.MIME_GUESS.value,
         ClassifierBackend.TREE_MAGIC.value,
     },

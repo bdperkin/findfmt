@@ -96,9 +96,12 @@ component_management:
       paths:
         - findfmt_rs/src/classifier.rs
         - findfmt_rs/src/classifier_helpers.rs
+        - findfmt_rs/src/classifier_stages.rs
+        - findfmt_rs/src/file_format_backend.rs
         - findfmt_rs/src/header.rs
         - findfmt_rs/src/metadata.rs
         - findfmt_rs/src/mime.rs
+        - findfmt_rs/src/mimetype_detector_backend.rs
         - findfmt_rs/src/shebang.rs
         - findfmt_rs/src/tags.rs
         - findfmt_rs/src/tree_magic.rs
@@ -108,6 +111,7 @@ component_management:
         - findfmt_rs/src/fuzz_entrypoints.rs
         - findfmt_rs/src/lib.rs
         - findfmt_rs/src/py_bridge.rs
+        - findfmt_rs/src/py_classifiers.rs
         - findfmt_rs/src/py_paths.rs
     - component_id: rs_glob
       name: rs_glob

@@ -328,7 +328,7 @@ repos:
           - --manifest-path=findfmt_rs/Cargo.toml
           - --locked
           - --no-default-features
-          - --features=classifier-tree-magic
+          - --features=classifier-file-format,classifier-mimetype-detector,classifier-tree-magic
           - --all-targets
           - --
           - -Dwarnings

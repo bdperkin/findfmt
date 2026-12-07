@@ -26,6 +26,10 @@ from findfmt.classifiers.infer_backend import (
     classify_with_infer,
     resolve_effective_chain,
 )
+from findfmt.classifiers.magic_rust_backends import (
+    classify_state_with_file_format,
+    classify_with_mimetype_detector,
+)
 from findfmt.classifiers.mimetypes_backend import (
     classify_with_mime_guess,
     classify_with_mimetypes,
@@ -126,6 +130,7 @@ _PURE_CTX_STAGES = {
 }
 _HEADER_CTX_STAGES = {
     ClassifierBackend.INFER.value: classify_with_infer,
+    ClassifierBackend.MIMETYPE_DETECTOR.value: classify_with_mimetype_detector,
     ClassifierBackend.TREE_MAGIC.value: classify_with_tree_magic,
     ClassifierBackend.FILETYPE.value: classify_with_filetype,
 }
@@ -144,6 +149,8 @@ def _eval_chain_stage(
     elif stage in _HEADER_CTX_STAGES:
         raw = _HEADER_CTX_STAGES[stage](state.to_context())
         outcome = _refresh_structural_tags(state, raw) if raw.matched else raw
+    elif stage == ClassifierBackend.FILE_FORMAT.value:
+        outcome = classify_state_with_file_format(state)
     elif stage == ClassifierBackend.PUREMAGIC.value:
         outcome = classify_state_with_puremagic(state)
     else:

@@ -12,6 +12,9 @@ pub const MAX_HEADER_BYTES: usize = 2048;
 /// Maximum header bytes read for `infer` magic-signature matching (`FILETYPE_HEADER_BYTES` parity, #811).
 pub const INFER_HEADER_BYTES: usize = 8192;
 
+/// Maximum header bytes read for `mimetype-detector` tree matching (`READ_LIMIT` parity, #812).
+pub const MIMETYPE_DETECTOR_HEADER_BYTES: usize = 3072;
+
 /// Maximum prefix bytes inspected for libmagic-style binary vs. text detection.
 pub const TEXT_CHECK_BYTES: usize = 1024;
 
@@ -22,6 +25,50 @@ pub struct HeaderInspection {
     pub buffer: Vec<u8>,
     /// File-descriptor `fstat` metadata when `open` and `metadata()` succeeded.
     pub opened_meta: Option<Metadata>,
+}
+
+/// Open `path` without blocking on FIFOs/pipes and verify descriptor regular-file metadata.
+///
+/// Returns `Some((Some(file), meta))` when `path` is a regular file (`is_file()`),
+/// `Some((None, meta))` when `path` exists as a non-regular entry (directory, FIFO, device),
+/// or `None` when opening or stating `path` fails.
+#[must_use]
+pub fn open_regular_nonblocking(path: &Path) -> Option<(Option<File>, Metadata)> {
+    open_regular_with_hook(path, || {})
+}
+
+pub(crate) fn open_regular_with_hook<F>(
+    path: &Path,
+    before_open: F,
+) -> Option<(Option<File>, Metadata)>
+where
+    F: FnOnce(),
+{
+    before_open();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+
+        let file = OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NONBLOCK)
+            .open(path)
+            .ok()?;
+        let meta = file.metadata().ok()?;
+        let regular_file = meta.file_type().is_file().then_some(file);
+        Some((regular_file, meta))
+    }
+    #[cfg(not(unix))]
+    {
+        let target_meta = fs::metadata(path).ok()?;
+        if !target_meta.file_type().is_file() {
+            return Some((None, target_meta));
+        }
+        let file = OpenOptions::new().read(true).open(path).ok()?;
+        let meta = file.metadata().ok()?;
+        let regular_file = meta.file_type().is_file().then_some(file);
+        Some((regular_file, meta))
+    }
 }
 
 /// Read up to `max_bytes` from `path` without blocking on FIFOs, sockets, or devices.
@@ -43,30 +90,15 @@ pub fn read_header_with_hook<F>(
 where
     F: FnOnce(),
 {
-    before_open();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-
-        let file = OpenOptions::new()
-            .read(true)
-            .custom_flags(libc::O_NONBLOCK)
-            .open(path)
-            .ok()?;
-        inspect_open_file(file, max_bytes)
-    }
-    #[cfg(not(unix))]
-    {
-        let target_meta = fs::metadata(path).ok()?;
-        if !target_meta.file_type().is_file() {
-            return Some(HeaderInspection {
-                buffer: Vec::new(),
-                opened_meta: Some(target_meta),
-            });
-        }
-        let file = OpenOptions::new().read(true).open(path).ok()?;
-        inspect_open_file(file, max_bytes)
-    }
+    let (maybe_file, meta) = open_regular_with_hook(path, before_open)?;
+    let buffer = match maybe_file {
+        Some(mut file) => read_bounded_nonblocking(&mut file, max_bytes)?,
+        None => Vec::new(),
+    };
+    Some(HeaderInspection {
+        buffer,
+        opened_meta: Some(meta),
+    })
 }
 
 pub(crate) fn read_bounded_nonblocking<R: Read>(
@@ -86,21 +118,6 @@ pub(crate) fn read_bounded_nonblocking<R: Read>(
     }
     buffer.truncate(total);
     Some(buffer)
-}
-
-fn inspect_open_file(mut file: File, max_bytes: usize) -> Option<HeaderInspection> {
-    let meta = file.metadata().ok()?;
-    if !meta.file_type().is_file() {
-        return Some(HeaderInspection {
-            buffer: Vec::new(),
-            opened_meta: Some(meta),
-        });
-    }
-    let buffer = read_bounded_nonblocking(&mut file, max_bytes)?;
-    Some(HeaderInspection {
-        buffer,
-        opened_meta: Some(meta),
-    })
 }
 
 /// Return `true` when the first `1024` bytes of `buffer` contain only `identify` text bytes.
