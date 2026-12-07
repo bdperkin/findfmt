@@ -944,7 +944,7 @@ Note: Ordered chronologically by completion date.
   [#855](https://github.com/bdperkin/findfmt/pull/855))
 - [x] **[#811](https://github.com/bdperkin/findfmt/issues/811)** - feat(classifier): support optional infer
   Rust backend for rapid magic-number inspection (Closed: 2026-12-06 via PR
-  [#856](https://github.com/bdperkin/findfmt/pull/856))
+  [#857](https://github.com/bdperkin/findfmt/pull/857))
 
 ______________________________________________________________________
 
