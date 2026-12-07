@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 310 Closed Issues | 92 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 310 Closed Issues | 100 Actionable Open Tasks | 29 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -51,7 +51,9 @@
 > added `#838` in Future Features, completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and
 > milestone v2.0.0, and released v1.4.4 and closed its milestone; 2026-12-05 closed `#112` and `#113` under
 > `#382` in v1.5.0; 2026-12-06 closed `#114`, `#810`, and `#811` under `#382` in v1.5.0; 2026-12-07 closed
-> `#813` and `#812` under `#382` in v1.5.0)
+> `#813` and `#812` under `#382` in v1.5.0, reconciled OpenSSF Scorecard epics `#862`-`#863` and issues
+> `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to `Pre-v1.6`,
+> and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones)
 
 ______________________________________________________________________
 
@@ -965,12 +967,12 @@ when picking up work.
 
 ### 2.1. High Priority / Quick Wins
 
-- [ ] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute v1.5.2
+- [ ] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute pre-v1.6
   pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n *(Epic:
-  [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** S - **Rationale:** Serves as the final v1.5.2
-  milestone gate after all sibling analysis, hardening, modularity, fuzzing, and doc/i18n issues close,
-  certifying readiness for v1.5.2 release and v1.6.x localizations. Blocked by
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.6)* - **Value:** High | **Effort:** S - **Rationale:** Serves as the final pre-v1.6
+  (`v1.5.6`) milestone gate after all sibling analysis, hardening, modularity, fuzzing, and doc/i18n issues
+  close, certifying readiness for `v1.5.6` release and v1.6.x localizations. Blocked by
   [#781](https://github.com/bdperkin/findfmt/issues/781),
   [#785](https://github.com/bdperkin/findfmt/issues/785),
   [#788](https://github.com/bdperkin/findfmt/issues/788),
@@ -978,7 +980,8 @@ when picking up work.
   [#798](https://github.com/bdperkin/findfmt/issues/798),
   [#802](https://github.com/bdperkin/findfmt/issues/802),
   [#803](https://github.com/bdperkin/findfmt/issues/803),
-  [#804](https://github.com/bdperkin/findfmt/issues/804).
+  [#804](https://github.com/bdperkin/findfmt/issues/804),
+  [#862](https://github.com/bdperkin/findfmt/issues/862).
 
 - [ ] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
   script unit tests into tests/unit/test_tools/ *(Epic:
@@ -988,6 +991,13 @@ when picking up work.
   [#834](https://github.com/bdperkin/findfmt/issues/834) and clean in-place test splits in
   [#796](https://github.com/bdperkin/findfmt/issues/796) and
   [#797](https://github.com/bdperkin/findfmt/issues/797).
+
+- [ ] **[#865](https://github.com/bdperkin/findfmt/issues/865)** - sec(scorecard): migrate main classic branch
+  protection to GitHub Repository Rulesets (Branch-Protection) *(Epic:
+  [[Epic] OpenSSF Scorecard Hardening: Signed Releases, Repository Rulesets & Best Practices Silver](https://github.com/bdperkin/findfmt/issues/862)
+  | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** S - **Rationale:** Migrates `main` from classic
+  branch protection to GitHub Repository Rulesets so OpenSSF Scorecard's default `GITHUB_TOKEN` can evaluate
+  `Branch-Protection` without `-1` internal errors.
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
   rendering strategy (implicit terminal vs python-bidi vs none) *(Epic:
@@ -1003,79 +1013,58 @@ when picking up work.
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
+- [ ] **[#864](https://github.com/bdperkin/findfmt/issues/864)** - sec(scorecard): enable immutable releases,
+  artifact attestations, and SLSA provenance for GitHub Releases (Signed-Releases) *(Epic:
+  [[Epic] OpenSSF Scorecard Hardening: Signed Releases, Repository Rulesets & Best Practices Silver](https://github.com/bdperkin/findfmt/issues/862)
+  | Milestone: v1.5.1)* - **Value:** High | **Effort:** M - **Rationale:** Enables GitHub Immutable Releases,
+  `actions/attest` provenance, and SLSA/checksum assets on wheel/sdist uploads in `v1.5.1` so OpenSSF
+  Scorecard's 5-release `Signed-Releases` window reaches `10/10` across `v1.5.1`-`v1.5.5` ahead of `v1.6.0`.
+
 - [ ] **[#782](https://github.com/bdperkin/findfmt/issues/782)** - chore(audit): execute comprehensive hybrid
   Python/Rust architectural, quality, UX, and backlog audit *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (v1.5.2)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Establishes an evidence-based
+  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
+  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Establishes an evidence-based
   architectural, reliability, security, performance, UX, and maintainability audit across the full hybrid
   codebase ahead of v1.6.x localizations.
 
 - [ ] **[#783](https://github.com/bdperkin/findfmt/issues/783)** - test(parity): audit behavioral, edge-case,
   and fallback parity between findfmt_rs and \_fallback.py *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (v1.5.2)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Eliminates subtle behavioral or
+  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
+  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Eliminates subtle behavioral or
   error-handling drift between the compiled PyO3 Rust engine and pure-Python fallback before freezing
   functional behavior.
 
 - [ ] **[#786](https://github.com/bdperkin/findfmt/issues/786)** - sec(audit): perform comprehensive
   application, FFI, parser, formatter, and supply-chain security audit *(Epic:
-  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (v1.5.2)](https://github.com/bdperkin/findfmt/issues/785)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Audits every untrusted filesystem,
+  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/785)
+  | Milestone: v1.5.4)* - **Value:** High | **Effort:** M - **Rationale:** Audits every untrusted filesystem,
   FFI, parser, formatter, config, and maintainer-tooling boundary before freezing functional code for v1.6.x
   localizations.
 
 - [ ] **[#789](https://github.com/bdperkin/findfmt/issues/789)** - test(fuzz): harden Rust cargo-fuzz targets
   and differential Python-Rust proptest suites in findfmt_rs *(Epic:
   [[Epic] Adversarial Fuzzing & Property-Based Testing Hardening (Rust & Python)](https://github.com/bdperkin/findfmt/issues/788)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Hardens native Rust byte
+  | Milestone: v1.5.4)* - **Value:** High | **Effort:** M - **Rationale:** Hardens native Rust byte
   classification, shebang parsing, gitignore matching, and differential Python-Rust parity invariants against
   panics and hangs.
 
 - [ ] **[#802](https://github.com/bdperkin/findfmt/issues/802)** - refactor(api): conduct pre-localization
   public Python API, CLI flag, config schema, and exit-code contract review *(Epic:
-  [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Stabilizes public API signatures,
-  CLI flags, config keys, and output schemas in v1.5.2 before translating CLI help/diagnostics in v1.6.x and
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.5)* - **Value:** High | **Effort:** M - **Rationale:** Stabilizes public API signatures,
+  CLI flags, config keys, and output schemas in `v1.5.5` before translating CLI help/diagnostics in v1.6.x and
   routes v2.0 breaking items to Epic #350.
 
 - [ ] **[#803](https://github.com/bdperkin/findfmt/issues/803)** - feat(i18n): audit gettext string wrapping,
   placeholder/pluralization safety, catalog integrity, and CLI help prose *(Epic:
-  [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.2)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
   localization milestones by ensuring every user-facing CLI/diagnostic string is safely wrapped, pluralized,
   and extracted first. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#784](https://github.com/bdperkin/findfmt/issues/784)** - perf(engine): audit and optimize CLI
-  startup latency, PyO3 FFI boundary, traversal syscalls, and streaming memory *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (v1.5.2)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Profiles and optimizes cold-start
-  CLI latency, FFI/GIL efficiency, syscall overhead, and peak memory footprint across both backends prior to
-  localization.
-
-- [ ] **[#787](https://github.com/bdperkin/findfmt/issues/787)** - test(coverage): audit and close Python/Rust
-  statement, branch, and dead-code coverage gaps *(Epic:
-  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (v1.5.2)](https://github.com/bdperkin/findfmt/issues/785)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Verifies both native and
-  pure-Python fallback runs plus Rust llvm-cov achieve genuine 100% statement/branch coverage without dead
-  branches or contrived tests.
-
-- [ ] **[#790](https://github.com/bdperkin/findfmt/issues/790)** - test(fuzz): add Python adversarial fuzz
-  suites for --from-file/stdin parsers and layered config/glob patterns *(Epic:
-  [[Epic] Adversarial Fuzzing & Property-Based Testing Hardening (Rust & Python)](https://github.com/bdperkin/findfmt/issues/788)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Covers currently unguarded Python
-  untrusted-input boundaries in --from-file/stdin path parsers, TOML/env config loading, and glob/shebang
-  matchers.
-
-- [ ] **[#791](https://github.com/bdperkin/findfmt/issues/791)** - test(fuzz): add Python adversarial fuzz
-  harnesses for output formatters on hostile filenames *(Epic:
-  [[Epic] Adversarial Fuzzing & Property-Based Testing Hardening (Rust & Python)](https://github.com/bdperkin/findfmt/issues/788)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Guarantees every structured,
-  delimited, and markup serializer emits valid, parseable, injection-safe documents even on hostile filenames
-  and tags.
 
 - [ ] **[#795](https://github.com/bdperkin/findfmt/issues/795)** - refactor(tools): decompose tools/
   maintainer scripts exceeding the 350-line operational ceiling *(Epic:
@@ -1084,10 +1073,46 @@ when picking up work.
   scripts in tools/ (including i18n.py, i18n_benchmark.py, and suppression_auditor.py ahead of v1.6.x
   translation runs) below 350 lines and adds `# ty: ignore` auditing.
 
+- [ ] **[#834](https://github.com/bdperkin/findfmt/issues/834)** - test(unit): organize remaining top-level
+  tests/unit/ suites into domain packages *(Epic:
+  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
+  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Organizes remaining loose
+  `tests/unit/test_*.py` suites into `test_{configs,core,docs,i18n,rust}/` and existing domain packages with a
+  structural guard forbidding root-level unit test files. Blocked by
+  [#833](https://github.com/bdperkin/findfmt/issues/833).
+
+- [ ] **[#784](https://github.com/bdperkin/findfmt/issues/784)** - perf(engine): audit and optimize CLI
+  startup latency, PyO3 FFI boundary, traversal syscalls, and streaming memory *(Epic:
+  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
+  | Milestone: v1.5.3)* - **Value:** Medium | **Effort:** M - **Rationale:** Profiles and optimizes cold-start
+  CLI latency, FFI/GIL efficiency, syscall overhead, and peak memory footprint across both backends prior to
+  localization.
+
+- [ ] **[#787](https://github.com/bdperkin/findfmt/issues/787)** - test(coverage): audit and close Python/Rust
+  statement, branch, and dead-code coverage gaps *(Epic:
+  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/785)
+  | Milestone: v1.5.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Verifies both native and
+  pure-Python fallback runs plus Rust llvm-cov achieve genuine 100% statement/branch coverage without dead
+  branches or contrived tests.
+
+- [ ] **[#790](https://github.com/bdperkin/findfmt/issues/790)** - test(fuzz): add Python adversarial fuzz
+  suites for --from-file/stdin parsers and layered config/glob patterns *(Epic:
+  [[Epic] Adversarial Fuzzing & Property-Based Testing Hardening (Rust & Python)](https://github.com/bdperkin/findfmt/issues/788)
+  | Milestone: v1.5.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Covers currently unguarded Python
+  untrusted-input boundaries in --from-file/stdin path parsers, TOML/env config loading, and glob/shebang
+  matchers.
+
+- [ ] **[#791](https://github.com/bdperkin/findfmt/issues/791)** - test(fuzz): add Python adversarial fuzz
+  harnesses for output formatters on hostile filenames *(Epic:
+  [[Epic] Adversarial Fuzzing & Property-Based Testing Hardening (Rust & Python)](https://github.com/bdperkin/findfmt/issues/788)
+  | Milestone: v1.5.4)* - **Value:** Medium | **Effort:** M - **Rationale:** Guarantees every structured,
+  delimited, and markup serializer emits valid, parseable, injection-safe documents even on hostile filenames
+  and tags.
+
 - [ ] **[#799](https://github.com/bdperkin/findfmt/issues/799)** - docs(guides): audit and synchronize README,
   contributor guides, synced CLI reference, and Sphinx docs *(Epic:
-  [[Epic] Comprehensive External & Internal Documentation Synchronization (v1.5.2)](https://github.com/bdperkin/findfmt/issues/798)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Eliminates external guide and CLI
+  [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
+  | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Eliminates external guide and CLI
   reference drift right before Sphinx documentation and CLI catalogs enter v1.6.x multilingual translation.
   Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
@@ -1096,28 +1121,28 @@ when picking up work.
 
 - [ ] **[#800](https://github.com/bdperkin/findfmt/issues/800)** - docs(api): audit and align Python
   docstrings, findfmt_rs rustdoc comments, and \_rust_ext.pyi type stubs *(Epic:
-  [[Epic] Comprehensive External & Internal Documentation Synchronization (v1.5.2)](https://github.com/bdperkin/findfmt/issues/798)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns Python PEP 257/Google
+  [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
+  | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns Python PEP 257/Google
   docstrings, Rust /// doc comments, and \_rust_ext.pyi stubs with actual runtime contracts and Sphinx
   autodoc. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#795](https://github.com/bdperkin/findfmt/issues/795),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
+- [ ] **[#866](https://github.com/bdperkin/findfmt/issues/866)** - sec(scorecard): achieve OpenSSF Best
+  Practices Silver badge for Project 15282 (CII-Best-Practices) *(Epic:
+  [[Epic] OpenSSF Scorecard Hardening: Signed Releases, Repository Rulesets & Best Practices Silver](https://github.com/bdperkin/findfmt/issues/862)
+  | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Completes remaining
+  solo-maintainer-achievable Silver criteria on OpenSSF Best Practices Project 15282 (`5/10` Passing to `7/10`
+  Silver) once attested releases and pre-v1.6 documentation sync land. Blocked by
+  [#864](https://github.com/bdperkin/findfmt/issues/864).
+
 - [ ] **[#804](https://github.com/bdperkin/findfmt/issues/804)** - build(packaging): audit native abi3 wheel,
   pure-Python fallback wheel, sdist, Cargo crate, and supply-chain compliance *(Epic:
-  [[Epic] Pre-Localization Contract Stability, i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Audits dual native/pure-Python
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.6)* - **Value:** Medium | **Effort:** M - **Rationale:** Audits dual native/pure-Python
   wheel builds, sdist/Cargo packaging hygiene, `fuzz/Cargo.lock` advisory coverage, `maturin` version-pin
   parity, `smoke_wheel.py` assertions, and license/supply-chain metadata after v1.4.x-v1.5.1 changes.
-
-- [ ] **[#834](https://github.com/bdperkin/findfmt/issues/834)** - test(unit): organize remaining top-level
-  tests/unit/ suites into domain packages *(Epic:
-  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Organizes remaining loose
-  `tests/unit/test_*.py` suites into `test_{configs,core,docs,i18n,rust}/` and existing domain packages with a
-  structural guard forbidding root-level unit test files. Blocked by
-  [#833](https://github.com/bdperkin/findfmt/issues/833).
 
 - [ ] **[#216](https://github.com/bdperkin/findfmt/issues/216)** - feat(i18n): add language support for
   Chinese - China / Mandarin (zh_CN) (~1.14 billion) *(Epic:
@@ -1287,6 +1312,35 @@ when picking up work.
   v2.0.0 following 1.x deprecation warnings in `#504`. Blocked by
   [#504](https://github.com/bdperkin/findfmt/issues/504).
 
+- [ ] **[#867](https://github.com/bdperkin/findfmt/issues/867)** - sec(scorecard): verify Maintained check
+  reaches 10/10 after 90-day repository maturity threshold *(Epic:
+  [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
+  | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Verifies OpenSSF
+  Scorecard's `Maintained` check transitions from `0/10` to `10/10` once the repository passes its 90-day
+  creation maturity threshold.
+
+- [ ] **[#868](https://github.com/bdperkin/findfmt/issues/868)** - sec(scorecard): enable multi-reviewer
+  approval, CODEOWNERS, and strict admin enforcement in main Ruleset (Branch-Protection) *(Epic:
+  [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
+  | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Advances
+  `Branch-Protection` from Tier 1 (`3/10`) to Tiers 2-5 (`10/10`) once co-maintainers join to satisfy
+  non-author review gates. Blocked by [#865](https://github.com/bdperkin/findfmt/issues/865),
+  [#870](https://github.com/bdperkin/findfmt/issues/870).
+
+- [ ] **[#869](https://github.com/bdperkin/findfmt/issues/869)** - sec(scorecard): achieve 10/10 human code
+  review coverage across merged changesets (Code-Review) *(Epic:
+  [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
+  | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Tracks reaching `10/10`
+  non-author human PR approval coverage across the 30-changeset Scorecard window after external
+  reviewers/co-maintainers are onboarded. Blocked by [#868](https://github.com/bdperkin/findfmt/issues/868),
+  [#870](https://github.com/bdperkin/findfmt/issues/870).
+
+- [ ] **[#870](https://github.com/bdperkin/findfmt/issues/870)** - sec(scorecard): grow multi-organization
+  contributor base to 3+ organizations (Contributors) *(Epic:
+  [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
+  | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Organic community-growth
+  goal expanding contributor affiliations from 1 organization (`3/10`) to 3+ organizations (`10/10`).
+
 - [ ] **[#793](https://github.com/bdperkin/findfmt/issues/793)** - refactor(cli): decompose src/findfmt/cli/
   modules exceeding the 350-line operational ceiling *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
@@ -1324,14 +1378,14 @@ when picking up work.
 - [ ] **[#796](https://github.com/bdperkin/findfmt/issues/796)** - test(refactor): split CLI, config, signals,
   and i18n unit test suites exceeding 350 lines *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Low | **Effort:** M - **Rationale:** Breaks down 11 near-500-line CLI,
+  | Milestone: v1.5.3)* - **Value:** Low | **Effort:** M - **Rationale:** Breaks down 11 near-500-line CLI,
   workflow, and i18n unit test files into focused modules ≤350 lines after domain-package relocation. Blocked
   by [#833](https://github.com/bdperkin/findfmt/issues/833),
   [#834](https://github.com/bdperkin/findfmt/issues/834).
 - [ ] **[#797](https://github.com/bdperkin/findfmt/issues/797)** - test(refactor): split traversal,
   classifier, parser, formatter, security, and benchmark test suites >350 lines *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Low | **Effort:** M - **Rationale:** Completes the 350-line operational
+  | Milestone: v1.5.3)* - **Value:** Low | **Effort:** M - **Rationale:** Completes the 350-line operational
   ceiling cleanup across the remaining 13 core engine, formatter, security, and benchmark unit test files.
   Blocked by [#833](https://github.com/bdperkin/findfmt/issues/833),
   [#834](https://github.com/bdperkin/findfmt/issues/834).
@@ -1517,6 +1571,13 @@ when picking up work.
   **Effort:** M - **Rationale:** Follow-up to [#598](https://github.com/bdperkin/findfmt/issues/598) adding
   Tier 2 cross-compiled `cp311-abi3` Linux wheels (`ppc64le`, `s390x`, `armv7l`) built on `x86_64` without
   QEMU and smoke-tested under `docker/setup-qemu-action` for Fedora/RHEL/embedded ecosystems.
+- [ ] **[#871](https://github.com/bdperkin/findfmt/issues/871)** - sec(scorecard): achieve OpenSSF Best
+  Practices Gold badge for Project 15282 (CII-Best-Practices) *(Epic:
+  [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
+  | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Upgrades OpenSSF Best
+  Practices Project 15282 from Silver (`7/10`) to Gold (`10/10`) once bus-factor >=2 and two-person review
+  `MUST` criteria are satisfied. Blocked by [#866](https://github.com/bdperkin/findfmt/issues/866),
+  [#870](https://github.com/bdperkin/findfmt/issues/870).
 - [ ] **[#814](https://github.com/bdperkin/findfmt/issues/814)** - feat(classifier): support optional magika
   Rust backend for AI-powered text and code content detection *(Epic:
   [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
@@ -1583,21 +1644,12 @@ natively on GitHub.
   Symlink Safety & Ignore Rule Parity *(Milestone: v1.5.1 | Open sub-issues: 1)* -
   [#111](https://github.com/bdperkin/findfmt/issues/111)
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (v1.5.2) *(Milestone: v1.5.2 | Open sub-issues: 3)* -
+  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 3)* -
   [#782](https://github.com/bdperkin/findfmt/issues/782),
   [#783](https://github.com/bdperkin/findfmt/issues/783),
   [#784](https://github.com/bdperkin/findfmt/issues/784)
-- [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
-  Python/Rust Coverage Assurance (v1.5.2) *(Milestone: v1.5.2 | Open sub-issues: 2)* -
-  [#786](https://github.com/bdperkin/findfmt/issues/786),
-  [#787](https://github.com/bdperkin/findfmt/issues/787)
-- [ ] **[#788](https://github.com/bdperkin/findfmt/issues/788)** - [Epic] Adversarial Fuzzing & Property-Based
-  Testing Hardening (Rust & Python) *(Milestone: v1.5.2 | Open sub-issues: 3)* -
-  [#789](https://github.com/bdperkin/findfmt/issues/789),
-  [#790](https://github.com/bdperkin/findfmt/issues/790),
-  [#791](https://github.com/bdperkin/findfmt/issues/791)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.2 | Open sub-issues: 7)* -
+  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 7)* -
   [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#795](https://github.com/bdperkin/findfmt/issues/795),
@@ -1605,12 +1657,26 @@ natively on GitHub.
   [#797](https://github.com/bdperkin/findfmt/issues/797),
   [#833](https://github.com/bdperkin/findfmt/issues/833),
   [#834](https://github.com/bdperkin/findfmt/issues/834)
+- [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
+  Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 2)* -
+  [#786](https://github.com/bdperkin/findfmt/issues/786),
+  [#787](https://github.com/bdperkin/findfmt/issues/787)
+- [ ] **[#788](https://github.com/bdperkin/findfmt/issues/788)** - [Epic] Adversarial Fuzzing & Property-Based
+  Testing Hardening (Rust & Python) *(Milestone: v1.5.4 | Open sub-issues: 3)* -
+  [#789](https://github.com/bdperkin/findfmt/issues/789),
+  [#790](https://github.com/bdperkin/findfmt/issues/790),
+  [#791](https://github.com/bdperkin/findfmt/issues/791)
 - [ ] **[#798](https://github.com/bdperkin/findfmt/issues/798)** - [Epic] Comprehensive External & Internal
-  Documentation Synchronization (v1.5.2) *(Milestone: v1.5.2 | Open sub-issues: 2)* -
+  Documentation Synchronization (Pre-v1.6) *(Milestone: v1.5.5 | Open sub-issues: 2)* -
   [#799](https://github.com/bdperkin/findfmt/issues/799),
   [#800](https://github.com/bdperkin/findfmt/issues/800)
-- [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-Localization Contract Stability,
-  i18n Pipeline Audit, Packaging & v1.5.2 Release Readiness *(Milestone: v1.5.2 | Open sub-issues: 4)* -
+- [ ] **[#862](https://github.com/bdperkin/findfmt/issues/862)** - [Epic] OpenSSF Scorecard Hardening: Signed
+  Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 3)* -
+  [#864](https://github.com/bdperkin/findfmt/issues/864),
+  [#865](https://github.com/bdperkin/findfmt/issues/865),
+  [#866](https://github.com/bdperkin/findfmt/issues/866)
+- [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
+  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 4)* -
   [#802](https://github.com/bdperkin/findfmt/issues/802),
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
@@ -1622,8 +1688,8 @@ natively on GitHub.
   Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 1)* -
   [#258](https://github.com/bdperkin/findfmt/issues/258)
 - [ ] **[#350](https://github.com/bdperkin/findfmt/issues/350)** - [Epic] v2.0 Breaking CLI Cleanups (-h,
-  --nolinks, -v/-V, top-level re-exports, wrapper parsing, deprecated format booleans in config) *(Milestone:
-  v2.0.0 | Open sub-issues: 8)* - [#374](https://github.com/bdperkin/findfmt/issues/374),
+  --nolinks, -v/-V, top-level re-exports, wrapper parsing) *(Milestone: v2.0.0 | Open sub-issues: 8)* -
+  [#374](https://github.com/bdperkin/findfmt/issues/374),
   [#375](https://github.com/bdperkin/findfmt/issues/375),
   [#376](https://github.com/bdperkin/findfmt/issues/376),
   [#377](https://github.com/bdperkin/findfmt/issues/377),
@@ -1714,6 +1780,13 @@ natively on GitHub.
   [#298](https://github.com/bdperkin/findfmt/issues/298),
   [#299](https://github.com/bdperkin/findfmt/issues/299),
   [#300](https://github.com/bdperkin/findfmt/issues/300)
+- [ ] **[#863](https://github.com/bdperkin/findfmt/issues/863)** - [Epic] OpenSSF Scorecard 10.0 Maturity &
+  Community Governance *(Milestone: Future Features | Open sub-issues: 5)* -
+  [#867](https://github.com/bdperkin/findfmt/issues/867),
+  [#868](https://github.com/bdperkin/findfmt/issues/868),
+  [#869](https://github.com/bdperkin/findfmt/issues/869),
+  [#870](https://github.com/bdperkin/findfmt/issues/870),
+  [#871](https://github.com/bdperkin/findfmt/issues/871)
 
 ______________________________________________________________________
 
@@ -1778,16 +1851,28 @@ Features, created milestone `v2.0.0` separating SemVer-breaking cleanups (`#377`
 Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504`), and wired missing
 `Blocked by` edges across `130` open issues (`0` unassigned).
 
-| Milestone       | Theme                                                                                                            | Open Issues |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                       | 2           |
-| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets)                              | 7           |
-| v1.5.2          | Functional Code Analysis, Hardening & Polish: Parity, Security, Fuzzing, Modularity & Pre-Localization Readiness | 27          |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                       | 3           |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                                     | 7           |
-| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                                | 3           |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                                 | 7           |
-| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                    | 4           |
-| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                                  | 4           |
-| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups                            | 5           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                    | 52          |
+Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and `#812` in `v1.5.0` and
+addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
+pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
+milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
+`v1.5.2` (5), `v1.5.3` (7), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
+issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
+their final child issues (`131` open issues total; `0` unassigned).
+
+| Milestone       | Theme                                                                                                           | Open Issues |
+| --------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
+| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                      | 2           |
+| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 8           |
+| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout                      | 5           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit               | 7           |
+| v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing                   | 7           |
+| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization              | 7           |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification                   | 4           |
+| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                                      | 3           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                                    | 7           |
+| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                               | 3           |
+| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                                | 7           |
+| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision                   | 4           |
+| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                                 | 4           |
+| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups                           | 5           |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.                   | 58          |
