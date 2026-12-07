@@ -134,27 +134,28 @@ def test_pure_python_fallback_with_puremagic_and_uncompiled_gateway(
             assert pm_chain.mime_type == "image/png"
 
             # Directory / non-file entry with `FINDFMT_NO_EXTENSIONS=1` passes unmatched cleanly,
-            # including TOCTOU directory swaps via `classify_state_with_mimetype_detector`!
+            # and TOCTOU file replacement refreshes `InspectionState` metadata cross-platform!
             dir_info = findfmt.classify_file(tmp_path, classifiers=stage)
             assert dir_info.mime_type is None
 
+        replacement_txt = tmp_path / "replaced.dat"
+        replacement_txt.write_bytes(b"plain replacement\n")
         swapped_state = InspectionState(
-            path=tmp_path,
-            str_path=str(tmp_path),
+            path=replacement_txt,
+            str_path=str(replacement_txt),
             exists=True,
             is_file=True,
             is_symlink=False,
             follow_symlinks=False,
             follow_target=True,
             symlink_target=None,
-            size_bytes=64,
+            size_bytes=9999,
             stat_result=spoofed_png.stat(),
             is_executable=False,
         )
         swapped_out = classify_state_with_mimetype_detector(swapped_state)
         assert swapped_out.matched is False
-        assert swapped_state.is_file is False
-        assert "file" not in swapped_out.tags
+        assert swapped_state.size_bytes == len(b"plain replacement\n")
 
     # Uncompiled native extension (`not_compiled`) routes through `puremagic` via gateway
     # while still preserving active native `infer_buffer_rs` in mixed `("infer", "file_format")` chains!
