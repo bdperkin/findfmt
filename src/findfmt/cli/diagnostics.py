@@ -14,13 +14,12 @@ import typer
 
 from findfmt import _FALLBACK_VERSION
 from findfmt.classifiers.puremagic_backend import PUREMAGIC_MIN_PYTHON, get_python_version_pair
-from findfmt.core import get_active_backend, get_tree_magic_status
+from findfmt.cli._tree_magic_diagnostics import get_tree_magic_status_label
+from findfmt.core import get_active_backend
 from findfmt.exceptions import _sanitize_diagnostic_text as sanitize_diagnostic_text
 from findfmt.i18n import _
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from typer.core import _click
 
 __all__ = [
@@ -128,56 +127,6 @@ def _get_puremagic_status() -> str:
     return _get_package_status("puremagic")
 
 
-def _get_tree_magic_status_label() -> str:
-    """Return localized runtime availability label for the ``tree_magic`` backend (#813)."""
-    code, db_path = get_tree_magic_status()
-    if code == "active":
-        safe_db = sanitize_diagnostic_text(db_path or "")
-        return _("active ({path})").format(path=safe_db)
-
-    if code == "missing_db":
-        return _("missing host shared-mime-info database")
-
-    if code == "not_compiled":
-        return _("not compiled (enable Cargo feature 'classifier-tree-magic')")
-
-    return _("disabled (native extension inactive)")
-
-
-def format_tree_magic_fallback_warning(classifiers: Sequence[str]) -> str | None:
-    """Format a localized stderr warning when ``tree_magic`` falls back at runtime (#813)."""
-    if "tree_magic" not in classifiers:
-        return None
-
-    code, _db_path = get_tree_magic_status()
-    if code == "active":
-        return None
-
-    reasons = {
-        "missing_db": _("no host FreeDesktop shared-mime-info database found"),
-        "not_compiled": _("Cargo feature 'classifier-tree-magic' is not compiled in"),
-        "disabled": _("native Rust extension is inactive"),
-    }
-    reason = reasons[code]
-    if tuple(classifiers) == ("tree_magic",):
-        return _(
-            "Warning: classifier 'tree_magic' unavailable ({reason}); falling back to 'identify'.",
-        ).format(
-            reason=reason,
-        )
-
-    return _(
-        "Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next classifier in chain.",
-    ).format(reason=reason)
-
-
-def emit_tree_magic_fallback_warning(classifiers: Sequence[str]) -> None:
-    """Emit a localized warning to stderr if ``tree_magic`` is requested while unavailable."""
-    warning = format_tree_magic_fallback_warning(classifiers)
-    if warning is not None:
-        typer.echo(warning, err=True)
-
-
 def get_diagnostics(ctx: typer.Context | None = None) -> str:
     """Compile runtime environment diagnostics.
 
@@ -195,7 +144,7 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     lines.append(f"identify: {_get_package_status('identify')}")
     lines.append(f"filetype: {_get_package_status('filetype')}")
     lines.append(f"puremagic: {_get_puremagic_status()}")
-    lines.append(f"tree_magic: {_get_tree_magic_status_label()}")
+    lines.append(f"tree_magic: {get_tree_magic_status_label()}")
 
     git_ver = get_git_version()
     lines.append(f"Git: {git_ver or _('not found')}")

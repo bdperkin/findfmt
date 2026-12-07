@@ -67,6 +67,7 @@ component_management:
       paths:
         - src/findfmt/__init__.py
         - src/findfmt/_fallback.py
+        - src/findfmt/_native_hooks.py
         - src/findfmt/core.py
         - src/findfmt/exceptions.py
         - src/findfmt/i18n.py

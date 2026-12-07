@@ -167,32 +167,32 @@ fn disabled_feature_stub_and_chain_fallback() -> Result<(), Box<dyn std::error::
 }
 
 #[cfg(feature = "classifier-tree-magic")]
+#[path = "tree_magic_runtime_tests.rs"]
+mod runtime_subproc;
+
+#[cfg(feature = "classifier-tree-magic")]
 mod feature_enabled_tests {
     use std::env;
     use std::ffi::OsStr;
     use std::fs;
     use std::path::{Path, PathBuf};
-    use std::process::Command;
 
-    use super::{
-        ClassifierKind, RawClassifyInput, RawStat, SVG_DOC, TagRegistry, TreeMagicStatus,
-        chain_uses_python_mimetypes, classify_chain_nogil, classify_tree_magic_buffer,
-        is_tree_magic_compiled, temp_test_dir, tree_magic_status,
-    };
+    use super::{is_tree_magic_compiled, temp_test_dir};
     use crate::tree_magic::imp::{
         classify_with_db, load_hierarchy_from_dirs, parse_magic_rule_count, parse_two_column_lines,
         resolve_mime_dirs_from_vars,
     };
 
-    const XHTML_DOC: &[u8] = concat!(
+    pub(super) const XHTML_DOC: &[u8] = concat!(
         "<?xml version=\"1.0\"?>\n",
         "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" ",
         "\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n",
         "<html xmlns=\"http://www.w3.org/1999/xhtml\"></html>\n",
     )
     .as_bytes();
-    const XML_DOC: &[u8] = b"<?xml version=\"1.0\"?>\n<catalog><book id=\"1\"/></catalog>\n";
-    const PNG_DOC: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR";
+    pub(super) const XML_DOC: &[u8] =
+        b"<?xml version=\"1.0\"?>\n<catalog><book id=\"1\"/></catalog>\n";
+    pub(super) const PNG_DOC: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR";
 
     fn append_magic_rule(
         buf: &mut Vec<u8>,
@@ -217,7 +217,7 @@ mod feature_enabled_tests {
         buf.push(b'\n');
     }
 
-    fn write_synthetic_mime_db(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    pub(super) fn write_synthetic_mime_db(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
         let mut magic = b"MIME-Magic\0\n".to_vec();
         magic.extend_from_slice(b"[80:image/svg+xml]\n");
         append_magic_rule(&mut magic, 0, 0, b"<!DOCTYPE svg", Some(256));
@@ -243,28 +243,6 @@ mod feature_enabled_tests {
              text/plain all/all\n",
         )?;
         Ok(())
-    }
-
-    fn make_raw_input(
-        path: &Path,
-        filename: &str,
-        payload_len: usize,
-    ) -> Result<RawClassifyInput, Box<dyn std::error::Error>> {
-        Ok(RawClassifyInput {
-            path: path.to_path_buf(),
-            str_path: path.to_string_lossy().into_owned(),
-            filename: filename.into(),
-            follow_symlinks: false,
-            accumulated_size: None,
-            pre_stat: Some((
-                false,
-                true,
-                true,
-                u64::try_from(payload_len).unwrap_or(0),
-                Some(RawStat::from_std_metadata(&fs::metadata(path)?)),
-            )),
-            pre_guessed_mime: None,
-        })
     }
 
     #[test]
@@ -323,40 +301,25 @@ mod feature_enabled_tests {
     }
 
     #[test]
-    fn hierarchy_loader_cycles_and_rejection_cases() -> Result<(), Box<dyn std::error::Error>> {
-        let dir = temp_test_dir("edges")?;
-        let empty_overlay = dir.join("empty_overlay");
-        let header_only_overlay = dir.join("header_only_overlay");
+    fn hierarchy_loader_diamond_dag_and_overlays() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = temp_test_dir("dag")?;
+        let empty_overlay = dir.join("empty");
+        let header_only = dir.join("hdr");
         let primary = dir.join("d1");
         let secondary = dir.join("d2");
-        let bad_magic = dir.join("bad_magic");
-        let bad_alias = dir.join("bad_alias");
-        let bad_sub = dir.join("bad_sub");
-        for sub in [
-            &empty_overlay,
-            &header_only_overlay,
-            &primary,
-            &secondary,
-            &bad_magic,
-            &bad_alias,
-            &bad_sub,
-        ] {
+        for sub in [&empty_overlay, &header_only, &primary, &secondary] {
             fs::create_dir_all(sub)?;
         }
         assert!(load_hierarchy_from_dirs(std::slice::from_ref(&primary)).is_none());
-        fs::write(header_only_overlay.join("magic"), b"MIME-Magic\0\n")?;
-        assert!(load_hierarchy_from_dirs(std::slice::from_ref(&header_only_overlay)).is_none());
+        fs::write(header_only.join("magic"), b"MIME-Magic\0\n")?;
+        assert!(load_hierarchy_from_dirs(std::slice::from_ref(&header_only)).is_none());
 
         write_synthetic_mime_db(&primary)?;
         write_synthetic_mime_db(&secondary)?;
-        fs::write(secondary.join("subclasses"), "text/plain application/xml\n")?;
-        let db = load_hierarchy_from_dirs(&[
-            empty_overlay,
-            header_only_overlay,
-            primary.clone(),
-            secondary,
-        ])
-        .ok_or("expected valid hierarchy")?;
+        fs::write(secondary.join("subclasses"), "image/svg+xml text/plain\n")?;
+        let db =
+            load_hierarchy_from_dirs(&[empty_overlay, header_only, primary.clone(), secondary])
+                .ok_or("expected valid hierarchy")?;
         assert_eq!(db.first_magic_path, primary.join("magic"));
         assert_eq!(
             db.ancestors_of("application/x-svg"),
@@ -364,15 +327,37 @@ mod feature_enabled_tests {
         );
         assert_eq!(
             db.ancestors_of("text/x-python"),
-            vec!["text/plain".to_owned(), "application/xml".to_owned()]
+            vec!["text/plain".to_owned()]
         );
-
         assert_eq!(classify_with_db(b"", &db, |_| "image/png"), None);
         assert_eq!(classify_with_db(b"abc", &db, |_| "text/plain"), None);
         assert_eq!(
             classify_with_db(b"<x/>", &db, |_| "text/xml"),
             Some(("application/xml".to_owned(), vec!["text/plain".to_owned()]))
         );
+        Ok(())
+    }
+
+    #[test]
+    fn hierarchy_loader_rejects_cycles_and_non_regular_entries()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let dir = temp_test_dir("rejects")?;
+        let bad_magic = dir.join("bad_magic");
+        let bad_alias = dir.join("bad_alias");
+        let bad_sub = dir.join("bad_sub");
+        let cyclic_sub = dir.join("cyclic_sub");
+        let nonreg_magic = dir.join("nonreg_magic");
+        let nonreg_alias = dir.join("nonreg_alias");
+        for sub in [
+            &bad_magic,
+            &bad_alias,
+            &bad_sub,
+            &cyclic_sub,
+            &nonreg_magic,
+            &nonreg_alias,
+        ] {
+            fs::create_dir_all(sub)?;
+        }
 
         fs::write(bad_magic.join("magic"), b"corrupt")?;
         assert!(load_hierarchy_from_dirs(&[bad_magic]).is_none());
@@ -384,105 +369,24 @@ mod feature_enabled_tests {
         write_synthetic_mime_db(&bad_sub)?;
         fs::write(bad_sub.join("subclasses"), "broken_sub\n")?;
         assert!(load_hierarchy_from_dirs(&[bad_sub]).is_none());
-        Ok(())
-    }
 
-    fn verify_missing_child() {
-        assert_eq!(tree_magic_status(), TreeMagicStatus::MissingHostDb);
-        assert_eq!(tree_magic_status(), TreeMagicStatus::MissingHostDb);
-        assert_eq!(classify_tree_magic_buffer(SVG_DOC), None);
-        assert!(chain_uses_python_mimetypes(&[ClassifierKind::TreeMagic]));
-    }
+        write_synthetic_mime_db(&cyclic_sub)?;
+        fs::write(
+            cyclic_sub.join("subclasses"),
+            "application/xml text/plain\ntext/plain application/xml\n",
+        )?;
+        assert!(load_hierarchy_from_dirs(&[cyclic_sub]).is_none());
 
-    type SampleCase<'a> = (&'a [u8], Option<(&'a str, &'a [&'a str])>);
+        fs::create_dir_all(nonreg_magic.join("magic"))?;
+        assert!(load_hierarchy_from_dirs(&[nonreg_magic]).is_none());
 
-    fn verify_synthetic_child() -> Result<(), Box<dyn std::error::Error>> {
-        let expected_magic = PathBuf::from(env::var("TREE_MAGIC_DIR")?).join("magic");
-        assert_eq!(tree_magic_status(), TreeMagicStatus::Active(expected_magic));
-        assert!(!chain_uses_python_mimetypes(&[ClassifierKind::TreeMagic]));
-
-        let cases: &[SampleCase<'_>] = &[
-            (
-                SVG_DOC,
-                Some(("image/svg+xml", &["application/xml", "text/plain"])),
-            ),
-            (
-                XHTML_DOC,
-                Some(("application/xhtml+xml", &["application/xml", "text/plain"])),
-            ),
-            (XML_DOC, Some(("application/xml", &["text/plain"]))),
-            (PNG_DOC, Some(("image/png", &[]))),
-            (b"plain ascii notes\n", None),
-        ];
-        for &(sample, expected) in cases {
-            let expected_owned = expected.map(|(m, ancs)| {
-                (
-                    m.to_owned(),
-                    ancs.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
-                )
-            });
-            assert_eq!(classify_tree_magic_buffer(sample), expected_owned);
-        }
-
-        let work = temp_test_dir("child_walk")?;
-        let svg_path = work.join("diagram.unknown");
-        fs::write(&svg_path, SVG_DOC)?;
-        let svg_in = make_raw_input(&svg_path, "diagram.unknown", SVG_DOC.len())?;
-        let reg = TagRegistry::sample_registry();
-        let res = classify_chain_nogil(&svg_in, &[ClassifierKind::TreeMagic], &reg, None);
-        assert_eq!(res.mime_type.as_deref(), Some("image/svg+xml"));
-        assert!(res.tags.contains("mime:application/xml"));
-
-        let plain_path = work.join("notes.py");
-        fs::write(&plain_path, b"x = 1\n")?;
-        let plain_in = make_raw_input(&plain_path, "notes.py", 6)?;
-        let fallthrough = classify_chain_nogil(
-            &plain_in,
-            &[ClassifierKind::TreeMagic, ClassifierKind::Identify],
-            &reg,
-            None,
-        );
-        assert!(fallthrough.tags.contains("python"));
-        Ok(())
-    }
-
-    #[test]
-    fn runtime_tree_magic_missing_and_synthetic_db_subprocesses()
-    -> Result<(), Box<dyn std::error::Error>> {
-        match env::var("FINDFMT_TM_CHILD_MODE").as_deref() {
-            Ok("missing") => {
-                verify_missing_child();
-                return Ok(());
-            }
-            Ok("synthetic") => return verify_synthetic_child(),
-            _ => {}
-        }
-
-        let dir = temp_test_dir("subproc")?;
-        let empty_db = dir.join("empty");
-        let synth_db = dir.join("synth");
-        fs::create_dir_all(&empty_db)?;
-        fs::create_dir_all(&synth_db)?;
-        write_synthetic_mime_db(&synth_db)?;
-
-        let exe = env::current_exe()?;
-        let test_name = concat!(
-            "tree_magic::tests::feature_enabled_tests::",
-            "runtime_tree_magic_missing_and_synthetic_db_subprocesses",
-        );
-
-        for (mode, tm_dir) in [("missing", &empty_db), ("synthetic", &synth_db)] {
-            let out = Command::new(&exe)
-                .args(["--exact", test_name, "--nocapture"])
-                .env("FINDFMT_TM_CHILD_MODE", mode)
-                .env("TREE_MAGIC_DIR", tm_dir)
-                .output()?;
-            assert!(
-                out.status.success(),
-                "child mode {mode} failed: {}",
-                String::from_utf8_lossy(&out.stderr),
-            );
-        }
+        write_synthetic_mime_db(&nonreg_alias)?;
+        fs::remove_file(nonreg_alias.join("aliases"))?;
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(&*dir, nonreg_alias.join("aliases"))?;
+        #[cfg(not(unix))]
+        fs::create_dir_all(nonreg_alias.join("aliases"))?;
+        assert!(load_hierarchy_from_dirs(&[nonreg_alias]).is_none());
         Ok(())
     }
 }

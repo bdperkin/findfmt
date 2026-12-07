@@ -23,9 +23,10 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   strict PEP 484 type stubs, `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets
   (`findfmt_rs/fuzz/`), formatting and complexity configurations (`rustfmt.toml`, `clippy.toml`), and Cargo
   license and supply chain configuration files (`deny.toml`, `about.toml`).
-- `src/findfmt/core.py` & `src/findfmt/_fallback.py`: Unified runtime dispatch gateway and pure-Python
-  fallback module. Honors `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException`
-  cleanly to the pure-Python traversal and classification engines.
+- `src/findfmt/core.py`, `src/findfmt/_native_hooks.py`, & `src/findfmt/_fallback.py`: Unified runtime
+  dispatch gateway, native classifier hook lifetime management, and pure-Python fallback module. Honors
+  `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException` cleanly to the
+  pure-Python traversal and classification engines.
 - `src/findfmt/cli/`: Command-line interface powered by `Typer` and `Rich`:
   - `main.py`: Primary `Typer` application (`app`) and CLI invocation entry point.
   - `options.py`: CLI option declarations (`--hidden`, `--tag`, `--list-tags`, `--format`, etc.).
@@ -38,8 +39,8 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
     signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean teardown).
   - `entrypoints.py`: Specialized CLI wrapper commands (`findfiles`, `findfilefmt`, `findfilemime`,
     `findfmt0`, `findshebang`, `findsummary`).
-  - `diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics, summary frequency tables, and
-    terminal sanitization.
+  - `diagnostics.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics,
+    optional backend availability/fallback warnings, summary frequency tables, and terminal sanitization.
 - `src/findfmt/traversal/`: Directory walking and filtering engine:
   - `engine.py`: Core traversal loop yielding matched `FileInfo` records.
   - `ignore.py`: Hierarchical `.gitignore`, `.git/info/exclude`, and global ignore evaluation via `pathspec`.

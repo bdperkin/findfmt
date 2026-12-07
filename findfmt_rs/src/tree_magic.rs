@@ -286,16 +286,85 @@ pub(crate) mod imp {
         Some(pairs)
     }
 
+    const MAX_MIME_DB_FILE_BYTES: usize = 16 * 1024 * 1024;
+
+    enum DbFileRead {
+        Missing,
+        Invalid,
+        Bytes(Vec<u8>),
+    }
+
+    fn read_db_regular_file(path: &Path) -> DbFileRead {
+        let Ok(sym_meta) = fs::symlink_metadata(path) else {
+            return DbFileRead::Missing;
+        };
+        if !sym_meta.file_type().is_file() && !sym_meta.file_type().is_symlink() {
+            return DbFileRead::Invalid;
+        }
+        match crate::header::read_header_nonblocking(path, MAX_MIME_DB_FILE_BYTES) {
+            Some(insp)
+                if insp
+                    .opened_meta
+                    .as_ref()
+                    .is_some_and(|m| m.file_type().is_file()) =>
+            {
+                DbFileRead::Bytes(insp.buffer)
+            }
+            _ => DbFileRead::Invalid,
+        }
+    }
+
+    fn read_db_two_columns(path: &Path) -> Option<Vec<(String, String)>> {
+        match read_db_regular_file(path) {
+            DbFileRead::Missing => Some(Vec::new()),
+            DbFileRead::Invalid => None,
+            DbFileRead::Bytes(bytes) => std::str::from_utf8(&bytes)
+                .ok()
+                .and_then(parse_two_column_lines),
+        }
+    }
+
+    fn visit_cycle_dfs(
+        node: &str,
+        db: &MimeHierarchyDb,
+        states: &mut BTreeMap<String, u8>,
+    ) -> bool {
+        match states.get(node).copied() {
+            Some(1) => return true,
+            Some(2) => return false,
+            _ => {}
+        }
+        states.insert(node.to_owned(), 1);
+        for parent in db.direct_parents_of(node) {
+            if visit_cycle_dfs(&parent, db, states) {
+                return true;
+            }
+        }
+        states.insert(node.to_owned(), 2);
+        false
+    }
+
+    fn has_subclass_cycle(db: &MimeHierarchyDb) -> bool {
+        let mut states: BTreeMap<String, u8> = BTreeMap::new();
+        db.parents
+            .keys()
+            .any(|child| visit_cycle_dfs(child, db, &mut states))
+    }
+
     pub(crate) fn load_hierarchy_from_dirs(dirs: &[PathBuf]) -> Option<MimeHierarchyDb> {
         let mut first_magic: Option<PathBuf> = None;
         let mut total_rules = 0_usize;
         for dir in dirs {
             let candidate = dir.join("magic");
-            if let Ok(bytes) = fs::read(&candidate) {
-                let count = parse_magic_rule_count(&bytes)?;
-                total_rules = total_rules.saturating_add(count);
-                if count > 0 && first_magic.is_none() {
-                    first_magic = Some(candidate);
+            match read_db_regular_file(&candidate) {
+                DbFileRead::Missing => {}
+                DbFileRead::Invalid => return None,
+                DbFileRead::Bytes(bytes) => {
+                    let count = parse_magic_rule_count(&bytes)?;
+                    total_rules = total_rules.saturating_add(count);
+                    if count > 0 && first_magic.is_none() {
+                        first_magic = Some(candidate);
+                    }
                 }
             }
         }
@@ -306,32 +375,32 @@ pub(crate) mod imp {
 
         let mut aliases = BTreeMap::new();
         for dir in dirs {
-            if let Ok(text) = fs::read_to_string(dir.join("aliases")) {
-                for (alias, target) in parse_two_column_lines(&text)? {
-                    aliases.insert(alias, target);
-                }
+            for (alias, target) in read_db_two_columns(&dir.join("aliases"))? {
+                aliases.insert(alias, target);
             }
         }
 
         let mut parents: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for dir in dirs {
-            if let Ok(text) = fs::read_to_string(dir.join("subclasses")) {
-                for (raw_child, raw_parent) in parse_two_column_lines(&text)? {
-                    let child = aliases.get(&raw_child).cloned().unwrap_or(raw_child);
-                    let parent = aliases.get(&raw_parent).cloned().unwrap_or(raw_parent);
-                    let entry = parents.entry(child).or_default();
-                    if !entry.contains(&parent) {
-                        entry.push(parent);
-                    }
+            for (raw_child, raw_parent) in read_db_two_columns(&dir.join("subclasses"))? {
+                let child = aliases.get(&raw_child).cloned().unwrap_or(raw_child);
+                let parent = aliases.get(&raw_parent).cloned().unwrap_or(raw_parent);
+                let entry = parents.entry(child).or_default();
+                if !entry.contains(&parent) {
+                    entry.push(parent);
                 }
             }
         }
 
-        Some(MimeHierarchyDb {
+        let db = MimeHierarchyDb {
             first_magic_path,
             aliases,
             parents,
-        })
+        };
+        if has_subclass_cycle(&db) {
+            return None;
+        }
+        Some(db)
     }
 
     pub(crate) fn is_generic_fallback_mime(mime: &str) -> bool {

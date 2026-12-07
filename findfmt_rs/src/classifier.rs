@@ -160,7 +160,11 @@ fn run_tree_magic_stage(
     state: &mut ChainEntryState,
     header_limit: usize,
     pathext_upper: Option<&[String]>,
+    tree_magic_active: bool,
 ) -> Option<(BTreeSet<String>, Option<String>, Option<String>)> {
+    if !tree_magic_active {
+        return None;
+    }
     state.ensure_header(header_limit, input, pathext_upper);
     let (mt, ancestors) = state
         .header_bytes()
@@ -283,18 +287,17 @@ pub fn classify_chain_nogil(
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
     let mut state = ChainEntryState::from_input(input, pathext_upper);
-    let active_chain = if chain.is_empty()
-        || (chain == [ClassifierKind::TreeMagic]
-            && !matches!(tree_magic_status(), TreeMagicStatus::Active(_)))
-    {
-        &[ClassifierKind::Identify][..]
-    } else {
-        chain
-    };
-    let header_limit = if active_chain
-        .iter()
-        .any(|k| matches!(k, ClassifierKind::Infer | ClassifierKind::TreeMagic))
-    {
+    let tree_magic_active = matches!(tree_magic_status(), TreeMagicStatus::Active(_));
+    let active_chain =
+        if chain.is_empty() || (chain == [ClassifierKind::TreeMagic] && !tree_magic_active) {
+            &[ClassifierKind::Identify][..]
+        } else {
+            chain
+        };
+    let header_limit = if active_chain.iter().any(|k| {
+        matches!(k, ClassifierKind::Infer)
+            || (tree_magic_active && matches!(k, ClassifierKind::TreeMagic))
+    }) {
         INFER_HEADER_BYTES
     } else {
         MAX_HEADER_BYTES
@@ -344,9 +347,13 @@ pub fn classify_chain_nogil(
                 }
             }
             ClassifierKind::TreeMagic => {
-                if let Some(res) =
-                    run_tree_magic_stage(input, &mut state, header_limit, pathext_upper)
-                {
+                if let Some(res) = run_tree_magic_stage(
+                    input,
+                    &mut state,
+                    header_limit,
+                    pathext_upper,
+                    tree_magic_active,
+                ) {
                     matched_result = Some(res);
                     break;
                 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -14,12 +15,12 @@ from findfmt import (
     core,
     register_classifier,
 )
-from findfmt.cli import diagnostics
-from findfmt.cli.diagnostics import (
+from findfmt.cli import _tree_magic_diagnostics as tm_diag
+from findfmt.cli._tree_magic_diagnostics import (
     emit_tree_magic_fallback_warning,
     format_tree_magic_fallback_warning,
-    get_diagnostics,
 )
+from findfmt.cli.diagnostics import get_diagnostics
 from findfmt.cli.main import app
 from findfmt.parsers.engine import classify_file_offline
 from tests.unit.test_tree_magic_backend import SVG_BYTES
@@ -45,13 +46,13 @@ def test_tree_magic_diagnostics_labels_and_fallback_warnings(
     assert capsys.readouterr().err == ""
 
     with monkeypatch.context() as mp:
-        mp.setattr(diagnostics, "get_tree_magic_status", lambda: ("active", "/usr/share/mime/magic"))
+        mp.setattr(tm_diag, "get_tree_magic_status", lambda: ("active", "/usr/share/mime/magic"))
         diag_active = get_diagnostics()
         assert "tree_magic: active (/usr/share/mime/magic)" in diag_active
         assert format_tree_magic_fallback_warning(("tree_magic",)) is None
 
     with monkeypatch.context() as mp:
-        mp.setattr(diagnostics, "get_tree_magic_status", lambda: ("missing_db", None))
+        mp.setattr(tm_diag, "get_tree_magic_status", lambda: ("missing_db", None))
         diag_missing = get_diagnostics()
         assert "tree_magic: missing host shared-mime-info database" in diag_missing
         warn_missing = format_tree_magic_fallback_warning(("tree_magic",))
@@ -60,7 +61,7 @@ def test_tree_magic_diagnostics_labels_and_fallback_warnings(
         assert "falling back to 'identify'" in warn_missing
 
     with monkeypatch.context() as mp:
-        mp.setattr(diagnostics, "get_tree_magic_status", lambda: ("not_compiled", None))
+        mp.setattr(tm_diag, "get_tree_magic_status", lambda: ("not_compiled", None))
         diag_nc = get_diagnostics()
         assert "tree_magic: not compiled (enable Cargo feature 'classifier-tree-magic')" in diag_nc
         warn_chain = format_tree_magic_fallback_warning(("tree_magic", "mime_guess"))
@@ -71,7 +72,7 @@ def test_tree_magic_diagnostics_labels_and_fallback_warnings(
         assert "skipping to next classifier in chain" in capsys.readouterr().err
 
     with monkeypatch.context() as mp:
-        mp.setattr(diagnostics, "get_tree_magic_status", lambda: ("disabled", None))
+        mp.setattr(tm_diag, "get_tree_magic_status", lambda: ("disabled", None))
         diag_dis = get_diagnostics()
         assert "tree_magic: disabled (native extension inactive)" in diag_dis
         warn_dis = format_tree_magic_fallback_warning(("tree_magic",))
@@ -92,18 +93,14 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
     manifest.write_bytes(b"icon.unknown\ntool.py\nbanner.svg\n")
 
     # Simulate active `tree_magic` in CLI with ancestor MIME tag filtering (`-t mime:application/xml`)
+    fake_active_ext = SimpleNamespace(
+        tree_magic_status_rs=lambda: ("active", "/usr/share/mime/magic"),
+        tree_magic_buffer_rs=lambda buf: (
+            ("image/svg+xml", ["application/xml", "text/plain"]) if b"<!DOCTYPE svg" in buf else None
+        ),
+    )
     with monkeypatch.context() as mp:
-        mp.setattr(diagnostics, "get_tree_magic_status", lambda: ("active", "/usr/share/mime/magic"))
-        mp.setattr(core, "get_tree_magic_status", lambda: ("active", "/usr/share/mime/magic"))
-        mp.setattr(
-            core,
-            "_get_rust_tree_magic",
-            lambda: (
-                lambda buf: (
-                    ("image/svg+xml", ["application/xml", "text/plain"]) if b"<!DOCTYPE svg" in buf else None
-                )
-            ),
-        )
+        mp.setattr(core, "_get_rust_ext", lambda: fake_active_ext)
         mp.setattr(core, "_get_rust_ext_for_chain", lambda _c, _cc=None: None)
 
         res_active = RUNNER.invoke(

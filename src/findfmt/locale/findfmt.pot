@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-07 05:57-0500\n"
+"POT-Creation-Date: 2026-12-07 08:25-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -128,6 +128,49 @@ msgstr ""
 msgid "EB"
 msgstr ""
 
+#: src/findfmt/cli/_tree_magic_diagnostics.py:28
+#, python-brace-format
+msgid "active ({path})"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:31
+msgid "missing host shared-mime-info database"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:34
+msgid "not compiled (enable Cargo feature 'classifier-tree-magic')"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:36
+msgid "disabled (native extension inactive)"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:49
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:50
+msgid "Cargo feature 'classifier-tree-magic' is not compiled in"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:51
+msgid "native Rust extension is inactive"
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:56
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr ""
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:62
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
+" classifier in chain."
+msgstr ""
+
 #: src/findfmt/cli/config.py:60
 #, python-brace-format
 msgid "Error: {label} '{path}' not found."
@@ -230,81 +273,38 @@ msgstr ""
 msgid "Active configuration: {path}"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:46 src/findfmt/cli/diagnostics.py:51
+#: src/findfmt/cli/diagnostics.py:45 src/findfmt/cli/diagnostics.py:50
 msgid "I/O error"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:57
+#: src/findfmt/cli/diagnostics.py:56
 msgid "<unknown>"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:60
+#: src/findfmt/cli/diagnostics.py:59
 #, python-brace-format
 msgid "findfmt: cannot open '{path}': {reason}"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:74
+#: src/findfmt/cli/diagnostics.py:73
 #, python-brace-format
 msgid "Error: {message}"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:120
+#: src/findfmt/cli/diagnostics.py:119
 msgid "not installed"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:126
+#: src/findfmt/cli/diagnostics.py:125
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:136
-#, python-brace-format
-msgid "active ({path})"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:139
-msgid "missing host shared-mime-info database"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:142
-msgid "not compiled (enable Cargo feature 'classifier-tree-magic')"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:144
-msgid "disabled (native extension inactive)"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:157
-msgid "no host FreeDesktop shared-mime-info database found"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:158
-msgid "Cargo feature 'classifier-tree-magic' is not compiled in"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:159
-msgid "native Rust extension is inactive"
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:163
-#, python-brace-format
-msgid ""
-"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
-"'identify'."
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:168
-#, python-brace-format
-msgid ""
-"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
-" classifier in chain."
-msgstr ""
-
-#: src/findfmt/cli/diagnostics.py:199
+#: src/findfmt/cli/diagnostics.py:150
 msgid "not found"
 msgstr ""
 
-#: src/findfmt/cli/diagnostics.py:210
+#: src/findfmt/cli/diagnostics.py:161
 msgid "none"
 msgstr ""
 

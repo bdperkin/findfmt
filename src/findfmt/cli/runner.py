@@ -9,11 +9,11 @@ from typing import TYPE_CHECKING, TextIO
 
 import typer
 
+from findfmt.cli._tree_magic_diagnostics import emit_tree_magic_fallback_warning
 from findfmt.cli.config import build_traversal_config
 from findfmt.cli.diagnostics import (
     emit_cli_error,
     emit_traversal_error,
-    emit_tree_magic_fallback_warning,
 )
 from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
 from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers, trap_cli_signals
