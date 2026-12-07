@@ -91,7 +91,7 @@ allow_outside_root = false
 # 3. Tag, Pattern & Shebang Filtering
 # -----------------------------------------------------------------------------
 
-# Classification backend or priority chain (e.g. ["mime_guess", "infer", "mimetypes", "filetype", "puremagic", "identify"]).
+# Classification backend or priority chain (e.g. ["mime_guess", "infer", "tree_magic", "mimetypes", "filetype", "puremagic", "identify"]).
 classifier = ["identify"]
 
 # Default classification tags to include (e.g. ["python"]).

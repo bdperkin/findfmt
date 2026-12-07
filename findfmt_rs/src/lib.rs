@@ -23,6 +23,7 @@ mod py_walker_root;
 pub mod shebang;
 pub mod sorting;
 pub mod tags;
+pub mod tree_magic;
 mod walker;
 mod walker_descent;
 mod walker_filter;
@@ -278,6 +279,30 @@ fn infer_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(&'static str, &'stati
     py.detach(|| header::infer_magic_signature(data))
 }
 
+/// Inspect runtime availability of the optional `tree_magic` backend (#813).
+///
+/// Returns:
+///     `(status_code, magic_db_path)` where `status_code` is `"active"`, `"missing_db"`,
+///     or `"not_compiled"`.
+#[pyfunction]
+fn tree_magic_status_rs() -> (&'static str, Option<String>) {
+    tree_magic::tree_magic_status().as_code_and_path()
+}
+
+/// Match `data` via `tree_magic_mini` with the GIL released, returning
+/// `(mime_type, ancestor_mimes)` (#813).
+///
+/// Args:
+///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
+///
+/// Returns:
+///     `(mime_type, ancestor_mimes)` tuple when a specific MIME type matches, or `None`
+///     when unavailable, empty, or resolved only to `text/plain` / `application/octet-stream`.
+#[pyfunction]
+fn tree_magic_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(String, Vec<String>)> {
+    py.detach(|| tree_magic::classify_tree_magic_buffer(data))
+}
+
 /// Native `PyO3` acceleration module for `findfmt` directory traversal and file classification.
 #[pymodule(name = "_rust_ext")]
 fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -286,6 +311,8 @@ fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(rust_ext_version, m)?)?;
     m.add_function(wrap_pyfunction!(guess_mime_rs, m)?)?;
     m.add_function(wrap_pyfunction!(infer_buffer_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(tree_magic_status_rs, m)?)?;
+    m.add_function(wrap_pyfunction!(tree_magic_buffer_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files, m)?)?;
     m.add_function(wrap_pyfunction!(classify_file_rs, m)?)?;

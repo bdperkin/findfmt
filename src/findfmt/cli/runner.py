@@ -10,7 +10,11 @@ from typing import TYPE_CHECKING, TextIO
 import typer
 
 from findfmt.cli.config import build_traversal_config
-from findfmt.cli.diagnostics import emit_cli_error, emit_traversal_error
+from findfmt.cli.diagnostics import (
+    emit_cli_error,
+    emit_traversal_error,
+    emit_tree_magic_fallback_warning,
+)
 from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
 from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers, trap_cli_signals
 from findfmt.cli.summary import write_summary
@@ -380,6 +384,9 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         locale=locale,
         classifier=classifier,
     )
+
+    if not offline:
+        emit_tree_magic_fallback_warning(config.classifiers)
 
     tag_counter: Counter[str] = Counter()
     match_count = total_bytes = 0

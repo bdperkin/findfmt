@@ -62,6 +62,7 @@ PRE_COMMIT_TO_QUALITY_STEPS: dict[HookKey, tuple[str, ...]] = {
     (_PRE_COMMIT_RUST_REPO, "cargo-check"): ("Cargo Check",),
     (_PRE_COMMIT_RUST_REPO, "cargo-clippy"): ("Cargo Clippy (Extension)",),
     (_PRE_COMMIT_RUST_REPO, "cargo-clippy-all-targets"): ("Cargo Clippy (All Targets)",),
+    (_PRE_COMMIT_RUST_REPO, "cargo-clippy-features"): ("Cargo Clippy (Optional Features)",),
     ("https://github.com/lyz-code/yamlfix", "yamlfix"): ("YAML Formatter Check",),
     ("https://github.com/adrienverge/yamllint", "yamllint"): ("YAML Linter",),
     (_CHECK_JSONSCHEMA_REPO, "check-codecov"): ("Validate Codecov Schema",),
@@ -247,6 +248,10 @@ QUALITY_ONLY_STEPS: dict[str, str] = {
     "Cargo Test": (
         "Full Rust unit and proptest suite is too slow for per-commit git hooks; "
         "runs in verify_quality.py and .github/workflows/ci.yml."
+    ),
+    "Cargo Test (Optional Features)": (
+        "Rust unit and proptest suite with non-default classifier features enabled; "
+        "runs in verify_quality.py and tools/rust_coverage.py."
     ),
     "Pytest & Coverage": (
         "Full test suite with 100% branch coverage is too slow for per-commit git hooks; "

@@ -20,6 +20,7 @@ use crate::patterns::PatternMatcher;
 use crate::shebang::{extract_shebang_from_buffer, parse_shebang_tokens, py_strip, shebang_split};
 use crate::sorting::{NaturalSortKey, compare_natural, natural_sort_key};
 use crate::tags::{FilterCriteria, TagRegistry};
+use crate::tree_magic::classify_tree_magic_buffer;
 use crate::walker::NativeWalker;
 use crate::walker_types::{
     GlobalIgnoreResolution, MimeSnapshot, RootTarget, WalkBounds, WalkConfig, WalkScope, WalkSort,
@@ -40,6 +41,7 @@ fn shared_registry() -> &'static TagRegistry {
 pub fn fuzz_shebang_and_header_bytes(data: &[u8]) -> (bool, Option<String>, Vec<String>) {
     let text_ok = is_text_buffer(data);
     let _ = infer_magic_signature(data);
+    let _ = classify_tree_magic_buffer(data);
     let raw_shebang = extract_shebang_from_buffer(data);
     let parsed = parse_shebang_tokens(data);
 
@@ -187,6 +189,7 @@ pub(crate) fn fuzz_classifier_and_tags_in(
         &input,
         &[
             ClassifierKind::MimeGuess,
+            ClassifierKind::TreeMagic,
             ClassifierKind::Infer,
             ClassifierKind::Identify,
         ],

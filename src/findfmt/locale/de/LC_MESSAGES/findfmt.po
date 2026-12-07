@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-06 15:50-0500\n"
+"POT-Creation-Date: 2026-12-07 05:57-0500\n"
 "PO-Revision-Date: 2026-11-09 06:15-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: de\n"
@@ -241,54 +241,101 @@ msgstr ""
 "Fehler: Widersprüchliche Konfigurationsschlüssel '{first}' und '{second}'"
 " in '{path}'."
 
-#: src/findfmt/cli/config_template.py:291
+#: src/findfmt/cli/config_template.py:292
 msgid "(none)"
 msgstr "(keine)"
 
-#: src/findfmt/cli/config_template.py:293
+#: src/findfmt/cli/config_template.py:294
 #, python-brace-format
 msgid "Active configuration: {path} (using built-in defaults)\n"
 msgstr ""
 "Aktive Konfiguration: {path} (integrierte Standardwerte werden verwendet)"
 "\n"
 
-#: src/findfmt/cli/config_template.py:299
+#: src/findfmt/cli/config_template.py:300
 #, python-brace-format
 msgid "Active configuration: {path}"
 msgstr "Aktive Konfiguration: {path}"
 
-#: src/findfmt/cli/diagnostics.py:44 src/findfmt/cli/diagnostics.py:49
+#: src/findfmt/cli/diagnostics.py:46 src/findfmt/cli/diagnostics.py:51
 msgid "I/O error"
 msgstr "E/A-Fehler"
 
-#: src/findfmt/cli/diagnostics.py:55
+#: src/findfmt/cli/diagnostics.py:57
 msgid "<unknown>"
 msgstr "<unbekannt>"
 
-#: src/findfmt/cli/diagnostics.py:58
+#: src/findfmt/cli/diagnostics.py:60
 #, python-brace-format
 msgid "findfmt: cannot open '{path}': {reason}"
 msgstr "findfmt: '{path}' kann nicht geöffnet werden: {reason}"
 
-#: src/findfmt/cli/diagnostics.py:72
+#: src/findfmt/cli/diagnostics.py:74
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
-#: src/findfmt/cli/diagnostics.py:118
+#: src/findfmt/cli/diagnostics.py:120
 msgid "not installed"
 msgstr "nicht installiert"
 
-#: src/findfmt/cli/diagnostics.py:124
+#: src/findfmt/cli/diagnostics.py:126
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "erfordert Python >={min_python}"
 
-#: src/findfmt/cli/diagnostics.py:148
+#: src/findfmt/cli/diagnostics.py:136
+#, python-brace-format
+msgid "active ({path})"
+msgstr "aktiv ({path})"
+
+#: src/findfmt/cli/diagnostics.py:139
+msgid "missing host shared-mime-info database"
+msgstr "Host-Datenbank shared-mime-info fehlt"
+
+#: src/findfmt/cli/diagnostics.py:142
+msgid "not compiled (enable Cargo feature 'classifier-tree-magic')"
+msgstr "nicht einkompiliert (Cargo-Feature 'classifier-tree-magic' aktivieren)"
+
+#: src/findfmt/cli/diagnostics.py:144
+msgid "disabled (native extension inactive)"
+msgstr "deaktiviert (native Erweiterung inaktiv)"
+
+#: src/findfmt/cli/diagnostics.py:157
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "keine FreeDesktop-Datenbank shared-mime-info auf dem Host gefunden"
+
+#: src/findfmt/cli/diagnostics.py:158
+msgid "Cargo feature 'classifier-tree-magic' is not compiled in"
+msgstr "Cargo-Feature 'classifier-tree-magic' ist nicht einkompiliert"
+
+#: src/findfmt/cli/diagnostics.py:159
+msgid "native Rust extension is inactive"
+msgstr "native Rust-Erweiterung ist inaktiv"
+
+#: src/findfmt/cli/diagnostics.py:163
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr ""
+"Warnung: Klassifizierer 'tree_magic' nicht verfügbar ({reason}); Rückfall "
+"auf 'identify'."
+
+#: src/findfmt/cli/diagnostics.py:168
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
+" classifier in chain."
+msgstr ""
+"Warnung: Klassifizierer 'tree_magic' nicht verfügbar ({reason}); es wird "
+"zum nächsten Klassifizierer in der Kette gewechselt."
+
+#: src/findfmt/cli/diagnostics.py:199
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/findfmt/cli/diagnostics.py:159
+#: src/findfmt/cli/diagnostics.py:210
 msgid "none"
 msgstr "keine"
 
@@ -430,12 +477,12 @@ msgstr ""
 #: src/findfmt/cli/help.py:126
 msgid ""
 "Classification backend or comma-separated priority chain (e.g. "
-"'identify', 'mime_guess', 'infer', 'mimetypes', 'filetype', 'puremagic', "
-"'mime_guess,infer,identify')."
+"'identify', 'mime_guess', 'infer', 'tree_magic', 'mimetypes', 'filetype',"
+" 'puremagic', 'mime_guess,infer,identify')."
 msgstr ""
 "Klassifizierer-Backend oder kommagetrennte Prioritätskette (z. B. "
-"'identify', 'mime_guess', 'infer', 'mimetypes', 'filetype', 'puremagic', "
-"'mime_guess,infer,identify')."
+"'identify', 'mime_guess', 'infer', 'tree_magic', 'mimetypes', 'filetype',"
+" 'puremagic', 'mime_guess,infer,identify')."
 
 #: src/findfmt/cli/help.py:129
 msgid "Filter files whose shebang contains this interpreter or pattern."

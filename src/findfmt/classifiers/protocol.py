@@ -35,6 +35,7 @@ class ClassifierBackend(StrEnum):
     MIMETYPES = "mimetypes"
     MIME_GUESS = "mime_guess"
     PUREMAGIC = "puremagic"
+    TREE_MAGIC = "tree_magic"
 
 
 BUILTIN_CLASSIFIERS: frozenset[str] = frozenset(member.value for member in ClassifierBackend)
@@ -44,6 +45,7 @@ NATIVE_CLASSIFIERS: frozenset[str] = frozenset(
         ClassifierBackend.INFER.value,
         ClassifierBackend.MIMETYPES.value,
         ClassifierBackend.MIME_GUESS.value,
+        ClassifierBackend.TREE_MAGIC.value,
     },
 )
 DEFAULT_CLASSIFIERS: tuple[str, ...] = (ClassifierBackend.IDENTIFY.value,)

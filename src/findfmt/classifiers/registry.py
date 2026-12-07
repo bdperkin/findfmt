@@ -34,6 +34,9 @@ __all__ = [
 _CUSTOM_CLASSIFIERS: dict[str, CustomClassifier] = {}
 _CLASSIFIER_ALIASES: dict[str, str] = {
     "mime-guess": ClassifierBackend.MIME_GUESS.value,
+    "tree-magic": ClassifierBackend.TREE_MAGIC.value,
+    "tree-magic-mini": ClassifierBackend.TREE_MAGIC.value,
+    "tree_magic_mini": ClassifierBackend.TREE_MAGIC.value,
 }
 
 

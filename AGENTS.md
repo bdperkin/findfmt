@@ -48,10 +48,11 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   - `boundaries.py`, `devices.py`, `symlinks.py`, `sorting.py`: Depth limits (`-L`), `--filelimit`,
     single-filesystem confinement (`-x`), symlink loop detection (`-l`), and deterministic sorting.
 - `src/findfmt/classifier.py` & `src/findfmt/classifiers/`: File content inspection, extension/filename
-  lookup, magic-byte sniffing, shebang interpreter extraction, `identify`, `mime_guess`, `infer`, `mimetypes`,
-  and optional `filetype` / `puremagic` backend priority chains, and Tier 4 custom classifier registration
-  (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`, `mimetypes_backend.py`,
-  `filetype_backend.py`, `puremagic_backend.py`, `_puremagic_scan.py`, `_inspection.py`).
+  lookup, magic-byte sniffing, shebang interpreter extraction, `identify`, `mime_guess`, `infer`, `tree_magic`
+  (`tree_magic_mini`), `mimetypes`, and optional `filetype` / `puremagic` backend priority chains, and Tier 4
+  custom classifier registration (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`,
+  `tree_magic_backend.py`, `mimetypes_backend.py`, `filetype_backend.py`, `puremagic_backend.py`,
+  `_puremagic_scan.py`, `_inspection.py`).
 - `src/findfmt/formatters/`: Pluggable output serializers (`base.py`, `text.py`, `delimited.py`,
   `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`, `xml_formatter.py`, `badges.py`,
   `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`,

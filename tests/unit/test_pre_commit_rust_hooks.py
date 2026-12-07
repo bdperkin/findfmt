@@ -59,39 +59,46 @@ def test_rust_cargo_hooks_and_ci_skip_parity_with_quality_gate() -> None:
     rust_repo = _find_repo_entry(config, "https://github.com/doublify/pre-commit-rust")
     assert rust_repo.get("rev")
     hooks = rust_repo["hooks"]
-    assert [h["id"] for h in hooks] == ["fmt", "cargo-check", "clippy", "clippy"]
+    assert [h["id"] for h in hooks] == ["fmt", "cargo-check", "clippy", "clippy", "clippy"]
 
     for hook in hooks:
         assert hook.get("files") == "^findfmt_rs/"
         assert hook.get("types") == ["file"]
         assert hook.get("types_or") == ["rust", "toml"]
 
-    fmt_hook, check_hook, clippy_lib_hook, clippy_all_hook = hooks
+    fmt_hook, check_hook, clippy_lib_hook, clippy_all_hook, clippy_features_hook = hooks
+    manifest_arg = f"--manifest-path={CARGO_MANIFEST}"
+    assert clippy_features_hook.get("alias") == "cargo-clippy-features"
+    assert clippy_features_hook.get("args") == [
+        manifest_arg,
+        "--locked",
+        "--no-default-features",
+        "--features=classifier-tree-magic",
+        "--all-targets",
+        "--",
+        "-Dwarnings",
+    ]
     assert fmt_hook.get("alias") == "cargo-fmt"
     assert fmt_hook.get("pass_filenames") is False
-    assert fmt_hook.get("args") == ["--manifest-path", CARGO_MANIFEST]
+    assert fmt_hook.get("args") == [manifest_arg]
 
-    assert check_hook.get("args") == ["--manifest-path", CARGO_MANIFEST, "--locked"]
+    assert check_hook.get("args") == [manifest_arg, "--locked"]
     assert clippy_lib_hook.get("alias") == "cargo-clippy"
     assert clippy_lib_hook.get("args") == [
-        "--manifest-path",
-        CARGO_MANIFEST,
+        manifest_arg,
         "--locked",
         "--lib",
         "--",
-        "-D",
-        "warnings",
+        "-Dwarnings",
     ]
     assert clippy_all_hook.get("alias") == "cargo-clippy-all-targets"
     assert clippy_all_hook.get("args") == [
-        "--manifest-path",
-        CARGO_MANIFEST,
+        manifest_arg,
         "--locked",
         "--no-default-features",
         "--all-targets",
         "--",
-        "-D",
-        "warnings",
+        "-Dwarnings",
     ]
 
     quality_cmds = {cmd for _, cmd in QUALITY_STEPS}

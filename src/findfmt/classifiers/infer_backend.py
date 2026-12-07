@@ -16,6 +16,7 @@ from findfmt.classifiers.protocol import (
     mime_tags_for_type,
     structural_file_tags,
 )
+from findfmt.classifiers.tree_magic_backend import ACTIVE_RUST_TREE_MAGIC
 from findfmt.exceptions import MissingClassifierDependencyError
 
 if TYPE_CHECKING:
@@ -48,8 +49,11 @@ def is_filetype_installed() -> bool:
 
 
 def resolve_effective_chain(chain: tuple[str, ...]) -> tuple[str, ...]:
-    """Substitute standalone ``('infer',)`` with ``('identify',)`` on zero-extra pure Python."""
+    """Substitute standalone ``('infer',)`` or ``('tree_magic',)`` with ``('identify',)`` when inactive."""
     if chain == ("infer",) and ACTIVE_RUST_INFER.get() is None and not is_filetype_installed():
+        return ("identify",)
+
+    if chain == ("tree_magic",) and ACTIVE_RUST_TREE_MAGIC.get() is None:
         return ("identify",)
 
     return chain

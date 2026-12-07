@@ -17,6 +17,7 @@ from findfmt.classifiers.registry import (
     has_python_only_classifiers,
     normalize_classifier_chain,
 )
+from findfmt.classifiers.tree_magic_backend import ACTIVE_RUST_TREE_MAGIC, TreeMagicStatusCode
 from findfmt.traversal._pruning import ACTIVE_RUST_BATCH_HOOKS
 
 if TYPE_CHECKING:
@@ -27,10 +28,17 @@ if TYPE_CHECKING:
     from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.models import FileInfo, TraversalConfig
 
+    _NativeHooks = tuple[
+        Callable[[str], str | None] | None,
+        Callable[[bytes], tuple[str, str] | None] | None,
+        Callable[[bytes], tuple[str, list[str]] | None] | None,
+    ]
+
 __all__ = [
     "classify_file",
     "find_files",
     "get_active_backend",
+    "get_tree_magic_status",
     "is_rust_backend_active",
     "is_rust_extension_loaded",
 ]
@@ -95,6 +103,24 @@ def get_active_backend() -> Literal["rust", "python"]:
     return "rust" if is_rust_backend_active() else "python"
 
 
+def get_tree_magic_status() -> tuple[TreeMagicStatusCode, str | None]:
+    """Return ``(status_code, magic_db_path)`` for the optional ``tree_magic`` backend (#813)."""
+    rust_ext = _get_rust_ext()
+    probe = getattr(rust_ext, "tree_magic_status_rs", None) if rust_ext is not None else None
+    if not callable(probe):
+        return ("disabled", None)
+
+    try:
+        code, db_path = cast("tuple[TreeMagicStatusCode, str | None]", probe())
+    except BaseException as exc:
+        if not _is_rust_panic(exc):
+            raise
+
+        return ("disabled", None)
+
+    return code, db_path
+
+
 def _get_rust_mime_guess() -> Callable[[str], str | None] | None:
     """Return ``_rust_ext.guess_mime_rs`` when active and callable, else None."""
     rust_ext = _get_rust_ext()
@@ -109,17 +135,31 @@ def _get_rust_infer() -> Callable[[bytes], tuple[str, str] | None] | None:
     return cast("Callable[[bytes], tuple[str, str] | None]", candidate) if callable(candidate) else None
 
 
+def _get_rust_tree_magic() -> Callable[[bytes], tuple[str, list[str]] | None] | None:
+    """Return ``_rust_ext.tree_magic_buffer_rs`` when compiled and host DB is active, else None."""
+    if get_tree_magic_status()[0] != "active":
+        return None
+
+    candidate = getattr(_get_rust_ext(), "tree_magic_buffer_rs", None)
+    return cast("Callable[[bytes], tuple[str, list[str]] | None]", candidate) if callable(candidate) else None
+
+
+def _resolve_native_hooks() -> _NativeHooks:
+    """Resolve active ``(mime_guess, infer, tree_magic)`` callables from ``_rust_ext``."""
+    return (_get_rust_mime_guess(), _get_rust_infer(), _get_rust_tree_magic())
+
+
 @contextmanager
-def _scoped_rust_hooks(
-    mime_hook: Callable[[str], str | None] | None,
-    infer_hook: Callable[[bytes], tuple[str, str] | None] | None,
-) -> Generator[None]:
-    """Bind ``ACTIVE_RUST_MIME_GUESS`` and ``ACTIVE_RUST_INFER`` across a gateway step."""
+def _scoped_rust_hooks(native_hooks: _NativeHooks | None = None) -> Generator[None]:
+    """Bind native classifier hooks across a gateway step."""
+    mime_hook, infer_hook, tm_hook = native_hooks if native_hooks is not None else (None, None, None)
     mime_token = ACTIVE_RUST_MIME_GUESS.set(mime_hook)
     infer_token = ACTIVE_RUST_INFER.set(infer_hook)
+    tm_token = ACTIVE_RUST_TREE_MAGIC.set(tm_hook)
     try:
         yield
     finally:
+        ACTIVE_RUST_TREE_MAGIC.reset(tm_token)
         ACTIVE_RUST_INFER.reset(infer_token)
         ACTIVE_RUST_MIME_GUESS.reset(mime_token)
 
@@ -143,13 +183,13 @@ def _invoke_with_scoped_hooks(
     """Execute ``run_fallback`` with scoped Rust hooks, retrying cleanly if a hook panics."""
     if not panicked:
         try:
-            with _scoped_rust_hooks(_get_rust_mime_guess(), _get_rust_infer()):
+            with _scoped_rust_hooks(_resolve_native_hooks()):
                 return run_fallback()
         except BaseException as exc:
             if not _is_rust_panic(exc):
                 raise
 
-    with _scoped_rust_hooks(None, None):
+    with _scoped_rust_hooks():
         return run_fallback()
 
 
@@ -263,8 +303,7 @@ def _iter_fallback_with_hooks(
     config: TraversalConfig,
     on_error: Callable[[OSError], None] | None,
     hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
-    mime_hook: Callable[[str], str | None] | None = None,
-    infer_hook: Callable[[bytes], tuple[str, str] | None] | None = None,
+    native_hooks: _NativeHooks | None = None,
 ) -> Iterator[FileInfo]:
     """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
     remaining_skips: Counter[tuple[Path, Path]] = Counter()
@@ -272,7 +311,7 @@ def _iter_fallback_with_hooks(
     while True:
         batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
         try:
-            with _scoped_rust_hooks(mime_hook, infer_hook):
+            with _scoped_rust_hooks(native_hooks):
                 item = next(fallback_iter)
         except StopIteration:
             return
@@ -300,15 +339,14 @@ def find_files(
     rust_find: Callable[..., Iterable[FileInfo]] | None = (
         getattr(rust_ext, "find_files", None) if rust_ext is not None else None
     )
-    mime_hook = _get_rust_mime_guess()
-    infer_hook = _get_rust_infer()
+    native_hooks = _resolve_native_hooks()
     if rust_find is not None:
         remaining_skips: Counter[tuple[Path, Path]] = Counter()
         try:
             rust_iter = iter(rust_find(config, on_error=on_error))
             while True:
                 try:
-                    with _scoped_rust_hooks(mime_hook, infer_hook):
+                    with _scoped_rust_hooks(native_hooks):
                         file_info = next(rust_iter)
                 except StopIteration:
                     break
@@ -325,4 +363,4 @@ def find_files(
             return
 
     hooks = (classify_file, _classify_traversal_batch) if rust_ext is not None else None
-    yield from _iter_fallback_with_hooks(config, on_error, hooks, mime_hook, infer_hook)
+    yield from _iter_fallback_with_hooks(config, on_error, hooks, native_hooks)

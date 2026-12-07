@@ -51,6 +51,23 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
     (
+        "Cargo Clippy (Optional Features)",
+        (
+            "cargo",
+            "clippy",
+            "--manifest-path",
+            CARGO_MANIFEST,
+            "--locked",
+            "--no-default-features",
+            "--features",
+            "classifier-tree-magic",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings",
+        ),
+    ),
+    (
         "Cargo Fetch Dependencies",
         ("cargo", "fetch", "--manifest-path", CARGO_MANIFEST, "--locked"),
     ),
@@ -76,6 +93,19 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "Cargo Test",
         ("cargo", "test", "--manifest-path", CARGO_MANIFEST, "--locked", "--no-default-features"),
+    ),
+    (
+        "Cargo Test (Optional Features)",
+        (
+            "cargo",
+            "test",
+            "--manifest-path",
+            CARGO_MANIFEST,
+            "--locked",
+            "--no-default-features",
+            "--features",
+            "classifier-tree-magic",
+        ),
     ),
     ("Pytest & Coverage", ("uv", "run", "pytest")),
     ("UV Lockfile Check", ("uv", "lock", "--check")),

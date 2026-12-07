@@ -108,7 +108,7 @@ def test_missing_filetype_extra_errors_cli_diagnostics_and_config_override(
 def test_filetype_cli_traversal_offline_and_rust_bridge_routing(tmp_path: Path) -> None:
     """Verify CLI traversal, `--from-file` / `--offline`, registry guards, and `_rust_ext` delegation."""
     assert normalize_classifier_chain("filetype, mimetypes, FILETYPE") == ("filetype", "mimetypes")
-    assert frozenset({"identify", "infer", "mime_guess", "mimetypes"}) == NATIVE_CLASSIFIERS
+    assert frozenset({"identify", "infer", "mime_guess", "mimetypes", "tree_magic"}) == NATIVE_CLASSIFIERS
     assert has_python_only_classifiers(("identify", "mimetypes")) is False
     assert has_python_only_classifiers(("filetype",)) is True
     assert has_python_only_classifiers(("mimetypes", "filetype")) is True

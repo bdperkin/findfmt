@@ -29,6 +29,7 @@ from findfmt.classifiers.registry import (
     get_custom_classifier,
     normalize_classifier_chain,
 )
+from findfmt.classifiers.tree_magic_backend import classify_with_tree_magic
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -124,6 +125,7 @@ _VIRTUAL_CTX_HANDLERS = {
     ClassifierBackend.MIMETYPES.value: classify_with_mimetypes,
     ClassifierBackend.MIME_GUESS.value: classify_with_mime_guess,
     ClassifierBackend.INFER.value: classify_with_infer,
+    ClassifierBackend.TREE_MAGIC.value: classify_with_tree_magic,
     ClassifierBackend.FILETYPE.value: classify_with_filetype,
     ClassifierBackend.PUREMAGIC.value: classify_with_puremagic,
 }
