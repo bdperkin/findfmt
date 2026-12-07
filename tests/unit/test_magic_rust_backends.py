@@ -22,6 +22,9 @@ from findfmt import (
     normalize_classifier_chain,
     register_classifier,
 )
+from findfmt import (
+    classifier as py_classifier,
+)
 from findfmt.classifiers import (
     BUILTIN_CLASSIFIERS,
     MIMETYPE_DETECTOR_HEADER_BYTES,
@@ -325,7 +328,11 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
         lambda buf: ("text/x-archive", ".tar.gz") if buf == b"ARCHIVE" else None,
     )
     md_tok = ACTIVE_RUST_MIMETYPE_DETECTOR.set(
-        lambda buf: ("application/x-tar", "tar.gz", ["application/gzip"]) if buf == b"ARCHIVE" else None,
+        lambda buf: (
+            ("application/x-tar", "tar.gz", ["application/gzip"])
+            if buf == b"ARCHIVE"
+            else (("image/svg+xml", "svg", ["text/plain"]) if buf == b"SVG" else None)
+        ),
     )
     try:
         ff_out = classify_with_file_format(synth_ctx)
@@ -342,13 +349,26 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
         md_out = classify_with_mimetype_detector(synth_ctx)
         assert md_out.matched is True
         assert {"binary", "tar.gz", "gz", "mime:application/gzip"} <= md_out.tags
+        md_svg = classify_with_mimetype_detector(_synthetic_ctx(tmp_path / "v.bin", payload=b"SVG"))
+        assert {"text", "svg", "mime:text/plain"} <= md_svg.tags
+        assert (
+            classify_with_mimetype_detector(_synthetic_ctx(tmp_path / "m.bin", payload=b"MISS")).matched
+            is False
+        )
         assert classify_with_mimetype_detector(empty_synth_ctx).matched is False
     finally:
         ACTIVE_RUST_MIMETYPE_DETECTOR.reset(md_tok)
         ACTIVE_RUST_FILE_FORMAT_BUFFER.reset(ff_tok)
 
-    path_only_tok = ACTIVE_RUST_FILE_FORMAT_PATH.set(lambda _p: ("image/png", "png"))
+    path_only_tok = ACTIVE_RUST_FILE_FORMAT_PATH.set(
+        lambda p: ("image/png", "png") if Path(p).name == "vector.dat" else None,
+    )
     try:
         assert classify_with_file_format(synth_ctx).matched is False
+        assert py_classifier.classify_file(svg_file, classifiers="file_format").mime_type == "image/png"
+        assert py_classifier.classify_file(
+            txt_file,
+            classifiers=("file_format", "tail_custom"),
+        ).mime_type == ("text/x-custom")
     finally:
         ACTIVE_RUST_FILE_FORMAT_PATH.reset(path_only_tok)

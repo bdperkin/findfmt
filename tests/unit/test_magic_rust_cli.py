@@ -13,7 +13,6 @@ from typer.testing import CliRunner
 import findfmt
 from findfmt import (
     ClassificationOutcome,
-    ClassifierContext,
     TraversalConfig,
     clear_classifiers,
     core,
@@ -35,6 +34,8 @@ from findfmt.cli.diagnostics import get_diagnostics
 from findfmt.cli.main import app
 from findfmt.parsers.engine import classify_file_offline
 from tests.unit.test_filetype_backend import PNG_BYTES
+from tests.unit.test_magic_rust_backends import _synthetic_ctx
+from tests.unit.test_puremagic_backend import _make_fake_puremagic
 
 RUNNER = CliRunner()
 
@@ -93,70 +94,80 @@ def test_diagnostics_labels_and_fallback_warnings_for_magic_rust_backends(
         assert "falling back to 'identify'" in capsys.readouterr().err
 
 
+def _fake_png_puremagic() -> object:
+    """Build a synthetic ``puremagic`` module double matching PNG headers on any Python >=3.11."""
+    return _make_fake_puremagic(
+        lambda data, _fn: (
+            [SimpleNamespace(extension=".png", mime_type="image/png")] if data.startswith(b"\x89PNG") else []
+        ),
+    )
+
+
 def test_pure_python_fallback_with_and_without_puremagic_and_offline(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify `FINDFMT_NO_EXTENSIONS=1`, uncompiled `puremagic` delegation, CLI, and `--offline`."""
+    """Verify `FINDFMT_NO_EXTENSIONS=1`, uncompiled `puremagic` delegation, and mixed chains."""
     spoofed_png = tmp_path / "photo.dat"
     spoofed_png.write_bytes(PNG_BYTES)
     py_script = tmp_path / "worker.py"
     py_script.write_bytes(b"#!/usr/bin/env python3\nx = 1\n")
-    manifest = tmp_path / "manifest.txt"
-    manifest.write_bytes(b"photo.dat\nworker.py\n")
 
-    # 1. `FINDFMT_NO_EXTENSIONS=1` WITH `puremagic` installed (Python >=3.12) delegates to `puremagic`
-    if sys.version_info >= (3, 12):
-        with monkeypatch.context() as mp:
-            mp.setenv("FINDFMT_NO_EXTENSIONS", "1")
-            assert is_puremagic_installed() is True
-            for stage in ("file_format", "mimetype_detector"):
-                pm_hit = findfmt.classify_file(spoofed_png, classifiers=stage)
-                assert pm_hit.mime_type == "image/png"
-                assert "png" in pm_hit.tags
+    # 1. `FINDFMT_NO_EXTENSIONS=1` WITH `puremagic` available delegates to `puremagic`
+    with monkeypatch.context() as mp:
+        mp.setenv("FINDFMT_NO_EXTENSIONS", "1")
+        mp.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
+        mp.setitem(sys.modules, "puremagic", _fake_png_puremagic())
+        assert is_puremagic_installed() is True
+        for stage in ("file_format", "mimetype_detector"):
+            pm_hit = findfmt.classify_file(spoofed_png, classifiers=stage)
+            assert pm_hit.mime_type == "image/png"
+            assert "png" in pm_hit.tags
 
-                # Direct `ClassifierContext` path (`classify_with_*` via `--offline` / custom hook)
-                pm_chain = findfmt.classify_file(
-                    spoofed_png,
-                    classifiers=(stage,),
-                    custom_classifier=lambda _ctx: None,
-                )
-                assert pm_chain.mime_type == "image/png"
-
-                # Directory / non-file entry with `FINDFMT_NO_EXTENSIONS=1` passes unmatched cleanly
-                dir_info = findfmt.classify_file(tmp_path, classifiers=stage)
-                assert dir_info.mime_type is None
-
-        # Uncompiled native extension (`not_compiled`) routes through `puremagic` via gateway
-        # while still preserving active native `infer_buffer_rs` in mixed `("infer", "file_format")` chains!
-        infer_calls: list[int] = []
-
-        def _fake_infer_buf(buf: bytes) -> tuple[str, str] | None:
-            infer_calls.append(len(buf))
-            return ("image/png", "png") if buf.startswith(b"\x89PNG") else None
-
-        fake_uncompiled_ext = SimpleNamespace(
-            infer_buffer_rs=_fake_infer_buf,
-            file_format_status_rs=lambda: "not_compiled",
-            mimetype_detector_status_rs=lambda: "not_compiled",
-        )
-        with monkeypatch.context() as mp:
-            mp.setattr(core, "_get_rust_ext", lambda: fake_uncompiled_ext)
-            uncomp_hit = core.classify_file(spoofed_png, classifiers="file_format")
-            assert uncomp_hit.mime_type == "image/png"
-            mixed_hit = core.classify_file(spoofed_png, classifiers=("infer", "file_format"))
-            assert mixed_hit.mime_type == "image/png"
-            mixed_walk = list(
-                core.find_files(
-                    TraversalConfig(
-                        root_paths=(tmp_path,),
-                        include_tags=frozenset({"png"}),
-                        classifiers=("infer", "file_format"),
-                    ),
-                ),
+            # Direct `ClassifierContext` path (`classify_with_*` via `--offline` / custom hook)
+            pm_chain = findfmt.classify_file(
+                spoofed_png,
+                classifiers=(stage,),
+                custom_classifier=lambda _ctx: None,
             )
-            assert [item.path.name for item in mixed_walk] == ["photo.dat"]
-            assert len(infer_calls) >= 2
+            assert pm_chain.mime_type == "image/png"
+
+            # Directory / non-file entry with `FINDFMT_NO_EXTENSIONS=1` passes unmatched cleanly
+            dir_info = findfmt.classify_file(tmp_path, classifiers=stage)
+            assert dir_info.mime_type is None
+
+    # Uncompiled native extension (`not_compiled`) routes through `puremagic` via gateway
+    # while still preserving active native `infer_buffer_rs` in mixed `("infer", "file_format")` chains!
+    infer_calls: list[int] = []
+
+    def _fake_infer_buf(buf: bytes) -> tuple[str, str] | None:
+        infer_calls.append(len(buf))
+        return ("image/png", "png") if buf.startswith(b"\x89PNG") else None
+
+    fake_uncompiled_ext = SimpleNamespace(
+        infer_buffer_rs=_fake_infer_buf,
+        file_format_status_rs=lambda: "not_compiled",
+        mimetype_detector_status_rs=lambda: "not_compiled",
+    )
+    with monkeypatch.context() as mp:
+        mp.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
+        mp.setitem(sys.modules, "puremagic", _fake_png_puremagic())
+        mp.setattr(core, "_get_rust_ext", lambda: fake_uncompiled_ext)
+        uncomp_hit = core.classify_file(spoofed_png, classifiers="file_format")
+        assert uncomp_hit.mime_type == "image/png"
+        mixed_hit = core.classify_file(spoofed_png, classifiers=("infer", "file_format"))
+        assert mixed_hit.mime_type == "image/png"
+        mixed_walk = list(
+            core.find_files(
+                TraversalConfig(
+                    root_paths=(tmp_path,),
+                    include_tags=frozenset({"png"}),
+                    classifiers=("infer", "file_format"),
+                ),
+            ),
+        )
+        assert [item.path.name for item in mixed_walk] == ["photo.dat"]
+        assert len(infer_calls) >= 2
 
     # 2. `FINDFMT_NO_EXTENSIONS=1` WITHOUT `puremagic` (or Python <3.12) degrades gracefully
     with monkeypatch.context() as mp:
@@ -309,19 +320,7 @@ def test_direct_classify_with_file_format_branches(
     """Cover direct ``classify_with_file_format`` path-hook, empty-ext, and fallback branches."""
     sample = tmp_path / "sample.dat"
     sample.write_bytes(PNG_BYTES)
-    ctx = ClassifierContext(
-        path=sample,
-        str_path=str(sample),
-        exists=True,
-        is_file=True,
-        is_dir=False,
-        is_symlink=False,
-        is_executable=False,
-        follow_symlinks=False,
-        symlink_target=None,
-        stat_result=sample.stat(),
-        read_header=lambda n: PNG_BYTES[:n],
-    )
+    ctx = _synthetic_ctx(sample, payload=PNG_BYTES, stat_result=sample.stat())
 
     # Path hook active + empty extension string (`clean_ext == ""`)
     path_tok = magic_rust_backends.ACTIVE_RUST_FILE_FORMAT_PATH.set(
@@ -336,7 +335,9 @@ def test_direct_classify_with_file_format_branches(
         magic_rust_backends.ACTIVE_RUST_FILE_FORMAT_PATH.reset(path_tok)
 
     # Neither path nor buffer hook active -> `puremagic` delegation vs unmatched pass-through
-    if sys.version_info >= (3, 12):
+    with monkeypatch.context() as mp:
+        mp.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
+        mp.setitem(sys.modules, "puremagic", _fake_png_puremagic())
         pm_out = classify_with_file_format(ctx)
         assert pm_out.matched is True
         assert pm_out.mime_type == "image/png"

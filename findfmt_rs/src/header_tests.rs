@@ -91,8 +91,9 @@ fn regular_and_missing_header_reads() -> Result<(), Box<dyn std::error::Error>> 
             .read(true)
             .custom_flags(0x0200_0000)
             .open(&dir)?;
-        let dir_open = inspect_open_file(dir_handle, MAX_HEADER_BYTES).ok_or("dir open")?;
-        assert!(dir_open.buffer.is_empty());
+        let (maybe_reg, dir_meta) = inspect_regular_handle(dir_handle).ok_or("dir open")?;
+        assert!(maybe_reg.is_none());
+        assert!(dir_meta.is_dir());
     }
 
     assert!(read_header_nonblocking(&dir.join("missing.py"), MAX_HEADER_BYTES).is_none());

@@ -950,7 +950,8 @@ Note: Ordered chronologically by completion date.
   tree_magic_mini Rust backend for subclass-aware MIME hierarchy detection (Closed: 2026-12-07 via PR
   [#861](https://github.com/bdperkin/findfmt/pull/861))
 - [x] **[#812](https://github.com/bdperkin/findfmt/issues/812)** - feat(classifier): support optional
-  file-format and/or mimetype-detector Rust backend for comprehensive magic analysis (Closed: 2026-12-07)
+  file-format and/or mimetype-detector Rust backend for comprehensive magic analysis (Closed: 2026-12-07 via
+  PR [#872](https://github.com/bdperkin/findfmt/pull/872))
 
 ______________________________________________________________________
 

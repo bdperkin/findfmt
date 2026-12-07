@@ -37,6 +37,12 @@ pub fn open_regular_nonblocking(path: &Path) -> Option<(Option<File>, Metadata)>
     open_regular_with_hook(path, || {})
 }
 
+pub(crate) fn inspect_regular_handle(file: File) -> Option<(Option<File>, Metadata)> {
+    let meta = file.metadata().ok()?;
+    let regular_file = meta.file_type().is_file().then_some(file);
+    Some((regular_file, meta))
+}
+
 pub(crate) fn open_regular_with_hook<F>(
     path: &Path,
     before_open: F,
@@ -54,9 +60,7 @@ where
             .custom_flags(libc::O_NONBLOCK)
             .open(path)
             .ok()?;
-        let meta = file.metadata().ok()?;
-        let regular_file = meta.file_type().is_file().then_some(file);
-        Some((regular_file, meta))
+        inspect_regular_handle(file)
     }
     #[cfg(not(unix))]
     {
@@ -65,9 +69,7 @@ where
             return Some((None, target_meta));
         }
         let file = OpenOptions::new().read(true).open(path).ok()?;
-        let meta = file.metadata().ok()?;
-        let regular_file = meta.file_type().is_file().then_some(file);
-        Some((regular_file, meta))
+        inspect_regular_handle(file)
     }
 }
 
