@@ -1,24 +1,22 @@
-//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810, #811).
+//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810-#813).
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub use crate::classifier_helpers::SymlinkState;
-use crate::classifier_helpers::{
-    ChainEntryState, augment_symlink_and_mime_tags, check_executable, extract_shebang_info,
-    identify_tags_from_buffer, identify_tags_without_buffer, infer_stage_outcome,
-    mime_stage_outcome, structural_tags_nogil,
+use crate::classifier_helpers::{ChainEntryState, mime_stage_outcome, structural_tags_nogil};
+use crate::classifier_stages::{
+    StageOutcome, is_standalone_unavailable, run_file_format_stage, run_identify_stage,
+    run_infer_stage, run_mimetype_detector_stage, run_tree_magic_stage,
+    select_chain_and_header_limit,
 };
-use crate::header::{INFER_HEADER_BYTES, MAX_HEADER_BYTES, infer_magic_signature};
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::mime::guess_static_mime_type;
 use crate::tags::{FilterCriteria, TagRegistry};
-use crate::tree_magic::{
-    TreeMagicStatus, classify_tree_magic_buffer, tree_magic_stage_outcome, tree_magic_status,
-};
+use crate::tree_magic::{TreeMagicStatus, tree_magic_status};
 
-/// Built-in native classification backend variants (#112, #810, #811, #813).
+/// Built-in native classification backend variants (#112, #810, #811, #812, #813).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ClassifierKind {
     /// Default `identify` + shebang + `mimetypes` enrichment backend.
@@ -26,6 +24,10 @@ pub enum ClassifierKind {
     Identify,
     /// Rapid magic-number header signature backend via `infer` (#811).
     Infer,
+    /// Optional deep seekable container & magic-signature backend via `file-format` (#812).
+    FileFormat,
+    /// Optional bounded 3 KB header-tree & parent-MIME backend via `mimetype-detector` (#812).
+    MimetypeDetector,
     /// Optional subclass-aware `FreeDesktop` MIME hierarchy backend via `tree_magic_mini` (#813).
     TreeMagic,
     /// Zero-content-I/O extension lookup mirroring Python's `mimetypes` module.
@@ -41,6 +43,8 @@ impl ClassifierKind {
         match name.trim().to_ascii_lowercase().as_str() {
             "identify" => Some(Self::Identify),
             "infer" => Some(Self::Infer),
+            "file_format" | "file-format" => Some(Self::FileFormat),
+            "mimetype_detector" | "mimetype-detector" => Some(Self::MimetypeDetector),
             "tree_magic" | "tree-magic" | "tree_magic_mini" | "tree-magic-mini" => {
                 Some(Self::TreeMagic)
             }
@@ -54,9 +58,8 @@ impl ClassifierKind {
 /// Return `true` when `chain` requires Python `mimetypes._db` lookup (`identify` or `mimetypes`).
 #[must_use]
 pub fn chain_uses_python_mimetypes(chain: &[ClassifierKind]) -> bool {
-    chain.is_empty()
-        || (chain == [ClassifierKind::TreeMagic]
-            && !matches!(tree_magic_status(), TreeMagicStatus::Active(_)))
+    let tree_magic_active = matches!(tree_magic_status(), TreeMagicStatus::Active(_));
+    is_standalone_unavailable(chain, tree_magic_active)
         || chain
             .iter()
             .any(|k| matches!(k, ClassifierKind::Identify | ClassifierKind::Mimetypes))
@@ -134,113 +137,6 @@ impl RawClassifiedFile {
     }
 }
 
-fn run_infer_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    header_limit: usize,
-    pathext_upper: Option<&[String]>,
-) -> Option<(BTreeSet<String>, Option<String>, Option<String>)> {
-    state.ensure_header(header_limit, input, pathext_upper);
-    let (mt, ext) = state
-        .header_bytes()
-        .filter(|_| state.is_file)
-        .and_then(infer_magic_signature)?;
-    Some(infer_stage_outcome(
-        mt,
-        ext,
-        state.exists && state.is_file,
-        &state.symlink,
-        state.is_executable,
-        pathext_upper.is_some(),
-    ))
-}
-
-fn run_tree_magic_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    header_limit: usize,
-    pathext_upper: Option<&[String]>,
-    tree_magic_active: bool,
-) -> Option<(BTreeSet<String>, Option<String>, Option<String>)> {
-    if !tree_magic_active {
-        return None;
-    }
-    state.ensure_header(header_limit, input, pathext_upper);
-    let (mt, ancestors) = state
-        .header_bytes()
-        .filter(|_| state.is_file)
-        .and_then(classify_tree_magic_buffer)?;
-    Some(tree_magic_stage_outcome(
-        &mt,
-        &ancestors,
-        state.exists && state.is_file,
-        &state.symlink,
-        state.is_executable,
-        pathext_upper.is_some(),
-    ))
-}
-
-fn run_identify_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    header_limit: usize,
-    resolved_mime: Option<&str>,
-    registry: &TagRegistry,
-    pathext_upper: Option<&[String]>,
-) -> (BTreeSet<String>, Option<String>, Option<String>) {
-    let follow_target = state.follow_target(input);
-    let is_symlink = state.symlink.is_symlink();
-    state.ensure_header(header_limit, input, pathext_upper);
-    let (shebang, parsed_shebang, shebang_tags) = match state.header_bytes() {
-        Some(b) if state.is_file && follow_target => {
-            extract_shebang_info(&b[..b.len().min(MAX_HEADER_BYTES)], registry)
-        }
-        _ => (None, Vec::new(), BTreeSet::new()),
-    };
-
-    state.is_executable = check_executable(
-        &input.filename,
-        state.exists && follow_target,
-        shebang.as_deref(),
-        state.raw_stat.as_ref(),
-        pathext_upper,
-    );
-
-    let mut tags = if state.exists && (state.is_file || is_symlink) {
-        if let Some(b) = state.header_bytes() {
-            identify_tags_from_buffer(
-                &input.filename,
-                &b[..b.len().min(MAX_HEADER_BYTES)],
-                state.is_executable,
-                &parsed_shebang,
-                registry,
-            )
-        } else {
-            identify_tags_without_buffer(
-                &input.path,
-                &input.filename,
-                state.exists,
-                state.is_file || is_symlink,
-                registry,
-            )
-        }
-    } else {
-        registry.tags_from_filename(&input.filename)
-    };
-    tags.extend(shebang_tags);
-
-    augment_symlink_and_mime_tags(
-        &mut tags,
-        input,
-        &state.symlink,
-        state.is_executable,
-        pathext_upper.is_some(),
-        resolved_mime,
-        registry,
-    );
-    (tags, shebang, resolved_mime.map(str::to_owned))
-}
-
 fn assemble_raw_classified(
     input: &RawClassifyInput,
     state: ChainEntryState,
@@ -287,21 +183,7 @@ pub fn classify_chain_nogil(
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
     let mut state = ChainEntryState::from_input(input, pathext_upper);
-    let tree_magic_active = matches!(tree_magic_status(), TreeMagicStatus::Active(_));
-    let active_chain =
-        if chain.is_empty() || (chain == [ClassifierKind::TreeMagic] && !tree_magic_active) {
-            &[ClassifierKind::Identify][..]
-        } else {
-            chain
-        };
-    let header_limit = if active_chain.iter().any(|k| {
-        matches!(k, ClassifierKind::Infer)
-            || (tree_magic_active && matches!(k, ClassifierKind::TreeMagic))
-    }) {
-        INFER_HEADER_BYTES
-    } else {
-        MAX_HEADER_BYTES
-    };
+    let (active_chain, header_limit, tree_magic_active) = select_chain_and_header_limit(chain);
 
     let cached_py_mime: OnceCell<Option<String>> = OnceCell::new();
     let resolve_py_mime = || -> Option<&str> {
@@ -313,62 +195,53 @@ pub fn classify_chain_nogil(
             .as_deref()
     };
 
-    let mut matched_result: Option<(BTreeSet<String>, Option<String>, Option<String>)> = None;
+    let mut matched_result: Option<StageOutcome> = None;
     for &stage in active_chain {
-        match stage {
-            ClassifierKind::MimeGuess => {
-                if let Some(mt) = guess_static_mime_type(&input.str_path) {
-                    matched_result = Some(mime_stage_outcome(
-                        mt,
-                        state.exists && state.is_file,
-                        &state.symlink,
-                        state.is_executable,
-                        pathext_upper.is_some(),
-                    ));
-                    break;
-                }
-            }
-            ClassifierKind::Mimetypes => {
-                if let Some(mt) = resolve_py_mime() {
-                    matched_result = Some(mime_stage_outcome(
-                        mt,
-                        state.exists && state.is_file,
-                        &state.symlink,
-                        state.is_executable,
-                        pathext_upper.is_some(),
-                    ));
-                    break;
-                }
-            }
+        let candidate = match stage {
+            ClassifierKind::MimeGuess => guess_static_mime_type(&input.str_path).map(|mt| {
+                mime_stage_outcome(
+                    mt,
+                    state.exists && state.is_file,
+                    &state.symlink,
+                    state.is_executable,
+                    pathext_upper.is_some(),
+                )
+            }),
+            ClassifierKind::Mimetypes => resolve_py_mime().map(|mt| {
+                mime_stage_outcome(
+                    mt,
+                    state.exists && state.is_file,
+                    &state.symlink,
+                    state.is_executable,
+                    pathext_upper.is_some(),
+                )
+            }),
             ClassifierKind::Infer => {
-                if let Some(res) = run_infer_stage(input, &mut state, header_limit, pathext_upper) {
-                    matched_result = Some(res);
-                    break;
-                }
+                run_infer_stage(input, &mut state, header_limit, pathext_upper)
             }
-            ClassifierKind::TreeMagic => {
-                if let Some(res) = run_tree_magic_stage(
-                    input,
-                    &mut state,
-                    header_limit,
-                    pathext_upper,
-                    tree_magic_active,
-                ) {
-                    matched_result = Some(res);
-                    break;
-                }
+            ClassifierKind::FileFormat => run_file_format_stage(input, &mut state, pathext_upper),
+            ClassifierKind::MimetypeDetector => {
+                run_mimetype_detector_stage(input, &mut state, header_limit, pathext_upper)
             }
-            ClassifierKind::Identify => {
-                matched_result = Some(run_identify_stage(
-                    input,
-                    &mut state,
-                    header_limit,
-                    resolve_py_mime(),
-                    registry,
-                    pathext_upper,
-                ));
-                break;
-            }
+            ClassifierKind::TreeMagic => run_tree_magic_stage(
+                input,
+                &mut state,
+                header_limit,
+                pathext_upper,
+                tree_magic_active,
+            ),
+            ClassifierKind::Identify => Some(run_identify_stage(
+                input,
+                &mut state,
+                header_limit,
+                resolve_py_mime(),
+                registry,
+                pathext_upper,
+            )),
+        };
+        if candidate.is_some() {
+            matched_result = candidate;
+            break;
         }
     }
 

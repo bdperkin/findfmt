@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 06:22-0500\n"
+"POT-Creation-Date: 2026-12-07 14:05-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -19,69 +19,68 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/cli/index.md:1 1b9d8bbfd3ac42ab96e5bdce89d5cb6e
+#: ../../source/cli/index.md:1 71e67c3767a3417bbb70723cba2adf1e
 msgid "CLI Reference"
 msgstr ""
 
-#: ../../source/cli/index.md:3 42929b15821349f9bbbbfee5b8ec601e
+#: ../../source/cli/index.md:3 f7a2d1db6ba94c2e856b969fc21b8c74
 msgid ""
 "`findfmt` provides a Unix-style command-line interface with options for "
 "tagging, filtering, and output formatting."
 msgstr ""
 
-#: ../../source/cli/index.md:6 3a538c33ff1341f69d26a70c34853c7e
+#: ../../source/cli/index.md:6 7425da71a91f4d0da0da5785cbf8c3d0
 msgid "1. Synopsis"
 msgstr ""
 
-#: ../../source/cli/index.md:13 f8f9ebf01b214691a8dafe1d404f8ae8
+#: ../../source/cli/index.md:13 76e775defdf248538a716c78c856ced8
 msgid "2. Description"
 msgstr ""
 
-#: ../../source/cli/index.md:15 897979e6795149f5a305722e37cdb171
+#: ../../source/cli/index.md:15 82c8873015c64051a47c6d88edca1b7c
 msgid ""
 "`findfmt` is a high-performance, `.gitignore`-aware file discovery and "
-"classification suite. It locates files by content format, shebang, and "
-"MIME tag rather than relying strictly on file extensions, producing "
-"clean, sorted relative paths ready for Unix pipelines and interactive "
-"terminal review."
+"classification suite. It locates files by content format, shebang, and MIME "
+"tag rather than relying strictly on file extensions, producing clean, sorted"
+" relative paths ready for Unix pipelines and interactive terminal review."
 msgstr ""
 
-#: ../../source/cli/index.md:19 ce49d383bf26489695c0c84258c3683a
+#: ../../source/cli/index.md:19 f07ccb2f91744e23948b6c69c06c5bc2
 msgid "3. Options"
 msgstr ""
 
-#: ../../source/cli/index.md:21 1cb831c9dc7e421c9dd65b5accaa6c1e
+#: ../../source/cli/index.md:21 3e2c6b463c1840e0811874340d10d51b
 msgid "3.1. Tag Filtering"
 msgstr ""
 
-#: ../../source/cli/index.md:23 4323ae514ba54ebd899671d7afe518c0
+#: ../../source/cli/index.md:23 7518d66f91f74362a2b077de6355d703
 msgid ""
 "`-t, --type, --tag TAG` : Filter files by tag (e.g. `python`, `yaml`, "
 "`json`, `shell`, `executable`). Can be specified multiple times or comma-"
 "separated (`-t python,shell`)."
 msgstr ""
 
-#: ../../source/cli/index.md:26 1b9c6592b98649c78ee1767bc52990c2
+#: ../../source/cli/index.md:26 1a83aa946f0340dbb13138608f7c9686
 msgid "`-e, --exclude, --exclude-tag TAG` : Exclude files matching this tag."
 msgstr ""
 
-#: ../../source/cli/index.md:28 783b0fa5fe8447c68d1823bd112c70dd
+#: ../../source/cli/index.md:28 72d8fe03d0b940de9115f1c93da9c963
 msgid ""
 "`--all-tags / --no-all-tags` : Require matching files to contain **all** "
-"specified include tags rather than at least one (`--no-all-tags` disables"
-" this requirement)."
+"specified include tags rather than at least one (`--no-all-tags` disables "
+"this requirement)."
 msgstr ""
 
-#: ../../source/cli/index.md:31 4285f0304b5e49ec98f3206ff0dcaea9
+#: ../../source/cli/index.md:31 f945972c444d41eab84007791d91f094
 msgid ""
-"`--classifier BACKEND` : Select the file classification backend or "
-"ordered fallback priority chain (default: `identify`). Accepts a single "
-"backend name (`--classifier mime_guess`), a comma-separated chain "
-"(`--classifier mime_guess,identify`), or repeated `--classifier` flags "
-"(`--classifier mime_guess --classifier identify`):"
+"`--classifier BACKEND` : Select the file classification backend or ordered "
+"fallback priority chain (default: `identify`). Accepts a single backend name"
+" (`--classifier mime_guess`), a comma-separated chain (`--classifier "
+"mime_guess,identify`), or repeated `--classifier` flags (`--classifier "
+"mime_guess --classifier identify`):"
 msgstr ""
 
-#: ../../source/cli/index.md:36 a6b7162c5872499bb6fac1952670ce32
+#: ../../source/cli/index.md:36 1f892683ce874b6997b1465b7aa3366e
 msgid ""
 "`identify` (default): Full content-aware classification combining "
 "filename/extension tables, non-blocking header sniffing (`text` vs. "
@@ -89,153 +88,187 @@ msgid ""
 "`mime:<type>` enrichment."
 msgstr ""
 
-#: ../../source/cli/index.md:39 2c0479e9a25746b69585f5cb120c0b2b
+#: ../../source/cli/index.md:39 4b1a3da8e7c647ce96543d53a0624877
 msgid ""
 "`mime_guess` (alias `mime-guess`): Zero-I/O, deterministic compile-time "
 "extension lookup powered natively in Rust (`findfmt._rust_ext`) by the "
 "`mime_guess` crate. Resolves trailing file extensions entirely inside "
-"`GIL`-released Rust traversal and batch classification (`51,008 files/s` "
-"on the `12,000`-file medium benchmark tier) without opening candidate "
-"files or bridging to Python's `mimetypes._db`, producing identical `MIME`"
-" mappings across Linux, macOS, and Windows (for example, `.rs` -> "
-"`text/x-rust`, `.json` -> `application/json`, `.png` -> `image/png`, "
-"`.py` -> `text/plain`). Emits structural tags (`file`, `executable`/`non-"
-"executable`, `symlink`) alongside `mime:<type>` and top-level media tags "
-"(`text`, `image`, `application`, etc.) with `shebang=None`. When native "
-"extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable "
-"(`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `mime_guess` automatically"
-" falls back to Python's standard library `mimetypes` backend "
+"`GIL`-released Rust traversal and batch classification (`51,008 files/s` on "
+"the `12,000`-file medium benchmark tier) without opening candidate files or "
+"bridging to Python's `mimetypes._db`, producing identical `MIME` mappings "
+"across Linux, macOS, and Windows (for example, `.rs` -> `text/x-rust`, "
+"`.json` -> `application/json`, `.png` -> `image/png`, `.py` -> "
+"`text/plain`). Emits structural tags (`file`, `executable`/`non-executable`,"
+" `symlink`) alongside `mime:<type>` and top-level media tags (`text`, "
+"`image`, `application`, etc.) with `shebang=None`. When native extensions "
+"are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable "
+"(`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `mime_guess` automatically "
+"falls back to Python's standard library `mimetypes` backend "
 "(`src/findfmt/_fallback.py`)."
 msgstr ""
 
-#: ../../source/cli/index.md:49 97d1f4f2f56940e5aa6fc22781e67144
+#: ../../source/cli/index.md:49 a7e4fee2c0fc4aada0348c705601bead
 msgid ""
-"`infer`: Rapid zero-`C`-dependency magic-number signature backend powered"
-" natively in Rust (`findfmt._rust_ext`) by the `infer` crate (`32,028 "
-"files/s` vs. `8,050 files/s` for pure-Python `filetype` on the "
-"`8,101`-file medium streaming tag benchmark — a **3.98x** speedup). In "
-"native built-in chains, inspects up to `8192` bytes from `findfmt_rs`'s "
-"single `GIL`-released non-blocking `O_NONBLOCK` + `fstat` regular-file "
-"header read (never blocking on `FIFO` pipes, making zero `FFI` calls to "
-"Python's `mimetypes._db`, and sharing that single cached header read with"
-" `identify` when `infer` misses on plain-text files in chains such as "
-"`--classifier infer,identify` or `--classifier "
-"mime_guess,infer,identify`; in mixed chains with Python-only classifiers "
-"or custom hooks, Python reads the bounded header and delegates signature "
-"matching to `GIL`-released `infer_buffer_rs`). Emits structural tags "
-"(`file`, `executable`/`non-executable`, `symlink`), `binary` (or `text` "
-"for `text/*` signatures such as `HTML`/`XML`), the matched format "
-"extension tag (such as `png`, `pdf`, `zip`, or `wasm`), `mime:<type>`, "
-"and the top-level media tag (`shebang=None`; in chains followed by "
-"`identify` such as `infer,identify`, unmatched `#!` scripts fall through "
-"to `identify` rather than matching `infer`'s `sh` rule). When native "
-"extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable "
-"(`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to "
-"`filetype` when installed, or cleanly degrades to `identify` (standalone)"
-" / pass-through (chained) on zero-extra pure-Python installs."
+"`infer`: Rapid zero-`C`-dependency magic-number signature backend powered "
+"natively in Rust (`findfmt._rust_ext`) by the `infer` crate (`32,028 "
+"files/s` vs. `8,050 files/s` for pure-Python `filetype` on the `8,101`-file "
+"medium streaming tag benchmark — a **3.98x** speedup). In native built-in "
+"chains, inspects up to `8192` bytes from `findfmt_rs`'s single "
+"`GIL`-released non-blocking `O_NONBLOCK` + `fstat` regular-file header read "
+"(never blocking on `FIFO` pipes, making zero `FFI` calls to Python's "
+"`mimetypes._db`, and sharing that single cached header read with `identify` "
+"when `infer` misses on plain-text files in chains such as `--classifier "
+"infer,identify` or `--classifier mime_guess,infer,identify`; in mixed chains"
+" with Python-only classifiers or custom hooks, Python reads the bounded "
+"header and delegates signature matching to `GIL`-released "
+"`infer_buffer_rs`). Emits structural tags (`file`, `executable`/`non-"
+"executable`, `symlink`), `binary` (or `text` for `text/*` signatures such as"
+" `HTML`/`XML`), the matched format extension tag (such as `png`, `pdf`, "
+"`zip`, or `wasm`), `mime:<type>`, and the top-level media tag "
+"(`shebang=None`; in chains followed by `identify` such as `infer,identify`, "
+"unmatched `#!` scripts fall through to `identify` rather than matching "
+"`infer`'s `sh` rule). When native extensions are disabled "
+"(`FINDFMT_NO_EXTENSIONS=1`) or unavailable (`HATCH_MATURIN_DISABLE=1` pure-"
+"Python wheel), `infer` falls back to `filetype` when installed, or cleanly "
+"degrades to `identify` (standalone) / pass-through (chained) on zero-extra "
+"pure-Python installs."
 msgstr ""
 
-#: ../../source/cli/index.md:65 a6a8b62d3e3d47e0b4ef6a1ac0a8741f
+#: ../../source/cli/index.md:65 9e04bd85528f49a18f9a7817d9179005
 msgid ""
-"`tree_magic` (aliases `tree-magic`, `tree_magic_mini`, `tree-magic-mini`;"
-" opt-in Cargo feature `classifier-tree-magic`): Subclass-aware "
-"`FreeDesktop` `shared-mime-info` hierarchy backend powered in Rust by "
-"`tree_magic_mini`. Walks the directed `MIME` subclass graph (for example,"
-" `text/plain` -> `application/xml` -> `image/svg+xml` or "
-"`application/xhtml+xml`) across up to `8192` bytes from `findfmt_rs`'s "
-"non-blocking `O_NONBLOCK` + `fstat` regular-file header read in native "
-"chains (or via `GIL`-released `tree_magic_buffer_rs` in mixed chains). "
-"Sets `FileInfo.mime_type` to the most specific matched subtype and "
-"enriches `tags` with structural tags (`file`, `executable`/`non-"
-"executable`, `symlink`), `text` (when the matched `MIME` or any ancestor "
-"has `text/*` lineage) or `binary`, `mime:<detected>`, ancestor "
-"`mime:<parent>` tags (such as `mime:application/xml` and "
-"`mime:text/plain` for `SVG`/`XHTML`), and primary media tags "
-"(`shebang=None`), while treating generic base fallbacks (`text/plain`, "
-"`application/octet-stream`) as unmatched so plain-text source files and "
-"unrecognized binaries fall through to downstream stages (`--classifier "
-"tree_magic,infer,identify`). Loads the host's `FreeDesktop` `shared-mime-"
-"info` database at runtime from `TREE_MAGIC_DIR` or `XDG` data directories"
-" (`/usr/local/share/mime`, `/usr/share/mime`, `$XDG_DATA_HOME/mime`, and "
-"`/opt/homebrew/share/mime` on macOS) so default `MIT` wheels never bundle"
-" the `GPL-2.0-or-later` `tree_magic_db` crate. When `classifier-tree-"
-"magic` is not compiled in, `FINDFMT_NO_EXTENSIONS=1` is set, or no valid "
-"host `shared-mime-info` database is present (common on Windows and "
-"vanilla macOS), `findfmt` emits a localized warning to `stderr` (and "
-"reports status in `findfmt --diagnostics`), falling back to `identify` "
+"`mimetype_detector` (alias `mimetype-detector`; default Cargo feature "
+"`classifier-mimetype-detector`): Bounded `3072`-byte (`3 KiB`) header-tree "
+"`MIME` backend powered in Rust by zero-dependency `mimetype-detector` (~570 "
+"formats). Reuses `findfmt_rs`'s non-blocking `O_NONBLOCK` + `fstat` regular-"
+"file header read with the `GIL` released, strips `; charset=...` parameters,"
+" emits normalized extension tags, `mime:<type>`, and parent `mime:<parent>` "
+"lineage tags (such as `mime:application/zip` for compact `.docx`), and "
+"treats generic `text/plain` / `application/octet-stream` outputs as "
+"unmatched. Falls back to `puremagic` when native extensions are disabled "
+"(`FINDFMT_NO_EXTENSIONS=1`) and `puremagic` is installed on Python `>=3.12`,"
+" or degrades cleanly to `identify` (standalone) / pass-through (chained)."
+msgstr ""
+
+#: ../../source/cli/index.md:73 4ff36fc458044d6b9184aec369d8b6ac
+msgid ""
+"`file_format` (alias `file-format`; default Cargo feature `classifier-file-"
+"format`): Deep container and magic-signature backend powered in Rust by "
+"zero-dependency `file-format` (`reader-cfb`, `reader-ebml`, `reader-exe`, "
+"`reader-mp4`, `reader-pdf`, `reader-txt`, `reader-xml`, `reader-zip`). "
+"Verifies regular-file status via `O_NONBLOCK` + `fstat` before random-access"
+" container inspection with the `GIL` released, accurately disambiguating "
+"`.docx` (even with `>3 KiB` leading entries; `file-format` inspects up to "
+"`1,024` `ZIP` central-directory entries before falling back to "
+"`application/zip`), `.xlsx`, `.epub`, `.mkv` (`Matroska`), `.pdf`, legacy "
+"`CFB` `.doc`/`.xls`, and generic `.zip` while treating generic `text/plain` "
+"/ `application/octet-stream` / empty outputs as unmatched and delegating to "
+"`puremagic` (or `identify` / pass-through) when native extensions are "
+"inactive."
+msgstr ""
+
+#: ../../source/cli/index.md:82 d565245493004ccfb5ab0a4557f57bb5
+msgid ""
+"`tree_magic` (aliases `tree-magic`, `tree_magic_mini`, `tree-magic-mini`; "
+"opt-in Cargo feature `classifier-tree-magic`): Subclass-aware `FreeDesktop` "
+"`shared-mime-info` hierarchy backend powered in Rust by `tree_magic_mini`. "
+"Walks the directed `MIME` subclass graph (for example, `text/plain` -> "
+"`application/xml` -> `image/svg+xml` or `application/xhtml+xml`) across up "
+"to `8192` bytes from `findfmt_rs`'s non-blocking `O_NONBLOCK` + `fstat` "
+"regular-file header read in native chains (or via `GIL`-released "
+"`tree_magic_buffer_rs` in mixed chains). Sets `FileInfo.mime_type` to the "
+"most specific matched subtype and enriches `tags` with structural tags "
+"(`file`, `executable`/`non-executable`, `symlink`), `text` (when the matched"
+" `MIME` or any ancestor has `text/*` lineage) or `binary`, "
+"`mime:<detected>`, ancestor `mime:<parent>` tags (such as "
+"`mime:application/xml` and `mime:text/plain` for `SVG`/`XHTML`), and primary"
+" media tags (`shebang=None`), while treating generic base fallbacks "
+"(`text/plain`, `application/octet-stream`) as unmatched so plain-text source"
+" files and unrecognized binaries fall through to downstream stages "
+"(`--classifier tree_magic,infer,identify`). Loads the host's `FreeDesktop` "
+"`shared-mime-info` database at runtime from `TREE_MAGIC_DIR` or `XDG` data "
+"directories (`/usr/local/share/mime`, `/usr/share/mime`, "
+"`$XDG_DATA_HOME/mime`, and `/opt/homebrew/share/mime` on macOS) so default "
+"`MIT` wheels never bundle the `GPL-2.0-or-later` `tree_magic_db` crate. When"
+" `classifier-tree-magic` is not compiled in, `FINDFMT_NO_EXTENSIONS=1` is "
+"set, or no valid host `shared-mime-info` database is present (common on "
+"Windows and vanilla macOS), `findfmt` emits a localized warning to `stderr` "
+"(and reports status in `findfmt --diagnostics`), falling back to `identify` "
 "when standalone or skipping to the next stage in chains."
 msgstr ""
 
-#: ../../source/cli/index.md:83 ace5bff7985d4d6484a0ad0441ec1446
+#: ../../source/cli/index.md:101 c8458489dbc041ce9644159893af5794
 msgid ""
-"`mimetypes`: Zero-content-I/O extension lookup backed by Python's "
-"standard library `mimetypes` database (mirrored into GIL-released Rust "
-"maps when `findfmt._rust_ext` is active, and used directly in pure-Python"
-" fallback mode). Emits structural tags (`file`, `executable`/`non-"
-"executable`, `symlink`) alongside `mime:<type>` and top-level media tags "
-"(such as `text` or `image`) without opening or reading file bytes. When "
-"chained ahead of `identify` (`--classifier mimetypes,identify`), files "
-"with recognized extensions short-circuit immediately without disk reads "
-"while paths without a recognized extension fall through to `identify`."
+"`mimetypes`: Zero-content-I/O extension lookup backed by Python's standard "
+"library `mimetypes` database (mirrored into GIL-released Rust maps when "
+"`findfmt._rust_ext` is active, and used directly in pure-Python fallback "
+"mode). Emits structural tags (`file`, `executable`/`non-executable`, "
+"`symlink`) alongside `mime:<type>` and top-level media tags (such as `text` "
+"or `image`) without opening or reading file bytes. When chained ahead of "
+"`identify` (`--classifier mimetypes,identify`), files with recognized "
+"extensions short-circuit immediately without disk reads while paths without "
+"a recognized extension fall through to `identify`."
 msgstr ""
 
-#: ../../source/cli/index.md:90 07266da9930d493a95e8d5a0dbd20808
+#: ../../source/cli/index.md:108 ce9ae15d0f2147ec986fcb5b5e738914
 msgid ""
-"`filetype` (optional `[filetype]` extra: `pip install "
-"'findfmt[filetype]'`): Pure-Python magic-number signature backend powered"
-" by the `filetype` library. Inspects up to `8192` bytes from `findfmt`'s "
-"non-blocking `O_NONBLOCK` + `fstat` regular-file header buffer (never "
-"hanging on `FIFO` pipes, and reusing that cached read without reopening "
-"the file when `filetype` runs before `identify` in built-in chains). "
-"Emits structural tags (`file`, `executable`/`non-executable`, `symlink`),"
-" `binary`, the matched format extension tag (such as `png`, `pdf`, `zip`,"
-" or `gz`), `mime:<type>`, and the top-level media tag (such as `image`, "
-"`audio`, `video`, `font`, or `application`). Unmatched files (such as "
-"plain-text source files) fall through to subsequent stages in chains like"
-" `--classifier mimetypes,filetype,identify` or `--classifier "
-"filetype,identify`."
+"`filetype` (optional `[filetype]` extra: `pip install 'findfmt[filetype]'`):"
+" Pure-Python magic-number signature backend powered by the `filetype` "
+"library. Inspects up to `8192` bytes from `findfmt`'s non-blocking "
+"`O_NONBLOCK` + `fstat` regular-file header buffer (never hanging on `FIFO` "
+"pipes, and reusing that cached read without reopening the file when "
+"`filetype` runs before `identify` in built-in chains). Emits structural tags"
+" (`file`, `executable`/`non-executable`, `symlink`), `binary`, the matched "
+"format extension tag (such as `png`, `pdf`, `zip`, or `gz`), `mime:<type>`, "
+"and the top-level media tag (such as `image`, `audio`, `video`, `font`, or "
+"`application`). Unmatched files (such as plain-text source files) fall "
+"through to subsequent stages in chains like `--classifier "
+"mimetypes,filetype,identify` or `--classifier filetype,identify`."
 msgstr ""
 
-#: ../../source/cli/index.md:99 77756169046c4d1e8bcd075c2de1aef2
+#: ../../source/cli/index.md:117 7a2399c65726499eac466dcbb026ee8b
 msgid ""
-"`puremagic` (optional `[puremagic]` extra on Python `>=3.12`: `pip "
-"install 'findfmt[puremagic]'`): Pure-Python deep magic-signature and "
-"container backend powered by `puremagic` v2.1+. Verifies regular-file "
-"status via non-blocking `O_NONBLOCK` + `fstat` before inspecting "
-"header/footer signatures and deep container members (such as `.docx`, "
-"`.xlsx`, `.pptx`, `.odt`, `.apk`, `.jar`, legacy `CFBF` `.doc`/`.xls`, "
-"`JSON`, and Python/text streams), never hanging on `FIFO` pipes. Emits "
-"structural tags (`file`, `executable`/`non-executable`, `symlink`), "
-"`text` or `binary`, normalized extension tags (such as `docx`, `apk`, "
-"`png`, or `json`), `mime:<type>`, and `<media_type>`. Set "
-"`PUREMAGIC_DEEPSCAN=0` in the environment to restrict `puremagic` to "
-"shallow header/footer table matching without invoking deep container or "
-"text scanners. Deep container scanning also falls back automatically to "
-"shallow stream matching when `/proc/self/fd` is unavailable and a file "
-"exceeds `32 MiB`, when staging fails, or when a `ZIP` archive exceeds "
-"safety bounds (`65,536` entries or `16 MiB` inspected metadata members), "
-"which can yield generic archive tags instead of inner container tags."
+"`puremagic` (optional `[puremagic]` extra on Python `>=3.12`: `pip install "
+"'findfmt[puremagic]'`): Pure-Python deep magic-signature and container "
+"backend powered by `puremagic` v2.1+. Verifies regular-file status via non-"
+"blocking `O_NONBLOCK` + `fstat` before inspecting header/footer signatures "
+"and deep container members (such as `.docx`, `.xlsx`, `.pptx`, `.odt`, "
+"`.apk`, `.jar`, legacy `CFBF` `.doc`/`.xls`, `JSON`, and Python/text "
+"streams), never hanging on `FIFO` pipes. Emits structural tags (`file`, "
+"`executable`/`non-executable`, `symlink`), `text` or `binary`, normalized "
+"extension tags (such as `docx`, `apk`, `png`, or `json`), `mime:<type>`, and"
+" `<media_type>`. Set `PUREMAGIC_DEEPSCAN=0` in the environment to restrict "
+"`puremagic` to shallow header/footer table matching without invoking deep "
+"container or text scanners. Deep container scanning also falls back "
+"automatically to shallow stream matching when `/proc/self/fd` is unavailable"
+" and a file exceeds `32 MiB`, when staging fails, or when a `ZIP` archive "
+"exceeds safety bounds (`65,536` entries or `16 MiB` inspected metadata "
+"members), which can yield generic archive tags instead of inner container "
+"tags."
 msgstr ""
 
-#: ../../source/cli/index.md:113 36816d4f0137447fb2fb7cdda2a7ca19
+#: ../../source/cli/index.md:131 ee0968e9620c48f983127c5dbffa90d4
 msgid ""
-"**`mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, & "
-"`puremagic` Trade-Offs**:"
+"**`mime_guess`, `infer`, `mimetype_detector`, `file_format`, `tree_magic`, "
+"`mimetypes`, `filetype`, & `puremagic` Trade-Offs**:"
 msgstr ""
 
-#: ../../source/cli/index.md:114 185da40b053441118dd3a61ff64ff5c6
+#: ../../source/cli/index.md:132 68ec3b6dd88c4e2593dbfdaf8466ef35
 msgid ""
-"**Discovery metadata vs. untrusted upload validation**: Classifier "
-"outputs are intended for file discovery and are not a security boundary "
-"for untrusted uploads. `mime_guess` and `mimetypes` never inspect file "
-"bytes (so an executable renamed to `.jpg` resolves as `image/jpeg`, and "
-"an extension-first chain such as `mime_guess,infer` stops before `infer` "
-"runs), standalone `infer` and `tree_magic` degrade to `identify` when "
-"unavailable, and leading magic bytes do not validate full file payloads. "
-"Validate untrusted inputs with dedicated format parsers."
+"**Discovery metadata vs. untrusted upload validation**: Classifier outputs "
+"are intended for file discovery and are not a security boundary for "
+"untrusted uploads. `mime_guess` and `mimetypes` never inspect file bytes (so"
+" an executable renamed to `.jpg` resolves as `image/jpeg`, and an extension-"
+"first chain such as `mime_guess,infer` stops before `infer` runs), "
+"standalone `infer` (when `filetype` is absent) and `tree_magic` degrade to "
+"`identify` when unavailable, standalone `mimetype_detector` and "
+"`file_format` delegate to `puremagic` on Python `>=3.12` (online) when "
+"native hooks are unavailable and degrade to `identify` only when `puremagic`"
+" is also unavailable (or in `--offline` mode), and leading magic bytes do "
+"not validate full file payloads. Validate untrusted inputs with dedicated "
+"format parsers."
 msgstr ""
 
-#: ../../source/cli/index.md:120 c94c03bf2dd44bcbace620b445446bb8
+#: ../../source/cli/index.md:140 99d5be94d38041a3a800a24113bd9a3d
 msgid ""
 "**Static determinism vs. OS-registry overrides (`mime_guess` vs. "
 "`mimetypes`)**: Rust `mime_guess` uses a fixed compile-time lookup table "
@@ -251,365 +284,363 @@ msgid ""
 "apply to subsequent traversals rather than the active traversal)."
 msgstr ""
 
-#: ../../source/cli/index.md:128 4a9e8fb1283147b1bcfc77f3ddabd364
+#: ../../source/cli/index.md:148 5ba0f232ac2e497387c1ae644a781cec
 msgid ""
 "**Plain-text `#!` scripts & source-code dialects (`mime_guess`, `infer`, "
 "`tree_magic`, `mimetypes`, `filetype`, & `puremagic`)**: None of "
-"`mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, or "
-"`puremagic` extracts `#!` shebang interpreter lines directly "
-"(`shebang=None`, except when standalone `infer` or `tree_magic` degrades "
-"to `identify`). Use default `identify` when `#!` interpreter extraction "
-"and `identify` language tags are required across every plain-text file, "
-"or `--classifier infer,identify` to pair binary magic-number detection "
-"with `identify` fallthrough on plain-text files without `HTML`/`XML` "
-"magic headers: any stage matched earlier in a chain short-circuits before"
-" `identify` runs (for example, `infer` matches leading `HTML`/`XML` "
-"signatures directly, host `shared-mime-info` rules in `tree_magic` match "
-"`#!` script magic headers with `shebang=None`, "
+"`mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, or `puremagic`"
+" extracts `#!` shebang interpreter lines directly (`shebang=None`, except "
+"when standalone `infer` or `tree_magic` degrades to `identify`). Use default"
+" `identify` when `#!` interpreter extraction and `identify` language tags "
+"are required across every plain-text file, or `--classifier infer,identify` "
+"to pair binary magic-number detection with `identify` fallthrough on plain-"
+"text files without `HTML`/`XML` magic headers: any stage matched earlier in "
+"a chain short-circuits before `identify` runs (for example, `infer` matches "
+"leading `HTML`/`XML` signatures directly, host `shared-mime-info` rules in "
+"`tree_magic` match `#!` script magic headers with `shebang=None`, "
 "`mime_guess,infer,identify` resolves known extensions like `.py` in "
 "`mime_guess` with `shebang=None`, and `puremagic`'s default "
 "text/`JSON`/Python deep scanners match text streams unless "
 "`PUREMAGIC_DEEPSCAN=0` is set)."
 msgstr ""
 
-#: ../../source/cli/index.md:139 e780171398324b4eb7ca111f3b259f49
+#: ../../source/cli/index.md:159 3178257af129481dbf00fd5475cd8a0f
 msgid ""
-"**Shallow header envelopes vs. deep container scanning (`infer`, "
-"`tree_magic`, & `filetype` vs. `puremagic`)**: Native Rust `infer`, opt-"
-"in `tree_magic`, and optional pure-Python `filetype` inspect at most "
-"`8192` leading header bytes, so subtype detection depends on fixed-offset"
-" signatures inside the inspected header and archive-wrapped formats "
-"without leading subtype bytes stop at generic container envelopes (`ZIP` "
-"for `.docx`/`.xlsx`/`.pptx`/`.jar`) rather than parsing archive "
-"directories (covered in pure Python by `puremagic` on Python `>=3.12` at "
-"higher per-file `I/O` cost, with `GIL`-free Rust `file-format` / "
-"`mimetype-detector` counterparts planned in "
-"[#812](https://github.com/bdperkin/findfmt/issues/812))."
+"**Shallow header envelopes vs. deep container scanning (`mimetype_detector`,"
+" `infer`, `tree_magic`, & `filetype` vs. `file_format` & `puremagic`)**: "
+"Bounded-header backends inspect only leading file bytes (`3072` bytes for "
+"`mimetype_detector`; `8192` bytes for `infer`, opt-in `tree_magic`, and "
+"optional pure-Python `filetype`), so archive-wrapped formats whose "
+"distinguishing entries sit past the inspected header window stop at generic "
+"container envelopes (`application/zip` for `>3 KiB` padded `.docx`/`.xlsx`)."
+" For random-access container disambiguation across `ZIP` (`OOXML`, `ODF`, "
+"`EPUB`) and `CFB` (`.doc`/`.xls`) envelopes, use default native Rust "
+"`file_format` (`#812`, `GIL`-released `O_NONBLOCK` + `fstat` readers, "
+"falling back to optional pure-Python `puremagic` on Python `>=3.12`), and "
+"place `file_format` before `mimetype_detector` or `infer` in multi-stage "
+"chains (`--classifier file_format,mimetype_detector,identify`) so shallow "
+"`application/zip` matches do not short-circuit deep container detection."
 msgstr ""
 
-#: ../../source/cli/index.md:146 2ecc320c5c11433f8bff4cb7bca6f508
+#: ../../source/cli/index.md:169 f1303a659cbe4bec923813c11f244340
 msgid ""
-"**Host `FreeDesktop` database & `GPL` licensing boundary "
-"(`tree_magic`)**: `tree_magic_mini` splits the compiled `FreeDesktop` "
-"magic database into a separate `GPL-2.0-or-later` crate (`tree_magic_db`,"
-" enabled via `tree_magic_mini/with-gpl-data`). Because `findfmt` is "
-"distributed under the `MIT` license and enforces a permissive-only "
-"dependency policy (`findfmt_rs/deny.toml`), `findfmt` never enables "
-"`with-gpl-data` or bundles `tree_magic_db` into wheels; instead, source "
-"builds opting into `--features classifier-tree-magic` load host `shared-"
-"mime-info` files dynamically at runtime (any downstream distributor who "
-"patches in `tree_magic_db` assumes `GPL-2.0-or-later` copyleft "
-"obligations for the resulting binary)."
+"**Host `FreeDesktop` database & `GPL` licensing boundary (`tree_magic`)**: "
+"`tree_magic_mini` splits the compiled `FreeDesktop` magic database into a "
+"separate `GPL-2.0-or-later` crate (`tree_magic_db`, enabled via "
+"`tree_magic_mini/with-gpl-data`). Because `findfmt` is distributed under the"
+" `MIT` license and enforces a permissive-only dependency policy "
+"(`findfmt_rs/deny.toml`), `findfmt` never enables `with-gpl-data` or bundles"
+" `tree_magic_db` into wheels; instead, source builds opting into `--features"
+" classifier-tree-magic` load host `shared-mime-info` files dynamically at "
+"runtime (any downstream distributor who patches in `tree_magic_db` assumes "
+"`GPL-2.0-or-later` copyleft obligations for the resulting binary)."
 msgstr ""
 
-#: ../../source/cli/index.md:156 bb9fcc70d9924fa18fd10768c70d40da
+#: ../../source/cli/index.md:179 7cbfd06bc68346f8b3ad6145365e1057
 msgid ""
 "`--shebang INTERPRETER` : Filter files whose shebang line contains the "
 "specified interpreter name or substring."
 msgstr ""
 
-#: ../../source/cli/index.md:159 39223deef8ec4c9a908e1c9c9b12b654
+#: ../../source/cli/index.md:182 f736e4b3b669436aac61fde7a689fd0d
 msgid "3.2. Traversal Controls"
 msgstr ""
 
-#: ../../source/cli/index.md:161 eaef408f3fdb409d8886ed36fd23b2c4
-msgid ""
-"`-d, --dirs-only` : List directories only, suppressing regular file "
-"entries."
+#: ../../source/cli/index.md:184 053b6cdc4b144d6b99aab1817fcf322d
+msgid "`-d, --dirs-only` : List directories only, suppressing regular file entries."
 msgstr ""
 
-#: ../../source/cli/index.md:163 421238903153402f97e202045382615a
+#: ../../source/cli/index.md:186 61f2f4cce2cd401b89570b659d9a7806
 msgid ""
 "`-l, --follow-links, --follow-symlinks / --no-follow-links, --no-follow-"
 "symlinks` (alias: `--symlinks / --no-symlinks`) : Follow symbolic links "
 "during traversal and classify target file contents (with cycle and loop "
-"detection). By default, symbolic links are emitted as link entries "
-"without descending into symlinked directories or reading link targets."
+"detection). By default, symbolic links are emitted as link entries without "
+"descending into symlinked directories or reading link targets."
 msgstr ""
 
-#: ../../source/cli/index.md:168 35198929fd4f4a73a0777e80f6a2d14f
+#: ../../source/cli/index.md:191 12a43cefd0c649e4bf5218f4950fab97
 msgid ""
-"`-x, --one-file-system` : Confine traversal to the filesystem device of "
-"the starting directory."
+"`-x, --one-file-system` : Confine traversal to the filesystem device of the "
+"starting directory."
 msgstr ""
 
-#: ../../source/cli/index.md:170 21107f1fda9e4a4fa44670d9544990a4
+#: ../../source/cli/index.md:193 aaefd225e3964717879f0eeadb958bc5
 msgid ""
-"`-L, --max-depth LEVEL` : Restrict directory traversal descent to a "
-"maximum depth level."
+"`-L, --max-depth LEVEL` : Restrict directory traversal descent to a maximum "
+"depth level."
 msgstr ""
 
-#: ../../source/cli/index.md:172 1332605543ca4393b5d9c84e8be64648
+#: ../../source/cli/index.md:195 12a9d1b41b3447669230d925d59d5dc5
 msgid ""
 "`--filelimit LIMIT` : Skip directories whose immediate child entry count "
 "exceeds this threshold."
 msgstr ""
 
-#: ../../source/cli/index.md:174 00baaa01dfcf4f0aa8fa2abb3f5d928a
+#: ../../source/cli/index.md:197 fcc36735752a43839c34b458f1940274
 msgid ""
-"`--prune` : Omit empty directories and directories containing zero "
-"matching files from output."
+"`--prune` : Omit empty directories and directories containing zero matching "
+"files from output."
 msgstr ""
 
-#: ../../source/cli/index.md:176 998c826401ca4bbf9c7c7d77966594f6
+#: ../../source/cli/index.md:199 77f49d2a5d224c6ea5f1f6df4afb5c15
 msgid ""
-"`-P, --pattern, --include-pattern PATTERN` : List only files matching the"
-" wildcard or glob expression. Supports multiple `-P` flags and `|` "
+"`-P, --pattern, --include-pattern PATTERN` : List only files matching the "
+"wildcard or glob expression. Supports multiple `-P` flags and `|` "
 "alternation (e.g. `*.py|*.md`)."
 msgstr ""
 
-#: ../../source/cli/index.md:179 7743830819ce46f7ac372216d2e69ca3
+#: ../../source/cli/index.md:202 e88523405dd24642ab60fd585590c89c
 msgid ""
-"`-I, --exclude-pattern PATTERN` : Omit files and directories matching the"
-" wildcard or glob expression. Supports multiple `-I` flags and `|` "
+"`-I, --exclude-pattern PATTERN` : Omit files and directories matching the "
+"wildcard or glob expression. Supports multiple `-I` flags and `|` "
 "alternation (e.g. `*.tmp|*.bak`)."
 msgstr ""
 
-#: ../../source/cli/index.md:182 f2e887879dd1433082b185efb36d7a48
+#: ../../source/cli/index.md:205 ef401a9f52294e8db1c782f33529bb3f
 msgid ""
-"`--ignore-case / --no-ignore-case` : Apply case-insensitive matching "
-"across `-P` and `-I` patterns."
+"`--ignore-case / --no-ignore-case` : Apply case-insensitive matching across "
+"`-P` and `-I` patterns."
 msgstr ""
 
-#: ../../source/cli/index.md:184 43c2bd6f3c23491694adb5cbef6029fd
+#: ../../source/cli/index.md:207 4e41b3139eda4067b0bda5584e288c9e
 msgid ""
 "`--match-dirs, --matchdirs / --no-match-dirs, --no-matchdirs` : Match "
 "directory names against patterns. If a directory matches, pattern "
 "restrictions are disabled for its children."
 msgstr ""
 
-#: ../../source/cli/index.md:187 6065cc311c15418cbd4ad73c33cc3bd4
+#: ../../source/cli/index.md:210 9b862ea58acb472e8c063458cb8ba059
 msgid ""
-"`--gitignore-file PATH` : Apply a specific external ignore file across "
-"the traversal scope."
+"`--gitignore-file PATH` : Apply a specific external ignore file across the "
+"traversal scope."
 msgstr ""
 
-#: ../../source/cli/index.md:189 64d45d72541543db9fae03bbb87ad533
+#: ../../source/cli/index.md:212 b58ab095ef8040b29635ed1022847978
 msgid ""
 "`--from-file, --fromfile PATH` : Ingest directory listings and path "
-"structures from an external file or standard input (`-`) instead of "
-"scanning the local filesystem. Automatically detects flat newline-"
-"delimited paths (e.g. from `find` or `git ls-files`), NUL-delimited "
-"records (e.g. from `find -print0`, `fd -0`, `git ls-files -z`, or "
-"`findfmt -0`, preserving filenames with embedded newlines), and tab-, "
-"space-, or `tree`-indented outlines with symlink (`link -> target`) "
-"detection."
+"structures from an external file or standard input (`-`) instead of scanning"
+" the local filesystem. Automatically detects flat newline-delimited paths "
+"(e.g. from `find` or `git ls-files`), NUL-delimited records (e.g. from `find"
+" -print0`, `fd -0`, `git ls-files -z`, or `findfmt -0`, preserving filenames"
+" with embedded newlines), and tab-, space-, or `tree`-indented outlines with"
+" symlink (`link -> target`) detection."
 msgstr ""
 
-#: ../../source/cli/index.md:195 7b6bc63368dd4b92abd86f545538f837
+#: ../../source/cli/index.md:218 1f42a3267e284773b92162727f6bf28b
 msgid ""
-"`--offline` : Enforce offline classification without inspecting the local"
-" filesystem. Identifies file formats and types strictly via extension and"
-" filename heuristics, operating gracefully when analyzing remote "
-"manifests or containers without raising filesystem IO errors."
+"`--offline` : Enforce offline classification without inspecting the local "
+"filesystem. Identifies file formats and types strictly via extension and "
+"filename heuristics, operating gracefully when analyzing remote manifests or"
+" containers without raising filesystem IO errors."
 msgstr ""
 
-#: ../../source/cli/index.md:199 07981699739c4a138321cfe8d1bb2e63
+#: ../../source/cli/index.md:222 afd369e094db4a9090d1c083028dbf4e
 msgid ""
-"`--allow-outside-root / --no-allow-outside-root` : Allow `--from-file` "
-"paths that resolve outside the traversal root directory. By default, out-"
-"of-root entries (such as `/etc/passwd` or `../outside.sh`) are skipped "
-"with a warning to `stderr` without reading their contents."
+"`--allow-outside-root / --no-allow-outside-root` : Allow `--from-file` paths"
+" that resolve outside the traversal root directory. By default, out-of-root "
+"entries (such as `/etc/passwd` or `../outside.sh`) are skipped with a "
+"warning to `stderr` without reading their contents."
 msgstr ""
 
-#: ../../source/cli/index.md:203 c2f85d7d1996420a9f6642422d36f290
+#: ../../source/cli/index.md:226 f6a2e7780be54fe1b8c0a63b5ca392ec
 msgid ""
 "`--no-ignore / --ignore` : Do not prune paths matching `.gitignore` or "
 "`.git/info/exclude`. Use `--ignore` to restore `.gitignore` honoring."
 msgstr ""
 
-#: ../../source/cli/index.md:206 0446d86c7d4c4cd48f46dfe58a4f583a
+#: ../../source/cli/index.md:229 5af09a5afde24d9f845b24b59a6bf3ce
 msgid ""
-"`-a, --all / --no-all` (alias: `--hidden / --no-hidden`) : Traverse "
-"hidden files and directories (names starting with `.`). Use `--no-all` or"
-" `--no-hidden` to exclude hidden paths."
+"`-a, --all / --no-all` (alias: `--hidden / --no-hidden`) : Traverse hidden "
+"files and directories (names starting with `.`). Use `--no-all` or `--no-"
+"hidden` to exclude hidden paths."
 msgstr ""
 
-#: ../../source/cli/index.md:209 ea901fa0cd98456db8d346f1bb390e23
+#: ../../source/cli/index.md:232 e6c6eba8b392476c90bdc118310dcdfc
 msgid ""
-"`--sort CRITERIA` : Sort entries by criteria: `name` (default), `version`"
-" (natural numbers), `time` (or `mtime`, newest first), `ctime` (status "
+"`--sort CRITERIA` : Sort entries by criteria: `name` (default), `version` "
+"(natural numbers), `time` (or `mtime`, newest first), `ctime` (status "
 "change, newest first), `size` (largest first), or `none` (unsorted)."
 msgstr ""
 
-#: ../../source/cli/index.md:212 e46d9f6fab9f4e0e8725f118fceea609
+#: ../../source/cli/index.md:235 2fc3c830ddaf405897ea1abb515e5a05
 msgid ""
 "`-r, --reverse` : Invert active sort order (e.g. oldest first for time, "
 "smallest first for size, reverse alphabetical for name)."
 msgstr ""
 
-#: ../../source/cli/index.md:215 fdb1f093458345f1b23fb1b429a715fd
+#: ../../source/cli/index.md:238 832086f674964238b4320ce6aa6249f1
 msgid ""
-"`-U, --unsorted` : Do not sort entries; yield files in raw filesystem "
-"order (equivalent to `--sort=none`). Bypasses sorting overhead and memory"
-" buffering for massive trees."
+"`-U, --unsorted` : Do not sort entries; yield files in raw filesystem order "
+"(equivalent to `--sort=none`). Bypasses sorting overhead and memory "
+"buffering for massive trees."
 msgstr ""
 
-#: ../../source/cli/index.md:218 f3342fb50089496499d14b8878336aaa
+#: ../../source/cli/index.md:241 30c99b4028e04bf199264cfed2e5db3b
 msgid ""
 "`--dirsfirst, --group-directories-first` : Group all directories before "
 "files within each directory level, sorting each group by active criteria."
 msgstr ""
 
-#: ../../source/cli/index.md:221 c6f2ea9f441f454b879ba7430afccd31
+#: ../../source/cli/index.md:244 cfb70422679c40259ab12b366590e045
 msgid ""
 "`--filesfirst` : Group all regular files before directories within each "
 "directory level."
 msgstr ""
 
-#: ../../source/cli/index.md:223 ce791bb7a21f4fee8e26215d924f2204
+#: ../../source/cli/index.md:246 b7b2e0e6fac6440090db7c61bedac1cb
 msgid "3.3. Output Controls"
 msgstr ""
 
-#: ../../source/cli/index.md:225 7cc49ce1b1914a698d06f815b47cf198
+#: ../../source/cli/index.md:248 540f6e7c596d436a9d038af727c1091f
 msgid ""
 "`-f, --format FORMAT` : Choose the output serialization format (`text`, "
 "`json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`, `tsv`, `markdown`, "
 "`rst`, `table`, `tree`, `xml`, `html`). Defaults to `text`."
 msgstr ""
 
-#: ../../source/cli/index.md:228 494cd3c49cf0408d84571027fc2a7100
+#: ../../source/cli/index.md:251 a06474d645f04ca48975f5317c90c75f
 msgid "`text`: Standard line-oriented or NUL-delimited plain text paths."
 msgstr ""
 
-#: ../../source/cli/index.md:230 1feb4072f8144382ae6293ec7842e422
+#: ../../source/cli/index.md:253 a72c48690fd14a9e96a47b3414f5d0fb
 msgid ""
 "`json`: Deterministic JSON array of file objects with full metadata "
 "attributes."
 msgstr ""
 
-#: ../../source/cli/index.md:232 b7beb38d342d4e0e832079d3be5eae2c
+#: ../../source/cli/index.md:255 f445c8f4a91e4797be724b1839562fca
 msgid "`jsonl`: Line-delimited JSON (NDJSON) records for streaming pipelines."
 msgstr ""
 
-#: ../../source/cli/index.md:234 9ab49f7850b1431d9a8765a843920042
+#: ../../source/cli/index.md:257 04a2401196fe4555b1e6d4f36e656670
 msgid "`ndjson`: Alias for `jsonl` line-delimited JSON stream."
 msgstr ""
 
-#: ../../source/cli/index.md:236 61a4971d6c5a4d87b848082f143c47d3
+#: ../../source/cli/index.md:259 5556c1a427254d3da93544e716029e10
 msgid "`yaml`: Clean, readable block-style YAML document."
 msgstr ""
 
-#: ../../source/cli/index.md:238 5c0a29379de54c42bde4691d910da0c8
+#: ../../source/cli/index.md:261 2d45a5eb8799488890a2bdd3eadf9885
 msgid ""
-"`ipynb`: Jupyter Notebook (`.ipynb`) format pre-populated with data "
-"analysis code cells."
+"`ipynb`: Jupyter Notebook (`.ipynb`) format pre-populated with data analysis"
+" code cells."
 msgstr ""
 
-#: ../../source/cli/index.md:240 fb9fd98b68934fe4bfc0cb5332b479e1
+#: ../../source/cli/index.md:263 dbb076483898487ea1c1ad0197085354
 msgid ""
 "`csv`: RFC 4180 compliant comma-separated values with header row. When "
-"consuming CSV in spreadsheet applications, consider passing `--csv-safe` "
-"to neutralize spreadsheet formula injection risks."
+"consuming CSV in spreadsheet applications, consider passing `--csv-safe` to "
+"neutralize spreadsheet formula injection risks."
 msgstr ""
 
-#: ../../source/cli/index.md:243 1493bfea71174e1d8b368a8390b57d0c
+#: ../../source/cli/index.md:266 d020658f755b4e5481661eab59a7a904
 msgid ""
-"`csv-table`: Aligned ASCII or Unicode table constructed directly from CSV"
-" schema for terminal review."
+"`csv-table`: Aligned ASCII or Unicode table constructed directly from CSV "
+"schema for terminal review."
 msgstr ""
 
-#: ../../source/cli/index.md:245 2eae3495db434a49bc544fbf2c31a662
+#: ../../source/cli/index.md:268 bdbc0724ca4a45069d7f1f6bb9c65c1a
 msgid ""
 "`tsv`: Tab-separated values optimized for Unix shell pipelines (`awk`, "
 "`cut`). Pass `--csv-safe` to neutralize formula injection triggers if "
 "importing into spreadsheets."
 msgstr ""
 
-#: ../../source/cli/index.md:248 fbc412051a834ad083d977668cc12cda
+#: ../../source/cli/index.md:271 05f82d1ccd3643ebb2879804c8954328
 msgid ""
-"`markdown` (or `md`): GitHub Flavored Markdown (GFM) column-aligned table"
-" with alignment indicators."
+"`markdown` (or `md`): GitHub Flavored Markdown (GFM) column-aligned table "
+"with alignment indicators."
 msgstr ""
 
-#: ../../source/cli/index.md:250 6eed282e1f1440eab87bc68f111fee30
+#: ../../source/cli/index.md:273 e72b820738244b9f9c54f6884c7c80a3
 msgid ""
-"`rst`: reStructuredText grid or simple table format compatible with "
-"Sphinx `.. include::` directives."
+"`rst`: reStructuredText grid or simple table format compatible with Sphinx "
+"`.. include::` directives."
 msgstr ""
 
-#: ../../source/cli/index.md:252 1d1eadc4ebfb4e60ad931a40177fb224
+#: ../../source/cli/index.md:275 05e816ba1c3245f490f1ff97be3007bf
 msgid ""
-"`table`: Rich styled terminal table with colorful badges for tags, sizes,"
-" and MIME types."
+"`table`: Rich styled terminal table with colorful badges for tags, sizes, "
+"and MIME types."
 msgstr ""
 
-#: ../../source/cli/index.md:254 fd0aba1eaf1f4a628d40d40f4d1018b6
+#: ../../source/cli/index.md:277 95796fe4460946ffa7fbb736cfd026fd
 msgid ""
-"`tree`: Hierarchical directory tree rendering files within their "
-"directory branches."
+"`tree`: Hierarchical directory tree rendering files within their directory "
+"branches."
 msgstr ""
 
-#: ../../source/cli/index.md:256 450b96ce7af94d6185ce11124f2598b7
+#: ../../source/cli/index.md:279 d9893834447c4473a797416f242643f3
 msgid ""
-"`xml`: Well-formed hierarchical XML document capturing directories, "
-"files, tags, and metadata attributes."
+"`xml`: Well-formed hierarchical XML document capturing directories, files, "
+"tags, and metadata attributes."
 msgstr ""
 
-#: ../../source/cli/index.md:258 69fe2e78d9c04e849f2c7720ac9e95bb
+#: ../../source/cli/index.md:281 ac5d5e81d583401ea0e985a411229c47
 msgid ""
-"`html`: Semantic, accessible HTML5 document with styled directory tree "
-"and hyperlinks."
+"`html`: Semantic, accessible HTML5 document with styled directory tree and "
+"hyperlinks."
 msgstr ""
 
-#: ../../source/cli/index.md:260 88c51f5f6a454ce4988ee0c966339405
+#: ../../source/cli/index.md:283 e6410ed665b44e79ab50dc657d325454
 msgid ""
 "`--tree / --no-tree` : Render output in a hierarchical directory tree "
 "(equivalent to `--format tree`)."
 msgstr ""
 
-#: ../../source/cli/index.md:262 c7fa4aff4c984aa08d2f12fe3dc328a6
+#: ../../source/cli/index.md:285 fcad527b4cb84b47aa76fc41ca3c60a6
 msgid ""
 "`-J, --json / --no-json` : Render output as structured JSON records "
 "(equivalent to `--format json`)."
 msgstr ""
 
-#: ../../source/cli/index.md:264 888adcb0ee1a4ed1b581a4c3030ad6b9
+#: ../../source/cli/index.md:287 4aa8b6ef06ac4afabf3965048085e38d
 msgid ""
 "`-X, --xml / --no-xml` : Render output as a hierarchical XML document "
 "(equivalent to `--format xml`)."
 msgstr ""
 
-#: ../../source/cli/index.md:266 dd4f970ac43248b3b68cfb584a306487
+#: ../../source/cli/index.md:289 81abe72bc59c49cda3c1d30e9c397ae7
 msgid ""
 "`-H, --html BASEHREF` : Render output as a semantic HTML5 document with "
 "clickable hyperlinks prefixed with `BASEHREF` (equivalent to `--format "
 "html`)."
 msgstr ""
 
-#: ../../source/cli/index.md:269 6fba268bd3634240881913fd43c23641
+#: ../../source/cli/index.md:292 c661251981b140d4b03789b5b410d311
 msgid ""
 "`--intro PATH` : Prepend custom HTML fragment file before the directory "
 "listing in HTML mode."
 msgstr ""
 
-#: ../../source/cli/index.md:271 12fe78a995474218b54d3f121d84541a
+#: ../../source/cli/index.md:294 d10a1966f35e451ca073f65ce9cad4a9
 msgid ""
 "`--outro PATH` : Append custom HTML fragment file after the directory "
 "listing in HTML mode."
 msgstr ""
 
-#: ../../source/cli/index.md:273 b2c36971d91c4d8fb5b2d78f855528ed
+#: ../../source/cli/index.md:296 75d6eb9f21dd422794a5d77414e4e49e
 msgid ""
-"`-T, --title TITLE` : Configure document `<title>` and `<h1>` heading for"
-" HTML output (defaults to `Directory Tree`)."
+"`-T, --title TITLE` : Configure document `<title>` and `<h1>` heading for "
+"HTML output (defaults to `Directory Tree`)."
 msgstr ""
 
-#: ../../source/cli/index.md:276 16f575ba202347ab9df71429f8488ad5
+#: ../../source/cli/index.md:299 0b6dce3208a24692be7379a5431a9bb5
 msgid ""
 "`--nolinks / --no-nolinks` : Suppress hyperlink anchors in HTML output, "
 "rendering paths as styled plain text."
 msgstr ""
 
-#: ../../source/cli/index.md:278 1458a33d9aa9435b893e61fe98821f94
+#: ../../source/cli/index.md:301 57c648f1e7874eb9ac52ee55089da355
 msgid ""
 "`-o, --output PATH` : Send command output directly to a file rather than "
-"standard output. Writes atomically using a temporary file in the "
-"destination directory to ensure destination files are never left "
-"partially written or corrupted if execution is interrupted."
+"standard output. Writes atomically using a temporary file in the destination"
+" directory to ensure destination files are never left partially written or "
+"corrupted if execution is interrupted."
 msgstr ""
 
-#: ../../source/cli/index.md:282 7be9f9b77c3e480ebcb30f7de811accc
+#: ../../source/cli/index.md:305 f7601eeeb4ed4eea998291adb5352336
 msgid ""
 "`--table-style STYLE` : Configure table border styles for `table`, `csv-"
 "table`, and `rst` formats (`rounded`, `simple`, `minimal`, `double`, "
@@ -617,570 +648,561 @@ msgid ""
 "`rounded`."
 msgstr ""
 
-#: ../../source/cli/index.md:286 b4b4d113010546d08c30ecc584afbfc9
+#: ../../source/cli/index.md:309 de44a03969724818a2b2f6be1966563e
 msgid ""
-"`--csv-safe / --no-csv-safe` : Neutralize spreadsheet formula injection "
-"by prefixing cells beginning with `=`, `+`, `-`, `@`, TAB (`\\t`), or CR "
-"(`\\r`) with a single quote (`'`). Useful when exporting file listings to"
-" spreadsheet applications where leading characters can trigger dynamic "
-"data exchange (DDE) or formula execution."
+"`--csv-safe / --no-csv-safe` : Neutralize spreadsheet formula injection by "
+"prefixing cells beginning with `=`, `+`, `-`, `@`, TAB (`\\t`), or CR "
+"(`\\r`) with a single quote (`'`). Useful when exporting file listings to "
+"spreadsheet applications where leading characters can trigger dynamic data "
+"exchange (DDE) or formula execution."
 msgstr ""
 
-#: ../../source/cli/index.md:291 7483b0530dcb4bc6a9e3343d8f35f670
+#: ../../source/cli/index.md:314 24a8fbe931384efe81f3e1687ee80212
 msgid ""
-"`--pager / --no-pager` : Control interactive terminal paging. Defaults to"
-" auto-paging on interactive terminals when output line count exceeds "
-"terminal height. Applies to formatted file listings, `--help`, `--help-"
-"all`, `--known-tags`, and tall `--diagnostics` outputs. Bypassed "
-"automatically when piped or redirected."
+"`--pager / --no-pager` : Control interactive terminal paging. Defaults to "
+"auto-paging on interactive terminals when output line count exceeds terminal"
+" height. Applies to formatted file listings, `--help`, `--help-all`, "
+"`--known-tags`, and tall `--diagnostics` outputs. Bypassed automatically "
+"when piped or redirected."
 msgstr ""
 
-#: ../../source/cli/index.md:295 3890967de2514cbdadacabb7b86a7c3c
+#: ../../source/cli/index.md:318 851f28e8ca934499a93a16a32fc12395
 msgid ""
-"`-i, --no-indent / --indent` : Omit branch indentation characters in tree"
-" format and strip extraneous whitespace and padding in structured "
-"formats."
+"`-i, --no-indent / --indent` : Omit branch indentation characters in tree "
+"format and strip extraneous whitespace and padding in structured formats."
 msgstr ""
 
-#: ../../source/cli/index.md:298 d80972376ac44fb79cf1ee09daf7b9e3
+#: ../../source/cli/index.md:321 150b782ac9574fe99b045a8ee3a5c02f
 msgid ""
-"`-A, --ansi-lines / --no-ansi-lines` : Use ANSI/VT100 alternate character"
-" set line drawing escapes (`\\033(0...`) for tree indentation lines."
+"`-A, --ansi-lines / --no-ansi-lines` : Use ANSI/VT100 alternate character "
+"set line drawing escapes (`\\033(0...`) for tree indentation lines."
 msgstr ""
 
-#: ../../source/cli/index.md:301 9bcb07aa53524fa1bcd8883704e5e7b3
+#: ../../source/cli/index.md:324 892a7fe43d194b15bbf95798693dce13
 msgid ""
 "`-S, --cp437 / --no-cp437` : Use Code Page 437 (IBM-PC) console graphics "
 "characters for tree indentation lines."
 msgstr ""
 
-#: ../../source/cli/index.md:304 366239af98be4272a87b78758b1ac86e
+#: ../../source/cli/index.md:327 4b868d3889ab47e7a58aa3d9a4fc2d14
 msgid ""
-"`-C, --color / -n, --no-color` : Force enable or disable ANSI color "
-"styling across all output channels unconditionally."
+"`-C, --color / -n, --no-color` : Force enable or disable ANSI color styling "
+"across all output channels unconditionally."
 msgstr ""
 
-#: ../../source/cli/index.md:307 2bf560adb88048d0b953fc92f342682c
+#: ../../source/cli/index.md:330 3121d3c9ed164dbe9dcc588b5e405a8b
 msgid ""
-"`--absolute, --full-path / --no-absolute, --no-full-path` : Output "
-"absolute filesystem paths rather than relative paths."
+"`--absolute, --full-path / --no-absolute, --no-full-path` : Output absolute "
+"filesystem paths rather than relative paths."
 msgstr ""
 
-#: ../../source/cli/index.md:310 f9b0c4c50b9148728fd88ff79ad37ee4
+#: ../../source/cli/index.md:333 e4ebe9704d9647d99c082d8ce2fae3cd
 msgid ""
-"`--relative, --relative-path / --no-relative, --no-relative-path` : "
-"Prepend input search path prefix to relative output paths rather than "
-"stripping the traversal root."
+"`--relative, --relative-path / --no-relative, --no-relative-path` : Prepend "
+"input search path prefix to relative output paths rather than stripping the "
+"traversal root."
 msgstr ""
 
-#: ../../source/cli/index.md:313 7f197ec633a44b1ba97ff71b4cd85031
+#: ../../source/cli/index.md:336 f4cefbb3983b435cbee7de80087aa7bb
 msgid ""
-"`-p, --permissions / --no-permissions` : Print file type and permissions "
-"in standard `ls -l` format (e.g. `-rw-r--r--`, `drwxr-xr-x`)."
+"`-p, --permissions / --no-permissions` : Print file type and permissions in "
+"standard `ls -l` format (e.g. `-rw-r--r--`, `drwxr-xr-x`)."
 msgstr ""
 
-#: ../../source/cli/index.md:316 0bffffd036804edb8ff5f8d8d62ca296
+#: ../../source/cli/index.md:339 323c7c28e6e947de8c483cc4639e85f3
 msgid ""
 "`-u, --user / --no-user` : Print file owner username, falling back to "
 "numeric UID if username is unresolvable."
 msgstr ""
 
-#: ../../source/cli/index.md:318 32dd451e9666469ca0d4a237a4cc9717
+#: ../../source/cli/index.md:341 af84135dca964d58969969cc84254d15
 msgid ""
-"`-g, --group / --no-group` : Print file owner group name, falling back to"
-" numeric GID if group name is unresolvable."
+"`-g, --group / --no-group` : Print file owner group name, falling back to "
+"numeric GID if group name is unresolvable."
 msgstr ""
 
-#: ../../source/cli/index.md:321 80d198b5166b4736b212716568124bfa
+#: ../../source/cli/index.md:344 6fad070e5f7d4228a957884408de0951
 msgid "`--inodes / --no-inodes` : Print filesystem inode number (`st_ino`)."
 msgstr ""
 
-#: ../../source/cli/index.md:323 19ccad9333d2496199106d4110539c02
+#: ../../source/cli/index.md:346 65076f29fc4f4656b6182c9145aac0e0
 msgid "`--device / --no-device` : Print filesystem device number (`st_dev`)."
 msgstr ""
 
-#: ../../source/cli/index.md:325 b344f150fba241ada2befacddd59ef8c
+#: ../../source/cli/index.md:348 645f99cdd3154746927d4ae76c6d23d7
 msgid "`--size / --no-size` : Print file size in bytes (`st_size`)."
 msgstr ""
 
-#: ../../source/cli/index.md:327 f7b70cff9327478fa883aa010600b7f7
+#: ../../source/cli/index.md:350 d9f2255d15384343a4bcd31a70ea0545
 msgid ""
-"`-h, --human-readable / --no-human-readable` : Print sizes in human-"
-"readable format with IEC/binary unit prefixes (`K`, `M`, `G`, `T`, `P`, "
-"`E`) using powers of 1024."
+"`-h, --human-readable / --no-human-readable` : Print sizes in human-readable"
+" format with IEC/binary unit prefixes (`K`, `M`, `G`, `T`, `P`, `E`) using "
+"powers of 1024."
 msgstr ""
 
-#: ../../source/cli/index.md:330 bc05fbecea9248ad81f72abe06887cbf
+#: ../../source/cli/index.md:353 f0f0c5b0cd69453aab24ce52ad6271a1
 msgid ""
 "`--si / --no-si` : Print sizes in human-readable format with SI unit "
 "prefixes (`kB`, `MB`, `GB`, `TB`, `PB`, `EB`) using powers of 1000."
 msgstr ""
 
-#: ../../source/cli/index.md:333 5cdfb0c29fe54431ab504e2c6f13ffe8
+#: ../../source/cli/index.md:356 affed69cdc064c789cb6c55732b5d1b4
 msgid ""
 "`--du, --accumulate-size / --no-du, --no-accumulate-size` : Recursively "
 "calculate and accumulate directory disk usage sizes across all contained "
-"files and child directories. In tree format, prints accumulated directory"
-" sizes alongside folder nodes. In non-tree formats, lists directories "
-"with their total accumulated sizes."
+"files and child directories. In tree format, prints accumulated directory "
+"sizes alongside folder nodes. In non-tree formats, lists directories with "
+"their total accumulated sizes."
 msgstr ""
 
-#: ../../source/cli/index.md:338 0a1fff132efa4342b92ff17e9ba112f9
+#: ../../source/cli/index.md:361 229172a5375d4a3c868744bdbe73c7d1
 msgid ""
 "`-D, --mtime / --no-mtime` : Print the date and time of the last "
 "modification (`st_mtime`)."
 msgstr ""
 
-#: ../../source/cli/index.md:340 24be7b9064fd4c9dbd74d2fb8d42af08
+#: ../../source/cli/index.md:363 3665a19b3ccc4715a53a7459ade2f5ba
 msgid ""
-"`--ctime / --no-ctime` : Print the date and time of the last status "
-"change (`st_ctime`)."
+"`--ctime / --no-ctime` : Print the date and time of the last status change "
+"(`st_ctime`)."
 msgstr ""
 
-#: ../../source/cli/index.md:342 68d2767e8e974c2a8f888544b88771d1
+#: ../../source/cli/index.md:365 de33ee50f39c4a4bb57873eeac8ab9b0
 msgid ""
 "`--time-format, --timefmt FORMAT` : Specify custom date and time output "
-"format using `strftime` syntax (implies `-D` unless `--ctime` is "
-"explicitly specified)."
+"format using `strftime` syntax (implies `-D` unless `--ctime` is explicitly "
+"specified)."
 msgstr ""
 
-#: ../../source/cli/index.md:345 4c0796150eff426692099f0a5037a58c
+#: ../../source/cli/index.md:368 ef6d7efe9de042cfb31db2e9af5ddde5
 msgid ""
-"`-F, --classify / --no-classify` : Append a file classification indicator"
-" character to each filename (`*` for executable, `/` for directory, `@` "
-"for symbolic link, `=` for socket, `|` for FIFO, `>` for door)."
+"`-F, --classify / --no-classify` : Append a file classification indicator "
+"character to each filename (`*` for executable, `/` for directory, `@` for "
+"symbolic link, `=` for socket, `|` for FIFO, `>` for door)."
 msgstr ""
 
-#: ../../source/cli/index.md:348 7beb94423ace47fc9592e7f574a04e8b
+#: ../../source/cli/index.md:371 f5a246bd794f4ecebe98e3f5de89b496
 msgid ""
-"`-q, --hide-control-chars / --no-hide-control-chars` : Replace non-"
-"printable control characters in filenames with question marks (`?`)."
+"`-q, --hide-control-chars / --no-hide-control-chars` : Replace non-printable"
+" control characters in filenames with question marks (`?`)."
 msgstr ""
 
-#: ../../source/cli/index.md:351 254a1a163a1e47e69cab5c81687b20e9
+#: ../../source/cli/index.md:374 aa8a0eb1d9fc45a9b0782fc956c502f7
 msgid ""
 "`-N, --literal / --no-literal` : Print non-printable control characters "
 "literally as raw bytes without masking."
 msgstr ""
 
-#: ../../source/cli/index.md:354 613e03d0e83c45d7b11f4adc3213bca9
+#: ../../source/cli/index.md:377 069f6a9069ab42f28272a5e31c170803
 msgid ""
-"`-Q, --quote-name / --no-quote-name` : Enclose filenames in double quotes"
-" (`\"...\"`), escaping any embedded double quotes (`\\\"`) and "
-"backslashes (`\\\\`)."
+"`-Q, --quote-name / --no-quote-name` : Enclose filenames in double quotes "
+"(`\"...\"`), escaping any embedded double quotes (`\\\"`) and backslashes "
+"(`\\\\`)."
 msgstr ""
 
-#: ../../source/cli/index.md:357 8499c8166d824cf3b261528e01e9a533
+#: ../../source/cli/index.md:380 972af1c2de6c46ffa1121643cb3db083
 msgid ""
-"`--hyperlink / --no-hyperlink` : Wrap rendered file and directory paths "
-"in standard OSC 8 terminal hyperlink escape sequences "
-"(`\\033]8;;URI\\033\\TEXT\\033]8;;\\033\\`), enabling direct click-to-"
-"open navigation in modern terminal emulators."
+"`--hyperlink / --no-hyperlink` : Wrap rendered file and directory paths in "
+"standard OSC 8 terminal hyperlink escape sequences "
+"(`\\033]8;;URI\\033\\TEXT\\033]8;;\\033\\`), enabling direct click-to-open "
+"navigation in modern terminal emulators."
 msgstr ""
 
-#: ../../source/cli/index.md:361 2e0ff564b0724c2ba4e6e652e5e53388
+#: ../../source/cli/index.md:384 934428db42cb4502a8566eae26a6f8c1
 msgid ""
 "`--hyperlink-schema SCHEMA` : Custom URI schema prefix for terminal "
-"hyperlinks (defaults to `file://`). Supports standard local file schemes "
-"as well as editor URI schemas such as `vscode://file/`, `cursor://file/`,"
-" or `subl://`."
+"hyperlinks (defaults to `file://`). Supports standard local file schemes as "
+"well as editor URI schemas such as `vscode://file/`, `cursor://file/`, or "
+"`subl://`."
 msgstr ""
 
-#: ../../source/cli/index.md:365 ae8cb740b5704b0fb2e4b00d9ab6bf4a
+#: ../../source/cli/index.md:388 5f985da071924b76951b5047ae48700b
 msgid ""
-"`--hyperlink-authority AUTHORITY` : Optional authority or hostname "
-"component for terminal hyperlinks (e.g., `localhost` or remote "
-"workstation hostnames)."
+"`--hyperlink-authority AUTHORITY` : Optional authority or hostname component"
+" for terminal hyperlinks (e.g., `localhost` or remote workstation "
+"hostnames)."
 msgstr ""
 
-#: ../../source/cli/index.md:368 93414f087ba44a91b1d29c35e4c6d699
+#: ../../source/cli/index.md:391 111630fa0d0d45d98fc641495317c974
 msgid ""
-"`-0, --print0 / --no-print0` : Delimit paths with a NUL (`\\0`) byte "
-"instead of a newline for safe consumption by `xargs -0`."
+"`-0, --print0 / --no-print0` : Delimit paths with a NUL (`\\0`) byte instead"
+" of a newline for safe consumption by `xargs -0`."
 msgstr ""
 
-#: ../../source/cli/index.md:371 3cf924e4d99b4facae1b1085e915499d
+#: ../../source/cli/index.md:394 11d080a62df6441a9b12cc32df316eef
 msgid ""
-"`--list-tags / --no-list-tags` : Print identified format and content tags"
-" alongside each matched path."
+"`--list-tags / --no-list-tags` : Print identified format and content tags "
+"alongside each matched path."
 msgstr ""
 
-#: ../../source/cli/index.md:373 8904751149b3489383489bdad9ea1d9f
+#: ../../source/cli/index.md:396 224a64df73f046b394405c8fb1c7f4f5
 msgid ""
 "`-s, --summary / --no-summary` : Print summary match statistics and top "
 "format tags to `stderr`."
 msgstr ""
 
-#: ../../source/cli/index.md:375 384e7df93a1a496abf06e4f9eff3a378
+#: ../../source/cli/index.md:398 2156e3d1492d4e7ca3cd9610e23caa13
 msgid ""
-"`--exit-status / --no-exit-status` : Exit with status code 1 if no "
-"matching files are found (returns code 0 when one or more matches are "
-"found)."
+"`--exit-status / --no-exit-status` : Exit with status code 1 if no matching "
+"files are found (returns code 0 when one or more matches are found)."
 msgstr ""
 
-#: ../../source/cli/index.md:378 cd7bcbfa70974294a40599b4a07256fc
+#: ../../source/cli/index.md:401 0c41167644f542358ca18af624a866ce
 msgid "3.4. Information & Diagnostics"
 msgstr ""
 
-#: ../../source/cli/index.md:380 92e8450ed7a649db8322f25e884ec1d3
+#: ../../source/cli/index.md:403 b11bcdf3c6c6466c9ca0f948040d2d86
 msgid ""
 "`--config PATH` : Path to a custom user configuration file overriding "
 "default settings."
 msgstr ""
 
-#: ../../source/cli/index.md:382 ed8a55d613f7484d99f37633d8194652
+#: ../../source/cli/index.md:405 9e33a1949d5f4a9aa3eb1041e54cb326
 msgid ""
-"`--no-config` : Suppress discovery and loading of any configuration file,"
-" enforcing built-in factory defaults."
+"`--no-config` : Suppress discovery and loading of any configuration file, "
+"enforcing built-in factory defaults."
 msgstr ""
 
-#: ../../source/cli/index.md:384 10f32ed78b074c3e80010982e7404e90
+#: ../../source/cli/index.md:407 5be38b92e8a94628923f39ac8dcc5475
 msgid ""
 "`--show-config` : Display the active configuration file and resolved "
 "configuration settings, then exit immediately."
 msgstr ""
 
-#: ../../source/cli/index.md:387 7601e4e47fd04f5c9814c092fdb43b7b
+#: ../../source/cli/index.md:410 6a86f1512a3b4102a6e95255345f049a
 msgid ""
 "`--generate-config` : Output an annotated reference TOML configuration "
 "containing all canonical settings and default values to standard output, "
 "then exit immediately."
 msgstr ""
 
-#: ../../source/cli/index.md:390 1e83c672a5c140818b58621d1c5f7d36
+#: ../../source/cli/index.md:413 f39db6d8f33448c2848ca1d53b37e80a
 msgid ""
-"`--known-tags` : List all tags supported by the classifier engine and "
-"exit immediately (routed through the interactive pager on TTY sessions "
-"exceeding terminal height)."
+"`--known-tags` : List all tags supported by the classifier engine and exit "
+"immediately (routed through the interactive pager on TTY sessions exceeding "
+"terminal height)."
 msgstr ""
 
-#: ../../source/cli/index.md:393 9d8031d6601e4f418e8dba010709fb18
+#: ../../source/cli/index.md:416 46e1d592a5af465c8b352a5dce946e87
 msgid ""
 "`--locale, --lang LOCALE` : Set display language and locale for console "
 "messages, help descriptions, and diagnostic outputs (e.g. `en_US`, `es`, "
 "`fr`, `de`, `ja`, or `C` for raw untranslated strings)."
 msgstr ""
 
-#: ../../source/cli/index.md:396 a6ae1bdd1b764a938f9ff4b64f4f512f
+#: ../../source/cli/index.md:419 f468ed4993b84c9ab933bcd914f11b4c
 msgid ""
 "`-v, -V, --version` : Display the version of `findfmt` and exit. When "
-"combined with `--verbose`, prints runtime environment diagnostics (Python"
-" runtime, OS platform, identify engine, and Git) via the interactive "
-"pager when exceeding terminal height."
+"combined with `--verbose`, prints runtime environment diagnostics (Python "
+"runtime, OS platform, identify engine, and Git) via the interactive pager "
+"when exceeding terminal height."
 msgstr ""
 
-#: ../../source/cli/index.md:400 d8cc61ec61014fff99c495b9c4915925
-msgid ""
-"`--verbose` : Enable verbose diagnostic output when paired with "
-"`--version`."
+#: ../../source/cli/index.md:423 0a89c2c81d2340c4b35453ffc14c6132
+msgid "`--verbose` : Enable verbose diagnostic output when paired with `--version`."
 msgstr ""
 
-#: ../../source/cli/index.md:402 631cfd316fc44564ab66fa2faefd67bd
+#: ../../source/cli/index.md:425 94f1a1ab410f49cc9e3a6b815b222d02
 msgid ""
 "`--diagnostics` : Display runtime environment diagnostics and exit "
-"immediately (routed through the interactive pager on TTY sessions "
+"immediately (routed through the interactive pager on TTY sessions exceeding "
+"terminal height)."
+msgstr ""
+
+#: ../../source/cli/index.md:428 a4089b5acee14eeaba8294e98a583dc2
+msgid ""
+"`--help-all` : Display the comprehensive CLI manual, environment variables, "
+"and exit codes (routed through the interactive pager on TTY sessions "
 "exceeding terminal height)."
 msgstr ""
 
-#: ../../source/cli/index.md:405 b58c1b67aa694678a5571323e34648a2
+#: ../../source/cli/index.md:431 67f65039390a49f4a8de1419956ab542
 msgid ""
-"`--help-all` : Display the comprehensive CLI manual, environment "
-"variables, and exit codes (routed through the interactive pager on TTY "
-"sessions exceeding terminal height)."
+"`--help` : Show the categorized help message and exit (automatically routed "
+"through the interactive pager on TTY sessions exceeding terminal height)."
 msgstr ""
 
-#: ../../source/cli/index.md:408 ab28c9fe9f8742e0aaec5db31a1aa3cc
-msgid ""
-"`--help` : Show the categorized help message and exit (automatically "
-"routed through the interactive pager on TTY sessions exceeding terminal "
-"height)."
-msgstr ""
-
-#: ../../source/cli/index.md:411 a9a7ee07705d4dd7a46778c6877fb2a6
+#: ../../source/cli/index.md:434 bbf53992f6684c8e8897b272469638e4
 msgid "4. Command Wrappers & Aliases"
 msgstr ""
 
-#: ../../source/cli/index.md:413 bee24c122bf64220af3e2655a37af284
+#: ../../source/cli/index.md:436 9307746fe57e4c6f8fb1a166d7819136
 msgid ""
-"In addition to `findfmt`, several specialized command-line entry points "
-"are provided to streamline common workflows:"
+"In addition to `findfmt`, several specialized command-line entry points are "
+"provided to streamline common workflows:"
 msgstr ""
 
-#: ../../source/cli/index.md:416 85d0f2a03059468db06f3b05ec8734be
+#: ../../source/cli/index.md:439 cf9afea43e8e474db5df0655ba26769e
 msgid ""
-"**`findfiles [PATHS...]`** : Traverse all files and directories including"
-" hidden files (`.*`), respecting `.gitignore` (equivalent to `findfmt "
+"**`findfiles [PATHS...]`** : Traverse all files and directories including "
+"hidden files (`.*`), respecting `.gitignore` (equivalent to `findfmt "
 "--hidden`). Negate with `--no-hidden`."
 msgstr ""
 
-#: ../../source/cli/index.md:418 3c6bb49375f84d8289cc2ac93c81a7a1
+#: ../../source/cli/index.md:441 2aa81aefa3f9486180478d396437decc
 msgid ""
-"**`findfilemime [PATHS...]`** : List matched paths alongside their "
-"detected MIME and format tags, including hidden files (equivalent to "
-"`findfmt --hidden --list-tags`). Negate with `--no-list-tags`."
+"**`findfilemime [PATHS...]`** : List matched paths alongside their detected "
+"MIME and format tags, including hidden files (equivalent to `findfmt "
+"--hidden --list-tags`). Negate with `--no-list-tags`."
 msgstr ""
 
-#: ../../source/cli/index.md:420 11964d4748774658891ae41bb8e197f5
+#: ../../source/cli/index.md:443 5a4485849cd24b57a0ead1d313dfc13e
 msgid ""
 "**`findfilefmt [TAG] [PATHS...]`** : Locate files matching a format tag "
-"(e.g. `findfilefmt python`), including hidden files (equivalent to "
-"`findfmt --hidden --tag [TAG]`)."
+"(e.g. `findfilefmt python`), including hidden files (equivalent to `findfmt "
+"--hidden --tag [TAG]`)."
 msgstr ""
 
-#: ../../source/cli/index.md:422 08ab13e9d0bf434fb1c0cdb606c1353f
+#: ../../source/cli/index.md:445 c902d032bb7147cbb27a20117fe6c7cc
 msgid ""
 "**`findshebang [INTERPRETER] [PATHS...]`** : Discover scripts by shebang "
 "interpreter pattern (e.g. `findshebang bash`), including hidden files "
 "(equivalent to `findfmt --hidden --shebang [INTERPRETER]`)."
 msgstr ""
 
-#: ../../source/cli/index.md:424 32f2eb3cc7d448489f3a188d5fafdfb0
+#: ../../source/cli/index.md:447 936b39fe5c14427b876387aeedf5f429
 msgid ""
 "**`findfmt0 [PATHS...]`** : Produce NUL-delimited output for pipe-safe "
-"consumption with `xargs -0`, including hidden files (equivalent to "
-"`findfmt --hidden --print0`). Negate with `--no-print0`."
+"consumption with `xargs -0`, including hidden files (equivalent to `findfmt "
+"--hidden --print0`). Negate with `--no-print0`."
 msgstr ""
 
-#: ../../source/cli/index.md:426 fbfebfbbc8a34ee881b2f88bbb07a7d8
+#: ../../source/cli/index.md:449 5fa8641690664eb6b678cc0bf4e3bf54
 msgid ""
 "**`findsummary [PATHS...]`** : Print format tag frequency statistics "
 "directly to `stderr`, including hidden files (equivalent to `findfmt "
 "--hidden --summary`). Negate with `--no-summary`."
 msgstr ""
 
-#: ../../source/cli/index.md:429 d4caed497cfe4435b0c60b7250c5d33e
+#: ../../source/cli/index.md:452 0114e9a41cf540388404144c08aa86e3
 msgid "5. POSIX Option Terminator (--)"
 msgstr ""
 
-#: ../../source/cli/index.md:431 374729041315420fa6e02a4f030c88e7
+#: ../../source/cli/index.md:454 75cd7dc153824f7e99291c1ab161b839
 msgid ""
-"A standalone double-dash (`--`) halts option processing per POSIX "
-"Guideline 10. All subsequent tokens are treated strictly as positional "
-"filesystem paths, even if their names begin with a hyphen:"
+"A standalone double-dash (`--`) halts option processing per POSIX Guideline "
+"10. All subsequent tokens are treated strictly as positional filesystem "
+"paths, even if their names begin with a hyphen:"
 msgstr ""
 
-#: ../../source/cli/index.md:439 e986f40f71314631b3504990787f2d77
+#: ../../source/cli/index.md:462 a4773e984237483886184d31d792fd08
 msgid "6. Environment"
 msgstr ""
 
-#: ../../source/cli/index.md:441 6939100dc92e4b918f7a3195cd0af5a7
+#: ../../source/cli/index.md:464 c349f766dd844022bbcc6a314891b9be
 msgid ""
 "`NO_COLOR`: When set to any value, colored output is suppressed per [no-"
 "color.org](https://no-color.org)."
 msgstr ""
 
-#: ../../source/cli/index.md:442 53d60f7fc4624313a925cf5d4cd2f8a0
+#: ../../source/cli/index.md:465 42730dfeeb304bedacb69668f2ab4573
 msgid ""
-"`CLICOLOR`: When set to `0`, ANSI color codes are disabled; when `1`, "
-"colors are enabled."
+"`CLICOLOR`: When set to `0`, ANSI color codes are disabled; when `1`, colors"
+" are enabled."
 msgstr ""
 
-#: ../../source/cli/index.md:443 9d2808dddfcd4d1ea2ca160900826efa
+#: ../../source/cli/index.md:466 332b59af5138422699e0c7592ffc179b
 msgid ""
-"`CLICOLOR_FORCE`: When non-zero, forces color output even when redirected"
-" or piped."
+"`CLICOLOR_FORCE`: When non-zero, forces color output even when redirected or"
+" piped."
 msgstr ""
 
-#: ../../source/cli/index.md:444 91d5b5a726e14e9e91dd8a38475109be
+#: ../../source/cli/index.md:467 126cba94429544d7bce891a351b68c81
 msgid ""
 "`LANGUAGE`: POSIX language lookup order (colon-separated list of locale "
 "codes, e.g. `es_ES:es:en`)."
 msgstr ""
 
-#: ../../source/cli/index.md:445 970bb434924049f497d79516e0d47a7d
+#: ../../source/cli/index.md:468 73a5adede75e4ee389362490ec6d542a
 msgid ""
 "`LC_ALL`: Highest-precedence locale override overriding all other `LC_*` "
 "variables."
 msgstr ""
 
-#: ../../source/cli/index.md:446 b38fa3cfd1ff4c088c3c7f1e77cdec8e
+#: ../../source/cli/index.md:469 1507b74077ec450d891fc720f62a81f3
 msgid ""
-"`LC_MESSAGES`: Localization category determining message translation "
-"catalog selection."
+"`LC_MESSAGES`: Localization category determining message translation catalog"
+" selection."
 msgstr ""
 
-#: ../../source/cli/index.md:447 11f671f624e14df5b7cfb3f1d142c30d
+#: ../../source/cli/index.md:470 7659f35f6bff4e5ea92ff3dafe3cb5a2
 msgid "`LANG`: Default system fallback locale identifier."
 msgstr ""
 
-#: ../../source/cli/index.md:448 5c4edd46ea6c47a08d26378518943b79
+#: ../../source/cli/index.md:471 b04fdf1025444c04b252450a49e9acea
 msgid ""
 "`FINDFMT_CONFIG`: Path to a custom user configuration file overriding "
 "defaults. When unset, `findfmt` checks "
-"`$XDG_CONFIG_HOME/findfmt/config.toml` (or "
-"`~/.config/findfmt/config.toml`), followed by `pyproject.toml` "
-"(`[tool.findfmt]` table) in the working directory. Refer to the "
-"[Configuration Guide](../guides/configuration.md) for full schema "
-"details."
+"`$XDG_CONFIG_HOME/findfmt/config.toml` (or `~/.config/findfmt/config.toml`),"
+" followed by `pyproject.toml` (`[tool.findfmt]` table) in the working "
+"directory. Refer to the [Configuration Guide](../guides/configuration.md) "
+"for full schema details."
 msgstr ""
 
-#: ../../source/cli/index.md:452 c83427e366374c7fa03c9947df5a54fa
+#: ../../source/cli/index.md:475 cd8509f800c44977b0a42c919119228b
 msgid ""
-"`FINDFMT_<KEY>`: Environment-variable overrides for any configuration "
-"schema key (e.g. `FINDFMT_FORMAT=table`, `FINDFMT_MAX_DEPTH=2`, "
+"`FINDFMT_<KEY>`: Environment-variable overrides for any configuration schema"
+" key (e.g. `FINDFMT_FORMAT=table`, `FINDFMT_MAX_DEPTH=2`, "
 "`FINDFMT_HIDDEN=true`, `FINDFMT_TAGS=python,shell`), evaluated above "
 "configuration files and below explicit CLI flags."
 msgstr ""
 
-#: ../../source/cli/index.md:455 449a2d64246e4ddeac33ca719c1e94d2
+#: ../../source/cli/index.md:478 1f9de49199b04ad1bbf9749246bc90a9
 msgid ""
 "`XDG_CONFIG_HOME`: Configuration directory root used to resolve "
 "`$XDG_CONFIG_HOME/findfmt/config.toml` and `$XDG_CONFIG_HOME/git/ignore`."
 msgstr ""
 
-#: ../../source/cli/index.md:457 901f23a6fd1c428997812e4086ef6309
-msgid ""
-"`PATHEXT`: Semicolon-delimited list of executable file extensions on "
-"Windows."
+#: ../../source/cli/index.md:480 8775181aa0c5447f9f209e9a8c444fe9
+msgid "`PATHEXT`: Semicolon-delimited list of executable file extensions on Windows."
 msgstr ""
 
-#: ../../source/cli/index.md:459 fa595cb69a4b406688bb7519cb3d7050
+#: ../../source/cli/index.md:482 77f15e3a5459433da73050ec1e437a31
 msgid "7. Exit Status"
 msgstr ""
 
-#: ../../source/cli/index.md:461 6c20c93b4fbe4335b71c3dd71e6be365
+#: ../../source/cli/index.md:484 a430ac417b834bbd8d9be388ae9cb6a0
 msgid "Code"
 msgstr ""
 
-#: ../../source/cli/index.md:461 5e7c012e1cb140b49b6315e8ad3862c6
+#: ../../source/cli/index.md:484 1fb09cd602c14f34a102f8c7607a73d5
 msgid "Meaning"
 msgstr ""
 
-#: ../../source/cli/index.md:461 3c3113510b964046ba6fe772d657d8f9
+#: ../../source/cli/index.md:484 9dd171ce54554d4f8530a752b3c64c2a
 msgid "`0`"
 msgstr ""
 
-#: ../../source/cli/index.md:463 e161bb0ea0c64c6c8f8b29647be008a2
+#: ../../source/cli/index.md:486 8b6001392956420fb4d014da41048082
 msgid ""
 "Success, including runs where no files match, help/version/diagnostics "
 "queries, and early pipeline termination (`SIGPIPE`)."
 msgstr ""
 
-#: ../../source/cli/index.md:463 b6db50ab0d0241c7a73935fe25b05047
+#: ../../source/cli/index.md:486 c862a3a9b53b485797f8c071168ee4a3
 msgid "`1`"
 msgstr ""
 
-#: ../../source/cli/index.md:464 b8598110cc2e4539976ccb1190c48487
+#: ../../source/cli/index.md:487 2790d752a81c4e69b11b543283fa2ab6
 msgid ""
-"Runtime traversal, classification, or filesystem I/O error, or no "
-"matching files when `--exit-status` is given."
+"Runtime traversal, classification, or filesystem I/O error, or no matching "
+"files when `--exit-status` is given."
 msgstr ""
 
-#: ../../source/cli/index.md:464 3ac67d12279948a6b83e6fde668a28be
+#: ../../source/cli/index.md:487 0a0a99b845b74c5892f774462289fc62
 msgid "`2`"
 msgstr ""
 
-#: ../../source/cli/index.md:465 ad608d578c7a4331be2a7a3e5d1e0b06
+#: ../../source/cli/index.md:488 05bb68de333f4b88be6e5210d1ef3cce
 msgid ""
-"Invalid command-line arguments, conflicting options, or configuration "
-"file error."
+"Invalid command-line arguments, conflicting options, or configuration file "
+"error."
 msgstr ""
 
-#: ../../source/cli/index.md:465 f87b02fe18324082827ecb2301848970
+#: ../../source/cli/index.md:488 dc87c3df539545648587a08b3bd35043
 msgid "`130`"
 msgstr ""
 
-#: ../../source/cli/index.md:466 08522a319962444d91c2f6aa9e4ab0a9
+#: ../../source/cli/index.md:489 191d3144289847d2be7bdea811cc520d
 msgid "Execution interrupted by `SIGINT` (`Ctrl+C`)."
 msgstr ""
 
-#: ../../source/cli/index.md:468 68128b8364334a4e95335107e90a43b2
+#: ../../source/cli/index.md:491 6b6cd7aeb76c416994ccaef61879d614
 msgid ""
-"Pass `--exit-status` for `grep`-style scripting, where \"nothing "
-"matched\" should be a failure. The command wrappers (`findfiles`, "
-"`findfilefmt`, `findfilemime`, `findfmt0`, `findshebang`, `findsummary`) "
-"follow the same exit-code contract across all status codes (`0`, `1`, "
-"`2`, and `130`)."
+"Pass `--exit-status` for `grep`-style scripting, where \"nothing matched\" "
+"should be a failure. The command wrappers (`findfiles`, `findfilefmt`, "
+"`findfilemime`, `findfmt0`, `findshebang`, `findsummary`) follow the same "
+"exit-code contract across all status codes (`0`, `1`, `2`, and `130`)."
 msgstr ""
 
-#: ../../source/cli/index.md:472 4985abec660445cca326544652d13b03
+#: ../../source/cli/index.md:495 1426501dd36c4593800d3c1766bf0460
 msgid "8. Examples"
 msgstr ""
 
-#: ../../source/cli/index.md:474 803ba510140d4d54a58b37fd7596992a
+#: ../../source/cli/index.md:497 3e9759a28d4048a6965b60afa6a1f125
 msgid ""
-"`findfmt` integrates smoothly with automated Unix pipelines, linters, "
-"data processing utilities, and documentation generators."
+"`findfmt` integrates smoothly with automated Unix pipelines, linters, data "
+"processing utilities, and documentation generators."
 msgstr ""
 
-#: ../../source/cli/index.md:477 2f7f5b3b4c83451a86ee43f41213dbbf
+#: ../../source/cli/index.md:500 bf636925b5d64b9f884e3abb37f0752e
 msgid "8.1. Safe Command Execution with `xargs`"
 msgstr ""
 
-#: ../../source/cli/index.md:479 5efdc2345c9e4b2791f2f01dd9603703
+#: ../../source/cli/index.md:502 811493e94dd9402483f8e01f7940a4ef
 msgid ""
 "Safely pipe matching file paths to linters or formatters using NUL "
 "delimiters (`-0` / `--print0`):"
 msgstr ""
 
-#: ../../source/cli/index.md:489 ec8d529492414867ad148fc785cfa70e
+#: ../../source/cli/index.md:512 c9fcd13467b84987895248adad4c58c5
 msgid "8.2. JSON Filtering with `jq`"
 msgstr ""
 
-#: ../../source/cli/index.md:491 be655ccd074e4bd4b61ea143ee1a1767
+#: ../../source/cli/index.md:514 d742d38de251409eac913ded1059d7d2
 msgid "Process deterministic metadata records using `jq`:"
 msgstr ""
 
-#: ../../source/cli/index.md:501 ff95525a41584494a7aabe1f189916fb
+#: ../../source/cli/index.md:524 fb696a9fbe2e4c9c84aa528372aa7290
 msgid "8.3. Delimited Data Processing with `csvkit`"
 msgstr ""
 
-#: ../../source/cli/index.md:503 0c0eac586a6d463ab646fbf2c3d41816
+#: ../../source/cli/index.md:526 65a04735979847049323313b6afacbaf
 msgid "Inspect and slice CSV records with `csvkit`:"
 msgstr ""
 
-#: ../../source/cli/index.md:513 918144c196b54ef5ae1ee4c3bab8c478
+#: ../../source/cli/index.md:536 a30a35a7d5394adfbfb84c4671dac52f
 msgid "8.4. Sphinx Documentation Inclusion"
 msgstr ""
 
-#: ../../source/cli/index.md:515 82521830cd3747c8bea3c30dff96eefd
+#: ../../source/cli/index.md:538 e3a2faf4a9ed4007a622c7809c1030de
 msgid ""
 "Export tables directly into documentation build directories for Sphinx "
 "inclusion:"
 msgstr ""
 
-#: ../../source/cli/index.md:525 d4fdd186b5c549d0907b6b8df55a5c79
+#: ../../source/cli/index.md:548 4251e46c5e5a49839f53c44a21c0cd18
 msgid "8.5. HTML Documentation Export with Templating"
 msgstr ""
 
-#: ../../source/cli/index.md:527 811f4ab62fa646648d57376369c812ee
+#: ../../source/cli/index.md:550 765563df0d2242ceb56acc878551c0ca
 msgid ""
-"Generate a semantic HTML document tree with customized headers, footers, "
-"and hyperlinks:"
+"Generate a semantic HTML document tree with customized headers, footers, and"
+" hyperlinks:"
 msgstr ""
 
-#: ../../source/cli/index.md:538 9016b5acc72048a49c95898d71da834f
+#: ../../source/cli/index.md:561 292bedf6bab04e08bd9ad7ef676ce9f4
 msgid "8.6. Terminal Navigation with Clickable Hyperlinks"
 msgstr ""
 
-#: ../../source/cli/index.md:540 2654a2a61b7942edae41fef4f7a5fbcc
+#: ../../source/cli/index.md:563 f01e22ff955d4ace80f5d121def950b5
 msgid ""
-"Navigate directory structures directly in modern terminal emulators using"
-" OSC 8 escape sequences:"
+"Navigate directory structures directly in modern terminal emulators using "
+"OSC 8 escape sequences:"
 msgstr ""
 
-#: ../../source/cli/index.md:550 2413c9dd5a9e4dcc97e03d69cbec1288
+#: ../../source/cli/index.md:573 4d453363e0a04374a521cea3729ac0fb
 msgid "8.7. Structured Document and Streaming Exports"
 msgstr ""
 
-#: ../../source/cli/index.md:552 c6522413b3a14db38548f2c4c56d2bf3
+#: ../../source/cli/index.md:575 38f99e7c71d14c0b972f9aae06abd965
 msgid ""
-"Stream or serialize metadata records in line-delimited JSON, YAML, or XML"
-" formats:"
+"Stream or serialize metadata records in line-delimited JSON, YAML, or XML "
+"formats:"
 msgstr ""
 
-#: ../../source/cli/index.md:565 b4e24708f73049dd9338e40f48905d54
+#: ../../source/cli/index.md:588 29367a63fef74e60808fe1b47b3e55a0
 msgid "9. See Also"
 msgstr ""
 
-#: ../../source/cli/index.md:567 48c7748637e74143b00b08ae0fe23910
+#: ../../source/cli/index.md:590 4bd1cca2e1774e0c93596449a3439e65
 msgid "`find(1)`, `xargs(1)`, `file(1)`"
 msgstr ""
 
-#: ../../source/cli/index.md:568 a86075f9cd7e477b9b36bd18388f4f1c
+#: ../../source/cli/index.md:591 7e1c7f01d15349479e63682864de34cf
 msgid "Documentation: <https://bdperkin.github.io/findfmt>"
 msgstr ""
 
-#: ../../source/cli/index.md:569 f95f44dfb2ec4e8aa148338dfb83d23b
+#: ../../source/cli/index.md:592 3b761366095c48448f8e132ba69b6172
 msgid "Repository & Bug Tracker: <https://github.com/bdperkin/findfmt>"
 msgstr ""

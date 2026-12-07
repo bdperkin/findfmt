@@ -121,9 +121,10 @@ uv sync --all-groups
 uv run maturin develop --manifest-path findfmt_rs/Cargo.toml
 uv run maturin develop --manifest-path findfmt_rs/Cargo.toml --features classifier-tree-magic
 
-# Execute standalone Rust unit tests via the rlib crate target (default and optional features)
+# Execute standalone Rust unit tests via the rlib crate target (minimal and optional features)
 cargo test --manifest-path findfmt_rs/Cargo.toml --no-default-features
-cargo test --manifest-path findfmt_rs/Cargo.toml --no-default-features --features classifier-tree-magic
+cargo test --manifest-path findfmt_rs/Cargo.toml --no-default-features \
+  --features classifier-file-format,classifier-mimetype-detector,classifier-tree-magic
 
 # Compare native and pure-Python fallback test runs with panic backtraces enabled
 RUST_BACKTRACE=1 uv run pytest
@@ -147,40 +148,68 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   boundaries (`-L`, `--filelimit`), single-filesystem confinement (`-x`), symlink cycle detection (`-l`),
   resumable `--prune` discovery, `--du` disk-usage accumulation, and deterministic natural version sorting.
 - **File Classification (`classify_file_rs` / `classify_file` / `classify_batch_rs`)**: Supports configurable
-  classifier priority chains (`identify`, `mime_guess`, `infer`, `tree_magic`, `mimetypes`,
-  `mime_guess,infer,identify`, `tree_magic,infer,identify`, `infer,identify`). In `identify` mode, opens
-  regular files in `O_NONBLOCK` mode with `fstat` regular-file verification to prevent hangs on swapped `FIFO`
-  pipes, extracts `#!` shebang tokens (including `env -S` and multiline `nix-shell -i` headers), sniffs text
-  vs. binary magic bytes, and resolves `identify` format and `MIME` tags without holding the `GIL`. In
-  `mime_guess` mode (`--classifier mime_guess` / `mime-guess`), resolves trailing extensions directly against
-  the compile-time `mime_guess` table inside `GIL`-released Rust with zero file-content `I/O` and zero `FFI`
-  calls to Python's `mimetypes._db`, falling back cleanly to Python stdlib `mimetypes` when
-  `findfmt._rust_ext` is unavailable or disabled via `FINDFMT_NO_EXTENSIONS=1`. In native built-in `infer`
-  chains (`--classifier infer`, `infer,identify`, or `mime_guess,infer,identify`), matches leading magic-byte
-  signatures across a single bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released Rust
-  with zero `C` dependencies and zero `FFI` calls to `mimetypes._db` (reusing that single cached header read
-  when falling through to `identify`, and falling back to optional `filetype` or `identify` / pass-through
-  when `FINDFMT_NO_EXTENSIONS=1` is set). In opt-in `tree_magic` mode (`--classifier tree_magic` /
-  `tree_magic_mini`, compiled with `--features classifier-tree-magic`), walks the host `FreeDesktop`
-  `shared-mime-info` `MIME` subclass graph (`TREE_MAGIC_DIR` or `XDG` data directories) across the same
-  bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released Rust to emit both specific
-  subtype and ancestor `mime:<parent>` tags, degrading cleanly with localized diagnostics when the Cargo
-  feature is disabled, `FINDFMT_NO_EXTENSIONS=1` is set, or no host `shared-mime-info` database is installed.
-  In `mimetypes` mode (`--classifier mimetypes`), snapshots Python's live `mimetypes._db` (preserving runtime
-  `mimetypes.add_type()` overrides) and classifies by extension with zero file-content `open`/`read` syscalls,
-  serving as the zero-dependency Tier 1 pure-Python fallback. When the optional pure-Python `filetype`
-  (`pip install 'findfmt[filetype]'`, `--classifier filetype`) or `puremagic`
-  (`pip install 'findfmt[puremagic]'` on Python `>=3.12`, `--classifier puremagic` — with `GIL`-free Rust
-  `file-format` / `mimetype-detector` counterparts planned in
-  [#812](https://github.com/bdperkin/findfmt/issues/812)) backends, Tier 4 custom Python classifiers
-  registered via `register_classifier()`, or a `TraversalConfig(custom_classifier=hook)` callback are active,
-  `src/findfmt/core.py` automatically routes classification through `src/findfmt/_fallback.py` (reading
-  bounded headers in Python while delegating signature and extension lookups to `GIL`-released
-  `infer_buffer_rs`, `tree_magic_buffer_rs`, and `guess_mime_rs` for mixed chains), preserving non-blocking
-  `O_NONBLOCK` + `fstat` regular-file safety and reusing cached header probes when `infer`, `tree_magic`,
-  `filetype`, or unmatched `puremagic` runs ahead of `identify`.
+  classifier priority chains (`identify`, `mime_guess`, `infer`, `mimetype_detector`, `file_format`,
+  `tree_magic`, `mimetypes`, `mime_guess,infer,identify`, `mimetype_detector,file_format,identify`,
+  `tree_magic,infer,identify`, `infer,identify`). In `identify` mode, opens regular files in `O_NONBLOCK` mode
+  with `fstat` regular-file verification to prevent hangs on swapped `FIFO` pipes, extracts `#!` shebang
+  tokens (including `env -S` and multiline `nix-shell -i` headers), sniffs text vs. binary magic bytes, and
+  resolves `identify` format and `MIME` tags without holding the `GIL`. In `mime_guess` mode
+  (`--classifier mime_guess` / `mime-guess`), resolves trailing extensions directly against the compile-time
+  `mime_guess` table inside `GIL`-released Rust with zero file-content `I/O` and zero `FFI` calls to Python's
+  `mimetypes._db`, falling back cleanly to Python stdlib `mimetypes` when `findfmt._rust_ext` is unavailable
+  or disabled via `FINDFMT_NO_EXTENSIONS=1`. In native built-in `infer` chains (`--classifier infer`,
+  `infer,identify`, or `mime_guess,infer,identify`), matches leading magic-byte signatures across a single
+  bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released Rust with zero `C` dependencies
+  and zero `FFI` calls to `mimetypes._db` (reusing that single cached header read when falling through to
+  `identify`, and falling back to optional `filetype` or `identify` / pass-through when
+  `FINDFMT_NO_EXTENSIONS=1` is set). In native `mimetype_detector` (`--classifier mimetype_detector` /
+  `mimetype-detector`, default Cargo feature `classifier-mimetype-detector`) and `file_format`
+  (`--classifier file_format` / `file-format`, default Cargo feature `classifier-file-format`) modes (`#812`),
+  pairs `3072`-byte bounded ~570-format `MIME`-tree inspection (`mimetype_detector_buffer_rs`) with
+  random-access `O_NONBLOCK` + `fstat`-verified container analysis (`file_format_path_rs` /
+  `file_format_buffer_rs`), delegating to optional Python `puremagic` (`#114`) on Python `>=3.12` (or
+  degrading cleanly to `identify` / pass-through) when native extensions are disabled. In opt-in `tree_magic`
+  mode (`--classifier tree_magic` / `tree_magic_mini`, compiled with `--features classifier-tree-magic`),
+  walks the host `FreeDesktop` `shared-mime-info` `MIME` subclass graph (`TREE_MAGIC_DIR` or `XDG` data
+  directories) across the same bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released
+  Rust to emit both specific subtype and ancestor `mime:<parent>` tags, degrading cleanly with localized
+  diagnostics when the Cargo feature is disabled, `FINDFMT_NO_EXTENSIONS=1` is set, or no host
+  `shared-mime-info` database is installed. In `mimetypes` mode (`--classifier mimetypes`), snapshots Python's
+  live `mimetypes._db` (preserving runtime `mimetypes.add_type()` overrides) and classifies by extension with
+  zero file-content `open`/`read` syscalls, serving as the zero-dependency Tier 1 pure-Python fallback. When
+  the optional pure-Python `filetype` (`pip install 'findfmt[filetype]'`, `--classifier filetype`) or
+  `puremagic` (`pip install 'findfmt[puremagic]'` on Python `>=3.12`, `--classifier puremagic`) backends, Tier
+  4 custom Python classifiers registered via `register_classifier()`, or a
+  `TraversalConfig(custom_classifier=hook)` callback are active, `src/findfmt/core.py` automatically routes
+  classification through `src/findfmt/_fallback.py` (reading bounded headers in Python while delegating
+  signature and extension lookups to `GIL`-released `infer_buffer_rs`, `mimetype_detector_buffer_rs`,
+  `file_format_path_rs`, `tree_magic_buffer_rs`, and `guess_mime_rs` for mixed chains), preserving
+  non-blocking `O_NONBLOCK` + `fstat` regular-file safety and reusing cached header probes when `infer`,
+  `mimetype_detector`, `tree_magic`, `filetype`, or unmatched `puremagic` runs ahead of `identify`.
 - **Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py` asserts 100% field-by-field
   `FileInfo` identity between `findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based `proptest`
   suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses
   (`tests/fuzz/`) continuously stress-test arbitrary path bytes, malformed globs, shebang headers, and binary
   buffers against panics and memory leaks.
+
+### 5.1. Tier 2/3 Native Magic Evaluation, Container Accuracy & Benchmark Matrix (`#812`)
+
+Both `mimetype-detector` (`v0.3.14`) and `file-format` (`v0.29.0`) are pure-Rust (`MIT OR Apache-2.0`), 100%
+safe (`0` `unsafe` blocks), and carry **zero transitive Cargo dependencies**. Because they occupy
+complementary points on the `I/O` vs. deep-container spectrum, `findfmt_rs` exposes both as selectable and
+composable backends enabled in default `cp311-abi3` wheels (`990.4 KiB` total Linux `x86_64` wheel footprint
+including all Python modules, `.mo` catalogs, and native extensions). Because the first matched stage
+short-circuits a priority chain, place `file_format` ahead of `mimetype_detector`
+(`--classifier file_format,mimetype_detector,identify`) when deep container disambiguation of `>3 KiB` padded
+`.docx`/`.xlsx` archives is required, or use `--classifier mimetype_detector,identify` for bounded `3 KiB`
+header scanning with `mime:<parent>` lineage tags:
+
+| Dimension                                 | `mimetype_detector` (`mimetype-detector v0.3.14`)               | `file_format` (`file-format v0.29.0`, 8 `reader-*` features)                       | `puremagic` (`#114`, Python `>=3.12` fallback)                                     |
+| :---------------------------------------- | :-------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| **Inspection Window**                     | Bounded `3072`-byte (`3 KiB`) single non-blocking header slice  | `O_NONBLOCK` + `fstat`-verified random-access `Read + Seek` container readers      | Python `O_NONBLOCK` + `fstat` stream + `zipfile`/container deep-scan               |
+| **Hierarchy Tags**                        | Emits parent `mime:<parent>` lineage (`MimeType::parent()`)     | Flat `IANA` / `vnd.*` / `x-*` media type + extension                               | Flat media type + extension                                                        |
+| **`.docx` (`>3 KiB` padded `ZIP`)**       | `application/zip` (`zip`)                                       | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (`docx`) | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (`docx`) |
+| **Compact `.docx` / `.xlsx` / `.epub`**   | Exact `OOXML` / `application/epub+zip` + `mime:application/zip` | Exact `OOXML` (`docx` / `xlsx`) / `application/epub+zip` (`epub`)                  | Exact `OOXML` / `application/epub+zip`                                             |
+| **Legacy `CFB` `.doc` & `.xls`**          | `application/x-ole-storage` (`3 KiB` bound)                     | `application/msword` (`doc`) & `application/vnd.ms-excel` (`xls`) via `CLSID`      | `application/msword` & `application/vnd.ms-excel`                                  |
+| **`.mkv` (`Matroska`), `.pdf`, `.zip`**   | `video/x-matroska`, `application/pdf`, `application/zip`        | `video/matroska` (`mkv`), `application/pdf` (`pdf`), `application/zip` (`zip`)     | `video/x-matroska`, `application/pdf`, `application/zip`                           |
+| **`tools/benchmark.py` (`--tier small`)** | `~7,480 files/s` (`0.72 MB` peak Python heap, **~6.2x** faster) | `~8,540 files/s` (`0.72 MB` peak Python heap, **~7.1x** faster)                    | `~1,210 files/s` (`1.84 MB` peak Python heap, `1.0x` baseline)                     |

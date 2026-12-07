@@ -73,7 +73,7 @@ def test_rust_cargo_hooks_and_ci_skip_parity_with_quality_gate() -> None:
         manifest_arg,
         "--locked",
         "--no-default-features",
-        "--features=classifier-tree-magic",
+        "--features=classifier-file-format,classifier-mimetype-detector,classifier-tree-magic",
         "--all-targets",
         "--",
         "-Dwarnings",

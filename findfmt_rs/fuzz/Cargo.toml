@@ -15,7 +15,10 @@ cargo-fuzz = true
 ignored = ["findfmt_rs"]
 
 [dependencies]
-findfmt_rs = { path = "..", default-features = false }
+findfmt_rs = { path = "..", default-features = false, features = [
+  "classifier-file-format",
+  "classifier-mimetype-detector",
+] }
 libfuzzer-sys = "0.4"
 
 # Isolate cargo-fuzz from parent crate builds (`maturin`, `cargo deny`, `cargo about`).

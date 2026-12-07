@@ -14,6 +14,10 @@ from findfmt.classifiers.infer_backend import (
     classify_with_infer,
     resolve_effective_chain,
 )
+from findfmt.classifiers.magic_rust_backends import (
+    classify_with_file_format,
+    classify_with_mimetype_detector,
+)
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
@@ -125,6 +129,8 @@ _VIRTUAL_CTX_HANDLERS = {
     ClassifierBackend.MIMETYPES.value: classify_with_mimetypes,
     ClassifierBackend.MIME_GUESS.value: classify_with_mime_guess,
     ClassifierBackend.INFER.value: classify_with_infer,
+    ClassifierBackend.FILE_FORMAT.value: classify_with_file_format,
+    ClassifierBackend.MIMETYPE_DETECTOR.value: classify_with_mimetype_detector,
     ClassifierBackend.TREE_MAGIC.value: classify_with_tree_magic,
     ClassifierBackend.FILETYPE.value: classify_with_filetype,
     ClassifierBackend.PUREMAGIC.value: classify_with_puremagic,
@@ -201,7 +207,7 @@ def classify_virtual_entry(
 
             unmatched_tags.update(fin.tags)
 
-    for stage in resolve_effective_chain(chain):
+    for stage in resolve_effective_chain(chain, offline=True):
         outcome = _eval_virtual_stage(stage, ctx, base_tags)
         if outcome.matched:
             return outcome.tags, outcome.mime_type, outcome.shebang, is_executable

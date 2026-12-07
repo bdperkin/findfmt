@@ -18,9 +18,11 @@
    "kind": "enum",
    "members": {
     "FILETYPE": "filetype",
+    "FILE_FORMAT": "file_format",
     "IDENTIFY": "identify",
     "INFER": "infer",
     "MIMETYPES": "mimetypes",
+    "MIMETYPE_DETECTOR": "mimetype_detector",
     "MIME_GUESS": "mime_guess",
     "PUREMAGIC": "puremagic",
     "TREE_MAGIC": "tree_magic"
@@ -482,9 +484,11 @@
    "kind": "enum",
    "members": {
     "FILETYPE": "filetype",
+    "FILE_FORMAT": "file_format",
     "IDENTIFY": "identify",
     "INFER": "infer",
     "MIMETYPES": "mimetypes",
+    "MIMETYPE_DETECTOR": "mimetype_detector",
     "MIME_GUESS": "mime_guess",
     "PUREMAGIC": "puremagic",
     "TREE_MAGIC": "tree_magic"
@@ -524,6 +528,10 @@
    "kind": "data",
    "type": "int"
   },
+  "MIMETYPE_DETECTOR_HEADER_BYTES": {
+   "kind": "data",
+   "type": "int"
+  },
   "NATIVE_CLASSIFIERS": {
    "kind": "data",
    "type": "frozenset"
@@ -540,6 +548,10 @@
    "kind": "function",
    "signature": "(tags: 'set[str]', *, is_executable: 'bool') -> 'None'"
   },
+  "classify_with_file_format": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
   "classify_with_filetype": {
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
@@ -549,6 +561,10 @@
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
   "classify_with_mime_guess": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "classify_with_mimetype_detector": {
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
@@ -601,6 +617,10 @@
    "signature": "(classifiers: 'Sequence[str]', custom_classifier: 'CustomClassifier | None' = None) -> 'bool'"
   },
   "is_filetype_installed": {
+   "kind": "function",
+   "signature": "() -> 'bool'"
+  },
+  "is_puremagic_installed": {
    "kind": "function",
    "signature": "() -> 'bool'"
   },
@@ -692,7 +712,49 @@
   },
   "resolve_effective_chain": {
    "kind": "function",
-   "signature": "(chain: 'tuple[str, ...]') -> 'tuple[str, ...]'"
+   "signature": "(chain: 'tuple[str, ...]', *, offline: 'bool' = False) -> 'tuple[str, ...]'"
+  }
+ },
+ "findfmt.classifiers.magic_rust_backends": {
+  "ACTIVE_RUST_FILE_FORMAT_BUFFER": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
+  "ACTIVE_RUST_FILE_FORMAT_PATH": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
+  "ACTIVE_RUST_MIMETYPE_DETECTOR": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
+  "MIMETYPE_DETECTOR_HEADER_BYTES": {
+   "kind": "data",
+   "type": "int"
+  },
+  "RustFeatureStatusCode": {
+   "kind": "type alias",
+   "value": "typing.Literal['active', 'not_compiled', 'disabled']"
+  },
+  "classify_state_with_file_format": {
+   "kind": "function",
+   "signature": "(state: 'InspectionState') -> 'ClassificationOutcome'"
+  },
+  "classify_state_with_mimetype_detector": {
+   "kind": "function",
+   "signature": "(state: 'InspectionState') -> 'ClassificationOutcome'"
+  },
+  "classify_with_file_format": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "classify_with_mimetype_detector": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "is_puremagic_installed": {
+   "kind": "function",
+   "signature": "() -> 'bool'"
   }
  },
  "findfmt.classifiers.mimetypes_backend": {
@@ -736,9 +798,11 @@
    "kind": "enum",
    "members": {
     "FILETYPE": "filetype",
+    "FILE_FORMAT": "file_format",
     "IDENTIFY": "identify",
     "INFER": "infer",
     "MIMETYPES": "mimetypes",
+    "MIMETYPE_DETECTOR": "mimetype_detector",
     "MIME_GUESS": "mime_guess",
     "PUREMAGIC": "puremagic",
     "TREE_MAGIC": "tree_magic"
@@ -2137,6 +2201,14 @@
   "get_active_backend": {
    "kind": "function",
    "signature": "() -> \"Literal['rust', 'python']\""
+  },
+  "get_file_format_status": {
+   "kind": "function",
+   "signature": "() -> 'RustFeatureStatusCode'"
+  },
+  "get_mimetype_detector_status": {
+   "kind": "function",
+   "signature": "() -> 'RustFeatureStatusCode'"
   },
   "get_tree_magic_status": {
    "kind": "function",

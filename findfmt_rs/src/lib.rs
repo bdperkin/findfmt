@@ -4,6 +4,8 @@
 
 pub mod classifier;
 mod classifier_helpers;
+mod classifier_stages;
+pub mod file_format_backend;
 pub mod fuzz_entrypoints;
 pub mod gitignore;
 mod glob_case;
@@ -13,8 +15,10 @@ pub mod header;
 mod ignore_stack;
 pub mod metadata;
 pub mod mime;
+pub mod mimetype_detector_backend;
 mod patterns;
 mod py_bridge;
+mod py_classifiers;
 mod py_paths;
 mod py_walker;
 mod py_walker_config;
@@ -32,9 +36,11 @@ mod walker_prune_inspect;
 mod walker_sort;
 mod walker_step;
 mod walker_types;
+#[cfg(feature = "classifier-file-format")]
+mod zip_safety;
 
 use pyo3::prelude::*;
-use pyo3::types::{PyList, PyString};
+use pyo3::types::PyList;
 
 use crate::py_walker::RustFileIterator;
 
@@ -96,7 +102,8 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`, `"mimetypes"`, `"mime_guess"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
+///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -148,7 +155,8 @@ fn classify_file_rs<'py>(
 ///     `accumulated_size`: Optional precomputed directory subtree byte total.
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`, `"mimetypes"`, `"mime_guess"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
+///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -202,7 +210,8 @@ fn classify_file<'py>(
 ///     `exclude_tags`: Optional iterable of excluded format or MIME tags.
 ///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
 ///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
-///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`, `"mimetypes"`, `"mime_guess"`).
+///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
+///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"mimetypes"`, `"mime_guess"`).
 ///
 /// Returns:
 ///     List of `FileInfo` records that satisfied all active tag and shebang filters.
@@ -251,68 +260,13 @@ fn classify_batch_rs<'py>(
     )
 }
 
-/// Return a deterministic static MIME type from `path`'s extension via `mime_guess` (#810).
-///
-/// Args:
-///     `path`: Path string (including PEP 383 surrogate-escaped strings) matched without disk I/O.
-///
-/// Returns:
-///     Static MIME type string (`type/subtype`) when recognized, or `None`.
-#[pyfunction]
-fn guess_mime_rs(path: &Bound<'_, PyString>) -> Option<&'static str> {
-    mime::guess_static_mime_type(&path.to_string_lossy())
-}
-
-/// Match leading magic-number bytes via `infer` with the GIL released, returning
-/// `(mime_type, extension)` (#811).
-///
-/// Excludes `infer`'s two-byte `#!` (`text/x-shellscript`) and 8-byte `OLE2`
-/// (`\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1`) catch-alls, returning `None` for both.
-///
-/// Args:
-///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
-///
-/// Returns:
-///     `(mime_type, extension)` tuple when a signature matches, or `None`.
-#[pyfunction]
-fn infer_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(&'static str, &'static str)> {
-    py.detach(|| header::infer_magic_signature(data))
-}
-
-/// Inspect runtime availability of the optional `tree_magic` backend (#813).
-///
-/// Returns:
-///     `(status_code, magic_db_path)` where `status_code` is `"active"`, `"missing_db"`,
-///     or `"not_compiled"`.
-#[pyfunction]
-fn tree_magic_status_rs() -> (&'static str, Option<String>) {
-    tree_magic::tree_magic_status().as_code_and_path()
-}
-
-/// Match `data` via `tree_magic_mini` with the GIL released, returning
-/// `(mime_type, ancestor_mimes)` (#813).
-///
-/// Args:
-///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
-///
-/// Returns:
-///     `(mime_type, ancestor_mimes)` tuple when a specific MIME type matches, or `None`
-///     when unavailable, empty, or resolved only to `text/plain` / `application/octet-stream`.
-#[pyfunction]
-fn tree_magic_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(String, Vec<String>)> {
-    py.detach(|| tree_magic::classify_tree_magic_buffer(data))
-}
-
 /// Native `PyO3` acceleration module for `findfmt` directory traversal and file classification.
 #[pymodule(name = "_rust_ext")]
 fn rust_ext(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<RustFileIterator>()?;
     m.add_function(wrap_pyfunction!(backend_name, m)?)?;
     m.add_function(wrap_pyfunction!(rust_ext_version, m)?)?;
-    m.add_function(wrap_pyfunction!(guess_mime_rs, m)?)?;
-    m.add_function(wrap_pyfunction!(infer_buffer_rs, m)?)?;
-    m.add_function(wrap_pyfunction!(tree_magic_status_rs, m)?)?;
-    m.add_function(wrap_pyfunction!(tree_magic_buffer_rs, m)?)?;
+    py_classifiers::register_classifier_functions(m)?;
     m.add_function(wrap_pyfunction!(find_files_rs, m)?)?;
     m.add_function(wrap_pyfunction!(find_files, m)?)?;
     m.add_function(wrap_pyfunction!(classify_file_rs, m)?)?;

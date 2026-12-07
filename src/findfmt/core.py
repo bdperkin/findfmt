@@ -10,8 +10,10 @@ from typing import TYPE_CHECKING, Literal
 
 from findfmt import _fallback
 from findfmt._native_hooks import (
+    chain_needs_puremagic_fallback,
     invoke_with_scoped_hooks,
     is_rust_panic,
+    read_feature_status,
     read_tree_magic_status,
     resolve_native_hooks,
     scoped_rust_hooks,
@@ -29,6 +31,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
     from findfmt._native_hooks import NativeHooks
+    from findfmt.classifiers.magic_rust_backends import RustFeatureStatusCode
     from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.classifiers.tree_magic_backend import TreeMagicStatusCode
     from findfmt.models import FileInfo, TraversalConfig
@@ -37,6 +40,8 @@ __all__ = [
     "classify_file",
     "find_files",
     "get_active_backend",
+    "get_file_format_status",
+    "get_mimetype_detector_status",
     "get_tree_magic_status",
     "is_rust_backend_active",
     "is_rust_extension_loaded",
@@ -96,6 +101,16 @@ def get_active_backend() -> Literal["rust", "python"]:
     return "rust" if is_rust_backend_active() else "python"
 
 
+def get_file_format_status() -> RustFeatureStatusCode:
+    """Return ``'active'``, ``'not_compiled'``, or ``'disabled'`` for ``file_format`` (#812)."""
+    return read_feature_status(_get_rust_ext(), "file_format_status_rs")
+
+
+def get_mimetype_detector_status() -> RustFeatureStatusCode:
+    """Return ``'active'``, ``'not_compiled'``, or ``'disabled'`` for ``mimetype_detector`` (#812)."""
+    return read_feature_status(_get_rust_ext(), "mimetype_detector_status_rs")
+
+
 def get_tree_magic_status() -> tuple[TreeMagicStatusCode, str | None]:
     """Return ``(status_code, magic_db_path)`` for the optional ``tree_magic`` backend (#813)."""
     return read_tree_magic_status(_get_rust_ext())
@@ -105,11 +120,15 @@ def _get_rust_ext_for_chain(
     chain: Sequence[str],
     custom_classifier: CustomClassifier | None = None,
 ) -> ModuleType | None:
-    """Return the active Rust extension when ``chain`` contains no Python-only hooks."""
+    """Return the active Rust extension when ``chain`` needs no Python-only or fallback hooks."""
     if has_python_only_classifiers(chain, custom_classifier):
         return None
 
-    return _get_rust_ext()
+    rust_ext = _get_rust_ext()
+    if rust_ext is not None and chain_needs_puremagic_fallback(rust_ext, chain):
+        return None
+
+    return rust_ext
 
 
 def classify_file(  # noqa: PLR0913 - public API signature parity

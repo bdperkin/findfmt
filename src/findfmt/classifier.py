@@ -26,6 +26,10 @@ from findfmt.classifiers.infer_backend import (
     classify_with_infer,
     resolve_effective_chain,
 )
+from findfmt.classifiers.magic_rust_backends import (
+    classify_state_with_file_format,
+    classify_state_with_mimetype_detector,
+)
 from findfmt.classifiers.mimetypes_backend import (
     classify_with_mime_guess,
     classify_with_mimetypes,
@@ -129,6 +133,12 @@ _HEADER_CTX_STAGES = {
     ClassifierBackend.TREE_MAGIC.value: classify_with_tree_magic,
     ClassifierBackend.FILETYPE.value: classify_with_filetype,
 }
+_STATE_STAGES = {
+    ClassifierBackend.IDENTIFY.value: classify_with_identify,
+    ClassifierBackend.FILE_FORMAT.value: classify_state_with_file_format,
+    ClassifierBackend.MIMETYPE_DETECTOR.value: classify_state_with_mimetype_detector,
+    ClassifierBackend.PUREMAGIC.value: classify_state_with_puremagic,
+}
 
 
 def _eval_chain_stage(
@@ -137,15 +147,13 @@ def _eval_chain_stage(
     unmatched_tags: set[str],
 ) -> ClassificationOutcome | None:
     """Evaluate a single priority-chain stage, returning a matched outcome or None."""
-    if stage == ClassifierBackend.IDENTIFY.value:
-        outcome = classify_with_identify(state)
+    if stage in _STATE_STAGES:
+        outcome = _STATE_STAGES[stage](state)
     elif stage in _PURE_CTX_STAGES:
         outcome = _PURE_CTX_STAGES[stage](state.to_context())
     elif stage in _HEADER_CTX_STAGES:
         raw = _HEADER_CTX_STAGES[stage](state.to_context())
         outcome = _refresh_structural_tags(state, raw) if raw.matched else raw
-    elif stage == ClassifierBackend.PUREMAGIC.value:
-        outcome = classify_state_with_puremagic(state)
     else:
         outcome = _eval_custom_stage(state, stage, unmatched_tags)
 

@@ -48,7 +48,11 @@ def test_pyproject_and_cargo_maturin_configuration() -> None:
     cargo = _load_toml("findfmt_rs/Cargo.toml")
     assert cargo["lib"]["name"] == "_rust_ext"
     assert cargo["lib"]["crate-type"] == ["cdylib", "rlib"]
-    assert cargo["features"]["default"] == ["extension-module"]
+    assert cargo["features"]["default"] == [
+        "extension-module",
+        "classifier-file-format",
+        "classifier-mimetype-detector",
+    ]
     assert cargo["features"]["extension-module"] == ["pyo3/extension-module"]
     pyo3_dep = cargo["dependencies"]["pyo3"]
     assert "abi3-py311" in pyo3_dep["features"]
@@ -113,6 +117,11 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
         "rust_ext_version": "str",
         "guess_mime_rs": "str | None",
         "infer_buffer_rs": "tuple[str, str] | None",
+        "file_format_status_rs": "str",
+        "file_format_buffer_rs": "tuple[str, str] | None",
+        "file_format_path_rs": "tuple[str, str] | None",
+        "mimetype_detector_status_rs": "str",
+        "mimetype_detector_buffer_rs": "tuple[str, str, list[str]] | None",
         "tree_magic_status_rs": "tuple[str, str | None]",
         "tree_magic_buffer_rs": "tuple[str, list[str]] | None",
         "find_files_rs": "Iterator[FileInfo]",
@@ -135,6 +144,11 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
     assert rust_ext.rust_ext_version() == cargo_version
     assert callable(rust_ext.guess_mime_rs)
     assert callable(rust_ext.infer_buffer_rs)
+    assert callable(rust_ext.file_format_status_rs)
+    assert callable(rust_ext.file_format_buffer_rs)
+    assert callable(rust_ext.file_format_path_rs)
+    assert callable(rust_ext.mimetype_detector_status_rs)
+    assert callable(rust_ext.mimetype_detector_buffer_rs)
     assert callable(rust_ext.tree_magic_status_rs)
     assert callable(rust_ext.tree_magic_buffer_rs)
     assert callable(rust_ext.find_files_rs)

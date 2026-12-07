@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, TextIO
 
 import typer
 
-from findfmt.cli._tree_magic_diagnostics import emit_tree_magic_fallback_warning
+from findfmt.cli._tree_magic_diagnostics import emit_optional_backend_warnings
 from findfmt.cli.config import build_traversal_config
 from findfmt.cli.diagnostics import (
     emit_cli_error,
@@ -386,7 +386,7 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     )
 
     if not offline:
-        emit_tree_magic_fallback_warning(config.classifiers)
+        emit_optional_backend_warnings(config.classifiers)
 
     tag_counter: Counter[str] = Counter()
     match_count = total_bytes = 0

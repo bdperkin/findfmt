@@ -6,7 +6,8 @@ use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::*;
-use crate::classifier_helpers::read_regular_header_bounded;
+use crate::classifier_helpers::{identify_tags_without_buffer, read_regular_header_bounded};
+use crate::header::MAX_HEADER_BYTES;
 
 #[test]
 fn classify_portable_pathext_batch_vanished_and_swapped_stat()

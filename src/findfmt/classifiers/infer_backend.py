@@ -10,6 +10,12 @@ from findfmt.classifiers.filetype_backend import (
     classify_with_filetype,
     ensure_filetype_available,
 )
+from findfmt.classifiers.magic_rust_backends import (
+    ACTIVE_RUST_FILE_FORMAT_BUFFER,
+    ACTIVE_RUST_FILE_FORMAT_PATH,
+    ACTIVE_RUST_MIMETYPE_DETECTOR,
+    is_puremagic_installed,
+)
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierContext,
@@ -48,12 +54,43 @@ def is_filetype_installed() -> bool:
     return True
 
 
-def resolve_effective_chain(chain: tuple[str, ...]) -> tuple[str, ...]:
-    """Substitute standalone ``('infer',)`` or ``('tree_magic',)`` with ``('identify',)`` when inactive."""
-    if chain == ("infer",) and ACTIVE_RUST_INFER.get() is None and not is_filetype_installed():
-        return ("identify",)
+def _is_file_format_degraded(*, offline: bool) -> bool:
+    """Return True when standalone ``file_format`` has neither native hooks nor online ``puremagic``."""
+    has_native = ACTIVE_RUST_FILE_FORMAT_PATH.get() is not None or (
+        ACTIVE_RUST_FILE_FORMAT_BUFFER.get() is not None
+    )
+    return not has_native and (offline or not is_puremagic_installed())
 
-    if chain == ("tree_magic",) and ACTIVE_RUST_TREE_MAGIC.get() is None:
+
+def _is_mimetype_detector_degraded(*, offline: bool) -> bool:
+    """Return True when standalone ``mimetype_detector`` has neither native hook nor ``puremagic``."""
+    return ACTIVE_RUST_MIMETYPE_DETECTOR.get() is None and (offline or not is_puremagic_installed())
+
+
+def _is_standalone_degraded(stage: str, *, offline: bool) -> bool:
+    """Return True when a single-stage optional Rust ``stage`` should fall back to ``identify``."""
+    if stage == "infer":
+        return ACTIVE_RUST_INFER.get() is None and not is_filetype_installed()
+
+    if stage == "tree_magic":
+        return ACTIVE_RUST_TREE_MAGIC.get() is None
+
+    if stage == "file_format":
+        return _is_file_format_degraded(offline=offline)
+
+    if stage == "mimetype_detector":
+        return _is_mimetype_detector_degraded(offline=offline)
+
+    return False
+
+
+def resolve_effective_chain(
+    chain: tuple[str, ...],
+    *,
+    offline: bool = False,
+) -> tuple[str, ...]:
+    """Substitute standalone unavailable optional Rust backends with ``('identify',)``."""
+    if len(chain) == 1 and _is_standalone_degraded(chain[0], offline=offline):
         return ("identify",)
 
     return chain

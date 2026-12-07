@@ -50,8 +50,22 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "terminal.py": "py_cli",
 }
 _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("classifier", "header", "metadata", "mime", "shebang", "tags", "tree_magic"), "rs_classifier"),
-    (("fuzz_entrypoints", "lib", "py_bridge", "py_paths"), "rs_core"),
+    (
+        (
+            "classifier",
+            "file_format",
+            "header",
+            "metadata",
+            "mime",
+            "mimetype_detector",
+            "shebang",
+            "tags",
+            "tree_magic",
+            "zip_safety",
+        ),
+        "rs_classifier",
+    ),
+    (("fuzz_entrypoints", "lib", "py_bridge", "py_classifiers", "py_paths"), "rs_core"),
     (("gitignore", "glob_", "ignore_stack", "patterns"), "rs_glob"),
     (("py_walker", "sorting", "walker"), "rs_walker"),
 )
