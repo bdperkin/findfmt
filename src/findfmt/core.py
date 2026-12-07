@@ -5,9 +5,12 @@ from __future__ import annotations
 import importlib
 import os
 from collections import Counter
+from contextlib import contextmanager
+from functools import partial
 from typing import TYPE_CHECKING, Literal, cast
 
 from findfmt import _fallback
+from findfmt.classifiers.infer_backend import ACTIVE_RUST_INFER
 from findfmt.classifiers.mimetypes_backend import ACTIVE_RUST_MIME_GUESS
 from findfmt.classifiers.registry import (
     ensure_classifier_chain_available,
@@ -17,7 +20,7 @@ from findfmt.classifiers.registry import (
 from findfmt.traversal._pruning import ACTIVE_RUST_BATCH_HOOKS
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator, Sequence
+    from collections.abc import Callable, Generator, Iterable, Iterator, Sequence
     from pathlib import Path
     from types import ModuleType
 
@@ -99,6 +102,28 @@ def _get_rust_mime_guess() -> Callable[[str], str | None] | None:
     return cast("Callable[[str], str | None]", candidate) if callable(candidate) else None
 
 
+def _get_rust_infer() -> Callable[[bytes], tuple[str, str] | None] | None:
+    """Return ``_rust_ext.infer_buffer_rs`` when active and callable, else None."""
+    rust_ext = _get_rust_ext()
+    candidate = getattr(rust_ext, "infer_buffer_rs", None) if rust_ext is not None else None
+    return cast("Callable[[bytes], tuple[str, str] | None]", candidate) if callable(candidate) else None
+
+
+@contextmanager
+def _scoped_rust_hooks(
+    mime_hook: Callable[[str], str | None] | None,
+    infer_hook: Callable[[bytes], tuple[str, str] | None] | None,
+) -> Generator[None]:
+    """Bind ``ACTIVE_RUST_MIME_GUESS`` and ``ACTIVE_RUST_INFER`` across a gateway step."""
+    mime_token = ACTIVE_RUST_MIME_GUESS.set(mime_hook)
+    infer_token = ACTIVE_RUST_INFER.set(infer_hook)
+    try:
+        yield
+    finally:
+        ACTIVE_RUST_INFER.reset(infer_token)
+        ACTIVE_RUST_MIME_GUESS.reset(mime_token)
+
+
 def _get_rust_ext_for_chain(
     chain: Sequence[str],
     custom_classifier: CustomClassifier | None = None,
@@ -108,6 +133,24 @@ def _get_rust_ext_for_chain(
         return None
 
     return _get_rust_ext()
+
+
+def _invoke_with_scoped_hooks(
+    run_fallback: Callable[[], FileInfo],
+    *,
+    panicked: bool,
+) -> FileInfo:
+    """Execute ``run_fallback`` with scoped Rust hooks, retrying cleanly if a hook panics."""
+    if not panicked:
+        try:
+            with _scoped_rust_hooks(_get_rust_mime_guess(), _get_rust_infer()):
+                return run_fallback()
+        except BaseException as exc:
+            if not _is_rust_panic(exc):
+                raise
+
+    with _scoped_rust_hooks(None, None):
+        return run_fallback()
 
 
 def classify_file(  # noqa: PLR0913 - public API signature parity
@@ -151,9 +194,9 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
 
             panicked = True
 
-    mime_token = ACTIVE_RUST_MIME_GUESS.set(None if panicked else _get_rust_mime_guess())
-    try:
-        return _fallback.classify_file(
+    return _invoke_with_scoped_hooks(
+        partial(
+            _fallback.classify_file,
             path,
             root_path,
             prefix,
@@ -162,9 +205,9 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
             follow_symlinks=follow_symlinks,
             classifiers=chain,
             custom_classifier=custom_classifier,
-        )
-    finally:
-        ACTIVE_RUST_MIME_GUESS.reset(mime_token)
+        ),
+        panicked=panicked,
+    )
 
 
 def _classify_traversal_batch(
@@ -202,28 +245,6 @@ def _classify_traversal_batch(
         return None
 
 
-def _iter_fallback_with_hooks(
-    config: TraversalConfig,
-    on_error: Callable[[OSError], None] | None,
-    hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
-    mime_hook: Callable[[str], str | None] | None = None,
-) -> Iterator[FileInfo]:
-    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
-    fallback_iter = _fallback.find_files(config, on_error=on_error)
-    while True:
-        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
-        mime_token = ACTIVE_RUST_MIME_GUESS.set(mime_hook)
-        try:
-            item = next(fallback_iter)
-        except StopIteration:
-            return
-        finally:
-            ACTIVE_RUST_MIME_GUESS.reset(mime_token)
-            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
-
-        yield item
-
-
 def _replay_after_panic(
     config: TraversalConfig,
     on_error: Callable[[OSError], None] | None,
@@ -238,6 +259,36 @@ def _replay_after_panic(
             yield file_info
 
 
+def _iter_fallback_with_hooks(
+    config: TraversalConfig,
+    on_error: Callable[[OSError], None] | None,
+    hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
+    mime_hook: Callable[[str], str | None] | None = None,
+    infer_hook: Callable[[bytes], tuple[str, str] | None] | None = None,
+) -> Iterator[FileInfo]:
+    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
+    remaining_skips: Counter[tuple[Path, Path]] = Counter()
+    fallback_iter = _fallback.find_files(config, on_error=on_error)
+    while True:
+        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
+        try:
+            with _scoped_rust_hooks(mime_hook, infer_hook):
+                item = next(fallback_iter)
+        except StopIteration:
+            return
+        except BaseException as exc:
+            if not _is_rust_panic(exc):
+                raise
+
+            yield from _replay_after_panic(config, on_error, remaining_skips)
+            return
+        finally:
+            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
+
+        remaining_skips[(item.path, item.relative_path)] += 1
+        yield item
+
+
 def find_files(
     config: TraversalConfig,
     *,
@@ -250,18 +301,17 @@ def find_files(
         getattr(rust_ext, "find_files", None) if rust_ext is not None else None
     )
     mime_hook = _get_rust_mime_guess()
+    infer_hook = _get_rust_infer()
     if rust_find is not None:
         remaining_skips: Counter[tuple[Path, Path]] = Counter()
         try:
             rust_iter = iter(rust_find(config, on_error=on_error))
             while True:
-                mime_token = ACTIVE_RUST_MIME_GUESS.set(mime_hook)
                 try:
-                    file_info = next(rust_iter)
+                    with _scoped_rust_hooks(mime_hook, infer_hook):
+                        file_info = next(rust_iter)
                 except StopIteration:
                     break
-                finally:
-                    ACTIVE_RUST_MIME_GUESS.reset(mime_token)
 
                 remaining_skips[(file_info.path, file_info.relative_path)] += 1
                 yield file_info
@@ -275,4 +325,4 @@ def find_files(
             return
 
     hooks = (classify_file, _classify_traversal_batch) if rust_ext is not None else None
-    yield from _iter_fallback_with_hooks(config, on_error, hooks, mime_hook)
+    yield from _iter_fallback_with_hooks(config, on_error, hooks, mime_hook, infer_hook)

@@ -141,26 +141,32 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   boundaries (`-L`, `--filelimit`), single-filesystem confinement (`-x`), symlink cycle detection (`-l`),
   resumable `--prune` discovery, `--du` disk-usage accumulation, and deterministic natural version sorting.
 - **File Classification (`classify_file_rs` / `classify_file` / `classify_batch_rs`)**: Supports configurable
-  classifier priority chains (`identify`, `mime_guess`, `mimetypes`, `mime_guess,identify`,
-  `mimetypes,identify`). In `identify` mode, opens regular files in `O_NONBLOCK` mode with `fstat`
-  regular-file verification to prevent hangs on swapped `FIFO` pipes, extracts `#!` shebang tokens (including
-  `env -S` and multiline `nix-shell -i` headers), sniffs text vs. binary magic bytes, and resolves `identify`
-  format and `MIME` tags without holding the `GIL`. In `mime_guess` mode (`--classifier mime_guess` /
-  `mime-guess`), resolves trailing extensions directly against the compile-time `mime_guess` table inside
-  `GIL`-released Rust with zero file-content `I/O` and zero `FFI` calls to Python's `mimetypes._db`, falling
-  back cleanly to Python stdlib `mimetypes` when `findfmt._rust_ext` is unavailable or disabled via
-  `FINDFMT_NO_EXTENSIONS=1`. In `mimetypes` mode (`--classifier mimetypes`), snapshots Python's live
-  `mimetypes._db` (preserving runtime `mimetypes.add_type()` overrides) and classifies by extension with zero
-  file-content `open`/`read` syscalls, serving as the zero-dependency Tier 1 pure-Python fallback. When the
-  optional pure-Python `filetype` (`pip install 'findfmt[filetype]'`, `--classifier filetype` — with a
-  `GIL`-free Rust `infer` counterpart planned in [#811](https://github.com/bdperkin/findfmt/issues/811)) or
-  `puremagic` (`pip install 'findfmt[puremagic]'` on Python `>=3.12`, `--classifier puremagic` — with
-  `GIL`-free Rust `file-format` / `mimetype-detector` counterparts planned in
+  classifier priority chains (`identify`, `mime_guess`, `infer`, `mimetypes`, `mime_guess,infer,identify`,
+  `infer,identify`). In `identify` mode, opens regular files in `O_NONBLOCK` mode with `fstat` regular-file
+  verification to prevent hangs on swapped `FIFO` pipes, extracts `#!` shebang tokens (including `env -S` and
+  multiline `nix-shell -i` headers), sniffs text vs. binary magic bytes, and resolves `identify` format and
+  `MIME` tags without holding the `GIL`. In `mime_guess` mode (`--classifier mime_guess` / `mime-guess`),
+  resolves trailing extensions directly against the compile-time `mime_guess` table inside `GIL`-released Rust
+  with zero file-content `I/O` and zero `FFI` calls to Python's `mimetypes._db`, falling back cleanly to
+  Python stdlib `mimetypes` when `findfmt._rust_ext` is unavailable or disabled via `FINDFMT_NO_EXTENSIONS=1`.
+  In native built-in `infer` chains (`--classifier infer`, `infer,identify`, or `mime_guess,infer,identify`),
+  matches leading magic-byte signatures across a single bounded `8192`-byte `O_NONBLOCK` + `fstat` header read
+  inside `GIL`-released Rust with zero `C` dependencies and zero `FFI` calls to `mimetypes._db` (reusing that
+  single cached header read when falling through to `identify`, and falling back to optional `filetype` or
+  `identify` / pass-through when `FINDFMT_NO_EXTENSIONS=1` is set). In `mimetypes` mode
+  (`--classifier mimetypes`), snapshots Python's live `mimetypes._db` (preserving runtime
+  `mimetypes.add_type()` overrides) and classifies by extension with zero file-content `open`/`read` syscalls,
+  serving as the zero-dependency Tier 1 pure-Python fallback. When the optional pure-Python `filetype`
+  (`pip install 'findfmt[filetype]'`, `--classifier filetype`) or `puremagic`
+  (`pip install 'findfmt[puremagic]'` on Python `>=3.12`, `--classifier puremagic` — with `GIL`-free Rust
+  `file-format` / `mimetype-detector` counterparts planned in
   [#812](https://github.com/bdperkin/findfmt/issues/812)) backends, Tier 4 custom Python classifiers
   registered via `register_classifier()`, or a `TraversalConfig(custom_classifier=hook)` callback are active,
-  `src/findfmt/core.py` automatically routes classification through `src/findfmt/_fallback.py`, preserving
-  non-blocking `O_NONBLOCK` + `fstat` regular-file safety and reusing cached header probes when `filetype` or
-  unmatched `puremagic` runs ahead of `identify` in built-in chains.
+  `src/findfmt/core.py` automatically routes classification through `src/findfmt/_fallback.py` (reading
+  bounded headers in Python while delegating signature and extension lookups to `GIL`-released
+  `infer_buffer_rs` and `guess_mime_rs` for mixed chains), preserving non-blocking `O_NONBLOCK` + `fstat`
+  regular-file safety and reusing cached header probes when `infer`, `filetype`, or unmatched `puremagic` runs
+  ahead of `identify`.
 - **Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py` asserts 100% field-by-field
   `FileInfo` identity between `findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based `proptest`
   suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses

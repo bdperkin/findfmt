@@ -9,6 +9,9 @@ use std::path::Path;
 /// Maximum header bytes read per regular file (`src/findfmt/classifier.py` parity).
 pub const MAX_HEADER_BYTES: usize = 2048;
 
+/// Maximum header bytes read for `infer` magic-signature matching (`FILETYPE_HEADER_BYTES` parity, #811).
+pub const INFER_HEADER_BYTES: usize = 8192;
+
 /// Maximum prefix bytes inspected for libmagic-style binary vs. text detection.
 pub const TEXT_CHECK_BYTES: usize = 1024;
 
@@ -111,6 +114,43 @@ pub fn is_text_buffer(buffer: &[u8]) -> bool {
         .all(|&b| matches!(b, 7..=13 | 27 | 0x20..=0x7E | 0x80..=0xFF))
 }
 
+/// OLE2 / Compound File Binary (`CFBF`) 8-byte envelope header (`\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1`).
+const OLE2_MAGIC: &[u8] = b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1";
+
+/// Return `true` when `buffer` begins with a Zstandard skippable frame header whose
+/// declared payload extends beyond `buffer` (avoiding 32-bit `usize` addition overflow
+/// inside `infer`'s skippable-frame offset calculation).
+#[must_use]
+fn has_truncated_zstd_skippable_frame(buffer: &[u8]) -> bool {
+    if buffer.len() < 8 || !matches!(buffer[0], 0x50..=0x5F) || &buffer[1..4] != b"\x2A\x4D\x18" {
+        return false;
+    }
+    let frame_size = u64::from(u32::from_le_bytes([
+        buffer[4], buffer[5], buffer[6], buffer[7],
+    ]));
+    let buf_len = u64::try_from(buffer.len()).unwrap_or(u64::MAX);
+    8_u64.saturating_add(frame_size) >= buf_len
+}
+
+/// Match leading magic-number bytes via `infer`, returning `(mime_type, extension)` (#811).
+///
+/// Excludes `infer`'s naive two-byte `#!` -> `text/x-shellscript` (`sh`) rule and `no_std`
+/// 8-byte `OLE2` -> `application/msword` (`doc`) catch-all so non-shell `#!` scripts and
+/// `.xls`/`.ppt`/`.msi` compound documents are never mislabeled and fall through cleanly to
+/// downstream stages (`infer,identify` / `puremagic`).
+#[must_use]
+pub fn infer_magic_signature(buffer: &[u8]) -> Option<(&'static str, &'static str)> {
+    if buffer.starts_with(OLE2_MAGIC) || has_truncated_zstd_skippable_frame(buffer) {
+        return None;
+    }
+    let kind = infer::get(buffer).filter(|k| k.mime_type() != "text/x-shellscript")?;
+    Some((kind.mime_type(), kind.extension()))
+}
+
 #[cfg(test)]
 #[path = "header_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "infer_tests.rs"]
+mod infer_tests;

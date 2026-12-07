@@ -1,4 +1,4 @@
-//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810).
+//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810, #811).
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
@@ -6,20 +6,23 @@ use std::path::{Path, PathBuf};
 
 pub use crate::classifier_helpers::SymlinkState;
 use crate::classifier_helpers::{
-    augment_symlink_and_mime_tags, check_executable, extract_shebang_info,
-    identify_tags_from_buffer, identify_tags_without_buffer, mime_stage_outcome,
-    read_regular_header, resolve_entry_stat, structural_tags_nogil,
+    ChainEntryState, augment_symlink_and_mime_tags, check_executable, extract_shebang_info,
+    identify_tags_from_buffer, identify_tags_without_buffer, infer_stage_outcome,
+    mime_stage_outcome, structural_tags_nogil,
 };
+use crate::header::{INFER_HEADER_BYTES, MAX_HEADER_BYTES, infer_magic_signature};
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::mime::guess_static_mime_type;
 use crate::tags::{FilterCriteria, TagRegistry};
 
-/// Built-in native classification backend variants (#112, #810).
+/// Built-in native classification backend variants (#112, #810, #811).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ClassifierKind {
     /// Default `identify` + shebang + `mimetypes` enrichment backend.
     #[default]
     Identify,
+    /// Rapid magic-number header signature backend via `infer` (#811).
+    Infer,
     /// Zero-content-I/O extension lookup mirroring Python's `mimetypes` module.
     Mimetypes,
     /// Zero-I/O deterministic compile-time extension lookup via `mime_guess` (#810).
@@ -32,6 +35,7 @@ impl ClassifierKind {
     pub fn from_name(name: &str) -> Option<Self> {
         match name.trim().to_ascii_lowercase().as_str() {
             "identify" => Some(Self::Identify),
+            "infer" => Some(Self::Infer),
             "mimetypes" => Some(Self::Mimetypes),
             "mime_guess" | "mime-guess" => Some(Self::MimeGuess),
             _ => None,
@@ -120,46 +124,59 @@ impl RawClassifiedFile {
     }
 }
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "Identify stage borrows decoded metadata, symlink state, and live MIME hint"
-)]
+fn run_infer_stage(
+    input: &RawClassifyInput,
+    state: &mut ChainEntryState,
+    header_limit: usize,
+    pathext_upper: Option<&[String]>,
+) -> Option<(BTreeSet<String>, Option<String>, Option<String>)> {
+    state.ensure_header(header_limit, input, pathext_upper);
+    let (mt, ext) = state
+        .header_bytes()
+        .filter(|_| state.is_file)
+        .and_then(infer_magic_signature)?;
+    Some(infer_stage_outcome(
+        mt,
+        ext,
+        state.exists && state.is_file,
+        &state.symlink,
+        state.is_executable,
+        pathext_upper.is_some(),
+    ))
+}
+
 fn run_identify_stage(
     input: &RawClassifyInput,
-    exists: bool,
-    is_symlink: bool,
-    follow_target: bool,
-    symlink: &SymlinkState,
-    is_file: &mut bool,
-    size_bytes: &mut u64,
-    raw_stat: &mut Option<RawStat>,
-    is_executable: &mut bool,
+    state: &mut ChainEntryState,
+    header_limit: usize,
     resolved_mime: Option<&str>,
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> (BTreeSet<String>, Option<String>, Option<String>) {
-    let buffer = (exists && *is_file && follow_target)
-        .then(|| read_regular_header(&input.path, is_file, size_bytes, raw_stat));
-
-    let (shebang, parsed_shebang, shebang_tags) = match buffer.as_deref() {
-        Some(buf) if *is_file && follow_target => extract_shebang_info(buf, registry),
+    let follow_target = state.follow_target(input);
+    let is_symlink = state.symlink.is_symlink();
+    state.ensure_header(header_limit, input, pathext_upper);
+    let (shebang, parsed_shebang, shebang_tags) = match state.header_bytes() {
+        Some(b) if state.is_file && follow_target => {
+            extract_shebang_info(&b[..b.len().min(MAX_HEADER_BYTES)], registry)
+        }
         _ => (None, Vec::new(), BTreeSet::new()),
     };
 
-    *is_executable = check_executable(
+    state.is_executable = check_executable(
         &input.filename,
-        exists && follow_target,
+        state.exists && follow_target,
         shebang.as_deref(),
-        raw_stat.as_ref(),
+        state.raw_stat.as_ref(),
         pathext_upper,
     );
 
-    let mut tags = if exists && (*is_file || is_symlink) {
-        if let Some(ref buf) = buffer {
+    let mut tags = if state.exists && (state.is_file || is_symlink) {
+        if let Some(b) = state.header_bytes() {
             identify_tags_from_buffer(
                 &input.filename,
-                buf,
-                *is_executable,
+                &b[..b.len().min(MAX_HEADER_BYTES)],
+                state.is_executable,
                 &parsed_shebang,
                 registry,
             )
@@ -167,8 +184,8 @@ fn run_identify_stage(
             identify_tags_without_buffer(
                 &input.path,
                 &input.filename,
-                exists,
-                *is_file || is_symlink,
+                state.exists,
+                state.is_file || is_symlink,
                 registry,
             )
         }
@@ -180,8 +197,8 @@ fn run_identify_stage(
     augment_symlink_and_mime_tags(
         &mut tags,
         input,
-        symlink,
-        *is_executable,
+        &state.symlink,
+        state.is_executable,
         pathext_upper.is_some(),
         resolved_mime,
         registry,
@@ -189,31 +206,28 @@ fn run_identify_stage(
     (tags, shebang, resolved_mime.map(str::to_owned))
 }
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "Assembles RawClassifiedFile from decoded stat, symlink, and stage outputs"
-)]
 fn assemble_raw_classified(
     input: &RawClassifyInput,
-    exists: bool,
-    is_symlink: bool,
-    symlink: SymlinkState,
-    is_executable: bool,
-    size_bytes: u64,
-    raw_stat: Option<&RawStat>,
+    state: ChainEntryState,
     tags: BTreeSet<String>,
     shebang: Option<String>,
     mime_type: Option<String>,
 ) -> RawClassifiedFile {
+    let raw_stat = state.raw_stat.as_ref();
     let is_dir = raw_stat.is_some_and(RawStat::is_dir);
-    let indicator = classification_indicator(is_dir, is_symlink, is_executable, raw_stat);
+    let indicator = classification_indicator(
+        is_dir,
+        state.symlink.is_symlink(),
+        state.is_executable,
+        raw_stat,
+    );
     let permissions_str = raw_stat.map(|st| format_filemode(st.mode));
     RawClassifiedFile {
-        exists,
+        exists: state.exists,
         is_dir,
-        symlink,
-        is_executable,
-        size_bytes: input.accumulated_size.unwrap_or(size_bytes),
+        symlink: state.symlink,
+        is_executable: state.is_executable,
+        size_bytes: input.accumulated_size.unwrap_or(state.size_bytes),
         accumulated_size: input.accumulated_size,
         tags,
         shebang,
@@ -237,22 +251,16 @@ pub fn classify_chain_nogil(
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
-    let (is_symlink, exists, mut is_file, mut size_bytes, mut raw_stat, symlink) =
-        resolve_entry_stat(input);
-
-    let follow_target = !is_symlink || input.follow_symlinks;
-    let mut is_executable = check_executable(
-        &input.filename,
-        exists && follow_target,
-        None,
-        raw_stat.as_ref(),
-        pathext_upper,
-    );
-
+    let mut state = ChainEntryState::from_input(input, pathext_upper);
     let active_chain = if chain.is_empty() {
         &[ClassifierKind::Identify][..]
     } else {
         chain
+    };
+    let header_limit = if active_chain.contains(&ClassifierKind::Infer) {
+        INFER_HEADER_BYTES
+    } else {
+        MAX_HEADER_BYTES
     };
 
     let cached_py_mime: OnceCell<Option<String>> = OnceCell::new();
@@ -272,9 +280,9 @@ pub fn classify_chain_nogil(
                 if let Some(mt) = guess_static_mime_type(&input.str_path) {
                     matched_result = Some(mime_stage_outcome(
                         mt,
-                        exists && is_file,
-                        &symlink,
-                        is_executable,
+                        state.exists && state.is_file,
+                        &state.symlink,
+                        state.is_executable,
                         pathext_upper.is_some(),
                     ));
                     break;
@@ -284,27 +292,26 @@ pub fn classify_chain_nogil(
                 if let Some(mt) = resolve_py_mime() {
                     matched_result = Some(mime_stage_outcome(
                         mt,
-                        exists && is_file,
-                        &symlink,
-                        is_executable,
+                        state.exists && state.is_file,
+                        &state.symlink,
+                        state.is_executable,
                         pathext_upper.is_some(),
                     ));
                     break;
                 }
             }
+            ClassifierKind::Infer => {
+                if let Some(res) = run_infer_stage(input, &mut state, header_limit, pathext_upper) {
+                    matched_result = Some(res);
+                    break;
+                }
+            }
             ClassifierKind::Identify => {
-                let py_mime = resolve_py_mime();
                 matched_result = Some(run_identify_stage(
                     input,
-                    exists,
-                    is_symlink,
-                    follow_target,
-                    &symlink,
-                    &mut is_file,
-                    &mut size_bytes,
-                    &mut raw_stat,
-                    &mut is_executable,
-                    py_mime,
+                    &mut state,
+                    header_limit,
+                    resolve_py_mime(),
                     registry,
                     pathext_upper,
                 ));
@@ -316,9 +323,9 @@ pub fn classify_chain_nogil(
     let (tags, shebang, mime_type) = matched_result.unwrap_or_else(|| {
         (
             structural_tags_nogil(
-                exists && is_file,
-                &symlink,
-                is_executable,
+                state.exists && state.is_file,
+                &state.symlink,
+                state.is_executable,
                 pathext_upper.is_some(),
             ),
             None,
@@ -326,18 +333,7 @@ pub fn classify_chain_nogil(
         )
     });
 
-    assemble_raw_classified(
-        input,
-        exists,
-        is_symlink,
-        symlink,
-        is_executable,
-        size_bytes,
-        raw_stat.as_ref(),
-        tags,
-        shebang,
-        mime_type,
-    )
+    assemble_raw_classified(input, state, tags, shebang, mime_type)
 }
 
 /// Classify a single `RawClassifyInput` with the default `identify` backend without the GIL.

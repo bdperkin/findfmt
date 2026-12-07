@@ -9,7 +9,7 @@ This file lists the open-source licenses and copyright attributions for third-pa
 ## Overview
 
 - **Apache License 2.0** (`Apache-2.0`) — 22 crate(s)
-- **MIT License** (`MIT`) — 6 crate(s)
+- **MIT License** (`MIT`) — 7 crate(s)
 - **Unicode License v3** (`Unicode-3.0`) — 1 crate(s)
 
 ## License Texts
@@ -771,6 +771,37 @@ limitations under the License.
 
 Used by:
 
+- [`infer` `0.22.0`](https://github.com/bojand/infer)
+
+```text
+MIT License
+
+Copyright (c) 2019 Bojan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+```
+
+### [5] MIT License (`MIT`)
+
+Used by:
+
 - [`findfmt_rs` `1.4.4`](https://github.com/bdperkin/findfmt)
 
 ```text
@@ -798,7 +829,7 @@ SOFTWARE.
 
 ```
 
-### [5] MIT License (`MIT`)
+### [6] MIT License (`MIT`)
 
 Used by:
 
@@ -831,7 +862,7 @@ THE SOFTWARE.
 
 ```
 
-### [6] MIT License (`MIT`)
+### [7] MIT License (`MIT`)
 
 Used by:
 
@@ -862,7 +893,7 @@ THE SOFTWARE.
 
 ```
 
-### [7] MIT License (`MIT`)
+### [8] MIT License (`MIT`)
 
 Used by:
 
@@ -894,7 +925,7 @@ SOFTWARE.
 
 ```
 
-### [8] Unicode License v3 (`Unicode-3.0`)
+### [9] Unicode License v3 (`Unicode-3.0`)
 
 Used by:
 
