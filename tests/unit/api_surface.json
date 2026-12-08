@@ -21,6 +21,7 @@
     "FILE_FORMAT": "file_format",
     "IDENTIFY": "identify",
     "INFER": "infer",
+    "MAGIKA": "magika",
     "MIMETYPES": "mimetypes",
     "MIMETYPE_DETECTOR": "mimetype_detector",
     "MIME_GUESS": "mime_guess",
@@ -487,6 +488,7 @@
     "FILE_FORMAT": "file_format",
     "IDENTIFY": "identify",
     "INFER": "infer",
+    "MAGIKA": "magika",
     "MIMETYPES": "mimetypes",
     "MIMETYPE_DETECTOR": "mimetype_detector",
     "MIME_GUESS": "mime_guess",
@@ -560,6 +562,10 @@
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
   },
+  "classify_with_magika": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
   "classify_with_mime_guess": {
    "kind": "function",
    "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
@@ -621,6 +627,10 @@
    "signature": "() -> 'bool'"
   },
   "is_puremagic_installed": {
+   "kind": "function",
+   "signature": "() -> 'bool'"
+  },
+  "is_python_magika_installed": {
    "kind": "function",
    "signature": "() -> 'bool'"
   },
@@ -757,6 +767,40 @@
    "signature": "() -> 'bool'"
   }
  },
+ "findfmt.classifiers.magika_backend": {
+  "ACTIVE_RUST_MAGIKA_BUFFER": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
+  "ACTIVE_RUST_MAGIKA_PATH": {
+   "kind": "data",
+   "type": ".ContextVar"
+  },
+  "MagikaTuple": {
+   "kind": "data",
+   "type": "types.GenericAlias"
+  },
+  "classify_state_with_magika": {
+   "kind": "function",
+   "signature": "(state: 'InspectionState') -> 'ClassificationOutcome'"
+  },
+  "classify_with_magika": {
+   "kind": "function",
+   "signature": "(ctx: 'ClassifierContext') -> 'ClassificationOutcome'"
+  },
+  "is_generic_magika_prediction": {
+   "kind": "function",
+   "signature": "(label: 'str', mime_type: 'str') -> 'bool'"
+  },
+  "is_python_magika_installed": {
+   "kind": "function",
+   "signature": "() -> 'bool'"
+  },
+  "reset_python_magika_cache": {
+   "kind": "function",
+   "signature": "() -> 'None'"
+  }
+ },
  "findfmt.classifiers.mimetypes_backend": {
   "ACTIVE_RUST_MIME_GUESS": {
    "kind": "data",
@@ -801,6 +845,7 @@
     "FILE_FORMAT": "file_format",
     "IDENTIFY": "identify",
     "INFER": "infer",
+    "MAGIKA": "magika",
     "MIMETYPES": "mimetypes",
     "MIMETYPE_DETECTOR": "mimetype_detector",
     "MIME_GUESS": "mime_guess",
@@ -2203,6 +2248,10 @@
    "signature": "() -> \"Literal['rust', 'python']\""
   },
   "get_file_format_status": {
+   "kind": "function",
+   "signature": "() -> 'RustFeatureStatusCode'"
+  },
+  "get_magika_status": {
    "kind": "function",
    "signature": "() -> 'RustFeatureStatusCode'"
   },

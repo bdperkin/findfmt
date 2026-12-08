@@ -18,6 +18,10 @@ from findfmt.classifiers.magic_rust_backends import (
     classify_with_mimetype_detector,
     is_puremagic_installed,
 )
+from findfmt.classifiers.magika_backend import (
+    classify_with_magika,
+    is_python_magika_installed,
+)
 from findfmt.classifiers.mimetypes_backend import (
     classify_with_mime_guess,
     classify_with_mimetypes,
@@ -73,6 +77,7 @@ __all__ = [
     "classify_with_file_format",
     "classify_with_filetype",
     "classify_with_infer",
+    "classify_with_magika",
     "classify_with_mime_guess",
     "classify_with_mimetype_detector",
     "classify_with_mimetypes",
@@ -89,6 +94,7 @@ __all__ = [
     "has_python_only_classifiers",
     "is_filetype_installed",
     "is_puremagic_installed",
+    "is_python_magika_installed",
     "mime_tags_for_type",
     "normalize_classifier_chain",
     "register_classifier",

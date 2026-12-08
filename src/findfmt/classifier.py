@@ -30,6 +30,7 @@ from findfmt.classifiers.magic_rust_backends import (
     classify_state_with_file_format,
     classify_state_with_mimetype_detector,
 )
+from findfmt.classifiers.magika_backend import classify_state_with_magika
 from findfmt.classifiers.mimetypes_backend import (
     classify_with_mime_guess,
     classify_with_mimetypes,
@@ -136,6 +137,7 @@ _HEADER_CTX_STAGES = {
 _STATE_STAGES = {
     ClassifierBackend.IDENTIFY.value: classify_with_identify,
     ClassifierBackend.FILE_FORMAT.value: classify_state_with_file_format,
+    ClassifierBackend.MAGIKA.value: classify_state_with_magika,
     ClassifierBackend.MIMETYPE_DETECTOR.value: classify_state_with_mimetype_detector,
     ClassifierBackend.PUREMAGIC.value: classify_state_with_puremagic,
 }

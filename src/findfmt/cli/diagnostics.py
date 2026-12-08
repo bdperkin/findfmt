@@ -16,6 +16,7 @@ from findfmt import _FALLBACK_VERSION
 from findfmt.classifiers.puremagic_backend import PUREMAGIC_MIN_PYTHON, get_python_version_pair
 from findfmt.cli._tree_magic_diagnostics import (
     get_file_format_status_label,
+    get_magika_status_label,
     get_mimetype_detector_status_label,
     get_tree_magic_status_label,
 )
@@ -151,6 +152,7 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     lines.append(f"file_format: {get_file_format_status_label()}")
     lines.append(f"mimetype_detector: {get_mimetype_detector_status_label()}")
     lines.append(f"tree_magic: {get_tree_magic_status_label()}")
+    lines.append(f"magika: {get_magika_status_label()}")
 
     git_ver = get_git_version()
     lines.append(f"Git: {git_ver or _('not found')}")

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 18:55-0500\n"
+"POT-Creation-Date: 2026-12-07 19:45-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/guides/installation.md:1 593dc39a1fce443e8e3308db120663a1
+#: ../../source/guides/installation.md:1 afbbda6ca5704d148b90407ebd26f941
 msgid "Installation"
 msgstr ""
 
-#: ../../source/guides/installation.md:3 444b5b7c7cc54daba78464933762c806
+#: ../../source/guides/installation.md:3 ac04a1171ad84cee94abaf5b95c74b3c
 msgid ""
 "`findfmt` supports multiple installation methods across Linux, macOS, "
 "Windows, and containerized environments. It requires Python 3.11 or newer"
@@ -31,59 +31,59 @@ msgid ""
 "series with `findfmt<1.1`; see [Upgrading to findfmt 1.1](upgrading.md)."
 msgstr ""
 
-#: ../../source/guides/installation.md:7 a418346d4fc549f7a352c0575456c157
+#: ../../source/guides/installation.md:7 2e08546fd817488da289672941ef42e4
 msgid "1. Installation Methods"
 msgstr ""
 
-#: ../../source/guides/installation.md:9 9aff364d818a4f978ca8de516ad42500
+#: ../../source/guides/installation.md:9 462fe6fa6b3843b88fe6d5fc3dede901
 msgid "1.1. Standalone Execution with `uvx` (Recommended)"
 msgstr ""
 
-#: ../../source/guides/installation.md:11 10300790e86a4f0cae7904d8bd1a1d04
+#: ../../source/guides/installation.md:11 30bece80eb974165a537bd8607b3c53c
 msgid ""
 "Run `findfmt` immediately without an explicit installation step using "
 "`uvx`:"
 msgstr ""
 
-#: ../../source/guides/installation.md:18 cc931e943f1b489cae9a0b0065e43c0a
+#: ../../source/guides/installation.md:18 b2277502ea254e64aafdcaf4922e0a0d
 msgid "1.2. Isolated User Installation with `uv`"
 msgstr ""
 
-#: ../../source/guides/installation.md:20 05b5a7fd73ac464487fb47eeaa8ef882
+#: ../../source/guides/installation.md:20 fde859357f744edb89c81626285f9772
 msgid "Install `findfmt` into an isolated user tool environment managed by `uv`:"
 msgstr ""
 
-#: ../../source/guides/installation.md:26 0fdeb7bb0f3148a8b65a928efa98d13d
+#: ../../source/guides/installation.md:26 14943e6f8f5841789abdbe130c708cdb
 msgid "Upgrade to the latest release at any time:"
 msgstr ""
 
-#: ../../source/guides/installation.md:32 e573ec18dff64131bb6aacf6136e1652
+#: ../../source/guides/installation.md:32 12a2fc252eaa4ae9a358089cc646f103
 msgid "1.3. Isolated User Installation with `pipx`"
 msgstr ""
 
-#: ../../source/guides/installation.md:34 820ff750fdeb4929b03592b95b3a304b
+#: ../../source/guides/installation.md:34 c9f78bac5dc545b6a918804a5e7c2eff
 msgid "Install `findfmt` as an isolated application using `pipx`:"
 msgstr ""
 
-#: ../../source/guides/installation.md:41 356d5d3cde9f47c59d561ca11f72120e
+#: ../../source/guides/installation.md:41 62c386b3b8444c64ab126a7c79cf08e1
 msgid "1.4. Project Dependency with `uv` or `pip`"
 msgstr ""
 
-#: ../../source/guides/installation.md:43 45a651c1790b4bf3b2187b567004d894
+#: ../../source/guides/installation.md:43 6e8e60a50a6a4f56add7030e177b2e3d
 msgid "Add `findfmt` as a project dependency in a managed virtual environment:"
 msgstr ""
 
-#: ../../source/guides/installation.md:53 369fc97e918e4605acfb8fd48fc49ab4
+#: ../../source/guides/installation.md:59 bd9bbc9f593b47c09da56dedbe3471e6
 msgid "1.5. Container Image via GitHub Container Registry"
 msgstr ""
 
-#: ../../source/guides/installation.md:55 02ca570e84e44493a155df670dd81560
+#: ../../source/guides/installation.md:61 d1443bedcd5c464e9c73268e25fe80fe
 msgid ""
 "Pre-built minimal container images are published to the GitHub Container "
 "Registry (`ghcr.io`):"
 msgstr ""
 
-#: ../../source/guides/installation.md:61 333b3f2fc63a462290bdd193c75e6b33
+#: ../../source/guides/installation.md:67 7943712c596647859de101d341525521
 msgid ""
 "Each release image installs the same native wheel as the PyPI release, "
 "reports that version, and carries signed build provenance and `CycloneDX`"
@@ -95,7 +95,7 @@ msgid ""
 "the exact pulled image):"
 msgstr ""
 
-#: ../../source/guides/installation.md:71 7539128f3d25405fb73d18fbd30d35dd
+#: ../../source/guides/installation.md:77 e97cbbde6c484f328b4e33710a58920e
 msgid ""
 "To build the image locally from a repository checkout, run `docker build`"
 " directly—the multi-stage `Dockerfile` compiles a native `cp311-abi3` "
@@ -105,36 +105,36 @@ msgid ""
 "image:"
 msgstr ""
 
-#: ../../source/guides/installation.md:80 26bd725152564bdc9c209366fed39a5e
+#: ../../source/guides/installation.md:86 f06baff9f6e54653bec2c6559b5c892d
 msgid "1.6. Source Installation"
 msgstr ""
 
-#: ../../source/guides/installation.md:82 240c160f2bb543e98666728b930f3f43
+#: ../../source/guides/installation.md:88 6db5c37c1e154cb2a4682db94a26b5ce
 msgid ""
 "For local development or building from a Git checkout (requires a stable "
-"Rust `>=1.88` toolchain by default; set `HATCH_MATURIN_DISABLE=1` on "
+"Rust `>=1.93` toolchain by default; set `HATCH_MATURIN_DISABLE=1` on "
 "hosts with a prebuilt `maturin` PEP 517 wheel to skip `findfmt_rs` Cargo "
 "compilation, such as `HATCH_MATURIN_DISABLE=1 uv build --wheel`, whereas "
 "platforms without a `maturin` wheel such as FreeBSD can install the "
 "published `py3-none-any.whl` directly via `pip install findfmt`):"
 msgstr ""
 
-#: ../../source/guides/installation.md:94 c998c1ae65aa40a98250109f390a8d19
+#: ../../source/guides/installation.md:100 822b1435c81b46f6ac2e2186a50eecc9
 msgid "2. Platform Notes"
 msgstr ""
 
-#: ../../source/guides/installation.md:96 356b7cd147254d69a67a9af21b7ca4cf
+#: ../../source/guides/installation.md:102 86b517de04b64ba4ba91436af41a7b3b
 msgid "2.1. Linux"
 msgstr ""
 
-#: ../../source/guides/installation.md:98 a9827cf7049a481799f2e00c3548ab55
+#: ../../source/guides/installation.md:104 cd6f6def6b1845c790783e2b01afb2ed
 msgid ""
 "`findfmt` runs on modern Linux distributions across Tier 1 (`x86_64`, "
 "`aarch64`) and Tier 2 (`armv7l` and other architectures tracked in "
 "[#838](https://github.com/bdperkin/findfmt/issues/838)) targets:"
 msgstr ""
 
-#: ../../source/guides/installation.md:101 7cd150aad67847d4be060a30cbd2380c
+#: ../../source/guides/installation.md:107 d30d3cc026324da185bba206ba308d81
 msgid ""
 "**Prebuilt Native & Pure-Python Wheels**: On `CPython` `3.11+`, `x86_64` "
 "and `aarch64` install prebuilt `cp311-abi3` native Rust wheels on both "
@@ -145,73 +145,73 @@ msgid ""
 "-none-any.whl` wheel without requiring Cargo unless compiled from source."
 msgstr ""
 
-#: ../../source/guides/installation.md:107 fa561e95cd2c4b4a9dae1e5043c00ecc
+#: ../../source/guides/installation.md:113 e32adb0d1d9348d29253423ab503a942
 msgid ""
 "**User Binary PATH**: When installing via `uv tool install` or `pipx`, "
 "ensure `~/.local/bin` is present in your shell `PATH`:"
 msgstr ""
 
-#: ../../source/guides/installation.md:114 5823321679cc4f18a846f8c4cccdec82
+#: ../../source/guides/installation.md:120 3c21459466514f8191888fe736ee488b
 msgid ""
 "**Paging Support**: Terminal paging automatically leverages your system "
 "`PAGER` or `LESS` environment settings when output exceeds the terminal "
 "window height."
 msgstr ""
 
-#: ../../source/guides/installation.md:117 9478c43b06ce435c945aadc1bad82c6b
+#: ../../source/guides/installation.md:123 b0bdaa7673624fe6b8ddb41f0c671471
 msgid "2.2. macOS"
 msgstr ""
 
-#: ../../source/guides/installation.md:119 a11bb4ed8ff243618f9e4ab0d1b983ec
+#: ../../source/guides/installation.md:125 c5e7a829ca47402abf510acfe4a39af5
 msgid ""
 "`findfmt` supports macOS 12 (Monterey) and later across both Apple "
 "Silicon (`arm64`) and Intel (`x86_64`) hardware:"
 msgstr ""
 
-#: ../../source/guides/installation.md:122 9734ee50d31942418993c8e80255e1e8
+#: ../../source/guides/installation.md:128 4510b52f41a84fd8a4df64d4b2ebcbc1
 msgid ""
 "**Terminal Emulators**: Native macOS Terminal.app and third-party "
 "emulators such as iTerm2 support ANSI color styling and clickable OSC 8 "
 "terminal hyperlinks (`--hyperlink`)."
 msgstr ""
 
-#: ../../source/guides/installation.md:125 7c41e6f723fb423895245213dcdd5346
+#: ../../source/guides/installation.md:131 61e34caa24a3464d9063aa99e2a381d4
 msgid ""
 "**File System Case-Sensitivity**: macOS defaults to APFS case-preserving "
 "but case-insensitive semantics. Pattern searches (`-P`, `-I`) evaluate "
 "patterns strictly unless `--ignore-case` is specified."
 msgstr ""
 
-#: ../../source/guides/installation.md:128 18294cb85a674a75a18d8feeef6858ad
+#: ../../source/guides/installation.md:134 e1f73801ba174b86b1225d5843f0c985
 msgid ""
 "**Homebrew Python**: Ensure that `uv` or `pipx` references your preferred"
 " Python installation:"
 msgstr ""
 
-#: ../../source/guides/installation.md:135 98485289865247bb9700e6a4b3752f86
+#: ../../source/guides/installation.md:141 1f50f60ffdbf49b68c1b3c03f68626d8
 msgid "2.3. Windows & Windows Subsystem for Linux (WSL)"
 msgstr ""
 
-#: ../../source/guides/installation.md:137 b8099ad6b7a74335a1c870607caaa3c5
+#: ../../source/guides/installation.md:143 b45b26ed4e8f42c08a768cae97850260
 msgid ""
 "`findfmt` executes natively on Windows 10/11 and within Windows Subsystem"
 " for Linux (WSL/WSL2):"
 msgstr ""
 
-#: ../../source/guides/installation.md:139 ba3d4a9174fe441181d5b3caacaa2711
+#: ../../source/guides/installation.md:145 f309eaed779d41069f6b73d1f4420ce9
 msgid ""
 "**Native Windows Execution**: Run `findfmt` within PowerShell, Command "
 "Prompt, or Windows Terminal:"
 msgstr ""
 
-#: ../../source/guides/installation.md:146 d07ff46f4c2a4bc394488abb4fb91cb1
+#: ../../source/guides/installation.md:152 f09bed7a9ce4440f8c6aa628a8745337
 msgid ""
 "**Path Separators**: Both forward slashes (`/`) and backslashes (`\\`) "
 "are recognized in path arguments. Output listings adhere to POSIX style "
 "for cross-platform script consistency."
 msgstr ""
 
-#: ../../source/guides/installation.md:149 98fd40a2352342e285c7375d7c3c6a6e
+#: ../../source/guides/installation.md:155 98b6bcc852944046ba31f34d5b2667b5
 msgid ""
 "**Symbolic Link Permissions**: Following directory symlinks (`-l` or "
 "`--follow-links`) on native Windows requires either Windows Developer "
@@ -219,35 +219,35 @@ msgid ""
 "Windows security policies."
 msgstr ""
 
-#: ../../source/guides/installation.md:153 1337c9839bfc45e1b7fae1a0850b2827
+#: ../../source/guides/installation.md:159 8ddd13c799c84f28b5e90cf5ef8a532e
 msgid ""
 "**Windows Subsystem for Linux (WSL2)**: For workflows tightly coupled "
 "with Unix pipes and shell scripts, running `findfmt` inside WSL2 provides"
 " native Linux filesystem performance and POSIX semantics."
 msgstr ""
 
-#: ../../source/guides/installation.md:156 bf874ad1017f4872b7b59ba71c2e32e4
+#: ../../source/guides/installation.md:162 058bc81cbf3040e582eb67688478e23b
 msgid "2.4. Docker & Container Environments"
 msgstr ""
 
-#: ../../source/guides/installation.md:158 98d0191b22044ba0b245f1552c1d3bce
+#: ../../source/guides/installation.md:164 cf033514b5c34c7b9166d8f64ce76570
 msgid ""
 "When executing `findfmt` within containerized pipelines, mount your "
 "project directory into the container workspace:"
 msgstr ""
 
-#: ../../source/guides/installation.md:175 d56b4a6f06cd4435bcda8ae27f1ecc7c
+#: ../../source/guides/installation.md:181 a10206e64e5c49a5aac9029196b5e245
 msgid ""
 "[!TIP] Mount project source directories with the read-only flag (`:ro` or"
 " `:ro,Z` for container volume labels) to guarantee that discovery "
 "operations cannot mutate repository files."
 msgstr ""
 
-#: ../../source/guides/installation.md:178 1fa91c1a746e488ca7ea71fada197b54
+#: ../../source/guides/installation.md:184 3952caf1da0b4d339b364342e7fdf33b
 msgid "3. Verification & Diagnostics"
 msgstr ""
 
-#: ../../source/guides/installation.md:180 ef7124f48c1c4bfcb6e2238831c480eb
+#: ../../source/guides/installation.md:186 bafab42a39a043e5bebedbd1c60f6aa5
 msgid ""
 "Verify that your installation is functioning and display runtime "
 "diagnostic information:"

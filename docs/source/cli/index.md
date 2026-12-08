@@ -37,143 +37,93 @@ least one (`--no-all-tags` disables this requirement).
   header sniffing (`text` vs. `binary`), `#!` shebang interpreter extraction, and `mimetypes` `mime:<type>`
   enrichment.
 - `mime_guess` (alias `mime-guess`): Zero-I/O, deterministic compile-time extension lookup powered natively in
-  Rust (`findfmt._rust_ext`) by the `mime_guess` crate. Resolves trailing file extensions entirely inside
-  `GIL`-released Rust traversal and batch classification (`51,008 files/s` on the `12,000`-file medium
-  benchmark tier) without opening candidate files or bridging to Python's `mimetypes._db`, producing identical
-  `MIME` mappings across Linux, macOS, and Windows (for example, `.rs` -> `text/x-rust`, `.json` ->
-  `application/json`, `.png` -> `image/png`, `.py` -> `text/plain`). Emits structural tags (`file`,
-  `executable`/`non-executable`, `symlink`) alongside `mime:<type>` and top-level media tags (`text`, `image`,
-  `application`, etc.) with `shebang=None`. When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or
-  unavailable (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `mime_guess` automatically falls back to Python's
-  standard library `mimetypes` backend (`src/findfmt/_fallback.py`).
+  Rust (`findfmt._rust_ext`) by the `mime_guess` crate (`51,008 files/s` on the `12,000`-file medium tier).
+  Resolves trailing extensions entirely inside `GIL`-released Rust without opening candidate files or bridging
+  to Python's `mimetypes._db`, emitting structural tags, `mime:<type>`, and `<media_type>` (`shebang=None`).
+  Falls back automatically to Python stdlib `mimetypes` when native extensions are inactive.
 - `infer`: Rapid zero-`C`-dependency magic-number signature backend powered natively in Rust
-  (`findfmt._rust_ext`) by the `infer` crate (`32,028 files/s` vs. `8,050 files/s` for pure-Python `filetype`
-  on the `8,101`-file medium streaming tag benchmark — a **3.98x** speedup). In native built-in chains,
-  inspects up to `8192` bytes from `findfmt_rs`'s single `GIL`-released non-blocking `O_NONBLOCK` + `fstat`
-  regular-file header read (never blocking on `FIFO` pipes, making zero `FFI` calls to Python's
-  `mimetypes._db`, and sharing that single cached header read with `identify` when `infer` misses on
-  plain-text files in chains such as `--classifier infer,identify` or
-  `--classifier mime_guess,infer,identify`; in mixed chains with Python-only classifiers or custom hooks,
-  Python reads the bounded header and delegates signature matching to `GIL`-released `infer_buffer_rs`). Emits
-  structural tags (`file`, `executable`/`non-executable`, `symlink`), `binary` (or `text` for `text/*`
-  signatures such as `HTML`/`XML`), the matched format extension tag (such as `png`, `pdf`, `zip`, or `wasm`),
-  `mime:<type>`, and the top-level media tag (`shebang=None`; in chains followed by `identify` such as
-  `infer,identify`, unmatched `#!` scripts fall through to `identify` rather than matching `infer`'s `sh`
-  rule). When native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) or unavailable
-  (`HATCH_MATURIN_DISABLE=1` pure-Python wheel), `infer` falls back to `filetype` when installed, or cleanly
-  degrades to `identify` (standalone) / pass-through (chained) on zero-extra pure-Python installs.
+  (`findfmt._rust_ext`) by the `infer` crate (`32,028 files/s` vs. `8,050 files/s` for `filetype`). Inspects
+  up to `8192` bytes from `findfmt_rs`'s single `GIL`-released `O_NONBLOCK` + `fstat` regular-file header read
+  (sharing that cached header read with `identify` on plain-text misses; mixed chains delegate buffer matching
+  to `infer_buffer_rs`), emitting structural tags, `binary` (or `text` for `text/*` headers), format
+  extension, `mime:<type>`, and `<media_type>` (`shebang=None`; `#!` scripts fall through when chained before
+  `identify`). Falls back to `filetype` when installed or degrades cleanly to `identify` (standalone) /
+  pass-through.
 - `mimetype_detector` (alias `mimetype-detector`; default Cargo feature `classifier-mimetype-detector`):
   Bounded `3072`-byte (`3 KiB`) header-tree `MIME` backend powered in Rust by zero-dependency
   `mimetype-detector` (~570 formats). Reuses `findfmt_rs`'s non-blocking `O_NONBLOCK` + `fstat` regular-file
   header read with the `GIL` released, strips `; charset=...` parameters, emits normalized extension tags,
   `mime:<type>`, and parent `mime:<parent>` lineage tags (such as `mime:application/zip` for compact `.docx`),
   and treats generic `text/plain` / `application/octet-stream` outputs as unmatched. Falls back to `puremagic`
-  when native extensions are disabled (`FINDFMT_NO_EXTENSIONS=1`) and `puremagic` is installed on Python
-  `>=3.12`, or degrades cleanly to `identify` (standalone) / pass-through (chained).
+  on Python `>=3.12` when native extensions are inactive, or degrades to `identify` / pass-through.
 - `file_format` (alias `file-format`; default Cargo feature `classifier-file-format`): Deep container and
   magic-signature backend powered in Rust by zero-dependency `file-format` (`reader-cfb`, `reader-ebml`,
   `reader-exe`, `reader-mp4`, `reader-pdf`, `reader-txt`, `reader-xml`, `reader-zip`). Verifies regular-file
   status via `O_NONBLOCK` + `fstat` before random-access container inspection with the `GIL` released,
-  accurately disambiguating `.docx` (even with `>3 KiB` leading entries; `file-format` inspects up to `1,024`
-  `ZIP` central-directory entries before falling back to `application/zip`), `.xlsx`, `.epub`, `.mkv`
-  (`Matroska`), `.pdf`, legacy `CFB` `.doc`/`.xls`, and generic `.zip` while treating generic `text/plain` /
-  `application/octet-stream` / empty outputs as unmatched and delegating to `puremagic` (or `identify` /
-  pass-through) when native extensions are inactive.
+  disambiguating `.docx` (up to `1,024` `ZIP` central-directory entries), `.xlsx`, `.epub`, `.mkv`, `.pdf`,
+  legacy `CFB` `.doc`/`.xls`, and `.zip` while treating generic `text/plain` / `application/octet-stream` /
+  empty outputs as unmatched and delegating to `puremagic` (or `identify` / pass-through) when inactive.
 - `tree_magic` (aliases `tree-magic`, `tree_magic_mini`, `tree-magic-mini`; opt-in Cargo feature
   `classifier-tree-magic`): Subclass-aware `FreeDesktop` `shared-mime-info` hierarchy backend powered in Rust
-  by `tree_magic_mini`. Walks the directed `MIME` subclass graph (for example, `text/plain` ->
-  `application/xml` -> `image/svg+xml` or `application/xhtml+xml`) across up to `8192` bytes from
-  `findfmt_rs`'s non-blocking `O_NONBLOCK` + `fstat` regular-file header read in native chains (or via
-  `GIL`-released `tree_magic_buffer_rs` in mixed chains). Sets `FileInfo.mime_type` to the most specific
-  matched subtype and enriches `tags` with structural tags (`file`, `executable`/`non-executable`, `symlink`),
-  `text` (when the matched `MIME` or any ancestor has `text/*` lineage) or `binary`, `mime:<detected>`,
-  ancestor `mime:<parent>` tags (such as `mime:application/xml` and `mime:text/plain` for `SVG`/`XHTML`), and
-  primary media tags (`shebang=None`), while treating generic base fallbacks (`text/plain`,
-  `application/octet-stream`) as unmatched so plain-text source files and unrecognized binaries fall through
-  to downstream stages (`--classifier tree_magic,infer,identify`). Loads the host's `FreeDesktop`
-  `shared-mime-info` database at runtime from `TREE_MAGIC_DIR` or `XDG` data directories
-  (`/usr/local/share/mime`, `/usr/share/mime`, `$XDG_DATA_HOME/mime`, and `/opt/homebrew/share/mime` on macOS)
-  so default `MIT` wheels never bundle the `GPL-2.0-or-later` `tree_magic_db` crate. When
-  `classifier-tree-magic` is not compiled in, `FINDFMT_NO_EXTENSIONS=1` is set, or no valid host
-  `shared-mime-info` database is present (common on Windows and vanilla macOS), `findfmt` emits a localized
-  warning to `stderr` (and reports status in `findfmt --diagnostics`), falling back to `identify` when
-  standalone or skipping to the next stage in chains.
+  by `tree_magic_mini`. Walks the directed `MIME` subclass graph across up to `8192` bytes from `findfmt_rs`'s
+  `O_NONBLOCK` + `fstat` regular-file header read (or `tree_magic_buffer_rs`), emitting structural tags,
+  `text` (when any ancestor has `text/*` lineage) or `binary`, `mime:<detected>`, ancestor `mime:<parent>`
+  tags (such as `mime:application/xml` for `SVG`), and `<media_type>` (`shebang=None`), while treating generic
+  `text/plain` / `application/octet-stream` fallbacks as unmatched. Loads the host's `shared-mime-info`
+  database at runtime from `TREE_MAGIC_DIR` or `XDG` data directories so default `MIT` wheels never bundle the
+  `GPL-2.0-or-later` `tree_magic_db` crate, degrading cleanly with localized warnings and
+  `findfmt --diagnostics` reporting when not compiled, disabled (`FINDFMT_NO_EXTENSIONS=1`), or missing a host
+  database.
+- `magika` (opt-in Cargo feature `classifier-magika`): AI-powered text and source-code content detector backed
+  in Rust by Google's `magika` crate using pure-Rust `tract` CPU inference (zero `C++` `onnxruntime` or
+  `libmagic` dependencies, gated behind `classifier-magika` to keep default `PyPI` wheel sizes compact).
+  Verifies regular-file status via `O_NONBLOCK` + `fstat` before sampling bounded content windows, reuses
+  pooled `magika::Session` instances across `GIL`-released calls, and batches unresolved candidates via
+  `Session::identify_features_batch` during traversal and `classify_batch_rs` scans. Resolves extensionless or
+  ambiguous text and code formats (`JSON`, `YAML`, Python, Markdown, Shell), emitting structural tags, `text`
+  or `binary`, the Magika label (`python`, `yaml`, `markdown`, `shell`, `json`), associated extensions (`py`,
+  `yml`, `md`, `sh`), `mime:<detected>`, and `<media_type>` (`shebang=None`), while treating generic
+  catch-alls (`txt` / `text/plain`, `unknown` / `application/octet-stream`, `empty` / `inode/x-empty`) as
+  unmatched. Delegates dynamically to Python's `magika` package when native `classifier-magika` is inactive,
+  or degrades cleanly with localized warnings (`identify` standalone, pass-through in chains) and
+  `--diagnostics` status.
 - `mimetypes`: Zero-content-I/O extension lookup backed by Python's standard library `mimetypes` database
-  (mirrored into GIL-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
-  fallback mode). Emits structural tags (`file`, `executable`/`non-executable`, `symlink`) alongside
-  `mime:<type>` and top-level media tags (such as `text` or `image`) without opening or reading file bytes.
-  When chained ahead of `identify` (`--classifier mimetypes,identify`), files with recognized extensions
-  short-circuit immediately without disk reads while paths without a recognized extension fall through to
-  `identify`.
+  (mirrored into `GIL`-released Rust maps when `findfmt._rust_ext` is active, and used directly in pure-Python
+  fallback mode). Emits structural tags, `mime:<type>`, and `<media_type>` without reading file bytes.
 - `filetype` (optional `[filetype]` extra: `pip install 'findfmt[filetype]'`): Pure-Python magic-number
-  signature backend powered by the `filetype` library. Inspects up to `8192` bytes from `findfmt`'s
-  non-blocking `O_NONBLOCK` + `fstat` regular-file header buffer (never hanging on `FIFO` pipes, and reusing
-  that cached read without reopening the file when `filetype` runs before `identify` in built-in chains).
-  Emits structural tags (`file`, `executable`/`non-executable`, `symlink`), `binary`, the matched format
-  extension tag (such as `png`, `pdf`, `zip`, or `gz`), `mime:<type>`, and the top-level media tag (such as
-  `image`, `audio`, `video`, `font`, or `application`). Unmatched files (such as plain-text source files) fall
-  through to subsequent stages in chains like `--classifier mimetypes,filetype,identify` or
-  `--classifier filetype,identify`.
+  signature backend inspecting up to `8192` bytes from `findfmt`'s non-blocking `O_NONBLOCK` + `fstat`
+  regular-file header buffer (reusing that cached read when chained ahead of `identify`), emitting structural
+  tags, `binary`, format extension, `mime:<type>`, and `<media_type>`.
 - `puremagic` (optional `[puremagic]` extra on Python `>=3.12`: `pip install 'findfmt[puremagic]'`):
-  Pure-Python deep magic-signature and container backend powered by `puremagic` v2.1+. Verifies regular-file
-  status via non-blocking `O_NONBLOCK` + `fstat` before inspecting header/footer signatures and deep container
-  members (such as `.docx`, `.xlsx`, `.pptx`, `.odt`, `.apk`, `.jar`, legacy `CFBF` `.doc`/`.xls`, `JSON`, and
-  Python/text streams), never hanging on `FIFO` pipes. Emits structural tags (`file`,
-  `executable`/`non-executable`, `symlink`), `text` or `binary`, normalized extension tags (such as `docx`,
-  `apk`, `png`, or `json`), `mime:<type>`, and `<media_type>`. Set `PUREMAGIC_DEEPSCAN=0` in the environment
-  to restrict `puremagic` to shallow header/footer table matching without invoking deep container or text
-  scanners. Deep container scanning also falls back automatically to shallow stream matching when
-  `/proc/self/fd` is unavailable and a file exceeds `32 MiB`, when staging fails, or when a `ZIP` archive
-  exceeds safety bounds (`65,536` entries or `16 MiB` inspected metadata members), which can yield generic
-  archive tags instead of inner container tags.
+  Pure-Python deep magic-signature and container backend (`puremagic` v2.1+) verifying regular-file status via
+  `O_NONBLOCK` + `fstat` before inspecting header/footer signatures and deep container members (`.docx`,
+  `.xlsx`, `.odt`, `.apk`, `CFBF` `.doc`/`.xls`, `JSON`, Python/text streams). Emits structural tags, `text`
+  or `binary`, normalized extension tags, `mime:<type>`, and `<media_type>`. Set `PUREMAGIC_DEEPSCAN=0` for
+  shallow table matching only; deep scanning also falls back automatically to shallow matching when
+  `/proc/self/fd` is absent on files `>32 MiB` or `ZIP` safety bounds (`65,536` entries / `16 MiB`) are hit.
 
 ```{warning}
-**`mime_guess`, `infer`, `mimetype_detector`, `file_format`, `tree_magic`, `mimetypes`, `filetype`, & `puremagic` Trade-Offs**:
-1. **Discovery metadata vs. untrusted upload validation**: Classifier outputs are intended for file discovery
-   and are not a security boundary for untrusted uploads. `mime_guess` and `mimetypes` never inspect file bytes
-   (so an executable renamed to `.jpg` resolves as `image/jpeg`, and an extension-first chain such as
-   `mime_guess,infer` stops before `infer` runs), standalone `infer` (when `filetype` is absent) and
-   `tree_magic` degrade to `identify` when unavailable, standalone `mimetype_detector` and `file_format`
-   delegate to `puremagic` on Python `>=3.12` (online) when native hooks are unavailable and degrade to
-   `identify` only when `puremagic` is also unavailable (or in `--offline` mode), and leading magic bytes do
-   not validate full file payloads. Validate untrusted inputs with dedicated format parsers.
+**Classifier Trade-Offs (see [Hybrid Architecture & Fallback FAQ](../quality/hybrid_architecture.md) for full matrices)**:
+1. **Discovery metadata vs. untrusted upload validation**: Classifier outputs are not a security boundary for
+   untrusted uploads (`mime_guess` and `mimetypes` inspect extensions only, leading magic bytes do not validate
+   full payloads, and unavailable optional backends degrade cleanly to fallbacks).
 2. **Static determinism vs. OS-registry overrides (`mime_guess` vs. `mimetypes`)**: Rust `mime_guess` uses a
-   fixed compile-time lookup table that guarantees identical mappings across Linux, macOS, and Windows, so
-   runtime `mimetypes.add_type()` calls in Python do not affect native `mime_guess` unless layered via a Tier 4
-   custom classifier (`register_classifier`) or chained ahead of `mimetypes` (`--classifier mime_guess,mimetypes`
-   for unmapped extensions). Conversely, Python's `mimetypes` module merges host operating system `MIME` files
-   and Windows Registry entries into its lookup tables and honors runtime `mimetypes.add_type()` registrations
-   (native traversal snapshots these mappings when its iterator initializes, so registrations made afterward
-   apply to subsequent traversals rather than the active traversal).
-3. **Plain-text `#!` scripts & source-code dialects (`mime_guess`, `infer`, `tree_magic`, `mimetypes`,
-   `filetype`, & `puremagic`)**: None of `mime_guess`, `infer`, `tree_magic`, `mimetypes`, `filetype`, or
-   `puremagic` extracts `#!` shebang interpreter lines directly (`shebang=None`, except when standalone `infer`
-   or `tree_magic` degrades to `identify`). Use default `identify` when `#!` interpreter extraction and `identify`
-   language tags are required across every plain-text file, or `--classifier infer,identify` to pair binary
-   magic-number detection with `identify` fallthrough on plain-text files without `HTML`/`XML` magic headers:
-   any stage matched earlier in a chain short-circuits before `identify` runs (for example, `infer` matches
-   leading `HTML`/`XML` signatures directly, host `shared-mime-info` rules in `tree_magic` match `#!` script
-   magic headers with `shebang=None`, `mime_guess,infer,identify` resolves known extensions like `.py` in
-   `mime_guess` with `shebang=None`, and `puremagic`'s default text/`JSON`/Python deep scanners match text
-   streams unless `PUREMAGIC_DEEPSCAN=0` is set).
-4. **Shallow header envelopes vs. deep container scanning (`mimetype_detector`, `infer`, `tree_magic`, &
-   `filetype` vs. `file_format` & `puremagic`)**: Bounded-header backends inspect only leading file bytes
-   (`3072` bytes for `mimetype_detector`; `8192` bytes for `infer`, opt-in `tree_magic`, and optional
-   pure-Python `filetype`), so archive-wrapped formats whose distinguishing entries sit past the inspected
-   header window stop at generic container envelopes (`application/zip` for `>3 KiB` padded `.docx`/`.xlsx`).
-   For random-access container disambiguation across `ZIP` (`OOXML`, `ODF`, `EPUB`) and `CFB` (`.doc`/`.xls`)
-   envelopes, use default native Rust `file_format` (`#812`, `GIL`-released `O_NONBLOCK` + `fstat` readers,
-   falling back to optional pure-Python `puremagic` on Python `>=3.12`), and place `file_format` before
-   `mimetype_detector` or `infer` in multi-stage chains (`--classifier file_format,mimetype_detector,identify`)
-   so shallow `application/zip` matches do not short-circuit deep container detection.
-5. **Host `FreeDesktop` database & `GPL` licensing boundary (`tree_magic`)**: `tree_magic_mini` splits the
-   compiled `FreeDesktop` magic database into a separate `GPL-2.0-or-later` crate (`tree_magic_db`, enabled via
-   `tree_magic_mini/with-gpl-data`). Because `findfmt` is distributed under the `MIT` license and enforces a
-   permissive-only dependency policy (`findfmt_rs/deny.toml`), `findfmt` never enables `with-gpl-data` or
-   bundles `tree_magic_db` into wheels; instead, source builds opting into
-   `--features classifier-tree-magic` load host `shared-mime-info` files dynamically at runtime (any downstream
-   distributor who patches in `tree_magic_db` assumes `GPL-2.0-or-later` copyleft obligations for the resulting
-   binary).
+   fixed compile-time table identical across OSes, whereas `mimetypes` merges host OS `MIME` files / Windows
+   Registry entries and honors runtime `mimetypes.add_type()` registrations.
+3. **Plain-text `#!` scripts & source-code dialects**: Non-`identify` backends set `shebang=None`; keep
+   `identify` at the end of chains (`--classifier mime_guess,infer,magika,identify`) when `#!` interpreter
+   extraction and `identify` dialect tags are needed on unmatched files.
+4. **Shallow headers vs. deep container scanning**: Bounded-header matchers (`3072` B for `mimetype_detector`;
+   `8192` B for `infer`, `tree_magic`, and `filetype`) stop at outer `application/zip` envelopes on `>3 KiB`
+   padded `.docx`/`.xlsx`; place `file_format` (or `puremagic`) ahead of shallow header stages for random-access
+   `ZIP`/`CFB` container disambiguation.
+5. **Host `FreeDesktop` database & `GPL` boundary (`tree_magic`)**: `findfmt` never enables
+   `tree_magic_mini/with-gpl-data` (`tree_magic_db`, `GPL-2.0-or-later`); opt-in `classifier-tree-magic` builds
+   load host `shared-mime-info` databases dynamically at runtime to preserve 100% `MIT` licensing.
+6. **Model footprint, latency, & tiered placement (`magika`)**: Neural feature extraction and `tract` CPU
+   inference carry higher compute cost and model weight than extension maps or magic-byte matchers, so standard
+   wheels omit `classifier-magika` by default; place `magika` behind fast Tier 1/2 stages
+   (`--classifier mime_guess,infer,magika,identify`) so batched ML inference runs only on ambiguous text files.
 ```
 
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or
@@ -247,38 +197,23 @@ sorting each group by active criteria.
 
 - `-f, --format FORMAT` : Choose the output serialization format (`text`, `json`, `jsonl`, `yaml`, `ipynb`,
   `csv`, `csv-table`, `tsv`, `markdown`, `rst`, `table`, `tree`, `xml`, `html`). Defaults to `text`.
-
-- `text`: Standard line-oriented or NUL-delimited plain text paths.
-
-- `json`: Deterministic JSON array of file objects with full metadata attributes.
-
-- `jsonl`: Line-delimited JSON (NDJSON) records for streaming pipelines.
-
-- `ndjson`: Alias for `jsonl` line-delimited JSON stream.
-
-- `yaml`: Clean, readable block-style YAML document.
-
-- `ipynb`: Jupyter Notebook (`.ipynb`) format pre-populated with data analysis code cells.
-
-- `csv`: RFC 4180 compliant comma-separated values with header row. When consuming CSV in spreadsheet
-  applications, consider passing `--csv-safe` to neutralize spreadsheet formula injection risks.
-
-- `csv-table`: Aligned ASCII or Unicode table constructed directly from CSV schema for terminal review.
-
-- `tsv`: Tab-separated values optimized for Unix shell pipelines (`awk`, `cut`). Pass `--csv-safe` to
-  neutralize formula injection triggers if importing into spreadsheets.
-
-- `markdown` (or `md`): GitHub Flavored Markdown (GFM) column-aligned table with alignment indicators.
-
-- `rst`: reStructuredText grid or simple table format compatible with Sphinx `.. include::` directives.
-
-- `table`: Rich styled terminal table with colorful badges for tags, sizes, and MIME types.
-
-- `tree`: Hierarchical directory tree rendering files within their directory branches.
-
-- `xml`: Well-formed hierarchical XML document capturing directories, files, tags, and metadata attributes.
-
-- `html`: Semantic, accessible HTML5 document with styled directory tree and hyperlinks.
+  - `text`: Standard line-oriented or NUL-delimited plain text paths.
+  - `json`: Deterministic JSON array of file objects with full metadata attributes.
+  - `jsonl`: Line-delimited JSON (NDJSON) records for streaming pipelines.
+  - `ndjson`: Alias for `jsonl` line-delimited JSON stream.
+  - `yaml`: Clean, readable block-style YAML document.
+  - `ipynb`: Jupyter Notebook (`.ipynb`) format pre-populated with data analysis code cells.
+  - `csv`: RFC 4180 compliant comma-separated values with header row. When consuming CSV in spreadsheet
+    applications, consider passing `--csv-safe` to neutralize spreadsheet formula injection risks.
+  - `csv-table`: Aligned ASCII or Unicode table constructed directly from CSV schema for terminal review.
+  - `tsv`: Tab-separated values optimized for Unix shell pipelines (`awk`, `cut`). Pass `--csv-safe` to
+    neutralize formula injection triggers if importing into spreadsheets.
+  - `markdown` (or `md`): GitHub Flavored Markdown (GFM) column-aligned table with alignment indicators.
+  - `rst`: reStructuredText grid or simple table format compatible with Sphinx `.. include::` directives.
+  - `table`: Rich styled terminal table with colorful badges for tags, sizes, and MIME types.
+  - `tree`: Hierarchical directory tree rendering files within their directory branches.
+  - `xml`: Well-formed hierarchical XML document capturing directories, files, tags, and metadata attributes.
+  - `html`: Semantic, accessible HTML5 document with styled directory tree and hyperlinks.
 
 `--tree / --no-tree` : Render output in a hierarchical directory tree (equivalent to `--format tree`).
 

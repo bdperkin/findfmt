@@ -153,7 +153,7 @@ REFERENCE_SECTIONS: tuple[
                 (
                     "Classification backend or priority chain "
                     '(e.g. ["mime_guess", "infer", "mimetype_detector", "file_format", '
-                    '"tree_magic", "mimetypes", "filetype", "puremagic", "identify"]).'
+                    '"tree_magic", "magika", "mimetypes", "filetype", "puremagic", "identify"]).'
                 ),
             ),
             ("tags", [], "", 'Default classification tags to include (e.g. ["python"]).'),

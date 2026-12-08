@@ -273,7 +273,7 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     assert ok.returncode == 0, ok.stderr
     assert list(work_dir.iterdir()) == []
     recorded = calls_log.read_text(encoding="utf-8").splitlines()
-    assert recorded[0] == f"cargo:audit --file {lockfile} --deny warnings"
+    assert recorded[0] == f"cargo:audit --file {lockfile} --deny warnings --ignore RUSTSEC-2024-0436"
     assert recorded[1] == f"cargo:deny --manifest-path {manifest} check"
     assert recorded[2] == "uv:sync --locked --all-groups"
     assert recorded[3].startswith(

@@ -18,7 +18,7 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
 - `src/findfmt/__init__.py` & `src/findfmt/__main__.py`: Package root exporting the public Python API
   (`FileInfo`, `TraversalConfig`, `find_files`, `classify_file`, `get_formatter`, `is_rust_extension_loaded`,
   `is_rust_backend_active`, `get_active_backend`) and `python -m findfmt` execution entry point.
-- `findfmt_rs/`, `rust-toolchain.toml`, & `src/findfmt/_rust_ext.pyi`: Rust 2024 edition (`>=1.88`) PyO3 crate
+- `findfmt_rs/`, `rust-toolchain.toml`, & `src/findfmt/_rust_ext.pyi`: Rust 2024 edition (`>=1.93`) PyO3 crate
   (`abi3-py311`, `cdylib` + `rlib`) compiled to `findfmt._rust_ext` via `hatch-maturin-build`, paired with
   strict PEP 484 type stubs, `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets
   (`findfmt_rs/fuzz/`), formatting and complexity configurations (`rustfmt.toml`, `clippy.toml`), and Cargo
@@ -52,10 +52,10 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
 - `src/findfmt/classifier.py` & `src/findfmt/classifiers/`: File content inspection, extension/filename
   lookup, magic-byte sniffing, shebang interpreter extraction, `identify`, `mime_guess`, `infer`,
   `mimetype_detector` (`mimetype-detector`), `file_format` (`file-format`), `tree_magic` (`tree_magic_mini`),
-  `mimetypes`, and optional `filetype` / `puremagic` backend priority chains, and Tier 4 custom classifier
-  registration (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`,
-  `magic_rust_backends.py`, `tree_magic_backend.py`, `mimetypes_backend.py`, `filetype_backend.py`,
-  `puremagic_backend.py`, `_puremagic_scan.py`, `_inspection.py`).
+  `magika` (`magika`), `mimetypes`, and optional `filetype` / `puremagic` backend priority chains, and Tier 4
+  custom classifier registration (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`,
+  `magic_rust_backends.py`, `magika_backend.py`, `tree_magic_backend.py`, `mimetypes_backend.py`,
+  `filetype_backend.py`, `puremagic_backend.py`, `_puremagic_scan.py`, `_inspection.py`).
 - `src/findfmt/formatters/`: Pluggable output serializers (`base.py`, `text.py`, `delimited.py`,
   `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`, `xml_formatter.py`, `badges.py`,
   `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`,
@@ -105,7 +105,7 @@ toolchain, strict static analysis, and `pre-commit` hooks.
 
 ### 2.1. Environment Setup, Rust Prerequisites, & Hybrid Builds
 
-Install Python `>=3.11`, `uv`, and a stable Rust `>=1.88` toolchain (`rustup`, `rustfmt`, `clippy`):
+Install Python `>=3.11`, `uv`, and a stable Rust `>=1.93` toolchain (`rustup`, `rustfmt`, `clippy`):
 
 ```bash
 # Provision stable Rust toolchain/components (also pinned via rust-toolchain.toml) and Cargo quality binaries

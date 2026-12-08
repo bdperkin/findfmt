@@ -124,6 +124,10 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
         "mimetype_detector_buffer_rs": "tuple[str, str, list[str]] | None",
         "tree_magic_status_rs": "tuple[str, str | None]",
         "tree_magic_buffer_rs": "tuple[str, list[str]] | None",
+        "magika_status_rs": "str",
+        "magika_buffer_rs": "tuple[str, str, list[str], bool] | None",
+        "magika_path_rs": "tuple[str, str, list[str], bool] | None",
+        "magika_batch_paths_rs": "list[tuple[str, str, list[str], bool] | None]",
         "find_files_rs": "Iterator[FileInfo]",
         "find_files": "Iterator[FileInfo]",
         "classify_file_rs": "FileInfo",
@@ -151,6 +155,10 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
     assert callable(rust_ext.mimetype_detector_buffer_rs)
     assert callable(rust_ext.tree_magic_status_rs)
     assert callable(rust_ext.tree_magic_buffer_rs)
+    assert callable(rust_ext.magika_status_rs)
+    assert callable(rust_ext.magika_buffer_rs)
+    assert callable(rust_ext.magika_path_rs)
+    assert callable(rust_ext.magika_batch_paths_rs)
     assert callable(rust_ext.find_files_rs)
     assert callable(rust_ext.find_files)
     assert callable(rust_ext.classify_file_rs)

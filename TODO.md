@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 310 Closed Issues | 100 Actionable Open Tasks | 29 Active Umbrella Epics **Last audit:**
+> **Tracking:** 312 Closed Issues | 99 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -51,9 +51,9 @@
 > added `#838` in Future Features, completed surgical pre-v1.5 roadmap triage adding `#841`-`#845` and
 > milestone v2.0.0, and released v1.4.4 and closed its milestone; 2026-12-05 closed `#112` and `#113` under
 > `#382` in v1.5.0; 2026-12-06 closed `#114`, `#810`, and `#811` under `#382` in v1.5.0; 2026-12-07 closed
-> `#813` and `#812` under `#382` in v1.5.0, reconciled OpenSSF Scorecard epics `#862`-`#863` and issues
-> `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to `Pre-v1.6`,
-> and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones)
+> `#813`, `#812`, `#814`, and epic `#382` in v1.5.0, reconciled OpenSSF Scorecard epics `#862`-`#863` and
+> issues `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to
+> `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones)
 
 ______________________________________________________________________
 
@@ -954,6 +954,12 @@ Note: Ordered chronologically by completion date.
 - [x] **[#812](https://github.com/bdperkin/findfmt/issues/812)** - feat(classifier): support optional
   file-format and/or mimetype-detector Rust backend for comprehensive magic analysis (Closed: 2026-12-07 via
   PR [#872](https://github.com/bdperkin/findfmt/pull/872))
+- [x] **[#814](https://github.com/bdperkin/findfmt/issues/814)** - feat(classifier): support optional magika
+  Rust backend for AI-powered text and code content detection (Closed: 2026-12-07 via PR
+  [#875](https://github.com/bdperkin/findfmt/pull/875))
+- [x] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
+  Engines & MIME Inspection Backends (Closed: 2026-12-07 via PR
+  [#875](https://github.com/bdperkin/findfmt/pull/875))
 
 ______________________________________________________________________
 
@@ -1578,12 +1584,6 @@ when picking up work.
   Practices Project 15282 from Silver (`7/10`) to Gold (`10/10`) once bus-factor >=2 and two-person review
   `MUST` criteria are satisfied. Blocked by [#866](https://github.com/bdperkin/findfmt/issues/866),
   [#870](https://github.com/bdperkin/findfmt/issues/870).
-- [ ] **[#814](https://github.com/bdperkin/findfmt/issues/814)** - feat(classifier): support optional magika
-  Rust backend for AI-powered text and code content detection *(Epic:
-  [[Epic] Pluggable Content Classification Engines & MIME Inspection Backends](https://github.com/bdperkin/findfmt/issues/382)
-  | Milestone: v1.5.0)* - **Value:** Low | **Effort:** L - **Rationale:** Optional Cargo-feature-gated Tier 3
-  Rust ML backend (`magika`) with lazy session reuse for disambiguating extensionless text and source-code
-  files without bloating default wheels.
 - [ ] **[#297](https://github.com/bdperkin/findfmt/issues/297)** - feat(packaging): evaluate Briefcase desktop
   & system packaging formats (macOS, Windows, Linux) *(Epic:
   [[Epic] Investigate BeeWare Briefcase for Native Standalone Binary & Console Application Distribution](https://github.com/bdperkin/findfmt/issues/301)
@@ -1637,9 +1637,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
-  Engines & MIME Inspection Backends *(Milestone: v1.5.0 | Open sub-issues: 1)* -
-  [#814](https://github.com/bdperkin/findfmt/issues/814)
 - [ ] **[#383](https://github.com/bdperkin/findfmt/issues/383)** - [Epic] Directory Traversal Robustness,
   Symlink Safety & Ignore Rule Parity *(Milestone: v1.5.1 | Open sub-issues: 1)* -
   [#111](https://github.com/bdperkin/findfmt/issues/111)
@@ -1861,7 +1858,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                                           | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                      | 2           |
+| v1.5.0          | Pluggable Content Classification Backends (mimetypes, filetype, puremagic)                                      | 0           |
 | v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 8           |
 | v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout                      | 5           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit               | 7           |

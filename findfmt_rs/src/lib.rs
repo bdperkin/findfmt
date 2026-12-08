@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod classifier;
+mod classifier_batch;
 mod classifier_helpers;
 mod classifier_stages;
 pub mod file_format_backend;
@@ -13,6 +14,7 @@ mod glob_nfa;
 mod glob_u32;
 pub mod header;
 mod ignore_stack;
+pub mod magika_backend;
 pub mod metadata;
 pub mod mime;
 pub mod mimetype_detector_backend;
@@ -29,6 +31,7 @@ pub mod sorting;
 pub mod tags;
 pub mod tree_magic;
 mod walker;
+mod walker_batch;
 mod walker_descent;
 mod walker_filter;
 mod walker_prune;
@@ -103,7 +106,8 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
 ///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
-///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"mimetypes"`, `"mime_guess"`).
+///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"magika"`, `"mimetypes"`,
+///         `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -156,7 +160,8 @@ fn classify_file_rs<'py>(
 ///     `entry`: Optional `os.DirEntry` handle supplying cached directory entry metadata.
 ///     `follow_symlinks`: Whether to dereference symbolic links during stat and header reads.
 ///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
-///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"mimetypes"`, `"mime_guess"`).
+///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"magika"`, `"mimetypes"`,
+///         `"mime_guess"`).
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
@@ -211,7 +216,8 @@ fn classify_file<'py>(
 ///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
 ///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
 ///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
-///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"mimetypes"`, `"mime_guess"`).
+///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"magika"`, `"mimetypes"`,
+///         `"mime_guess"`).
 ///
 /// Returns:
 ///     List of `FileInfo` records that satisfied all active tag and shebang filters.

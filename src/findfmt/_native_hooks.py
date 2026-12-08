@@ -1,4 +1,4 @@
-"""Native PyO3 classifier hook resolution and ContextVar lifetime management (#810-#813)."""
+"""Native PyO3 classifier hook resolution and ContextVar lifetime management (#810-#814)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,12 @@ from findfmt.classifiers.magic_rust_backends import (
     ACTIVE_RUST_MIMETYPE_DETECTOR,
     RustFeatureStatusCode,
     is_puremagic_installed,
+)
+from findfmt.classifiers.magika_backend import (
+    ACTIVE_RUST_MAGIKA_BUFFER,
+    ACTIVE_RUST_MAGIKA_PATH,
+    MagikaTuple,
+    is_python_magika_installed,
 )
 from findfmt.classifiers.mimetypes_backend import ACTIVE_RUST_MIME_GUESS
 from findfmt.classifiers.tree_magic_backend import ACTIVE_RUST_TREE_MAGIC, TreeMagicStatusCode
@@ -29,6 +35,8 @@ if TYPE_CHECKING:
         Callable[[Path | str], tuple[str, str] | None] | None,
         Callable[[bytes], tuple[str, str, list[str]] | None] | None,
         Callable[[bytes], tuple[str, list[str]] | None] | None,
+        Callable[[bytes], MagikaTuple | None] | None,
+        Callable[[Path | str], MagikaTuple | None] | None,
     ]
 
 __all__ = [
@@ -83,7 +91,7 @@ def read_tree_magic_status(rust_ext: object) -> tuple[TreeMagicStatusCode, str |
 
 
 def chain_needs_puremagic_fallback(rust_ext: object, chain: Sequence[str]) -> bool:
-    """Return True when an uncompiled optional Rust magic backend can delegate to ``puremagic``."""
+    """Return True when an uncompiled optional Rust backend can delegate to Python fallback."""
     ff_uncompiled = (
         "file_format" in chain and read_feature_status(rust_ext, "file_format_status_rs") != "active"
     )
@@ -91,7 +99,10 @@ def chain_needs_puremagic_fallback(rust_ext: object, chain: Sequence[str]) -> bo
         "mimetype_detector" in chain
         and read_feature_status(rust_ext, "mimetype_detector_status_rs") != "active"
     )
-    return (ff_uncompiled or md_uncompiled) and is_puremagic_installed()
+    mg_uncompiled = "magika" in chain and read_feature_status(rust_ext, "magika_status_rs") != "active"
+    return ((ff_uncompiled or md_uncompiled) and is_puremagic_installed()) or (
+        mg_uncompiled and is_python_magika_installed()
+    )
 
 
 def _callable_attr(rust_ext: object, attr: str) -> object | None:
@@ -105,6 +116,7 @@ def resolve_native_hooks(rust_ext: object) -> NativeHooks:
     ff_active = read_feature_status(rust_ext, "file_format_status_rs") == "active"
     md_active = read_feature_status(rust_ext, "mimetype_detector_status_rs") == "active"
     tm_active = read_tree_magic_status(rust_ext)[0] == "active"
+    mg_active = read_feature_status(rust_ext, "magika_status_rs") == "active"
     return (
         cast("Callable[[str], str | None] | None", _callable_attr(rust_ext, "guess_mime_rs")),
         cast("Callable[[bytes], tuple[str, str] | None] | None", _callable_attr(rust_ext, "infer_buffer_rs")),
@@ -124,14 +136,25 @@ def resolve_native_hooks(rust_ext: object) -> NativeHooks:
             "Callable[[bytes], tuple[str, list[str]] | None] | None",
             _callable_attr(rust_ext, "tree_magic_buffer_rs") if tm_active else None,
         ),
+        cast(
+            "Callable[[bytes], MagikaTuple | None] | None",
+            _callable_attr(rust_ext, "magika_buffer_rs") if mg_active else None,
+        ),
+        cast(
+            "Callable[[Path | str], MagikaTuple | None] | None",
+            _callable_attr(rust_ext, "magika_path_rs") if mg_active else None,
+        ),
     )
+
+
+_EMPTY_HOOKS: NativeHooks = (None, None, None, None, None, None, None, None)
 
 
 @contextmanager
 def scoped_rust_hooks(native_hooks: NativeHooks | None = None) -> Generator[None]:
     """Bind native classifier hooks across a gateway step."""
-    mime_h, infer_h, ff_buf_h, ff_path_h, md_h, tm_h = (
-        native_hooks if native_hooks is not None else (None, None, None, None, None, None)
+    mime_h, infer_h, ff_buf_h, ff_path_h, md_h, tm_h, mg_buf_h, mg_path_h = (
+        native_hooks if native_hooks is not None else _EMPTY_HOOKS
     )
     mime_tok = ACTIVE_RUST_MIME_GUESS.set(mime_h)
     infer_tok = ACTIVE_RUST_INFER.set(infer_h)
@@ -139,9 +162,13 @@ def scoped_rust_hooks(native_hooks: NativeHooks | None = None) -> Generator[None
     ff_path_tok = ACTIVE_RUST_FILE_FORMAT_PATH.set(ff_path_h)
     md_tok = ACTIVE_RUST_MIMETYPE_DETECTOR.set(md_h)
     tm_tok = ACTIVE_RUST_TREE_MAGIC.set(tm_h)
+    mg_buf_tok = ACTIVE_RUST_MAGIKA_BUFFER.set(mg_buf_h)
+    mg_path_tok = ACTIVE_RUST_MAGIKA_PATH.set(mg_path_h)
     try:
         yield
     finally:
+        ACTIVE_RUST_MAGIKA_PATH.reset(mg_path_tok)
+        ACTIVE_RUST_MAGIKA_BUFFER.reset(mg_buf_tok)
         ACTIVE_RUST_TREE_MAGIC.reset(tm_tok)
         ACTIVE_RUST_MIMETYPE_DETECTOR.reset(md_tok)
         ACTIVE_RUST_FILE_FORMAT_PATH.reset(ff_path_tok)

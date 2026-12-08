@@ -246,7 +246,7 @@ def verify_rust_extension_importable() -> None:
     except ImportError as exc:
         msg = (
             "Sphinx documentation build requires the compiled findfmt._rust_ext PyO3 module. "
-            "Ensure a Rust >=1.88 toolchain is installed and HATCH_MATURIN_DISABLE is unset."
+            "Ensure a Rust >=1.93 toolchain is installed and HATCH_MATURIN_DISABLE is unset."
         )
         raise RuntimeError(msg) from exc
 

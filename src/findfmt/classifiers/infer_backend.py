@@ -16,6 +16,11 @@ from findfmt.classifiers.magic_rust_backends import (
     ACTIVE_RUST_MIMETYPE_DETECTOR,
     is_puremagic_installed,
 )
+from findfmt.classifiers.magika_backend import (
+    ACTIVE_RUST_MAGIKA_BUFFER,
+    ACTIVE_RUST_MAGIKA_PATH,
+    is_python_magika_installed,
+)
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierContext,
@@ -67,6 +72,19 @@ def _is_mimetype_detector_degraded(*, offline: bool) -> bool:
     return ACTIVE_RUST_MIMETYPE_DETECTOR.get() is None and (offline or not is_puremagic_installed())
 
 
+def _is_magika_degraded(*, offline: bool) -> bool:
+    """Return True when standalone ``magika`` has neither native hooks nor online Python ``magika``."""
+    has_native = ACTIVE_RUST_MAGIKA_PATH.get() is not None or ACTIVE_RUST_MAGIKA_BUFFER.get() is not None
+    return not has_native and (offline or not is_python_magika_installed())
+
+
+_STANDALONE_CHECKS: dict[str, Callable[..., bool]] = {
+    "file_format": _is_file_format_degraded,
+    "magika": _is_magika_degraded,
+    "mimetype_detector": _is_mimetype_detector_degraded,
+}
+
+
 def _is_standalone_degraded(stage: str, *, offline: bool) -> bool:
     """Return True when a single-stage optional Rust ``stage`` should fall back to ``identify``."""
     if stage == "infer":
@@ -75,13 +93,8 @@ def _is_standalone_degraded(stage: str, *, offline: bool) -> bool:
     if stage == "tree_magic":
         return ACTIVE_RUST_TREE_MAGIC.get() is None
 
-    if stage == "file_format":
-        return _is_file_format_degraded(offline=offline)
-
-    if stage == "mimetype_detector":
-        return _is_mimetype_detector_degraded(offline=offline)
-
-    return False
+    checker = _STANDALONE_CHECKS.get(stage)
+    return checker(offline=offline) if checker is not None else False
 
 
 def resolve_effective_chain(

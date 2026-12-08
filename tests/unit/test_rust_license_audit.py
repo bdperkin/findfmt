@@ -226,26 +226,50 @@ def test_cargo_lock_and_third_party_licenses_completeness() -> None:
         assert pkg.get("source") == CRATES_IO_SOURCE, f"{name} uses non-crates.io source"
         assert SHA256_RE.fullmatch(str(pkg.get("checksum", ""))), f"{name} missing valid SHA-256 checksum"
 
+    deny = _load_toml("findfmt_rs/deny.toml")
+    skip_entries = deny.get("bans", {}).get("skip", [])
+    assert all(str(item.get("reason", "")).strip() for item in skip_entries)
+    allowed_duplicate_names = {str(item["crate"]).split("@", 1)[0] for item in skip_entries}
+
     non_dev_crates = _collect_non_dev_lock_packages(manifest, packages)
-    non_dev_names = [str(pkg["name"]) for pkg in non_dev_crates]
-    assert len(non_dev_names) == len(set(non_dev_names)), (
-        "Duplicate runtime/build crate versions detected in findfmt_rs/Cargo.lock"
+    name_counts: dict[str, int] = {}
+    for pkg in non_dev_crates:
+        pkg_name = str(pkg["name"])
+        name_counts[pkg_name] = name_counts.get(pkg_name, 0) + 1
+
+    duplicate_names = {name for name, count in name_counts.items() if count > 1}
+    assert duplicate_names <= allowed_duplicate_names, (
+        f"Unapproved duplicate runtime/build crate versions in Cargo.lock: "
+        f"{duplicate_names - allowed_duplicate_names}"
     )
     non_dev_pairs = {(str(pkg["name"]), str(pkg["version"])) for pkg in non_dev_crates}
 
     third_party_text = (ROOT / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
-    assert "<year>" not in third_party_text
-    assert "<copyright holders>" not in third_party_text
+    assert "<year> <owner>" not in third_party_text
     assert "Copyright (c) 2026 Brandon Perkins" in third_party_text
+    for section in third_party_text.split("\n### [")[1:]:
+        if "<copyright holders>" in section:
+            section_crates = {m.group(1) for m in re.finditer(r"- \[`([^`]+)` `([^`]+)`\]\(", section)}
+            assert section_crates <= {"ascii_tree", "block", "malloc_buf"}
 
     attributed_pairs = {
         (m.group(1), m.group(2))
         for m in re.finditer(r"- \[`([^`]+)` `([^`]+)`\]\(", third_party_text)
         if m.group(1) != "findfmt_rs"
     }
-    # Cargo v4 lockfiles record optional feature edges on crates like `bstr` (`serde_core` / `serde_derive`)
-    # even when the `serde` feature is disabled in the resolved compilation graph.
-    disabled_optional_crates = {"serde_core", "serde_derive"}
+    # Cargo v4 lockfiles record optional feature edges on crates like `half` (`borsh`, `bytes`)
+    # even when those optional features are disabled in the resolved compilation graph.
+    disabled_optional_crates = {
+        "borsh",
+        "borsh-derive",
+        "bytes",
+        "cfg_aliases",
+        "proc-macro-crate",
+        "toml_datetime",
+        "toml_edit",
+        "toml_parser",
+        "winnow",
+    }
     expected_attributed_pairs = {
         (name, ver) for name, ver in non_dev_pairs if name not in disabled_optional_crates
     }

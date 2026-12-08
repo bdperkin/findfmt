@@ -2,7 +2,7 @@
 name = "findfmt_rs"
 version = "1.4.4"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.93"
 description = "Native PyO3 acceleration bindings for findfmt file discovery and classification."
 authors = ["Brandon Perkins <bdperkin@gmail.com>"]
 # Canonical MIT license text resides at ../LICENSE (mirrored in pyproject.toml).
@@ -38,11 +38,13 @@ classifier-file-format = [
 ]
 classifier-mimetype-detector = ["dep:mimetype-detector"]
 classifier-tree-magic = ["dep:tree_magic_mini"]
+classifier-magika = ["dep:magika"]
 
 [dependencies]
 file-format = { version = "0.29", optional = true, default-features = false }
 globset = "0.4"
 infer = { version = "0.22", default-features = false, features = ["alloc"] }
+magika = { version = "=2.0.0-rc.1", optional = true, default-features = false }
 mime_guess = "2"
 mimetype-detector = { version = "0.3.14", optional = true, default-features = false }
 pyo3 = { version = "0.30.1", features = ["abi3-py311"] }

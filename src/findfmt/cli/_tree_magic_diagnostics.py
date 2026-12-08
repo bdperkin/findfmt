@@ -1,4 +1,4 @@
-"""Runtime diagnostics and fallback warnings for optional Rust classifier backends (#812, #813)."""
+"""Runtime diagnostics and fallback warnings for optional Rust classifier backends (#812-#814)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,10 @@ from typing import TYPE_CHECKING, Literal
 import typer
 
 from findfmt.classifiers.magic_rust_backends import is_puremagic_installed
+from findfmt.classifiers.magika_backend import is_python_magika_installed
 from findfmt.core import (
     get_file_format_status,
+    get_magika_status,
     get_mimetype_detector_status,
     get_tree_magic_status,
 )
@@ -24,6 +26,7 @@ __all__ = [
     "format_magic_rust_fallback_warnings",
     "format_tree_magic_fallback_warning",
     "get_file_format_status_label",
+    "get_magika_status_label",
     "get_mimetype_detector_status_label",
     "get_tree_magic_status_label",
 ]
@@ -53,6 +56,18 @@ def get_mimetype_detector_status_label() -> str:
     return _format_feature_status_label(get_mimetype_detector_status(), "classifier-mimetype-detector")
 
 
+def get_magika_status_label() -> str:
+    """Return localized runtime availability label for the ``magika`` backend (#814)."""
+    code = get_magika_status()
+    if code == "active":
+        return _("active")
+
+    if is_python_magika_installed():
+        return _("active (Python magika fallback)")
+
+    return _format_feature_status_label(code, "classifier-magika")
+
+
 def get_tree_magic_status_label() -> str:
     """Return localized runtime availability label for the ``tree_magic`` backend (#813)."""
     code, db_path = get_tree_magic_status()
@@ -67,19 +82,25 @@ def get_tree_magic_status_label() -> str:
 
 
 def format_magic_rust_fallback_warnings(classifiers: Sequence[str]) -> list[str]:
-    """Format localized stderr warnings when ``file_format`` / ``mimetype_detector`` degrade (#812)."""
+    """Format localized stderr warnings when optional Cargo-gated backends degrade (#812, #814)."""
     specs = (
-        ("file_format", "classifier-file-format", get_file_format_status),
-        ("mimetype_detector", "classifier-mimetype-detector", get_mimetype_detector_status),
+        ("file_format", "classifier-file-format", get_file_format_status, is_puremagic_installed),
+        (
+            "mimetype_detector",
+            "classifier-mimetype-detector",
+            get_mimetype_detector_status,
+            is_puremagic_installed,
+        ),
+        ("magika", "classifier-magika", get_magika_status, is_python_magika_installed),
     )
     warnings: list[str] = []
     chain_tuple = tuple(classifiers)
-    for backend, cargo_feature, status_fn in specs:
+    for backend, cargo_feature, status_fn, has_py_fallback in specs:
         if backend not in chain_tuple:
             continue
 
         code = status_fn()
-        if code == "active" or is_puremagic_installed():
+        if code == "active" or has_py_fallback():
             continue
 
         reason = (
