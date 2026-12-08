@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./tools/workflows/verify_release_tag.sh "$RELEASE_TAG"
       - name: Install Rust Quality Tools
-        uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e  # v2.90.10
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83  # v2.90.11
         with:
           tool: cargo-deny,cargo-machete
       - name: Install dependencies
@@ -116,7 +116,7 @@ jobs:
           path: dist
       - name: Create GitHub Release
         # zizmor: ignore[superfluous-actions] -- declarative release creation and asset upload
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           body: ${{ needs.build-distributions.outputs.release_body }}
           files: dist/*
@@ -211,7 +211,7 @@ jobs:
           exit-code: '1'
           cache-dir: ${{ runner.temp }}/trivy-cache
           trivyignores: .trivyignore.yaml
-          version: v0.76.2
+          version: v0.77.0
       - name: Log in to GitHub Container Registry (GHCR)
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
@@ -240,7 +240,7 @@ jobs:
           output: ${{ runner.temp }}/findfmt-image.cdx.json
           cache-dir: ${{ runner.temp }}/trivy-cache
           trivyignores: .trivyignore.yaml
-          version: v0.76.2
+          version: v0.77.0
       - name: Verify Container CycloneDX SBOM
         run: >-
           python3 -m tools.workflows.verify_cyclonedx_sbom "$RUNNER_TEMP/findfmt-image.cdx.json"
