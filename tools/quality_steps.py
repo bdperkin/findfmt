@@ -115,7 +115,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "pyproject-fmt==2.31.3",
+            "pyproject-fmt==2.31.4",
             "pyproject-fmt",
             "--check",
             "--max-supported-python",
@@ -208,11 +208,11 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "DjLint Jinja Format Check",
-        ("uvx", "--from", "djlint==1.54.2", "djlint", "--profile=jinja", "--check", "docs/source/_templates"),
+        ("uvx", "--from", "djlint==1.54.5", "djlint", "--profile=jinja", "--check", "docs/source/_templates"),
     ),
     (
         "DjLint Jinja Linter",
-        ("uvx", "--from", "djlint==1.54.2", "djlint", "--profile=jinja", "--lint", "docs/source/_templates"),
+        ("uvx", "--from", "djlint==1.54.5", "djlint", "--profile=jinja", "--lint", "docs/source/_templates"),
     ),
     ("Markdown Format Check", ("uv", "run", "mdformat", "--check", *MARKDOWN_TARGETS)),
     (
@@ -234,7 +234,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "--python",
             ">=3.11,<3.15",
             "--from",
-            "semgrep==1.187.0",
+            "semgrep==1.188.0",
             "semgrep",
             "--config",
             ".semgrep.yml",

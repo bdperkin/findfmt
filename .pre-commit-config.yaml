@@ -139,7 +139,7 @@ repos:
 
   # Audit Python package metadata completeness and PyPI compliance score
   - repo: https://github.com/regebro/pyroma
-    rev: 5.1b1
+    rev: 5.0.1
     hooks:
       - id: pyroma
         args:
@@ -192,7 +192,7 @@ repos:
 
   # Astral ty static Python type checker across src/, tools/, and tests/
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.3.0
+    rev: v1.2.0
     hooks:
       - id: ty
         name: ty (Python static type check)
@@ -247,7 +247,7 @@ repos:
 
   # Detect cross-file duplicate Python code blocks (Pylint R0801 similarities only)
   - repo: https://github.com/pylint-dev/pylint
-    rev: v4.2.0b1
+    rev: v4.1.5
     hooks:
       - id: pylint
         name: pylint (duplicate code)
@@ -430,7 +430,7 @@ repos:
 
   # Static analysis linter for POSIX/Bash shell scripts (prebuilt Python wheel)
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1-1
+    rev: v0.11.0.1
     hooks:
       - id: shellcheck
         name: shellcheck (shell static analysis)
@@ -526,7 +526,7 @@ repos:
       - id: vale
         alias: vale-sync
         name: vale-sync (download prose styles & grammars)
-        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.29.0 vale "$@"' --
+        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.30.0 vale "$@"' --
         stages:  # Manual bootstrap for gitignored .github/styles/Google & grammar assets
           - manual
         pass_filenames: false
