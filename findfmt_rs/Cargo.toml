@@ -1,6 +1,6 @@
 [package]
 name = "findfmt_rs"
-version = "1.4.4"
+version = "1.5.0"
 edition = "2024"
 rust-version = "1.93"
 description = "Native PyO3 acceleration bindings for findfmt file discovery and classification."
