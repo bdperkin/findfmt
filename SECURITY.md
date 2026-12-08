@@ -155,7 +155,9 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   findings to GitHub Code Scanning and verifying CycloneDX SBOM discovery
   (`tools/workflows/verify_cyclonedx_sbom.py`). Any temporary CVE suppression in `.trivyignore.yaml` must
   specify an explicit `expired_at: YYYY-MM-DD` review deadline (`exp:` in plain `.trivyignore` syntax) and a
-  `statement:` rationale.
+  `statement:` rationale; similarly, any scoped Rust advisory exception in `findfmt_rs/osv-scanner.toml` must
+  specify an unquoted TOML `effectiveUntil` review date and `reason` rationale synchronized with
+  `tools/workflows/ci_security_audit.sh`.
 
 #### 3.4.2. Absence of Dangerous Shell Executions
 

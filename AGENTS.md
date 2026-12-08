@@ -22,7 +22,7 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   (`abi3-py311`, `cdylib` + `rlib`) compiled to `findfmt._rust_ext` via `hatch-maturin-build`, paired with
   strict PEP 484 type stubs, `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets
   (`findfmt_rs/fuzz/`), formatting and complexity configurations (`rustfmt.toml`, `clippy.toml`), and Cargo
-  license and supply chain configuration files (`deny.toml`, `about.toml`).
+  license and supply chain configuration files (`deny.toml`, `about.toml`, `osv-scanner.toml`).
 - `src/findfmt/core.py`, `src/findfmt/_native_hooks.py`, & `src/findfmt/_fallback.py`: Unified runtime
   dispatch gateway, native classifier hook lifetime management, and pure-Python fallback module. Honors
   `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException` cleanly to the
