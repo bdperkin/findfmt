@@ -22,6 +22,7 @@ on:
       - findfmt_rs/Cargo.toml
       - findfmt_rs/deny.toml
       - findfmt_rs/fuzz/**
+      - findfmt_rs/osv-scanner.toml
       - pyproject.toml
       - rust-toolchain.toml
       - tests/fuzz/**

@@ -87,6 +87,7 @@ def test_rust_toml_targets_and_pre_commit_taplo_scope() -> None:
         "findfmt_rs/Cargo.toml",
         "findfmt_rs/clippy.toml",
         "findfmt_rs/deny.toml",
+        "findfmt_rs/osv-scanner.toml",
         "findfmt_rs/rustfmt.toml",
     )
     assert set(expected_toml_paths) <= set(RUST_TOML_FILES)

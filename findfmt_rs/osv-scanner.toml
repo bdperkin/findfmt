@@ -1,0 +1,15 @@
+# OSV-Scanner / OpenSSF Scorecard advisory exception configuration for findfmt_rs (#876).
+# https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id
+#
+# Every `[[IgnoredVulns]]` entry MUST define an unquoted TOML `effectiveUntil` review date
+# (YYYY-MM-DD, <= 1 year ahead) and a `reason` rationale, and stay 1:1 synchronized with
+# `cargo audit --ignore` flags in `tools/workflows/ci_security_audit.sh`.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+effectiveUntil = 2027-06-08
+reason = """
+paste 1.0.15 (informational unmaintained proc-macro notice, zero CVEs) enters Cargo.lock only via
+non-default classifier-magika's macOS target edge (magika-tract-runtime -> tract-metal -> metal);
+excluded from default wheels and unused at runtime (findfmt_rs pins magika::Backend::Cpu).
+"""

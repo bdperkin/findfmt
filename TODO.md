@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 312 Closed Issues | 99 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 313 Closed Issues | 99 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -53,7 +53,8 @@
 > `#382` in v1.5.0; 2026-12-06 closed `#114`, `#810`, and `#811` under `#382` in v1.5.0; 2026-12-07 closed
 > `#813`, `#812`, `#814`, and epic `#382` in v1.5.0, reconciled OpenSSF Scorecard epics `#862`-`#863` and
 > issues `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to
-> `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones)
+> `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones;
+> 2026-12-08 added and closed `#876` under `#862` in v1.5.1)
 
 ______________________________________________________________________
 
@@ -960,6 +961,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
   Engines & MIME Inspection Backends (Closed: 2026-12-07 via PR
   [#875](https://github.com/bdperkin/findfmt/pull/875))
+- [x] **[#876](https://github.com/bdperkin/findfmt/issues/876)** - sec(scorecard): scope time-bounded
+  osv-scanner.toml ignore for transitive macOS paste advisory (RUSTSEC-2024-0436) (Closed: 2026-12-08 via PR
+  [#877](https://github.com/bdperkin/findfmt/pull/877))
 
 ______________________________________________________________________
 
