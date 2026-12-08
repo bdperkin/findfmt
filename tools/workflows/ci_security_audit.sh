@@ -27,7 +27,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-"$cargo_bin" audit --file "$cargo_lock" --deny warnings
+# RUSTSEC-2024-0436 (`paste` 1.0.15 unmaintained informational notice) is recorded in
+# `Cargo.lock` only via non-default `classifier-magika`'s macOS target edge (`magika-tract-runtime
+# -> tract-metal -> metal`); it is absent from default builds and unused at runtime (`findfmt_rs`
+# pins `Backend::Cpu`) (#814).
+"$cargo_bin" audit --file "$cargo_lock" --deny warnings --ignore RUSTSEC-2024-0436
 "$cargo_bin" deny --manifest-path "$cargo_manifest" check
 
 # Verify SHA-256 distribution digests against uv.lock before offline pip-audit collection.
