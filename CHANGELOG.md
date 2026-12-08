@@ -7,6 +7,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-08
+
+### Features
+
+- *(classifier)* Add pluggable multi-tier content classification architecture
+  (`--classifier <BACKEND[,BACKEND...]>`, `FINDFMT_CLASSIFIER`, `[findfmt].classifier`, `ClassifierBackend`,
+  `CustomClassifier`, `ClassifierContext`, `ClassificationOutcome`, `register_classifier()`,
+  `unregister_classifier()`, `normalize_classifier_chain()`, and `findfmt --diagnostics` backend reporting)
+  supporting ordered priority chains across native Rust and pure-Python engines (`#382`, `#112`–`#114`,
+  `#810`–`#814`, `#852`–`#855`, `#857`, `#861`, `#872`, `#875`).
+- *(classifier,python)* Add built-in stdlib `mimetypes` extension lookup (`#112`, `#852`) and optional
+  pure-Python `filetype` (`pip install 'findfmt[filetype]'`, `#113`, `#853`) and `puremagic`
+  (`pip install 'findfmt[puremagic]'`, bounded ZIP and OOXML central-directory container inspection, `#114`,
+  `#854`) classification backends with localized fallback diagnostics when optional extras are absent.
+- *(classifier,rust)* Add compiled-in `mime_guess` (`#810`, `#855`) and `infer` (`#811`, `#857`) GIL-released
+  Rust backends alongside opt-in Cargo-feature backends for `file-format` (`classifier-file-format`) and
+  `mimetype-detector` (`classifier-mimetype-detector`, `#812`, `#872`), `tree_magic_mini`
+  (`classifier-tree-magic`, `freedesktop.org` `shared-mime-info` subclass hierarchy DAG resolution, `#813`,
+  `#861`), and `magika` (`classifier-magika`, pure-Rust `tract` CPU neural text and source-code inference with
+  pooled session batching across `classify_batch_rs`, `#814`, `#875`).
+
+### Security
+
+- *(scorecard,rust)* Add a time-bounded `findfmt_rs/osv-scanner.toml` unmaintained-crate exception for
+  transitive `paste` `1.0.15` (`RUSTSEC-2024-0436`, unused behind `classifier-magika`) and enforce
+  `osv-scanner` configuration validation in CI (`#876`, `#877`), resolving OpenSSF Scorecard Code Scanning
+  Alert `#80`.
+
+### Changed
+
+- *(deps,ci)* Raise `findfmt_rs` MSRV to `rust-version = "1.93"`, expand `THIRD_PARTY_LICENSES.md`
+  (`cargo-deny` and `cargo-about` permissive policy parity), rebalance pre-`v1.6` roadmap milestones in
+  `TODO.md`, and update GitHub Actions (`trivy` `v0.77.0`, `codeql-action` `v4.39.5`, `action-gh-release`
+  `v3.0.5`, `taiki-e/install-action` `v2.90.11`), Python development dependencies (`ty` `v1.2.0`, `docutils`
+  `0.23.1`), and `pre-commit` hooks (`pyproject-fmt` `v2.31.4`, `uv-pre-commit` `0.13.13`, `djLint` `v1.54.5`,
+  `pre-commit-shfmt` `v3.15.0-1`, `semgrep` `v1.188.0`, `vale` `v3.30.0`) (`#851`, `#858`, `#859`, `#873`,
+  `#874`, `#875`).
+
 ## [1.4.4] - 2026-12-04
 
 ### Security
@@ -1029,4 +1067,5 @@ future 1.x releases.
 [1.4.2]: https://github.com/bdperkin/findfmt/compare/v1.4.1...v1.4.2
 [1.4.3]: https://github.com/bdperkin/findfmt/compare/v1.4.2...v1.4.3
 [1.4.4]: https://github.com/bdperkin/findfmt/compare/v1.4.3...v1.4.4
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.4.4...HEAD
+[1.5.0]: https://github.com/bdperkin/findfmt/compare/v1.4.4...v1.5.0
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.0...HEAD
