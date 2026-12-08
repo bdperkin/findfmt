@@ -180,11 +180,19 @@ class InspectionState:
         if opened_stat is None:
             return
 
+        identity_changed = self._did_identity_change(opened_stat)
+        if identity_changed:
+            self._refresh_opened_metadata(opened_stat)
+            self.header_complete = False
+        elif (
+            self.buffer is not None
+            and len(self.buffer) > len(buf)
+            and (self.header_complete or self.header_max_bytes >= limit)
+        ):
+            return
+
         self.buffer = buf
         self.header_max_bytes = limit
-        if self._did_identity_change(opened_stat):
-            self._refresh_opened_metadata(opened_stat)
-
         if not stat.S_ISREG(opened_stat.st_mode) or len(buf) < limit:
             self.header_complete = True
 

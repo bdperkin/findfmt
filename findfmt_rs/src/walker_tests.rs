@@ -319,5 +319,32 @@ fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn st
         &mut mime_memo,
         &mut pevs,
     ));
+
+    let swapped_entry = tmp.join("swapped_to_dir.py");
+    fs::create_dir(&swapped_entry)?;
+    let mut excl_cfg = base_walk_cfg();
+    excl_cfg.matcher =
+        PatternMatcher::try_new_for_unicode(&[], &["swapped_to_dir.py/".into()], false, false, 16)
+            .unwrap_or_default();
+    let mut toctou_state = ActiveRootState {
+        base_root: tmp.clone(),
+        prefix: None,
+        root_dev: None,
+        visited_dirs: HashSet::new(),
+        accumulated_sizes: None,
+        prune_memo: HashMap::new(),
+        stack: Vec::new(),
+        pending_batch: Some(crate::walker_step::CandidateBatch {
+            targets: VecDeque::from([(swapped_entry, false)]),
+            active_prune: None,
+            specs: Arc::clone(&specs),
+            depth: 0,
+            inherited_match: false,
+        }),
+        pending_subdir_prune: None,
+    };
+    let mut excl_evs = Vec::new();
+    drain_candidate_batch(&excl_cfg, reg, &mut toctou_state, &mut excl_evs, 4);
+    assert!(excl_evs.is_empty());
     Ok(())
 }

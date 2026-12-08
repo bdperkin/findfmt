@@ -85,7 +85,7 @@ docker build -t findfmt .
 
 ### 1.6. Source Installation
 
-For local development or building from a Git checkout (requires a stable Rust `>=1.88` toolchain by default;
+For local development or building from a Git checkout (requires a stable Rust `>=1.93` toolchain by default;
 set `HATCH_MATURIN_DISABLE=1` on hosts with a prebuilt `maturin` PEP 517 wheel to skip `findfmt_rs` Cargo
 compilation, such as `HATCH_MATURIN_DISABLE=1 uv build --wheel`, whereas platforms without a `maturin` wheel
 such as FreeBSD can install the published `py3-none-any.whl` directly via `pip install findfmt`):

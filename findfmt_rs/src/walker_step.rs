@@ -7,8 +7,9 @@ use std::sync::Arc;
 use crate::classifier::classify_chain_nogil;
 use crate::gitignore::GitignoreMatcher;
 use crate::ignore_stack::load_child_specs;
-use crate::patterns::{can_skip_entry_by_tags, tag_prefilter_requirements};
+use crate::patterns::can_skip_entry_by_tags;
 use crate::tags::TagRegistry;
+use crate::walker_batch::drain_file_candidate_batch;
 use crate::walker_filter::{
     build_raw_classify_input, executable_hint_for_skip, filter_entry_nogil, is_valid_descent_dir,
     resolve_relative_pathbuf, should_skip_dir,
@@ -148,7 +149,7 @@ pub(crate) fn enter_directory_state(
 }
 
 enum BatchStep {
-    Ready(PathBuf, bool),
+    Ready(PathBuf),
     Skip,
     PauseOrDone,
 }
@@ -169,7 +170,7 @@ fn next_batch_candidate(
             &mut state.prune_memo,
             events,
         ) {
-            PrunePoll::Matched => BatchStep::Ready(cand.0, cand.1),
+            PrunePoll::Matched => BatchStep::Ready(cand.0),
             PrunePoll::Empty => BatchStep::Skip,
             PrunePoll::YieldedError => {
                 batch.active_prune = Some((cand, search));
@@ -181,8 +182,8 @@ fn next_batch_candidate(
     let Some(cand) = batch.targets.pop_front() else {
         return BatchStep::PauseOrDone;
     };
-    if !config.scope.dirs_only || !config.bounds.prune_empty {
-        return BatchStep::Ready(cand.0, cand.1);
+    if !config.bounds.prune_empty {
+        return BatchStep::Ready(cand.0);
     }
     if !is_valid_descent_dir(&cand.0, config.scope.follow_symlinks) {
         return BatchStep::Skip;
@@ -201,7 +202,7 @@ fn next_batch_candidate(
         &mut state.prune_memo,
         events,
     ) {
-        PrunePoll::Matched => BatchStep::Ready(cand.0, cand.1),
+        PrunePoll::Matched => BatchStep::Ready(cand.0),
         PrunePoll::Empty => BatchStep::Skip,
         PrunePoll::YieldedError => {
             batch.active_prune = Some((cand, search));
@@ -210,7 +211,7 @@ fn next_batch_candidate(
     }
 }
 
-fn passes_file_prefilter(
+pub(crate) fn passes_file_prefilter(
     cand_path: &Path,
     rel_pb: &Path,
     is_symlink: bool,
@@ -266,36 +267,21 @@ pub(crate) fn drain_candidate_batch(
     let Some(mut batch) = state.pending_batch.take() else {
         return;
     };
-    let prefilter = if config.is_default_identify_only() {
-        tag_prefilter_requirements(&config.filter)
-    } else {
-        (false, false, false)
-    };
+    if !config.scope.dirs_only {
+        state.pending_batch =
+            drain_file_candidate_batch(batch, config, registry, state, events, cap);
+        return;
+    }
 
     while events.len() < cap {
-        let (cand_path, is_symlink) =
-            match next_batch_candidate(&mut batch, config, registry, state, events) {
-                BatchStep::Ready(p, sym) => (p, sym),
-                BatchStep::Skip => continue,
-                BatchStep::PauseOrDone => break,
-            };
+        let cand_path = match next_batch_candidate(&mut batch, config, registry, state, events) {
+            BatchStep::Ready(p) => p,
+            BatchStep::Skip => continue,
+            BatchStep::PauseOrDone => break,
+        };
 
         let rel_pb =
             resolve_relative_pathbuf(&cand_path, &state.base_root, state.prefix.as_deref());
-        if !config.scope.dirs_only
-            && !passes_file_prefilter(
-                &cand_path,
-                &rel_pb,
-                is_symlink,
-                batch.inherited_match,
-                prefilter,
-                config,
-                registry,
-            )
-        {
-            continue;
-        }
-
         let accum = state
             .accumulated_sizes
             .as_ref()
@@ -329,7 +315,7 @@ pub(crate) fn drain_candidate_batch(
             filename: raw_in.filename,
             root_path: state.base_root.clone(),
             prefix: state.prefix.clone(),
-            has_entry: !config.scope.dirs_only,
+            has_entry: false,
             follow_symlinks: config.scope.follow_symlinks,
             #[cfg(not(unix))]
             inherited_match: batch.inherited_match,

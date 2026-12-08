@@ -95,10 +95,12 @@ component_management:
       name: rs_classifier
       paths:
         - findfmt_rs/src/classifier.rs
+        - findfmt_rs/src/classifier_batch.rs
         - findfmt_rs/src/classifier_helpers.rs
         - findfmt_rs/src/classifier_stages.rs
         - findfmt_rs/src/file_format_backend.rs
         - findfmt_rs/src/header.rs
+        - findfmt_rs/src/magika_backend.rs
         - findfmt_rs/src/metadata.rs
         - findfmt_rs/src/mime.rs
         - findfmt_rs/src/mimetype_detector_backend.rs
@@ -132,6 +134,7 @@ component_management:
         - findfmt_rs/src/py_walker_root.rs
         - findfmt_rs/src/sorting.rs
         - findfmt_rs/src/walker.rs
+        - findfmt_rs/src/walker_batch.rs
         - findfmt_rs/src/walker_descent.rs
         - findfmt_rs/src/walker_filter.rs
         - findfmt_rs/src/walker_prune.rs

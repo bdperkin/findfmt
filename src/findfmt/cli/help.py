@@ -124,8 +124,8 @@ HELP_EXCLUDE_TAGS = _("Tag or comma-separated tags to exclude.")
 HELP_ALL_TAGS = _("Require matching files to have ALL specified tags rather than ANY tag.")
 HELP_CLASSIFIER = _(
     "Classification backend or comma-separated priority chain (e.g. 'identify', 'mime_guess', "
-    "'infer', 'mimetype_detector', 'file_format', 'tree_magic', 'mimetypes', 'filetype', "
-    "'puremagic', 'mime_guess,infer,identify').",
+    "'infer', 'mimetype_detector', 'file_format', 'tree_magic', 'magika', 'mimetypes', "
+    "'filetype', 'puremagic', 'mime_guess,infer,identify').",
 )
 HELP_SHEBANG = _("Filter files whose shebang contains this interpreter or pattern.")
 HELP_NO_IGNORE = _("Do not respect .gitignore rules during traversal.")

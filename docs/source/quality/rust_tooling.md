@@ -15,7 +15,7 @@ and `suppression_auditor.py`), the project evaluated 11 Rust tooling candidates 
 
 1. **Signal-to-Noise Ratio**: Does the check catch real defects, visibility leaks, complexity spikes, or dead
    dependencies without noisy false positives on `PyO3` `cdylib` bindings?
-2. **Toolchain Requirements**: Does the check run on stable Rust (`channel = "stable"`, `MSRV` `1.88`), or
+2. **Toolchain Requirements**: Does the check run on stable Rust (`channel = "stable"`, `MSRV` `1.93`), or
    does it require a nightly compiler?
 3. **CI & Local Speed**: Can contributors run the check locally inside `pre-commit` or
    `tools/verify_quality.py` and in CI via prebuilt binaries (`taiki-e/install-action`) without compiling
@@ -29,7 +29,7 @@ ______________________________________________________________________
 
 | Candidate                             | Toolchain & Speed                                   | Config Surface                          | Decision                                                  | Rationale                                                                                                                                                                            |
 | :------------------------------------ | :-------------------------------------------------- | :-------------------------------------- | :-------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`rustup` & `cargo`**                | Stable (`MSRV` `1.88`), `0s`                        | `rust-toolchain.toml`, `Cargo.toml`     | **Adopt**                                                 | Pins `stable` (`rustfmt`, `clippy`, `llvm-tools-preview`) while preserving `rust-version = "1.88"`.                                                                                  |
+| **`rustup` & `cargo`**                | Stable (`MSRV` `1.93`), `0s`                        | `rust-toolchain.toml`, `Cargo.toml`     | **Adopt**                                                 | Pins `stable` (`rustfmt`, `clippy`, `llvm-tools-preview`) while preserving `rust-version = "1.93"`.                                                                                  |
 | **`rustfmt` (`cargo fmt`)**           | Stable (`style_edition = "2024"`), `< 0.2s`         | `findfmt_rs/rustfmt.toml`               | **Adopt (stable) / Skip (nightly)**                       | Enforces `max_width = 100`, `reorder_imports`, and `2024` vertical trailing commas; skips nightly `imports_granularity`.                                                             |
 | **`rustc` unused & visibility**       | Stable, bundled with `cargo check`                  | `findfmt_rs/Cargo.toml`                 | **Adopt**                                                 | Denies `unused`, `unused_qualifications`, `unreachable_pub`, and `unsafe_code` in `[lints.rust]`.                                                                                    |
 | **`rustc` `missing_docs`**            | Stable, bundled with `cargo check`                  | `findfmt_rs/Cargo.toml`                 | **Adopt**                                                 | Sets `missing_docs = "deny"` on public crate items, matching `interrogate` `100%` docstring coverage.                                                                                |

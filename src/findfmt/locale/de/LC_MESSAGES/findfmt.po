@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-07 12:10-0500\n"
+"POT-Creation-Date: 2026-12-07 19:18-0500\n"
 "PO-Revision-Date: 2026-11-09 06:15-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: de\n"
@@ -145,39 +145,44 @@ msgstr "PB"
 msgid "EB"
 msgstr "EB"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:38
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:63
 msgid "active"
 msgstr "aktiv"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
 #, python-brace-format
 msgid "not compiled (enable Cargo feature '{feature}')"
 msgstr "nicht kompiliert (Cargo-Feature '{feature}' aktivieren)"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:43
+#: src/findfmt/cli/_tree_magic_diagnostics.py:46
 msgid "disabled (native extension inactive)"
 msgstr "deaktiviert (native Erweiterung inaktiv)"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:61
+#: src/findfmt/cli/_tree_magic_diagnostics.py:66
+msgid "active (Python magika fallback)"
+msgstr "aktiv (Python-magika-Rückfall)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:76
 #, python-brace-format
 msgid "active ({path})"
 msgstr "aktiv ({path})"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:64
+#: src/findfmt/cli/_tree_magic_diagnostics.py:79
 msgid "missing host shared-mime-info database"
 msgstr "Host-Datenbank shared-mime-info fehlt"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:86
+#: src/findfmt/cli/_tree_magic_diagnostics.py:107
 #, python-brace-format
 msgid "Cargo feature '{feature}' is not compiled in"
 msgstr "Cargo-Feature '{feature}' ist nicht einkompiliert"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:88
-#: src/findfmt/cli/_tree_magic_diagnostics.py:119
+#: src/findfmt/cli/_tree_magic_diagnostics.py:109
+#: src/findfmt/cli/_tree_magic_diagnostics.py:140
 msgid "native Rust extension is inactive"
 msgstr "native Rust-Erweiterung ist inaktiv"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:93
+#: src/findfmt/cli/_tree_magic_diagnostics.py:114
 #, python-brace-format
 msgid ""
 "Warning: classifier '{backend}' unavailable ({reason}); falling back to "
@@ -186,7 +191,7 @@ msgstr ""
 "Warnung: Klassifizierer '{backend}' nicht verfügbar ({reason}); Rückfall "
 "auf 'identify'."
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:99
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
 #, python-brace-format
 msgid ""
 "Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
@@ -195,15 +200,15 @@ msgstr ""
 "Warnung: Klassifizierer '{backend}' nicht verfügbar ({reason}); fahre mit"
 " dem nächsten Klassifizierer in der Kette fort."
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:117
+#: src/findfmt/cli/_tree_magic_diagnostics.py:138
 msgid "no host FreeDesktop shared-mime-info database found"
 msgstr "keine FreeDesktop-Datenbank shared-mime-info auf dem Host gefunden"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:118
+#: src/findfmt/cli/_tree_magic_diagnostics.py:139
 msgid "Cargo feature 'classifier-tree-magic' is not compiled in"
 msgstr "Cargo-Feature 'classifier-tree-magic' ist nicht einkompiliert"
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:145
 #, python-brace-format
 msgid ""
 "Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
@@ -212,7 +217,7 @@ msgstr ""
 "Warnung: Klassifizierer 'tree_magic' nicht verfügbar ({reason}); Rückfall"
 " auf 'identify'."
 
-#: src/findfmt/cli/_tree_magic_diagnostics.py:128
+#: src/findfmt/cli/_tree_magic_diagnostics.py:149
 #, python-brace-format
 msgid ""
 "Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
@@ -333,38 +338,38 @@ msgstr ""
 msgid "Active configuration: {path}"
 msgstr "Aktive Konfiguration: {path}"
 
-#: src/findfmt/cli/diagnostics.py:49 src/findfmt/cli/diagnostics.py:54
+#: src/findfmt/cli/diagnostics.py:50 src/findfmt/cli/diagnostics.py:55
 msgid "I/O error"
 msgstr "E/A-Fehler"
 
-#: src/findfmt/cli/diagnostics.py:60
+#: src/findfmt/cli/diagnostics.py:61
 msgid "<unknown>"
 msgstr "<unbekannt>"
 
-#: src/findfmt/cli/diagnostics.py:63
+#: src/findfmt/cli/diagnostics.py:64
 #, python-brace-format
 msgid "findfmt: cannot open '{path}': {reason}"
 msgstr "findfmt: '{path}' kann nicht geöffnet werden: {reason}"
 
-#: src/findfmt/cli/diagnostics.py:77
+#: src/findfmt/cli/diagnostics.py:78
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
-#: src/findfmt/cli/diagnostics.py:123
+#: src/findfmt/cli/diagnostics.py:124
 msgid "not installed"
 msgstr "nicht installiert"
 
-#: src/findfmt/cli/diagnostics.py:129
+#: src/findfmt/cli/diagnostics.py:130
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "erfordert Python >={min_python}"
 
-#: src/findfmt/cli/diagnostics.py:156
+#: src/findfmt/cli/diagnostics.py:158
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/findfmt/cli/diagnostics.py:167
+#: src/findfmt/cli/diagnostics.py:169
 msgid "none"
 msgstr "keine"
 
@@ -507,12 +512,12 @@ msgstr ""
 msgid ""
 "Classification backend or comma-separated priority chain (e.g. "
 "'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
-"'tree_magic', 'mimetypes', 'filetype', 'puremagic', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
 "'mime_guess,infer,identify')."
 msgstr ""
 "Klassifizierungs-Backend oder kommagetrennte Prioritätskette (z. B. "
 "'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
-"'tree_magic', 'mimetypes', 'filetype', 'puremagic', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
 "'mime_guess,infer,identify')."
 
 #: src/findfmt/cli/help.py:130

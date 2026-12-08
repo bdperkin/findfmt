@@ -150,6 +150,7 @@ def test_puremagic_cli_traversal_offline_and_rust_bridge_routing(
                 "file_format",
                 "identify",
                 "infer",
+                "magika",
                 "mime_guess",
                 "mimetype_detector",
                 "mimetypes",

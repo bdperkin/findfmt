@@ -26,7 +26,7 @@ runtime dispatch, and pure-Python fallback across four explicit layers:
 
 | Component                       | Path                                                                  | Responsibility                                                                                                                                                   |
 | :------------------------------ | :-------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **PyO3 Native Crate**           | `findfmt_rs/` (`Cargo.toml`, `src/lib.rs`, `deny.toml`, `about.toml`) | Rust 2024 edition (`>=1.88`) library (`cdylib` + `rlib`) compiled to `findfmt._rust_ext` with PyO3 `abi3-py311` stable ABI compatibility across Python `3.11+`.  |
+| **PyO3 Native Crate**           | `findfmt_rs/` (`Cargo.toml`, `src/lib.rs`, `deny.toml`, `about.toml`) | Rust 2024 edition (`>=1.93`) library (`cdylib` + `rlib`) compiled to `findfmt._rust_ext` with PyO3 `abi3-py311` stable ABI compatibility across Python `3.11+`.  |
 | **PEP 484 Type Stub**           | `src/findfmt/_rust_ext.pyi`                                           | Declares static call signatures for symbols exported by `findfmt._rust_ext` so `ty` verifies Python-to-Rust call sites without runtime introspection.            |
 | **Runtime Dispatch Gateway**    | `src/findfmt/core.py`                                                 | Loads `findfmt._rust_ext` (unless disabled via `FINDFMT_NO_EXTENSIONS`), inspects usable entrypoints, and wraps calls in `pyo3_runtime.PanicException` recovery. |
 | **Pure-Python Fallback Engine** | `src/findfmt/_fallback.py`                                            | Re-exports pure-Python `find_files` (`src/findfmt/traversal/engine.py`) and `classify_file` (`src/findfmt/classifier.py`) with 100% behavioral parity.           |
@@ -107,7 +107,7 @@ ______________________________________________________________________
 
 ## 4. Local Developer Setup & Debugging Runbook
 
-Install `uv` alongside a stable Rust `>=1.88` toolchain via [`rustup`](https://rustup.rs/):
+Install `uv` alongside a stable Rust `>=1.93` toolchain via [`rustup`](https://rustup.rs/):
 
 ```bash
 # Install Rust stable toolchain and static analysis components
@@ -117,14 +117,15 @@ rustup component add rustfmt clippy
 # Sync Python dependency groups and compile the editable findfmt._rust_ext module
 uv sync --all-groups
 
-# Fast incremental rebuild during Rust edits in findfmt_rs/ (or opt into classifier-tree-magic)
+# Fast incremental rebuild during Rust edits in findfmt_rs/ (or opt into classifier-tree-magic / classifier-magika)
 uv run maturin develop --manifest-path findfmt_rs/Cargo.toml
 uv run maturin develop --manifest-path findfmt_rs/Cargo.toml --features classifier-tree-magic
+uv run maturin develop --manifest-path findfmt_rs/Cargo.toml --features classifier-magika
 
 # Execute standalone Rust unit tests via the rlib crate target (minimal and optional features)
 cargo test --manifest-path findfmt_rs/Cargo.toml --no-default-features
 cargo test --manifest-path findfmt_rs/Cargo.toml --no-default-features \
-  --features classifier-file-format,classifier-mimetype-detector,classifier-tree-magic
+  --features classifier-file-format,classifier-mimetype-detector,classifier-tree-magic,classifier-magika
 
 # Compare native and pure-Python fallback test runs with panic backtraces enabled
 RUST_BACKTRACE=1 uv run pytest
@@ -174,18 +175,27 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   directories) across the same bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released
   Rust to emit both specific subtype and ancestor `mime:<parent>` tags, degrading cleanly with localized
   diagnostics when the Cargo feature is disabled, `FINDFMT_NO_EXTENSIONS=1` is set, or no host
-  `shared-mime-info` database is installed. In `mimetypes` mode (`--classifier mimetypes`), snapshots Python's
-  live `mimetypes._db` (preserving runtime `mimetypes.add_type()` overrides) and classifies by extension with
-  zero file-content `open`/`read` syscalls, serving as the zero-dependency Tier 1 pure-Python fallback. When
-  the optional pure-Python `filetype` (`pip install 'findfmt[filetype]'`, `--classifier filetype`) or
-  `puremagic` (`pip install 'findfmt[puremagic]'` on Python `>=3.12`, `--classifier puremagic`) backends, Tier
-  4 custom Python classifiers registered via `register_classifier()`, or a
-  `TraversalConfig(custom_classifier=hook)` callback are active, `src/findfmt/core.py` automatically routes
-  classification through `src/findfmt/_fallback.py` (reading bounded headers in Python while delegating
-  signature and extension lookups to `GIL`-released `infer_buffer_rs`, `mimetype_detector_buffer_rs`,
-  `file_format_path_rs`, `tree_magic_buffer_rs`, and `guess_mime_rs` for mixed chains), preserving
-  non-blocking `O_NONBLOCK` + `fstat` regular-file safety and reusing cached header probes when `infer`,
-  `mimetype_detector`, `tree_magic`, `filetype`, or unmatched `puremagic` runs ahead of `identify`.
+  `shared-mime-info` database is installed. In opt-in `magika` mode (`--classifier magika`, compiled with
+  `--features classifier-magika`, `#814`), reuses pooled pure-Rust `tract` CPU `magika::Session` instances
+  across `GIL`-released calls (`O_NONBLOCK` + `fstat` regular-file safety, zero `C++` `onnxruntime` or
+  `libmagic` dependencies) and batches unresolved candidates via `Session::identify_features_batch` across
+  `NativeWalker` directory batches and `classify_batch_rs` scans (`magika_buffer_rs`, `magika_path_rs`,
+  `magika_batch_paths_rs`), resolving extensionless or ambiguous text and code formats (`JSON`, `YAML`,
+  Python, Markdown, Shell) while treating generic catch-alls (`txt`, `unknown`, `empty`) as unmatched and
+  delegating dynamically to Python's `magika` package (or degrading cleanly to `identify` / pass-through with
+  localized diagnostics) when native `classifier-magika` is inactive. In `mimetypes` mode
+  (`--classifier mimetypes`), snapshots Python's live `mimetypes._db` (preserving runtime
+  `mimetypes.add_type()` overrides) and classifies by extension with zero file-content `open`/`read` syscalls,
+  serving as the zero-dependency Tier 1 pure-Python fallback. When the optional pure-Python `filetype`
+  (`pip install 'findfmt[filetype]'`, `--classifier filetype`) or `puremagic`
+  (`pip install 'findfmt[puremagic]'` on Python `>=3.12`, `--classifier puremagic`) backends, Tier 4 custom
+  Python classifiers registered via `register_classifier()`, or a `TraversalConfig(custom_classifier=hook)`
+  callback are active, `src/findfmt/core.py` automatically routes classification through
+  `src/findfmt/_fallback.py` (reading bounded headers in Python while delegating signature and extension
+  lookups to `GIL`-released `infer_buffer_rs`, `mimetype_detector_buffer_rs`, `file_format_path_rs`,
+  `tree_magic_buffer_rs`, `magika_path_rs` / `magika_buffer_rs`, and `guess_mime_rs` for mixed chains),
+  preserving non-blocking `O_NONBLOCK` + `fstat` regular-file safety and reusing cached header probes when
+  `infer`, `mimetype_detector`, `tree_magic`, `filetype`, or unmatched `puremagic` runs ahead of `identify`.
 - **Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py` asserts 100% field-by-field
   `FileInfo` identity between `findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based `proptest`
   suites (`findfmt_rs/tests/`), `cargo-fuzz` targets (`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses

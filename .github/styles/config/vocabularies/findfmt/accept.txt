@@ -59,6 +59,7 @@
 (?i)env
 (?i)epilog
 (?i)epub
+(?i)extensionless
 (?i)favicon
 (?i)fifos
 (?i)findfilefmt
@@ -100,6 +101,7 @@
 (?i)llm
 (?i)llms
 (?i)localazy
+(?i)magika
 (?i)maithili
 (?i)manding
 (?i)marianmt

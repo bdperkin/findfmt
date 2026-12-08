@@ -41,6 +41,7 @@ __all__ = [
     "find_files",
     "get_active_backend",
     "get_file_format_status",
+    "get_magika_status",
     "get_mimetype_detector_status",
     "get_tree_magic_status",
     "is_rust_backend_active",
@@ -109,6 +110,11 @@ def get_file_format_status() -> RustFeatureStatusCode:
 def get_mimetype_detector_status() -> RustFeatureStatusCode:
     """Return ``'active'``, ``'not_compiled'``, or ``'disabled'`` for ``mimetype_detector`` (#812)."""
     return read_feature_status(_get_rust_ext(), "mimetype_detector_status_rs")
+
+
+def get_magika_status() -> RustFeatureStatusCode:
+    """Return ``'active'``, ``'not_compiled'``, or ``'disabled'`` for ``magika`` (#814)."""
+    return read_feature_status(_get_rust_ext(), "magika_status_rs")
 
 
 def get_tree_magic_status() -> tuple[TreeMagicStatusCode, str | None]:

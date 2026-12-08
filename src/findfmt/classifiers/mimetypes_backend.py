@@ -18,6 +18,7 @@ from findfmt.classifiers.magic_rust_backends import (
     classify_with_file_format,
     classify_with_mimetype_detector,
 )
+from findfmt.classifiers.magika_backend import classify_with_magika
 from findfmt.classifiers.protocol import (
     ClassificationOutcome,
     ClassifierBackend,
@@ -130,6 +131,7 @@ _VIRTUAL_CTX_HANDLERS = {
     ClassifierBackend.MIME_GUESS.value: classify_with_mime_guess,
     ClassifierBackend.INFER.value: classify_with_infer,
     ClassifierBackend.FILE_FORMAT.value: classify_with_file_format,
+    ClassifierBackend.MAGIKA.value: classify_with_magika,
     ClassifierBackend.MIMETYPE_DETECTOR.value: classify_with_mimetype_detector,
     ClassifierBackend.TREE_MAGIC.value: classify_with_tree_magic,
     ClassifierBackend.FILETYPE.value: classify_with_filetype,

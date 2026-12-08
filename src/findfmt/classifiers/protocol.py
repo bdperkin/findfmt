@@ -33,6 +33,7 @@ class ClassifierBackend(StrEnum):
     FILE_FORMAT = "file_format"
     IDENTIFY = "identify"
     INFER = "infer"
+    MAGIKA = "magika"
     MIMETYPES = "mimetypes"
     MIMETYPE_DETECTOR = "mimetype_detector"
     MIME_GUESS = "mime_guess"
@@ -46,6 +47,7 @@ NATIVE_CLASSIFIERS: frozenset[str] = frozenset(
         ClassifierBackend.FILE_FORMAT.value,
         ClassifierBackend.IDENTIFY.value,
         ClassifierBackend.INFER.value,
+        ClassifierBackend.MAGIKA.value,
         ClassifierBackend.MIMETYPES.value,
         ClassifierBackend.MIMETYPE_DETECTOR.value,
         ClassifierBackend.MIME_GUESS.value,

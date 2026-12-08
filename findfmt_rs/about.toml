@@ -1,6 +1,6 @@
-# cargo-about configuration for generating THIRD_PARTY_LICENSES.md (#579).
+# cargo-about configuration for generating THIRD_PARTY_LICENSES.md (#579, #814).
 # Run from repository root:
-#   cargo about generate --manifest-path findfmt_rs/Cargo.toml \
+#   cargo about generate --all-features --manifest-path findfmt_rs/Cargo.toml \
 #     --config findfmt_rs/about.toml findfmt_rs/about.hbs -o THIRD_PARTY_LICENSES.md
 
 accepted = [
@@ -24,6 +24,22 @@ path = "../LICENSE"
 license = "MIT"
 checksum = "dd4fba8245bbdf1fefd1073bf6bb369907d85584006b03bbb474441c390edd40" # pragma: allowlist secret
 
+[libm.clarify]
+license = "MIT"
+
+[[libm.clarify.files]]
+path = "LICENSE.txt"
+license = "MIT"
+checksum = "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7" # pragma: allowlist secret
+
+[nom-language.clarify]
+license = "MIT"
+
+[[nom-language.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "4dbda04344456f09a7a588140455413a9ac59b6b26a1ef7cdf9c800c012d87f0" # pragma: allowlist secret
+
 # Upstream microsoft/windows-rs leaves `<year> <copyright holders>` in `license-mit`,
 # while `license-apache-2.0` carries the filled-in `Copyright (c) Microsoft Corporation.` notice.
 [windows-link.clarify]
@@ -41,3 +57,11 @@ license = "Apache-2.0"
 path = "license-apache-2.0"
 license = "Apache-2.0"
 checksum = "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b" # pragma: allowlist secret
+
+[yara-x-parser.clarify]
+license = "BSD-3-Clause"
+
+[[yara-x-parser.clarify.git]]
+path = "LICENSE"
+license = "BSD-3-Clause"
+checksum = "fdf05444c9178e662fa28810d94a1fa6ec32d7be798241c98094213317265880" # pragma: allowlist secret

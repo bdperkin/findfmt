@@ -55,6 +55,7 @@ _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
             "classifier",
             "file_format",
             "header",
+            "magika",
             "metadata",
             "mime",
             "mimetype_detector",

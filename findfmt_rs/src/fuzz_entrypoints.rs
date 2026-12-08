@@ -15,6 +15,7 @@ use crate::classifier::{
 use crate::file_format_backend::classify_file_format_buffer;
 use crate::gitignore::{GitignoreMatcher, compile_glob_matcher, trim_gitignore_line};
 use crate::header::{infer_magic_signature, is_text_buffer};
+use crate::magika_backend::classify_magika_buffer;
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::mime::{guess_static_mime_type, py_splitext};
 use crate::mimetype_detector_backend::classify_mimetype_detector_buffer;
@@ -46,6 +47,7 @@ pub fn fuzz_shebang_and_header_bytes(data: &[u8]) -> (bool, Option<String>, Vec<
     let _ = classify_file_format_buffer(data);
     let _ = classify_mimetype_detector_buffer(data);
     let _ = classify_tree_magic_buffer(data);
+    let _ = classify_magika_buffer(data);
     let raw_shebang = extract_shebang_from_buffer(data);
     let parsed = parse_shebang_tokens(data);
 
@@ -196,6 +198,7 @@ pub(crate) fn fuzz_classifier_and_tags_in(
             ClassifierKind::TreeMagic,
             ClassifierKind::MimetypeDetector,
             ClassifierKind::FileFormat,
+            ClassifierKind::Magika,
             ClassifierKind::Infer,
             ClassifierKind::Identify,
         ],

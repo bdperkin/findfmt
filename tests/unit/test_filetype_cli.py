@@ -114,6 +114,7 @@ def test_filetype_cli_traversal_offline_and_rust_bridge_routing(tmp_path: Path) 
                 "file_format",
                 "identify",
                 "infer",
+                "magika",
                 "mime_guess",
                 "mimetype_detector",
                 "mimetypes",

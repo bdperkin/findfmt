@@ -1,22 +1,22 @@
-//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810-#813).
+//! GIL-free file classification engine mirroring `src/findfmt/classifier.py` (#583, #112, #810-#814).
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use crate::classifier_batch::{build_eval_ctx, classify_batch_at_magika_stage};
 pub use crate::classifier_helpers::SymlinkState;
-use crate::classifier_helpers::{ChainEntryState, mime_stage_outcome, structural_tags_nogil};
+use crate::classifier_helpers::{ChainEntryState, structural_tags_nogil};
 use crate::classifier_stages::{
-    StageOutcome, is_standalone_unavailable, run_file_format_stage, run_identify_stage,
-    run_infer_stage, run_mimetype_detector_stage, run_tree_magic_stage,
+    StageOutcome, evaluate_stages_until_match, is_standalone_unavailable,
     select_chain_and_header_limit,
 };
+use crate::magika_backend::is_magika_compiled;
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
-use crate::mime::guess_static_mime_type;
 use crate::tags::{FilterCriteria, TagRegistry};
 use crate::tree_magic::{TreeMagicStatus, tree_magic_status};
 
-/// Built-in native classification backend variants (#112, #810, #811, #812, #813).
+/// Built-in native classification backend variants (#112, #810, #811, #812, #813, #814).
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ClassifierKind {
     /// Default `identify` + shebang + `mimetypes` enrichment backend.
@@ -30,6 +30,8 @@ pub enum ClassifierKind {
     MimetypeDetector,
     /// Optional subclass-aware `FreeDesktop` MIME hierarchy backend via `tree_magic_mini` (#813).
     TreeMagic,
+    /// Optional AI-powered text and code content detector via `magika` (#814).
+    Magika,
     /// Zero-content-I/O extension lookup mirroring Python's `mimetypes` module.
     Mimetypes,
     /// Zero-I/O deterministic compile-time extension lookup via `mime_guess` (#810).
@@ -48,6 +50,7 @@ impl ClassifierKind {
             "tree_magic" | "tree-magic" | "tree_magic_mini" | "tree-magic-mini" => {
                 Some(Self::TreeMagic)
             }
+            "magika" => Some(Self::Magika),
             "mimetypes" => Some(Self::Mimetypes),
             "mime_guess" | "mime-guess" => Some(Self::MimeGuess),
             _ => None,
@@ -137,13 +140,24 @@ impl RawClassifiedFile {
     }
 }
 
-fn assemble_raw_classified(
+pub(crate) fn finalize_classified_outcome(
     input: &RawClassifyInput,
     state: ChainEntryState,
-    tags: BTreeSet<String>,
-    shebang: Option<String>,
-    mime_type: Option<String>,
+    matched_result: Option<StageOutcome>,
+    pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
+    let (tags, shebang, mime_type) = matched_result.unwrap_or_else(|| {
+        (
+            structural_tags_nogil(
+                state.exists && state.is_file,
+                &state.symlink,
+                state.is_executable,
+                pathext_upper.is_some(),
+            ),
+            None,
+            None,
+        )
+    });
     let raw_stat = state.raw_stat.as_ref();
     let is_dir = raw_stat.is_some_and(RawStat::is_dir);
     let indicator = classification_indicator(
@@ -184,81 +198,11 @@ pub fn classify_chain_nogil(
 ) -> RawClassifiedFile {
     let mut state = ChainEntryState::from_input(input, pathext_upper);
     let (active_chain, header_limit, tree_magic_active) = select_chain_and_header_limit(chain);
-
-    let cached_py_mime: OnceCell<Option<String>> = OnceCell::new();
-    let resolve_py_mime = || -> Option<&str> {
-        cached_py_mime
-            .get_or_init(|| match input.pre_guessed_mime {
-                Some(ref pre) => pre.clone(),
-                None => registry.guess_mime_type(&input.str_path),
-            })
-            .as_deref()
-    };
-
-    let mut matched_result: Option<StageOutcome> = None;
-    for &stage in active_chain {
-        let candidate = match stage {
-            ClassifierKind::MimeGuess => guess_static_mime_type(&input.str_path).map(|mt| {
-                mime_stage_outcome(
-                    mt,
-                    state.exists && state.is_file,
-                    &state.symlink,
-                    state.is_executable,
-                    pathext_upper.is_some(),
-                )
-            }),
-            ClassifierKind::Mimetypes => resolve_py_mime().map(|mt| {
-                mime_stage_outcome(
-                    mt,
-                    state.exists && state.is_file,
-                    &state.symlink,
-                    state.is_executable,
-                    pathext_upper.is_some(),
-                )
-            }),
-            ClassifierKind::Infer => {
-                run_infer_stage(input, &mut state, header_limit, pathext_upper)
-            }
-            ClassifierKind::FileFormat => run_file_format_stage(input, &mut state, pathext_upper),
-            ClassifierKind::MimetypeDetector => {
-                run_mimetype_detector_stage(input, &mut state, header_limit, pathext_upper)
-            }
-            ClassifierKind::TreeMagic => run_tree_magic_stage(
-                input,
-                &mut state,
-                header_limit,
-                pathext_upper,
-                tree_magic_active,
-            ),
-            ClassifierKind::Identify => Some(run_identify_stage(
-                input,
-                &mut state,
-                header_limit,
-                resolve_py_mime(),
-                registry,
-                pathext_upper,
-            )),
-        };
-        if candidate.is_some() {
-            matched_result = candidate;
-            break;
-        }
-    }
-
-    let (tags, shebang, mime_type) = matched_result.unwrap_or_else(|| {
-        (
-            structural_tags_nogil(
-                state.exists && state.is_file,
-                &state.symlink,
-                state.is_executable,
-                pathext_upper.is_some(),
-            ),
-            None,
-            None,
-        )
-    });
-
-    assemble_raw_classified(input, state, tags, shebang, mime_type)
+    let ctx = build_eval_ctx(header_limit, tree_magic_active, registry, pathext_upper);
+    let cached_py_mime = OnceCell::new();
+    let matched_result =
+        evaluate_stages_until_match(active_chain, input, &mut state, &cached_py_mime, &ctx);
+    finalize_classified_outcome(input, state, matched_result, pathext_upper)
 }
 
 /// Classify a single `RawClassifyInput` with the default `identify` backend without the GIL.
@@ -280,6 +224,17 @@ pub fn classify_batch_nogil_with_chain(
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> Vec<(usize, RawClassifiedFile)> {
+    if is_magika_compiled() && inputs.len() > 1 {
+        let (active_chain, header_limit, tree_magic_active) = select_chain_and_header_limit(chain);
+        if let Some(magika_pos) = active_chain
+            .iter()
+            .position(|&k| k == ClassifierKind::Magika)
+        {
+            let ctx = build_eval_ctx(header_limit, tree_magic_active, registry, pathext_upper);
+            return classify_batch_at_magika_stage(inputs, active_chain, magika_pos, &ctx, filter);
+        }
+    }
+
     let mut results = Vec::with_capacity(inputs.len());
     for (idx, item) in inputs.iter().enumerate() {
         let classified = classify_chain_nogil(item, chain, registry, pathext_upper);

@@ -33,6 +33,14 @@ wildcards = "deny"
 highlight = "all"
 workspace-default-features = "allow"
 external-default-features = "allow"
+skip = [
+  { crate = "foldhash@0.1", reason = "tree_magic_mini/petgraph uses hashbrown 0.15 (foldhash 0.1) while tract/string-interner uses hashbrown 0.16 (foldhash 0.2) (#814)" },
+  { crate = "hashbrown@0.14", reason = "magika-rules/rowan pins hashbrown 0.14 alongside indexmap 2.14 (hashbrown 0.17) (#814)" },
+  { crate = "hashbrown@0.15", reason = "tree_magic_mini/petgraph pins hashbrown 0.15 alongside indexmap 2.14 (hashbrown 0.17) (#814)" },
+  { crate = "hashbrown@0.16", reason = "tract-data/string-interner pins hashbrown 0.16 alongside indexmap 2.14 (hashbrown 0.17) (#814)" },
+  { crate = "rustc-hash@1", reason = "magika-rules/rowan uses rustc-hash 1 while yara-x-parser uses rustc-hash 2 (#814)" },
+  { crate = "syn@2", reason = "tract/derive-new and zerocopy-derive use syn 2 while pyo3 0.30 uses syn 3 (#814)" },
+]
 
 [sources]
 unknown-registry = "deny"

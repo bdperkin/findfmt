@@ -249,7 +249,7 @@ def collect_rust_coverage(
                 "--locked",
                 "--no-default-features",
                 "--features",
-                "classifier-file-format,classifier-mimetype-detector,classifier-tree-magic",
+                "classifier-file-format,classifier-mimetype-detector,classifier-tree-magic,classifier-magika",
             ),
         ),
     ]
