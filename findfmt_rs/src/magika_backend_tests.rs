@@ -286,7 +286,7 @@ mod active_tests {
     }
 
     #[cfg(unix)]
-    fn assert_unix_fifo_and_write_only_edges(dir: &Path) {
+    fn assert_unix_fifo_edge(dir: &Path) {
         let fifo = dir.join("named_pipe");
         let _ = std::process::Command::new("mkfifo").arg(&fifo).status();
         if fifo.exists() {
@@ -295,10 +295,14 @@ mod active_tests {
                 MagikaPathScan::NonRegular(_)
             ));
         }
+    }
 
+    fn assert_unreadable_handle_edge(dir: &Path) {
         let write_only = dir.join("write_only_blob");
         write_fixture(&write_only, b"write only payload\n");
-        if let Ok(wo_file) = fs::OpenOptions::new().write(true).open(&write_only) {
+        let open_res = fs::OpenOptions::new().write(true).open(&write_only);
+        assert!(open_res.is_ok(), "failed to open write-only handle");
+        if let Ok(wo_file) = open_res {
             let mut results = vec![MagikaPathScan::Unmatched];
             let mut indices = Vec::new();
             let mut features = Vec::new();
@@ -337,7 +341,8 @@ mod active_tests {
         ));
 
         #[cfg(unix)]
-        assert_unix_fifo_and_write_only_edges(&dir);
+        assert_unix_fifo_edge(&dir);
+        assert_unreadable_handle_edge(&dir);
 
         let reg = TagRegistry::sample_registry();
         let mut toctou_input = make_raw_input(&swapped_dir, "swapped_dir");

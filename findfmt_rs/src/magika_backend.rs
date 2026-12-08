@@ -228,14 +228,13 @@ mod imp {
         pending_indices: &mut Vec<usize>,
         pending_features: &mut Vec<magika::Features>,
     ) {
-        let Some(feat_or) = extract_file_features(file, session) else {
-            return;
-        };
-        match feat_or {
-            magika::FeaturesOr::Ruled(reg) => results[idx] = scan_from_regular(&reg),
-            magika::FeaturesOr::Features(feat) => {
-                pending_indices.push(idx);
-                pending_features.push(feat);
+        if let Some(feat_or) = extract_file_features(file, session) {
+            match feat_or {
+                magika::FeaturesOr::Ruled(reg) => results[idx] = scan_from_regular(&reg),
+                magika::FeaturesOr::Features(feat) => {
+                    pending_indices.push(idx);
+                    pending_features.push(feat);
+                }
             }
         }
     }
