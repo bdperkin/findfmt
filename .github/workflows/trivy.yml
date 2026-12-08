@@ -47,14 +47,14 @@ jobs:
           cache-dir: ${{ runner.temp }}/trivy-cache
           skip-dirs: .git,.venv,findfmt_rs/target
           trivyignores: .trivyignore.yaml
-          version: v0.76.2
+          version: v0.77.0
       - name: Upload Trivy SARIF to GitHub Code Scanning
         if: >-
           always() &&
           (github.event_name != 'pull_request' ||
           github.event.pull_request.head.repo.full_name == github.repository) &&
           hashFiles('trivy-fs-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
         with:
           sarif_file: trivy-fs-results.sarif
           category: trivy-fs
@@ -68,7 +68,7 @@ jobs:
           cache-dir: ${{ runner.temp }}/trivy-cache
           skip-dirs: .git,.venv,findfmt_rs/target
           trivyignores: .trivyignore.yaml
-          version: v0.76.2
+          version: v0.77.0
       - name: Verify Repository CycloneDX SBOM
         run: >-
           python3 -m tools.workflows.verify_cyclonedx_sbom "$RUNNER_TEMP/findfmt-repo.cdx.json"
