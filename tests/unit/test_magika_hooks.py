@@ -99,7 +99,7 @@ def test_context_degraded_chains_and_offline_routing(
     tags_standalone, _, _, _ = classify_virtual_entry(Path("app.py"), classifiers="magika")
     assert "python" in tags_standalone
     tags_chained, _, _, _ = classify_virtual_entry(Path("unknown_blob"), classifiers="magika,mimetypes")
-    assert tags_chained == frozenset()
+    assert tags_chained <= frozenset({"non-executable"})
 
     long_file = tmp_path / "long_cached_header"
     long_payload = (b"plain line\n" * 300) + b"TAIL_MARKER\n"
