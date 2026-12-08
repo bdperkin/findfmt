@@ -955,9 +955,11 @@ Note: Ordered chronologically by completion date.
   file-format and/or mimetype-detector Rust backend for comprehensive magic analysis (Closed: 2026-12-07 via
   PR [#872](https://github.com/bdperkin/findfmt/pull/872))
 - [x] **[#814](https://github.com/bdperkin/findfmt/issues/814)** - feat(classifier): support optional magika
-  Rust backend for AI-powered text and code content detection (Closed: 2026-12-07)
+  Rust backend for AI-powered text and code content detection (Closed: 2026-12-07 via PR
+  [#875](https://github.com/bdperkin/findfmt/pull/875))
 - [x] **[#382](https://github.com/bdperkin/findfmt/issues/382)** - [Epic] Pluggable Content Classification
-  Engines & MIME Inspection Backends (Closed: 2026-12-07)
+  Engines & MIME Inspection Backends (Closed: 2026-12-07 via PR
+  [#875](https://github.com/bdperkin/findfmt/pull/875))
 
 ______________________________________________________________________
 
