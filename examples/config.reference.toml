@@ -66,7 +66,7 @@ ignore = true
 # External .gitignore file path applied across the traversal scope.
 # gitignore_file = ".gitignore"
 
-# Ignore source preset(s) to enable (e.g. ["eslint", "prettier", "npm", "stylelint"]).
+# Ignore source preset(s) to enable (e.g. ["docker", "eslint", "prettier", "npm", "stylelint"]).
 ignore_types = []
 
 # External ignore file path(s) applied across the traversal scope (e.g. [".dockerignore"]).

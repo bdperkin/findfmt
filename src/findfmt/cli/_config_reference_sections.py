@@ -118,7 +118,10 @@ REFERENCE_SECTIONS: tuple[
                 "ignore_types",
                 [],
                 "",
-                'Ignore source preset(s) to enable (e.g. ["eslint", "prettier", "npm", "stylelint"]).',
+                (
+                    "Ignore source preset(s) to enable "
+                    '(e.g. ["docker", "eslint", "prettier", "npm", "stylelint"]).'
+                ),
             ),
             (
                 "ignore_files",
