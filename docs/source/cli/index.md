@@ -159,6 +159,13 @@ directory matches, pattern restrictions are disabled for its children.
 
 `--gitignore-file PATH` : Apply a specific external ignore file across the traversal scope.
 
+`--ignore-type PRESET` : Enable one or more registered `IgnoreSource` presets during traversal (e.g.
+`gitignore` or custom registered presets). Accepts repeatable flags or comma-separated names
+(`--ignore-type gitignore`). Honored even when `--no-ignore` disables default `.gitignore` auto-discovery.
+
+`--ignore-file PATH` : Load and enforce an external ignore file across the traversal scope. Repeatable and
+additive with `--gitignore-file`; fails fast with exit code `2` if a specified path does not exist.
+
 `--from-file, --fromfile PATH` : Ingest directory listings and path structures from an external file or
 standard input (`-`) instead of scanning the local filesystem. Automatically detects flat newline-delimited
 paths (e.g. from `find` or `git ls-files`), NUL-delimited records (e.g. from `find -print0`, `fd -0`,

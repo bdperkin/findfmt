@@ -54,6 +54,8 @@ __all__ = [
     "HELP_HTML",
     "HELP_HUMAN_READABLE",
     "HELP_IGNORE_CASE",
+    "HELP_IGNORE_FILE",
+    "HELP_IGNORE_TYPE",
     "HELP_INODES",
     "HELP_INTRO",
     "HELP_KNOWN_TAGS",
@@ -130,6 +132,12 @@ HELP_CLASSIFIER = _(
 HELP_SHEBANG = _("Filter files whose shebang contains this interpreter or pattern.")
 HELP_NO_IGNORE = _("Do not respect .gitignore rules during traversal.")
 HELP_GITIGNORE_FILE = _("Load and enforce an external gitignore file across the traversal scope.")
+HELP_IGNORE_TYPE = _(
+    "Ignore source preset(s) to enable (repeatable or comma-separated, e.g. 'gitignore').",
+)
+HELP_IGNORE_FILE = _(
+    "Load and enforce an external ignore file across the traversal scope (repeatable).",
+)
 HELP_FROM_FILE = _(
     "Read directory listing from a file or standard input ('-') instead of scanning filesystem.",
 )

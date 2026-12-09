@@ -66,6 +66,12 @@ ignore = true
 # External .gitignore file path applied across the traversal scope.
 # gitignore_file = ".gitignore"
 
+# Ignore source preset(s) to enable (e.g. ["gitignore"]).
+ignore_types = []
+
+# External ignore file path(s) applied across the traversal scope (e.g. [".dockerignore"]).
+ignore_files = []
+
 # Follow symbolic links during traversal.
 follow_symlinks = false
 
