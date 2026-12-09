@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -256,7 +257,8 @@ def test_show_config_provenance_all_layers(
     assert "ignore = false  # cli" in res.stdout
     assert 'color = "always"  # cli' in res.stdout
     assert 'pager = "never"  # cli' in res.stdout
-    assert f'gitignore_file = "{proj_dir / ".gitignore"}"  # cli' in res.stdout
+    expected_gitignore = json.dumps(str(proj_dir / ".gitignore"), ensure_ascii=False)
+    assert f"gitignore_file = {expected_gitignore}  # cli" in res.stdout
     assert get_active_config_sources()["table_style"] == "user config"
 
 
