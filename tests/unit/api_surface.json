@@ -3113,7 +3113,7 @@
   },
   "IgnoreFileLoader": {
    "kind": "type alias",
-   "value": "typing.Any"
+   "value": "findfmt.ignore_sources.IgnoreFileLoader"
   },
   "IgnoreMatcher": {
    "kind": "type alias",
@@ -3482,7 +3482,7 @@
   },
   "IgnoreFileLoader": {
    "kind": "type alias",
-   "value": "typing.Any"
+   "value": "findfmt.ignore_sources.IgnoreFileLoader"
   },
   "IgnoreMatcher": {
    "kind": "type alias",

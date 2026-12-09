@@ -7,7 +7,6 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from pathlib import Path
 
     import pathspec
@@ -59,11 +58,16 @@ class IgnoreMatcher(Protocol):
         """
 
 
+class IgnoreFileLoader(Protocol):
+    """Callable protocol for custom ignore file loaders (#444)."""
+
+    def __call__(self, path: Path, /) -> IgnoreMatcher | None:
+        """Load and compile an ignore file at ``path``, or return ``None`` if empty."""
+
+
 if TYPE_CHECKING:
-    IgnoreFileLoader = Callable[[Path], IgnoreMatcher | None]
     IgnoreSpecType = IgnoreMatcher | PathSpecType
 else:
-    IgnoreFileLoader = Any
     IgnoreSpecType = Any
 
 
