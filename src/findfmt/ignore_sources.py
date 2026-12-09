@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
     import pathspec
     from pathspec.util import CheckResult
 
@@ -58,8 +59,12 @@ class IgnoreMatcher(Protocol):
         """
 
 
-IgnoreFileLoader = Callable[[Path], IgnoreMatcher | None]
-IgnoreSpecType = IgnoreMatcher | PathSpecType
+if TYPE_CHECKING:
+    IgnoreFileLoader = Callable[[Path], IgnoreMatcher | None]
+    IgnoreSpecType = IgnoreMatcher | PathSpecType
+else:
+    IgnoreFileLoader = Any
+    IgnoreSpecType = Any
 
 
 @dataclass(frozen=True, slots=True)

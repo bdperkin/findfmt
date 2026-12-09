@@ -3112,8 +3112,8 @@
    }
   },
   "IgnoreFileLoader": {
-   "kind": "data",
-   "type": "collections.abc._CallableGenericAlias"
+   "kind": "type alias",
+   "value": "typing.Any"
   },
   "IgnoreMatcher": {
    "kind": "type alias",
@@ -3133,7 +3133,7 @@
   },
   "IgnoreSpecType": {
    "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreMatcher | typing.Any"
+   "value": "typing.Any"
   },
   "PathSpecMatcher": {
    "kind": "class",
@@ -3481,8 +3481,8 @@
    }
   },
   "IgnoreFileLoader": {
-   "kind": "data",
-   "type": "collections.abc._CallableGenericAlias"
+   "kind": "type alias",
+   "value": "typing.Any"
   },
   "IgnoreMatcher": {
    "kind": "type alias",
@@ -3751,7 +3751,7 @@
  "findfmt.traversal.ignore": {
   "IgnoreSpecType": {
    "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreMatcher | typing.Any"
+   "value": "typing.Any"
   },
   "PathSpecType": {
    "kind": "type alias",
