@@ -114,6 +114,18 @@ REFERENCE_SECTIONS: tuple[
                 '".gitignore"',
                 "External .gitignore file path applied across the traversal scope.",
             ),
+            (
+                "ignore_types",
+                [],
+                "",
+                'Ignore source preset(s) to enable (e.g. ["gitignore"]).',
+            ),
+            (
+                "ignore_files",
+                [],
+                "",
+                'External ignore file path(s) applied across the traversal scope (e.g. [".dockerignore"]).',
+            ),
             ("follow_symlinks", False, "", "Follow symbolic links during traversal."),
             ("dirs_only", False, "", "Emit directories only and suppress regular files."),
             (

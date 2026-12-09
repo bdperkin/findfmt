@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-09 08:16-0500\n"
+"POT-Creation-Date: 2026-12-09 10:09-0500\n"
 "PO-Revision-Date: 2026-10-21 11:38-0400\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -143,6 +143,10 @@ msgstr "PB"
 msgid "EB"
 msgstr "EB"
 
+#: src/findfmt/cli/_options_output.py:59
+msgid "Output Formatting"
+msgstr "Output Formatting"
+
 #: src/findfmt/cli/_tree_magic_diagnostics.py:41
 #: src/findfmt/cli/_tree_magic_diagnostics.py:63
 msgid "active"
@@ -224,69 +228,70 @@ msgstr ""
 "Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
 " classifier in chain."
 
-#: src/findfmt/cli/config.py:60
+#: src/findfmt/cli/_validation.py:42
 #, python-brace-format
 msgid "Error: {label} '{path}' not found."
 msgstr "Error: {label} '{path}' not found."
 
-#: src/findfmt/cli/config.py:98
+#: src/findfmt/cli/_validation.py:89
 #, python-brace-format
 msgid "Error: Conflicting format options: {options}."
 msgstr "Error: Conflicting format options: {options}."
 
-#: src/findfmt/cli/config.py:109
+#: src/findfmt/cli/_validation.py:100
 #, python-brace-format
 msgid "Error: Input file '{path}' not found."
 msgstr "Error: Input file '{path}' not found."
 
-#: src/findfmt/cli/config.py:135
+#: src/findfmt/cli/_validation.py:138
 msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
 msgstr "Error: Cannot specify both --dirsfirst and --filesfirst."
 
-#: src/findfmt/cli/config_schema.py:159
+#: src/findfmt/cli/config_schema.py:169
 #, python-brace-format
 msgid "expected string format name, got {type_name}"
 msgstr "expected string format name, got {type_name}"
 
-#: src/findfmt/cli/config_schema.py:163 src/findfmt/cli/config_schema.py:183
-#: src/findfmt/cli/config_schema.py:216 src/findfmt/cli/config_schema.py:233
-#: src/findfmt/cli/config_schema.py:257 src/findfmt/cli/config_schema.py:272
-#: src/findfmt/cli/config_schema.py:289 src/findfmt/cli/config_schema.py:342
+#: src/findfmt/cli/config_schema.py:173 src/findfmt/cli/config_schema.py:193
+#: src/findfmt/cli/config_schema.py:226 src/findfmt/cli/config_schema.py:243
+#: src/findfmt/cli/config_schema.py:267 src/findfmt/cli/config_schema.py:282
+#: src/findfmt/cli/config_schema.py:299 src/findfmt/cli/config_schema.py:352
+#: src/findfmt/cli/config_schema.py:368
 #, python-brace-format
 msgid "Error: Invalid value for '{key}' in '{path}': {error}"
 msgstr "Error: Invalid value for '{key}' in '{path}': {error}"
 
-#: src/findfmt/cli/config_schema.py:178
+#: src/findfmt/cli/config_schema.py:188
 #, python-brace-format
 msgid "unsupported format '{val}'. Valid options: {valid}"
 msgstr "unsupported format '{val}'. Valid options: {valid}"
 
-#: src/findfmt/cli/config_schema.py:212
+#: src/findfmt/cli/config_schema.py:222
 #, python-brace-format
 msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
 msgstr "expected 'auto', 'always', 'never', or boolean, got '{val}'"
 
-#: src/findfmt/cli/config_schema.py:229
+#: src/findfmt/cli/config_schema.py:239
 #, python-brace-format
 msgid "expected boolean (true/false), got {type_name}"
 msgstr "expected boolean (true/false), got {type_name}"
 
-#: src/findfmt/cli/config_schema.py:253
+#: src/findfmt/cli/config_schema.py:263
 #, python-brace-format
 msgid "expected string or list of strings, got {type_name}"
 msgstr "expected string or list of strings, got {type_name}"
 
-#: src/findfmt/cli/config_schema.py:270
+#: src/findfmt/cli/config_schema.py:280
 #, python-brace-format
 msgid "expected non-negative integer, got {val}"
 msgstr "expected non-negative integer, got {val}"
 
-#: src/findfmt/cli/config_schema.py:287
+#: src/findfmt/cli/config_schema.py:297
 #, python-brace-format
 msgid "expected string, got {type_name}"
 msgstr "expected string, got {type_name}"
 
-#: src/findfmt/cli/config_schema.py:304
+#: src/findfmt/cli/config_schema.py:314
 #, python-brace-format
 msgid ""
 "Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
@@ -295,7 +300,7 @@ msgstr ""
 "Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
 "removed in v2.0.0; use 'format = \"{fmt}\"' instead."
 
-#: src/findfmt/cli/config_schema.py:320
+#: src/findfmt/cli/config_schema.py:330
 #, python-brace-format
 msgid ""
 "Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
@@ -304,12 +309,12 @@ msgstr ""
 "Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
 "'{suggestion}'?"
 
-#: src/findfmt/cli/config_schema.py:327
+#: src/findfmt/cli/config_schema.py:337
 #, python-brace-format
 msgid "Error: Unknown configuration key '{key}' in '{path}'."
 msgstr "Error: Unknown configuration key '{key}' in '{path}'."
 
-#: src/findfmt/cli/config_schema.py:412
+#: src/findfmt/cli/config_schema.py:464
 #, python-brace-format
 msgid ""
 "Error: Conflicting configuration keys '{first}' and '{second}' in "
@@ -318,16 +323,16 @@ msgstr ""
 "Error: Conflicting configuration keys '{first}' and '{second}' in "
 "'{path}'."
 
-#: src/findfmt/cli/config_template.py:51
+#: src/findfmt/cli/config_template.py:55
 msgid "(none)"
 msgstr "(none)"
 
-#: src/findfmt/cli/config_template.py:53
+#: src/findfmt/cli/config_template.py:57
 #, python-brace-format
 msgid "Active configuration: {path} (using built-in defaults)\n"
 msgstr "Active configuration: {path} (using built-in defaults)\n"
 
-#: src/findfmt/cli/config_template.py:59
+#: src/findfmt/cli/config_template.py:63
 #, python-brace-format
 msgid "Active configuration: {path}"
 msgstr "Active configuration: {path}"
@@ -367,7 +372,7 @@ msgstr "not found"
 msgid "none"
 msgstr "none"
 
-#: src/findfmt/cli/entrypoints.py:238
+#: src/findfmt/cli/entrypoints.py:240
 msgid ""
 "Find all files and directories, including hidden files respecting "
 ".gitignore."
@@ -375,7 +380,7 @@ msgstr ""
 "Find all files and directories, including hidden files respecting "
 ".gitignore."
 
-#: src/findfmt/cli/entrypoints.py:257
+#: src/findfmt/cli/entrypoints.py:259
 msgid ""
 "Find files and list detected format and MIME tags, including hidden files"
 " respecting .gitignore."
@@ -383,7 +388,7 @@ msgstr ""
 "Find files and list detected format and MIME tags, including hidden files"
 " respecting .gitignore."
 
-#: src/findfmt/cli/entrypoints.py:286
+#: src/findfmt/cli/entrypoints.py:288
 msgid ""
 "Find files by format tag, including hidden files respecting .gitignore.\n"
 "\n"
@@ -395,7 +400,7 @@ msgstr ""
 "Optionally provide TAG as the first positional argument (e.g. "
 "'findfilefmt python')."
 
-#: src/findfmt/cli/entrypoints.py:315
+#: src/findfmt/cli/entrypoints.py:317
 msgid ""
 "Find files by shebang interpreter pattern, including hidden files "
 "respecting .gitignore.\n"
@@ -409,7 +414,7 @@ msgstr ""
 "Optionally provide INTERPRETER as the first positional argument (e.g. "
 "'findshebang bash')."
 
-#: src/findfmt/cli/entrypoints.py:337
+#: src/findfmt/cli/entrypoints.py:339
 msgid ""
 "Find files and output NUL-delimited paths (--print0), including hidden "
 "files respecting .gitignore."
@@ -417,7 +422,7 @@ msgstr ""
 "Find files and output NUL-delimited paths (--print0), including hidden "
 "files respecting .gitignore."
 
-#: src/findfmt/cli/entrypoints.py:357
+#: src/findfmt/cli/entrypoints.py:359
 msgid ""
 "Find files and print summary statistics to stderr, including hidden files"
 " respecting .gitignore."
@@ -440,7 +445,7 @@ msgstr "Error: Invalid TOML in configuration file '{path}': {error}"
 msgid "Error reading configuration file '{path}': {error}"
 msgstr "Error reading configuration file '{path}': {error}"
 
-#: src/findfmt/cli/help.py:105
+#: src/findfmt/cli/help.py:107
 msgid ""
 "A .gitignore-aware file discovery and classification suite that locates "
 "files by content format, shebang, and MIME tag."
@@ -448,7 +453,7 @@ msgstr ""
 "A .gitignore-aware file discovery and classification suite that locates "
 "files by content format, shebang, and MIME tag."
 
-#: src/findfmt/cli/help.py:110
+#: src/findfmt/cli/help.py:112
 msgid ""
 "Common Examples:\n"
 "  findfmt -t python                        # Find Python files\n"
@@ -473,32 +478,32 @@ msgstr ""
 "\n"
 "Run 'findfmt --help-all' for the comprehensive manual, environment "
 "variables, and exit codes."
-
-#: src/findfmt/cli/help.py:121
-msgid ""
-"One or more directory or file paths to inspect (default: current "
-"directory)."
-msgstr ""
-"One or more directory or file paths to inspect (default: current "
-"directory)."
-
-#: src/findfmt/cli/help.py:122
-msgid ""
-"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
-"'executable')."
-msgstr ""
-"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
-"'executable')."
 
 #: src/findfmt/cli/help.py:123
+msgid ""
+"One or more directory or file paths to inspect (default: current "
+"directory)."
+msgstr ""
+"One or more directory or file paths to inspect (default: current "
+"directory)."
+
+#: src/findfmt/cli/help.py:124
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+
+#: src/findfmt/cli/help.py:125
 msgid "Tag or comma-separated tags to exclude."
 msgstr "Tag or comma-separated tags to exclude."
 
-#: src/findfmt/cli/help.py:124
+#: src/findfmt/cli/help.py:126
 msgid "Require matching files to have ALL specified tags rather than ANY tag."
 msgstr "Require matching files to have ALL specified tags rather than ANY tag."
 
-#: src/findfmt/cli/help.py:126
+#: src/findfmt/cli/help.py:128
 msgid ""
 "Classification backend or comma-separated priority chain (e.g. "
 "'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
@@ -510,67 +515,83 @@ msgstr ""
 "'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
 "'mime_guess,infer,identify')."
 
-#: src/findfmt/cli/help.py:130
+#: src/findfmt/cli/help.py:132
 msgid "Filter files whose shebang contains this interpreter or pattern."
 msgstr "Filter files whose shebang contains this interpreter or pattern."
 
-#: src/findfmt/cli/help.py:131
+#: src/findfmt/cli/help.py:133
 msgid "Do not respect .gitignore rules during traversal."
 msgstr "Do not respect .gitignore rules during traversal."
 
-#: src/findfmt/cli/help.py:132
+#: src/findfmt/cli/help.py:134
 msgid "Load and enforce an external gitignore file across the traversal scope."
 msgstr "Load and enforce an external gitignore file across the traversal scope."
 
-#: src/findfmt/cli/help.py:134
-msgid ""
-"Read directory listing from a file or standard input ('-') instead of "
-"scanning filesystem."
-msgstr ""
-"Read directory listing from a file or standard input ('-') instead of "
-"scanning filesystem."
-
 #: src/findfmt/cli/help.py:136
 msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated, e.g. "
+"'gitignore')."
+msgstr ""
+"Ignore source preset(s) to enable (repeatable or comma-separated, e.g. "
+"'gitignore')."
+
+#: src/findfmt/cli/help.py:139
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+
+#: src/findfmt/cli/help.py:142
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+
+#: src/findfmt/cli/help.py:144
+msgid ""
 "Enforce offline extension- and filename-only identification without disk "
 "IO."
 msgstr ""
 "Enforce offline extension- and filename-only identification without disk "
 "IO."
 
-#: src/findfmt/cli/help.py:138
+#: src/findfmt/cli/help.py:146
 msgid "Allow --from-file paths that resolve outside the traversal root directory."
 msgstr "Allow --from-file paths that resolve outside the traversal root directory."
 
-#: src/findfmt/cli/help.py:140
+#: src/findfmt/cli/help.py:148
 msgid "Include hidden files and directories."
 msgstr "Include hidden files and directories."
 
-#: src/findfmt/cli/help.py:141
+#: src/findfmt/cli/help.py:149
 msgid "Follow symbolic links during traversal."
 msgstr "Follow symbolic links during traversal."
 
-#: src/findfmt/cli/help.py:142
+#: src/findfmt/cli/help.py:150
 msgid "List directories only, suppressing regular file entries."
 msgstr "List directories only, suppressing regular file entries."
 
-#: src/findfmt/cli/help.py:143
+#: src/findfmt/cli/help.py:151
 msgid "Confine traversal to the root filesystem device."
 msgstr "Confine traversal to the root filesystem device."
 
-#: src/findfmt/cli/help.py:144
+#: src/findfmt/cli/help.py:152
 msgid "Restrict descent to a maximum directory depth level."
 msgstr "Restrict descent to a maximum directory depth level."
 
-#: src/findfmt/cli/help.py:145
+#: src/findfmt/cli/help.py:153
 msgid "Skip directories exceeding this entry count threshold."
 msgstr "Skip directories exceeding this entry count threshold."
 
-#: src/findfmt/cli/help.py:146
+#: src/findfmt/cli/help.py:154
 msgid "Omit empty directories and directories with zero matching files."
 msgstr "Omit empty directories and directories with zero matching files."
 
-#: src/findfmt/cli/help.py:147
+#: src/findfmt/cli/help.py:155
 msgid ""
 "Include files matching wildcard or glob pattern (supports multiple -P and"
 " '|')."
@@ -578,7 +599,7 @@ msgstr ""
 "Include files matching wildcard or glob pattern (supports multiple -P and"
 " '|')."
 
-#: src/findfmt/cli/help.py:149
+#: src/findfmt/cli/help.py:157
 msgid ""
 "Exclude files matching wildcard or glob pattern (supports multiple -I and"
 " '|')."
@@ -586,23 +607,23 @@ msgstr ""
 "Exclude files matching wildcard or glob pattern (supports multiple -I and"
 " '|')."
 
-#: src/findfmt/cli/help.py:151
+#: src/findfmt/cli/help.py:159
 msgid "Apply case-insensitive matching across -P and -I patterns."
 msgstr "Apply case-insensitive matching across -P and -I patterns."
 
-#: src/findfmt/cli/help.py:152
+#: src/findfmt/cli/help.py:160
 msgid "Match directory names against patterns; matched dirs inherit to children."
 msgstr "Match directory names against patterns; matched dirs inherit to children."
 
-#: src/findfmt/cli/help.py:153
+#: src/findfmt/cli/help.py:161
 msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
 msgstr "Sort files by criteria: name, version, time (mtime), ctime, size, none."
 
-#: src/findfmt/cli/help.py:154
+#: src/findfmt/cli/help.py:162
 msgid "Invert the active sort order."
 msgstr "Invert the active sort order."
 
-#: src/findfmt/cli/help.py:156
+#: src/findfmt/cli/help.py:164
 msgid ""
 "Do not sort entries; yield files in raw filesystem order (equivalent to "
 "--sort=none)."
@@ -610,99 +631,99 @@ msgstr ""
 "Do not sort entries; yield files in raw filesystem order (equivalent to "
 "--sort=none)."
 
-#: src/findfmt/cli/help.py:158
+#: src/findfmt/cli/help.py:166
 msgid "List directories before files within each directory level."
 msgstr "List directories before files within each directory level."
 
-#: src/findfmt/cli/help.py:159
+#: src/findfmt/cli/help.py:167
 msgid "List files before directories within each directory level."
 msgstr "List files before directories within each directory level."
 
-#: src/findfmt/cli/help.py:161
-msgid ""
-"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
-"markdown, md, rst, table, tree, xml, html, ndjson)."
-msgstr ""
-"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
-"markdown, md, rst, table, tree, xml, html, ndjson)."
-
-#: src/findfmt/cli/help.py:165
-msgid ""
-"Output structured JSON representation of the file tree and "
-"classifications (equivalent to --format json)."
-msgstr ""
-"Output structured JSON representation of the file tree and "
-"classifications (equivalent to --format json)."
-
-#: src/findfmt/cli/help.py:168
-msgid "Output directory tree as an XML document (equivalent to --format xml)."
-msgstr "Output directory tree as an XML document (equivalent to --format xml)."
-
 #: src/findfmt/cli/help.py:169
-msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
-msgstr "Output directory tree as an HTML document with HTTP reference hyperlinks."
-
-#: src/findfmt/cli/help.py:171
 msgid ""
-"Read and insert contents of specified HTML fragment file prior to "
-"directory listing."
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
 msgstr ""
-"Read and insert contents of specified HTML fragment file prior to "
-"directory listing."
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
 
 #: src/findfmt/cli/help.py:173
 msgid ""
-"Read and insert contents of specified HTML fragment file after directory "
-"listing."
+"Output structured JSON representation of the file tree and "
+"classifications (equivalent to --format json)."
 msgstr ""
-"Read and insert contents of specified HTML fragment file after directory "
-"listing."
-
-#: src/findfmt/cli/help.py:174
-msgid ""
-"Set title and <h1> heading for HTML document output (default: 'Directory "
-"Tree')."
-msgstr ""
-"Set title and <h1> heading for HTML document output (default: 'Directory "
-"Tree')."
-
-#: src/findfmt/cli/help.py:175
-msgid ""
-"Suppress hyperlink anchors in HTML document output, rendering plain text "
-"paths."
-msgstr ""
-"Suppress hyperlink anchors in HTML document output, rendering plain text "
-"paths."
+"Output structured JSON representation of the file tree and "
+"classifications (equivalent to --format json)."
 
 #: src/findfmt/cli/help.py:176
-msgid ""
-"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
-"sequences."
-msgstr ""
-"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
-"sequences."
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "Output directory tree as an XML document (equivalent to --format xml)."
 
-#: src/findfmt/cli/help.py:178
+#: src/findfmt/cli/help.py:177
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr "Output directory tree as an HTML document with HTTP reference hyperlinks."
+
+#: src/findfmt/cli/help.py:179
 msgid ""
-"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
-"'vscode://file/', 'cursor://file/', 'subl://')."
+"Read and insert contents of specified HTML fragment file prior to "
+"directory listing."
 msgstr ""
-"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
-"'vscode://file/', 'cursor://file/', 'subl://')."
+"Read and insert contents of specified HTML fragment file prior to "
+"directory listing."
+
+#: src/findfmt/cli/help.py:181
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
 
 #: src/findfmt/cli/help.py:182
 msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+
+#: src/findfmt/cli/help.py:183
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+
+#: src/findfmt/cli/help.py:184
+msgid ""
+"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
+"sequences."
+msgstr ""
+"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
+"sequences."
+
+#: src/findfmt/cli/help.py:186
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+
+#: src/findfmt/cli/help.py:190
+msgid ""
 "URI authority component for terminal hyperlinks (e.g. 'localhost' or "
 "remote hostname)."
 msgstr ""
 "URI authority component for terminal hyperlinks (e.g. 'localhost' or "
 "remote hostname)."
 
-#: src/findfmt/cli/help.py:184
+#: src/findfmt/cli/help.py:192
 msgid "Send command output directly to a file rather than standard output."
 msgstr "Send command output directly to a file rather than standard output."
 
-#: src/findfmt/cli/help.py:185
+#: src/findfmt/cli/help.py:193
 msgid ""
 "Render output in a hierarchical directory tree (equivalent to --format "
 "tree)."
@@ -710,199 +731,199 @@ msgstr ""
 "Render output in a hierarchical directory tree (equivalent to --format "
 "tree)."
 
-#: src/findfmt/cli/help.py:187
+#: src/findfmt/cli/help.py:195
 msgid ""
 "Border style for table, csv-table, or rst output (e.g. rounded, simple, "
 "minimal, double, heavy, markdown, ascii, cp437, square, grid)."
 msgstr ""
 "Border style for table, csv-table, or rst output (e.g. rounded, simple, "
 "minimal, double, heavy, markdown, ascii, cp437, square, grid)."
-
-#: src/findfmt/cli/help.py:191
-msgid ""
-"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
-"with a single quote to prevent spreadsheet formula injection."
-msgstr ""
-"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
-"with a single quote to prevent spreadsheet formula injection."
-
-#: src/findfmt/cli/help.py:194
-msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
-msgstr "Enable or disable interactive paging (defaults to auto-paging on TTY)."
-
-#: src/findfmt/cli/help.py:196
-msgid ""
-"Do not print indentation lines in tree format and strip extraneous "
-"whitespace in structured formats."
-msgstr ""
-"Do not print indentation lines in tree format and strip extraneous "
-"whitespace in structured formats."
 
 #: src/findfmt/cli/help.py:199
 msgid ""
-"Use ANSI/VT100 alternate character set line drawing escapes for tree "
-"indentation lines."
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
 msgstr ""
-"Use ANSI/VT100 alternate character set line drawing escapes for tree "
-"indentation lines."
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
 
-#: src/findfmt/cli/help.py:201
-msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
-msgstr "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+#: src/findfmt/cli/help.py:202
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr "Enable or disable interactive paging (defaults to auto-paging on TTY)."
 
-#: src/findfmt/cli/help.py:203
+#: src/findfmt/cli/help.py:204
 msgid ""
-"Force enable or disable ANSI color output (defaults to auto-detection "
-"with NO_COLOR compliance)."
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
 msgstr ""
-"Force enable or disable ANSI color output (defaults to auto-detection "
-"with NO_COLOR compliance)."
-
-#: src/findfmt/cli/help.py:205
-msgid "Output absolute paths rather than paths relative to the traversal root."
-msgstr "Output absolute paths rather than paths relative to the traversal root."
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
 
 #: src/findfmt/cli/help.py:207
 msgid ""
-"Prepend input search path prefix to relative output paths rather than "
-"stripping the root."
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
 msgstr ""
-"Prepend input search path prefix to relative output paths rather than "
-"stripping the root."
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
 
 #: src/findfmt/cli/help.py:209
-msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
-msgstr "Delimit path outputs with a NUL (\\0) character instead of a newline."
-
-#: src/findfmt/cli/help.py:210
-msgid "Display identified tags alongside each matched path."
-msgstr "Display identified tags alongside each matched path."
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
 
 #: src/findfmt/cli/help.py:211
-msgid "Print summary match statistics to stderr."
-msgstr "Print summary match statistics to stderr."
-
-#: src/findfmt/cli/help.py:212
-msgid "Exit with status code 1 if no matching files are found."
-msgstr "Exit with status code 1 if no matching files are found."
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection "
+"with NO_COLOR compliance)."
+msgstr ""
+"Force enable or disable ANSI color output (defaults to auto-detection "
+"with NO_COLOR compliance)."
 
 #: src/findfmt/cli/help.py:213
-msgid ""
-"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
-"r--)."
-msgstr ""
-"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
-"r--)."
-
-#: src/findfmt/cli/help.py:214
-msgid "Print the username, or UID if username is unavailable, of the file owner."
-msgstr "Print the username, or UID if username is unavailable, of the file owner."
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "Output absolute paths rather than paths relative to the traversal root."
 
 #: src/findfmt/cli/help.py:215
 msgid ""
-"Print the group name, or GID if group name is unavailable, of the file "
-"group."
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
 msgstr ""
-"Print the group name, or GID if group name is unavailable, of the file "
-"group."
-
-#: src/findfmt/cli/help.py:216
-msgid "Print filesystem inode number (st_ino)."
-msgstr "Print filesystem inode number (st_ino)."
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
 
 #: src/findfmt/cli/help.py:217
-msgid "Print filesystem device number (st_dev)."
-msgstr "Print filesystem device number (st_dev)."
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr "Delimit path outputs with a NUL (\\0) character instead of a newline."
 
 #: src/findfmt/cli/help.py:218
-msgid "Print file size in bytes."
-msgstr "Print file size in bytes."
+msgid "Display identified tags alongside each matched path."
+msgstr "Display identified tags alongside each matched path."
+
+#: src/findfmt/cli/help.py:219
+msgid "Print summary match statistics to stderr."
+msgstr "Print summary match statistics to stderr."
 
 #: src/findfmt/cli/help.py:220
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "Exit with status code 1 if no matching files are found."
+
+#: src/findfmt/cli/help.py:221
 msgid ""
-"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
-"2GiB)."
+"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
+"r--)."
 msgstr ""
-"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
-"2GiB)."
+"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
+"r--)."
 
 #: src/findfmt/cli/help.py:222
-msgid ""
-"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
-"2GB)."
-msgstr ""
-"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
-"2GB)."
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr "Print the username, or UID if username is unavailable, of the file owner."
 
 #: src/findfmt/cli/help.py:223
 msgid ""
-"Report directory size as the recursive sum of all child files and "
-"subdirectories."
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
 msgstr ""
-"Report directory size as the recursive sum of all child files and "
-"subdirectories."
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
 
 #: src/findfmt/cli/help.py:224
-msgid "Print the date and time of the last modification (st_mtime)."
-msgstr "Print the date and time of the last modification (st_mtime)."
+msgid "Print filesystem inode number (st_ino)."
+msgstr "Print filesystem inode number (st_ino)."
 
 #: src/findfmt/cli/help.py:225
-msgid "Print the date and time of the last status change (st_ctime)."
-msgstr "Print the date and time of the last status change (st_ctime)."
+msgid "Print filesystem device number (st_dev)."
+msgstr "Print filesystem device number (st_dev)."
 
-#: src/findfmt/cli/help.py:227
+#: src/findfmt/cli/help.py:226
+msgid "Print file size in bytes."
+msgstr "Print file size in bytes."
+
+#: src/findfmt/cli/help.py:228
 msgid ""
-"Specify date and time output format string (strftime syntax; implies -D "
-"unless --ctime)."
+"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
+"2GiB)."
 msgstr ""
-"Specify date and time output format string (strftime syntax; implies -D "
-"unless --ctime)."
+"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
+"2GiB)."
 
 #: src/findfmt/cli/help.py:230
 msgid ""
-"Append file type indicator to filenames (* for executable, / for "
-"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
+"2GB)."
 msgstr ""
-"Append file type indicator to filenames (* for executable, / for "
-"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
+"2GB)."
+
+#: src/findfmt/cli/help.py:231
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+
+#: src/findfmt/cli/help.py:232
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "Print the date and time of the last modification (st_mtime)."
 
 #: src/findfmt/cli/help.py:233
-msgid "Replace non-printable control characters in filenames with '?'."
-msgstr "Replace non-printable control characters in filenames with '?'."
-
-#: src/findfmt/cli/help.py:234
-msgid ""
-"Print non-printable control characters literally as raw bytes without "
-"masking."
-msgstr ""
-"Print non-printable control characters literally as raw bytes without "
-"masking."
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "Print the date and time of the last status change (st_ctime)."
 
 #: src/findfmt/cli/help.py:235
 msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+
+#: src/findfmt/cli/help.py:238
+msgid ""
+"Append file type indicator to filenames (* for executable, / for "
+"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr ""
+"Append file type indicator to filenames (* for executable, / for "
+"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+
+#: src/findfmt/cli/help.py:241
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "Replace non-printable control characters in filenames with '?'."
+
+#: src/findfmt/cli/help.py:242
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+
+#: src/findfmt/cli/help.py:243
+msgid ""
 "Enclose filenames in double quotes, escaping embedded quotes and "
 "backslashes."
 msgstr ""
 "Enclose filenames in double quotes, escaping embedded quotes and "
 "backslashes."
 
-#: src/findfmt/cli/help.py:236
+#: src/findfmt/cli/help.py:244
 msgid "List all known classification tags supported by the engine and exit."
 msgstr "List all known classification tags supported by the engine and exit."
 
-#: src/findfmt/cli/help.py:237
+#: src/findfmt/cli/help.py:245
 msgid "Include extended runtime diagnostics when used with --version."
 msgstr "Include extended runtime diagnostics when used with --version."
 
-#: src/findfmt/cli/help.py:238
+#: src/findfmt/cli/help.py:246
 msgid "Display runtime environment diagnostics and exit."
 msgstr "Display runtime environment diagnostics and exit."
 
-#: src/findfmt/cli/help.py:239
+#: src/findfmt/cli/help.py:247
 msgid "Display the version of findfmt and exit."
 msgstr "Display the version of findfmt and exit."
 
-#: src/findfmt/cli/help.py:241
+#: src/findfmt/cli/help.py:249
 msgid ""
 "Display comprehensive help reference including environment variables, "
 "exit codes, and examples."
@@ -910,23 +931,23 @@ msgstr ""
 "Display comprehensive help reference including environment variables, "
 "exit codes, and examples."
 
-#: src/findfmt/cli/help.py:243
+#: src/findfmt/cli/help.py:251
 msgid "Path to custom configuration file overriding defaults."
 msgstr "Path to custom configuration file overriding defaults."
 
-#: src/findfmt/cli/help.py:244
+#: src/findfmt/cli/help.py:252
 msgid "Suppress loading any configuration file."
 msgstr "Suppress loading any configuration file."
 
-#: src/findfmt/cli/help.py:245
+#: src/findfmt/cli/help.py:253
 msgid "Display resolved configuration settings and exit."
 msgstr "Display resolved configuration settings and exit."
 
-#: src/findfmt/cli/help.py:246
+#: src/findfmt/cli/help.py:254
 msgid "Output an annotated reference TOML configuration to stdout and exit."
 msgstr "Output an annotated reference TOML configuration to stdout and exit."
 
-#: src/findfmt/cli/help.py:247
+#: src/findfmt/cli/help.py:255
 msgid ""
 "Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
 "'C')."
@@ -934,21 +955,17 @@ msgstr ""
 "Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
 "'C')."
 
-#: src/findfmt/cli/help.py:344
+#: src/findfmt/cli/help.py:352
 msgid "Comprehensive CLI Reference"
 msgstr "Comprehensive CLI Reference"
 
-#: src/findfmt/cli/options.py:109
+#: src/findfmt/cli/options.py:154
 msgid "Tag Filtering"
 msgstr "Tag Filtering"
 
-#: src/findfmt/cli/options.py:110
+#: src/findfmt/cli/options.py:155
 msgid "Traversal Controls"
 msgstr "Traversal Controls"
-
-#: src/findfmt/cli/options.py:111
-msgid "Output Formatting"
-msgstr "Output Formatting"
 
 #: src/findfmt/cli/output_sink.py:100 src/findfmt/cli/output_sink.py:207
 #, python-brace-format

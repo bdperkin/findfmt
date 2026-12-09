@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 from findfmt.cli.config_schema import (
     _BOOL_KEYS,
     _INT_KEYS,
+    _PATH_LIST_KEYS,
     _STR_LIST_KEYS,
     ACCEPTED_CONFIG_KEYS,
     validate_and_convert_config,
@@ -81,7 +82,7 @@ def _coerce_env_value(key: str, raw_val: str) -> object:
     if key in _INT_KEYS:
         return _parse_env_int(raw_val)
 
-    if key in _STR_LIST_KEYS:
+    if key in _STR_LIST_KEYS or key in _PATH_LIST_KEYS:
         return _parse_env_list(raw_val.strip())
 
     if key in ("format", "output_format", "color", "pager"):
@@ -101,6 +102,9 @@ def _canonical_target_key(raw_key: str) -> str:
 
     if key in _STR_LIST_KEYS:
         return _STR_LIST_KEYS[key]
+
+    if key in _PATH_LIST_KEYS:
+        return _PATH_LIST_KEYS[key]
 
     return key
 

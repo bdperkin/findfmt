@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Features
+
+- *(cli)* Add repeatable `--ignore-type` (comma-separated or repeatable `IgnoreSource` presets) and
+  `--ignore-file` (repeatable external ignore file paths) CLI options alongside matching layered configuration
+  keys (`ignore_types` / `ignore_files` with singular aliases `ignore_type` / `ignore_file`), `FINDFMT_*`
+  environment variables, `--show-config` / `--generate-config` reporting, and `--help-all` / reference
+  documentation (`#445`).
+
 ### Changed
 
 - *(traversal)* Introduce the pluggable `IgnoreSource` contract and registry (`IgnoreSource`, `IgnoreDialect`,

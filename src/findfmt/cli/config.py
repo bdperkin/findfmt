@@ -5,14 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import typer
-
-from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS
-from findfmt.classifiers.registry import (
-    ensure_classifier_chain_available,
-    normalize_classifier_chain,
+from findfmt.cli._validation import (
+    _resolve_cli_classifiers,
+    _resolve_cli_ignore_types,
+    _validate_file_exists,
+    _validate_format_conflicts,
+    _validate_from_file,
+    _validate_ignore_files,
+    _validate_ordering,
+    _validate_utf8_file,
+    validate_cli_options,
 )
-from findfmt.cli.diagnostics import emit_cli_error
 from findfmt.cli.file_config import (
     find_config_file,
     format_config_dump,
@@ -26,14 +29,8 @@ from findfmt.cli.file_config import (
     validate_and_convert_config,
 )
 from findfmt.cli.summary import parse_tag_arguments
-from findfmt.exceptions import (
-    MissingClassifierDependencyError,
-    UnsupportedClassifierError,
-    UnsupportedClassifierRuntimeError,
-)
-from findfmt.i18n import _
-from findfmt.models import SortKey, TraversalConfig
-from findfmt.traversal.sorting import resolve_sort_key
+from findfmt.ignore_registry import normalize_ignore_files
+from findfmt.models import TraversalConfig
 
 if TYPE_CHECKING:
     from findfmt.formatters import OutputFormat
@@ -53,138 +50,15 @@ __all__ = [
     "validate_cli_options",
 ]
 
-
-def _validate_file_exists(file_path: Path | None, label: str) -> None:
-    """Validate that specified file exists if provided."""
-    if file_path is not None and not file_path.is_file():
-        msg = _("Error: {label} '{path}' not found.").format(label=_(label), path=file_path)
-        typer.echo(msg, err=True)
-        raise typer.Exit(code=2)
-
-
-def _validate_utf8_file(file_path: Path | None, label: str) -> None:
-    """Validate that specified file exists and is readable as UTF-8."""
-    if file_path is None:
-        return
-
-    _validate_file_exists(file_path, label)
-    try:
-        file_path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as err:
-        typer.echo(f"Error: Cannot read '{file_path}' as UTF-8: {err}", err=True)
-        raise typer.Exit(code=2) from err
-
-
-def _validate_format_conflicts(
-    *,
-    tree: bool,
-    xml: bool,
-    html: str | None,
-    json: bool = False,
-) -> None:
-    """Ensure mutually exclusive output format flags are not combined."""
-    active = [
-        opt
-        for opt, flag in (
-            ("--tree", tree),
-            ("-J/--json", json),
-            ("-X/--xml", xml),
-            ("-H/--html", html is not None),
-        )
-        if flag
-    ]
-    if len(active) > 1:
-        typer.echo(
-            _("Error: Conflicting format options: {options}.").format(options=", ".join(active)),
-            err=True,
-        )
-        raise typer.Exit(code=2)
-
-
-def _validate_from_file(from_file: str | None) -> None:
-    """Validate from-file path existence if not standard input."""
-    if from_file is not None and from_file != "-":
-        from_file_path = Path(from_file)
-        if not from_file_path.is_file():
-            typer.echo(_("Error: Input file '{path}' not found.").format(path=from_file), err=True)
-            raise typer.Exit(code=2)
-
-
-def _resolve_cli_classifiers(classifier: list[str] | None) -> tuple[str, ...]:
-    """Normalize CLI classifier list or exit with code 2 on unsupported or missing backends."""
-    if classifier is None:
-        return DEFAULT_CLASSIFIERS
-
-    try:
-        resolved = normalize_classifier_chain(classifier)
-        ensure_classifier_chain_available(resolved)
-    except (
-        UnsupportedClassifierError,
-        MissingClassifierDependencyError,
-        UnsupportedClassifierRuntimeError,
-    ) as err:
-        emit_cli_error(err)
-        raise typer.Exit(code=2) from err
-
-    return resolved
-
-
-def _validate_ordering(*, dirs_first: bool, files_first: bool) -> None:
-    """Ensure mutually exclusive directory/file ordering flags are not combined."""
-    if dirs_first and files_first:
-        typer.echo(_("Error: Cannot specify both --dirsfirst and --filesfirst."), err=True)
-        raise typer.Exit(code=2)
-
-
-def validate_cli_options(  # noqa: PLR0913 - wide CLI/config signature
-    *,
-    gitignore_file: Path | None,
-    sort: str | None,
-    unsorted: bool,
-    dirs_first: bool,
-    files_first: bool,
-    from_file: str | None = None,
-    intro: Path | None = None,
-    outro: Path | None = None,
-    tree: bool = False,
-    xml: bool = False,
-    html: str | None = None,
-    json: bool = False,
-) -> SortKey:
-    """Validate CLI flag combinations and return resolved canonical SortKey.
-
-    Args:
-        gitignore_file: Optional external gitignore file path.
-        sort: Optional sort criterion name string.
-        unsorted: Whether raw unsorted mode flag is set.
-        dirs_first: Whether directories first grouping is requested.
-        files_first: Whether files first grouping is requested.
-        from_file: Optional input file path or '-' for stdin.
-        intro: Optional HTML template intro header fragment path.
-        outro: Optional HTML template outro footer fragment path.
-        tree: Whether tree format flag is active.
-        xml: Whether XML format flag is active.
-        html: Optional HTML base HREF string if active.
-        json: Whether JSON format flag is active.
-
-    Returns:
-        Resolved canonical SortKey enum value.
-
-    Raises:
-        typer.Exit: On invalid argument values or conflicting options.
-    """
-    _validate_file_exists(gitignore_file, "Gitignore file")
-    _validate_utf8_file(intro, "Intro file")
-    _validate_utf8_file(outro, "Outro file")
-    _validate_format_conflicts(tree=tree, xml=xml, html=html, json=json)
-    _validate_from_file(from_file)
-    _validate_ordering(dirs_first=dirs_first, files_first=files_first)
-
-    try:
-        return resolve_sort_key(sort, unsorted=unsorted)
-    except ValueError as e:
-        typer.echo(f"Error: {e}", err=True)
-        raise typer.Exit(code=2) from e
+# Re-export internal validation hooks imported by unit tests.
+_VALIDATION_HELPERS = (
+    _validate_file_exists,
+    _validate_format_conflicts,
+    _validate_from_file,
+    _validate_ignore_files,
+    _validate_ordering,
+    _validate_utf8_file,
+)
 
 
 def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
@@ -196,6 +70,8 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
     shebang: str | None,
     no_ignore: bool,
     gitignore_file: Path | None = None,
+    ignore_types: list[str] | None = None,
+    ignore_files: list[Path] | None = None,
     hidden: bool,
     follow_symlinks: bool,
     dirs_only: bool,
@@ -262,6 +138,8 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
         shebang: Interpreter shebang filter pattern.
         no_ignore: Whether gitignore rules are ignored.
         gitignore_file: External gitignore file path.
+        ignore_types: Enabled ignore source preset names.
+        ignore_files: External ignore file paths.
         hidden: Whether hidden entries are included.
         follow_symlinks: Whether directory symlinks are traversed.
         dirs_only: Whether to emit directories only.
@@ -323,6 +201,7 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
     """
     resolved_sort = validate_cli_options(
         gitignore_file=gitignore_file,
+        ignore_files=ignore_files,
         sort=sort,
         unsorted=unsorted,
         dirs_first=dirs_first,
@@ -337,6 +216,8 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
     )
 
     resolved_classifiers = _resolve_cli_classifiers(classifier)
+    resolved_ignore_types = _resolve_cli_ignore_types(ignore_types)
+    resolved_ignore_files = normalize_ignore_files(ignore_files)
     root_paths = tuple(paths or (Path(),))
     format_val = str(
         output_format.value if hasattr(output_format, "value") else output_format,
@@ -353,6 +234,8 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
         shebang_filter=shebang,
         respect_gitignore=not no_ignore,
         gitignore_file=gitignore_file,
+        ignore_types=resolved_ignore_types,
+        ignore_files=resolved_ignore_files,
         include_hidden=hidden,
         follow_symlinks=follow_symlinks,
         dirs_only=effective_dirs_only,

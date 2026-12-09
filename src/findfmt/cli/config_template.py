@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from findfmt.cli._config_reference_sections import REFERENCE_SECTIONS as _REFERENCE_SECTIONS
@@ -9,7 +11,6 @@ from findfmt.i18n import _
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-    from pathlib import Path
 
 __all__ = [
     "format_config_dump",
@@ -27,10 +28,12 @@ def _format_toml_value(val: object) -> str:
         return str(val)
 
     if isinstance(val, list):
-        items = ", ".join(f'"{x}"' if isinstance(x, str) else str(x) for x in val)
+        items = ", ".join(
+            json.dumps(str(x), ensure_ascii=False) if isinstance(x, (str, Path)) else str(x) for x in val
+        )
         return f"[{items}]"
 
-    return f'"{val}"'
+    return json.dumps(str(val), ensure_ascii=False)
 
 
 def format_config_dump(

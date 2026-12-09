@@ -10,9 +10,10 @@ from typing import Any, NoReturn
 import typer
 
 from findfmt.classifiers.registry import normalize_classifier_chain
-from findfmt.exceptions import UnsupportedClassifierError
+from findfmt.exceptions import UnsupportedClassifierError, UnsupportedIgnoreSourceError
 from findfmt.formatters import OutputFormat
 from findfmt.i18n import _
+from findfmt.ignore_registry import normalize_ignore_types
 
 __all__ = [
     "ACCEPTED_CONFIG_KEYS",
@@ -85,6 +86,13 @@ _STR_LIST_KEYS: dict[str, str] = {
     "include_pattern": "pattern",
     "exclude_pattern": "exclude_pattern",
     "exclude_patterns": "exclude_pattern",
+    "ignore_types": "ignore_types",
+    "ignore_type": "ignore_types",
+}
+
+_PATH_LIST_KEYS: dict[str, str] = {
+    "ignore_files": "ignore_files",
+    "ignore_file": "ignore_files",
 }
 
 _STR_KEYS: dict[str, str] = {
@@ -109,6 +117,7 @@ CANONICAL_CONFIG_KEYS: frozenset[str] = frozenset(
         {"format", "color", "pager", "gitignore_file"}
         | {"ignore" if target == "no_ignore" else target for target, _ in _BOOL_KEYS.values()}
         | set(_STR_LIST_KEYS.values())
+        | set(_PATH_LIST_KEYS.values())
         | set(_STR_KEYS.values())
         | set(_INT_KEYS.values())
     )
@@ -119,6 +128,7 @@ ACCEPTED_CONFIG_KEYS: frozenset[str] = frozenset(
     {"format", "output_format", "color", "pager", "gitignore_file"}
     | set(_BOOL_KEYS)
     | set(_STR_LIST_KEYS)
+    | set(_PATH_LIST_KEYS)
     | set(_STR_KEYS)
     | set(_INT_KEYS),
 )
@@ -349,36 +359,78 @@ def _validate_classifier_list(key: str, val: list[str], path: Path) -> list[str]
         raise typer.Exit(code=2) from err
 
 
+def _validate_ignore_type_list(key: str, val: list[str], path: Path) -> list[str]:
+    """Validate ignore source preset names in a configuration file or environment list."""
+    try:
+        return list(normalize_ignore_types(val))
+    except UnsupportedIgnoreSourceError as err:
+        typer.echo(
+            _("Error: Invalid value for '{key}' in '{path}': {error}").format(
+                key=key,
+                path=path,
+                error=err,
+            ),
+            err=True,
+        )
+        raise typer.Exit(code=2) from err
+
+
+def _convert_str_list_key(raw_key: str, target_name: str, val: object, path: Path) -> list[str]:
+    """Validate and convert a string-list configuration key."""
+    str_list = _convert_str_list(raw_key, val, path)
+    if target_name == "classifier":
+        return _validate_classifier_list(raw_key, str_list, path)
+
+    if target_name == "ignore_types":
+        return _validate_ignore_type_list(raw_key, str_list, path)
+
+    return str_list
+
+
+def _convert_bool_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, bool]:
+    """Validate and convert a boolean configuration key, warning on deprecated aliases."""
+    target_name, invert = _BOOL_KEYS[key]
+    converted_val = _convert_bool_val(raw_key, val, path, invert=invert)
+    if key in _DEPRECATED_FORMAT_BOOL_KEYS:
+        _warn_deprecated_format_bool(raw_key, target_name, path)
+
+    return target_name, converted_val
+
+
+def _convert_scalar_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, Any]:
+    """Validate and convert a scalar string, integer, or single-path configuration key."""
+    if key in _STR_KEYS:
+        return _STR_KEYS[key], _convert_str_val(raw_key, val, path)
+
+    if key in _INT_KEYS:
+        return _INT_KEYS[key], _convert_int_val(raw_key, val, path)
+
+    if key == "gitignore_file":
+        return "gitignore_file", Path(_convert_str_val(raw_key, val, path))
+
+    _report_unknown_key(raw_key, key, path)
+
+
 def _convert_single_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, Any]:
     """Validate and convert a single configuration entry to (target_name, converted_val)."""
     if key in ("format", "output_format"):
-        result: tuple[str, Any] = ("output_format", _convert_format_val(raw_key, val, path))
-    elif key in ("color", "pager"):
-        result = (key, _convert_tri_state(raw_key, val, path))
-    elif key in _BOOL_KEYS:
-        target_name, invert = _BOOL_KEYS[key]
-        converted_val = _convert_bool_val(raw_key, val, path, invert=invert)
-        if key in _DEPRECATED_FORMAT_BOOL_KEYS:
-            _warn_deprecated_format_bool(raw_key, target_name, path)
+        return "output_format", _convert_format_val(raw_key, val, path)
 
-        result = (target_name, converted_val)
-    elif key in _STR_LIST_KEYS:
+    if key in ("color", "pager"):
+        return key, _convert_tri_state(raw_key, val, path)
+
+    if key in _BOOL_KEYS:
+        return _convert_bool_key(raw_key, key, val, path)
+
+    if key in _STR_LIST_KEYS:
         target_name = _STR_LIST_KEYS[key]
-        str_list = _convert_str_list(raw_key, val, path)
-        if target_name == "classifier":
-            str_list = _validate_classifier_list(raw_key, str_list, path)
+        return target_name, _convert_str_list_key(raw_key, target_name, val, path)
 
-        result = (target_name, str_list)
-    elif key in _STR_KEYS:
-        result = (_STR_KEYS[key], _convert_str_val(raw_key, val, path))
-    elif key in _INT_KEYS:
-        result = (_INT_KEYS[key], _convert_int_val(raw_key, val, path))
-    elif key == "gitignore_file":
-        result = ("gitignore_file", Path(_convert_str_val(raw_key, val, path)))
-    else:
-        _report_unknown_key(raw_key, key, path)
+    if key in _PATH_LIST_KEYS:
+        target_name = _PATH_LIST_KEYS[key]
+        return target_name, [Path(item) for item in _convert_str_list(raw_key, val, path)]
 
-    return result
+    return _convert_scalar_key(raw_key, key, val, path)
 
 
 def validate_and_convert_config(raw_data: dict[str, Any], path: Path) -> dict[str, Any]:

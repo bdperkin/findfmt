@@ -47,6 +47,8 @@ _OPTIONS_WITH_VALUE: frozenset[str] = frozenset(
         "--html",
         "--hyperlink-authority",
         "--hyperlink-schema",
+        "--ignore-file",
+        "--ignore-type",
         "--include-pattern",
         "--intro",
         "--lang",
