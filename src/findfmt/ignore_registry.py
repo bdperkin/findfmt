@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from findfmt.exceptions import UnsupportedIgnoreSourceError
 from findfmt.ignore_sources import (
+    DOCKERIGNORE_SOURCE,
     ESLINTIGNORE_SOURCE,
     GITIGNORE_SOURCE,
     NPMIGNORE_SOURCE,
@@ -36,6 +37,7 @@ __all__ = [
 
 BUILTIN_IGNORE_SOURCES: dict[str, IgnoreSource] = {
     GITIGNORE_SOURCE.name: GITIGNORE_SOURCE,
+    DOCKERIGNORE_SOURCE.name: DOCKERIGNORE_SOURCE,
     ESLINTIGNORE_SOURCE.name: ESLINTIGNORE_SOURCE,
     PRETTIERIGNORE_SOURCE.name: PRETTIERIGNORE_SOURCE,
     NPMIGNORE_SOURCE.name: NPMIGNORE_SOURCE,

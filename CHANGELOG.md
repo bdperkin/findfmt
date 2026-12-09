@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Features
 
+- *(traversal)* Implement root-only `.dockerignore` (`docker` preset, `IgnoreDialect.DOCKERIGNORE`) with
+  Docker `moby/patternmatcher` Go `filepath.Match` + `**` semantics, leading/trailing `/` normalization,
+  last-match-wins `!` re-includes (including descending into excluded directories for re-included descendants
+  such as `*` + `!src/app.py`), and comprehensive Docker parity tests (`#446`).
 - *(traversal)* Register built-in `gitignore`-dialect `IgnoreSource` presets for `.eslintignore` (`eslint`,
   root-only), `.prettierignore` (`prettier`, root-only), `.npmignore` (`npm`, nested), and `.stylelintignore`
   (`stylelint`, root-only) alongside CLI/configuration reference tables documenting nesting and cross-source

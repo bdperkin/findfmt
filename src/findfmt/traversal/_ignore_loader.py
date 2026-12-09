@@ -16,6 +16,7 @@ from findfmt.ignore_sources import (
     PathSpecType,
     wrap_source_matcher,
 )
+from findfmt.traversal._dockerignore import load_dockerignore_file
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -83,6 +84,9 @@ def load_ignore_file_spec(
     if source.loader is not None:
         matcher = source.loader(spec_file)
         return wrap_source_matcher(matcher, source.name) if matcher is not None else None
+
+    if source.dialect == IgnoreDialect.DOCKERIGNORE.value:
+        return load_dockerignore_file(spec_file, source_name=source.name)
 
     compiled = load_spec_file(spec_file, dialect=source.dialect)
     return PathSpecMatcher(spec=compiled, source_name=source.name) if compiled is not None else None

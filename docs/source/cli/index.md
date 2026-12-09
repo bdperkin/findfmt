@@ -163,21 +163,26 @@ directory matches, pattern restrictions are disabled for its children.
 repeatable flags or comma-separated names (`--ignore-type eslint,prettier`). Honored even when `--no-ignore`
 disables default `.gitignore` auto-discovery.
 
-| Preset      | File               | Dialect     | Nesting   | Semantics & Precedence                                                                                                                    |
-| ----------- | ------------------ | ----------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `gitignore` | `.gitignore`       | `gitignore` | Nested    | Enabled by default unless `--no-ignore` is passed. Loads global gitignore, `.git/info/exclude`, ancestor, and child files.                |
-| `eslint`    | `.eslintignore`    | `gitignore` | Root-only | Loaded from the traversal root only (matching the single root `.eslintignore` rule in `ESLint`; child `.eslintignore` files are ignored). |
-| `prettier`  | `.prettierignore`  | `gitignore` | Root-only | Loaded from the traversal root only (matching root `.prettierignore` discovery in `Prettier`; combines with `.gitignore` by default).     |
-| `npm`       | `.npmignore`       | `gitignore` | Nested    | Cascades across ancestor directories up to the Git root and nested child directories (matching `npm-packlist` nesting).                   |
-| `stylelint` | `.stylelintignore` | `gitignore` | Root-only | Loaded from the traversal root only (matching single root `.stylelintignore` discovery in `Stylelint`).                                   |
+| Preset      | File               | Dialect        | Nesting   | Semantics & Precedence                                                                                                                    |
+| ----------- | ------------------ | -------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `gitignore` | `.gitignore`       | `gitignore`    | Nested    | Enabled by default unless `--no-ignore` is passed. Loads global gitignore, `.git/info/exclude`, ancestor, and child files.                |
+| `docker`    | `.dockerignore`    | `dockerignore` | Root-only | Loaded from the traversal root only using Go `filepath.Match` + `**` patterns (root-anchored, leading `/` stripped, `!` re-includes).     |
+| `eslint`    | `.eslintignore`    | `gitignore`    | Root-only | Loaded from the traversal root only (matching the single root `.eslintignore` rule in `ESLint`; child `.eslintignore` files are ignored). |
+| `prettier`  | `.prettierignore`  | `gitignore`    | Root-only | Loaded from the traversal root only (matching root `.prettierignore` discovery in `Prettier`; combines with `.gitignore` by default).     |
+| `npm`       | `.npmignore`       | `gitignore`    | Nested    | Cascades across ancestor directories up to the Git root and nested child directories (matching `npm-packlist` nesting).                   |
+| `stylelint` | `.stylelintignore` | `gitignore`    | Root-only | Loaded from the traversal root only (matching single root `.stylelintignore` discovery in `Stylelint`).                                   |
 
 ```{note}
 **Cross-Source Precedence**: Each active `IgnoreSource` evaluates independently (deepest-to-shallowest within
-its own source, combined by logical OR across sources). A `!` negation inside `.eslintignore`,
-`.prettierignore`, `.npmignore`, or `.stylelintignore` overrides earlier rules from that same source, but does
-not un-ignore a path excluded by `.gitignore` (and vice versa). Unlike `npm pack` — where a directory's
+its own source, combined by logical OR across sources). A `!` negation inside `.dockerignore`,
+`.eslintignore`, `.prettierignore`, `.npmignore`, or `.stylelintignore` overrides earlier rules from that same
+source, but does not un-ignore a path excluded by `.gitignore` (and vice versa). Unlike `.gitignore`,
+`.dockerignore` patterns are root-anchored by default (`*.log` matches only at the root unless written
+`**/*.log`), strip leading and trailing `/`, and descend into excluded directories when a later `!` rule can
+re-include descendants (for example `*` followed by `!src/app.py`). Unlike `npm pack` — where a directory's
 `.npmignore` replaces `.gitignore` in that directory — `findfmt` evaluates both when default `.gitignore`
-handling is active; pass `--no-ignore --ignore-type npm` to evaluate `.npmignore` rules standalone.
+handling is active; pass `--no-ignore --ignore-type npm` (or `--no-ignore --ignore-type docker`) to evaluate
+a preset standalone.
 ```
 
 `--ignore-file PATH` : Load and enforce an external ignore file across the traversal scope. Repeatable and

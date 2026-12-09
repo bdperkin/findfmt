@@ -17,6 +17,7 @@ else:
     PathSpecType = Any
 
 __all__ = [
+    "DOCKERIGNORE_SOURCE",
     "ESLINTIGNORE_SOURCE",
     "EXPLICIT_IGNORE_FILE_SOURCE_NAME",
     "GITIGNORE_SOURCE",
@@ -43,6 +44,7 @@ class IgnoreDialect(StrEnum):
     """Built-in ignore pattern syntax dialects."""
 
     GITIGNORE = "gitignore"
+    DOCKERIGNORE = "dockerignore"
 
 
 @runtime_checkable
@@ -159,7 +161,8 @@ class IgnoreSource:
         nested: Whether files are discovered in child directories during descent
             (``True`` for gitignore-style nesting, ``False`` for root-only sources).
         loader: Optional custom file loader ``(path) -> IgnoreMatcher | None``.
-            When ``None``, files are compiled with ``pathspec`` using ``dialect``.
+            When ``None``, ``dockerignore`` uses the built-in Go ``filepath.Match`` + ``**``
+            loader and other dialects are compiled with ``pathspec``.
     """
 
     name: str
@@ -211,6 +214,13 @@ STYLELINTIGNORE_SOURCE = IgnoreSource(
     name="stylelint",
     filename=".stylelintignore",
     dialect=IgnoreDialect.GITIGNORE.value,
+    nested=False,
+)
+
+DOCKERIGNORE_SOURCE = IgnoreSource(
+    name="docker",
+    filename=".dockerignore",
+    dialect=IgnoreDialect.DOCKERIGNORE.value,
     nested=False,
 )
 

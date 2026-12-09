@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-09 12:30-0500\n"
+"POT-Creation-Date: 2026-12-09 15:17-0500\n"
 "PO-Revision-Date: 2026-11-09 08:05-0500\n"
 "Last-Translator: Brandon Perkins <bperkins@redhat.com>\n"
 "Language: ja\n"
@@ -494,10 +494,11 @@ msgstr "外部の gitignore ファイルを読み込み、探索範囲全体に�
 #: src/findfmt/cli/help.py:136
 msgid ""
 "Ignore source preset(s) to enable (repeatable or comma-separated: "
-"'gitignore', 'eslint', 'prettier', 'npm', 'stylelint', or custom)."
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', or "
+"custom)."
 msgstr ""
-"有効にする除外ソースプリセット（複数指定またはカンマ区切り可: 'gitignore'、'eslint'、'prettier'、'npm'、'stylelint'、"
-"またはカスタム）。"
+"有効にする除外ソースプリセット（複数指定またはカンマ区切り可: "
+"'gitignore'、'docker'、'eslint'、'prettier'、'npm'、'stylelint'、またはカスタム）。"
 
 #: src/findfmt/cli/help.py:140
 msgid ""

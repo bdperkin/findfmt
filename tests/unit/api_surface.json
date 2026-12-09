@@ -99,6 +99,7 @@
    ],
    "kind": "enum",
    "members": {
+    "DOCKERIGNORE": "dockerignore",
     "GITIGNORE": "gitignore"
    }
   },
@@ -3110,6 +3111,10 @@
   }
  },
  "findfmt.ignore_sources": {
+  "DOCKERIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
   "ESLINTIGNORE_SOURCE": {
    "kind": "data",
    "type": "findfmt.ignore_sources.IgnoreSource"
@@ -3128,6 +3133,7 @@
    ],
    "kind": "enum",
    "members": {
+    "DOCKERIGNORE": "dockerignore",
     "GITIGNORE": "gitignore"
    }
   },
@@ -3509,6 +3515,7 @@
    ],
    "kind": "enum",
    "members": {
+    "DOCKERIGNORE": "dockerignore",
     "GITIGNORE": "gitignore"
    }
   },
