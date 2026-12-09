@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 313 Closed Issues | 99 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 314 Closed Issues | 98 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -54,7 +54,8 @@
 > `#813`, `#812`, `#814`, and epic `#382` in v1.5.0, reconciled OpenSSF Scorecard epics `#862`-`#863` and
 > issues `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to
 > `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones;
-> 2026-12-08 added and closed `#876` under `#862` in v1.5.1, and released v1.5.0 and closed its milestone)
+> 2026-12-08 added and closed `#876` under `#862` in v1.5.1, released v1.5.0 and closed its milestone, and
+> closed `#864` under `#862` in v1.5.1)
 
 ______________________________________________________________________
 
@@ -964,6 +965,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#876](https://github.com/bdperkin/findfmt/issues/876)** - sec(scorecard): scope time-bounded
   osv-scanner.toml ignore for transitive macOS paste advisory (RUSTSEC-2024-0436) (Closed: 2026-12-08 via PR
   [#877](https://github.com/bdperkin/findfmt/pull/877))
+- [x] **[#864](https://github.com/bdperkin/findfmt/issues/864)** - sec(scorecard): enable immutable releases,
+  artifact attestations, and SLSA provenance for GitHub Releases (Signed-Releases) (Closed: 2026-12-08 via PR
+  [#880](https://github.com/bdperkin/findfmt/pull/880))
 
 ______________________________________________________________________
 
@@ -1022,13 +1026,6 @@ when picking up work.
   **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
-
-- [ ] **[#864](https://github.com/bdperkin/findfmt/issues/864)** - sec(scorecard): enable immutable releases,
-  artifact attestations, and SLSA provenance for GitHub Releases (Signed-Releases) *(Epic:
-  [[Epic] OpenSSF Scorecard Hardening: Signed Releases, Repository Rulesets & Best Practices Silver](https://github.com/bdperkin/findfmt/issues/862)
-  | Milestone: v1.5.1)* - **Value:** High | **Effort:** M - **Rationale:** Enables GitHub Immutable Releases,
-  `actions/attest` provenance, and SLSA/checksum assets on wheel/sdist uploads in `v1.5.1` so OpenSSF
-  Scorecard's 5-release `Signed-Releases` window reaches `10/10` across `v1.5.1`-`v1.5.5` ahead of `v1.6.0`.
 
 - [ ] **[#782](https://github.com/bdperkin/findfmt/issues/782)** - chore(audit): execute comprehensive hybrid
   Python/Rust architectural, quality, UX, and backlog audit *(Epic:
@@ -1144,8 +1141,7 @@ when picking up work.
   [[Epic] OpenSSF Scorecard Hardening: Signed Releases, Repository Rulesets & Best Practices Silver](https://github.com/bdperkin/findfmt/issues/862)
   | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Completes remaining
   solo-maintainer-achievable Silver criteria on OpenSSF Best Practices Project 15282 (`5/10` Passing to `7/10`
-  Silver) once attested releases and pre-v1.6 documentation sync land. Blocked by
-  [#864](https://github.com/bdperkin/findfmt/issues/864).
+  Silver) once attested releases and pre-v1.6 documentation sync land.
 
 - [ ] **[#804](https://github.com/bdperkin/findfmt/issues/804)** - build(packaging): audit native abi3 wheel,
   pure-Python fallback wheel, sdist, Cargo crate, and supply-chain compliance *(Epic:
@@ -1672,8 +1668,7 @@ natively on GitHub.
   [#799](https://github.com/bdperkin/findfmt/issues/799),
   [#800](https://github.com/bdperkin/findfmt/issues/800)
 - [ ] **[#862](https://github.com/bdperkin/findfmt/issues/862)** - [Epic] OpenSSF Scorecard Hardening: Signed
-  Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 3)* -
-  [#864](https://github.com/bdperkin/findfmt/issues/864),
+  Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 2)* -
   [#865](https://github.com/bdperkin/findfmt/issues/865),
   [#866](https://github.com/bdperkin/findfmt/issues/866)
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
@@ -1862,7 +1857,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                                           | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 8           |
+| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 7           |
 | v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout                      | 5           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit               | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing                   | 7           |

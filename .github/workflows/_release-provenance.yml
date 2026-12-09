@@ -1,0 +1,64 @@
+---
+name: Release Provenance & Attestations
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref or release tag to check out
+        required: true
+        type: string
+      release_tag:
+        description: Validated vMAJOR.MINOR.PATCH release tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.release_tag }}
+
+jobs:
+  attest-distributions:
+    name: Attest Distributions & Provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write  # Sigstore signing of wheel, sdist, and SHA256SUMS SLSA provenance (#864)
+      attestations: write
+    steps:
+      - name: Checkout Workflow Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/workflows
+      - name: Download Distribution Artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Generate SHA256SUMS Manifest
+        run: ./tools/workflows/release_provenance.sh generate-checksums dist release-provenance/SHA256SUMS
+      - name: Attest Distribution Build Provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-path: |
+            dist/*
+            release-provenance/SHA256SUMS
+      - name: Stage Release Provenance & Sigstore Bundles
+        env:
+          ATTESTATION_BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: >-
+          ./tools/workflows/release_provenance.sh stage-bundles
+          "$ATTESTATION_BUNDLE_PATH" release-provenance "$RELEASE_TAG"
+      - name: Upload Release Provenance Artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-provenance
+          path: release-provenance/*
+          if-no-files-found: error

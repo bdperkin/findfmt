@@ -220,24 +220,33 @@ def test_verify_container_image_script_checks_version_toolchains_and_rust_backen
 def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idempotently(
     tmp_path: Path,
 ) -> None:
-    """Verify create-github-release avoids actions/checkout and its inline gh/jq steps work (#807)."""
-    bash_bin = shutil.which("bash")
+    """Verify create-github-release sparse-checks out tools/workflows and runs finalize_github_release.sh."""
     jq_bin = shutil.which("jq")
-    if bash_bin is None or jq_bin is None:
-        pytest.skip("bash and jq required to execute GitHub Actions Ubuntu inline release steps")
+    if jq_bin is None:
+        pytest.skip("jq required to execute finalize_github_release.sh")
 
     job = _load_release_workflow()["jobs"]["create-github-release"]
-    assert not any("actions/checkout" in str(s.get("uses", "")) for s in job["steps"])
-
     steps_by_name = {str(s.get("name", "")): s for s in job["steps"]}
-    delete_drafts_script = str(steps_by_name["Delete Superseded Draft Releases"]["run"])
-    close_milestone_script = str(steps_by_name["Close Release Milestone"]["run"])
+    checkout = steps_by_name["Checkout Workflow Scripts"]
+    assert checkout["with"] == {
+        "ref": "${{ inputs.tag || github.ref }}",
+        "fetch-depth": 1,
+        "persist-credentials": False,
+        "sparse-checkout": "tools/workflows",
+    }
+    assert steps_by_name["Delete Superseded Draft Releases"]["run"] == (
+        './tools/workflows/finalize_github_release.sh delete-superseded-drafts "$RELEASE_TAG"'
+    )
+    assert steps_by_name["Close Release Milestone"]["run"] == (
+        './tools/workflows/finalize_github_release.sh close-milestone "$RELEASE_TAG"'
+    )
+    script_path = REPO_ROOT / "tools" / "workflows" / "finalize_github_release.sh"
 
     api_log = tmp_path / "gh_api.log"
-    bin_dir = tmp_path / "bin"
-    _write_executable(
-        bin_dir / "gh",
+    gh_stub = _write_executable(
+        tmp_path / "gh_stub",
         "#!/bin/sh\n"
+        'if [ "${MOCK_GH_FAIL:-0}" = "1" ]; then exit 1; fi\n'
         'printf "%s\\n" "$*" >> "$GH_API_LOG"\n'
         'if [ "$2" = "--paginate" ]; then\n'
         '  printf "%s\\n" "${MOCK_GH_PAGINATE_JSON:-[]}"\n'
@@ -245,7 +254,8 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
     )
     env_base = {
         **os.environ,
-        "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}",
+        "GH_BIN": str(gh_stub),
+        "JQ_BIN": jq_bin,
         "GH_API_LOG": str(api_log),
         "GITHUB_REPOSITORY": "bdperkin/findfmt",
         "RELEASE_TAG": "v1.4.3",
@@ -257,7 +267,7 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
         ' {"id": 103, "draft": true, "tag_name": "", "name": "v1.4.4"}]'
     )
     del_proc = subprocess.run(
-        [bash_bin, "-euo", "pipefail", "-c", delete_drafts_script],
+        ["sh", str(script_path), "delete-superseded-drafts", "v1.4.3"],
         env={**env_base, "MOCK_GH_PAGINATE_JSON": releases_payload},
         capture_output=True,
         text=True,
@@ -277,7 +287,7 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
     ):
         api_log.write_text("", encoding="utf-8")
         ms_proc = subprocess.run(
-            [bash_bin, "-euo", "pipefail", "-c", close_milestone_script],
+            ["sh", str(script_path), "close-milestone", "v1.4.3"],
             env={**env_base, "MOCK_GH_PAGINATE_JSON": payload},
             capture_output=True,
             text=True,
@@ -288,3 +298,22 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
             api_log.read_text(encoding="utf-8")
         )
         assert patch_seen is expected_patch
+
+    for subcmd in ("delete-superseded-drafts", "close-milestone"):
+        api_fail = subprocess.run(
+            ["sh", str(script_path), subcmd, "v1.4.3"],
+            env={**env_base, "MOCK_GH_FAIL": "1"},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert api_fail.returncode == 1
+
+    bad_mode = subprocess.run(
+        ["sh", str(script_path), "unknown"],
+        env=env_base,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad_mode.returncode == 2
