@@ -152,8 +152,14 @@ def test_registry_lifecycle_and_root_exports() -> None:
 
     assert get_ignore_source("GITIGNORE") is GITIGNORE_SOURCE
     assert get_ignore_source("missing") is None
-    assert get_available_ignore_source_names() == ("gitignore",)
-    assert get_registered_ignore_sources() == {"gitignore": GITIGNORE_SOURCE}
+    assert get_available_ignore_source_names() == (
+        "eslint",
+        "gitignore",
+        "npm",
+        "prettier",
+        "stylelint",
+    )
+    assert get_registered_ignore_sources() == dict(BUILTIN_IGNORE_SOURCES)
 
     # Non-IgnoreSource rejected
     bad_source: Any = "not-a-source"
@@ -170,8 +176,15 @@ def test_registry_lifecycle_and_root_exports() -> None:
     first = IgnoreSource(name="lint", filename=".lintignore", nested=True)
     assert register_ignore_source(first) == "lint"
     assert get_ignore_source(" LINT ") is first
-    assert get_available_ignore_source_names() == ("gitignore", "lint")
-    assert get_registered_ignore_sources() == {"gitignore": GITIGNORE_SOURCE, "lint": first}
+    assert get_available_ignore_source_names() == (
+        "eslint",
+        "gitignore",
+        "lint",
+        "npm",
+        "prettier",
+        "stylelint",
+    )
+    assert get_registered_ignore_sources() == {**BUILTIN_IGNORE_SOURCES, "lint": first}
 
     with pytest.raises(ValueError, match="already registered"):
         register_ignore_source(IgnoreSource(name="lint", filename=".lintignore2"))

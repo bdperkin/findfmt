@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Features
 
+- *(traversal)* Register built-in `gitignore`-dialect `IgnoreSource` presets for `.eslintignore` (`eslint`,
+  root-only), `.prettierignore` (`prettier`, root-only), `.npmignore` (`npm`, nested), and `.stylelintignore`
+  (`stylelint`, root-only) alongside CLI/configuration reference tables documenting nesting and cross-source
+  precedence rules (`#447`).
 - *(cli)* Add repeatable `--ignore-type` (comma-separated or repeatable `IgnoreSource` presets) and
   `--ignore-file` (repeatable external ignore file paths) CLI options alongside matching layered configuration
   keys (`ignore_types` / `ignore_files` with singular aliases `ignore_type` / `ignore_file`), `FINDFMT_*`
