@@ -371,9 +371,10 @@ git commit -s -m "feat: add support for MIME categories"
 
 ## 7. Release Process (Maintainers)
 
-Releases are built and published by `.github/workflows/release.yml` and
-`.github/workflows/_release-wheels.yml` (`PyO3/maturin-action` cross-platform `cp311-abi3` binary wheels
-alongside the `py3-none-any.whl` fallback wheel and `sdist`). A release always starts from an annotated
+Releases are built, attested, and published by `.github/workflows/release.yml`,
+`.github/workflows/_release-wheels.yml`, and `.github/workflows/_release-provenance.yml`
+(`PyO3/maturin-action` cross-platform `cp311-abi3` binary wheels alongside the `py3-none-any.whl` fallback
+wheel, `sdist`, `SHA256SUMS`, and SLSA v1.0 provenance bundles). A release always starts from an annotated
 `vMAJOR.MINOR.PATCH` tag:
 
 1. Merge the release-preparation pull request and confirm CI is green on `main`. It turns the CHANGELOG
@@ -412,11 +413,15 @@ alongside the `py3-none-any.whl` fallback wheel and `sdist`). A release always s
    git push origin v1.1.0
    ```
 4. The workflow publishes to TestPyPI before production PyPI, so the TestPyPI upload is the dry run: if it
-   fails, nothing reaches PyPI. Once the release is out, confirm that TestPyPI lists the new version and that
-   PyPI installs it (don't install from TestPyPI, which would also take the dependencies from there):
+   fails, nothing reaches PyPI. Once the release is out, confirm that TestPyPI lists the new version, that
+   PyPI installs it (don't install from TestPyPI, which would also take the dependencies from there), and that
+   the GitHub Release assets pass `gh attestation verify` and `SHA256SUMS` checks:
    ```bash
    curl -s https://test.pypi.org/pypi/findfmt/1.1.0/json | jq -r .info.version
    uvx --from findfmt==1.1.0 findfmt --version
+   gh release download v1.1.0 --dir /tmp/release-verify -p "SHA256SUMS" -p "findfmt-1.1.0.tar.gz"
+   gh attestation verify /tmp/release-verify/findfmt-1.1.0.tar.gz --owner bdperkin
+   (cd /tmp/release-verify && sha256sum --ignore-missing -c SHA256SUMS)
    ```
 5. Confirm that `.github/workflows/release.yml` closed the GitHub milestone for the released tag (or close it
    manually if needed), and record the completed release and milestone closure in `TODO.md` (header audit
@@ -425,10 +430,16 @@ alongside the `py3-none-any.whl` fallback wheel and `sdist`). A release always s
    milestone_num="$(gh api "repos/bdperkin/findfmt/milestones?state=all" --jq '.[] | select(.title == "v1.1.0") | .number')"
    gh api "repos/bdperkin/findfmt/milestones/${milestone_num}" -X PATCH -f state=closed
    ```
-6. To re-run a release for an existing tag, start the workflow **on the tag**: choose the tag in **Actions →
-   Release & Publish → Run workflow → Use workflow from**, and enter the same tag (for example `v1.1.0`), or
-   run `gh workflow run release.yml --ref v1.1.0 -f tag=v1.1.0`. The `pypi` and `testpypi` environments only
-   deploy `v*.*.*` tags, so a run started from a branch fails.
+6. To recover a release run that failed **before** `publish-pypi` succeeded, start the workflow **on the
+   tag**: choose the tag in **Actions → Release & Publish → Run workflow → Use workflow from**, and enter the
+   same tag (for example `v1.1.0`), or run `gh workflow run release.yml --ref v1.1.0 -f tag=v1.1.0`. The
+   `pypi` and `testpypi` environments only deploy `v*.*.*` tags, so a run started from a branch fails. If a
+   downstream job (`attest-distributions`, `create-github-release` prior to publication, or `containerize`)
+   fails **after** `publish-pypi` has succeeded, use **Re-run failed jobs** (`gh run rerun <run-id> --failed`)
+   on that existing run rather than starting a new `workflow_dispatch` (which would re-attempt and fail the
+   duplicate production PyPI upload). Because GitHub **Immutable Releases** are enabled on the repository,
+   neither `workflow_dispatch` nor job reruns can modify, overwrite, or upload additional assets to an
+   already-published non-draft GitHub Release; any post-publication fix requires a new patch version tag.
 
 The workflow refuses to publish a mismatched build. It fails before the quality gate unless the input is a
 `vMAJOR.MINOR.PATCH` tag, the workflow runs on that tag, and the checked-out commit is that tag, and it fails

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 09:35-0500\n"
+"POT-Creation-Date: 2026-12-08 14:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -19,85 +19,85 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/security.md:1 fd7a6d686e8e4d828c5ae74bee402673
+#: ../../source/security.md:1 702c3f8e815149e98f9c4606f0bf2d62
 msgid "Security Policy"
 msgstr ""
 
-#: ../../../SECURITY.md:3 7366d57e87b348319657ddf2eb23cc38
+#: ../../../SECURITY.md:3 73465a6da8544b9281ad7d5c17448cf0
 msgid "1. Supported Versions"
 msgstr ""
 
-#: ../../../SECURITY.md:5 542ef01305eb40acbf197408f7e9ae07
+#: ../../../SECURITY.md:5 2cff4fbfdd1d413daa34cfc6931ce1c1
 msgid ""
 "Only the latest release of `findfmt` is actively supported with security "
 "updates."
 msgstr ""
 
-#: ../../source/security.md:7 3d67a8b52dd94328a18357b124a1a362
+#: ../../source/security.md:7 36a63f8450a141ce94f8342ec7ae93db
 msgid "Version"
 msgstr ""
 
-#: ../../source/security.md:7 790ee94ab76b4c5791755e92810a830a
+#: ../../source/security.md:7 e131802308914e77aae789b406e5cd08
 msgid "Supported"
 msgstr ""
 
-#: ../../source/security.md:7 e2834a89277442a884e8ab3e5fd3e6f4
+#: ../../source/security.md:7 b600195ed5134ef1985cc5411378726f
 msgid "1.5.x"
 msgstr ""
 
-#: ../../source/security.md:7 01f5dcb386494352b18a1752d75c0a7e
+#: ../../source/security.md:7 c9c93d317fd24d12a322f757ec851531
 msgid ":white_check_mark:"
 msgstr ""
 
-#: ../../source/security.md:7 16225c3fbb594ca58cbcbc46318db9da
+#: ../../source/security.md:7 9bed27e5b8254fed96bd1c93167cab32
 msgid "< 1.5.0"
 msgstr ""
 
-#: ../../source/security.md:7 c4a03303bfd14d5b9fd19cbeef9c3fad
+#: ../../source/security.md:7 07fe822b0a594c58b2ac7124571d4550
 msgid ":x:"
 msgstr ""
 
-#: ../../../SECURITY.md:12 081db79b84394460b77b874eb1825e6a
+#: ../../../SECURITY.md:12 aa5b93ff5a1e4ab2a968f3e1b4d311b1
 msgid "2. Reporting a Vulnerability"
 msgstr ""
 
-#: ../../../SECURITY.md:14 e21fd6ece66d4fbaa22681acf942815a
+#: ../../../SECURITY.md:14 c8a5508cda4b45f0b00cafef744e94aa
 msgid ""
 "We take the security of `findfmt` seriously. If you discover a security "
 "vulnerability:"
 msgstr ""
 
-#: ../../../SECURITY.md:16 a74996f66d7a423d870cb0cda3652ce6
+#: ../../../SECURITY.md:16 4fba6b62d4ae43e79c66f7bf1840576e
 msgid ""
 "**Private Vulnerability Reporting**: Please submit a report through "
 "[GitHub Private Vulnerability "
 "Reporting](https://github.com/bdperkin/findfmt/security/advisories/new)."
 msgstr ""
 
-#: ../../../SECURITY.md:18 1917ead9ebb243048974c3c9e13099bf
+#: ../../../SECURITY.md:18 572c92428f974cc38adbb94e077738af
 msgid ""
 "**Email**: If you are unable to use GitHub Advisories, email "
 "`bdperkin@gmail.com` with the subject `[SECURITY] findfmt vulnerability "
 "report`."
 msgstr ""
 
-#: ../../../SECURITY.md:21 7609d0f7f45f4575b0bd3d80333be411
+#: ../../../SECURITY.md:21 52729d846102470e946570702e1ad4cf
 msgid "Please include:"
 msgstr ""
 
-#: ../../../SECURITY.md:23 feac34ca303d45d0873df3776ddba44a
+#: ../../../SECURITY.md:23 9122a7d988774abb9646a8d19ec7e4ae
 msgid "A description of the issue and potential impact."
 msgstr ""
 
-#: ../../../SECURITY.md:24 fd125e90fd9f49bb8898f49e16dad310
+#: ../../../SECURITY.md:24 629c8c5cdc204f878addc602132f6def
 msgid "Steps to reproduce or proof-of-concept code."
 msgstr ""
 
-#: ../../../SECURITY.md:25 39092e6a6e2c40139afff6966cb29686
+#: ../../../SECURITY.md:25 e23c953e22fb48df9d48f76fc5e5d382
 msgid "Any suggested fixes or mitigations."
 msgstr ""
 
-#: ../../../SECURITY.md:27 33b7c1d2a49645e99d0f909d67b2f274
+#: ../../../SECURITY.md:27 c980606555d14038936fc3520eb80a17
 msgid ""
 "We will acknowledge receipt within 48 hours, provide an initial triage "
 "and severity assessment within 7 days, and work with you to coordinate a "
@@ -106,26 +106,26 @@ msgid ""
 "disclosure window."
 msgstr ""
 
-#: ../../../SECURITY.md:33 3b797bfdad164e9cbf6a13645a347102
+#: ../../../SECURITY.md:33 00e702efd3b34d11b4c96006bf14788a
 msgid "3. Security Threat Model & Audit Report"
 msgstr ""
 
-#: ../../../SECURITY.md:35 ba84a304e76c493ab7c18a217c9a830c
+#: ../../../SECURITY.md:35 043d83931169459d9a8ff586fcf207c4
 msgid ""
 "This section documents the formal security architecture, threat vectors "
 "analyzed, and defensive mitigations implemented across `findfmt`'s hybrid"
 " Python (`src/findfmt/`) and Rust (`findfmt_rs/`) engines."
 msgstr ""
 
-#: ../../../SECURITY.md:38 c00a7df37a164f18bd68f26a8309335c
+#: ../../../SECURITY.md:38 9e0d1cad98904646902b1d6d0cbfbe4b
 msgid "3.1. Filesystem Traversal & Path Security"
 msgstr ""
 
-#: ../../../SECURITY.md:40 4b7ffc1d83ba415793c54254dca73751
+#: ../../../SECURITY.md:40 f42120ccaac843fd92cf2e0aad411415
 msgid "3.1.1. Symlink Loops & Resource Exhaustion (DoS)"
 msgstr ""
 
-#: ../../../SECURITY.md:42 407d3609d2604177aae0f7ec22b01961
+#: ../../../SECURITY.md:42 8ab8d34e09c5482a9849c75bf890e4da
 msgid ""
 "**Threat Vector**: Malicious or accidental recursive symbolic directory "
 "structures (e.g., `dir/loop -> dir`) can cause unbounded recursion, stack"
@@ -133,7 +133,7 @@ msgid ""
 "traversal."
 msgstr ""
 
-#: ../../../SECURITY.md:45 97fcc4bccdcf4471b3515eb7e6f3d2d4
+#: ../../../SECURITY.md:45 81c196a0c2ee4639899bf1071d8d49f8
 msgid ""
 "**Mitigation**: When `--follow-links` (`-l`) is active, the pure-Python "
 "walker tracks canonical directory paths (`visited_dirs: set[Path]`) and "
@@ -143,11 +143,11 @@ msgid ""
 "inspection, immediately skipping cyclic entries."
 msgstr ""
 
-#: ../../../SECURITY.md:50 ac0d38308a6242e7ad87aea318928bc2
+#: ../../../SECURITY.md:50 adc269a9b8b9445c9d200f809a5c4e4d
 msgid "3.1.2. Arbitrary Path Traversal & Boundary Containment"
 msgstr ""
 
-#: ../../../SECURITY.md:52 74a2d23e5bfe477fb321065780eda561
+#: ../../../SECURITY.md:52 f337692df5cb47feb1c423a6c090fb4f
 msgid ""
 "**Threat Vector**: Ingested paths (via `--from-file`) or nested "
 "`.gitignore` files could attempt directory traversal outside intended "
@@ -155,7 +155,7 @@ msgid ""
 "sequences `../../`, or symlinks resolving outside the root)."
 msgstr ""
 
-#: ../../../SECURITY.md:55 ffea5a6a5138455daffa8ed3a4befd4d
+#: ../../../SECURITY.md:55 4a56b4a1f8184abc9f573ec8c20797a9
 msgid ""
 "**Mitigation**: All path comparisons and exclude rules verify boundary "
 "alignment using `entry_path.is_relative_to(base_dir)` and "
@@ -166,13 +166,13 @@ msgid ""
 "outside-root` is explicitly enabled."
 msgstr ""
 
-#: ../../../SECURITY.md:61 ec5cd3e802d34e90946cb6f608790f0c
+#: ../../../SECURITY.md:61 6ed918e79ea84373ab2aabdffb411805
 msgid ""
 "3.1.3. TOCTOU (Time-of-Check to Time-of-Use) Resiliency & Native Boundary"
 " Safety"
 msgstr ""
 
-#: ../../../SECURITY.md:63 cfad1e46c55b4507b34ba16deb1e176c
+#: ../../../SECURITY.md:63 a203e99b49ac4f9ca23bf086264c58e8
 msgid ""
 "**Threat Vector**: Asynchronous filesystem modifications occurring "
 "between directory scanning and file inspection (e.g., a file is deleted, "
@@ -180,7 +180,7 @@ msgid ""
 "extension panics across the FFI boundary."
 msgstr ""
 
-#: ../../../SECURITY.md:66 093f63fcfdfd4fd0862b76ab6d9ab3f1
+#: ../../../SECURITY.md:66 e19ba567ec91406daabaab9b230f1338
 msgid ""
 "**Mitigation**: All stat, scan, and read operations in "
 "`src/findfmt/traversal/`, `src/findfmt/classifier.py`, and `findfmt_rs/` "
@@ -191,22 +191,22 @@ msgid ""
 "`src/findfmt/_fallback.py`."
 msgstr ""
 
-#: ../../../SECURITY.md:72 c8feca860d7b434e92494c1df65c0fe2
+#: ../../../SECURITY.md:72 3b3a209fb0ff4a9f8ffd76555d9545b7
 msgid "3.2. File Inspection & Content Engine Security"
 msgstr ""
 
-#: ../../../SECURITY.md:74 64a291c66b494c7fb75199992d84ac3d
+#: ../../../SECURITY.md:74 e71ab19a94154962b19b7892ee50bb57
 msgid "3.2.1. Bounded Content Reads"
 msgstr ""
 
-#: ../../../SECURITY.md:76 bc5bb3818b794b7eb9fce61ee64c55b9
+#: ../../../SECURITY.md:76 8d3b2479d37648338a4378782be9b193
 msgid ""
 "**Threat Vector**: Reading untrusted, multi-gigabyte or stream-backed "
 "files into memory to inspect shebangs or content signatures can trigger "
 "out-of-memory (OOM) denial-of-service conditions."
 msgstr ""
 
-#: ../../../SECURITY.md:78 558cc8fecf314146b15c50b82be9c58c
+#: ../../../SECURITY.md:78 753f0290e3e04214b2e51ef9be6ade36
 msgid ""
 "**Mitigation**: Built-in header classifiers never read entire unbounded "
 "files into memory: default `identify` header inspection in "
@@ -225,11 +225,11 @@ msgid ""
 "members."
 msgstr ""
 
-#: ../../../SECURITY.md:89 dfc4002dfdc84b40b471060cd58d873e
+#: ../../../SECURITY.md:89 f2a95e0e547f4ef7ae190670bd580c46
 msgid "3.2.2. Special Files, Named Pipes (FIFOs), & TOCTOU FIFO Swapping"
 msgstr ""
 
-#: ../../../SECURITY.md:91 6fb3e8b4d1fa4e8faf55462d46005d98
+#: ../../../SECURITY.md:91 ba61e7950b574c898df886d4370add5b
 msgid ""
 "**Threat Vector**: Encountering named pipes (FIFOs), character devices "
 "(`/dev/random`, `/dev/zero`), UNIX domain sockets, or block devices could"
@@ -239,7 +239,7 @@ msgid ""
 "process to hang indefinitely waiting for a pipe writer."
 msgstr ""
 
-#: ../../../SECURITY.md:95 4c5113fd515b45efbf9a233236fcc89b
+#: ../../../SECURITY.md:95 932463c6da9a430cb75076b55837e96f
 msgid ""
 "**Mitigation**: Directory scanning inspects directory entries using "
 "`os.DirEntry.is_file()` and `os.DirEntry.is_dir()` (and "
@@ -254,11 +254,11 @@ msgid ""
 "bytes."
 msgstr ""
 
-#: ../../../SECURITY.md:103 96b32ca1c7664588b6a0e8eb5fb74572
+#: ../../../SECURITY.md:103 4298120bf07942b387ee55dcfb7f23af
 msgid "3.2.3. Regular Expression & Pattern Safety (ReDoS Prevention)"
 msgstr ""
 
-#: ../../../SECURITY.md:105 73a07e12661f4fccb709b4d008e42b20
+#: ../../../SECURITY.md:105 ced56b3345854c509eb3f603f91912e3
 msgid ""
 "**Threat Vector**: User-supplied glob patterns, complex `.gitignore` "
 "rules, or crafted terminal escape sequences in filenames could induce "
@@ -266,20 +266,20 @@ msgid ""
 "causing Denial of Service (ReDoS)."
 msgstr ""
 
-#: ../../../SECURITY.md:108 233475e6941949808b9e142c49425a5a
+#: ../../../SECURITY.md:108 da87060b45a547e9b33050f96884a133
 msgid ""
 "**Mitigation**: `findfmt` mitigates catastrophic backtracking through "
 "multi-layered defensive measures:"
 msgstr ""
 
-#: ../../../SECURITY.md:109 e91058eea7f14fd1ad1cbf18e266455e
+#: ../../../SECURITY.md:109 913ffc2294214aa0bd6c99d43ddd1816
 msgid ""
 "Compiles `.gitignore` and CLI glob rules via `pathspec` in Python and a "
 "linear-time Thompson `NFA` automaton (`glob_nfa.rs` / `glob_u32.rs`) in "
 "`findfmt_rs`, eliminating exponential backtracking."
 msgstr ""
 
-#: ../../../SECURITY.md:111 6279173f672740b0beb26927f71bb70d
+#: ../../../SECURITY.md:111 4fb1a305cd154811a6248da9f7671a16
 msgid ""
 "Bounded linear-time regular expressions for ANSI CSI, OSC, and C1-OSC "
 "terminal escape sequences (`_ANSI_ESCAPE_RE` unified across "
@@ -289,15 +289,15 @@ msgid ""
 "(e.g., 50,000+ repetitive `\\x9d` bytes)."
 msgstr ""
 
-#: ../../../SECURITY.md:116 c39e0b23bde1499c84da029fcd60b087
+#: ../../../SECURITY.md:116 9e27cd5c58ef4fa9beebb4c1feb2c096
 msgid "3.3. Terminal Presentation & Injection Attacks (CWE-150)"
 msgstr ""
 
-#: ../../../SECURITY.md:118 1224c6d861174767a02d4920dace2433
+#: ../../../SECURITY.md:118 d28b816b0e9f42738ab850ce1a3ee332
 msgid "3.3.1. ANSI Escape Sequence Injection"
 msgstr ""
 
-#: ../../../SECURITY.md:120 dd4482fb8f40464d806c26992b91beb1
+#: ../../../SECURITY.md:120 0a7f5afe27b74d798f3c0d60bdf59b4c
 msgid ""
 "**Threat Vector**: Files named with terminal control characters or ANSI "
 "escape sequences (e.g., `\\033[2J`, carriage returns, bell codes) can "
@@ -305,7 +305,7 @@ msgid ""
 "rendered to an interactive terminal emulator."
 msgstr ""
 
-#: ../../../SECURITY.md:123 4906126605c64d06870d66b0041ce647
+#: ../../../SECURITY.md:123 b7d78904b5d445fb922e6f9f503c6b12
 msgid ""
 "**Mitigation**: `findfmt` provides `-0` / `--print0` to delimit paths "
 "with NUL (`\\0`) bytes, ensuring safe ingestion by downstream tools such "
@@ -315,13 +315,13 @@ msgid ""
 "escaping to protect terminal emulators against control injection."
 msgstr ""
 
-#: ../../../SECURITY.md:128 37477b39a2034a7da7801399aa783e19
+#: ../../../SECURITY.md:128 38810481a02a4400a365baa802105103
 msgid ""
 "3.3.2. Unicode Bidirectional (BiDi) Override Masking & Trojan Source "
 "Defense"
 msgstr ""
 
-#: ../../../SECURITY.md:130 4e7392472782472a86eb806bc6c08ba4
+#: ../../../SECURITY.md:130 6922b24743e74c6f982fa2994308c7be
 msgid ""
 "**Threat Vector**: Untrusted filenames containing Unicode bidirectional "
 "formatting controls (category `Cf`, including U+202E Right-to-Left "
@@ -331,7 +331,7 @@ msgid ""
 "`payload_exe.png`)."
 msgstr ""
 
-#: ../../../SECURITY.md:134 353d1d94465f40c9a2d4a02e4f7a9cec
+#: ../../../SECURITY.md:134 71a8bb8080da4d82828b2c253f8d63de
 msgid ""
 "**Mitigation**: In interactive TTY display mode, `findfmt` automatically "
 "masks all Unicode `Cf` bidirectional control characters with `?` via "
@@ -342,22 +342,22 @@ msgid ""
 "preservation is maintained for downstream pipeline interoperability."
 msgstr ""
 
-#: ../../../SECURITY.md:140 a88c848e4b0844e58c69428ff9ced7a2
+#: ../../../SECURITY.md:140 747d138f320f41b4892260d4819c2b74
 msgid "3.4. Supply Chain & Dependency Hygiene"
 msgstr ""
 
-#: ../../../SECURITY.md:142 8493341feade4c238de3a9cd089045ec
+#: ../../../SECURITY.md:142 187a57b2b969494fbbf392b052e14ec8
 msgid "3.4.1. Automated Vulnerability Audits"
 msgstr ""
 
-#: ../../../SECURITY.md:144 a3926555ed444c6885f67dc00a340fd7
+#: ../../../SECURITY.md:144 6c5ce558892c496d93cefcf1da3b9fb2
 msgid ""
 "**Threat Vector**: Known Common Vulnerabilities and Exposures (CVEs) in "
 "transitive dependencies could introduce vulnerabilities into the "
 "toolchain."
 msgstr ""
 
-#: ../../../SECURITY.md:146 326093accb7e4df0b1da261aef41ddfb
+#: ../../../SECURITY.md:146 992d0b732b8a4db09e7a9f26df9f9436
 msgid ""
 "**Mitigation**: Continuous Python dependency vulnerability scanning runs "
 "via `uv audit --preview-features audit-command` in "
@@ -383,17 +383,17 @@ msgid ""
 "`tools/workflows/ci_security_audit.sh`."
 msgstr ""
 
-#: ../../../SECURITY.md:162 78ff08c1f5cd4387a3bce5c24990a095
+#: ../../../SECURITY.md:162 591f4c383614407d8f4857d43afaa3aa
 msgid "3.4.2. Absence of Dangerous Shell Executions"
 msgstr ""
 
-#: ../../../SECURITY.md:164 cdb68a30622340eca4c06afe9508997a
+#: ../../../SECURITY.md:164 3a9bf9ac6eba4015aab109e65342f093
 msgid ""
 "**Threat Vector**: Executing untrusted system commands or shells "
 "(`os.system`, `shell=True`) can lead to command injection."
 msgstr ""
 
-#: ../../../SECURITY.md:166 c14981a1c37346df9c78166405a54f81
+#: ../../../SECURITY.md:166 41fac33755714708bd9281c76695ee8f
 msgid ""
 "**Mitigation**: Both `src/findfmt/` and `findfmt_rs/` contain zero "
 "invocations of `os.system` or shell-evaluated subprocesses. Filesystem "
@@ -404,68 +404,69 @@ msgid ""
 "`GIT_TERMINAL_PROMPT=0` and a bounded 2-second timeout."
 msgstr ""
 
-#: ../../../SECURITY.md:172 00712a2aafe947acaef5972bd5f54225
+#: ../../../SECURITY.md:172 1d189429404a4abb966df03a7b963141
 msgid "3.5. GitHub Actions & CI/CD Hardening"
 msgstr ""
 
-#: ../../../SECURITY.md:174 fd3b0811450c4caeb169529702350f03
+#: ../../../SECURITY.md:174 fa701dbc801e4ea3a008db7e493b7880
 msgid "3.5.1. Principle of Least Privilege"
 msgstr ""
 
-#: ../../../SECURITY.md:176 4930645995f84e2a8ada2c47742f2e7f
+#: ../../../SECURITY.md:176 f3167f1754b848259af41f0e1fe652e8
 msgid ""
 "**Threat Vector**: Over-permissioned GitHub Actions tokens can allow "
 "compromised dependencies or scripts to modify repositories, create tags, "
 "or access secrets."
 msgstr ""
 
-#: ../../../SECURITY.md:178 2676bd08b8b447c5a4316eab5bc1ee8c
+#: ../../../SECURITY.md:178 5957a742103b46fa85977eff1ccad032
 msgid ""
 "**Mitigation**: All GitHub Actions workflows configure default "
 "`permissions: contents: read`. Elevated permissions (such as `id-token: "
 "write`) are strictly confined to release jobs utilizing ephemeral OpenID "
-"Connect (OIDC) tokens for PyPI Trusted Publishing and for signing the "
-"container image's provenance attestation."
+"Connect (OIDC) tokens for PyPI Trusted Publishing and for signing wheel, "
+"`sdist`, and container provenance and SBOM attestations."
 msgstr ""
 
-#: ../../../SECURITY.md:183 b1a401cc52a345b09e347193abb68082
+#: ../../../SECURITY.md:183 847407175eca4830b67190133110f42d
 msgid "3.5.2. OIDC Trusted Publisher Environment Scoping"
 msgstr ""
 
-#: ../../../SECURITY.md:185 bfc31b760eb4422fa63a4bf6a4cd28ae
+#: ../../../SECURITY.md:185 7003c409a5454fe5abb38c87d2221a68
 msgid ""
 "**Threat Vector**: Unconstrained OIDC trusted publishers allow workflows "
 "executing from arbitrary environments or untrusted branches to mint PyPI "
 "and TestPyPI release tokens."
 msgstr ""
 
-#: ../../../SECURITY.md:187 bec3121a37e24bb893b6b0224757bc0c
+#: ../../../SECURITY.md:187 d1588759a8814236a9b554457a28605c
 msgid ""
 "**Mitigation**: OpenID Connect (OIDC) trusted publishers on PyPI and "
 "TestPyPI are strictly constrained to dedicated GitHub environments "
 "(`pypi` and `testpypi`). The two publish jobs in "
 "`.github/workflows/release.yml` each run in one of these environments. "
-"The only other job that requests `id-token: write` is the container job, "
-"which uses it to sign its build provenance attestation. It runs outside "
-"both environments, so its token cannot publish to PyPI. The environments'"
-" deployment policies only admit `v*.*.*` tags, so a workflow run from a "
-"branch cannot deploy to them or mint a publication token. The release "
-"workflow also fails unless it runs on the requested tag and the built "
-"version matches it."
+"The only other jobs that request `id-token: write` are `attest-"
+"distributions` and `containerize`, which use it strictly to sign build "
+"provenance and SBOM attestations without `contents: write`. Both jobs run"
+" outside `pypi` and `testpypi`, so their tokens cannot publish to PyPI. "
+"The environments' deployment policies only admit `v*.*.*` tags, so a "
+"workflow run from a branch cannot deploy to them or mint a publication "
+"token. The release workflow also fails unless it runs on the requested "
+"tag and the built version matches it."
 msgstr ""
 
-#: ../../../SECURITY.md:195 51a56086f0ec41d49073cda49d8a7ae2
+#: ../../../SECURITY.md:196 82b49e3fec3d47d083fb17ea729a9182
 msgid "3.5.3. Container Image Provenance"
 msgstr ""
 
-#: ../../../SECURITY.md:197 84a78ece046944fdb0f3998f7c496a0a
+#: ../../../SECURITY.md:198 0ab440866637450692f9ce224c2481fd
 msgid ""
 "**Threat Vector**: A container image built separately from the release "
 "could carry different code or dependencies than the published package, or"
 " ship build tooling that widens its attack surface."
 msgstr ""
 
-#: ../../../SECURITY.md:199 15931a9bd72d4faba606d6a04c6682dc
+#: ../../../SECURITY.md:200 044ec01b2410422397558c63326cfd8c
 msgid ""
 "**Mitigation**: The release image installs the exact wheel published to "
 "PyPI, with dependencies at the versions pinned in `uv.lock`, into a "
@@ -485,38 +486,38 @@ msgid ""
 "attestation verify` checks:"
 msgstr ""
 
-#: ../../../SECURITY.md:214 8f680fe7f9fc4028ba629b578e12be2e
+#: ../../../SECURITY.md:215 a104a2e9b93d402f92f0712e2d313303
 msgid "3.5.4. Multi-Tier Secret Scanning & Static Analysis"
 msgstr ""
 
-#: ../../../SECURITY.md:216 be2a80e7414f4a50b797845332c241d3
+#: ../../../SECURITY.md:217 915dca8546484cfcb8f277e5bfcf20e2
 msgid ""
 "**Threat Vector**: Accidental inclusion of API keys, private "
 "certificates, or credentials in git history."
 msgstr ""
 
-#: ../../../SECURITY.md:217 f5862569eaf74a8c843f28c8df24d9b3
+#: ../../../SECURITY.md:218 f9bcf0e903434a2483a2aee03a469791
 msgid ""
 "**Mitigation**: Every commit and pull request is verified against "
 "`detect-secrets`, `detect-private-key`, `GitGuardian` "
 "(`.gitguardian.yaml`), and GitHub CodeQL semantic analysis."
 msgstr ""
 
-#: ../../../SECURITY.md:220 85a9704ec14d43c0abfa87a32268ada1
+#: ../../../SECURITY.md:221 36fc91b493a34f4c8743e039c2fbcb54
 msgid "3.6. Supply Chain Governance & OpenSSF Scorecard Posture"
 msgstr ""
 
-#: ../../../SECURITY.md:222 a2756323aee84d6a8f83260c1a9ea055
+#: ../../../SECURITY.md:223 5cffc779aecd49da887fa48dbba4ea1f
 msgid "3.6.1. Branch Protection & Mandatory Code Review (CodeReviewID)"
 msgstr ""
 
-#: ../../../SECURITY.md:224 e5a0433357544b818635f1187e22303e
+#: ../../../SECURITY.md:225 c8f1e12775344d409bebdbf52d66d30a
 msgid ""
 "**Threat Vector**: Unreviewed, malicious, or erroneous commits pushed "
 "directly to primary release branches bypass automated verification gates."
 msgstr ""
 
-#: ../../../SECURITY.md:226 ac0ed85376844e6b8df9ed5428e20e63
+#: ../../../SECURITY.md:227 48b9b3a8d16041b888ba664b75220fea
 #, python-format
 msgid ""
 "**Mitigation**: Direct pushes to `main` are strictly blocked using GitHub"
@@ -531,17 +532,17 @@ msgid ""
 "review and approval."
 msgstr ""
 
-#: ../../../SECURITY.md:234 c9190036ce0549f19a0a4c3ded55c15b
+#: ../../../SECURITY.md:235 40cc99bab77c4eae82e383db2f9ef985
 msgid "3.6.2. OpenSSF Best Practices Program (CIIBestPracticesID)"
 msgstr ""
 
-#: ../../../SECURITY.md:236 408689a67aca4c45a9d925809fa11cf9
+#: ../../../SECURITY.md:237 c4bbc3ee02d64c0daf83257759cbbed6
 msgid ""
 "**Threat Vector**: Inconsistent open-source development and security "
 "practices."
 msgstr ""
 
-#: ../../../SECURITY.md:237 f2a6afc2e666437a9ea04025f864184a
+#: ../../../SECURITY.md:238 75b6f7d9a8e84dc3940fd6e9d7590a33
 msgid ""
 "**Mitigation**: The `findfmt` project is enrolled in the OpenSSF Best "
 "Practices Program ([Project "
@@ -551,24 +552,24 @@ msgid ""
 "reporting procedures, and strict test coverage."
 msgstr ""
 
-#: ../../../SECURITY.md:242 9221628e3752414c9c89a1a7ed04b16b
+#: ../../../SECURITY.md:243 f95358f2b06c4f49bdc6edcbc7589d34
 msgid "3.6.3. Continuous Fuzz Testing Architecture & ClusterFuzzLite (FuzzingID)"
 msgstr ""
 
-#: ../../../SECURITY.md:244 b44bf397be164b9b9428d72913c82e1b
+#: ../../../SECURITY.md:245 c58c2c83a2d342b59d52a6134d8f42cb
 msgid ""
 "**Threat Vector**: Maliciously crafted inputs, corrupted file headers, "
 "truncated shebang sequences, or nested cyclic filesystem structures "
 "triggering unhandled edge cases, panics, or unexpected crashes."
 msgstr ""
 
-#: ../../../SECURITY.md:246 3a968047a49e4ecd8e5fefd4d904d19a
+#: ../../../SECURITY.md:247 1478e9ad5913439881beac1a5816323a
 msgid ""
 "**Mitigation**: Continuous fuzz and property-based testing spans both the"
 " Python and Rust engines:"
 msgstr ""
 
-#: ../../../SECURITY.md:247 62e91685802f4d1cb497f3ef89ee3ffd
+#: ../../../SECURITY.md:248 31efe4ca3d4d4198b5273cdc77c3081e
 msgid ""
 "**Classification & Traversal Fuzzing** (`tests/fuzz/fuzz_classifier.py`, "
 "`tests/fuzz/fuzz_traversal.py`): Coverage-guided **Atheris** harnesses "
@@ -578,7 +579,7 @@ msgid ""
 "relies on `cargo-fuzz` for native Rust instrumentation)."
 msgstr ""
 
-#: ../../../SECURITY.md:251 d81f3b503bef4d518d12cdcf8a6058d1
+#: ../../../SECURITY.md:252 49b14f2ff16c46a1bee7fdb6f30d970d
 msgid ""
 "**Rust Property & `libFuzzer` Suites** (`findfmt_rs/tests/`, "
 "`findfmt_rs/fuzz/`): Deterministic `proptest` suites and `cargo-fuzz` "
@@ -587,7 +588,7 @@ msgid ""
 "automata, and synthetic directory trees."
 msgstr ""
 
-#: ../../../SECURITY.md:255 fd509eee5a784fbba93787b0b1ef2564
+#: ../../../SECURITY.md:256 423db07b217b4a54adceb9dabf0b93ca
 msgid ""
 "**Continuous CI Integration**: Deployed via SHA-256 digest-pinned "
 "`.clusterfuzzlite/` builders and `.github/workflows/cflite.yml`, "
@@ -595,17 +596,17 @@ msgid ""
 "#48](https://github.com/bdperkin/findfmt/security/code-scanning/48))."
 msgstr ""
 
-#: ../../../SECURITY.md:259 9dc11de4c58f46cdaacd807d1b4d4ec3
+#: ../../../SECURITY.md:260 66a480a0b23547dc8329596c378adee9
 msgid "3.6.4. Active Maintenance & Release Hygiene (MaintainedID)"
 msgstr ""
 
-#: ../../../SECURITY.md:261 693fad10ac3f4e9c809f84ae244e1336
+#: ../../../SECURITY.md:262 d582d3ae1a154485bac082e6a2396976
 msgid ""
 "**Threat Vector**: Abandoned dependencies or unmaintained libraries "
 "failing to address upstream security advisories."
 msgstr ""
 
-#: ../../../SECURITY.md:263 9fb7c45a77dc4723945f9e571e18e453
+#: ../../../SECURITY.md:264 990ca464081343e683d8df5a4ce01de3
 msgid ""
 "**Mitigation**: `findfmt` follows Semantic Versioning with automated "
 "multi-platform CI, scheduled weekly dependency security audits (`uv "
@@ -613,18 +614,18 @@ msgid ""
 " for each version becomes that release's GitHub Release notes."
 msgstr ""
 
-#: ../../../SECURITY.md:267 0ec694b0ccc048cc9c32cf8da9e560c1
+#: ../../../SECURITY.md:268 3f7aceb991dc4e4fbe479391a992b030
 msgid "3.6.5. Third-Party Rust Crate License & Source Auditing"
 msgstr ""
 
-#: ../../../SECURITY.md:269 652bff70b45b465f8e35449eede909b7
+#: ../../../SECURITY.md:270 d5822726cd23416fbb3620670914e24a
 msgid ""
 "**Threat Vector**: Copyleft or unapproved transitive Rust crates, "
 "wildcard version specifiers, or unverified git/registry sources entering "
 "native PyO3 binary wheels (`findfmt_rs`)."
 msgstr ""
 
-#: ../../../SECURITY.md:271 56fcc59bcd5543b394dc78ff9d0fffb6
+#: ../../../SECURITY.md:272 6eda24ec1c8243c78cf23cf5ce5b949c
 msgid ""
 "**Mitigation**: `findfmt_rs/deny.toml` enforces [`cargo-"
 "deny`](https://github.com/EmbarkStudios/cargo-deny) policy checks (`cargo"
@@ -640,4 +641,36 @@ msgid ""
 "`THIRD_PARTY_LICENSES.md` and bundled alongside `LICENSE` in wheel "
 "`.dist-info/licenses/` metadata (`project.license-files` in "
 "`pyproject.toml`)."
+msgstr ""
+
+#: ../../../SECURITY.md:282 d7c478dbaee84a4c8578674925f1bfc9
+msgid ""
+"3.6.6. Immutable Releases, Artifact Attestations & SLSA Provenance "
+"(SignedReleasesID)"
+msgstr ""
+
+#: ../../../SECURITY.md:284 0cdceeefc43e4c7f8ba037a2acfa5e04
+msgid ""
+"**Threat Vector**: Mutable GitHub Releases or unsigned distribution "
+"archives could allow post-publication tag reassignment, silent asset "
+"replacement, or unverified wheel and `sdist` downloads."
+msgstr ""
+
+#: ../../../SECURITY.md:286 c852c371b86548c6977de66ef33bdae7
+msgid ""
+"**Mitigation**: GitHub **Immutable Releases** are enabled at the "
+"repository level, locking every published non-draft release, its Git tag,"
+" and its attached assets against post-publication modification or "
+"deletion (draft releases maintained by `.github/workflows/release-"
+"drafter.yml` remain mutable until superseded, and a manual "
+"`workflow_dispatch` run cannot modify an already-published immutable "
+"release). During publication, the isolated `attest-distributions` job "
+"(`contents: read`, `id-token: write`, `attestations: write`, outside "
+"`pypi` and `testpypi`) computes a deterministic `SHA256SUMS` manifest "
+"across all wheels and the `sdist`, signs SLSA v1.0 build provenance "
+"(`https://slsa.dev/provenance/v1`) via `actions/attest` covering every "
+"`dist/*` archive and `SHA256SUMS`, and exports both "
+"`findfmt-<version>-provenance.sigstore.json` and "
+"`findfmt-<version>.intoto.jsonl` for atomic attachment to the GitHub "
+"Release alongside `dist/*`:"
 msgstr ""

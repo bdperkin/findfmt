@@ -231,7 +231,7 @@ similarities.ignore-signatures = true
 similarities.min-similarity-lines = 12
 
 [tool.codespell]
-ignore-words-list = "astroid,correspondant,correspondants,te"
+ignore-words-list = "astroid,correspondant,correspondants,intoto,te"
 skip = """\
   *.po,*.pot,./.git,./.venv,./assets,./build,./dist,./docs/_build,./docs/build,./findfmt_rs/fuzz/target,./findfmt_rs/ta\
   rget\

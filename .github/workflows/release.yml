@@ -98,62 +98,67 @@ jobs:
           path: dist
       - name: Publish to PyPI (OIDC Trusted Publishing)
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # release/v1
+  attest-distributions:
+    name: Attest Distributions & Provenance
+    needs:
+      - build-distributions
+      - publish-pypi
+    permissions:
+      contents: read
+      id-token: write  # Sigstore signing of wheel, sdist, and SHA256SUMS SLSA provenance (#864)
+      attestations: write
+    uses: ./.github/workflows/_release-provenance.yml  # zizmor: ignore[self-repository] -- ./ for actionlint
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+      release_tag: ${{ inputs.tag || github.ref_name }}
   create-github-release:
     name: Create GitHub Release
     needs:
       - build-distributions
       - publish-pypi
+      - attest-distributions
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
       issues: write
     steps:
+      - name: Checkout Workflow Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/workflows
       - name: Download Distribution Artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: dist
           path: dist
+      - name: Download Release Provenance Artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-provenance
+          path: release-provenance
       - name: Create GitHub Release
         # zizmor: ignore[superfluous-actions] -- declarative release creation and asset upload
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           body: ${{ needs.build-distributions.outputs.release_body }}
-          files: dist/*
+          files: |
+            dist/*
+            release-provenance/*
           draft: false
           prerelease: false
-      # Kept inline so create-github-release (contents: write, issues: write) avoids actions/checkout (#807).
+          fail_on_unmatched_files: true
       - name: Delete Superseded Draft Releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          endpoint="repos/${GITHUB_REPOSITORY}/releases?per_page=100"
-          draft_ids="$(gh api --paginate "$endpoint" |
-            jq -r --arg tag "$RELEASE_TAG" \
-              '.[] | select(.draft == true and (.tag_name == $tag or .name == $tag)) | .id')"
-          for release_id in $draft_ids; do
-            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/${release_id}"
-          done
+        run: ./tools/workflows/finalize_github_release.sh delete-superseded-drafts "$RELEASE_TAG"
       - name: Close Release Milestone
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          endpoint="repos/${GITHUB_REPOSITORY}/milestones?state=all&per_page=100"
-          milestone_json="$(gh api --paginate "$endpoint" |
-            jq -c --arg tag "$RELEASE_TAG" '.[] | select(.title == $tag)')"
-          if [ -z "$milestone_json" ]; then
-            echo "No GitHub milestone found matching ${RELEASE_TAG}; skipping."
-            exit 0
-          fi
-          state="$(jq -r '.state' <<< "$milestone_json")"
-          if [ "$state" = "closed" ]; then
-            echo "GitHub milestone ${RELEASE_TAG} is already closed."
-            exit 0
-          fi
-          open_issues="$(jq -r '.open_issues' <<< "$milestone_json")"
-          test "$open_issues" -eq 0
-          milestone_num="$(jq -r '.number' <<< "$milestone_json")"
-          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/milestones/${milestone_num}" -f state=closed
+        run: ./tools/workflows/finalize_github_release.sh close-milestone "$RELEASE_TAG"
   containerize:
     name: Build & Publish Container to GHCR
     needs:

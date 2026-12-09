@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 import yaml
 
-from tests.unit.conftest import load_ci_suite_jobs
+from tests.unit.conftest import CHECKOUT_SHA_RE, load_ci_suite_jobs
 
 EXPECTED_UPSTREAM_ENV_MAP: dict[str, str] = {
     "quality-gate": "QUALITY_GATE_RESULT",
@@ -38,14 +38,25 @@ def _load_yaml_mapping(rel_path: str) -> dict[str, Any]:
 
 
 def _ci_gate_step() -> dict[str, Any]:
-    """Return the verification step from the ci-gate job in ci.yml."""
+    """Validate sparse script checkout and return the verification step from `ci-gate` in `ci.yml`."""
     ci_jobs = _load_yaml_mapping(".github/workflows/ci.yml")["jobs"]
     gate = ci_jobs["ci-gate"]
     steps = gate.get("steps")
     assert isinstance(steps, list)
-    assert len(steps) == 1
-    step = steps[0]
+    assert len(steps) == 2
+
+    checkout = steps[0]
+    assert isinstance(checkout, dict)
+    assert CHECKOUT_SHA_RE.fullmatch(str(checkout.get("uses", ""))) is not None
+    assert checkout.get("with") == {
+        "fetch-depth": 1,
+        "persist-credentials": False,
+        "sparse-checkout": "tools/workflows",
+    }
+
+    step = steps[1]
     assert isinstance(step, dict)
+    assert step.get("run") == "./tools/workflows/verify_ci_gate.sh"
     return step
 
 
@@ -125,14 +136,15 @@ def test_ci_gate_shell_script_enforces_all_upstream_results(
     expected_errors: tuple[str, ...],
 ) -> None:
     """Execute ci-gate bash script across success, failure, cancelled, and skipped states (#731)."""
-    run_script = str(_ci_gate_step()["run"])
+    _ci_gate_step()
+    script_path = (_repo_root() / "tools" / "workflows" / "verify_ci_gate.sh").as_posix()
     env = {
         **os.environ,
         **dict.fromkeys(EXPECTED_UPSTREAM_ENV_MAP.values(), "success"),
         **overrides,
     }
     proc = subprocess.run(
-        [_resolve_bash_executable(), "-euo", "pipefail", "-c", run_script],
+        [_resolve_bash_executable(), script_path],
         env=env,
         capture_output=True,
         text=True,

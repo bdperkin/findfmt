@@ -13,6 +13,7 @@ import yaml
 from tools.sync_pre_commit_deps import sync_deps
 
 import findfmt.i18n
+from tests.unit.conftest import load_repo_yaml
 
 RELEASE_TAG_EXPR = "${{ inputs.tag || github.ref_name }}"
 RELEASE_REF_EXPR = "${{ inputs.tag || github.ref }}"
@@ -49,7 +50,7 @@ def _step(job: dict[str, Any], uses: str) -> dict[str, Any]:
 
 
 def test_release_checkout_uses_tag_input() -> None:
-    """Validate every release checkout builds the requested tag, not the branch (#327, #598)."""
+    """Validate every release checkout builds the requested tag, not the branch (#327, #598, #864)."""
     workflow = _load_release_workflow()
     assert workflow["env"]["RELEASE_TAG"] == RELEASE_TAG_EXPR
     checkouts = {
@@ -57,14 +58,23 @@ def test_release_checkout_uses_tag_input() -> None:
         for name, job in workflow["jobs"].items()
         if any("actions/checkout" in str(s.get("uses", "")) for s in job.get("steps", []))
     }
-    assert set(checkouts) == {"verify-release", "containerize"}
+    assert set(checkouts) == {"verify-release", "create-github-release", "containerize"}
     for name, step in checkouts.items():
         assert step["with"].get("ref") == RELEASE_REF_EXPR, f"{name} must check out the tag"
-        assert step["with"].get("fetch-depth") == 0, f"{name} needs full history for hatch-vcs"
 
-    build_caller = workflow["jobs"]["build-distributions"]
-    assert build_caller["uses"] == "./.github/workflows/_release-wheels.yml"
-    assert build_caller["with"] == {"ref": RELEASE_REF_EXPR, "release_tag": RELEASE_TAG_EXPR}
+    for full_checkout_job in ("verify-release", "containerize"):
+        assert checkouts[full_checkout_job]["with"].get("fetch-depth") == 0
+
+    assert checkouts["create-github-release"]["with"].get("fetch-depth") == 1
+    assert checkouts["create-github-release"]["with"].get("sparse-checkout") == "tools/workflows"
+
+    for caller_name, rel_wf in (
+        ("build-distributions", "./.github/workflows/_release-wheels.yml"),
+        ("attest-distributions", "./.github/workflows/_release-provenance.yml"),
+    ):
+        caller = workflow["jobs"][caller_name]
+        assert caller["uses"] == rel_wf
+        assert caller["with"] == {"ref": RELEASE_REF_EXPR, "release_tag": RELEASE_TAG_EXPR}
 
     wheels_wf = _load_release_wheels_workflow()
     for sub_name, sub_job in wheels_wf["jobs"].items():
@@ -91,17 +101,18 @@ def test_release_validates_tag_before_quality_gate() -> None:
 
 
 def test_release_closes_matching_milestone() -> None:
-    """Validate create-github-release idempotently closes the matching release milestone (#546)."""
+    """Validate create-github-release idempotently closes the matching release milestone (#546, #864)."""
     job = _load_release_workflow()["jobs"]["create-github-release"]
     assert job["permissions"] == {"contents": "write", "issues": "write"}
     names = [s.get("name") for s in job["steps"]]
     assert names.index("Create GitHub Release") < names.index("Close Release Milestone")
     close_step = job["steps"][names.index("Close Release Milestone")]
     assert close_step.get("env", {}).get("GH_TOKEN") == "${{ github.token }}"
-    assert 'if [ "$state" = "closed" ]; then' in close_step["run"]
-    assert (
-        'gh api -X PATCH "repos/${GITHUB_REPOSITORY}/milestones/${milestone_num}" -f state=closed'
-        in close_step["run"]
+    assert close_step["run"] == './tools/workflows/finalize_github_release.sh close-milestone "$RELEASE_TAG"'
+    script_text = (_repo_root() / "tools" / "workflows" / "finalize_github_release.sh").read_text("utf-8")
+    assert 'if [ "$state" = "closed" ]; then' in script_text
+    assert 'api -X PATCH "repos/${GITHUB_REPOSITORY}/milestones/${milestone_num}" -f state=closed' in (
+        script_text
     )
 
 
@@ -137,10 +148,11 @@ def test_release_container_semver_tags_use_release_tag() -> None:
 
 
 def test_release_oidc_is_confined_to_tag_publish_jobs() -> None:
-    """Validate which release jobs can mint OIDC tokens (#495, #328).
+    """Validate which release jobs can mint OIDC tokens (#495, #328, #864).
 
-    The two PyPI publish jobs each run in their tag-scoped environment. The container job needs a
-    token only to sign its provenance attestation, and never runs a PyPI publish step.
+    The two PyPI publish jobs each run in their tag-scoped environment. The distribution-attestation
+    and container jobs need tokens only to sign provenance/SBOM attestations, and never run PyPI
+    publish steps.
     """
     workflow = _load_release_workflow()
     triggers = workflow.get("on", workflow.get(True))  # PyYAML loads a bare `on:` key as True
@@ -151,10 +163,19 @@ def test_release_oidc_is_confined_to_tag_publish_jobs() -> None:
         for name, job in workflow["jobs"].items()
         if job.get("permissions", {}).get("id-token") == "write"
     }
-    assert minting == {"publish-testpypi": "testpypi", "publish-pypi": "pypi", "containerize": None}
-    container_steps = workflow["jobs"]["containerize"]["steps"]
-    assert not any("gh-action-pypi-publish" in str(s.get("uses")) for s in container_steps)
-    assert "publish-pypi" in workflow["jobs"]["containerize"]["needs"]
+    assert minting == {
+        "publish-testpypi": "testpypi",
+        "publish-pypi": "pypi",
+        "attest-distributions": None,
+        "containerize": None,
+    }
+    for attest_job in ("attest-distributions", "containerize"):
+        assert "publish-pypi" in workflow["jobs"][attest_job]["needs"]
+
+    prov_jobs = load_repo_yaml(".github/workflows/_release-provenance.yml")["jobs"].values()
+    for steps in (workflow["jobs"]["containerize"]["steps"], *(j["steps"] for j in prov_jobs)):
+        assert not any("gh-action-pypi-publish" in str(s.get("uses")) for s in steps)
+
     needs = workflow["jobs"]["publish-pypi"]["needs"]
     assert "publish-testpypi" in needs, "TestPyPI must be published before production PyPI"
 

@@ -91,25 +91,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Checkout Workflow Scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/workflows
       - name: Verify All Upstream CI Jobs Succeeded
         env:
           QUALITY_GATE_RESULT: ${{ needs.quality-gate.result }}
           PACKAGING_RESULT: ${{ needs.packaging.result }}
           DEPS_CONTAINER_RESULT: ${{ needs.deps-container.result }}
           TESTS_RESULT: ${{ needs.tests.result }}
-        run: |-
-          failed=0
-          for entry in \
-            "quality-gate:${QUALITY_GATE_RESULT}" \
-            "packaging:${PACKAGING_RESULT}" \
-            "deps-container:${DEPS_CONTAINER_RESULT}" \
-            "tests:${TESTS_RESULT}"; do
-            job="${entry%%:*}"
-            result="${entry#*:}"
-            echo "${job}: ${result}"
-            if [ "${result}" != "success" ]; then
-              echo "::error title=CI Gate failed::Upstream job '${job}' finished with result '${result}'."
-              failed=1
-            fi
-          done
-          exit "${failed}"
+        run: ./tools/workflows/verify_ci_gate.sh

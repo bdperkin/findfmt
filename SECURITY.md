@@ -177,8 +177,8 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   modify repositories, create tags, or access secrets.
 - **Mitigation**: All GitHub Actions workflows configure default `permissions: contents: read`. Elevated
   permissions (such as `id-token: write`) are strictly confined to release jobs utilizing ephemeral OpenID
-  Connect (OIDC) tokens for PyPI Trusted Publishing and for signing the container image's provenance
-  attestation.
+  Connect (OIDC) tokens for PyPI Trusted Publishing and for signing wheel, `sdist`, and container provenance
+  and SBOM attestations.
 
 #### 3.5.2. OIDC Trusted Publisher Environment Scoping
 
@@ -186,11 +186,12 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   environments or untrusted branches to mint PyPI and TestPyPI release tokens.
 - **Mitigation**: OpenID Connect (OIDC) trusted publishers on PyPI and TestPyPI are strictly constrained to
   dedicated GitHub environments (`pypi` and `testpypi`). The two publish jobs in
-  `.github/workflows/release.yml` each run in one of these environments. The only other job that requests
-  `id-token: write` is the container job, which uses it to sign its build provenance attestation. It runs
-  outside both environments, so its token cannot publish to PyPI. The environments' deployment policies only
-  admit `v*.*.*` tags, so a workflow run from a branch cannot deploy to them or mint a publication token. The
-  release workflow also fails unless it runs on the requested tag and the built version matches it.
+  `.github/workflows/release.yml` each run in one of these environments. The only other jobs that request
+  `id-token: write` are `attest-distributions` and `containerize`, which use it strictly to sign build
+  provenance and SBOM attestations without `contents: write`. Both jobs run outside `pypi` and `testpypi`, so
+  their tokens cannot publish to PyPI. The environments' deployment policies only admit `v*.*.*` tags, so a
+  workflow run from a branch cannot deploy to them or mint a publication token. The release workflow also
+  fails unless it runs on the requested tag and the built version matches it.
 
 #### 3.5.3. Container Image Provenance
 
@@ -277,3 +278,29 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   [`cargo-about`](https://github.com/EmbarkStudios/cargo-about) (`findfmt_rs/about.toml` and
   `findfmt_rs/about.hbs`) into `THIRD_PARTY_LICENSES.md` and bundled alongside `LICENSE` in wheel
   `.dist-info/licenses/` metadata (`project.license-files` in `pyproject.toml`).
+
+#### 3.6.6. Immutable Releases, Artifact Attestations & SLSA Provenance (SignedReleasesID)
+
+- **Threat Vector**: Mutable GitHub Releases or unsigned distribution archives could allow post-publication
+  tag reassignment, silent asset replacement, or unverified wheel and `sdist` downloads.
+- **Mitigation**: GitHub **Immutable Releases** are enabled at the repository level, locking every published
+  non-draft release, its Git tag, and its attached assets against post-publication modification or deletion
+  (draft releases maintained by `.github/workflows/release-drafter.yml` remain mutable until superseded, and a
+  manual `workflow_dispatch` run cannot modify an already-published immutable release). During publication,
+  the isolated `attest-distributions` job (`contents: read`, `id-token: write`, `attestations: write`, outside
+  `pypi` and `testpypi`) computes a deterministic `SHA256SUMS` manifest across all wheels and the `sdist`,
+  signs SLSA v1.0 build provenance (`https://slsa.dev/provenance/v1`) via `actions/attest` covering every
+  `dist/*` archive and `SHA256SUMS`, and exports both `findfmt-<version>-provenance.sigstore.json` and
+  `findfmt-<version>.intoto.jsonl` for atomic attachment to the GitHub Release alongside `dist/*`:
+  ```bash
+  # Verify any downloaded wheel, sdist, or SHA256SUMS online against GitHub Attestations
+  gh attestation verify findfmt-1.5.1-py3-none-any.whl --owner bdperkin
+  gh attestation verify findfmt-1.5.1.tar.gz --owner bdperkin
+
+  # Verify offline using exported trust roots, the attached Sigstore or in-toto bundle, and SHA256SUMS
+  gh attestation trusted-root > trusted_root.jsonl  # Export once while online before disconnecting
+  gh attestation verify SHA256SUMS --owner bdperkin \
+    --bundle findfmt-1.5.1-provenance.sigstore.json \
+    --custom-trusted-root trusted_root.jsonl
+  sha256sum --ignore-missing -c SHA256SUMS
+  ```
