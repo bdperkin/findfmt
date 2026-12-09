@@ -15,13 +15,10 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, MutableMapping, Sequence
     from pathlib import Path
 
-    import pathspec
-
     from findfmt.classifiers.protocol import CustomClassifier
+    from findfmt.ignore_sources import IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal.patterns import PatternMatcher
-
-    PathSpecType = pathspec.PathSpec[Any]
 
     class ClassifyKwargs(TypedDict, total=False):
         """Keyword arguments accepted by classify_file hooks."""
@@ -41,7 +38,7 @@ if TYPE_CHECKING:
         list[FileInfo] | None,
     ]
 else:
-    PathSpecType = Any
+    IgnoreSpecType = Any
 
 ACTIVE_RUST_BATCH_HOOKS: ContextVar[tuple[Callable[..., FileInfo], BatchClassifyHook] | None] = ContextVar(
     "ACTIVE_RUST_BATCH_HOOKS",
@@ -72,7 +69,7 @@ class _TraversalFrame:
         self,
         *,
         subdirs: list[Path],
-        specs: tuple[tuple[Path, PathSpecType], ...],
+        specs: tuple[tuple[Path, IgnoreSpecType], ...],
         depth: int,
         inherited_match: bool,
         deferred_items: Iterator[FileInfo] | None = None,
@@ -105,7 +102,7 @@ class _PruneFrame:
         dir_key: tuple[int, int],
         memo_key: tuple[int, int] | tuple[int, int, Path],
         subdirs: list[Path],
-        specs: tuple[tuple[Path, PathSpecType], ...],
+        specs: tuple[tuple[Path, IgnoreSpecType], ...],
         depth: int,
         inherited_match: bool,
         effective_root: Path,

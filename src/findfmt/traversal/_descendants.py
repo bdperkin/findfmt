@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from findfmt.classifier import _resolve_relative
 from findfmt.classifiers.registry import has_python_only_classifiers
+from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.traversal._pruning import (
     _can_skip_entry_by_tags,
     _check_visited_or_memo,
@@ -24,15 +25,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable, MutableMapping, Sequence
     from pathlib import Path
 
-    import pathspec
-
+    from findfmt.ignore_sources import IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal.patterns import PatternMatcher
 
-    PathSpecType = pathspec.PathSpec[Any]
     FilterEntryFn = Callable[..., tuple[Path, bool] | None]
 else:
-    PathSpecType = Any
+    IgnoreSpecType = Any
 
 __all__ = [
     "DescendantSearchState",
@@ -62,7 +61,7 @@ class PruneStepTarget:
     """Target directory parameters for a single descendant-pruning step."""
 
     directory: Path
-    specs: tuple[tuple[Path, PathSpecType], ...]
+    specs: tuple[tuple[Path, IgnoreSpecType], ...]
     current_depth: int
     inherited_match: bool
     base_root: Path | None
@@ -70,7 +69,7 @@ class PruneStepTarget:
 
 def inspect_entries_for_match(
     entries: Sequence[os.DirEntry[str]],
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     inherited_match: bool,
     base_root: Path | None,
@@ -129,7 +128,12 @@ def _make_memo_key(
     has_patterns = matcher is not None and (matcher.has_includes or matcher.has_excludes)
     has_custom = has_python_only_classifiers(config.classifiers, config.custom_classifier)
     if config.follow_symlinks and (
-        has_patterns or has_custom or bool(target.specs) or config.gitignore_file is not None
+        has_patterns
+        or has_custom
+        or bool(target.specs)
+        or config.gitignore_file is not None
+        or bool(config.ignore_types)
+        or bool(config.ignore_files)
     ):
         return (*dir_key, _resolve_relative(target.directory, target.base_root))
 
@@ -195,7 +199,11 @@ def _step_prune_subdir(top: _PruneFrame, state: DescendantSearchState) -> bool:
     """Advance top prune frame by one subdirectory and return True on immediate match."""
     subdir = top.subdirs[top.idx]
     top.idx += 1
-    child_specs = load_child_specs(subdir, top.specs) if state.config.respect_gitignore else top.specs
+    active_sources = resolve_configured_ignore_sources(
+        respect_gitignore=state.config.respect_gitignore,
+        ignore_types=state.config.ignore_types,
+    )
+    child_specs = load_child_specs(subdir, top.specs, sources=active_sources) if active_sources else top.specs
     child_inherit = bool(
         state.matcher
         and state.matcher.should_inherit_match(

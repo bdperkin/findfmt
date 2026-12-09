@@ -1,25 +1,42 @@
-"""Git ignore specifications and ancestor repository discovery engine."""
+"""Pluggable ignore specifications and ancestor repository discovery engine (#444)."""
 
 from __future__ import annotations
 
 import contextlib
 import os
-import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-import pathspec
-
-from findfmt.traversal._git_dir import resolve_git_exclude_path
+from findfmt.ignore_registry import resolve_configured_ignore_sources
+from findfmt.ignore_sources import (
+    EXPLICIT_IGNORE_FILE_SOURCE_NAME,
+    GITIGNORE_SOURCE,
+    IgnoreSource,
+    IgnoreSpecType,
+    PathSpecMatcher,
+    PathSpecType,
+    is_path_ignored,
+)
+from findfmt.traversal._git_dir import (
+    collect_ancestor_dirs,
+    find_git_repo_root,
+    resolve_git_exclude_path,
+)
+from findfmt.traversal._ignore_loader import (
+    load_ignore_file_spec,
+    load_source_spec,
+    load_spec_file,
+)
 
 if TYPE_CHECKING:
-    PathSpecType = pathspec.PathSpec[Any]
-else:
-    PathSpecType = Any
+    from collections.abc import Sequence
+
+    from findfmt.models import TraversalConfig
 
 __all__ = [
+    "IgnoreSpecType",
     "PathSpecType",
     "find_git_repo_root",
     "find_global_gitignore_path",
@@ -30,56 +47,12 @@ __all__ = [
     "load_git_exclude_spec",
     "load_gitignore_spec",
     "load_global_gitignore_spec",
+    "load_ignore_file_spec",
+    "load_source_spec",
     "load_spec_file",
     "resolve_active_specs",
+    "resolve_specs_for_config",
 ]
-
-
-def _trim_gitignore_line(raw_line: str) -> str:
-    r"""Trim gitignore pattern line preserving significant leading and escaped trailing spaces.
-
-    According to the Gitignore specification, trailing spaces are ignored unless
-    escaped with a backslash. Leading spaces are significant and must be preserved.
-    Carriage returns (\r) and newlines (\n) are trimmed.
-
-    Args:
-        raw_line: Raw line read from a gitignore file.
-
-    Returns:
-        Trimmed pattern line.
-    """
-    line = raw_line.rstrip("\r\n")
-    while line.endswith(" "):
-        num_slashes = 0
-        idx = len(line) - 2
-        while idx >= 0 and line[idx] == "\\":
-            num_slashes += 1
-            idx -= 1
-
-        if num_slashes % 2 == 1:
-            break
-
-        line = line[:-1]
-
-    return line
-
-
-def load_spec_file(spec_file: Path) -> PathSpecType | None:
-    """Load and compile pathspec patterns from a specification file."""
-    try:
-        if not spec_file.is_file():
-            return None
-
-        with spec_file.open("r", encoding="utf-8", errors="replace") as f:
-            lines: list[str] = []
-            for raw_line in f:
-                line = _trim_gitignore_line(raw_line)
-                if line.strip() and not line.startswith("#"):
-                    lines.append(line)
-
-            return pathspec.PathSpec.from_lines("gitignore", lines) if lines else None
-    except (OSError, ValueError, re.error):
-        return None
 
 
 def _find_git_config_excludes_file(root: Path | None = None) -> Path | None:
@@ -153,142 +126,127 @@ def load_custom_gitignore_spec(path: Path | str | None) -> PathSpecType | None:
 
 
 def load_gitignore_spec(directory: Path) -> PathSpecType | None:
-    """Load gitignore patterns from a directory if a .gitignore file exists.
-
-    Args:
-        directory: Directory to check for .gitignore.
-
-    Returns:
-        PathSpec instance if rules exist, or None.
-    """
-    return load_spec_file(directory / ".gitignore")
+    """Load gitignore patterns from a directory if a .gitignore file exists."""
+    return load_spec_file(directory / GITIGNORE_SOURCE.filename)
 
 
 def load_git_exclude_spec(root: Path) -> PathSpecType | None:
-    """Load exclude patterns from .git/info/exclude if present.
-
-    Supports standard Git repositories, submodules, and linked worktrees (via commondir).
-
-    Args:
-        root: Git repository root directory.
-
-    Returns:
-        PathSpec instance if exclude patterns exist, or None.
-    """
+    """Load exclude patterns from .git/info/exclude if present (supports worktrees/submodules)."""
     exclude_path = resolve_git_exclude_path(root)
     return load_spec_file(exclude_path) if exclude_path is not None else None
 
 
-def find_git_repo_root(start_dir: Path) -> Path | None:
-    """Find the enclosing Git repository root for a directory.
+def _load_gitignore_ancestor_specs(
+    source: IgnoreSource,
+    ancestors: list[Path],
+    git_root: Path | None,
+    base_dir: Path,
+) -> list[tuple[Path, IgnoreSpecType]]:
+    """Collect global gitignore, .git/info/exclude, and ancestor .gitignore matchers."""
+    specs: list[tuple[Path, IgnoreSpecType]] = []
+    global_spec = load_global_gitignore_spec(root=base_dir)
+    if global_spec is not None:
+        specs.append((base_dir, PathSpecMatcher(spec=global_spec, source_name=source.name)))
 
-    Searches upward from start_dir to locate the nearest ancestor directory
-    containing a .git directory or file.
+    if git_root is not None:
+        git_exclude = load_git_exclude_spec(git_root)
+        if git_exclude is not None:
+            specs.append((git_root, PathSpecMatcher(spec=git_exclude, source_name=source.name)))
 
-    Args:
-        start_dir: Directory to start searching upwards from.
+    for directory in ancestors:
+        spec = load_source_spec(source, directory)
+        if spec is not None:
+            specs.append((directory, spec))
 
-    Returns:
-        Path to the repository root, or None if not inside a Git repository.
+    return specs
+
+
+def _collect_source_ancestor_specs(
+    source: IgnoreSource,
+    resolved: Path,
+    ancestors: list[Path],
+    git_root: Path | None,
+    base_dir: Path,
+) -> list[tuple[Path, IgnoreSpecType]]:
+    """Collect initial ancestor or root-only specs for a single ``IgnoreSource``."""
+    if source.name == GITIGNORE_SOURCE.name:
+        return _load_gitignore_ancestor_specs(source, ancestors, git_root, base_dir)
+
+    if source.nested:
+        return [
+            (directory, spec)
+            for directory in ancestors
+            if (spec := load_source_spec(source, directory)) is not None
+        ]
+
+    root_spec = load_source_spec(source, resolved)
+    return [(resolved, root_spec)] if root_spec is not None else []
+
+
+def load_ancestor_specs(
+    root: Path,
+    *,
+    sources: Sequence[IgnoreSource] | None = None,
+) -> tuple[tuple[Path, IgnoreSpecType], ...]:
+    """Discover and compile initial ignore specifications for all active ``sources``.
+
+    Nested sources collect ancestor files up to the enclosing Git root (plus global
+    excludes and ``.git/info/exclude`` for ``gitignore``); root-only sources load
+    only from ``root``.
     """
-    try:
-        resolved = start_dir.resolve()
-    except (OSError, RuntimeError):
-        resolved = start_dir
+    active_sources = (GITIGNORE_SOURCE,) if sources is None else tuple(sources)
+    if not active_sources:
+        return ()
 
-    for directory in (resolved, *resolved.parents):
-        with contextlib.suppress(OSError, RuntimeError):
-            if (directory / ".git").exists():
-                return directory
-
-    return None
-
-
-def _collect_ancestor_dirs(resolved: Path, git_root: Path | None) -> list[Path]:
-    """Collect ancestor directories from resolved path up to git root."""
-    if git_root is None or resolved == git_root:
-        return [resolved]
-
-    ancestors = [resolved]
-    for parent in resolved.parents:
-        ancestors.append(parent)
-        if parent == git_root:
-            break
-
-    ancestors.reverse()
-    return ancestors
-
-
-def load_ancestor_specs(root: Path) -> tuple[tuple[Path, PathSpecType], ...]:
-    """Discover and compile ancestor .gitignore and .git/info/exclude specifications.
-
-    Traverses upward from root to find enclosing Git repository root,
-    and collects specs in hierarchical order (shallowest to deepest).
-
-    Args:
-        root: Target directory being traversed.
-
-    Returns:
-        Tuple of (base_directory, compiled_spec) pairs.
-    """
     try:
         resolved = root.resolve()
     except (OSError, RuntimeError):
         resolved = root
 
-    git_root = find_git_repo_root(resolved)
-    ancestors = _collect_ancestor_dirs(resolved, git_root)
+    needs_ancestors = any(source.nested for source in active_sources)
+    git_root = find_git_repo_root(resolved) if needs_ancestors else None
+    ancestors = collect_ancestor_dirs(resolved, git_root) if needs_ancestors else [resolved]
     base_dir = git_root if git_root is not None else resolved
 
-    specs: list[tuple[Path, PathSpecType]] = []
-    global_spec = load_global_gitignore_spec(root=base_dir)
-    if global_spec is not None:
-        specs.append((base_dir, global_spec))
-
-    if git_root is not None:
-        git_exclude = load_git_exclude_spec(git_root)
-        if git_exclude is not None:
-            specs.append((git_root, git_exclude))
-
-    for directory in ancestors:
-        spec = load_gitignore_spec(directory)
-        if spec is not None:
-            specs.append((directory, spec))
+    specs: list[tuple[Path, IgnoreSpecType]] = []
+    for source in active_sources:
+        specs.extend(_collect_source_ancestor_specs(source, resolved, ancestors, git_root, base_dir))
 
     return tuple(specs)
 
 
 def load_child_specs(
     child_dir: Path,
-    active_specs: tuple[tuple[Path, PathSpecType], ...],
-) -> tuple[tuple[Path, PathSpecType], ...]:
+    active_specs: tuple[tuple[Path, IgnoreSpecType], ...],
+    *,
+    sources: Sequence[IgnoreSource] | None = None,
+) -> tuple[tuple[Path, IgnoreSpecType], ...]:
     """Load additional specs for a child directory during downward descent.
 
-    Checks for nested Git repository or submodule exclude files and local .gitignore.
-
-    Args:
-        child_dir: Child directory being entered.
-        active_specs: Current active specs from parent directory.
-
-    Returns:
-        Updated tuple of active specs including any newly discovered specs.
+    Only nested sources are inspected in child directories; root-only sources are skipped.
     """
-    new_specs: list[tuple[Path, PathSpecType]] = []
+    active_sources = (GITIGNORE_SOURCE,) if sources is None else tuple(sources)
+    new_specs: list[tuple[Path, IgnoreSpecType]] = []
 
-    git_marker = child_dir / ".git"
-    try:
-        is_nested_repo = git_marker.exists()
-    except (OSError, RuntimeError):
-        is_nested_repo = False
+    for source in active_sources:
+        if not source.nested:
+            continue
 
-    if is_nested_repo:
-        git_exclude = load_git_exclude_spec(child_dir)
-        if git_exclude is not None:
-            new_specs.append((child_dir, git_exclude))
+        if source.name == GITIGNORE_SOURCE.name:
+            git_marker = child_dir / ".git"
+            try:
+                is_nested_repo = git_marker.exists()
+            except (OSError, RuntimeError):
+                is_nested_repo = False
 
-    local_spec = load_gitignore_spec(child_dir)
-    if local_spec is not None:
-        new_specs.append((child_dir, local_spec))
+            if is_nested_repo:
+                git_exclude = load_git_exclude_spec(child_dir)
+                if git_exclude is not None:
+                    new_specs.append((child_dir, PathSpecMatcher(spec=git_exclude, source_name=source.name)))
+
+        local_spec = load_source_spec(source, child_dir)
+        if local_spec is not None:
+            new_specs.append((child_dir, local_spec))
 
     if new_specs:
         return (*active_specs, *new_specs)
@@ -296,62 +254,53 @@ def load_child_specs(
     return active_specs
 
 
-def is_path_ignored(
-    entry_path: Path,
-    *,
-    is_dir: bool,
-    specs: tuple[tuple[Path, PathSpecType], ...],
-) -> bool:
-    """Check if an entry matches any active gitignore rule.
-
-    Evaluates specs in reverse hierarchical order (deepest to shallowest).
-
-    Args:
-        entry_path: Path of the directory or file entry to test.
-        is_dir: Whether the entry is a directory.
-        specs: Active (base_path, spec) pairs.
-
-    Returns:
-        True if the entry is ignored, False otherwise.
-    """
-    if not specs:
-        return False
-
-    entry_str = entry_path.as_posix()
-    for base_dir, spec in reversed(specs):
-        base_str = base_dir.as_posix()
-        prefix = base_str if base_str.endswith("/") else base_str + "/"
-        if entry_str.startswith(prefix):
-            rel_str = entry_str[len(prefix) :]
-        elif entry_str == base_str:
-            rel_str = ""
-        else:
-            continue
-
-        target_str = (rel_str + "/") if is_dir else rel_str
-        check = spec.check_file(target_str)
-        if check.include is not None:
-            return bool(check.include)
-
-    return False
-
-
 def resolve_active_specs(
     root: Path,
-    active_specs: tuple[tuple[Path, PathSpecType], ...] | None,
+    active_specs: tuple[tuple[Path, IgnoreSpecType], ...] | None,
     *,
     respect_gitignore: bool,
     gitignore_file: Path | None = None,
-) -> tuple[tuple[Path, PathSpecType], ...]:
-    """Resolve active gitignore specifications for current traversal frame."""
+) -> tuple[tuple[Path, IgnoreSpecType], ...]:
+    """Resolve active gitignore specifications for the current traversal frame."""
     if active_specs is not None:
         return active_specs
 
-    specs: list[tuple[Path, PathSpecType]] = []
+    specs: list[tuple[Path, IgnoreSpecType]] = []
     if respect_gitignore:
         specs.extend(load_ancestor_specs(root))
 
     if gitignore_file is not None and (custom_spec := load_custom_gitignore_spec(gitignore_file)) is not None:
-        specs.append((root, custom_spec))
+        specs.append((root, PathSpecMatcher(spec=custom_spec, source_name=GITIGNORE_SOURCE.name)))
 
+    return tuple(specs)
+
+
+def resolve_specs_for_config(
+    root: Path,
+    config: TraversalConfig,
+    active_specs: tuple[tuple[Path, IgnoreSpecType], ...] | None = None,
+) -> tuple[tuple[Path, IgnoreSpecType], ...]:
+    """Resolve active ignore specifications across all sources and files in ``config``."""
+    if active_specs is not None:
+        return active_specs
+
+    sources = resolve_configured_ignore_sources(
+        respect_gitignore=config.respect_gitignore,
+        ignore_types=config.ignore_types,
+    )
+    specs: list[tuple[Path, IgnoreSpecType]] = []
+    if sources:
+        specs.extend(load_ancestor_specs(root, sources=sources))
+
+    if (
+        config.gitignore_file is not None
+        and (custom_spec := load_custom_gitignore_spec(config.gitignore_file)) is not None
+    ):
+        specs.append((root, PathSpecMatcher(spec=custom_spec, source_name=GITIGNORE_SOURCE.name)))
+
+    specs.extend(
+        (root, PathSpecMatcher(spec=ext_spec, source_name=EXPLICIT_IGNORE_FILE_SOURCE_NAME))
+        for ext_file in config.ignore_files
+        if (ext_spec := load_custom_gitignore_spec(ext_file)) is not None
+    )
     return tuple(specs)

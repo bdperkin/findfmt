@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-07 19:18-0500\n"
+"POT-Creation-Date: 2026-12-09 08:16-0500\n"
 "PO-Revision-Date: 2026-11-09 08:05-0500\n"
 "Last-Translator: Brandon Perkins <bperkins@redhat.com>\n"
 "Language: ja\n"
@@ -18,19 +18,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/findfmt/exceptions.py:56
+#: src/findfmt/exceptions.py:57
 #, python-brace-format
 msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
 msgstr "サポートされていない出力形式です: '{format}'。有効な形式: {valid_formats}"
 
-#: src/findfmt/exceptions.py:78
+#: src/findfmt/exceptions.py:79
 #, python-brace-format
 msgid ""
 "Unsupported classifier backend: '{classifier}'. Expected one of: "
 "{valid_classifiers}"
 msgstr "サポートされていない分類バックエンドです: '{classifier}'。有効なバックエンド: {valid_classifiers}"
 
-#: src/findfmt/exceptions.py:104
+#: src/findfmt/exceptions.py:101
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr "サポートされていない無視ソースです: '{source}'。有効なソース: {valid_sources}"
+
+#: src/findfmt/exceptions.py:127
 #, python-brace-format
 msgid ""
 "Classifier backend '{classifier}' requires optional dependency "
@@ -39,7 +44,7 @@ msgstr ""
 "分類バックエンド '{classifier}' にはオプション依存パッケージ '{package}' "
 "が必要です。次のコマンドでインストールしてください: pip install 'findfmt[{extra}]'"
 
-#: src/findfmt/exceptions.py:133
+#: src/findfmt/exceptions.py:156
 #, python-brace-format
 msgid ""
 "Classifier backend '{classifier}' requires Python >={min_python} (running"
@@ -49,17 +54,17 @@ msgstr ""
 "分類バックエンド '{classifier}' には Python >={min_python} が必要です (現在の実行環境: Python "
 "{current_python})。代わりに 'identify'、'mimetypes'、または 'filetype' を使用してください。"
 
-#: src/findfmt/exceptions.py:154
+#: src/findfmt/exceptions.py:177
 #, python-brace-format
 msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
 msgstr "サポートされていない RST テーブルスタイルです: '{style}'。'grid' または 'simple' を指定してください。"
 
-#: src/findfmt/exceptions.py:173
+#: src/findfmt/exceptions.py:196
 #, python-brace-format
 msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
 msgstr "サポートされていないテーブルスタイルです: '{style}'。有効なスタイル: {valid_styles}"
 
-#: src/findfmt/exceptions.py:192
+#: src/findfmt/exceptions.py:215
 #, python-brace-format
 msgid ""
 "Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
@@ -68,17 +73,17 @@ msgstr ""
 "無効なソート基準です '{criteria}'。次から選択してください: name, version, time, mtime, ctime, "
 "size, none。"
 
-#: src/findfmt/exceptions.py:213 src/findfmt/models.py:25
+#: src/findfmt/exceptions.py:236 src/findfmt/models.py:26
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr "{field} は非負である必要がありますが、{value} が指定されました"
 
-#: src/findfmt/exceptions.py:220
+#: src/findfmt/exceptions.py:243
 #, python-brace-format
 msgid "{field} exceeds platform limit"
 msgstr "{field} がプラットフォームの上限を超えています"
 
-#: src/findfmt/exceptions.py:228
+#: src/findfmt/exceptions.py:251
 #, python-brace-format
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr "無効な glob パターンです: '{pattern}'"

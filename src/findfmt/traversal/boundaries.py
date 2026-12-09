@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from findfmt.classifier import classify_file as _py_classify_file
+from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.traversal._batch_dispatch import BatchEmitContext, stream_classified_candidates
 from findfmt.traversal._descendants import (
     DescendantSearchState,
@@ -36,20 +37,17 @@ if TYPE_CHECKING:
     import sys
     from collections.abc import Callable, Iterator, MutableMapping, Sequence
 
-    import pathspec
-
     if sys.version_info >= (3, 12):
         from typing import Unpack
     else:
         from typing_extensions import Unpack
 
+    from findfmt.ignore_sources import IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal._pruning import ClassifyKwargs
     from findfmt.traversal.patterns import PatternMatcher
-
-    PathSpecType = pathspec.PathSpec[Any]
 else:
-    PathSpecType = Any
+    IgnoreSpecType = Any
 
 
 def classify_file(
@@ -88,14 +86,14 @@ __all__ = [
 def _is_entry_excluded(  # noqa: PLR0913 - wide CLI/config signature
     entry_path: Path,
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     is_dir: bool,
     matcher: PatternMatcher | None,
     base_root: Path | None,
 ) -> bool:
     """Check if entry path is ignored by gitignore or excluded by pattern matcher."""
-    if (config.respect_gitignore or specs) and is_path_ignored(
+    if (config.respect_gitignore or bool(config.ignore_types) or specs) and is_path_ignored(
         entry_path,
         is_dir=is_dir,
         specs=specs,
@@ -108,7 +106,7 @@ def _is_entry_excluded(  # noqa: PLR0913 - wide CLI/config signature
 def filter_directory_entry(  # noqa: PLR0913 - wide CLI/config signature
     entry: os.DirEntry[str],
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     root_dev: int | None,
     *,
     matcher: PatternMatcher | None = None,
@@ -148,7 +146,7 @@ def filter_directory_entry(  # noqa: PLR0913 - wide CLI/config signature
 def _inspect_entries(  # noqa: PLR0913 - wide CLI/config signature
     entries: Sequence[os.DirEntry[str]],
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     root_dev: int | None,
     *,
     matcher: PatternMatcher | None = None,
@@ -179,7 +177,7 @@ def _inspect_entries(  # noqa: PLR0913 - wide CLI/config signature
 def has_matching_descendants(  # noqa: PLR0913 - wide CLI/config signature
     directory: Path,
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     root_dev: int | None = None,
     current_depth: int = 1,
@@ -218,7 +216,7 @@ def has_matching_descendants(  # noqa: PLR0913 - wide CLI/config signature
 def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
     path: Path,
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     base_root: Path,
     root_dev: int | None,
@@ -232,7 +230,11 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
     if not (config.dirs_only and config.prune_empty):
         return False
 
-    child_specs = load_child_specs(path, specs) if config.respect_gitignore else specs
+    active_sources = resolve_configured_ignore_sources(
+        respect_gitignore=config.respect_gitignore,
+        ignore_types=config.ignore_types,
+    )
+    child_specs = load_child_specs(path, specs, sources=active_sources) if active_sources else specs
     return not has_matching_descendants(
         path,
         config,
@@ -250,7 +252,7 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
 def _iter_eligible_candidates(  # noqa: PLR0913 - wide CLI/config signature
     targets: Sequence[Path | tuple[Path, os.DirEntry[str]]],
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     base_root: Path,
     prefix: Path | None,
@@ -297,7 +299,7 @@ def _iter_eligible_candidates(  # noqa: PLR0913 - wide CLI/config signature
 def yield_matching_items(  # noqa: PLR0913 - wide CLI/config signature
     targets: Sequence[Path | tuple[Path, os.DirEntry[str]]],
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     base_root: Path,
     prefix: Path | None,

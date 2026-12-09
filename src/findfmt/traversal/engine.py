@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from findfmt.classifier import compute_relative_prefix
 from findfmt.classifiers.registry import ensure_classifier_chain_available
+from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.models import SortKey
 from findfmt.parsers import ingest_from_file
 from findfmt.sizes import calculate_accumulated_sizes
@@ -23,7 +24,6 @@ from findfmt.traversal.boundaries import (
     init_visited_dirs,
     is_candidate_file_entry,
     matches_filter,
-    resolve_active_specs,
     resolve_device,
     should_skip_dir,
     should_skip_symlink_dir,
@@ -35,6 +35,7 @@ from findfmt.traversal.ignore import (
     load_git_exclude_spec,
     load_gitignore_spec,
     load_global_gitignore_spec,
+    resolve_specs_for_config,
 )
 from findfmt.traversal.patterns import create_pattern_matcher
 from findfmt.traversal.sorting import collect_directory_entries
@@ -42,14 +43,11 @@ from findfmt.traversal.sorting import collect_directory_entries
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    import pathspec
-
+    from findfmt.ignore_sources import IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal.patterns import PatternMatcher
-
-    PathSpecType = pathspec.PathSpec[Any]
 else:
-    PathSpecType = Any
+    IgnoreSpecType = Any
 
 __all__ = [
     "find_files",
@@ -66,7 +64,7 @@ __all__ = [
 def _scan_directory_entries(  # noqa: PLR0913 - wide CLI/config signature
     root: Path,
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     root_dev: int | None = None,
     matcher: PatternMatcher | None = None,
@@ -106,7 +104,7 @@ def _scan_directory_entries(  # noqa: PLR0913 - wide CLI/config signature
 def _should_enter_subdir(  # noqa: PLR0913 - wide CLI/config signature
     subdir: Path,
     config: TraversalConfig,
-    child_specs: tuple[tuple[Path, PathSpecType], ...],
+    child_specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     base_root: Path,
     visited: set[Path] | None,
@@ -146,7 +144,7 @@ def _should_enter_subdir(  # noqa: PLR0913 - wide CLI/config signature
 def _enter_directory(  # noqa: PLR0913 - wide CLI/config signature
     curr_dir: Path,
     config: TraversalConfig,
-    specs: tuple[tuple[Path, PathSpecType], ...],
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
     *,
     stack: list[_TraversalFrame],
     base_root: Path,
@@ -212,7 +210,7 @@ def _enter_directory(  # noqa: PLR0913 - wide CLI/config signature
 def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
     root: Path,
     config: TraversalConfig,
-    active_specs: tuple[tuple[Path, PathSpecType], ...] | None = None,
+    active_specs: tuple[tuple[Path, IgnoreSpecType], ...] | None = None,
     *,
     base_root: Path | None = None,
     visited_dirs: set[Path] | None = None,
@@ -244,12 +242,11 @@ def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
         follow_symlinks=config.follow_symlinks,
         visited=visited_dirs,
     )
-    specs = resolve_active_specs(
-        root,
-        active_specs,
+    active_sources = resolve_configured_ignore_sources(
         respect_gitignore=config.respect_gitignore,
-        gitignore_file=config.gitignore_file,
+        ignore_types=config.ignore_types,
     )
+    specs = resolve_specs_for_config(root, config, active_specs)
     active_prune_memo = prune_memo if prune_memo is not None else {}
 
     stack: list[_TraversalFrame] = []
@@ -280,7 +277,9 @@ def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
 
         subdir = top.subdirs[top.idx]
         top.idx += 1
-        child_specs = load_child_specs(subdir, top.specs) if config.respect_gitignore else top.specs
+        child_specs = (
+            load_child_specs(subdir, top.specs, sources=active_sources) if active_sources else top.specs
+        )
         child_inherit = active_matcher.should_inherit_match(
             subdir,
             base_root=effective_base,

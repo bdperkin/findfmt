@@ -28,6 +28,7 @@ __all__ = [
     "UnsupportedClassifierError",
     "UnsupportedClassifierRuntimeError",
     "UnsupportedFormatError",
+    "UnsupportedIgnoreSourceError",
     "UnsupportedTableStyleError",
 ]
 
@@ -78,6 +79,28 @@ class UnsupportedClassifierError(FindFmtError, ValueError):
             _("Unsupported classifier backend: '{classifier}'. Expected one of: {valid_classifiers}").format(
                 classifier=safe_classifier,
                 valid_classifiers=safe_valid,
+            ),
+        )
+
+
+class UnsupportedIgnoreSourceError(FindFmtError, ValueError):
+    """Raised when an unknown or empty ignore source identifier is requested."""
+
+    def __init__(self, source: str, valid_sources: str) -> None:
+        """Initialize UnsupportedIgnoreSourceError.
+
+        Args:
+            source: The invalid or empty ignore source identifier requested.
+            valid_sources: Comma-separated list of valid ignore source identifiers.
+        """
+        safe_source = _sanitize_diagnostic_text(source)
+        safe_valid = _sanitize_diagnostic_text(valid_sources)
+        self.source = safe_source
+        self.valid_sources = safe_valid
+        super().__init__(
+            _("Unsupported ignore source: '{source}'. Expected one of: {valid_sources}").format(
+                source=safe_source,
+                valid_sources=safe_valid,
             ),
         )
 

@@ -1,4 +1,4 @@
-"""Git directory pointer and linked-worktree commondir resolution helpers."""
+"""Git directory pointer, repository root, and linked-worktree commondir resolution helpers."""
 
 from __future__ import annotations
 
@@ -9,7 +9,12 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pathlib import Path
 
-__all__ = ["resolve_effective_git_dir", "resolve_git_exclude_path"]
+__all__ = [
+    "collect_ancestor_dirs",
+    "find_git_repo_root",
+    "resolve_effective_git_dir",
+    "resolve_git_exclude_path",
+]
 
 
 def _resolve_commondir(resolved_gitdir: Path) -> Path | None:
@@ -53,3 +58,33 @@ def resolve_git_exclude_path(root: Path) -> Path | None:
     """Locate the active info/exclude path for a repository, submodule, or linked worktree."""
     effective_dir = resolve_effective_git_dir(root)
     return (effective_dir / "info" / "exclude") if effective_dir is not None else None
+
+
+def find_git_repo_root(start_dir: Path) -> Path | None:
+    """Find the enclosing Git repository root containing a .git directory or file."""
+    try:
+        resolved = start_dir.resolve()
+    except (OSError, RuntimeError):
+        resolved = start_dir
+
+    for directory in (resolved, *resolved.parents):
+        with contextlib.suppress(OSError, RuntimeError):
+            if (directory / ".git").exists():
+                return directory
+
+    return None
+
+
+def collect_ancestor_dirs(resolved: Path, git_root: Path | None) -> list[Path]:
+    """Collect ancestor directories from resolved path up to git root."""
+    if git_root is None or resolved == git_root:
+        return [resolved]
+
+    ancestors = [resolved]
+    for parent in resolved.parents:
+        ancestors.append(parent)
+        if parent == git_root:
+            break
+
+    ancestors.reverse()
+    return ancestors

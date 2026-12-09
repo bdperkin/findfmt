@@ -12,6 +12,7 @@ from findfmt.classifiers.registry import normalize_classifier_chain
 from findfmt.exceptions import UnsupportedFormatError
 from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
+from findfmt.ignore_registry import normalize_ignore_files, normalize_ignore_types
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -153,6 +154,8 @@ class TraversalConfig:
         shebang_filter: Substring or interpreter name required in shebang.
         respect_gitignore: Whether to ignore paths matched by gitignore rules.
         gitignore_file: External gitignore file path to apply across traversal scope.
+        ignore_types: Ordered tuple of registered ignore source identifiers to apply.
+        ignore_files: Explicit external ignore file paths applied at the traversal root.
         include_hidden: Whether to inspect hidden files and directories.
         follow_symlinks: Whether to resolve and traverse symbolic links.
         dirs_only: Whether to list directories only, suppressing file entries.
@@ -215,6 +218,8 @@ class TraversalConfig:
     shebang_filter: str | None = None
     respect_gitignore: bool = True
     gitignore_file: Path | None = None
+    ignore_types: tuple[str, ...] = ()
+    ignore_files: tuple[Path, ...] = ()
     include_hidden: bool = False
     follow_symlinks: bool = False
     dirs_only: bool = False
@@ -285,3 +290,5 @@ class TraversalConfig:
         object.__setattr__(self, "include_tags", _normalize_tags(self.include_tags))
         object.__setattr__(self, "exclude_tags", _normalize_tags(self.exclude_tags))
         object.__setattr__(self, "classifiers", normalize_classifier_chain(self.classifiers))
+        object.__setattr__(self, "ignore_types", normalize_ignore_types(self.ignore_types))
+        object.__setattr__(self, "ignore_files", normalize_ignore_files(self.ignore_files))

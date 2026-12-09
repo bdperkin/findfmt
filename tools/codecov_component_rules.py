@@ -43,6 +43,8 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "entrypoints.py": "py_cli",
     "exceptions.py": "py_core",
     "i18n.py": "py_core",
+    "ignore_registry.py": "py_traversal",
+    "ignore_sources.py": "py_traversal",
     "metadata.py": "py_classifier",
     "models.py": "py_models",
     "sizes.py": "py_classifier",

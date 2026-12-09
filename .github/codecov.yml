@@ -86,6 +86,8 @@ component_management:
     - component_id: py_traversal
       name: py_traversal
       paths:
+        - src/findfmt/ignore_registry.py
+        - src/findfmt/ignore_sources.py
         - src/findfmt/traversal/**
     - component_id: py_utils
       name: py_utils

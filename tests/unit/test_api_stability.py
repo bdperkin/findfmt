@@ -25,6 +25,7 @@ from findfmt.exceptions import (
     UnsupportedClassifierError,
     UnsupportedClassifierRuntimeError,
     UnsupportedFormatError,
+    UnsupportedIgnoreSourceError,
     UnsupportedTableStyleError,
 )
 from findfmt.traversal.sorting import resolve_sort_key
@@ -55,9 +56,11 @@ def test_exception_hierarchy_inheritance() -> None:
     assert issubclass(ParserError, FindFmtError)
     assert issubclass(ParserError, ValueError)
 
-    # Classifier backend errors
+    # Classifier and ignore source errors
     assert issubclass(UnsupportedClassifierError, FindFmtError)
     assert issubclass(UnsupportedClassifierError, ValueError)
+    assert issubclass(UnsupportedIgnoreSourceError, FindFmtError)
+    assert issubclass(UnsupportedIgnoreSourceError, ValueError)
     assert issubclass(MissingClassifierDependencyError, FindFmtError)
     assert issubclass(MissingClassifierDependencyError, ImportError)
     assert issubclass(UnsupportedClassifierRuntimeError, FindFmtError)
@@ -89,6 +92,11 @@ def test_exception_instantiation_and_attributes() -> None:
 
     parse_err = ParserError("malformed tab outline")
     assert "malformed tab outline" in str(parse_err)
+
+    ign_err = UnsupportedIgnoreSourceError("bad_src", "gitignore")
+    assert ign_err.source == "bad_src"
+    assert ign_err.valid_sources == "gitignore"
+    assert "bad_src" in str(ign_err)
 
 
 def test_exception_catching_catch_all_base() -> None:
@@ -212,6 +220,9 @@ def test_root_package_exports() -> None:
         "FileInfo",
         "FindFmtError",
         "Formatter",
+        "IgnoreDialect",
+        "IgnoreMatcher",
+        "IgnoreSource",
         "InvalidSortCriteriaError",
         "MissingClassifierDependencyError",
         "OutputFormat",
@@ -223,12 +234,14 @@ def test_root_package_exports() -> None:
         "UnsupportedClassifierError",
         "UnsupportedClassifierRuntimeError",
         "UnsupportedFormatError",
+        "UnsupportedIgnoreSourceError",
         "UnsupportedTableStyleError",
         "__version__",
         "build_file_uri",
         "calculate_accumulated_sizes",
         "classify_file",
         "clear_classifiers",
+        "clear_ignore_sources",
         "detect_locale",
         "detect_locales",
         "extract_metadata",
@@ -248,22 +261,27 @@ def test_root_package_exports() -> None:
         "get_current_locale",
         "get_current_translation",
         "get_formatter",
+        "get_ignore_source",
         "get_known_tags",
         "get_registered_classifiers",
+        "get_registered_ignore_sources",
         "get_version",
         "is_rust_backend_active",
         "is_rust_extension_loaded",
         "mask_control_characters",
         "ngettext",
         "normalize_classifier_chain",
+        "normalize_ignore_types",
         "override_locale",
         "quote_filename",
         "register_classifier",
+        "register_ignore_source",
         "reset_locale",
         "set_locale",
         "strip_ansi_escapes",
         "traverse_directory",
         "unregister_classifier",
+        "unregister_ignore_source",
     }
 
     assert set(findfmt.__all__) == expected_exports
