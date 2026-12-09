@@ -7,7 +7,11 @@ from typing import TYPE_CHECKING
 
 from findfmt.exceptions import UnsupportedIgnoreSourceError
 from findfmt.ignore_sources import (
+    ESLINTIGNORE_SOURCE,
     GITIGNORE_SOURCE,
+    NPMIGNORE_SOURCE,
+    PRETTIERIGNORE_SOURCE,
+    STYLELINTIGNORE_SOURCE,
     IgnoreSource,
     _normalize_source_name,
 )
@@ -32,6 +36,10 @@ __all__ = [
 
 BUILTIN_IGNORE_SOURCES: dict[str, IgnoreSource] = {
     GITIGNORE_SOURCE.name: GITIGNORE_SOURCE,
+    ESLINTIGNORE_SOURCE.name: ESLINTIGNORE_SOURCE,
+    PRETTIERIGNORE_SOURCE.name: PRETTIERIGNORE_SOURCE,
+    NPMIGNORE_SOURCE.name: NPMIGNORE_SOURCE,
+    STYLELINTIGNORE_SOURCE.name: STYLELINTIGNORE_SOURCE,
 }
 
 NATIVE_IGNORE_SOURCES: frozenset[str] = frozenset({GITIGNORE_SOURCE.name})

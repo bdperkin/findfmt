@@ -118,7 +118,7 @@ REFERENCE_SECTIONS: tuple[
                 "ignore_types",
                 [],
                 "",
-                'Ignore source preset(s) to enable (e.g. ["gitignore"]).',
+                'Ignore source preset(s) to enable (e.g. ["eslint", "prettier", "npm", "stylelint"]).',
             ),
             (
                 "ignore_files",

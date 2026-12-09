@@ -133,7 +133,8 @@ HELP_SHEBANG = _("Filter files whose shebang contains this interpreter or patter
 HELP_NO_IGNORE = _("Do not respect .gitignore rules during traversal.")
 HELP_GITIGNORE_FILE = _("Load and enforce an external gitignore file across the traversal scope.")
 HELP_IGNORE_TYPE = _(
-    "Ignore source preset(s) to enable (repeatable or comma-separated, e.g. 'gitignore').",
+    "Ignore source preset(s) to enable (repeatable or comma-separated: "
+    "'gitignore', 'eslint', 'prettier', 'npm', 'stylelint', or custom).",
 )
 HELP_IGNORE_FILE = _(
     "Load and enforce an external ignore file across the traversal scope (repeatable).",

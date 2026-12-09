@@ -17,8 +17,12 @@ else:
     PathSpecType = Any
 
 __all__ = [
+    "ESLINTIGNORE_SOURCE",
     "EXPLICIT_IGNORE_FILE_SOURCE_NAME",
     "GITIGNORE_SOURCE",
+    "NPMIGNORE_SOURCE",
+    "PRETTIERIGNORE_SOURCE",
+    "STYLELINTIGNORE_SOURCE",
     "IgnoreDialect",
     "IgnoreFileLoader",
     "IgnoreMatcher",
@@ -180,6 +184,34 @@ GITIGNORE_SOURCE = IgnoreSource(
     filename=".gitignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=True,
+)
+
+ESLINTIGNORE_SOURCE = IgnoreSource(
+    name="eslint",
+    filename=".eslintignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
+    nested=False,
+)
+
+PRETTIERIGNORE_SOURCE = IgnoreSource(
+    name="prettier",
+    filename=".prettierignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
+    nested=False,
+)
+
+NPMIGNORE_SOURCE = IgnoreSource(
+    name="npm",
+    filename=".npmignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
+    nested=True,
+)
+
+STYLELINTIGNORE_SOURCE = IgnoreSource(
+    name="stylelint",
+    filename=".stylelintignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
+    nested=False,
 )
 
 

@@ -3110,6 +3110,10 @@
   }
  },
  "findfmt.ignore_sources": {
+  "ESLINTIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
   "EXPLICIT_IGNORE_FILE_SOURCE_NAME": {
    "kind": "data",
    "type": "str"
@@ -3151,6 +3155,14 @@
    "kind": "type alias",
    "value": "typing.Any"
   },
+  "NPMIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
+  "PRETTIERIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
   "PathSpecMatcher": {
    "kind": "class",
    "members": {
@@ -3166,6 +3178,10 @@
   "PathSpecType": {
    "kind": "type alias",
    "value": "typing.Any"
+  },
+  "STYLELINTIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
   },
   "evaluate_ignore_spec": {
    "kind": "function",
