@@ -11,6 +11,7 @@ import pytest
 
 from findfmt.models import TraversalConfig
 from findfmt.traversal import (
+    PathSpecMatcher,
     find_files,
     load_custom_gitignore_spec,
     load_global_gitignore_spec,
@@ -201,9 +202,11 @@ def test_load_ancestor_specs_with_global_spec(tmp_path: Path) -> None:
         assert len(specs) == 2
         # Global spec is at index 0 (lowest precedence)
         assert specs[0][0] == repo.resolve()
+        assert isinstance(specs[0][1], PathSpecMatcher)
         assert specs[0][1].match_file("foo.global")
         # Local gitignore is at index 1
         assert specs[1][0] == repo.resolve()
+        assert isinstance(specs[1][1], PathSpecMatcher)
         assert specs[1][1].match_file("foo.local")
 
     # Outside git repository
@@ -233,6 +236,7 @@ def test_resolve_active_specs_with_gitignore_file(tmp_path: Path) -> None:
         )
         assert len(specs_no_git) == 1
         assert specs_no_git[0][0] == tmp_path
+        assert isinstance(specs_no_git[0][1], PathSpecMatcher)
         assert specs_no_git[0][1].match_file("file.ignoreme")
 
         # When active_specs is already provided, it is returned directly

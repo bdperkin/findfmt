@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-07 19:18-0500\n"
+"POT-Creation-Date: 2026-12-09 08:16-0500\n"
 "PO-Revision-Date: 2026-10-21 11:38-0400\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -18,12 +18,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/findfmt/exceptions.py:56
+#: src/findfmt/exceptions.py:57
 #, python-brace-format
 msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
 msgstr "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
 
-#: src/findfmt/exceptions.py:78
+#: src/findfmt/exceptions.py:79
 #, python-brace-format
 msgid ""
 "Unsupported classifier backend: '{classifier}'. Expected one of: "
@@ -32,7 +32,12 @@ msgstr ""
 "Unsupported classifier backend: '{classifier}'. Expected one of: "
 "{valid_classifiers}"
 
-#: src/findfmt/exceptions.py:104
+#: src/findfmt/exceptions.py:101
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+
+#: src/findfmt/exceptions.py:127
 #, python-brace-format
 msgid ""
 "Classifier backend '{classifier}' requires optional dependency "
@@ -41,7 +46,7 @@ msgstr ""
 "Classifier backend '{classifier}' requires optional dependency "
 "'{package}'. Install it with: pip install 'findfmt[{extra}]'"
 
-#: src/findfmt/exceptions.py:133
+#: src/findfmt/exceptions.py:156
 #, python-brace-format
 msgid ""
 "Classifier backend '{classifier}' requires Python >={min_python} (running"
@@ -52,17 +57,17 @@ msgstr ""
 " Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
 "instead."
 
-#: src/findfmt/exceptions.py:154
+#: src/findfmt/exceptions.py:177
 #, python-brace-format
 msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
 msgstr "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
 
-#: src/findfmt/exceptions.py:173
+#: src/findfmt/exceptions.py:196
 #, python-brace-format
 msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
 msgstr "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
 
-#: src/findfmt/exceptions.py:192
+#: src/findfmt/exceptions.py:215
 #, python-brace-format
 msgid ""
 "Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
@@ -71,17 +76,17 @@ msgstr ""
 "Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
 "mtime, ctime, size, none."
 
-#: src/findfmt/exceptions.py:213 src/findfmt/models.py:25
+#: src/findfmt/exceptions.py:236 src/findfmt/models.py:26
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr "{field} must be non-negative, got {value}"
 
-#: src/findfmt/exceptions.py:220
+#: src/findfmt/exceptions.py:243
 #, python-brace-format
 msgid "{field} exceeds platform limit"
 msgstr "{field} exceeds platform limit"
 
-#: src/findfmt/exceptions.py:228
+#: src/findfmt/exceptions.py:251
 #, python-brace-format
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr "Invalid glob pattern: '{pattern}'"

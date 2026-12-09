@@ -63,7 +63,8 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
 - `src/findfmt/parsers/`: `--from-file` and `stdin` path-list parsers (`engine.py`, `flat_parser.py`,
   `tab_parser.py`, `symlink_parser.py`) supporting `--offline` virtual classification, NUL-delimited input,
   and root-boundary confinement (`--allow-outside-root`).
-- `src/findfmt/models.py`, `metadata.py`, `sizes.py`, `exceptions.py`, `i18n.py`, `utils/`: Core data models,
+- `src/findfmt/models.py`, `ignore_sources.py`, `ignore_registry.py`, `metadata.py`, `sizes.py`,
+  `exceptions.py`, `i18n.py`, `utils/`: Core data models, pluggable `IgnoreSource` contract and registry,
   POSIX metadata formatting, IEC/SI size formatting, domain exceptions, and GNU `gettext` internationalization
   (`src/findfmt/locale/`).
 - `tools/`: Maintainer and CI automation scripts (`verify_quality.py`, `quality_steps.py`,

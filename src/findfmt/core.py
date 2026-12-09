@@ -23,6 +23,7 @@ from findfmt.classifiers.registry import (
     has_python_only_classifiers,
     normalize_classifier_chain,
 )
+from findfmt.ignore_registry import has_python_only_ignore_sources
 from findfmt.traversal._pruning import ACTIVE_RUST_BATCH_HOOKS
 
 if TYPE_CHECKING:
@@ -281,8 +282,13 @@ def find_files(
     """Discover and classify files via findfmt._rust_ext when available, falling back to pure Python."""
     ensure_classifier_chain_available(config.classifiers)
     rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
+    needs_python_ignore = has_python_only_ignore_sources(
+        config.ignore_types,
+        config.ignore_files,
+        respect_gitignore=config.respect_gitignore,
+    )
     rust_find: Callable[..., Iterable[FileInfo]] | None = (
-        getattr(rust_ext, "find_files", None) if rust_ext is not None else None
+        getattr(rust_ext, "find_files", None) if rust_ext is not None and not needs_python_ignore else None
     )
     native_hooks = resolve_native_hooks(_get_rust_ext())
     if rust_find is not None:

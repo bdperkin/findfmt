@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- *(traversal)* Introduce the pluggable `IgnoreSource` contract and registry (`IgnoreSource`, `IgnoreDialect`,
+  `IgnoreMatcher`, `UnsupportedIgnoreSourceError`, `register_ignore_source()`, `unregister_ignore_source()`,
+  `get_ignore_source()`, `get_registered_ignore_sources()`, `clear_ignore_sources()`,
+  `normalize_ignore_types()`, and `TraversalConfig.ignore_types` / `TraversalConfig.ignore_files`) with
+  per-source independent evaluation and automatic pure-Python fallback dispatch in `findfmt.core` (`#444`).
+
 ## [1.5.0] - 2026-12-08
 
 ### Features

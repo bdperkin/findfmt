@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 314 Closed Issues | 98 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 315 Closed Issues | 97 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -55,7 +55,7 @@
 > issues `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to
 > `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones;
 > 2026-12-08 added and closed `#876` under `#862` in v1.5.1, released v1.5.0 and closed its milestone, and
-> closed `#864` under `#862` in v1.5.1)
+> closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444` under `#111` in v1.5.1)
 
 ______________________________________________________________________
 
@@ -968,6 +968,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#864](https://github.com/bdperkin/findfmt/issues/864)** - sec(scorecard): enable immutable releases,
   artifact attestations, and SLSA provenance for GitHub Releases (Signed-Releases) (Closed: 2026-12-08 via PR
   [#880](https://github.com/bdperkin/findfmt/pull/880))
+- [x] **[#444](https://github.com/bdperkin/findfmt/issues/444)** - refactor(traversal): introduce a pluggable
+  IgnoreSource abstraction for non-gitignore ignore files (Closed: 2026-12-09 via PR
+  [#881](https://github.com/bdperkin/findfmt/pull/881))
 
 ______________________________________________________________________
 
@@ -1261,15 +1264,13 @@ when picking up work.
   --ignore-type options and matching config keys *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
-  **Effort:** S - **Rationale:** Small wiring task once the abstraction exists. Blocked by
-  [#444](https://github.com/bdperkin/findfmt/issues/444).
+  **Effort:** S - **Rationale:** Small wiring task once the abstraction exists.
 
 - [ ] **[#447](https://github.com/bdperkin/findfmt/issues/447)** - feat(traversal): add gitignore-dialect
   presets for .eslintignore, .prettierignore, .npmignore, and .stylelintignore *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
-  **Effort:** S - **Rationale:** Cheap once the abstraction exists; reuses the gitignore dialect. Blocked by
-  [#444](https://github.com/bdperkin/findfmt/issues/444).
+  **Effort:** S - **Rationale:** Cheap once the abstraction exists; reuses the gitignore dialect.
 
 - [ ] **[#374](https://github.com/bdperkin/findfmt/issues/374)** - feat(cli): deprecate -h for
   --human-readable in 1.x ahead of v2.0 --help reservation *(Epic:
@@ -1363,24 +1364,17 @@ when picking up work.
 
 ### 2.3. Future / Low-Priority / Backlog
 
-- [ ] **[#444](https://github.com/bdperkin/findfmt/issues/444)** - refactor(traversal): introduce a pluggable
-  IgnoreSource abstraction for non-gitignore ignore files *(Epic:
-  [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
-  | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
-  **Effort:** M - **Rationale:** Enabler for every extra ignore format; no user-visible change on its own.
 - [ ] **[#446](https://github.com/bdperkin/findfmt/issues/446)** - feat(traversal): support .dockerignore
   semantics (root-only, Go filepath.Match patterns) *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
-  **Effort:** M - **Rationale:** Most-requested extra ignore format; distinct semantics need care. Blocked by
-  [#444](https://github.com/bdperkin/findfmt/issues/444).
+  **Effort:** M - **Rationale:** Most-requested extra ignore format; distinct semantics need care.
 - [ ] **[#843](https://github.com/bdperkin/findfmt/issues/843)** - feat(rust): implement IgnoreSource presets
   and .dockerignore evaluation in findfmt_rs *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
   | Parent: [#111](https://github.com/bdperkin/findfmt/issues/111) | Milestone: v1.5.1)* - **Value:** Low |
   **Effort:** M - **Rationale:** Preserves 100% GIL-released Rust/Python traversal parity for `.dockerignore`
-  and gitignore-dialect presets (`#446`, `#447`). Blocked by
-  [#444](https://github.com/bdperkin/findfmt/issues/444).
+  and gitignore-dialect presets (`#446`, `#447`).
 - [ ] **[#796](https://github.com/bdperkin/findfmt/issues/796)** - test(refactor): split CLI, config, signals,
   and i18n unit test suites exceeding 350 lines *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
@@ -1618,8 +1612,7 @@ sub-issues close.
 - [ ] **[#111](https://github.com/bdperkin/findfmt/issues/111)** - feat(traversal): support additional common
   ignore file types (.dockerignore, .eslintignore, .prettierignore, .npmignore) *(Epic:
   [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
-  | Milestone: v1.5.1)* - **Sub-issues:** [#444](https://github.com/bdperkin/findfmt/issues/444),
-  [#445](https://github.com/bdperkin/findfmt/issues/445),
+  | Milestone: v1.5.1)* - **Sub-issues:** [#445](https://github.com/bdperkin/findfmt/issues/445),
   [#446](https://github.com/bdperkin/findfmt/issues/446),
   [#447](https://github.com/bdperkin/findfmt/issues/447),
   [#843](https://github.com/bdperkin/findfmt/issues/843)
@@ -1857,7 +1850,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                                           | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 7           |
+| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 6           |
 | v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout                      | 5           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit               | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing                   | 7           |
