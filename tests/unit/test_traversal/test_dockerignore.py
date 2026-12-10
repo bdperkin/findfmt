@@ -45,8 +45,8 @@ def test_docker_preset_registration_and_metadata() -> None:
     assert source.filename == ".dockerignore"
     assert source.dialect == IgnoreDialect.DOCKERIGNORE.value
     assert source.nested is False
-    assert "docker" not in NATIVE_IGNORE_SOURCES
-    assert has_python_only_ignore_sources(("docker",)) is True
+    assert "docker" in NATIVE_IGNORE_SOURCES
+    assert has_python_only_ignore_sources(("docker",)) is False
     assert unregister_ignore_source("docker") is False
     with pytest.raises(ValueError, match="Cannot override built-in ignore source"):
         register_ignore_source(IgnoreSource(name="docker", filename=".dockerignore"))

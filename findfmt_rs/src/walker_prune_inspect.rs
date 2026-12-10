@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::classifier::classify_chain_nogil;
-use crate::gitignore::GitignoreMatcher;
+use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::patterns::{can_skip_entry_by_tags, tag_prefilter_requirements};
 use crate::tags::TagRegistry;
 use crate::walker_filter::{
@@ -132,7 +132,7 @@ fn prune_candidate_matches(
 pub(crate) fn inspect_prune_dir(
     search: &mut PruneSearch,
     directory: &Path,
-    specs: &Arc<[GitignoreMatcher]>,
+    specs: &Arc<[ScopedIgnoreSpec]>,
     current_depth: usize,
     inherited_match: bool,
     base_root: &Path,

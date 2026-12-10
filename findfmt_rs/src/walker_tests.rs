@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use super::*;
 use crate::classifier::classify_one_nogil;
-use crate::gitignore::GitignoreMatcher;
+use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::patterns::PatternMatcher;
 use crate::tags::{FilterCriteria, TagRegistry};
 use crate::walker_prune::tests::TestDirGuard;
@@ -20,8 +20,9 @@ use crate::walker_types::{
 
 pub(crate) fn base_walk_cfg() -> WalkConfig {
     WalkConfig {
-        respect_gitignore: false,
+        active_ignore_sources: Vec::new(),
         custom_gitignore_file: None,
+        ignore_files: Vec::new(),
         scope: WalkScope {
             include_hidden: false,
             follow_symlinks: false,
@@ -192,7 +193,7 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
     pcfg.scope.dirs_only = true;
     pcfg.bounds.prune_empty = true;
     pcfg.custom_gitignore_file = Some(tmp.join("custom.ign"));
-    let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
+    let specs: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
     let dk_sub = DirKey::from_dir(&sub_a).ok_or("dk_sub")?;
     let mk_sub = crate::walker_prune::make_memo_key(&dk_sub, &sub_a, &tmp, &specs, &pcfg);
 
@@ -277,7 +278,7 @@ fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn st
     fs::create_dir_all(tmp)?;
     fs::write(tmp.join("hit.py"), b"x = 1\n")?;
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
-    let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
+    let specs: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
 
     let mut mime_cfg = base_walk_cfg();
     mime_cfg.classifiers = vec![crate::classifier::ClassifierKind::Mimetypes];

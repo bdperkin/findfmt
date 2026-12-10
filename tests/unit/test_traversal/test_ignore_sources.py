@@ -244,9 +244,10 @@ def test_normalization_resolution_and_python_fallback_predicate() -> None:
     with pytest.raises(UnsupportedIgnoreSourceError, match="custom"):
         resolve_configured_ignore_sources(respect_gitignore=False, ignore_types=("custom",))
 
-    # has_python_only_ignore_sources predicate
+    # has_python_only_ignore_sources predicate (built-ins and ignore_files run natively in Rust #843)
     assert has_python_only_ignore_sources((), (), respect_gitignore=True) is False
     assert has_python_only_ignore_sources(("gitignore",), (), respect_gitignore=True) is False
-    assert has_python_only_ignore_sources(("gitignore",), (), respect_gitignore=False) is True
+    assert has_python_only_ignore_sources(("gitignore",), (), respect_gitignore=False) is False
+    assert has_python_only_ignore_sources(("docker", "npm"), (), respect_gitignore=False) is False
     assert has_python_only_ignore_sources(("custom",), (), respect_gitignore=True) is True
-    assert has_python_only_ignore_sources((), (Path("extra.ignore"),), respect_gitignore=True) is True
+    assert has_python_only_ignore_sources((), (Path("extra.ignore"),), respect_gitignore=True) is False

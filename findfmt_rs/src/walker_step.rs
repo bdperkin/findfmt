@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::classifier::classify_chain_nogil;
-use crate::gitignore::GitignoreMatcher;
+use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::ignore_stack::load_child_specs;
 use crate::patterns::can_skip_entry_by_tags;
 use crate::tags::TagRegistry;
@@ -22,7 +22,7 @@ use crate::walker_types::{DirKey, PruneCache, PruneMemoKey, WalkConfig, WalkEven
 pub(crate) struct CandidateBatch {
     pub targets: VecDeque<(PathBuf, bool)>,
     pub active_prune: Option<((PathBuf, bool), PruneSearch)>,
-    pub specs: Arc<[GitignoreMatcher]>,
+    pub specs: Arc<[ScopedIgnoreSpec]>,
     pub depth: usize,
     pub inherited_match: bool,
 }
@@ -30,7 +30,7 @@ pub(crate) struct CandidateBatch {
 #[derive(Clone, Debug)]
 pub(crate) struct PendingSubdirPrune {
     pub subdir: PathBuf,
-    pub child_specs: Arc<[GitignoreMatcher]>,
+    pub child_specs: Arc<[ScopedIgnoreSpec]>,
     pub child_depth: usize,
     pub child_inh: bool,
     pub search: PruneSearch,
@@ -39,7 +39,7 @@ pub(crate) struct PendingSubdirPrune {
 pub(crate) struct WalkFrame {
     pub subdirs: Vec<PathBuf>,
     pub idx: usize,
-    pub specs: Arc<[GitignoreMatcher]>,
+    pub specs: Arc<[ScopedIgnoreSpec]>,
     pub depth: usize,
     pub inherited_match: bool,
     pub deferred_batch: Option<CandidateBatch>,
@@ -78,7 +78,7 @@ pub(crate) fn enter_directory_state(
     config: &WalkConfig,
     state: &mut ActiveRootState,
     curr_dir: &Path,
-    specs: Arc<[GitignoreMatcher]>,
+    specs: Arc<[ScopedIgnoreSpec]>,
     current_depth: usize,
     inherited_match: bool,
     events: &mut Vec<WalkEvent>,
@@ -188,7 +188,7 @@ fn next_batch_candidate(
     if !is_valid_descent_dir(&cand.0, config.scope.follow_symlinks) {
         return BatchStep::Skip;
     }
-    let child_specs = load_child_specs(&cand.0, &batch.specs, config.respect_gitignore);
+    let child_specs = load_child_specs(&cand.0, &batch.specs, &config.active_ignore_sources);
     let child_inh =
         config
             .matcher

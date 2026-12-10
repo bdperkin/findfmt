@@ -8,6 +8,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 
 use crate::classifier::{ClassifierKind, chain_uses_python_mimetypes};
+use crate::ignore_sources::{NativeIgnoreSource, resolve_active_sources};
 use crate::patterns::PatternMatcher;
 use crate::py_bridge::extract_tag_set;
 use crate::py_paths::{PyHandles, py_path_to_pathbuf, windows_pathext_upper};
@@ -163,6 +164,46 @@ fn extract_pattern_matcher(
     }
 }
 
+fn extract_active_ignore_sources(
+    config_obj: &Bound<'_, PyAny>,
+    respect_gitignore: bool,
+) -> PyResult<Option<Vec<NativeIgnoreSource>>> {
+    let mut parsed_types = Vec::new();
+    if let Some(attr) = config_obj
+        .getattr_opt("ignore_types")?
+        .filter(|a| !a.is_none())
+    {
+        for item in attr.try_iter()? {
+            let name: String = item?.extract()?;
+            let Some(src) = NativeIgnoreSource::from_name(&name) else {
+                return Ok(None);
+            };
+            parsed_types.push(src);
+        }
+    }
+    Ok(Some(resolve_active_sources(
+        respect_gitignore,
+        &parsed_types,
+    )))
+}
+
+fn extract_ignore_files(
+    py: Python<'_>,
+    handles: &PyHandles,
+    config_obj: &Bound<'_, PyAny>,
+) -> PyResult<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    if let Some(attr) = config_obj
+        .getattr_opt("ignore_files")?
+        .filter(|a| !a.is_none())
+    {
+        for item in attr.try_iter()? {
+            files.push(py_path_to_pathbuf(py, handles, &item?)?.0);
+        }
+    }
+    Ok(files)
+}
+
 /// Extract native `WalkConfig` or signal delegation when `from_file` or Tier 4 Python hooks are set.
 pub(crate) fn prepare_walk_from_py_config<'py>(
     py: Python<'py>,
@@ -180,12 +221,17 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
     }
 
     let respect_gitignore: bool = config_obj.getattr("respect_gitignore")?.extract()?;
+    let Some(active_ignore_sources) = extract_active_ignore_sources(config_obj, respect_gitignore)?
+    else {
+        return Ok(WalkPrep::PythonFallback);
+    };
     let custom_gi_obj = config_obj.getattr("gitignore_file")?;
     let custom_gitignore_file = if custom_gi_obj.is_none() {
         None
     } else {
         Some(py_path_to_pathbuf(py, handles, &custom_gi_obj)?.0)
     };
+    let ignore_files = extract_ignore_files(py, handles, config_obj)?;
     let include_hidden: bool = config_obj.getattr("include_hidden")?.extract()?;
     let follow_symlinks: bool = config_obj.getattr("follow_symlinks")?.extract()?;
     let dirs_only: bool = config_obj.getattr("dirs_only")?.extract()?;
@@ -227,8 +273,9 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
     }
 
     let walk_cfg = WalkConfig {
-        respect_gitignore,
+        active_ignore_sources,
         custom_gitignore_file,
+        ignore_files,
         scope: WalkScope {
             include_hidden,
             follow_symlinks,

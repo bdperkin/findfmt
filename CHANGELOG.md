@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Features
 
+- *(rust)* Implement native GIL-released `IgnoreSource` evaluation in `findfmt_rs` (`findfmt._rust_ext`) for
+  all built-in presets (`gitignore`, `docker`, `eslint`, `prettier`, `npm`, `stylelint`), explicit
+  `--ignore-file` paths, and root-only `.dockerignore` Go `filepath.Match` + `**` patterns (via a linear-time
+  Thompson NFA with descendant-aware `!` directory pruning), expanding `NATIVE_IGNORE_SOURCES` to all built-in
+  presets with 100% Rust/Python behavioral parity (`#843`).
 - *(traversal)* Implement root-only `.dockerignore` (`docker` preset, `IgnoreDialect.DOCKERIGNORE`) with
   Docker `moby/patternmatcher` Go `filepath.Match` + `**` semantics, leading/trailing `/` normalization,
   last-match-wins `!` re-includes (including descending into excluded directories for re-included descendants

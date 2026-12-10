@@ -46,8 +46,9 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
     assert!(check_entry_device(&reg_file, false, false, None));
 
     let cfg = WalkConfig {
-        respect_gitignore: false,
+        active_ignore_sources: Vec::new(),
         custom_gitignore_file: None,
+        ignore_files: Vec::new(),
         scope: crate::walker_types::WalkScope {
             include_hidden: true,
             follow_symlinks: false,
@@ -109,8 +110,9 @@ fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
     let reg_file = tmp.join("a.py");
     fs::write(&reg_file, b"x = 1\n")?;
     let cfg = WalkConfig {
-        respect_gitignore: false,
+        active_ignore_sources: Vec::new(),
         custom_gitignore_file: None,
+        ignore_files: Vec::new(),
         scope: crate::walker_types::WalkScope {
             include_hidden: true,
             follow_symlinks: false,
