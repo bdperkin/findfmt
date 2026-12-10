@@ -68,19 +68,20 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   POSIX metadata formatting, IEC/SI size formatting, domain exceptions, and GNU `gettext` internationalization
   (`src/findfmt/locale/`).
 - `tools/`: Maintainer and CI automation scripts (`verify_quality.py`, `quality_steps.py`,
-  `quality_targets.py`, `quality_parity.py`, `dep_matrix.py`, `rust_coverage.py`, `line_linter.py`,
-  `suppression_auditor.py`, `rust_suppression_scanner.py`, `rust_lexer.py`, `api_surface.py`, `i18n.py`,
-  `i18n_sync.py`, `i18n_translate.py`, `i18n_transport.py`, `i18n_validation.py`, `i18n_prompts.py`,
-  `i18n_benchmark.py`, `hatch_build.py`, `container_install_wheel.sh`, `build_localized_docs.sh`,
-  `vale_commit_msg.sh`, `smoke_wheel.py`, `release_notes.py`, `verify_release_version.py`, `sync_cli_docs.py`,
-  `sync_codecov_components.py`, `codecov_component_rules.py`, `codecov_yaml_updater.py`, `sync_labels.py`,
-  `sync_pre_commit_deps.py`, `generate_assets.py`, `benchmark.py`, `benchmark_backends.py`,
-  `benchmark_models.py`, `benchmark_render.py`, `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub
-  Actions workflow helpers under `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`,
-  `workflows/auto_retry_quota.py`, `workflows/validate_pr_title.py`, `workflows/docs_preview.py`,
-  `workflows/welcome_contributor.py`, `workflows/celebrate_merge.py`, `workflows/verify_cyclonedx_sbom.py`,
-  `workflows/verify_wheel_contents.py`, `workflows/ci_matrix_helpers.sh`, `workflows/ci_packaging_smoke.sh`,
-  `workflows/ci_security_audit.sh`, `workflows/finalize_github_release.sh`, `workflows/release_provenance.sh`,
+  `quality_targets.py`, `quality_parity.py`, `dep_matrix.py`, `rust_coverage.py`, `check_public_identity.py`,
+  `line_linter.py`, `suppression_auditor.py`, `rust_suppression_scanner.py`, `rust_lexer.py`,
+  `api_surface.py`, `i18n.py`, `i18n_sync.py`, `i18n_translate.py`, `i18n_transport.py`, `i18n_validation.py`,
+  `i18n_prompts.py`, `i18n_benchmark.py`, `hatch_build.py`, `container_install_wheel.sh`,
+  `build_localized_docs.sh`, `vale_commit_msg.sh`, `smoke_wheel.py`, `release_notes.py`,
+  `verify_release_version.py`, `sync_cli_docs.py`, `sync_codecov_components.py`, `codecov_component_rules.py`,
+  `codecov_yaml_updater.py`, `sync_labels.py`, `sync_pre_commit_deps.py`, `generate_assets.py`,
+  `benchmark.py`, `benchmark_backends.py`, `benchmark_models.py`, `benchmark_render.py`,
+  `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub Actions workflow helpers under
+  `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`, `workflows/auto_retry_quota.py`,
+  `workflows/validate_pr_title.py`, `workflows/docs_preview.py`, `workflows/welcome_contributor.py`,
+  `workflows/celebrate_merge.py`, `workflows/verify_cyclonedx_sbom.py`, `workflows/verify_wheel_contents.py`,
+  `workflows/ci_matrix_helpers.sh`, `workflows/ci_packaging_smoke.sh`, `workflows/ci_security_audit.sh`,
+  `workflows/finalize_github_release.sh`, `workflows/release_provenance.sh`,
   `workflows/run_rust_fuzz_corpus.sh`, `workflows/verify_ci_gate.sh`, `workflows/verify_container_image.sh`,
   `workflows/verify_release_tag.sh`).
 - `tests/`: Comprehensive `pytest` suites mirroring the source layout (`tests/unit/`, `tests/integration/`,
