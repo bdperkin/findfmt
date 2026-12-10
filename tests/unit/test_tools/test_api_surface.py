@@ -179,14 +179,15 @@ def test_type_names_are_platform_and_version_stable(
 ) -> None:
     """Type names drop private modules and path flavours, so the snapshot matches everywhere."""
     cls = type(qualname, (), {"__module__": module, "__qualname__": qualname})
-    assert api_surface._qualified_name(cls) == expected  # noqa: SLF001
+    assert api_surface._qualified_name(cls) == expected  # noqa: SLF001 - white-box internal unit test
 
 
 def test_type_expressions_are_built_from_their_parts() -> None:
     """Unions, generics, and None render from canonical parts rather than version-specific reprs."""
     type_name = api_surface._type_name  # noqa: SLF001 - white-box internal unit test
     assert type_name(Path | None) == "pathlib.Path | None"
-    assert type_name(typing.Optional[Path]) == "pathlib.Path | None"  # noqa: UP045
+    legacy_opt = typing.Optional[Path]  # noqa: UP045 - intentionally test legacy Optional normalization
+    assert type_name(legacy_opt) == "pathlib.Path | None"
     assert type_name(list[Path]) == "list[pathlib.Path]"
     assert type_name(type(None)) == "None"
     assert type_name(_T) == "~_T"

@@ -57,7 +57,7 @@
 > 2026-12-08 added and closed `#876` under `#862` in v1.5.1, released v1.5.0 and closed its milestone, and
 > closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, `#843`, and `#111`
 > under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
-> and closed `#833` under `#792` in v1.5.2)
+> and closed `#833` and `#795` under `#792` in v1.5.2)
 
 ______________________________________________________________________
 
@@ -990,6 +990,8 @@ Note: Ordered chronologically by completion date.
   Symlink Safety & Ignore Rule Parity (Closed: 2026-12-10)
 - [x] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
   script unit tests into tests/unit/test_tools/ (Closed: 2026-12-10)
+- [x] **[#795](https://github.com/bdperkin/findfmt/issues/795)** - refactor(tools): decompose tools/
+  maintainer scripts exceeding the 350-line operational ceiling (Closed: 2026-12-10)
 
 ______________________________________________________________________
 
@@ -1086,13 +1088,6 @@ when picking up work.
 
 ### 2.2. Medium Priority / Core Deliverables
 
-- [ ] **[#795](https://github.com/bdperkin/findfmt/issues/795)** - refactor(tools): decompose tools/
-  maintainer scripts exceeding the 350-line operational ceiling *(Epic:
-  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Splits the 8 oversized maintainer
-  scripts in tools/ (including i18n.py, i18n_benchmark.py, and suppression_auditor.py ahead of v1.6.x
-  translation runs) below 350 lines and adds `# ty: ignore` auditing.
-
 - [ ] **[#834](https://github.com/bdperkin/findfmt/issues/834)** - test(unit): organize remaining top-level
   tests/unit/ suites into domain packages *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
@@ -1135,7 +1130,6 @@ when picking up work.
   reference drift right before Sphinx documentation and CLI catalogs enter v1.6.x multilingual translation.
   Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
-  [#795](https://github.com/bdperkin/findfmt/issues/795),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 - [ ] **[#800](https://github.com/bdperkin/findfmt/issues/800)** - docs(api): audit and align Python
@@ -1145,7 +1139,6 @@ when picking up work.
   docstrings, Rust /// doc comments, and \_rust_ext.pyi stubs with actual runtime contracts and Sphinx
   autodoc. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
-  [#795](https://github.com/bdperkin/findfmt/issues/795),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 - [ ] **[#866](https://github.com/bdperkin/findfmt/issues/866)** - sec(scorecard): achieve OpenSSF Best
@@ -1613,10 +1606,9 @@ natively on GitHub.
   [#783](https://github.com/bdperkin/findfmt/issues/783),
   [#784](https://github.com/bdperkin/findfmt/issues/784)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 6)* -
+  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 5)* -
   [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
-  [#795](https://github.com/bdperkin/findfmt/issues/795),
   [#796](https://github.com/bdperkin/findfmt/issues/796),
   [#797](https://github.com/bdperkin/findfmt/issues/797),
   [#834](https://github.com/bdperkin/findfmt/issues/834)
@@ -1823,7 +1815,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout         | 4           |
+| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout         | 3           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |

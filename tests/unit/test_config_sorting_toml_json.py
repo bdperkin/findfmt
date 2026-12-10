@@ -285,7 +285,12 @@ def test_standalone_config_consolidation_and_github_relocations() -> None:
             r"tool\.codespell\.skip must be sorted",
         ),
         (
-            lambda b: b["pyproject"]["tool"]["suppression-auditor"]["allowed"].reverse(),
+            lambda b: b["pyproject"]["tool"]["suppression-auditor"]["allowed"].extend(
+                [
+                    {"file": "b.py", "line": 2, "code": "noqa"},
+                    {"file": "a.py", "line": 1, "code": "noqa"},
+                ],
+            ),
             r"tool\.suppression-auditor\.allowed must be sorted",
         ),
         (

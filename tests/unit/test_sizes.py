@@ -373,4 +373,5 @@ def test_translatable_units_are_exactly_the_produced_units() -> None:
     """
     from findfmt import sizes  # noqa: PLC0415 - scoped lazy test/tool import
 
-    assert set(sizes._TRANSLATABLE_UNITS) == set(sizes.BINARY_UNITS) | set(sizes.SI_UNITS)  # noqa: SLF001
+    translatable = sizes._TRANSLATABLE_UNITS  # noqa: SLF001 - white-box internal unit coverage test
+    assert set(translatable) == set(sizes.BINARY_UNITS) | set(sizes.SI_UNITS)

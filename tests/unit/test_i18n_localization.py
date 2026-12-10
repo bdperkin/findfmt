@@ -47,11 +47,11 @@ def test_format_integer_and_number() -> None:
     real_format_string = locale.format_string
     mock_fmt = MagicMock(side_effect=ValueError("Mock format error"))
     try:
-        locale.format_string = mock_fmt  # type: ignore[assignment]
+        locale.format_string = mock_fmt  # type: ignore[assignment] - monkeypatch stdlib formatter
         assert format_integer(999, grouping=True) == "999"
         assert format_number(1.23, decimals=1) == "1.2"
     finally:
-        locale.format_string = real_format_string  # type: ignore[assignment]
+        locale.format_string = real_format_string  # type: ignore[assignment] - restore stdlib formatter
 
 
 def test_sync_system_locale_paths(monkeypatch: pytest.MonkeyPatch) -> None:

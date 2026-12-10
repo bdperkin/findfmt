@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 try:
-    import atheris  # ty: ignore[import-not-found]
+    import atheris  # ty: ignore[import-not-found] - atheris is only installed in fuzzing environments
 except ImportError:
     atheris = None
 
