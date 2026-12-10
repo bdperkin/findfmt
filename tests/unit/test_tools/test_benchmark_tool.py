@@ -30,6 +30,7 @@ from tools.benchmark import (
 from tools.benchmark_backends import ALL_FORMATS, _measure_scenario_subprocess
 
 from findfmt import _fallback, core
+from tests.unit.conftest import REPO_ROOT
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -326,7 +327,7 @@ def test_benchmark_script_bootstrap_and_empty_stream(
     assert empty_metric.files_count == 0
     assert empty_metric.first_file_latency_ms == 0.0
 
-    bench_script = Path(__file__).resolve().parents[2] / "tools" / "benchmark.py"
+    bench_script = REPO_ROOT / "tools" / "benchmark.py"
     repo_root_resolved = bench_script.parent.parent.resolve()
     monkeypatch.setattr(sys, "argv", ["benchmark.py", "--target-dir", str(empty_dir)])
     monkeypatch.setattr(

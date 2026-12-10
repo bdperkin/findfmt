@@ -84,8 +84,9 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   `workflows/finalize_github_release.sh`, `workflows/release_provenance.sh`,
   `workflows/run_rust_fuzz_corpus.sh`, `workflows/verify_ci_gate.sh`, `workflows/verify_container_image.sh`,
   `workflows/verify_release_tag.sh`).
-- `tests/`: Comprehensive `pytest` suites mirroring the source layout (`tests/unit/`, `tests/integration/`,
-  `tests/fuzz/`, `tests/test_parity.py`).
+- `tests/`: Comprehensive `pytest` suites mirroring the source layout (`tests/unit/`, including
+  `tests/unit/test_tools/` for `tools/*.py` and `tests/unit/test_workflows/` for `.github/workflows/` and
+  `tools/workflows/`, plus `tests/integration/`, `tests/fuzz/`, and `tests/test_parity.py`).
 
 ### 1.2. CLI Entry Points & Wrapper Commands
 

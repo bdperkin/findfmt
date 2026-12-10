@@ -48,8 +48,8 @@ explained in [Upgrading to findfmt 1.1](../guides/upgrading.md):
 
 `tools/api_surface.py` records every public name with its kind and, where meaningful, its signature, class
 members, or enumeration values. The committed snapshot `tests/unit/api_surface.json` pins that surface, and
-`tests/unit/test_api_surface.py` fails when the API changes. The failure lists the added, removed, and changed
-names.
+`tests/unit/test_tools/test_api_surface.py` fails when the API changes. The failure lists the added, removed,
+and changed names.
 
 To make an intentional API change:
 

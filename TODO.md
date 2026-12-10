@@ -56,8 +56,8 @@
 > `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones;
 > 2026-12-08 added and closed `#876` under `#862` in v1.5.1, released v1.5.0 and closed its milestone, and
 > closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, `#843`, and `#111`
-> under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, and released v1.5.1 and closed its
-> milestone)
+> under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
+> and closed `#833` under `#792` in v1.5.2)
 
 ______________________________________________________________________
 
@@ -988,6 +988,8 @@ Note: Ordered chronologically by completion date.
   [#886](https://github.com/bdperkin/findfmt/pull/886))
 - [x] **[#383](https://github.com/bdperkin/findfmt/issues/383)** - [Epic] Directory Traversal Robustness,
   Symlink Safety & Ignore Rule Parity (Closed: 2026-12-10)
+- [x] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
+  script unit tests into tests/unit/test_tools/ (Closed: 2026-12-10)
 
 ______________________________________________________________________
 
@@ -1016,15 +1018,6 @@ when picking up work.
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
   [#862](https://github.com/bdperkin/findfmt/issues/862).
-
-- [ ] **[#833](https://github.com/bdperkin/findfmt/issues/833)** - test(tools): organize tools/ maintainer
-  script unit tests into tests/unit/test_tools/ *(Epic:
-  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** S - **Rationale:** Mechanical `git mv` of
-  `tools/*.py` maintainer script unit tests into `tests/unit/test_tools/`, unblocking
-  [#834](https://github.com/bdperkin/findfmt/issues/834) and clean in-place test splits in
-  [#796](https://github.com/bdperkin/findfmt/issues/796) and
-  [#797](https://github.com/bdperkin/findfmt/issues/797).
 
 - [ ] **[#865](https://github.com/bdperkin/findfmt/issues/865)** - sec(scorecard): migrate main classic branch
   protection to GitHub Repository Rulesets (Branch-Protection) *(Epic:
@@ -1105,8 +1098,7 @@ when picking up work.
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
   | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Organizes remaining loose
   `tests/unit/test_*.py` suites into `test_{configs,core,docs,i18n,rust}/` and existing domain packages with a
-  structural guard forbidding root-level unit test files. Blocked by
-  [#833](https://github.com/bdperkin/findfmt/issues/833).
+  structural guard forbidding root-level unit test files.
 
 - [ ] **[#784](https://github.com/bdperkin/findfmt/issues/784)** - perf(engine): audit and optimize CLI
   startup latency, PyO3 FFI boundary, traversal syscalls, and streaming memory *(Epic:
@@ -1374,15 +1366,13 @@ when picking up work.
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
   | Milestone: v1.5.3)* - **Value:** Low | **Effort:** M - **Rationale:** Breaks down 11 near-500-line CLI,
   workflow, and i18n unit test files into focused modules ≤350 lines after domain-package relocation. Blocked
-  by [#833](https://github.com/bdperkin/findfmt/issues/833),
-  [#834](https://github.com/bdperkin/findfmt/issues/834).
+  by [#834](https://github.com/bdperkin/findfmt/issues/834).
 - [ ] **[#797](https://github.com/bdperkin/findfmt/issues/797)** - test(refactor): split traversal,
   classifier, parser, formatter, security, and benchmark test suites >350 lines *(Epic:
   [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
   | Milestone: v1.5.3)* - **Value:** Low | **Effort:** M - **Rationale:** Completes the 350-line operational
   ceiling cleanup across the remaining 13 core engine, formatter, security, and benchmark unit test files.
-  Blocked by [#833](https://github.com/bdperkin/findfmt/issues/833),
-  [#834](https://github.com/bdperkin/findfmt/issues/834).
+  Blocked by [#834](https://github.com/bdperkin/findfmt/issues/834).
 - [ ] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
   English - United Kingdom (en_GB) (~60 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
@@ -1623,13 +1613,12 @@ natively on GitHub.
   [#783](https://github.com/bdperkin/findfmt/issues/783),
   [#784](https://github.com/bdperkin/findfmt/issues/784)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 7)* -
+  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 6)* -
   [#793](https://github.com/bdperkin/findfmt/issues/793),
   [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#795](https://github.com/bdperkin/findfmt/issues/795),
   [#796](https://github.com/bdperkin/findfmt/issues/796),
   [#797](https://github.com/bdperkin/findfmt/issues/797),
-  [#833](https://github.com/bdperkin/findfmt/issues/833),
   [#834](https://github.com/bdperkin/findfmt/issues/834)
 - [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
   Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 2)* -
@@ -1834,7 +1823,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout         | 5           |
+| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout         | 4           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |

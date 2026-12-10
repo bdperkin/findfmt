@@ -63,7 +63,7 @@ MARKDOWN_TARGETS: tuple[str, ...] = (
 
 BLOCKLINT_SKIP_FILES = (
     "tests/unit/test_cli/test_pager_dispatch.py,"
-    "tests/unit/test_suppression_auditor.py,"
+    "tests/unit/test_tools/test_suppression_auditor.py,"
     "tools/suppression_auditor.py"
 )
 

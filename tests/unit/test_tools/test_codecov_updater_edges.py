@@ -17,10 +17,12 @@ from tools.codecov_yaml_updater import (
 )
 from tools.sync_codecov_components import audit_codecov_components, sync_codecov_components
 
+from tests.unit.conftest import REPO_ROOT
+
 
 def _seed_repo(tmp_path: Path) -> Path:
     """Copy repository `.github/codecov.yml`, Python package, and Rust crate into `tmp_path`."""
-    root = Path(__file__).resolve().parents[2]
+    root = REPO_ROOT
     gh_dir = tmp_path / ".github"
     gh_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(root / ".github" / "codecov.yml", gh_dir / "codecov.yml")

@@ -13,10 +13,12 @@ from typing import TYPE_CHECKING, Any
 from hatchling.builders.wheel import WheelBuilder
 from tools import hatch_build
 
+from tests.unit.conftest import REPO_ROOT
+
 if TYPE_CHECKING:
     import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT
 
 
 def _load_toml(rel_path: str) -> dict[str, Any]:

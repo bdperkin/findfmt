@@ -16,10 +16,12 @@ from tools.i18n_benchmark import (
     run_benchmark,
 )
 
+from tests.unit.conftest import REPO_ROOT
+
 if TYPE_CHECKING:
     import pytest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = REPO_ROOT
 LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 POT_FILE = LOCALE_DIR / "findfmt.pot"
 

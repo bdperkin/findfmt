@@ -11,10 +11,12 @@ from unittest.mock import patch
 from tools import verify_quality
 from tools.quality_steps import CARGO_MANIFEST, QUALITY_STEPS, prepare_step_execution
 
+from tests.unit.conftest import REPO_ROOT
+
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return REPO_ROOT
 
 
 def test_cargo_toml_rust_and_clippy_lints() -> None:

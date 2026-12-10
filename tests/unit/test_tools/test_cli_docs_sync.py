@@ -18,8 +18,9 @@ from typer.main import get_command
 
 from findfmt.cli import app
 from findfmt.cli.help import get_help_all
+from tests.unit.conftest import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT
 FLAG = re.compile(r"(?<![\w/-])--?[A-Za-z0-9][\w-]*")
 
 
