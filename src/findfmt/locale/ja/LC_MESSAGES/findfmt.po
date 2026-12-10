@@ -494,11 +494,11 @@ msgstr "外部の gitignore ファイルを読み込み、探索範囲全体に�
 #: src/findfmt/cli/help.py:136
 msgid ""
 "Ignore source preset(s) to enable (repeatable or comma-separated: "
-"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', or "
-"custom)."
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
 msgstr ""
 "有効にする除外ソースプリセット（複数指定またはカンマ区切り可: "
-"'gitignore'、'docker'、'eslint'、'prettier'、'npm'、'stylelint'、またはカスタム）。"
+"'gitignore'、'docker'、'eslint'、'prettier'、'npm'、'stylelint'、'helm'、'terraform'、'cf'、またはカスタム）。"
 
 #: src/findfmt/cli/help.py:140
 msgid ""

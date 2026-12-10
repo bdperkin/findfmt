@@ -3111,6 +3111,10 @@
   }
  },
  "findfmt.ignore_sources": {
+  "CFIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
   "DOCKERIGNORE_SOURCE": {
    "kind": "data",
    "type": "findfmt.ignore_sources.IgnoreSource"
@@ -3124,6 +3128,10 @@
    "type": "str"
   },
   "GITIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
+  "HELMIGNORE_SOURCE": {
    "kind": "data",
    "type": "findfmt.ignore_sources.IgnoreSource"
   },
@@ -3186,6 +3194,10 @@
    "value": "typing.Any"
   },
   "STYLELINTIGNORE_SOURCE": {
+   "kind": "data",
+   "type": "findfmt.ignore_sources.IgnoreSource"
+  },
+  "TERRAFORMIGNORE_SOURCE": {
    "kind": "data",
    "type": "findfmt.ignore_sources.IgnoreSource"
   },

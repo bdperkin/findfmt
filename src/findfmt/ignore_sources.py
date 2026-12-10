@@ -17,13 +17,16 @@ else:
     PathSpecType = Any
 
 __all__ = [
+    "CFIGNORE_SOURCE",
     "DOCKERIGNORE_SOURCE",
     "ESLINTIGNORE_SOURCE",
     "EXPLICIT_IGNORE_FILE_SOURCE_NAME",
     "GITIGNORE_SOURCE",
+    "HELMIGNORE_SOURCE",
     "NPMIGNORE_SOURCE",
     "PRETTIERIGNORE_SOURCE",
     "STYLELINTIGNORE_SOURCE",
+    "TERRAFORMIGNORE_SOURCE",
     "IgnoreDialect",
     "IgnoreFileLoader",
     "IgnoreMatcher",
@@ -221,6 +224,27 @@ DOCKERIGNORE_SOURCE = IgnoreSource(
     name="docker",
     filename=".dockerignore",
     dialect=IgnoreDialect.DOCKERIGNORE.value,
+    nested=False,
+)
+
+HELMIGNORE_SOURCE = IgnoreSource(
+    name="helm",
+    filename=".helmignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
+    nested=False,
+)
+
+TERRAFORMIGNORE_SOURCE = IgnoreSource(
+    name="terraform",
+    filename=".terraformignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
+    nested=False,
+)
+
+CFIGNORE_SOURCE = IgnoreSource(
+    name="cf",
+    filename=".cfignore",
+    dialect=IgnoreDialect.GITIGNORE.value,
     nested=False,
 )
 

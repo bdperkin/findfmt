@@ -32,6 +32,12 @@ def _build_multi_source_ignore_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
     (sub / ".prettierignore").write_text("*.nested_prettier\n", encoding="utf-8")
     (repo / ".stylelintignore").write_text("*.stylelint\n", encoding="utf-8")
     (sub / ".stylelintignore").write_text("*.nested_stylelint\n", encoding="utf-8")
+    (repo / ".helmignore").write_text("*.helm\n", encoding="utf-8")
+    (sub / ".helmignore").write_text("*.nested_helm\n", encoding="utf-8")
+    (repo / ".terraformignore").write_text("*.tfstate\n", encoding="utf-8")
+    (sub / ".terraformignore").write_text("*.nested_tf\n", encoding="utf-8")
+    (repo / ".cfignore").write_text("*.cf_tmp\n", encoding="utf-8")
+    (sub / ".cfignore").write_text("*.nested_cf\n", encoding="utf-8")
     (repo / ".npmignore").write_text("*.spec.ts\n", encoding="utf-8")
     (sub / ".npmignore").write_text("!keep.spec.ts\n*.sub_npm\n", encoding="utf-8")
 
@@ -42,6 +48,9 @@ def _build_multi_source_ignore_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
         "drop.eslint",
         "drop.prettier",
         "drop.stylelint",
+        "drop.helm",
+        "drop.tfstate",
+        "drop.cf_tmp",
         "drop.spec.ts",
         "extra.tmp",
         "sub/nested.tmp",
@@ -50,6 +59,9 @@ def _build_multi_source_ignore_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
         "sub/keep.nested_eslint",
         "sub/keep.nested_prettier",
         "sub/keep.nested_stylelint",
+        "sub/keep.nested_helm",
+        "sub/keep.nested_tf",
+        "sub/keep.nested_cf",
         "sub/drop.spec.ts",
         "sub/keep.spec.ts",
         "sub/drop.sub_npm",
@@ -66,11 +78,17 @@ def _build_multi_source_ignore_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
 @pytest.mark.parametrize(
     ("scenario", "cfg_kwargs"),
     [
-        ("all_presets_with_gitignore", {"ignore_types": ("eslint", "prettier", "npm", "stylelint")}),
+        (
+            "all_presets_with_gitignore",
+            {"ignore_types": ("eslint", "prettier", "npm", "stylelint", "helm", "terraform", "cf")},
+        ),
         ("no_ignore_plus_gitignore_preset", {"respect_gitignore": False, "ignore_types": ("gitignore",)}),
         ("eslint_only", {"respect_gitignore": False, "ignore_types": ("eslint",)}),
         ("prettier_only", {"respect_gitignore": False, "ignore_types": ("prettier",)}),
         ("stylelint_only", {"respect_gitignore": False, "ignore_types": ("stylelint",)}),
+        ("helm_only", {"respect_gitignore": False, "ignore_types": ("helm",)}),
+        ("terraform_only", {"respect_gitignore": False, "ignore_types": ("terraform",)}),
+        ("cf_only", {"respect_gitignore": False, "ignore_types": ("cf",)}),
         ("npm_only_nested", {"respect_gitignore": False, "ignore_types": ("npm",)}),
         ("explicit_ignore_file_only", {"respect_gitignore": False, "ignore_files": (Path("__EXTRA__"),)}),
         (
@@ -113,6 +131,12 @@ def test_parity_builtin_ignore_presets_and_explicit_files(
         assert "sub/keep.nested_eslint" in rels
         assert "sub/keep.nested_prettier" in rels
         assert "sub/keep.nested_stylelint" in rels
+        assert "sub/keep.nested_helm" in rels
+        assert "sub/keep.nested_tf" in rels
+        assert "sub/keep.nested_cf" in rels
+        assert "drop.helm" not in rels
+        assert "drop.tfstate" not in rels
+        assert "drop.cf_tmp" not in rels
     elif scenario == "explicit_ignore_file_only":
         assert "extra.tmp" not in rels
         assert "sub/nested.tmp" not in rels
@@ -223,6 +247,72 @@ def test_parity_dockerignore_universal_newlines_and_py_strip(
     cfg = TraversalConfig(root_paths=(tmp_path,), respect_gitignore=False, ignore_types=("docker",))
     items = assert_traversal_parity(cfg, monkeypatch)
     assert {item.relative_path.as_posix() for item in items} == {"keep.log", "main.py"}
+
+
+def test_parity_npm_package_json_files_and_npmignore(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify 100% Rust/Python parity for npm package.json files allowlist, bin, braces, and --prune."""
+    pkg = tmp_path / "npm_pkg"
+    for rel_dir in ("dist", "lib", "bin", "src/sub", "docs", "priv/secret"):
+        (pkg / rel_dir).mkdir(parents=True)
+
+    (pkg / "package.json").write_text(
+        '{"name": "demo", "main": "./src/sub/main.js", "bin": {"cli": "./bin/run.js"}, '
+        '"files": ["{dist,lib}/", "!dist/*.map", "priv/", "!priv/secret/", "priv/secret/ok.js"]}',
+        encoding="utf-8",
+    )
+    # Root .npmignore is overridden by root package.json "files"; nested dist/.npmignore still applies
+    (pkg / ".npmignore").write_text("dist/\nlib/\n", encoding="utf-8")
+    (pkg / "dist" / ".npmignore").write_text("*.bak\n", encoding="utf-8")
+    # Ordinary child package.json inside lib/ must not act as a second files allowlist
+    (pkg / "lib" / "package.json").write_text('{"files": []}', encoding="utf-8")
+    for rel_file in (
+        "README.md",
+        "LICENSE",
+        "dist/index.js",
+        "dist/index.js.map",
+        "dist/old.bak",
+        "lib/mod.js",
+        "bin/run.js",
+        "src/sub/main.js",
+        "src/sub/other.js",
+        "docs/guide.md",
+        "priv/secret/ok.js",
+        "priv/secret/drop.js",
+    ):
+        (pkg / rel_file).write_text("data\n", encoding="utf-8")
+
+    file_items = assert_traversal_parity(
+        TraversalConfig(root_paths=(pkg,), respect_gitignore=False, ignore_types=("npm",)),
+        monkeypatch,
+    )
+    assert {item.relative_path.as_posix() for item in file_items} == {
+        "package.json",
+        "README.md",
+        "LICENSE",
+        "dist/index.js",
+        "lib/package.json",
+        "lib/mod.js",
+        "bin/run.js",
+        "src/sub/main.js",
+        "priv/secret/ok.js",
+    }
+
+    dir_items = assert_traversal_parity(
+        TraversalConfig(
+            root_paths=(pkg,),
+            respect_gitignore=False,
+            ignore_types=("npm",),
+            dirs_only=True,
+            prune_empty=True,
+        ),
+        monkeypatch,
+    )
+    dir_rels = {item.relative_path.as_posix() for item in dir_items}
+    assert {"dist", "lib", "bin", "src", "src/sub", "priv", "priv/secret"} <= dir_rels
+    assert "docs" not in dir_rels
 
 
 def test_parity_custom_python_ignore_source_delegates_cleanly(

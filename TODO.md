@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 318 Closed Issues | 94 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
+> **Tracking:** 319 Closed Issues | 93 Actionable Open Tasks | 28 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -55,8 +55,8 @@
 > issues `#864`-`#871`, renamed pre-localization epics/gate `#781`, `#785`, `#798`, `#801`, and `#805` to
 > `Pre-v1.6`, and split the 38 open issues across `v1.5.1`-`v1.5.6` into manageable 4-8-issue milestones;
 > 2026-12-08 added and closed `#876` under `#862` in v1.5.1, released v1.5.0 and closed its milestone, and
-> closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, and `#843` under
-> `#111` in v1.5.1)
+> closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, `#843`, and `#111`
+> under `#383` in v1.5.1)
 
 ______________________________________________________________________
 
@@ -982,6 +982,8 @@ Note: Ordered chronologically by completion date.
   semantics (root-only, Go filepath.Match patterns) (Closed: 2026-12-09)
 - [x] **[#843](https://github.com/bdperkin/findfmt/issues/843)** - feat(rust): implement IgnoreSource presets
   and .dockerignore evaluation in findfmt_rs (Closed: 2026-12-09)
+- [x] **[#111](https://github.com/bdperkin/findfmt/issues/111)** - feat(traversal): support additional common
+  ignore file types (.dockerignore, .eslintignore, .prettierignore, .npmignore) (Closed: 2026-12-09)
 
 ______________________________________________________________________
 
@@ -1597,10 +1599,6 @@ ______________________________________________________________________
 Note: Oversized issues split into sub-issues during the 2026-10-21 audit; each closes when all of its
 sub-issues close.
 
-- [ ] **[#111](https://github.com/bdperkin/findfmt/issues/111)** - feat(traversal): support additional common
-  ignore file types (.dockerignore, .eslintignore, .prettierignore, .npmignore) *(Epic:
-  [[Epic] Directory Traversal Robustness, Symlink Safety & Ignore Rule Parity](https://github.com/bdperkin/findfmt/issues/383)
-  | Milestone: v1.5.1)* - **Sub-issues:** All complete (`#444`-`#447`, `#843`); ready to close.
 - [ ] **[#229](https://github.com/bdperkin/findfmt/issues/229)** - feat(i18n): implement right-to-left (RTL)
   and bidirectional (BiDi) terminal formatting support *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
@@ -1616,8 +1614,8 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#383](https://github.com/bdperkin/findfmt/issues/383)** - [Epic] Directory Traversal Robustness,
-  Symlink Safety & Ignore Rule Parity *(Milestone: v1.5.1 | Open sub-issues: 1)* -
-  [#111](https://github.com/bdperkin/findfmt/issues/111)
+  Symlink Safety & Ignore Rule Parity *(Milestone: v1.5.1 | Open sub-issues: 0)* - All sub-issues complete
+  (`#111` closed); ready to close.
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
   Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 3)* -
   [#782](https://github.com/bdperkin/findfmt/issues/782),
@@ -1835,7 +1833,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                                           | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 2           |
+| v1.5.1          | Extended Ignore File Formats (.dockerignore, eslint/prettier/npm/stylelint presets) & Signed Release Provenance | 1           |
 | v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout                      | 5           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit               | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing                   | 7           |

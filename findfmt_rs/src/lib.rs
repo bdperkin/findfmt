@@ -21,6 +21,8 @@ pub mod magika_backend;
 pub mod metadata;
 pub mod mime;
 pub mod mimetype_detector_backend;
+pub mod npm_files;
+mod npm_json;
 mod patterns;
 mod py_bridge;
 mod py_classifiers;

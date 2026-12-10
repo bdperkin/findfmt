@@ -19,10 +19,13 @@ from findfmt.ignore_registry import (
     unregister_ignore_source,
 )
 from findfmt.ignore_sources import (
+    CFIGNORE_SOURCE,
     ESLINTIGNORE_SOURCE,
+    HELMIGNORE_SOURCE,
     NPMIGNORE_SOURCE,
     PRETTIERIGNORE_SOURCE,
     STYLELINTIGNORE_SOURCE,
+    TERRAFORMIGNORE_SOURCE,
     IgnoreDialect,
     IgnoreSource,
 )
@@ -35,6 +38,9 @@ _ROOT_ONLY_PRESETS: tuple[tuple[str, str, IgnoreSource], ...] = (
     ("eslint", ".eslintignore", ESLINTIGNORE_SOURCE),
     ("prettier", ".prettierignore", PRETTIERIGNORE_SOURCE),
     ("stylelint", ".stylelintignore", STYLELINTIGNORE_SOURCE),
+    ("helm", ".helmignore", HELMIGNORE_SOURCE),
+    ("terraform", ".terraformignore", TERRAFORMIGNORE_SOURCE),
+    ("cf", ".cfignore", CFIGNORE_SOURCE),
 )
 
 
@@ -58,6 +64,9 @@ def test_builtin_gitignore_dialect_preset_metadata_and_protection() -> None:
         "prettier": (".prettierignore", False, PRETTIERIGNORE_SOURCE),
         "npm": (".npmignore", True, NPMIGNORE_SOURCE),
         "stylelint": (".stylelintignore", False, STYLELINTIGNORE_SOURCE),
+        "helm": (".helmignore", False, HELMIGNORE_SOURCE),
+        "terraform": (".terraformignore", False, TERRAFORMIGNORE_SOURCE),
+        "cf": (".cfignore", False, CFIGNORE_SOURCE),
     }
     for name, (filename, nested, constant) in expected.items():
         source = get_ignore_source(name)
@@ -205,13 +214,25 @@ def test_npmignore_and_gitignore_precedence_logical_or_vs_standalone(tmp_path: P
 
 
 def test_cli_ignore_type_combines_all_four_presets(tmp_path: Path) -> None:
-    """CLI --ignore-type accepts eslint, prettier, npm, and stylelint end-to-end."""
+    """CLI --ignore-type accepts all gitignore-dialect presets end-to-end."""
     (tmp_path / ".eslintignore").write_text("lint_drop.js\n", encoding="utf-8")
     (tmp_path / ".prettierignore").write_text("fmt_drop.md\n", encoding="utf-8")
     (tmp_path / ".npmignore").write_text("pkg_drop.tgz\n", encoding="utf-8")
     (tmp_path / ".stylelintignore").write_text("css_drop.css\n", encoding="utf-8")
+    (tmp_path / ".helmignore").write_text("chart_drop.tgz\n", encoding="utf-8")
+    (tmp_path / ".terraformignore").write_text("state_drop.tfstate\n", encoding="utf-8")
+    (tmp_path / ".cfignore").write_text("cf_drop.tmp\n", encoding="utf-8")
 
-    for name in ("keep.py", "lint_drop.js", "fmt_drop.md", "pkg_drop.tgz", "css_drop.css"):
+    excluded_names = (
+        "lint_drop.js",
+        "fmt_drop.md",
+        "pkg_drop.tgz",
+        "css_drop.css",
+        "chart_drop.tgz",
+        "state_drop.tfstate",
+        "cf_drop.tmp",
+    )
+    for name in ("keep.py", *excluded_names):
         (tmp_path / name).write_text("content\n", encoding="utf-8")
 
     runner = CliRunner()
@@ -223,12 +244,12 @@ def test_cli_ignore_type_combines_all_four_presets(tmp_path: Path) -> None:
             "--ignore-type",
             "eslint,prettier",
             "--ignore-type",
-            "npm,stylelint",
+            "npm,stylelint,helm,terraform,cf",
             str(tmp_path),
         ],
         env={},
     )
     assert result.exit_code == 0, result.stderr
     assert "keep.py" in result.stdout
-    for excluded in ("lint_drop.js", "fmt_drop.md", "pkg_drop.tgz", "css_drop.css"):
+    for excluded in excluded_names:
         assert excluded not in result.stdout

@@ -8,6 +8,7 @@ use _rust_ext::fuzz_entrypoints::fuzz_sort_and_gitignore_bytes;
 use _rust_ext::gitignore::{
     GitignoreMatcher, compile_glob_matcher, is_active_gitignore_line, trim_gitignore_line,
 };
+use _rust_ext::npm_files::PackageJsonFilesMatcher;
 use _rust_ext::sorting::{compare_natural, decimal_digit_value, natural_sort_key};
 use proptest::prelude::*;
 
@@ -196,6 +197,36 @@ proptest! {
             // Non-whitelisted sibling stays ignored
             prop_assert_eq!(
                 m.check_scoped(&root.join(&dir_name).join("other.txt"), false),
+                Some(true)
+            );
+        }
+    }
+
+    #[test]
+    fn prop_npm_package_json_files_never_panics_and_honors_allowlist(
+        raw_text in "\\PC{0,256}",
+        dir_name in "[a-z][a-z0-9_]{1,8}",
+        stem in "[a-z][a-z0-9_]{1,8}",
+    ) {
+        let root = Path::new("/npm_pkg");
+        if let Some(m) = PackageJsonFilesMatcher::from_text(root, &raw_text) {
+            let _ = m.check_scoped(&root.join(&dir_name), true);
+            let _ = m.check_scoped(&root.join(&dir_name).join(&stem), false);
+        }
+
+        let pkg_json = format!(r#"{{"files": ["{dir_name}/{stem}.js"], "main": "index.js"}}"#);
+        let matcher = PackageJsonFilesMatcher::from_text(root, &pkg_json);
+        prop_assert!(matcher.is_some());
+        if let Some(m) = matcher {
+            prop_assert_eq!(m.check_scoped(&root.join("package.json"), false), Some(false));
+            prop_assert_eq!(m.check_scoped(&root.join("index.js"), false), Some(false));
+            prop_assert_eq!(m.check_scoped(&root.join(&dir_name), true), Some(false));
+            prop_assert_eq!(
+                m.check_scoped(&root.join(&dir_name).join(format!("{stem}.js")), false),
+                Some(false)
+            );
+            prop_assert_eq!(
+                m.check_scoped(&root.join(&dir_name).join("excluded.txt"), false),
                 Some(true)
             );
         }

@@ -549,12 +549,12 @@ msgstr "Eine externe gitignore-Datei laden und im gesamten Suchbereich anwenden.
 #: src/findfmt/cli/help.py:136
 msgid ""
 "Ignore source preset(s) to enable (repeatable or comma-separated: "
-"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', or "
-"custom)."
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
 msgstr ""
 "Zu aktivierende Ignorierquellen-Voreinstellung(en) (wiederholbar oder "
 "kommagetrennt: 'gitignore', 'docker', 'eslint', 'prettier', 'npm', "
-"'stylelint' oder benutzerdefiniert)."
+"'stylelint', 'helm', 'terraform', 'cf' oder benutzerdefiniert)."
 
 #: src/findfmt/cli/help.py:140
 msgid ""

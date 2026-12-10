@@ -13,6 +13,7 @@ from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.ignore_sources import (
     EXPLICIT_IGNORE_FILE_SOURCE_NAME,
     GITIGNORE_SOURCE,
+    NPMIGNORE_SOURCE,
     IgnoreSource,
     IgnoreSpecType,
     PathSpecMatcher,
@@ -29,6 +30,7 @@ from findfmt.traversal._ignore_loader import (
     load_source_spec,
     load_spec_file,
 )
+from findfmt.traversal._npm_files import load_package_json_files_spec
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -171,6 +173,12 @@ def _collect_source_ancestor_specs(
     """Collect initial ancestor or root-only specs for a single ``IgnoreSource``."""
     if source.name == GITIGNORE_SOURCE.name:
         return _load_gitignore_ancestor_specs(source, ancestors, git_root, base_dir)
+
+    if source.name == NPMIGNORE_SOURCE.name:
+        root_pkg_spec = load_package_json_files_spec(resolved, source_name=source.name)
+        if root_pkg_spec is not None:
+            # Root package.json "files" takes precedence over root/ancestor .npmignore per npm-packlist
+            return [(resolved, root_pkg_spec)]
 
     if source.nested:
         return [

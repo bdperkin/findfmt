@@ -4,6 +4,7 @@ use std::path::Path;
 
 use crate::dockerignore::DockerignoreMatcher;
 use crate::gitignore::GitignoreMatcher;
+use crate::npm_files::PackageJsonFilesMatcher;
 
 /// Built-in ignore sources evaluated natively in `findfmt_rs` without acquiring the GIL.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -14,6 +15,9 @@ pub(crate) enum NativeIgnoreSource {
     Prettier,
     Npm,
     Stylelint,
+    Helm,
+    Terraform,
+    Cf,
 }
 
 impl NativeIgnoreSource {
@@ -26,6 +30,9 @@ impl NativeIgnoreSource {
             "prettier" => Some(Self::Prettier),
             "npm" => Some(Self::Npm),
             "stylelint" => Some(Self::Stylelint),
+            "helm" => Some(Self::Helm),
+            "terraform" => Some(Self::Terraform),
+            "cf" => Some(Self::Cf),
             _ => None,
         }
     }
@@ -39,6 +46,9 @@ impl NativeIgnoreSource {
             Self::Prettier => ".prettierignore",
             Self::Npm => ".npmignore",
             Self::Stylelint => ".stylelintignore",
+            Self::Helm => ".helmignore",
+            Self::Terraform => ".terraformignore",
+            Self::Cf => ".cfignore",
         }
     }
 
@@ -48,7 +58,7 @@ impl NativeIgnoreSource {
     }
 
     /// Return the unique bitmask bit identifying this source during logical-OR evaluation.
-    const fn bit(self) -> u8 {
+    const fn bit(self) -> u16 {
         match self {
             Self::Gitignore => 1 << 0,
             Self::Docker => 1 << 1,
@@ -56,6 +66,9 @@ impl NativeIgnoreSource {
             Self::Prettier => 1 << 3,
             Self::Npm => 1 << 4,
             Self::Stylelint => 1 << 5,
+            Self::Helm => 1 << 6,
+            Self::Terraform => 1 << 7,
+            Self::Cf => 1 << 8,
         }
     }
 }
@@ -86,10 +99,10 @@ pub(crate) enum SpecSourceKey {
 
 impl SpecSourceKey {
     /// Return the bitmask bit for this source key.
-    pub(crate) const fn bit(self) -> u8 {
+    pub(crate) const fn bit(self) -> u16 {
         match self {
             Self::Builtin(src) => src.bit(),
-            Self::ExplicitFile => 1 << 6,
+            Self::ExplicitFile => 1 << 9,
         }
     }
 }
@@ -99,6 +112,7 @@ impl SpecSourceKey {
 pub(crate) enum IgnoreSpecMatcher {
     Gitignore(GitignoreMatcher),
     Dockerignore(DockerignoreMatcher),
+    NpmPackageFiles(PackageJsonFilesMatcher),
 }
 
 /// Compiled ignore specification bound to its base directory and owning source.
@@ -125,11 +139,20 @@ impl ScopedIgnoreSpec {
         }
     }
 
+    /// Wrap a `package.json` `files` allowlist matcher under the `npm` preset source.
+    pub(crate) const fn npm_package_files(matcher: PackageJsonFilesMatcher) -> Self {
+        Self {
+            source: SpecSourceKey::Builtin(NativeIgnoreSource::Npm),
+            matcher: IgnoreSpecMatcher::NpmPackageFiles(matcher),
+        }
+    }
+
     /// Evaluate tri-state ignore decision for `candidate` beneath this spec's base directory.
     pub(crate) fn check_scoped(&self, candidate: &Path, is_dir: bool) -> Option<bool> {
         match &self.matcher {
             IgnoreSpecMatcher::Gitignore(m) => m.check_scoped(candidate, is_dir),
             IgnoreSpecMatcher::Dockerignore(m) => m.check_scoped(candidate, is_dir),
+            IgnoreSpecMatcher::NpmPackageFiles(m) => m.check_scoped(candidate, is_dir),
         }
     }
 }
@@ -146,9 +169,15 @@ pub(crate) fn load_source_spec(source: NativeIgnoreSource, dir: &Path) -> Option
     }
 }
 
+/// Load a root `package.json` `files` allowlist spec when present in `root`.
+pub(crate) fn load_root_npm_package_files(root: &Path) -> Option<ScopedIgnoreSpec> {
+    PackageJsonFilesMatcher::from_spec_file(root, &root.join("package.json"))
+        .map(ScopedIgnoreSpec::npm_package_files)
+}
+
 /// Evaluate hierarchical ignore specs per source (logical OR across sources, `#444`, `#843`).
 pub(crate) fn is_path_ignored(entry_path: &Path, is_dir: bool, specs: &[ScopedIgnoreSpec]) -> bool {
-    let mut decided_mask: u8 = 0;
+    let mut decided_mask: u16 = 0;
     for spec in specs.iter().rev() {
         let bit = spec.source.bit();
         if (decided_mask & bit) != 0 {

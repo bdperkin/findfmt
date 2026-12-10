@@ -262,6 +262,9 @@ fn native_ignore_source_name_parsing_and_deduplication() {
         ("prettier", Some(NativeIgnoreSource::Prettier)),
         ("npm", Some(NativeIgnoreSource::Npm)),
         ("stylelint", Some(NativeIgnoreSource::Stylelint)),
+        ("helm", Some(NativeIgnoreSource::Helm)),
+        ("terraform", Some(NativeIgnoreSource::Terraform)),
+        ("cf", Some(NativeIgnoreSource::Cf)),
         ("custom_py", None),
     ] {
         assert_eq!(NativeIgnoreSource::from_name(raw), expected);
@@ -305,6 +308,9 @@ fn multi_source_presets_per_source_negation_and_explicit_ignore_files()
     fs::write(repo.join(".eslintignore"), "!keep.log\n*.lint\n")?;
     fs::write(repo.join(".prettierignore"), "*.fmt\n")?;
     fs::write(repo.join(".stylelintignore"), "*.css.map\n")?;
+    fs::write(repo.join(".helmignore"), "*.tgz\n")?;
+    fs::write(repo.join(".terraformignore"), "*.tfstate\n")?;
+    fs::write(repo.join(".cfignore"), "*.cf_tmp\n")?;
     fs::write(repo.join(".npmignore"), "*.spec.ts\n")?;
     fs::write(sub.join(".npmignore"), "!keep.spec.ts\n")?;
     fs::write(sub.join(".eslintignore"), "*.sub_lint\n")?;
@@ -318,6 +324,9 @@ fn multi_source_presets_per_source_negation_and_explicit_ignore_files()
         NativeIgnoreSource::Prettier,
         NativeIgnoreSource::Npm,
         NativeIgnoreSource::Stylelint,
+        NativeIgnoreSource::Helm,
+        NativeIgnoreSource::Terraform,
+        NativeIgnoreSource::Cf,
     ];
     let root_specs = resolve_root_specs(
         &repo,
@@ -335,6 +344,9 @@ fn multi_source_presets_per_source_negation_and_explicit_ignore_files()
         repo.join("a.lint"),
         repo.join("a.fmt"),
         repo.join("a.css.map"),
+        repo.join("chart.tgz"),
+        repo.join("terraform.tfstate"),
+        repo.join("staging.cf_tmp"),
         repo.join("a.extra"),
         sub.join("drop.spec.ts"),
         repo.join("build/drop.txt"),

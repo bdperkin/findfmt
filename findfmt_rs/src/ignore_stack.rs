@@ -7,7 +7,8 @@ use std::sync::Arc;
 use crate::gitignore::GitignoreMatcher;
 pub(crate) use crate::ignore_sources::is_path_ignored;
 use crate::ignore_sources::{
-    NativeIgnoreSource, ScopedIgnoreSpec, SpecSourceKey, load_source_spec,
+    NativeIgnoreSource, ScopedIgnoreSpec, SpecSourceKey, load_root_npm_package_files,
+    load_source_spec,
 };
 use crate::shebang::py_strip;
 use crate::walker_types::GlobalIgnoreResolution;
@@ -231,6 +232,34 @@ fn load_expanded_gitignore_spec(
         .map(|m| ScopedIgnoreSpec::gitignore(source, m))
 }
 
+fn append_gitignore_repo_specs(
+    base_dir: &Path,
+    git_root: Option<&Path>,
+    home_dir: Option<&Path>,
+    pre_resolved_global: &GlobalIgnoreResolution,
+    specs: &mut Vec<ScopedIgnoreSpec>,
+) {
+    let global_opt = match pre_resolved_global {
+        GlobalIgnoreResolution::ResolvedPath(gp) => Some(gp.clone()),
+        GlobalIgnoreResolution::ResolvedNone => None,
+        GlobalIgnoreResolution::Unresolved => find_global_gitignore_path(base_dir, home_dir),
+    };
+    if let Some(global_spec) =
+        global_opt.and_then(|gp| GitignoreMatcher::from_spec_file(base_dir, &gp))
+    {
+        specs.push(ScopedIgnoreSpec::gitignore(
+            SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+            global_spec,
+        ));
+    }
+    if let Some(excl) = git_root.and_then(load_git_exclude_spec) {
+        specs.push(ScopedIgnoreSpec::gitignore(
+            SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+            excl,
+        ));
+    }
+}
+
 /// Discover and compile initial root ignore specifications (`resolve_specs_for_config` parity).
 pub(crate) fn resolve_root_specs(
     root: &Path,
@@ -253,27 +282,19 @@ pub(crate) fn resolve_root_specs(
 
         for &source in active_sources {
             if source == NativeIgnoreSource::Gitignore {
-                let global_opt = match pre_resolved_global {
-                    GlobalIgnoreResolution::ResolvedPath(gp) => Some(gp.clone()),
-                    GlobalIgnoreResolution::ResolvedNone => None,
-                    GlobalIgnoreResolution::Unresolved => {
-                        find_global_gitignore_path(base_dir, home_dir)
-                    }
-                };
-                if let Some(global_spec) =
-                    global_opt.and_then(|gp| GitignoreMatcher::from_spec_file(base_dir, &gp))
-                {
-                    specs.push(ScopedIgnoreSpec::gitignore(
-                        SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
-                        global_spec,
-                    ));
-                }
-                if let Some(excl) = git_root.as_deref().and_then(load_git_exclude_spec) {
-                    specs.push(ScopedIgnoreSpec::gitignore(
-                        SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
-                        excl,
-                    ));
-                }
+                append_gitignore_repo_specs(
+                    base_dir,
+                    git_root.as_deref(),
+                    home_dir,
+                    pre_resolved_global,
+                    &mut specs,
+                );
+            }
+            if source == NativeIgnoreSource::Npm
+                && let Some(pkg_spec) = load_root_npm_package_files(root)
+            {
+                specs.push(pkg_spec);
+                continue;
             }
             if source.is_nested() {
                 for dir in &ancestors {

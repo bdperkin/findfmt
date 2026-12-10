@@ -548,12 +548,12 @@ msgstr ""
 #: src/findfmt/cli/help.py:136
 msgid ""
 "Ignore source preset(s) to enable (repeatable or comma-separated: "
-"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', or "
-"custom)."
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
 msgstr ""
 "Preajuste(s) de fuente de exclusión a habilitar (repetible o separado por"
-" comas: 'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint' o"
-" personalizado)."
+" comas: 'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint',"
+" 'helm', 'terraform', 'cf' o personalizado)."
 
 #: src/findfmt/cli/help.py:140
 msgid ""

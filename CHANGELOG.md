@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Features
 
+- *(traversal)* Add native Python and Rust (`findfmt_rs`) presets for `.helmignore` (`helm`),
+  `.terraformignore` (`terraform`), and `.cfignore` (`cf`), add root `package.json` `"files"` allowlist
+  evaluation (with brace expansion, `"."` / `"./"` entries, mandatory root files, and `"main"` / `"bin"` entry
+  point retention) under the `npm` preset, and add container build-context and linter-conscious traversal
+  guides (`#111`).
 - *(rust)* Implement native GIL-released `IgnoreSource` evaluation in `findfmt_rs` (`findfmt._rust_ext`) for
   all built-in presets (`gitignore`, `docker`, `eslint`, `prettier`, `npm`, `stylelint`), explicit
   `--ignore-file` paths, and root-only `.dockerignore` Go `filepath.Match` + `**` patterns (via a linear-time

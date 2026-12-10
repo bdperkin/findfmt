@@ -21,6 +21,7 @@ use crate::magika_backend::classify_magika_buffer;
 use crate::metadata::{RawStat, classification_indicator, format_filemode};
 use crate::mime::{guess_static_mime_type, py_splitext};
 use crate::mimetype_detector_backend::classify_mimetype_detector_buffer;
+use crate::npm_files::PackageJsonFilesMatcher;
 use crate::patterns::PatternMatcher;
 use crate::shebang::{extract_shebang_from_buffer, parse_shebang_tokens, py_strip, shebang_split};
 use crate::sorting::{NaturalSortKey, compare_natural, natural_sort_key};
@@ -237,6 +238,9 @@ pub(crate) fn fuzz_sort_and_gitignore_in(data: &[u8], scratch_base: &Path) -> Ve
     let root = Path::new("/fuzz_root");
     let (matcher, _err_count) = GitignoreMatcher::from_bytes_lossy(root, gi_bytes);
     let doc_matcher = DockerignoreMatcher::from_bytes_lossy(root, gi_bytes);
+    let npm_matcher = std::str::from_utf8(gi_bytes)
+        .ok()
+        .and_then(|s| PackageJsonFilesMatcher::from_text(root, s));
 
     let gi_lossy = String::from_utf8_lossy(gi_bytes);
     for raw_line in gi_lossy.lines().take(16) {
@@ -254,6 +258,9 @@ pub(crate) fn fuzz_sort_and_gitignore_in(data: &[u8], scratch_base: &Path) -> Ve
         let _ = matcher.is_ignored(&joined, is_dir);
         if let Some(ref dm) = doc_matcher {
             let _ = dm.check_scoped(&joined, is_dir);
+        }
+        if let Some(ref nm) = npm_matcher {
+            let _ = nm.check_scoped(&joined, is_dir);
         }
     }
 

@@ -69,7 +69,7 @@ _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
         "rs_classifier",
     ),
     (("fuzz_entrypoints", "lib", "py_bridge", "py_classifiers", "py_paths"), "rs_core"),
-    (("dockerignore", "gitignore", "glob_", "ignore_", "patterns"), "rs_glob"),
+    (("dockerignore", "gitignore", "glob_", "ignore_", "npm_", "patterns"), "rs_glob"),
     (("py_walker", "sorting", "walker"), "rs_walker"),
 )
 _TOP_LEVEL_PY_PARTS = 3
