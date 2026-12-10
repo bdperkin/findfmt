@@ -23,6 +23,8 @@ from tools.quality_steps import QUALITY_STEPS
 from tools.sync_pre_commit_deps import main as sync_main
 from tools.sync_pre_commit_deps import sync_deps
 
+from tests.unit.conftest import REPO_ROOT
+
 _WORKFLOW_REF_RE = re.compile(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml")
 _FORBIDDEN_MUTATING_FLAGS: frozenset[str] = frozenset(
     {
@@ -50,7 +52,7 @@ _FORMATTERS_REQUIRING_CHECK_FLAG: frozenset[str] = frozenset(
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return REPO_ROOT
 
 
 def _load_pre_commit_config() -> dict[str, Any]:

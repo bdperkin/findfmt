@@ -24,6 +24,8 @@ from tools.suppression_auditor import (
 )
 from typer.testing import CliRunner
 
+from tests.unit.conftest import REPO_ROOT
+
 runner = CliRunner()
 BARE_NOQA = f"# {'noqa'}"
 BARE_TYPE_IGNORE = f"# {'type'}: ignore"
@@ -269,7 +271,7 @@ def test_discover_files_directories_and_default_globs(
     result = runner.invoke(app, [])
     assert result.exit_code == 0
 
-    script_path = Path(__file__).resolve().parents[2] / "tools" / "suppression_auditor.py"
+    script_path = REPO_ROOT / "tools" / "suppression_auditor.py"
     with (
         patch("sys.argv", [str(script_path), str(py_file)]),
         pytest.raises(SystemExit) as exc_info,

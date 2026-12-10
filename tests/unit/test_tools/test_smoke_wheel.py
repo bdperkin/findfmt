@@ -23,7 +23,7 @@ from tools.smoke_wheel import (
     wheel_version,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from tests.unit.conftest import REPO_ROOT
 
 
 def test_wheel_version_and_pure_tag_detection() -> None:

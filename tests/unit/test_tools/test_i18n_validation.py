@@ -19,7 +19,9 @@ from tools.i18n_validation import (
     validate_po_file,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from tests.unit.conftest import REPO_ROOT
+
+PROJECT_ROOT = REPO_ROOT
 LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 
 

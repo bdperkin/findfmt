@@ -33,8 +33,9 @@ from tools.i18n import (
 )
 
 from findfmt.i18n import _, override_locale
+from tests.unit.conftest import REPO_ROOT
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = REPO_ROOT
 
 
 def test_unescape_po_str() -> None:

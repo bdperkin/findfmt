@@ -12,7 +12,7 @@ import yaml
 from tools.quality_parity import QUALITY_ONLY_STEPS
 from tools.quality_steps import QUALITY_STEPS
 
-from tests.unit import test_rust_coverage_edges
+from tests.unit.test_tools import test_rust_coverage_edges
 
 RUST_TOOLCHAIN_SHA_RE = re.compile(r"^dtolnay/rust-toolchain@[0-9a-f]{40}$")
 RUST_CACHE_SHA_RE = re.compile(r"^Swatinem/rust-cache@[0-9a-f]{40}$")

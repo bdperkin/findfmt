@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from tools.i18n import (
     CLI_GLOSSARY,
     PLURAL_RULE_SPECS,
@@ -20,7 +18,9 @@ from tools.i18n_prompts import (
     evaluate_temperature_profiles,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from tests.unit.conftest import REPO_ROOT
+
+PROJECT_ROOT = REPO_ROOT
 LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 
 

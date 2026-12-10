@@ -13,6 +13,8 @@ import pytest
 from tools import api_surface
 from tools.api_surface import SNAPSHOT, _describe, main, surface
 
+from tests.unit.conftest import REPO_ROOT
+
 REGENERATE = "uv run python tools/api_surface.py --write"
 _T = typing.TypeVar("_T")
 
@@ -152,7 +154,7 @@ def test_surface_skips_modules_without_all(monkeypatch: pytest.MonkeyPatch) -> N
 
 def test_stability_policy_is_in_the_api_docs() -> None:
     """The API stability policy is reachable from the API reference and names the snapshot."""
-    api_docs = Path(__file__).resolve().parents[2] / "docs" / "source" / "api"
+    api_docs = REPO_ROOT / "docs" / "source" / "api"
     toctree = (api_docs / "index.md").read_text(encoding="utf-8").split("```{toctree}", 1)[1]
     assert "stability" in toctree.split("```", 1)[0].split()
     policy = (api_docs / "stability.md").read_text(encoding="utf-8")

@@ -27,8 +27,9 @@ from tools.suppression_auditor import (
 )
 from typer.testing import CliRunner
 
+from tests.unit.conftest import REPO_ROOT
+
 runner = CliRunner()
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_rust_attributes_and_unsafe_require_justifications() -> None:

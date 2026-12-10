@@ -207,9 +207,9 @@ All pull requests must satisfy our quality gate before merging:
   When triaging findings in `.trivyignore.yaml`, scope rule exceptions narrowly with `paths:`, document the
   technical justification in `statement:`, and attach an explicit `expired_at: YYYY-MM-DD` review date to any
   temporary `vulnerabilities:` suppression.
-- **Public API Snapshot**: `tests/unit/test_api_surface.py` fails when a name in any module's `__all__` (or
-  its signature) changes. For intentional changes, regenerate the snapshot and record the change in
-  `CHANGELOG.md` (see the API stability policy in the documentation):
+- **Public API Snapshot**: `tests/unit/test_tools/test_api_surface.py` fails when a name in any module's
+  `__all__` (or its signature) changes. For intentional changes, regenerate the snapshot and record the change
+  in `CHANGELOG.md` (see the API stability policy in the documentation):
   ```bash
   uv run python tools/api_surface.py --write
   ```

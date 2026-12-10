@@ -18,13 +18,15 @@ from tools.rust_coverage import (
     verify_lcov_line_coverage,
 )
 
+from tests.unit.conftest import REPO_ROOT
+
 if TYPE_CHECKING:
     import pytest
 
 
 def _repo_root() -> Path:
     """Return repository root directory."""
-    return Path(__file__).resolve().parents[2]
+    return REPO_ROOT
 
 
 def _load_yaml(rel_path: str) -> dict[str, Any]:
