@@ -72,7 +72,7 @@
     },
     {
       "tier": "findfmt-repo",
-      "target_path": "/home/bperkins/bdp-git/findfmt",
+      "target_path": ".",
       "files_count": 321,
       "dirs_count": 1948,
       "duration_seconds": 0.157543392003087,

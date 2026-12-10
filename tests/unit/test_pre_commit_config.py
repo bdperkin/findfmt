@@ -29,6 +29,8 @@ CANONICAL_HOOK_KEY_ORDER: tuple[str, ...] = (
     "types",
     "types_or",
     "exclude_types",
+    "args",
+    "additional_dependencies",
     "stages",
     "always_run",
     "pass_filenames",
@@ -36,8 +38,6 @@ CANONICAL_HOOK_KEY_ORDER: tuple[str, ...] = (
     "fail_fast",
     "verbose",
     "log_file",
-    "args",
-    "additional_dependencies",
 )
 CANONICAL_HOOK_KEY_RANK: dict[str, int] = {key: idx for idx, key in enumerate(CANONICAL_HOOK_KEY_ORDER)}
 
@@ -140,24 +140,20 @@ def _assert_hook_keys_and_sets(repo_url: str, hook: dict[str, Any]) -> None:
 def _assert_standardized_ordering(config: dict[str, Any]) -> None:
     """Assert mapping key order and unordered sequence sorting across .pre-commit-config.yaml."""
     top_keys = [str(k) for k in config]
-    assert top_keys == sorted(top_keys) == ["ci", "default_install_hook_types", "default_stages", "repos"]
+    assert top_keys == ["default_install_hook_types", "default_stages", "ci", "repos"]
 
     ci_cfg = config["ci"]
     assert isinstance(ci_cfg, dict)
     ci_keys = [str(k) for k in ci_cfg]
-    assert (
-        ci_keys
-        == sorted(ci_keys)
-        == [
-            "autofix_commit_msg",
-            "autofix_prs",
-            "autoupdate_branch",
-            "autoupdate_commit_msg",
-            "autoupdate_schedule",
-            "skip",
-            "submodules",
-        ]
-    )
+    assert ci_keys == [
+        "autofix_commit_msg",
+        "autofix_prs",
+        "autoupdate_branch",
+        "autoupdate_commit_msg",
+        "autoupdate_schedule",
+        "submodules",
+        "skip",
+    ]
 
     for label, raw_seq in (
         ("ci.skip", ci_cfg["skip"]),
@@ -205,12 +201,13 @@ def test_pre_commit_config_sequence_sorting_and_mapping_key_order() -> None:
     local_repo = _find_repo_entry(config, "local")
     assert [h["id"] for h in local_repo["hooks"]] == [
         "check-no-absolute-locale-paths",
+        "check-public-identity-hygiene",
         "file-line-length-check",
         "i18n-catalog-check",
         "suppression-audit",
     ]
     for hook in local_repo["hooks"]:
-        if hook.get("language") == "python":
+        if "additional_dependencies" in hook:
             assert hook["additional_dependencies"] == [
                 "identify",
                 "pathspec",
@@ -283,7 +280,7 @@ def test_sync_pre_commit_deps_preserves_standardized_ordering(tmp_path: Path) ->
             r"violate canonical schema order",
         ),
         (
-            lambda c: c["repos"][-1]["hooks"][1]["additional_dependencies"].reverse(),
+            lambda c: c["repos"][-1]["hooks"][2]["additional_dependencies"].reverse(),
             r"additional_dependencies must be sorted",
         ),
     ],

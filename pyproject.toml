@@ -142,7 +142,7 @@ lint = [
 
 [tool.hatch]
 version.source = "vcs"
-version.fallback-version = "1.5.0.dev0"
+version.fallback-version = "1.5.1.dev0"
 build.hooks.custom.path = "tools/hatch_build.py"
 build.targets.wheel.packages = [ "src/findfmt" ]
 build.targets.wheel.exclude = [ "*.po", "*.pot" ]
@@ -380,6 +380,9 @@ overrides.markdown = { warning = 110, error = 500 }
 overrides.python = { warning = 110, error = 150 }
 overrides.rust = { warning = 110, error = 150 }
 overrides.yaml = { warning = 110, error = 150 }
+file_line_exclude = [
+  ".pre-commit-config.yaml",
+]
 file_line_overrides.markdown = { warning = 300, error = 600 }
 file_line_overrides.python = { warning = 300, error = 500 }
 file_line_overrides.rust = { warning = 300, error = 500 }

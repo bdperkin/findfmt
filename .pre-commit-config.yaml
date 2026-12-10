@@ -1,12 +1,20 @@
 ---
 # Exhaustive pre-commit configuration for findfmt
 # See https://pre-commit.com for more information
+default_install_hook_types:
+  - commit-msg
+  - pre-commit
+
+default_stages:
+  - pre-commit
+
 ci:
   autofix_commit_msg: 'style(pre-commit): auto fixes from pre-commit hooks'
   autofix_prs: true
   autoupdate_branch: main
   autoupdate_commit_msg: 'chore(deps): update pre-commit hooks'
   autoupdate_schedule: weekly
+  submodules: false
   skip:  # Hooks needing Rust, project venv, oversized wheels, or gitignored assets
     - cargo-check  # Requires rustup + Cargo.lock workspace; enforced in CI & verify_quality.py
     - clippy  # Requires rustup + clippy component; enforced in CI & verify_quality.py
@@ -18,16 +26,9 @@ ci:
     - ty  # Resolves imports against project .venv (--group lint); run in verify_quality.py
     - vale  # Needs gitignored .github/styles/Google assets; run in .github/workflows/vale.yml
     - vale-commit-msg  # commit-msg stage hook needing local Vale styles; not run in CI PRs
-  submodules: false
-
-default_install_hook_types:
-  - commit-msg
-  - pre-commit
-
-default_stages:
-  - pre-commit
 
 repos:
+
   # Built-in pre-commit meta hooks (config applicability, exclude hygiene, manual file dump)
   - repo: meta
     hooks:
@@ -223,7 +224,6 @@ repos:
     hooks:
       - id: xenon
         name: xenon (cyclomatic complexity)
-        pass_filenames: false  # Evaluate aggregate average complexity across src/ and tools/
         args:  # Thresholds: max block=B, max module=B, max average=A
           - -b
           - B
@@ -233,6 +233,7 @@ repos:
           - A
           - src
           - tools
+        pass_filenames: false  # Evaluate aggregate average complexity across src/ and tools/
 
   # Enforce 100% Python docstring coverage across src/ and tools/
   - repo: https://github.com/econchick/interrogate
@@ -240,10 +241,10 @@ repos:
     hooks:
       - id: interrogate
         name: interrogate (docstring coverage)
-        pass_filenames: false  # Compute package-wide 100% docstring coverage across src/ and tools/
         args:
           - src
           - tools
+        pass_filenames: false  # Compute package-wide 100% docstring coverage across src/ and tools/
 
   # Detect cross-file duplicate Python code blocks (Pylint R0801 similarities only)
   - repo: https://github.com/pylint-dev/pylint
@@ -252,10 +253,10 @@ repos:
       - id: pylint
         name: pylint (duplicate code)
         files: ^(src|tools)/.*\.py$  # Trigger cross-file R0801 check when src/ or tools/ change
-        pass_filenames: false  # Scan full src/ and tools/ trees together for cross-file clones
         args:
           - src
           - tools
+        pass_filenames: false  # Scan full src/ and tools/ trees together for cross-file clones
 
   # Rust Cargo formatter, locked compiler check, and multi-target Clippy lints
   - repo: https://github.com/doublify/pre-commit-rust
@@ -270,9 +271,9 @@ repos:
         types_or:  # Match both .rs sources and Rust .toml manifests under findfmt_rs/
           - rust
           - toml
-        pass_filenames: false  # cargo fmt formats the entire crate via --manifest-path
         args:
           - --manifest-path=findfmt_rs/Cargo.toml
+        pass_filenames: false  # cargo fmt formats the entire crate via --manifest-path
       - id: cargo-check
         name: cargo-check (Rust compiler check)
         files: ^findfmt_rs/
@@ -527,11 +528,11 @@ repos:
         alias: vale-sync
         name: vale-sync (download prose styles & grammars)
         entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.30.0 vale "$@"' --
+        args:
+          - sync
         stages:  # Manual bootstrap for gitignored .github/styles/Google & grammar assets
           - manual
         pass_filenames: false
-        args:
-          - sync
       - id: vale
         name: vale (prose & code-comment linter)
         args:
@@ -556,34 +557,41 @@ repos:
     hooks:
       - id: check-no-absolute-locale-paths
         name: Check no absolute paths in message catalogs
-        entry: '^#:\s+(?:\xe2\x81\xa8(?:(?!\xe2\x81\xa9).)*\xe2\x81\xa9(?::\d+)?\s+|(?!\xe2\x81\xa8)\S+\s+)*(?:\xe2\x81\xa8)?(/|\\\\|[A-Za-z]:[\\/])'
+        entry: >-
+          ^#:\s+(?:\xe2\x81\xa8(?:(?!\xe2\x81\xa9).)*\xe2\x81\xa9(?::\d+)?\s+|(?!\xe2\x81\xa8)\S+\s+)*(?:\xe2\x81\xa8)?(/|\\\\|[A-Za-z]:[\\/])
         language: pygrep
         files: ^src/findfmt/locale/.*\.(po|pot)$
+      - id: check-public-identity-hygiene
+        name: Check public identity and path hygiene
+        entry: python tools/check_public_identity.py
+        language: python
+        types:
+          - text
       - id: file-line-length-check
         name: File Line Length Check
         entry: python tools/line_linter.py
         language: python
         types:
           - text
-        pass_filenames: true
         additional_dependencies:
           - identify
           - pathspec
           - pyyaml
           - rich
           - typer
+        pass_filenames: true
       - id: i18n-catalog-check
         name: Validate gettext catalogs and completeness
         entry: python -m tools.i18n validate
         language: python
         files: ^src/findfmt/.*\.(py|po|pot)$
-        pass_filenames: false  # Validate all locale .po/.pot catalogs as a complete set
         additional_dependencies:
           - identify
           - pathspec
           - pyyaml
           - rich
           - typer
+        pass_filenames: false  # Validate all locale .po/.pot catalogs as a complete set
       - id: suppression-audit
         name: Suppression Audit Check
         entry: python tools/suppression_auditor.py
@@ -591,10 +599,10 @@ repos:
         types_or:
           - python
           - rust
-        pass_filenames: true
         additional_dependencies:
           - identify
           - pathspec
           - pyyaml
           - rich
           - typer
+        pass_filenames: true
