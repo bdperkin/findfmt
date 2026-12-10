@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-10
+
 ### Features
 
 - *(traversal)* Add native Python and Rust (`findfmt_rs`) presets for `.helmignore` (`helm`),
@@ -39,7 +41,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `IgnoreMatcher`, `UnsupportedIgnoreSourceError`, `register_ignore_source()`, `unregister_ignore_source()`,
   `get_ignore_source()`, `get_registered_ignore_sources()`, `clear_ignore_sources()`,
   `normalize_ignore_types()`, and `TraversalConfig.ignore_types` / `TraversalConfig.ignore_files`) with
-  per-source independent evaluation and automatic pure-Python fallback dispatch in `findfmt.core` (`#444`).
+  per-source independent evaluation and automatic pure-Python fallback dispatch in `findfmt.core` (`#444`,
+  closing Epic `#383` via end-to-end cross-backend parity tests in `#887`).
+
+### Security
+
+- *(scorecard,release)* Enable GitHub Immutable Releases, sign SLSA v1.0 build provenance attestations
+  (`actions/attest`) for all wheels, `sdist`, and `SHA256SUMS` manifests, attach explicit
+  `findfmt-<version>-provenance.sigstore.json` and `findfmt-<version>.intoto.jsonl` bundles to GitHub
+  Releases, extract reusable release/CI workflow scripts under `tools/workflows/`, and document wheel and
+  `sdist` verification commands in `SECURITY.md` (`#864`, `#880`).
+- *(ci)* Pin all `dtolnay/rust-toolchain` workflow call sites to the append-only `v1` commit with explicit
+  `toolchain: stable` inputs to prevent orphaned-commit provenance drift and resolve `zizmor` Code Scanning
+  alerts `#92`–`#111` (`#888`).
 
 ## [1.5.0] - 2026-12-08
 
@@ -1102,4 +1116,5 @@ future 1.x releases.
 [1.4.3]: https://github.com/bdperkin/findfmt/compare/v1.4.2...v1.4.3
 [1.4.4]: https://github.com/bdperkin/findfmt/compare/v1.4.3...v1.4.4
 [1.5.0]: https://github.com/bdperkin/findfmt/compare/v1.4.4...v1.5.0
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.0...HEAD
+[1.5.1]: https://github.com/bdperkin/findfmt/compare/v1.5.0...v1.5.1
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.1...HEAD

@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
+*.pyc
 *$py.class
 *.so
 *.dylib
@@ -65,6 +66,11 @@ docs/source/api/generated/
 .env.*
 !.env.example
 *.local
+*.pem
+*.pub
+
+# Logs
+*.log
 
 # IDEs and Editors
 .vscode/
@@ -74,6 +80,7 @@ docs/source/api/generated/
 *.swp
 *.swo
 *~
+*.bak
 
 # Operating System files
 .DS_Store
@@ -84,6 +91,7 @@ Thumbs.db
 .github/styles/proselint/
 .github/styles/config/grammars/
 .github/styles/models/
+*.dic
 
 # Rust / Cargo build artifacts
 target/

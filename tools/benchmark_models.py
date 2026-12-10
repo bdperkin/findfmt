@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
-from typing import TYPE_CHECKING, Any, cast
+import re
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+from typing import Any, cast
 
-if TYPE_CHECKING:
-    from pathlib import Path
+_PERSONAL_HOME_PREFIX_RE = re.compile(
+    r"^(?:/home/|/Users/|[A-Za-z]:[\\/]+Users[\\/]+)(?!(?:user|u|dev|runner)(?:[\\/]|$))[^\\/]+",
+)
+_REPO_ROOT = Path(__file__).resolve().parent.parent
 
 __all__ = [
     "BackendComparisonReport",
@@ -218,9 +222,22 @@ def compute_backend_comparisons(
     return rows
 
 
+def _sanitize_target_path(target_path: str) -> str:
+    """Redact local workstation home paths before persisting benchmark baselines."""
+    candidate = Path(target_path)
+    if candidate.is_absolute() and candidate.resolve() == _REPO_ROOT:
+        return "."
+
+    return _PERSONAL_HOME_PREFIX_RE.sub("~", target_path)
+
+
 def save_baseline_report(report: BenchmarkReport, file_path: Path) -> None:
-    """Save benchmark report to a JSON baseline file."""
-    file_path.write_text(json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8")
+    """Save benchmark report to a JSON baseline file with sanitized target paths."""
+    sanitized = replace(
+        report,
+        metrics=[replace(m, target_path=_sanitize_target_path(m.target_path)) for m in report.metrics],
+    )
+    file_path.write_text(json.dumps(sanitized.to_dict(), indent=2) + "\n", encoding="utf-8")
 
 
 def load_baseline_classifiers(file_path: Path) -> tuple[str, ...]:

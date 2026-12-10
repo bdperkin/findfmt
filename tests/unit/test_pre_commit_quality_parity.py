@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from tools.benchmark_models import BenchmarkMetric, BenchmarkReport, save_baseline_report
+from tools.check_public_identity import check_file as check_identity_file
+from tools.check_public_identity import main as check_identity_main
 from tools.i18n_sync import check_catalog_completeness, check_relative_po_locations
 from tools.quality_parity import (
     PRE_COMMIT_ONLY_HOOKS,
@@ -279,3 +282,52 @@ def test_i18n_validate_enforces_no_absolute_locale_paths(tmp_path: Path) -> None
     unc_errs = check_relative_po_locations(unc_file)
     assert len(unc_errs) == 2
     assert all("absolute location path in comment" in err for err in unc_errs)
+
+
+def test_identity_and_home_path_hygiene_hooks_and_baseline_sanitization(tmp_path: Path) -> None:
+    """Verify personal home paths and non-public author emails are rejected by hooks and benchmark saves."""
+    sample_home = "/home/" + "alice/project"
+    sample_mac = "/Users/" + "alice/project"
+    sample_win = "C:\\Users\\" + "alice\\project"
+    sample_corp = "Brandon Perkins" + " <private@corp.example>"
+
+    clean_file = tmp_path / "clean.txt"
+    clean_file.write_text(
+        "/home/user/.config/findfmt/config.toml\n"
+        "/home/dev/findfmt\n"
+        "/home/runner/work/findfmt\n"
+        "Brandon Perkins <bdperkin@gmail.com>\n",
+        encoding="utf-8",
+    )
+    assert check_identity_file(clean_file) == []
+    assert check_identity_file(tmp_path / "missing.txt") == []
+    assert check_identity_main([str(clean_file)]) == 0
+
+    dirty_file = tmp_path / "dirty.txt"
+    dirty_file.write_text(
+        f"{sample_home}\n{sample_mac}\n{sample_win}\n{sample_corp}\n",
+        encoding="utf-8",
+    )
+    violations = check_identity_file(dirty_file)
+    assert len(violations) == 4
+    assert check_identity_main([str(dirty_file)]) == 1
+
+    out_path = tmp_path / "baseline.json"
+    report = BenchmarkReport(
+        timestamp="2026-12-10T00:00:00Z",
+        findfmt_version="1.5.1",
+        python_version="3.14",
+        platform="linux",
+        seed=42,
+        metrics=[
+            BenchmarkMetric("repo", str(_repo_root()), 1, 1, 0.1, 10.0, 10.0, 1.0, 100, 0.1),
+            BenchmarkMetric("home", sample_home, 1, 1, 0.1, 10.0, 10.0, 1.0, 100, 0.1),
+            BenchmarkMetric("tmp", "/tmp/bench_dir", 1, 1, 0.1, 10.0, 10.0, 1.0, 100, 0.1),
+        ],
+    )
+    save_baseline_report(report, out_path)
+    saved = out_path.read_text(encoding="utf-8")
+    assert '"target_path": "."' in saved
+    assert '"target_path": "~/project"' in saved
+    assert '"target_path": "/tmp/bench_dir"' in saved
+    assert sample_home not in saved

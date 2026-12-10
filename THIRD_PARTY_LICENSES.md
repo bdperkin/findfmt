@@ -3618,7 +3618,7 @@ SOFTWARE.
 
 Used by:
 
-- [`findfmt_rs` `1.5.0`](https://github.com/bdperkin/findfmt)
+- [`findfmt_rs` `1.5.1`](https://github.com/bdperkin/findfmt)
 
 ```text
 MIT License

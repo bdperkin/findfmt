@@ -227,6 +227,9 @@ PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
     ("https://github.com/compilerla/conventional-pre-commit", "conventional-pre-commit"): (
         "Interactive commit-msg stage hook; PR titles enforced in CI via .github/workflows/pr-title.yml."
     ),
+    ("local", "check-public-identity-hygiene"): (
+        "Public identity and personal home-path hygiene check enforced on every PR by pre-commit.ci."
+    ),
 }
 
 QUALITY_ONLY_STEPS: dict[str, str] = {

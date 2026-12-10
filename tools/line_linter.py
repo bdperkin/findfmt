@@ -37,6 +37,7 @@ class LinterConfig:
     exclude: tuple[str, ...]
     overrides: dict[str, Threshold]
     file_line_overrides: dict[str, Threshold] = field(default_factory=dict)
+    file_line_exclude: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -178,12 +179,14 @@ def load_config(config_path: Path | None = None) -> LinterConfig:
     exclude = _parse_patterns(tool_table.get("exclude"), DEFAULT_EXCLUDE)
     overrides = _parse_threshold_map(tool_table.get("overrides", {}))
     file_line_overrides = _parse_threshold_map(tool_table.get("file_line_overrides", {}))
+    file_line_exclude = _parse_patterns(tool_table.get("file_line_exclude"), ())
 
     return LinterConfig(
         include=include,
         exclude=exclude,
         overrides=overrides,
         file_line_overrides=file_line_overrides,
+        file_line_exclude=file_line_exclude,
     )
 
 
@@ -196,7 +199,25 @@ def _exceeded_threshold(length: int, threshold: Threshold) -> tuple[int, bool] |
     return (threshold.error if is_err else threshold.warning), is_err
 
 
-def check_file(path: Path, config: LinterConfig) -> list[Violation]:
+def _rel_str(path: Path, root: Path) -> str:
+    """Return path relative to root as a POSIX string."""
+    try:
+        return str(path.resolve().relative_to(root.resolve())).replace("\\", "/")
+    except ValueError:
+        return str(path).replace("\\", "/")
+
+
+def _is_file_line_excluded(path: Path, config: LinterConfig, root: Path | None) -> bool:
+    """Return True when `path` is exempt from total file line count checks."""
+    if not config.file_line_exclude:
+        return False
+
+    spec = pathspec.PathSpec.from_lines("gitignore", config.file_line_exclude)
+    rel = _rel_str(path, root or Path.cwd())
+    return spec.match_file(rel) or spec.match_file(path.name)
+
+
+def check_file(path: Path, config: LinterConfig, *, root: Path | None = None) -> list[Violation]:
     """Check line lengths and total line count for a single file."""
     if not path.is_file() or "binary" in classify_file(path).tags:
         return []
@@ -218,7 +239,11 @@ def check_file(path: Path, config: LinterConfig) -> list[Violation]:
                         Violation(path, line_no, line_len, hit[0], hit[1], format_name, "line_length"),
                     )
 
-        file_hit = _exceeded_threshold(total_lines, file_threshold)
+        file_hit = (
+            None
+            if _is_file_line_excluded(path, config, root)
+            else _exceeded_threshold(total_lines, file_threshold)
+        )
         if file_hit is not None:
             violations.append(
                 Violation(
@@ -235,14 +260,6 @@ def check_file(path: Path, config: LinterConfig) -> list[Violation]:
         return []
 
     return violations
-
-
-def _rel_str(path: Path, root: Path) -> str:
-    """Return path relative to root as a POSIX string."""
-    try:
-        return str(path.resolve().relative_to(root.resolve())).replace("\\", "/")
-    except ValueError:
-        return str(path).replace("\\", "/")
 
 
 def discover_files(root: Path, config: LinterConfig) -> list[Path]:
@@ -311,7 +328,7 @@ def run_linter(files: Sequence[Path] | None, config: LinterConfig, root: Path) -
     targets = _filter_explicit_files(explicit, config, root) if explicit else discover_files(root, config)
     all_violations: list[Violation] = []
     for target in targets:
-        all_violations.extend(check_file(target, config))
+        all_violations.extend(check_file(target, config, root=root))
 
     return 1 if _report_violations(all_violations) > 0 else 0
 

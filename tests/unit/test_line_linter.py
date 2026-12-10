@@ -317,3 +317,24 @@ def test_file_line_count_warning_and_error(tmp_path: Path) -> None:
     rs_out = stderr_rs.getvalue()
     assert "ERROR: Line length 162 exceeds error limit (150) for rust" in rs_out
     assert "ERROR: File line count 501 exceeds error limit (500) for rust" in rs_out
+
+
+def test_file_line_exclude_exempts_line_count_but_enforces_line_length(tmp_path: Path) -> None:
+    """Files listed in file_line_exclude skip total line limits but still fail long lines."""
+    cfg_path = tmp_path / "pyproject.toml"
+    cfg_path.write_text(
+        '[tool.line-linter]\nfile_line_exclude = [".pre-commit-config.yaml"]\n',
+        encoding="utf-8",
+    )
+    config = load_config(cfg_path)
+    assert config.file_line_exclude == (".pre-commit-config.yaml",)
+
+    pc_file = tmp_path / ".pre-commit-config.yaml"
+    pc_file.write_text("key: value\n" * 650, encoding="utf-8")
+    assert check_file(pc_file, config, root=tmp_path) == []
+
+    pc_file.write_text("key: " + ("x" * 160) + "\n" + ("key: value\n" * 650), encoding="utf-8")
+    violations = check_file(pc_file, config, root=tmp_path)
+    assert len(violations) == 1
+    assert violations[0].violation_type == "line_length"
+    assert violations[0].is_error is True

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.0.3.dev20+g4c93cc2a7.d20261024\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 19:45-0500\n"
+"POT-Creation-Date: 2026-12-10 07:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/guides/configuration.md:1 9695c3700ce04d9e99be1c2e778c6fc6
+#: ../../source/guides/configuration.md:1 9cdc8caffbf6417cad3060fd446bf888
 msgid "Configuration"
 msgstr ""
 
-#: ../../source/guides/configuration.md:3 d15fa0c0b8554ff1a0bd6e4378cc4bed
+#: ../../source/guides/configuration.md:3 92754f90e73a471fb46aa4455d6f5782
 msgid ""
 "`findfmt` supports flexible, structured configuration loading through "
 "standard TOML files. This enables setting persistent personal defaults or"
@@ -31,25 +31,25 @@ msgid ""
 " boundaries, and tag filtering."
 msgstr ""
 
-#: ../../source/guides/configuration.md:9 a46a93dfaff54e2e9baf9942a4910d79
+#: ../../source/guides/configuration.md:9 127ed7c5bd304ff5aceede1b64375a69
 msgid "1. Configuration Resolution Hierarchy"
 msgstr ""
 
-#: ../../source/guides/configuration.md:11 492c811e887f4443a9974fa7c06f0ba9
+#: ../../source/guides/configuration.md:11 4d047ce46b4b48f6a380122b27c4eff1
 msgid ""
 "When `findfmt` executes, it determines effective settings according to a "
 "strict six-tier hierarchy where higher-priority sources override lower-"
 "priority sources:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:14 38292b559e6545a6bb5aec0cf778c096
+#: ../../source/guides/configuration.md:14 6e489bddd03c429092a211ded4b29037
 msgid ""
 "**Explicit CLI arguments and flags** (Highest Priority): Direct options "
 "passed on the command line (e.g. `--format table`, `--no-hidden`, `-t "
 "python`) always override environment variables and file settings."
 msgstr ""
 
-#: ../../source/guides/configuration.md:16 2145b1f6f2ba47de84738c65f84a6267
+#: ../../source/guides/configuration.md:16 33426d94214f46e39551f5dbbf5f48fc
 msgid ""
 "**Environment Variables**: `FINDFMT_<KEY>` schema environment variables "
 "(e.g. `FINDFMT_FORMAT`, `FINDFMT_MAX_DEPTH`, `FINDFMT_HIDDEN`, "
@@ -58,13 +58,13 @@ msgid ""
 "defaults while yielding to explicit command-line flags."
 msgstr ""
 
-#: ../../source/guides/configuration.md:20 dc21b891982e4da3b44d8708f4c32622
+#: ../../source/guides/configuration.md:20 65b86e29c6fc43f6a75bdc7648c5fa0e
 msgid ""
 "**Explicit Configuration File**: A custom configuration path specified "
 "via `--config <path>` or the `FINDFMT_CONFIG` environment variable."
 msgstr ""
 
-#: ../../source/guides/configuration.md:22 6c82e5beb81a43a499118d34ce3282ab
+#: ../../source/guides/configuration.md:22 3f39c1fd9c6d46b9b3b56392bbca87ac
 msgid ""
 "**Project Local Configuration**: A `.findfmt.toml` file or a "
 "`pyproject.toml` file containing a `[tool.findfmt]` table, discovered by "
@@ -73,7 +73,7 @@ msgid ""
 "when outside a repository."
 msgstr ""
 
-#: ../../source/guides/configuration.md:25 7a3dbe62c16a43a2bebba3d32ce1218b
+#: ../../source/guides/configuration.md:25 89c8d1a7c95a480495635b5f62363e48
 msgid ""
 "**Standard User Configuration Path**: User-level configuration located at"
 " `$XDG_CONFIG_HOME/findfmt/config.toml` (or "
@@ -83,13 +83,13 @@ msgid ""
 "user settings (`user < project < env < CLI`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:29 8700eeb7603e491688dcdcd4ff4e29c8
+#: ../../source/guides/configuration.md:29 1662624ff0544d2eb7eb8d803d000425
 msgid ""
 "**Built-in Defaults** (Lowest Priority): Factory default options (`format"
 " = \"text\"`, `color = \"auto\"`, `pager = \"auto\"`, etc.)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:33 9eaba6f1bd88494db6a90b7cdf08740c
+#: ../../source/guides/configuration.md:33 89bca92daf954ff28ac17f742c90acc2
 msgid ""
 "Passing `--no-config` on the command line or setting "
 "`FINDFMT_CONFIG=\"\"` completely suppresses discovery and loading of TOML"
@@ -97,15 +97,15 @@ msgid ""
 "explicit command-line flags continue to apply."
 msgstr ""
 
-#: ../../source/guides/configuration.md:40 5cf5cd16c4e14bf486f092be65b43729
+#: ../../source/guides/configuration.md:40 2cb339ab2087408b8b097dfc99dacedd
 msgid "2. Configuration Inspection"
 msgstr ""
 
-#: ../../source/guides/configuration.md:42 76e914fe3b184d599d8420e9f5598cda
+#: ../../source/guides/configuration.md:42 cc94760e30f84b5c85e6f6648ffffc46
 msgid "To inspect the currently active configuration file and resolved settings:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:48 e44d588dc7d94dcabca9919f84e2e669
+#: ../../source/guides/configuration.md:48 3fcddc33111d4bb1a9301d1a2f54c57e
 msgid ""
 "When custom options are active, `findfmt` outputs the active path and the"
 " effective configuration table, annotating each setting with an inline "
@@ -113,49 +113,49 @@ msgid ""
 "config`, `project config`, `env`, or `cli`):"
 msgstr ""
 
-#: ../../source/guides/configuration.md:62 61e512b5ac264a02951d024e4bf111bd
+#: ../../source/guides/configuration.md:62 1175c82f00124881929e0df3e7098627
 msgid "To view configuration status as part of general system diagnostics:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:68 805d5fceddf04b3cb6fcc4d0b6135f22
+#: ../../source/guides/configuration.md:68 ae973efb450d49948e977b93c6ebbc5d
 msgid ""
 "To generate a self-documenting, annotated reference configuration file "
 "directly from the CLI:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:75 eb1f53f6fac84d5bb1be67177577b880
+#: ../../source/guides/configuration.md:75 ab6d7743eb594f27ae207793f9bb7582
 msgid ""
 "The repository and source distribution also include a practical sample "
 "configuration at `examples/config.toml` and the full annotated reference "
 "template at `examples/config.reference.toml`."
 msgstr ""
 
-#: ../../source/guides/configuration.md:80 d6b508ab4229405482e4ebfdae0e0938
+#: ../../source/guides/configuration.md:80 7b7b0fa5f43a4b4991ef13a559d8140c
 msgid "3. Configuration File Formats"
 msgstr ""
 
-#: ../../source/guides/configuration.md:82 5b852b8fd5b3476a9ad3887f26c0cb96
+#: ../../source/guides/configuration.md:82 48bae0fadb5b415a93e91fe4559bf74a
 msgid ""
 "`findfmt` natively parses configuration using standard TOML. "
 "Configuration can be defined either in a standalone `config.toml` file or"
 " embedded inside a repository's `pyproject.toml`."
 msgstr ""
 
-#: ../../source/guides/configuration.md:85 613a2b4976504f1988280ff8d3b2378c
+#: ../../source/guides/configuration.md:85 5e99d63e60254e8aa744c02ed61de414
 msgid "3.1. Standalone `config.toml`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:87 54aff36ab61f4d968be85e06d84541b8
+#: ../../source/guides/configuration.md:87 2d436981cc574d3aae64ed5b0f319d90
 msgid ""
 "A standalone file can place options at top level or under a "
 "`[tool.findfmt]` table:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:120 03456bc9959545b8a16940c0a3b2495f
+#: ../../source/guides/configuration.md:120 53982fe3a5314f1da0a57ab099ce8a6b
 msgid "3.2. Project Configuration (`.findfmt.toml` and `pyproject.toml`)"
 msgstr ""
 
-#: ../../source/guides/configuration.md:122 40681df26dc2450ca7be5ad8046da3ed
+#: ../../source/guides/configuration.md:122 03a4cb5a977c4c0d82c6d2f66c205859
 msgid ""
 "In repositories managed by modern Python tooling (`uv`, `hatch`, `flit`, "
 "`poetry`), `findfmt` searches upward from the current working directory "
@@ -164,11 +164,11 @@ msgid ""
 "`[tool.findfmt]` table:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:139 c32eba301a984b35a13dc4c3a8f91576
+#: ../../source/guides/configuration.md:139 d9e92d824fdd4afa9b0f1eaec734df86
 msgid "3.3. Environment Variables (`FINDFMT_<KEY>`)"
 msgstr ""
 
-#: ../../source/guides/configuration.md:141 20b675b1ca5d4175b2c4f024603c2f30
+#: ../../source/guides/configuration.md:141 f662c9c53108459d81da023b379c53a2
 msgid ""
 "Every schema key in the reference table below can also be configured via "
 "an uppercase `FINDFMT_<KEY>` environment variable. Environment variables "
@@ -176,66 +176,66 @@ msgid ""
 "flags:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:152 0d2514b29f7946c3b8fe8d0218287bf5
+#: ../../source/guides/configuration.md:152 1a5faf7fa191476b8f604b4a367d0f60
 msgid ""
 "Environment variable values are coerced and validated against the "
 "configuration schema:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:154 f8324a9ab22246b2a09a32dba4c6cac3
+#: ../../source/guides/configuration.md:154 e95ef0be56914797b37d4b43796345bf
 msgid ""
 "**Boolean Values**: Case-insensitive `1`, `true`, `yes`, or `on` "
 "(`true`), and `0`, `false`, `no`, or `off` (`false`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:156 6e843926327a4716a65b3b992f77d922
+#: ../../source/guides/configuration.md:156 22743db7e2ce4279b6546b23d254d57c
 msgid "**Integers**: Non-negative base-10 integers (e.g. `0`, `1`, `100`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:157 c3679d23e33848ccbfad1ecae3e61d38
+#: ../../source/guides/configuration.md:157 be10eaf2a16f4aff852ad08a6d59329b
 msgid ""
 "**String Lists**: Comma-separated items (e.g. `python,shell`) or TOML "
 "array syntax (e.g. `[\"python\", \"shell\"]`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:159 a4056812c2124c32927298689a3e3806
+#: ../../source/guides/configuration.md:159 48041ba3c7164e89b21c0d06938f24a5
 msgid ""
 "**Empty Values**: Setting `FINDFMT_<KEY>=\"\"` is treated as unset and "
 "ignored."
 msgstr ""
 
-#: ../../source/guides/configuration.md:160 771cedcea35f4074b0838134ec056689
+#: ../../source/guides/configuration.md:160 1c19fc4f5f2f469fb306f9428c0659fa
 msgid ""
 "**Validation**: Unrecognized `FINDFMT_*` keys (other than "
 "`FINDFMT_CONFIG`, `FINDFMT_CONTAINER_TESTS`, and `FINDFMT_NO_EXTENSIONS`)"
 " or invalid values exit with code `2` and a descriptive error message."
 msgstr ""
 
-#: ../../source/guides/configuration.md:165 13f1219e44194bad804afda32ca078dd
+#: ../../source/guides/configuration.md:165 a31344739cd944d38dbc9dad9b8359b4
 msgid "4. Configuration Schema Reference"
 msgstr ""
 
-#: ../../source/guides/configuration.md:167 315cb60d2c9a4b40a9ecfe56dcf383aa
+#: ../../source/guides/configuration.md:167 81dd59eda689412581f6b80b65245d7d
 msgid "Setting"
 msgstr ""
 
-#: ../../source/guides/configuration.md:167 8879f85ed5c54ce5ac46170b3d3bb520
+#: ../../source/guides/configuration.md:167 313960da577c40aabc92cc23592e91a9
 msgid "Type"
 msgstr ""
 
-#: ../../source/guides/configuration.md:167 81f14bea203746709416def65a835ec3
+#: ../../source/guides/configuration.md:167 1287eabab5e54b1087bc2b52468483f8
 msgid "CLI Equivalent"
 msgstr ""
 
-#: ../../source/guides/configuration.md:167 3f0729ad2962486490970e75a11234ef
+#: ../../source/guides/configuration.md:167 c635e8678aa445d79edc3af2db867b61
 msgid "Description"
 msgstr ""
 
-#: ../../source/guides/configuration.md:167 52cdd6c4d4c9454b89e218ec3985e6ad
+#: ../../source/guides/configuration.md:167 0897256d66af421fa539c4f43b197d8c
 msgid "Default"
 msgstr ""
 
-#: ../../source/guides/configuration.md:167 ef1952edca8344d9b50e969bbb4e95fb
+#: ../../source/guides/configuration.md:167 f29741c29c5644b9a00f9a557f1e3e5e
 msgid "`format`"
 msgstr ""
 
@@ -244,43 +244,43 @@ msgstr ""
 #: ../../source/guides/configuration.md:171
 #: ../../source/guides/configuration.md:175
 #: ../../source/guides/configuration.md:183
-#: ../../source/guides/configuration.md:188
-#: ../../source/guides/configuration.md:203
-#: ../../source/guides/configuration.md:221
-#: ../../source/guides/configuration.md:227
-#: ../../source/guides/configuration.md:228
-#: ../../source/guides/configuration.md:229 0cdd15481d0842e0a74b4a7d6f8dcb3d
-#: 2c26863342be49878f9bc84919b95c51 3dc3d37e8fd74d8ebc1a5a2c5ae20131
-#: 4b4e4c86751f448293446ada21dadb6d 59b714c066ea42a79b89e3b9b87ace1b
-#: 8032f130a4c74e1e8cc9931f19fc3c43 9485e1b154c84b188cd9e1c21c46093b
-#: c8021895753147cf986469136253852c dded7cefaa0e46f88df8d7ac25a7272b
-#: eb117b9669004690a71b46a1da71149d f42cc1dd930944b0a022ad06eb2df901
+#: ../../source/guides/configuration.md:190
+#: ../../source/guides/configuration.md:205
+#: ../../source/guides/configuration.md:223
+#: ../../source/guides/configuration.md:229
+#: ../../source/guides/configuration.md:230
+#: ../../source/guides/configuration.md:231 2b18da7ae80b439b9e5fe8017cf66059
+#: 302d0d0f24754f24ab4e1429e2219fff 4960797469054a588c94e72c0e8c18de
+#: 5afa84c41810431f8cd9bcdf153c28a5 5e06eb6bb7394a51803ce015c8256b6b
+#: 5fae7922858348f48be822cc03ea7675 aa81abcff0774ca4adf31e832b82919c
+#: ae1da814f05f4044a6427cc298f0c5f5 daf5fda7157745529b364cec584037bb
+#: dc59760bc5284720afa139be63472cc6 e0d19fe692db43c5be421cf0ace2ff95
 msgid "string"
 msgstr ""
 
-#: ../../source/guides/configuration.md:169 bce14b945aa647e4a330af8d81a8c7ac
+#: ../../source/guides/configuration.md:169 011728244c474b8ab3833c286797d772
 msgid "`-f, --format`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:169 0e1deba86ca144efbcbb01e0e6ccef72
+#: ../../source/guides/configuration.md:169 e1459f31053c4fd7ad1b2dc19105ac36
 msgid ""
 "Output serialization format (`text`, `table`, `tree`, `json`, `yaml`, "
 "`csv`, `tsv`, `xml`, `html`, `markdown`, `rst`, `jsonl`, `csv-table`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:169 33a8777ed2ce4aa5a2c777398c228931
+#: ../../source/guides/configuration.md:169 c511af61d1df42cfa63f8d41fccfa8d7
 msgid "`\"text\"`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:169 5ec2a6d87fac451c8c4c02f591e074a5
+#: ../../source/guides/configuration.md:169 ba6a31b416024c7a8ea8320ecb30b308
 msgid "`html`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:170 4437292446364b71841053015ab3b2e0
+#: ../../source/guides/configuration.md:170 ba0a63ac34604b5db502f713f5afff30
 msgid "`-H, --html`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:170 12b5afa2f9474189af54dabcde28438c
+#: ../../source/guides/configuration.md:170 2dfe720cfd154c22b97a8038dddfc65f
 msgid "Render output as an HTML5 document with hyperlinks prefixed by `BASEHREF`."
 msgstr ""
 
@@ -288,33 +288,33 @@ msgstr ""
 #: ../../source/guides/configuration.md:171
 #: ../../source/guides/configuration.md:175
 #: ../../source/guides/configuration.md:183
-#: ../../source/guides/configuration.md:196
-#: ../../source/guides/configuration.md:197
-#: ../../source/guides/configuration.md:203
-#: ../../source/guides/configuration.md:221
-#: ../../source/guides/configuration.md:228
-#: ../../source/guides/configuration.md:229 0911491ad318400ab79391dc4258918d
-#: 0b007f4373d14580a84488697c1432a0 0f85bc99124648a1bd99a0346cfd80b0
-#: 1d7740a41dbb4ad2b12122927a3db3eb 44ff45643b4a4b12b3565db91acda532
-#: 6ee70857a16c480dabe73a9dffe96c96 98c004d8590247a08dfd821a8cb5b23d
-#: 9ed47e21c50f40b699ccac77f37b9752 daaaaa4decc942768afc7388b296c3f2
-#: e4e1360f3b9b4318a843b0e6046df3e4
+#: ../../source/guides/configuration.md:198
+#: ../../source/guides/configuration.md:199
+#: ../../source/guides/configuration.md:205
+#: ../../source/guides/configuration.md:223
+#: ../../source/guides/configuration.md:230
+#: ../../source/guides/configuration.md:231 26c53f61ff3f48fdb218c04b0ba20c60
+#: 687d23f0129f4d41a9e1c88edce1cd88 a484e2580da04fe39aa8b879ba1a4977
+#: a4b0e17734f4449eb2f73bd6f166b365 ae69769ac7a8487b83711b14b0910499
+#: af24666348e34ebeb57ae1b97aa39a98 b8917cdb6e4d4f2c9f82e6eb6a8552b6
+#: b943212c2cb842aa8e035da8354e8a1c c84a0d959dff4dd9a25b6cfbe7eb094c
+#: e47ec734c211450eab7865ea92627629
 msgid "`None`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:170 b23529d7536243419b38351f6e7f85ff
+#: ../../source/guides/configuration.md:170 8e6cc4a6aa88470c82666f4f8c9c4d65
 msgid "`title`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:171 613e23e5bfd74d529f5dfcf952f5e1e2
+#: ../../source/guides/configuration.md:171 3220cf8a9f044a1d900efa6309da3e2a
 msgid "`-T, --title`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:171 d2ab4c4b89d54e05b505a26970101d27
+#: ../../source/guides/configuration.md:171 a48e7c5e54a041d49576690f25a329bc
 msgid "Document `<title>` and `<h1>` heading for HTML output."
 msgstr ""
 
-#: ../../source/guides/configuration.md:171 c1fa605346994203baa7a4ca4afaac71
+#: ../../source/guides/configuration.md:171 699e6064467146a096d9f38649369d95
 msgid "`no_links`"
 msgstr ""
 
@@ -326,19 +326,17 @@ msgstr ""
 #: ../../source/guides/configuration.md:178
 #: ../../source/guides/configuration.md:181
 #: ../../source/guides/configuration.md:182
-#: ../../source/guides/configuration.md:186
-#: ../../source/guides/configuration.md:189
-#: ../../source/guides/configuration.md:190
+#: ../../source/guides/configuration.md:188
 #: ../../source/guides/configuration.md:191
 #: ../../source/guides/configuration.md:192
 #: ../../source/guides/configuration.md:193
 #: ../../source/guides/configuration.md:194
 #: ../../source/guides/configuration.md:195
-#: ../../source/guides/configuration.md:198
-#: ../../source/guides/configuration.md:201
-#: ../../source/guides/configuration.md:202
+#: ../../source/guides/configuration.md:196
+#: ../../source/guides/configuration.md:197
+#: ../../source/guides/configuration.md:200
+#: ../../source/guides/configuration.md:203
 #: ../../source/guides/configuration.md:204
-#: ../../source/guides/configuration.md:205
 #: ../../source/guides/configuration.md:206
 #: ../../source/guides/configuration.md:207
 #: ../../source/guides/configuration.md:208
@@ -354,39 +352,41 @@ msgstr ""
 #: ../../source/guides/configuration.md:218
 #: ../../source/guides/configuration.md:219
 #: ../../source/guides/configuration.md:220
+#: ../../source/guides/configuration.md:221
 #: ../../source/guides/configuration.md:222
-#: ../../source/guides/configuration.md:223
 #: ../../source/guides/configuration.md:224
 #: ../../source/guides/configuration.md:225
-#: ../../source/guides/configuration.md:226 0655f20e580042588912b6e46cec1937
-#: 0947e3f7a5694c2f9807ce85f7d6fbe9 177cbfddc25b468780cb12dd8ce39426
-#: 1a342fcef22947508a5a0012168acf80 24efd7034e1b4b97b2b0418ada54bc1e
-#: 27f5697359ae4962a210818f9a06c2ef 447b713c077e4253a156eb4c0d9ebbcb
-#: 5258be23a59741c19f9dbdebf848485c 533c5b3645de4abd89c0551b9aa5eda2
-#: 55568bc92c304a14b4abd30d516b49ae 569032b403b74f628865cc305cab9e7f
-#: 61fbd05e46894ed69b6bb5a4ecf208e6 63cd28b8fedf4c18b3c47bb06d65b816
-#: 652339f2f0fc4c89934b18755e159a46 672f683c653b408ab2c452544e4d3291
-#: 6cfa4eb5be43493286e079a2dfe2e0dc 7432f29ebac940b08dc8e277c4684f92
-#: 79ab580d17b641329b3f317a7c3e8447 8439d87626694c3d8311bc086534b25a
-#: 9816670da3d74d7baacda4308fac0dc2 9e9c0164abba49d8ad7122174096a6ff
-#: b5c3798562a74c73a2656bcd9cf06eb6 b7e14b80c7504d359efe88c5be9ee81b
-#: b9fb0f1b25b74921a55ad738188a17d6 bcc449c86ab34b02a53439d1d8673261
-#: be2ca7d7ad444832a6d252f0ac35fe13 c237afadd769462db863fde9e1ed13f1
-#: c83023ab60aa43179a3e770258fdbb94 ce262322bdf64e2dbda7da39499c77b5
-#: da56d683cba64399a83814df0f9b9761 df2644dfe92342689f2307b1a0c20187
-#: dfb1b0f773dc4d428992a21ab6c8253f e0f18c5a77194fd5b59197760360eb7a
-#: e22dde453bf84a78b305a9c1d96403e9 e5d450a47057401bb566aca44ebd706f
-#: e89cc9662d67436db49d14a1c497c654 ea0d99201f3c466e9f059e8337b50959
-#: f4fd402098a64e92a4cf3bcc4348f344 f93649feb9034304821534cb2afe8117
-#: f97f08e4119f4dbdb45bcc328fcd8c2d ff28dcad4c334b40a9cbc5d8e9b249e3
+#: ../../source/guides/configuration.md:226
+#: ../../source/guides/configuration.md:227
+#: ../../source/guides/configuration.md:228 07f88a41a73b4d5e857067cc07ad5ae8
+#: 172a714d5c7d479fb3033342a954ebae 19f7f1dda7c84cc08fc0ffa6f548bab3
+#: 1a441deb85fd41a1897d1a41033c9196 1df59be4aaae4eea8bf295166f5e9c03
+#: 26b81df8c98e4347829cadd4f56c3ebf 2f63a571098d4130a0ba322851156729
+#: 2f98398ec4f144e68bde11ebc4131644 3bd759e45382457ab44316256b3fe16d
+#: 4677493cc6304c27913e6032e3c3ff5c 46dcb1e5d1284ab2ab0505da4333284b
+#: 4af7faf0b56e47b09d7085253fc2b0be 51a0ed28f6e44460bfd54d5bc69710f1
+#: 56de9227f1fe4a57ac4ce6862f5d8d60 58567f2c874c43eaa11c99633f2a1981
+#: 6065a79249d34cbea12b4321c2b82c2a 608fea985b874fae92e97ce9cc93582c
+#: 62c82b54bd3a4af8aff06fde2d06ac5a 6434898d705c4080baa3a8416dda4ef2
+#: 79b9e31b516142e39e895744fc286a0b 7c6375fa17004ddcb4fae568e305c2b7
+#: 836849cd30ae44e9a55db3b2e1461448 891dae2254d3438093670e6d245c8dca
+#: 923616a3cf6e4e8b8e9417baba727d32 a62b7ac027d147b588239e96b4fce71b
+#: a99f40edaccf4f74ac80e74ca1f74933 ac2b3997f95b47dd9c469580054c4c46
+#: b8acb48759c343f89cc93974b4ac4a65 c1f79b1c73cd4b8eac61d23f9e7f9f0e
+#: c7ac13e28a8d44368d7889b224c1b1ff c9bd1152d4c74adfa8b9d3047678430e
+#: db6821e153c54e2e9642e27f40ebfa5d dbbce592af6c4635b90876cce8a94041
+#: de2adf4ea99940b9bb552a00bcbe29f1 e404bb0d6a5d4258a9b0a76f1b6efb1f
+#: e567b2aa741348dab51db6c918ea26f9 e85fd16aaf7f4f19856264b08f65c8bd
+#: f68bd03ae32e4798bd93b97ac4383049 f725337c90f841648e39db277599442e
+#: fdbea8a7d75a4fc5a3c4871643e9ef78 fea8a2a8ae8246b2913fd997fdf2408d
 msgid "bool"
 msgstr ""
 
-#: ../../source/guides/configuration.md:172 8a40b011a460428397662f046f161bf2
+#: ../../source/guides/configuration.md:172 d69cef55925541a186b9c5a87189f692
 msgid "`--nolinks / --no-nolinks`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:172 e2e6e2295b634bb3a5e1d24978c8d302
+#: ../../source/guides/configuration.md:172 1b7e31b215184aa3a477458c7d3c7c09
 msgid "Suppress hyperlink anchors in HTML output, rendering plain text paths."
 msgstr ""
 
@@ -397,19 +397,17 @@ msgstr ""
 #: ../../source/guides/configuration.md:177
 #: ../../source/guides/configuration.md:178
 #: ../../source/guides/configuration.md:181
-#: ../../source/guides/configuration.md:186
-#: ../../source/guides/configuration.md:189
-#: ../../source/guides/configuration.md:190
+#: ../../source/guides/configuration.md:188
 #: ../../source/guides/configuration.md:191
 #: ../../source/guides/configuration.md:192
 #: ../../source/guides/configuration.md:193
 #: ../../source/guides/configuration.md:194
 #: ../../source/guides/configuration.md:195
-#: ../../source/guides/configuration.md:198
-#: ../../source/guides/configuration.md:201
-#: ../../source/guides/configuration.md:202
+#: ../../source/guides/configuration.md:196
+#: ../../source/guides/configuration.md:197
+#: ../../source/guides/configuration.md:200
+#: ../../source/guides/configuration.md:203
 #: ../../source/guides/configuration.md:204
-#: ../../source/guides/configuration.md:205
 #: ../../source/guides/configuration.md:206
 #: ../../source/guides/configuration.md:207
 #: ../../source/guides/configuration.md:208
@@ -425,254 +423,292 @@ msgstr ""
 #: ../../source/guides/configuration.md:218
 #: ../../source/guides/configuration.md:219
 #: ../../source/guides/configuration.md:220
+#: ../../source/guides/configuration.md:221
 #: ../../source/guides/configuration.md:222
-#: ../../source/guides/configuration.md:223
 #: ../../source/guides/configuration.md:224
 #: ../../source/guides/configuration.md:225
-#: ../../source/guides/configuration.md:226 00de372fc036446c9bf0822fcd7e29f1
-#: 0ada069c58c6440795a4e8241dbcd6fa 0b47fa75eba64100bea058f33e2e6eee
-#: 12af9223111844bf88e85a36a4d982f7 169419f8945443e9ae591d6ff0e49ec3
-#: 189e49b5fb954c909da0c3e7c645aaae 1c531b7417b740a98b292484180e36f2
-#: 2562f10cc455423287802c44693817d2 2586777dc54c4259914f3f1a0092683a
-#: 2706dbcd9400452eade1a53b78a9abd5 2864119a41e24a6b9a9a6984b020ff72
-#: 328eb424736548e3af1d55c2ffdbee6a 3cd49050658a4e39af4f006bb8c8b45b
-#: 3cec038af38d48ba9e3fc6a1179eb4dc 3ea149d4cc394e8cb3ae983259cb896a
-#: 52fc98c7b3944df996c12f64e77a71ca 5d0c580d91144bd280a084809acf8b89
-#: 64987d3524454820b8778160c9b7e15e 6a86c73aa2224b3e83cda17d776c05ec
-#: 6cea9a90daad45f9b4d5c0da2d0fd1b0 78588a2d5bfd4984ad9614552dd38dbb
-#: 82b25c84ee5547199b75e95afa0ea712 849d984046d64a54a74af11cd3e05970
-#: 84aa0e1fdddc48f1aaa23ad37b94e4c6 858d920c780448d1807c20cb5c41c8e7
-#: 98b646ace5a14190805a450a9a33c373 9c3eedff7f7e42c3af3c143721c6f6f4
-#: 9f0653e8303a45edbd0bb46a11290eb0 a3d1015539ff44898a5022cf0aaf4e82
-#: a98074dce7884c218de300683e95ecaf b33676a935d74ce48c454c8d345f2942
-#: b8fff2689f4845ab9110535fa919173d bce9badf60ed4d49932c3214d85835db
-#: cc4774fb34114d9982d24478dace07f5 d7b8b95942124d71971d8fc138a3b78c
-#: e46c5864435048f6a64f1998c774f4c1 e9545d49c91c4c4999713f8685451ed3
-#: efb99043c90e4ca2b379671c51102afb f160129548d24c9e8d9cc7aed7e0c314
-#: fc973c28713446e9b5bf3caf476afd9e
+#: ../../source/guides/configuration.md:226
+#: ../../source/guides/configuration.md:227
+#: ../../source/guides/configuration.md:228 01ed65b8d32948578e234b762a1eb669
+#: 0575105b5846436eb779ed5b4c80404f 0602106e7c684145ac5701c3eeebbb4f
+#: 06634afbe6be4678b6a37e0092abd95e 071fb38f819a4e38a2ca449e84b78108
+#: 0ed2d385753e430397d7eb0afac2181b 1a981148134f438bafda36220f0db9ff
+#: 1f14ef97017a4d9ba05dcc0f22d04fde 2128d9d7544a4f5ebe424c45d1f46a73
+#: 2951ba18f2f64dbfb1c97f650d488b78 2b034e51ead04885ad22af0dadeb5b44
+#: 37db34743912404680685e49c14482a3 3ba66ea2d4244403beb89f0c3f465a34
+#: 41241bc7d5544c50a3561840c7fe8cae 47eb805b4d704b21b2e3403c11516f14
+#: 48d27e738c034f77bcdb57a5d2008b16 4fca5d61fd64493da2af1cfaefbbbe8b
+#: 55c0d19f5c074c70a0fe591861714877 56e8b7125ace4ac0bebbe892b94242a7
+#: 5b1a27c7baf34ea6b5c88909db63efd7 5b6b6eb05ae24e65a85286a23419bea4
+#: 5b97bdc1eeee4ed2b9a692fd3eb18023 71bdbd9734484b33aea2f88f2a21c915
+#: 79f9a9dd0ec240ec87b09ff9f4e45073 818b18115335424fbc7c0cfc37db74b0
+#: 82dda30f65804d94a163886c43f68b8e 849aa9a76338415083b2ba204c4e0cf4
+#: 87e284e88b094b429c9f8c6b9d79bf60 8b773deb0d2142d481f806fc6fc92873
+#: 9599a9a43a574d96a3c104b19396f63d a060dd4009414a83a085a069c40b140d
+#: a9cce32bba434b5e93811a0540a2a575 b13bb370c74c470998bbd6bbf99fc6f9
+#: bd072d2385a746318e132e37c06214c4 c206fdd9764c46e0856e56cd2e7e3f8c
+#: ddba5363d1a9417b8a5448dd05f0ef74 e535257213e047289ad7f4a0f22ee40b
+#: f0cd33bfe2534fe5a92bbc89a1d33c9b fd3bf383edda4549a938a44f318930d2
+#: fff438b021014c92a9cd638ed5fb819b
 msgid "`false`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:172 dd1373111980431285f8ea3a72679b16
+#: ../../source/guides/configuration.md:172 ead49fd20aa044698f1aefa383a59e16
 msgid "`csv_safe`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:173 d0eec29fd69c4aef95401dddc0628fbd
+#: ../../source/guides/configuration.md:173 186b4ee230d042a2aaee60882e43e15d
 msgid "`--csv-safe / --no-csv-safe`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:173 41b556583a06446f98b83b9591c3a205
+#: ../../source/guides/configuration.md:173 5718871c4e494b07b5af301a076f6a14
 msgid ""
 "Prefix formula triggers in CSV/TSV cells with single quote to prevent "
 "spreadsheet formula injection."
 msgstr ""
 
-#: ../../source/guides/configuration.md:173 5046b409222940b88b8605a74445d3de
+#: ../../source/guides/configuration.md:173 600fba00f814467194fbec607d6f009f
 msgid "`allow_outside_root`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:174 c76a760c65a546629a2f6f57525cf89b
+#: ../../source/guides/configuration.md:174 6efe9658620b46418426b9afd8687f75
 msgid "`--allow-outside-root / --no-allow-outside-root`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:174 ec78bb65dff848ce9595452f08dd58fa
+#: ../../source/guides/configuration.md:174 46918226559443febc79d1fae286d843
 msgid ""
 "Allow `--from-file` paths that resolve outside the traversal root "
 "directory."
 msgstr ""
 
-#: ../../source/guides/configuration.md:174 e0cad8979efc4892b76e3e3921d2221c
+#: ../../source/guides/configuration.md:174 6a4121ce0d0d4a2d8ab20a88cb75d2bd
 msgid "`table_style`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:175 56a6d79165dc4a6bab385b78c4a32101
+#: ../../source/guides/configuration.md:175 6126c66e38a34e7881353ab5e26096b5
 msgid "`--table-style`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:175 3be0c9de9ee945008b2a3e5d7e80a117
+#: ../../source/guides/configuration.md:175 90028c207ce04c0a82b1e8205865a404
 msgid "Table border style (`rounded`, `grid`, `ascii`, `minimal`, etc.)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:175 6b3a6571b1dd4b69b4df64453d6b52fc
+#: ../../source/guides/configuration.md:175 66347c7cc4c940be9b8444a34a5dea90
 msgid "`no_indent`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:176 fc11b2236466456d9a39688e4a552bff
+#: ../../source/guides/configuration.md:176 89d0168c0f54472eb8c52c5e19e1fa8d
 msgid "`-i, --no-indent / --indent`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:176 eeb40e39a4ec4905996abeca525a0665
+#: ../../source/guides/configuration.md:176 1a8cc0c5f2f941a099b221f8dc0d572e
 msgid ""
 "Omit branch indentation lines in tree format and strip extraneous "
 "whitespace in structured formats."
 msgstr ""
 
-#: ../../source/guides/configuration.md:176 074b4f6d73184ac895fabceb0727a701
+#: ../../source/guides/configuration.md:176 e967af90ac304d479b8b5c0f9a51b729
 msgid "`ansi_lines`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:177 911cfb33eb0a4ab8b4d31abe263986ad
+#: ../../source/guides/configuration.md:177 d0055b72df8f443d922008ec5c2c4e5c
 msgid "`-A, --ansi-lines / --no-ansi-lines`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:177 864e4308c66b4fdcbd24deb347a2f2a2
+#: ../../source/guides/configuration.md:177 161a1555fcba4f189a8cc5316aee5421
 msgid "Use ANSI/VT100 line drawing escapes for tree indentation lines."
 msgstr ""
 
-#: ../../source/guides/configuration.md:177 52065cd593c947c1bdea0f6112d8a55c
+#: ../../source/guides/configuration.md:177 337bb01555204b80b95c9f1e554cfa3d
 msgid "`cp437`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:178 08ef9c609dd14ed1aa72cbb7aee158fa
+#: ../../source/guides/configuration.md:178 37f822a632d142d9ad635894a9fbd7fe
 msgid "`-S, --cp437 / --no-cp437`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:178 0e99391e81fd46e684cf475e4c39e05f
+#: ../../source/guides/configuration.md:178 4cfb93a0fbe84d20a89cb4c96040a4f1
 msgid "Use CP437 console graphics characters for tree indentation lines."
 msgstr ""
 
-#: ../../source/guides/configuration.md:178 d9d807863fe74e9b93c06a87362e8cb1
+#: ../../source/guides/configuration.md:178 2c832498782245848b9703c9c217d250
 msgid "`color`"
 msgstr ""
 
 #: ../../source/guides/configuration.md:179
-#: ../../source/guides/configuration.md:180 303dad0c42074be3bc958880b108c444
-#: bc4452a80b724bab9e3cb3b586198ba1
+#: ../../source/guides/configuration.md:180 3467cb3397a84b449914ea80beae1670
+#: 57067d04c365487faf562ebd29cd6ca8
 msgid "string / bool"
 msgstr ""
 
-#: ../../source/guides/configuration.md:179 0537361c011049f39148cc8c26bdf8fc
+#: ../../source/guides/configuration.md:179 03065b74743a4fb987671e4dab6d1af9
 msgid "`-C / -n`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:179 a10b41b9652a454f85b8e914e5c78b38
+#: ../../source/guides/configuration.md:179 c25757c251b343aca29f5b6c599f2558
 msgid "Color policy: `\"auto\"`, `\"always\"`, `\"never\"`, or boolean."
 msgstr ""
 
 #: ../../source/guides/configuration.md:179
-#: ../../source/guides/configuration.md:180 0d1333875a854072b0db6ea68beb2854
-#: dcf37d8a76064e3faf1255d5498c52cf
+#: ../../source/guides/configuration.md:180 02c731c7899f45f78d2fd732a66c9e0b
+#: 6830e53232af472d999124d961812bd3
 msgid "`\"auto\"`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:179 4bd5d5623f97436b90be6fc694c56940
+#: ../../source/guides/configuration.md:179 b03c1a95c002411aae52b7aff92a1fb9
 msgid "`pager`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:180 89444c1a7fcd4cdbb420f57aac7790ad
+#: ../../source/guides/configuration.md:180 dc2af71539ac4b54b213f103bd00f3a7
 msgid "`--pager / --no-pager`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:180 f28a9449a7754dee9fcacb30c14faa49
+#: ../../source/guides/configuration.md:180 54cc719a19a14e00a3510972eeb4de9a
 msgid "Terminal paging policy: `\"auto\"`, `\"always\"`, `\"never\"`, or boolean."
 msgstr ""
 
-#: ../../source/guides/configuration.md:180 36d9c9891b414ab2a6eb8c4945b5b0b4
+#: ../../source/guides/configuration.md:180 79db0829861f4b58a442aa181a58470c
 msgid "`hidden`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:181 58302cb891fb4153b927b3a10c16b596
+#: ../../source/guides/configuration.md:181 4ed774eb23a846e79b95f74e09f8fff5
 msgid "`-a, --all / --no-all`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:181 90abc81755244a41a1f250bf3fd81bf1
+#: ../../source/guides/configuration.md:181 16b9d837560f46ae88669d6386ce4a1d
 msgid "Include dotfiles and hidden directories in traversal."
 msgstr ""
 
-#: ../../source/guides/configuration.md:181 ce5085dc51fe4f1f90ac8277c94e2447
+#: ../../source/guides/configuration.md:181 21060545af87487a9199e241595a2ed4
 msgid "`ignore`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:182 3d30ff51f6074df28c89143dc63f3ac4
+#: ../../source/guides/configuration.md:182 99b81bb49dfd41adb6295407c16d0512
 msgid "`--no-ignore / --ignore`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:182 b281362b598f4bc59524cb57f1d9126a
+#: ../../source/guides/configuration.md:182 0d853f05ca804d68a52e20c77d9b62c5
 msgid ""
 "Respect `.gitignore` and global gitignore rules (`true` to honor, `false`"
 " to disable)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:182 eb531528810e424384b36ecd2e662d44
+#: ../../source/guides/configuration.md:182 27f26ae9f1b342639549999a2b1070ee
 msgid "`true`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:182 0e0dfd71549d430298f0b76a95cf6002
+#: ../../source/guides/configuration.md:182 e26829441f724fd6851e9c7629d6926a
 msgid "`gitignore_file`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:183 423de1044ec74b15aad9bd3acfe71318
+#: ../../source/guides/configuration.md:183 749caf1242a84189a295bb9cd999fc58
 msgid "`--gitignore-file`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:183 d72d094985b241f8be3fb24bcee8fd6d
+#: ../../source/guides/configuration.md:183 bc80dce15fb047f88d32649a38738cd4
 msgid "External `.gitignore` file path applied across the traversal scope."
 msgstr ""
 
-#: ../../source/guides/configuration.md:183 1bd50d8adbf54bd98028ee255010e403
-msgid "`tags`"
+#: ../../source/guides/configuration.md:183 337cf9b1822c48b48c006a9ad6e04e40
+msgid "`ignore_types`"
 msgstr ""
 
 #: ../../source/guides/configuration.md:184
 #: ../../source/guides/configuration.md:185
+#: ../../source/guides/configuration.md:186
 #: ../../source/guides/configuration.md:187
-#: ../../source/guides/configuration.md:199
-#: ../../source/guides/configuration.md:200 5632fb0432c245a6a070ca9b0795a11c
-#: 6060e4f3f24a444abcd708076929be68 95b2d56099754e788c35a19475adc5eb
-#: aaa86d62a2c74e96bd8e9e03ef56122b e32740aacf6c496e9b5c3f0986d74f70
+#: ../../source/guides/configuration.md:189
+#: ../../source/guides/configuration.md:201
+#: ../../source/guides/configuration.md:202 10949a3d7ec544de9185b2f2d529e90d
+#: 386fa487a24c4a6aa13285a18b1aa03a 4ca6bb3a33114103a0fba0f89423cba3
+#: 6b7abf87615e4be5b729bac2e4431cf0 8a211db39b3b43beb38ca956b57d4dd7
+#: c514d6e298df4f87bfc4cacfc3aaea63 ea439b7af6f34bfa85fe1fb0d4f702c0
 msgid "list[str] / str"
 msgstr ""
 
-#: ../../source/guides/configuration.md:184 5b72cf4cb29946158088052f9e12864c
-msgid "`-t, --tag`"
+#: ../../source/guides/configuration.md:184 5ba39898c1374f409851754ca54a430b
+msgid "`--ignore-type`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:184 4c6ec21102eb4c8888743ea0fd7a68ff
-msgid "Default tag inclusions."
+#: ../../source/guides/configuration.md:184 2d9b111915e44cb7898837d9ad801c63
+msgid ""
+"`IgnoreSource` presets (`\"gitignore\"`, `\"docker\"`, `\"eslint\"`, "
+"`\"prettier\"`, `\"npm\"`, `\"stylelint\"`, `\"helm\"`, `\"terraform\"`, "
+"`\"cf\"`, or custom; `npm` also enforces `package.json` `files`; alias "
+"`ignore_type`)."
 msgstr ""
 
 #: ../../source/guides/configuration.md:184
 #: ../../source/guides/configuration.md:185
-#: ../../source/guides/configuration.md:199
-#: ../../source/guides/configuration.md:200 4cf1acd633cb4ae29afb0b425474db39
-#: 7ac794781c6844e0a698f4397a95ae41 7e459d06828c47ee829b464face5a5ed
-#: b466a30a7474489dad3444d98b922e0a
+#: ../../source/guides/configuration.md:186
+#: ../../source/guides/configuration.md:187
+#: ../../source/guides/configuration.md:201
+#: ../../source/guides/configuration.md:202 53530d78dd654fb582036667046342c2
+#: 6daf4fb5b1ce448ab251a417e47292b0 9a47e7ebad0f4689910f509a87af382a
+#: af1d30d9c1fe4193b9004d8a22eb39ed dd27cc64240344a59aeedf94dfc2a39a
+#: fc19816852d64432bb1c6fb9534a11ec
 msgid "`[]`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:184 4850d051a9ec4410a708c6934c5e9a32
+#: ../../source/guides/configuration.md:184 e55b8248ad4345989c07a0610cd48fbe
+msgid "`ignore_files`"
+msgstr ""
+
+#: ../../source/guides/configuration.md:185 854d2c0954f9449192782773ab3be6cd
+msgid "`--ignore-file`"
+msgstr ""
+
+#: ../../source/guides/configuration.md:185 02710602647a4d5bbc4e907ca155860c
+msgid ""
+"External ignore file paths applied across the traversal scope "
+"(repeatable, additive with `gitignore_file`; alias `ignore_file`)."
+msgstr ""
+
+#: ../../source/guides/configuration.md:185 336f4ad61af34e10b43f1012fea3a813
+msgid "`tags`"
+msgstr ""
+
+#: ../../source/guides/configuration.md:186 9460fe7b59884fa28fec381a5f5d905c
+msgid "`-t, --tag`"
+msgstr ""
+
+#: ../../source/guides/configuration.md:186 766f81a0207b4f78bb1a41703c8353fd
+msgid "Default tag inclusions."
+msgstr ""
+
+#: ../../source/guides/configuration.md:186 2438a3e34c8a4a358c8c9257e068e095
 msgid "`exclude_tags`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:185 7d4e37d0965e4fec848234c77b59a2d9
+#: ../../source/guides/configuration.md:187 eaad48af7ff947269f9d6a5e9bb1c1db
 msgid "`-e, --exclude-tag`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:185 1054112ea92f421faea6f595045ba7d3
+#: ../../source/guides/configuration.md:187 9940cdf219d744a2a5e23edfef06206e
 msgid "Default tag exclusions."
 msgstr ""
 
-#: ../../source/guides/configuration.md:185 ee1499c0aa824c8887b44d4ea8daeb05
+#: ../../source/guides/configuration.md:187 c48c57dbfb9148f7a7a0c634eca9d4b0
 msgid "`all_tags`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:186 e4b6e4472469445bb3ae51a5490bdde9
+#: ../../source/guides/configuration.md:188 8f80899395744bc283b35e4dc0540b84
 msgid "`--all-tags`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:186 e5cf36ed661846f98bd6ebeb32658921
+#: ../../source/guides/configuration.md:188 2357c5efda0544c5b99b578a3e83d85a
 msgid "Require all specified tags to match rather than any tag."
 msgstr ""
 
-#: ../../source/guides/configuration.md:186 57c3ec4ab3bc4a6e904fbd344fc7dd12
+#: ../../source/guides/configuration.md:188 8aeb659e0924488da1793a78c5440077
 msgid "`classifier`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:187 5693ea0c54494fc9b12037d1953b5da8
+#: ../../source/guides/configuration.md:189 bcb2d5b55dc94e8da1d0117cf19e2e50
 msgid "`--classifier`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:187 b6652bb2cf894772aa7e38e95be12686
+#: ../../source/guides/configuration.md:189 2b684b4452b54a4f9c6905a89ec34f2d
 msgid ""
 "Classification backend or ordered priority chain (`\"identify\"`, "
 "`\"mime_guess\"`, `\"infer\"`, `\"mimetype_detector\"`, "
@@ -681,533 +717,533 @@ msgid ""
 "\"identify\"]`; alias `classifiers`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:187 9676354e970d49abb2e4e4f8d43ef611
+#: ../../source/guides/configuration.md:189 ae097e6f60eb47ccac52d4bbc061a08a
 msgid "`[\"identify\"]`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:187 304d0180a96c496f9d0b33f103a00d84
+#: ../../source/guides/configuration.md:189 398d8f0c9d3f46f791f1a2d34ce81727
 msgid "`sort`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:188 383fa8cb722d40fd9ea556c10fc2f99d
+#: ../../source/guides/configuration.md:190 cf15762e17ee410b9b80c7d26e58013b
 msgid "`--sort`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:188 e4882e4fc03646ffb8d773d9c8e58da0
+#: ../../source/guides/configuration.md:190 989161e0af3a44ceb929e7825219478d
 msgid "Sort key criterion (`name`, `size`, `mtime`, `ctime`, `version`, `none`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:188 71d5ac80a1324ca097172e046473eff5
+#: ../../source/guides/configuration.md:190 dd208fc5c0e04148a33b39ea2d8212c8
 msgid "`\"name\"`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:188 7c0422e0923748ec9b35bb8fa93e0f23
+#: ../../source/guides/configuration.md:190 97b248aa13524c489f3136c60bdd6e32
 msgid "`unsorted`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:189 61aa032192db44888f009794f25063bd
+#: ../../source/guides/configuration.md:191 cfb3aff9ee3e4d30967698bfad488fe2
 msgid "`-U, --unsorted`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:189 07e003e4acf8465da63a7b45827842c3
+#: ../../source/guides/configuration.md:191 c2114aae1225485ab27fdbc8ffe266df
 msgid ""
 "Yield entries in raw filesystem order without sorting (equivalent to "
 "`--sort=none`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:189 11fe287d85334f26b8e0899396a32623
+#: ../../source/guides/configuration.md:191 08d7147446b74e58bae19f42710db9a5
 msgid "`reverse`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:190 cfb2df3c68e245fda9828e3f2db56ebf
+#: ../../source/guides/configuration.md:192 77e6546938384130a8f3c8dec839bb11
 msgid "`-r, --reverse`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:190 f8175d4d359e4bbda6772cbde7539d91
+#: ../../source/guides/configuration.md:192 ddf0f7c175f5407780d39a01a53c2437
 msgid "Reverse sort ordering."
 msgstr ""
 
-#: ../../source/guides/configuration.md:190 dc6f5d5bdca448a8b235a1106971b114
+#: ../../source/guides/configuration.md:192 7f2dcb6875a84d0ba24cf57b703f433c
 msgid "`dirs_first`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:191 14d9ad5e40c7465696a8112d789be0f5
+#: ../../source/guides/configuration.md:193 1117f5724a3b40efadd0bde8787e815e
 msgid "`--dirsfirst`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:191 dd0b23d868c04d01a8071094a43ce32a
+#: ../../source/guides/configuration.md:193 1eccc09b83a44717b7d6865044f468ac
 msgid "Group directories before files."
 msgstr ""
 
-#: ../../source/guides/configuration.md:191 902e76a966bb4aeca946b306c66c56c6
+#: ../../source/guides/configuration.md:193 6fc6cad1ca654b01a512605405914d1d
 msgid "`files_first`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:192 89d524280c0b49d296ca37bf71d11d2a
+#: ../../source/guides/configuration.md:194 bfd28d83c4984a8bb9035fcc3816423f
 msgid "`--filesfirst`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:192 9fc76516f36c4f078d38435c075fa4b8
+#: ../../source/guides/configuration.md:194 e1257c8db7d446eca8673c2020e4a816
 msgid "Group files before directories."
 msgstr ""
 
-#: ../../source/guides/configuration.md:192 db992b271c674ae288de200d358e692c
+#: ../../source/guides/configuration.md:194 1c13ef215cba4800a6a89377c55da46b
 msgid "`follow_symlinks`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:193 506e0d07a3a74838816cd4c4ae9c73f9
+#: ../../source/guides/configuration.md:195 75409cf012c746b484e979038b01cc57
 msgid "`-l, --follow-links / --follow-symlinks`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:193 130f619b9a1d44948814629b2fc6e762
+#: ../../source/guides/configuration.md:195 a5ff8ba76b0a4d20950030ec926498be
 msgid ""
 "Follow symbolic links during traversal and classify target contents (by "
 "default, symlinks are listed as link entries without following)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:193 3c8c0e3440e448e88c472f80c41ce888
+#: ../../source/guides/configuration.md:195 58fe5b6324d14f24ba240973c1a448a0
 msgid "`dirs_only`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:194 8cd6a9310f334b74a8d3add1a013a249
+#: ../../source/guides/configuration.md:196 99d4f86a72c844d98b9fdef0ee1fa531
 msgid "`-d, --dirs-only`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:194 ab551856383a4e3bababd1213b781ca4
+#: ../../source/guides/configuration.md:196 e70dccf95dfa441ab3bb75e659192a15
 msgid "Emit directories only and suppress files."
 msgstr ""
 
-#: ../../source/guides/configuration.md:194 b9a9ebe4952945c1a0bab70b42d0bd98
+#: ../../source/guides/configuration.md:196 d6c5e517a41c481fa3b9026ab8905e51
 msgid "`one_file_system`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:195 6533774c3829444486e03937b0400b48
+#: ../../source/guides/configuration.md:197 4f0322d9089a4098872bfb1dd9573762
 msgid "`-x, --one-file-system`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:195 9131c0d692994895b8b4ccc61d545c8e
+#: ../../source/guides/configuration.md:197 2ea5df60a75c4910944cd11662502ac5
 msgid "Confine traversal to the starting directory's filesystem device."
 msgstr ""
 
-#: ../../source/guides/configuration.md:195 6fed002b6399419492811280cc597388
+#: ../../source/guides/configuration.md:197 fdf10e18040c41c6b4cffe5949c73199
 msgid "`max_depth`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:196
-#: ../../source/guides/configuration.md:197 2728cb43c77b494f8a7cac0fb8e2bd55
-#: a1e3a3a1c80d4e8bbb013d9ff0bea6ee
+#: ../../source/guides/configuration.md:198
+#: ../../source/guides/configuration.md:199 7663c3255ba54d52921edd0c6d0b5394
+#: cf01147d252e4702853e51994dc8befb
 msgid "int"
 msgstr ""
 
-#: ../../source/guides/configuration.md:196 75686aa2a3bb4ac4978d3293d2706ba3
+#: ../../source/guides/configuration.md:198 93d822848f8e49fa98590154e47e7a63
 msgid "`-L, --max-depth`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:196 9aa501672dde413aa0f1eb5549c5b088
+#: ../../source/guides/configuration.md:198 0bb778cc26704d4daa3bb3d9463f19ad
 msgid "Maximum directory descent depth limit."
 msgstr ""
 
-#: ../../source/guides/configuration.md:196 983e2ff757064f43a1543d89241d4285
+#: ../../source/guides/configuration.md:198 6dc4c850e06e4082adebcc2ce3b76b60
 msgid "`file_limit`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:197 a3fa0997953d4758a2d9eee954e3e532
+#: ../../source/guides/configuration.md:199 6181c7329d314add88a29007d3257973
 msgid "`--filelimit`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:197 1d465eb6201a4cf38ac399399fccf51f
+#: ../../source/guides/configuration.md:199 0f7845d644f34bdaa49516b9f60c33a5
 msgid "Directory entry count threshold."
 msgstr ""
 
-#: ../../source/guides/configuration.md:197 78299abbf3f74e6394c1fb7d898ba652
+#: ../../source/guides/configuration.md:199 91bc9a0af957416cba6a30272761f4db
 msgid "`prune`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:198 743fe23e5d9845e19a49bb352385b233
+#: ../../source/guides/configuration.md:200 e0eb3ffe3c354d5f8fea1c949d56ece5
 msgid "`--prune`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:198 048c7e6a32c64fc9b350c4228549edab
+#: ../../source/guides/configuration.md:200 5c0b9d60899a47abbeb1a453ea3cb170
 msgid "Omit directories containing zero matching items."
 msgstr ""
 
-#: ../../source/guides/configuration.md:198 2cfc0c29e592404abd15e4102fc143f2
+#: ../../source/guides/configuration.md:200 9b557a511bff44b3a6b81f98f194eb8d
 msgid "`pattern`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:199 951851db6b8b401eac4b069f895ba932
+#: ../../source/guides/configuration.md:201 b70b161158414ea6986e977ec7602ae0
 msgid "`-P, --pattern`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:199 8d2b723d8b0b4cfb884aad9885bb2e98
+#: ../../source/guides/configuration.md:201 2532aa2ac6f9414b928df1ca75933062
 msgid "Wildcard filename include patterns."
 msgstr ""
 
-#: ../../source/guides/configuration.md:199 46409546b9e24f8880d307c8528623c9
+#: ../../source/guides/configuration.md:201 81dc2793277b440d96627e74e2378620
 msgid "`exclude_pattern`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:200 85e9f101b98f49828ea044dc9fd203a7
+#: ../../source/guides/configuration.md:202 af98b3e3348346749bf50cf11abf0145
 msgid "`-I, --exclude-pattern`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:200 6708cbae0f804670ba0a41a05666d16b
+#: ../../source/guides/configuration.md:202 5d3373c0f3af43969290190b7bda03a5
 msgid "Wildcard filename exclude patterns."
 msgstr ""
 
-#: ../../source/guides/configuration.md:200 bc3c227d00c34975a17dbb61eacd40d9
+#: ../../source/guides/configuration.md:202 b20a13f3d0034e92bf69d13a11e71faf
 msgid "`ignore_case`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:201 3ef61ba3cda747f29021cce5f521f312
+#: ../../source/guides/configuration.md:203 57071526737e40d7a9e2665a98ffb12d
 msgid "`--ignore-case`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:201 379eb52b27994dafa6f8a3794211f0c4
+#: ../../source/guides/configuration.md:203 0e7ad0338d4c4c25b624f32e8f9c57ab
 msgid "Case-insensitive pattern matching."
 msgstr ""
 
-#: ../../source/guides/configuration.md:201 2c9e4031bf2840f09b95f87db49acbb1
+#: ../../source/guides/configuration.md:203 6b0b850d68864ba98535adb21d55eb47
 msgid "`match_dirs`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:202 3ff0ccff27244545a27e3db5c3acdcd5
+#: ../../source/guides/configuration.md:204 08b507e9ed824dafabc80d390b5d9661
 msgid "`--match-dirs`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:202 0a5b396d9ab24049a0394dbd32f9a305
+#: ../../source/guides/configuration.md:204 0dad35995cf0470b94832e4b7370f9e1
 msgid "Inherit pattern matches to subdirectories."
 msgstr ""
 
-#: ../../source/guides/configuration.md:202 5c328f2ff0c649fc8ce58fb170ca23e3
+#: ../../source/guides/configuration.md:204 3a64796158544a8490711eec7903b2f0
 msgid "`shebang`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:203 e5bcb857d3994cd4b24c95d41ca9fa16
+#: ../../source/guides/configuration.md:205 c061769e515240b1895e89eb31477fbb
 msgid "`--shebang`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:203 e0f330be8d494e9aae4954061ca6a52f
+#: ../../source/guides/configuration.md:205 fd912f6e7c8b4a298c89e1e0c43838f1
 msgid "Interpreter shebang pattern filter."
 msgstr ""
 
-#: ../../source/guides/configuration.md:203 fc1f56df1ca043229e84083cce027fc9
+#: ../../source/guides/configuration.md:205 123c8ffcdda64d6792c8d1bfa4dc4da9
 msgid "`absolute`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:204 417f67a1dc014e58ae42a632bc1bb5da
+#: ../../source/guides/configuration.md:206 393c808be7b0403eaaeecd64adc01647
 msgid "`--absolute`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:204 6097bea70a674c9a872ac146b88ec8b9
+#: ../../source/guides/configuration.md:206 3c5d7497af2c4b2b95596f0c7c264805
 msgid "Output absolute paths instead of relative paths."
 msgstr ""
 
-#: ../../source/guides/configuration.md:204 9ad3ff5da8434c9d9aca895731f0876d
+#: ../../source/guides/configuration.md:206 d72904f20c104414a6b4fe40b85f44cb
 msgid "`relative`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:205 a325128fa0b74004af11495cfeca75b8
+#: ../../source/guides/configuration.md:207 1d59d4f22d8a4206bebaff39cf1bd549
 msgid "`--relative`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:205 ce76f503a67f4283a0767162a1234a1c
+#: ../../source/guides/configuration.md:207 15b37e52b21c434bb493f086620e7845
 msgid "Prepend search prefix to relative paths."
 msgstr ""
 
-#: ../../source/guides/configuration.md:205 7601ddaf86214e509ecfe9873b7f4111
+#: ../../source/guides/configuration.md:207 e45a4deb7d504c90b62e6d0163d342a6
 msgid "`print0`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:206 3a53e0bb2add4e9c8731f5554a82ab6d
+#: ../../source/guides/configuration.md:208 8228815a4a3341948fbbffb4824857b3
 msgid "`-0, --print0`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:206 ece725d23f514bf5a182dc0a9130e5e7
+#: ../../source/guides/configuration.md:208 33b86d587d134f7faadfa83cc280bce4
 msgid "Delimit paths with NUL (`\\0`) character for `xargs -0`."
 msgstr ""
 
-#: ../../source/guides/configuration.md:206 fc379ca9400042248babed020f66f39a
+#: ../../source/guides/configuration.md:208 d3308a2177d64bfeb54f56adbd2aaf83
 msgid "`list_tags`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:207 bf68eb8ecc344204893225e6b3c24bc9
+#: ../../source/guides/configuration.md:209 2522d7855bd642fc9a8fcdc155d8d35e
 msgid "`--list-tags`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:207 80e637902a7c408baf05244dc08a35e3
+#: ../../source/guides/configuration.md:209 76bfb40c88624ba3ad06768daf16c390
 msgid "Display detected format and content tags."
 msgstr ""
 
-#: ../../source/guides/configuration.md:207 28b0a48c3f5f4817ba6222bf9dfcced6
+#: ../../source/guides/configuration.md:209 d442fe33ea92446facf2d514fe466d44
 msgid "`summary`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:208 26c2990064a14575a8338ad64f115634
+#: ../../source/guides/configuration.md:210 3313b2fe468847d39887f12978604874
 msgid "`-s, --summary`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:208 69310bc5f1dc4b83ab9d0cf815fa6f3e
+#: ../../source/guides/configuration.md:210 7a0b2305df934f2193eac95f3a5e68f2
 msgid "Print match count statistics to stderr."
 msgstr ""
 
-#: ../../source/guides/configuration.md:208 988ac4dedf394bfba3c92199d5ff8a5d
+#: ../../source/guides/configuration.md:210 1e8aa5b2d7cd4680ae0c7084a2c456c0
 msgid "`exit_status`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:209 8819462239864d83a5fa8a5c33797d56
+#: ../../source/guides/configuration.md:211 0049836b59024c07ac8fc5deaac903c0
 msgid "`--exit-status`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:209 6131cdd232874a4c85877be513e6326c
+#: ../../source/guides/configuration.md:211 71d2f9c033c843f5b8ec0a714bd31ec6
 msgid "Exit with code 1 if no matching files are found."
 msgstr ""
 
-#: ../../source/guides/configuration.md:209 705560a4968447ba8317ad85d7026aab
+#: ../../source/guides/configuration.md:211 5bf1312235854bacb5c2288791a24521
 msgid "`permissions`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:210 c6d4be0f372343e1aabd29edc37302d2
+#: ../../source/guides/configuration.md:212 464fc42534c74af1b4d9723de0239981
 msgid "`-p, --permissions`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:210 9fe555dc1091466f9d1b94d524dc7229
+#: ../../source/guides/configuration.md:212 722216bc40ab4542b540a8773c4c949f
 msgid "Format file permissions in `ls -l` style."
 msgstr ""
 
-#: ../../source/guides/configuration.md:210 33f39379d5cb49668d8ef53eedc00e8b
+#: ../../source/guides/configuration.md:212 43476652157d4053be43d40198612764
 msgid "`user`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:211 83d9c9868a83400991cce7b34f5e8768
+#: ../../source/guides/configuration.md:213 9beb8d198f574e0abf8d4f6a23ad4a16
 msgid "`-u, --user`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:211 a595efdf59d24364a51851a28cf6f79e
+#: ../../source/guides/configuration.md:213 fb9ff29f7f474533bb8f2b55695736ce
 msgid "Display file owner username or UID."
 msgstr ""
 
-#: ../../source/guides/configuration.md:211 b4620c021f53486da7be86713c553a97
+#: ../../source/guides/configuration.md:213 07f2eb704716438aafbdead876a1ecf8
 msgid "`group`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:212 08093f2207dc4aa5a15e301fabaf6e9d
+#: ../../source/guides/configuration.md:214 4e8bcf7856a046b885cc9d885df53ff9
 msgid "`-g, --group`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:212 7eb0e271c9634f7c8493f620f33b4e3b
+#: ../../source/guides/configuration.md:214 97988377ed3c4974b80707a98702aa8a
 msgid "Display file group name or GID."
 msgstr ""
 
-#: ../../source/guides/configuration.md:212 1cc5a12a571041bd81bcd5e336aba4bc
+#: ../../source/guides/configuration.md:214 ac8b02a6687042d6a74a72e38caaec60
 msgid "`inodes`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:213 bf207dcc80d04f348b7ca23e3aa57469
+#: ../../source/guides/configuration.md:215 ea0f5d7c8604472fba594616401084bc
 msgid "`--inodes / --no-inodes`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:213 41558e20270741b5ba2f780f31312980
+#: ../../source/guides/configuration.md:215 4258582178b64ec69efde4ac53e640bf
 msgid "Print filesystem inode number (`st_ino`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:213 30c5849967e145e3a4c9c9e546b264e6
+#: ../../source/guides/configuration.md:215 b75994c017cd480dac409150c99d4e9a
 msgid "`device`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:214 0d1940e023bc4904afd403ed4c6e1802
+#: ../../source/guides/configuration.md:216 a12174cfa97b4f12ac2e749cb85a3269
 msgid "`--device / --no-device`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:214 1ceb49de605e43169eadf659c70db305
+#: ../../source/guides/configuration.md:216 f1ea3029ebf448e48c1cbc7d494c5538
 msgid "Print filesystem device number (`st_dev`)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:214 a437b6d4d0e14dee92bf62cf5e470de6
+#: ../../source/guides/configuration.md:216 96acce15a56b4a21993dbb79978e31c2
 msgid "`size`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:215 1a04beb3a3b847ca9353458f40c6d7f4
+#: ../../source/guides/configuration.md:217 a9508f9ff6a74a5aa83580256a617f3c
 msgid "`--size`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:215 1bf50ff5afe64e3b9d04912a52cd8612
+#: ../../source/guides/configuration.md:217 9db4c2471b654b8fbd46b2a10d10a537
 msgid "Print file size in bytes."
 msgstr ""
 
-#: ../../source/guides/configuration.md:215 f8ccd2846c544b81af76d22b2b2e2685
+#: ../../source/guides/configuration.md:217 a383c670dbe244559a38744594bd10f0
 msgid "`human_readable`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:216 692c3e22a4ab48b0beb2ebf70ec1e745
+#: ../../source/guides/configuration.md:218 de2c34855eac496aa6afebd1d5430ea8
 msgid "`-h, --human-readable`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:216 3e7f596e5f884844b7fbd87df0c82bf2
+#: ../../source/guides/configuration.md:218 01ff68972bf4439a8a2f925ada3301e9
 msgid "Format file sizes using binary units (KiB, MiB)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:216 4107cd20d407445c8d85ceb17199afe5
+#: ../../source/guides/configuration.md:218 dee404add2784adfb7644f43388ef70e
 msgid "`si`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:217 441fb011f7974966b481751f750f5bd5
+#: ../../source/guides/configuration.md:219 452d46d87885433d854e611950f6b37d
 msgid "`--si`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:217 cc96eea29e5948868a8639765e3e5a0f
+#: ../../source/guides/configuration.md:219 cd8d4989e40248faa0909dc1d4787c17
 msgid "Format file sizes using SI metric units (kB, MB)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:217 a1f6afda22cc4b6f9b358e9e4403c140
+#: ../../source/guides/configuration.md:219 133c3589700047228bc59955aa261cdb
 msgid "`du`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:218 fcf78662b8294ab9b7ea8fcbfa251236
+#: ../../source/guides/configuration.md:220 207e1fba38be4d7c979ba21a5b592893
 msgid "`--du`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:218 47685b578f3d451e98697e595d630184
+#: ../../source/guides/configuration.md:220 b264ac99fac249c48c04da44b75c2376
 msgid "Accumulate recursive directory disk usage."
 msgstr ""
 
-#: ../../source/guides/configuration.md:218 c306e788873f48b7b69ae50ff48be5c1
+#: ../../source/guides/configuration.md:220 f4f083ff579645f2a8e3cfb36a9b5b50
 msgid "`mtime`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:219 458b2a26b55e4184a5ed430814164437
+#: ../../source/guides/configuration.md:221 3068093a775b4a27886fb2c40667adc5
 msgid "`-D, --mtime`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:219 5ea2addb75ce4a02a69661011e10b572
+#: ../../source/guides/configuration.md:221 b7c619253b224c348c074bf603d813bd
 msgid "Display file last modification date and time."
 msgstr ""
 
-#: ../../source/guides/configuration.md:219 4fe886c0e66e48d8bce60d33385fa822
+#: ../../source/guides/configuration.md:221 4ea9990b89014a32b873074e326d6969
 msgid "`ctime`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:220 2296981a5a284c0eb12721ef9918e92d
+#: ../../source/guides/configuration.md:222 f67042c8308d42bbaf5e9c0fc62e0123
 msgid "`--ctime`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:220 eb6fed8313654d2791ed29d41c7d71e3
+#: ../../source/guides/configuration.md:222 95ace89c5b974412b8ea6ba305d7b633
 msgid "Display last file status change date and time."
 msgstr ""
 
-#: ../../source/guides/configuration.md:220 1ffab7a706c245a5bad295af32d02ed2
+#: ../../source/guides/configuration.md:222 0897c2ca4c80401784e49dca2433c355
 msgid "`time_format`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:221 076b05cda9ab40839e20c4f9183e828f
+#: ../../source/guides/configuration.md:223 d9584da5d0204f0b8e4cf1a9ad7858d3
 msgid "`--time-format`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:221 c9d30ac9cb684809b307608b2ab56394
+#: ../../source/guides/configuration.md:223 a4056c52f7374e668b8684b30912b681
 msgid "Custom strftime syntax format string."
 msgstr ""
 
-#: ../../source/guides/configuration.md:221 bf1de55d4a6144e88505643f565784ad
+#: ../../source/guides/configuration.md:223 43cf1005cd834d7b8e12b25e80ca5dbe
 msgid "`classify`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:222 fbbbd4865c424760889ed77403fe2de1
+#: ../../source/guides/configuration.md:224 22bbf41bd5cb44a282df03426b87b0ab
 msgid "`-F, --classify`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:222 a123a4e555bc4d38a754142d43649604
+#: ../../source/guides/configuration.md:224 1044b0aa66a74ac88a1c6a74d719267d
 msgid "Append file type indicators (`/`, `*`, `@`, etc.)."
 msgstr ""
 
-#: ../../source/guides/configuration.md:222 4699fa9fea154988bc3c894bd890e730
+#: ../../source/guides/configuration.md:224 5e3b142c32c1432da7b7577acee9e1a1
 msgid "`hide_control_chars`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:223 11a73ff2dc0a411eb0b24935f303ae46
+#: ../../source/guides/configuration.md:225 27cecda4e3044138a590dd67a4b4ca52
 msgid "`-q, --hide-control-chars`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:223 891fd82602534d28be5117b259b3b999
+#: ../../source/guides/configuration.md:225 9fd33c7534fa480083d6c229892ed4c1
 msgid "Replace non-printable control characters in filenames with `?`."
 msgstr ""
 
-#: ../../source/guides/configuration.md:223 177e4c2085034689a03a9cd8c9a8457b
+#: ../../source/guides/configuration.md:225 3a2ebb550a734c4cbc31301a770fda31
 msgid "`literal`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:224 6e976038f7f14b76a0408d1619620f16
+#: ../../source/guides/configuration.md:226 4b8bec2f035a4cf0bf5afaf24cbe977f
 msgid "`-N, --literal`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:224 e8558f0290c44c10b50d6026949dabc4
+#: ../../source/guides/configuration.md:226 a8cf61c24c7941d8b083819bd67a82e9
 msgid "Print non-printable control characters literally without masking."
 msgstr ""
 
-#: ../../source/guides/configuration.md:224 ab1fe7cf56d24e04810af78e45a1ca8a
+#: ../../source/guides/configuration.md:226 b318dc974d97417fbfd23370f09df49d
 msgid "`quote_name`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:225 dfd17280fc8e48518ddb7566e1929358
+#: ../../source/guides/configuration.md:227 1c3b9b879bc5470aa285e34d3c98be03
 msgid "`-Q, --quote-name`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:225 302345cfcfad40d6a5cb9de20a2bbe04
+#: ../../source/guides/configuration.md:227 ff4172a4faa546a491daf02e87ca2d8c
 msgid "Enclose filenames in double quotes."
 msgstr ""
 
-#: ../../source/guides/configuration.md:225 8e69c15918a2475b86b704948659ae89
+#: ../../source/guides/configuration.md:227 025154bfcb294121a7ed5044c19bd40c
 msgid "`hyperlink`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:226 58183f28dfae433eb9f58bc78fa18d5e
+#: ../../source/guides/configuration.md:228 1f4fe9f96b7942a4aba19320ad432919
 msgid "`--hyperlink`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:226 c5dfc35177c848cf912a6ee2f828149b
+#: ../../source/guides/configuration.md:228 6028741eca9b4d1bafcf9d1ae5205517
 msgid "Render paths as OSC 8 terminal hyperlinks."
 msgstr ""
 
-#: ../../source/guides/configuration.md:226 6d7fccffe61e4b2abdf144cd55e47c01
+#: ../../source/guides/configuration.md:228 99899866d5774ea5afd0d1d3418b8350
 msgid "`hyperlink_schema`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:227 5b54a7c77f074647904f816203a2028d
+#: ../../source/guides/configuration.md:229 a371e8533b274058b422a95e2655f738
 msgid "`--hyperlink-schema`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:227 30b55c96c4e14253941085fecc2ad9eb
+#: ../../source/guides/configuration.md:229 cb593fcf5f184190b4f92d7e98b20af6
 msgid "URI schema prefix for terminal hyperlinks."
 msgstr ""
 
-#: ../../source/guides/configuration.md:227 5181566c2edf4d139d0e2881006a2262
+#: ../../source/guides/configuration.md:229 454d651961b8451c9e535a3f0c1f8b96
 msgid "`\"file://\"`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:227 28b427af2af64a388474761af140297c
+#: ../../source/guides/configuration.md:229 4358bd6b91714c4ba5c3a46f6be78348
 msgid "`hyperlink_authority`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:228 b2aab863197c4fa9b1e29f691993d057
+#: ../../source/guides/configuration.md:230 115d83e9e0b540ff8ed7306c0a938b92
 msgid "`--hyperlink-authority`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:228 12db42aed16a47269600bdf41817a6b2
+#: ../../source/guides/configuration.md:230 d677aa9e7a164de6b1d857272a3172b8
 msgid "Authority or hostname component for terminal hyperlinks."
 msgstr ""
 
-#: ../../source/guides/configuration.md:228 9f7f737bf60644c18dc6ae458ff6e3b1
+#: ../../source/guides/configuration.md:230 cb7fa7eedd3b4b64a39d3e88dba425d2
 msgid "`locale`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:229 1eeefa4610ab45ad810025983d611899
+#: ../../source/guides/configuration.md:231 54ecdfaa018f4227b47be2d034246810
 msgid "`--locale`"
 msgstr ""
 
-#: ../../source/guides/configuration.md:229 51e066fcb674481f901c963aeced9d71
+#: ../../source/guides/configuration.md:231 c19eabe772044f5baa91ba6059c97491
 msgid "Default display and translation locale."
 msgstr ""
 
-#: ../../source/guides/configuration.md:232 2cebf6109a414633bfa7fa986863c4a9
+#: ../../source/guides/configuration.md:234 4099a049ebe54d6992109eb1e1460042
 msgid ""
 "The legacy `tree`, `json`, and `xml` boolean configuration keys (and "
 "their `FINDFMT_TREE`, `FINDFMT_JSON`, and `FINDFMT_XML` environment "
@@ -1216,29 +1252,29 @@ msgid ""
 "\"xml\"` (or `FINDFMT_FORMAT`) instead."
 msgstr ""
 
-#: ../../source/guides/configuration.md:240 3a05aad386a741a6946c6326af922ad9
+#: ../../source/guides/configuration.md:242 cf9ce365edb349cbae4de15a222feaee
 msgid "5. Troubleshooting & Diagnostics"
 msgstr ""
 
-#: ../../source/guides/configuration.md:242 c18a0e8a9c6749c1995963d587627084
+#: ../../source/guides/configuration.md:244 cd717f120e8943ff84d47d9f7294a43d
 msgid ""
 "**Syntax Errors**: If a configuration file contains invalid TOML syntax, "
 "`findfmt` displays an informative syntax error and exits with code `2`:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:247 7d89ca0b3fc644688855012c8a5306db
+#: ../../source/guides/configuration.md:249 5478af6501e74d2a9ef2bd1128e68766
 msgid ""
 "**Unknown Keys**: If an unsupported or misspelled key is provided, "
 "`findfmt` rejects the configuration:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:251 f78eb742c63142b9a0084c3f077c44d6
+#: ../../source/guides/configuration.md:253 3c538ba9ca1845c28463dd073055b2f6
 msgid ""
 "**Type Mismatches**: Supplying an unexpected type (e.g., a string where a"
 " boolean is required) triggers a clear validation error:"
 msgstr ""
 
-#: ../../source/guides/configuration.md:256 02f3fd60fb5d4c7986897567a41e487b
+#: ../../source/guides/configuration.md:258 01712023ef3e4c8684d1e4bc85ac2775
 msgid ""
 "**Bypassing Configuration**: In scripts or CI environments where "
 "deterministic, clean-room behavior is required regardless of existing "

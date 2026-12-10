@@ -113,11 +113,15 @@ def _assert_single_line_repo_headers(lines: list[str], expected_repo_count: int)
         )
 
         prev_line = lines[idx - 2]
-        expected_prev = "repos:" if pos == 0 else ""
-        assert prev_line == expected_prev, (
+        assert prev_line == "", (
             f"'- repo: {repo_url}' at line {idx + 1} must be preceded by a single-line comment "
             f"(found {prev_line!r} two lines above)"
         )
+        if pos == 0:
+            assert idx >= 3, f"First '- repo: {repo_url}' must follow 'repos:' and a blank line"
+            assert lines[idx - 3] == "repos:", (
+                f"First '- repo: {repo_url}' must follow 'repos:' and a blank line"
+            )
 
         comment_text = header_match.group(1).strip()
         assert len(comment_text.split()) >= 4, (
