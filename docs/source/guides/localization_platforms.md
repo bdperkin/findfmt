@@ -190,6 +190,6 @@ formatting works even on minimal container or CI hosts without OS locale packs i
      `src/findfmt/i18n.py` (or South Asian `[3, 2, 0]` grouping in `_get_numeric_conventions()`).
 3. **Timestamp Format Fallback (`src/findfmt/utils/strings.py`):**
    - Add `<locale>`'s `strftime` fallback pattern to `fallback_formats` in `resolve_time_format()`.
-4. **Unit & Integration Tests (`tests/unit/test_i18n_localization.py`):**
+4. **Unit & Integration Tests (`tests/unit/test_i18n/test_i18n_localization.py`):**
    - Include `<locale>` in `test_catalog_entries_placeholder_parity_and_runtime_formatting` and add assertions
      for localized CLI `--help`, summary panels, and plural boundaries.

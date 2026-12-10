@@ -128,7 +128,8 @@ and `maturin` (`hatch-maturin-build`) to compile the `findfmt_rs/` PyO3 native e
   ```
 - **Interactive Native Debugging**: Build a debug extension
   (`uv run maturin develop --manifest-path findfmt_rs/Cargo.toml`) and attach `rust-lldb` or `rust-gdb` to the
-  virtual environment interpreter (`rust-lldb -- .venv/bin/python -m pytest tests/unit/test_core_gateway.py`).
+  virtual environment interpreter
+  (`rust-lldb -- .venv/bin/python -m pytest tests/unit/test_core/test_core_gateway.py`).
 
 ## 4. Quality and Testing Standards
 
@@ -237,8 +238,8 @@ All pull requests must satisfy our quality gate before merging:
   make -C docs html-all      # compile catalogs and build all languages
   ```
   `intl-update` drops obsolete `#~` entries (`--no-obsolete`). Changed paragraphs are kept and marked fuzzy
-  for review, but a translation whose source text was removed is deleted. `tests/unit/test_docs_catalogs.py`
-  fails when a page has no catalog in some language.
+  for review, but a translation whose source text was removed is deleted.
+  `tests/unit/test_docs/test_docs_catalogs.py` fails when a page has no catalog in some language.
 
 ### 4.1. Dependency Resolution Testing
 
