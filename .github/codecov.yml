@@ -129,6 +129,8 @@ component_management:
         - findfmt_rs/src/glob_u32.rs
         - findfmt_rs/src/ignore_sources.rs
         - findfmt_rs/src/ignore_stack.rs
+        - findfmt_rs/src/npm_files.rs
+        - findfmt_rs/src/npm_json.rs
         - findfmt_rs/src/patterns.rs
     - component_id: rs_walker
       name: rs_walker

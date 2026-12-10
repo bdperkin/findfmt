@@ -120,7 +120,7 @@ REFERENCE_SECTIONS: tuple[
                 "",
                 (
                     "Ignore source preset(s) to enable "
-                    '(e.g. ["docker", "eslint", "prettier", "npm", "stylelint"]).'
+                    '(e.g. ["docker", "eslint", "prettier", "npm", "stylelint", "helm", "terraform", "cf"]).'
                 ),
             ),
             (

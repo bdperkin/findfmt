@@ -151,6 +151,15 @@ findfmt -t python -0 | xargs -0 ruff format
 
 # Lint shell scripts with shellcheck
 findfmt -t shell -0 | xargs -r -0 shellcheck
+
+# Audit a Docker build context (including dotfiles) honoring root .dockerignore standalone
+findfmt --hidden --no-ignore --ignore-type docker --summary
+
+# Feed ESLint and Prettier-filtered web sources into linters
+findfmt --ignore-type eslint,prettier -t javascript,typescript -0 | xargs -r -0 npx eslint
+
+# Preview files shipped by npm (root package.json "files" allowlist + nested .npmignore)
+findfmt --hidden --no-ignore --ignore-type npm
 ```
 
 ### 3.4. Inspect Tags & Summaries

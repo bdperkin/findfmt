@@ -153,12 +153,15 @@ def test_registry_lifecycle_and_root_exports() -> None:
     assert get_ignore_source("GITIGNORE") is GITIGNORE_SOURCE
     assert get_ignore_source("missing") is None
     assert get_available_ignore_source_names() == (
+        "cf",
         "docker",
         "eslint",
         "gitignore",
+        "helm",
         "npm",
         "prettier",
         "stylelint",
+        "terraform",
     )
     assert get_registered_ignore_sources() == dict(BUILTIN_IGNORE_SOURCES)
 
@@ -178,13 +181,16 @@ def test_registry_lifecycle_and_root_exports() -> None:
     assert register_ignore_source(first) == "lint"
     assert get_ignore_source(" LINT ") is first
     assert get_available_ignore_source_names() == (
+        "cf",
         "docker",
         "eslint",
         "gitignore",
+        "helm",
         "lint",
         "npm",
         "prettier",
         "stylelint",
+        "terraform",
     )
     assert get_registered_ignore_sources() == {**BUILTIN_IGNORE_SOURCES, "lint": first}
 

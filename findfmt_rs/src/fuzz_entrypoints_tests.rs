@@ -19,6 +19,8 @@ fn fuzz_entrypoints_handle_normal_and_missing_scratch_base() {
 
     let keys = fuzz_sort_and_gitignore_bytes(b"*.log\n\0a2\na10\n");
     assert_ne!(keys.len(), 0);
+    let npm_keys = fuzz_sort_and_gitignore_bytes(b"{\"files\":[\"a.py\"]}a.py\nb.py\nc.py\nd.py");
+    assert_ne!(npm_keys.len(), 0);
 
     let missing_base = Path::new("/nonexistent_findfmt_scratch_parent/missing");
     assert!(create_private_scratch_dir_in(missing_base).is_none());

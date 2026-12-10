@@ -530,12 +530,12 @@ msgstr "Load and enforce an external gitignore file across the traversal scope."
 #: src/findfmt/cli/help.py:136
 msgid ""
 "Ignore source preset(s) to enable (repeatable or comma-separated: "
-"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', or "
-"custom)."
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
 msgstr ""
 "Ignore source preset(s) to enable (repeatable or comma-separated: "
-"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', or "
-"custom)."
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
 
 #: src/findfmt/cli/help.py:140
 msgid ""

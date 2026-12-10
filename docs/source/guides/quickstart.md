@@ -192,16 +192,35 @@ Limit directory descent level using `-L` (`--max-depth`):
 findfmt -L 1
 ```
 
-### 5.4. Ignore Rules & External Ignore Files
+### 5.4. Ignore Rules, Domain Presets & External Ignore Files
 
-By default, `findfmt` honors `.gitignore` and `.git/info/exclude`. You can customize this behavior:
+By default, `findfmt` honors `.gitignore` and `.git/info/exclude`. You can layer built-in domain ignore
+presets (`--ignore-type`) or external rule files (`--ignore-file`, `--gitignore-file`) for container builds,
+linters, and package publishing:
 
 ```bash
 # Disable .gitignore filtering to inspect all files
 findfmt --no-ignore
 
-# Apply a custom external ignore file
-findfmt --gitignore-file .config/custom-ignore
+# Audit the exact Docker build context (including hidden files like .env) using root .dockerignore
+findfmt --hidden --no-ignore --ignore-type docker
+
+# Discover JavaScript/TypeScript files while honoring ESLint and Prettier ignores
+findfmt --ignore-type eslint,prettier -t javascript,typescript -0 | xargs -r -0 eslint
+
+# Audit CSS/SCSS sources honoring Stylelint exclusions
+findfmt --ignore-type stylelint -t css,scss
+
+# Preview files included in an npm package (root package.json "files" allowlist + nested .npmignore)
+findfmt --hidden --no-ignore --ignore-type npm
+
+# Preview Kubernetes Helm chart, Terraform module, or Cloud Foundry deploy contexts
+findfmt --no-ignore --ignore-type helm charts/app
+findfmt --no-ignore --ignore-type terraform infra/
+findfmt --no-ignore --ignore-type cf .
+
+# Apply one or more explicit external ignore files alongside active presets
+findfmt --ignore-file .config/release.ignore --ignore-file .config/audit.ignore
 ```
 
 ## 6. File Metadata & Attribute Inspection

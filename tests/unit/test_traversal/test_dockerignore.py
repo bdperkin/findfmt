@@ -22,11 +22,13 @@ from findfmt.ignore_registry import (
 from findfmt.ignore_sources import DOCKERIGNORE_SOURCE, IgnoreDialect, IgnoreSource
 from findfmt.models import TraversalConfig
 from findfmt.traversal._dockerignore import (
+    compile_dockerignore_lines,
+    load_dockerignore_file,
+)
+from findfmt.traversal._glob_rules import (
     _compile_char_class,
     _compile_segment_regex,
     _read_class_char,
-    compile_dockerignore_lines,
-    load_dockerignore_file,
 )
 from findfmt.traversal._ignore_loader import load_source_spec
 

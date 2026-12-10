@@ -99,6 +99,27 @@ Generate a comprehensive JSON inventory of repository files and upload it as a b
           path: repository-inventory.json
 ```
 
+### 2.4. Container Build-Context & Linter-Conscious Pipelines
+
+Pair `--ignore-type` presets with `--no-ignore` or `-0` to audit Docker build contexts and feed
+domain-filtered source lists directly to frontend linters and package scanners:
+
+```yaml
+      - name: Audit Docker Build Context for Accidental Secrets
+        run: |
+          uvx findfmt --hidden --no-ignore --ignore-type docker --summary
+          uvx findfmt --hidden --no-ignore --ignore-type docker -f json -o docker-context.json
+
+      - name: Lint Web Sources Honoring ESLint & Prettier Ignore Rules
+        run: |
+          uvx findfmt --ignore-type eslint,prettier -t javascript,typescript -0 \
+            | xargs -r -0 npx eslint
+
+      - name: Inspect npm Publish Payload (.npmignore + package.json files)
+        run: |
+          uvx findfmt --hidden --no-ignore --ignore-type npm --tree --du -h
+```
+
 ## 3. GitLab CI Pipelines
 
 In GitLab CI, `findfmt` can be executed within a Python container or using the pre-built `findfmt` container

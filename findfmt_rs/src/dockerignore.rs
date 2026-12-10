@@ -11,8 +11,8 @@ use crate::glob_u32::path_to_u32_segments;
 use crate::shebang::py_strip;
 
 #[derive(Clone, Debug)]
-struct DockerignoreRule {
-    negated: bool,
+pub(crate) struct DockerignoreRule {
+    pub(crate) negated: bool,
     nfa: Vec<DocInst>,
     segment_matchers: Vec<SegmentDescendant>,
 }
@@ -24,7 +24,7 @@ pub struct DockerignoreMatcher {
     rules: Vec<DockerignoreRule>,
 }
 
-fn clean_dockerignore_pattern(raw_pattern: &str) -> Option<String> {
+pub(crate) fn clean_dockerignore_pattern(raw_pattern: &str) -> Option<String> {
     let is_abs = raw_pattern.starts_with('/');
     let mut stack: Vec<&str> = Vec::new();
     for comp in raw_pattern.split('/') {
@@ -58,8 +58,7 @@ fn parse_dockerignore_line(raw_line: &str) -> Option<(bool, String)> {
     Some((negated, clean_dockerignore_pattern(body)?))
 }
 
-fn compile_dockerignore_rule(raw_line: &str) -> Option<DockerignoreRule> {
-    let (negated, cleaned) = parse_dockerignore_line(raw_line)?;
+pub(crate) fn compile_cleaned_glob_rule(cleaned: &str, negated: bool) -> Option<DockerignoreRule> {
     let mut segments: Vec<&str> = Vec::new();
     for seg in cleaned.split('/') {
         if seg == "**" && segments.last() == Some(&"**") {
@@ -80,14 +79,19 @@ fn compile_dockerignore_rule(raw_line: &str) -> Option<DockerignoreRule> {
     })
 }
 
+fn compile_dockerignore_rule(raw_line: &str) -> Option<DockerignoreRule> {
+    let (negated, cleaned) = parse_dockerignore_line(raw_line)?;
+    compile_cleaned_glob_rule(&cleaned, negated)
+}
+
 impl DockerignoreRule {
-    fn matches_path_or_parent(&self, full: &[u32], prefix_ends: &[usize]) -> bool {
+    pub(crate) fn matches_path_or_parent(&self, full: &[u32], prefix_ends: &[usize]) -> bool {
         prefix_ends
             .iter()
             .any(|&end| eval_nfa(&self.nfa, &full[..end], false))
     }
 
-    fn can_match_descendant(&self, dir_parts: &[Vec<u32>]) -> bool {
+    pub(crate) fn can_match_descendant(&self, dir_parts: &[Vec<u32>]) -> bool {
         for (part, matcher) in dir_parts.iter().zip(&self.segment_matchers) {
             match matcher {
                 SegmentDescendant::Exact(prog) => {
