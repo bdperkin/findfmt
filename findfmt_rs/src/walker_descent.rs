@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use crate::gitignore::GitignoreMatcher;
+use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::ignore_stack::load_child_specs;
 use crate::tags::TagRegistry;
 use crate::walker_filter::is_valid_descent_dir;
@@ -21,7 +21,7 @@ pub(crate) fn finish_subdir_descent(
     config: &WalkConfig,
     state: &mut ActiveRootState,
     subdir: &Path,
-    child_specs: Arc<[GitignoreMatcher]>,
+    child_specs: Arc<[ScopedIgnoreSpec]>,
     child_depth: usize,
     child_inh: bool,
     events: &mut Vec<WalkEvent>,
@@ -99,7 +99,7 @@ pub(crate) fn advance_active_root(
     let parent_specs = Arc::clone(&top.specs);
     let child_depth = top.depth + 1;
     let parent_inh = top.inherited_match;
-    let child_specs = load_child_specs(&subdir, &parent_specs, config.respect_gitignore);
+    let child_specs = load_child_specs(&subdir, &parent_specs, &config.active_ignore_sources);
     let child_inh =
         config
             .matcher

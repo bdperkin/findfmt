@@ -121,10 +121,13 @@ component_management:
     - component_id: rs_glob
       name: rs_glob
       paths:
+        - findfmt_rs/src/dockerignore.rs
+        - findfmt_rs/src/dockerignore_nfa.rs
         - findfmt_rs/src/gitignore.rs
         - findfmt_rs/src/glob_case.rs
         - findfmt_rs/src/glob_nfa.rs
         - findfmt_rs/src/glob_u32.rs
+        - findfmt_rs/src/ignore_sources.rs
         - findfmt_rs/src/ignore_stack.rs
         - findfmt_rs/src/patterns.rs
     - component_id: rs_walker

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::classifier::{RawClassifyInput, chain_uses_python_mimetypes};
-use crate::gitignore::GitignoreMatcher;
+use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::ignore_stack::is_path_ignored;
 use crate::walker_types::{ScannedEntry, WalkConfig};
 
@@ -123,7 +123,7 @@ fn check_entry_device(
 pub(crate) fn filter_entry_nogil(
     entry: &ScannedEntry,
     config: &WalkConfig,
-    specs: &[GitignoreMatcher],
+    specs: &[ScopedIgnoreSpec],
     root_dev: Option<u64>,
     base_root: &Path,
 ) -> Option<(PathBuf, bool, bool, bool)> {
@@ -159,9 +159,7 @@ pub(crate) fn filter_entry_nogil(
         (false, true)
     };
 
-    if (config.respect_gitignore || !specs.is_empty())
-        && is_path_ignored(&entry.path, is_dir, specs)
-    {
+    if !specs.is_empty() && is_path_ignored(&entry.path, is_dir, specs) {
         return None;
     }
     if config

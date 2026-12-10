@@ -46,6 +46,8 @@ class ConfigOverrides(TypedDict, total=False):
     shebang_filter: str | None
     respect_gitignore: bool
     gitignore_file: Path | None
+    ignore_types: tuple[str, ...]
+    ignore_files: tuple[Path, ...]
     include_hidden: bool
     follow_symlinks: bool
     dirs_only: bool

@@ -237,7 +237,7 @@ fn step_native_driver<'py>(
             raw_root_py.bind(py),
             driver.walk_cfg.scope.follow_symlinks,
             driver.relative_prefix,
-            driver.walk_cfg.respect_gitignore,
+            driver.walk_cfg.has_gitignore_source(),
         )?;
         if let (Some(py_err), Some(cb)) = (maybe_root_err, driver.on_error.as_ref()) {
             cb.bind(py).call1((py_err.bind(py),))?;

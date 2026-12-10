@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::gitignore::GitignoreMatcher;
+use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::ignore_stack::load_child_specs;
 use crate::tags::TagRegistry;
 use crate::walker_filter::{is_valid_descent_dir, resolve_relative_pathbuf};
@@ -25,7 +25,7 @@ pub(crate) struct PruneFrame {
     pub memo_key: PruneMemoKey,
     pub subdirs: Vec<PathBuf>,
     pub idx: usize,
-    pub specs: Arc<[GitignoreMatcher]>,
+    pub specs: Arc<[ScopedIgnoreSpec]>,
     pub depth: usize,
     pub inherited_match: bool,
     pub had_incomplete_child: bool,
@@ -34,7 +34,7 @@ pub(crate) struct PruneFrame {
 /// Resumable iterative descendant search state that pauses immediately at any directory error.
 #[derive(Clone, Debug)]
 pub(crate) struct PruneSearch {
-    initial_target: Option<(PathBuf, Arc<[GitignoreMatcher]>, usize, bool)>,
+    initial_target: Option<(PathBuf, Arc<[ScopedIgnoreSpec]>, usize, bool)>,
     pub(crate) visited: HashSet<DirKey>,
     pub(crate) frames: Vec<PruneFrame>,
 }
@@ -43,14 +43,15 @@ pub(crate) fn make_memo_key(
     dir_key: &DirKey,
     directory: &Path,
     base_root: &Path,
-    specs: &[GitignoreMatcher],
+    specs: &[ScopedIgnoreSpec],
     config: &WalkConfig,
 ) -> PruneMemoKey {
     let scoped_path = (config.scope.follow_symlinks
         && (config.matcher.is_active()
             || !specs.is_empty()
-            || config.respect_gitignore
-            || config.custom_gitignore_file.is_some()))
+            || !config.active_ignore_sources.is_empty()
+            || config.custom_gitignore_file.is_some()
+            || !config.ignore_files.is_empty()))
     .then(|| resolve_relative_pathbuf(directory, base_root, None));
     (dir_key.clone(), scoped_path)
 }
@@ -59,7 +60,7 @@ impl PruneSearch {
     /// Create a new resumable `--prune` search rooted at `directory`.
     pub(crate) fn new(
         directory: PathBuf,
-        specs: Arc<[GitignoreMatcher]>,
+        specs: Arc<[ScopedIgnoreSpec]>,
         current_depth: usize,
         inherited_match: bool,
     ) -> Self {
@@ -120,7 +121,8 @@ impl PruneSearch {
             let child_depth = top.depth + 1;
             let parent_inh = top.inherited_match;
             self.frames.push(top);
-            let child_specs = load_child_specs(&subdir, &parent_specs, config.respect_gitignore);
+            let child_specs =
+                load_child_specs(&subdir, &parent_specs, &config.active_ignore_sources);
             let child_inh =
                 config
                     .matcher

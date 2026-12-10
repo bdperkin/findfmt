@@ -7,6 +7,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::classifier::{ClassifierKind, RawClassifiedFile};
+use crate::ignore_sources::NativeIgnoreSource;
 use crate::mime::guess_mime_with_lookup;
 use crate::patterns::PatternMatcher;
 use crate::tags::FilterCriteria;
@@ -133,8 +134,9 @@ pub(crate) struct WalkSort {
 /// Pure-Rust traversal configuration mirroring `TraversalConfig`.
 #[derive(Clone, Debug)]
 pub(crate) struct WalkConfig {
-    pub respect_gitignore: bool,
+    pub active_ignore_sources: Vec<NativeIgnoreSource>,
     pub custom_gitignore_file: Option<PathBuf>,
+    pub ignore_files: Vec<PathBuf>,
     pub scope: WalkScope,
     pub bounds: WalkBounds,
     pub sort: WalkSort,
@@ -151,6 +153,12 @@ impl WalkConfig {
     /// Return `true` when only the default `identify` classifier is configured.
     pub(crate) fn is_default_identify_only(&self) -> bool {
         self.classifiers.as_slice() == [ClassifierKind::Identify]
+    }
+
+    /// Return `true` when the built-in `gitignore` source is active.
+    pub(crate) fn has_gitignore_source(&self) -> bool {
+        self.active_ignore_sources
+            .contains(&NativeIgnoreSource::Gitignore)
     }
 }
 

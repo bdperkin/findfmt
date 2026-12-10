@@ -5,6 +5,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::gitignore::GitignoreMatcher;
+pub(crate) use crate::ignore_sources::is_path_ignored;
+use crate::ignore_sources::{
+    NativeIgnoreSource, ScopedIgnoreSpec, SpecSourceKey, load_source_spec,
+};
 use crate::shebang::py_strip;
 use crate::walker_types::GlobalIgnoreResolution;
 
@@ -213,88 +217,126 @@ pub(crate) fn load_git_exclude_spec(repo_root: &Path) -> Option<GitignoreMatcher
     GitignoreMatcher::from_spec_file(repo_root, &effective_dir.join("info").join("exclude"))
 }
 
-/// Discover and compile initial root ignore specifications (`resolve_active_specs` parity).
+fn load_expanded_gitignore_spec(
+    root: &Path,
+    raw_path: &Path,
+    home_dir: Option<&Path>,
+    source: SpecSourceKey,
+) -> Option<ScopedIgnoreSpec> {
+    let expanded = match raw_path.to_str() {
+        Some(s) => expand_tilde(s, home_dir),
+        None => raw_path.to_path_buf(),
+    };
+    GitignoreMatcher::from_spec_file(root, &expanded)
+        .map(|m| ScopedIgnoreSpec::gitignore(source, m))
+}
+
+/// Discover and compile initial root ignore specifications (`resolve_specs_for_config` parity).
 pub(crate) fn resolve_root_specs(
     root: &Path,
-    respect_gitignore: bool,
+    active_sources: &[NativeIgnoreSource],
     custom_gitignore_file: Option<&Path>,
+    ignore_files: &[PathBuf],
     home_dir: Option<&Path>,
     pre_resolved_global: &GlobalIgnoreResolution,
-) -> Arc<[GitignoreMatcher]> {
+) -> Arc<[ScopedIgnoreSpec]> {
     let mut specs = Vec::new();
-    if respect_gitignore {
-        let git_root = find_git_repo_root(root);
-        let ancestors = collect_ancestor_dirs(root, git_root.as_deref());
+    if !active_sources.is_empty() {
+        let needs_ancestors = active_sources.iter().any(|s| s.is_nested());
+        let git_root = needs_ancestors.then(|| find_git_repo_root(root)).flatten();
+        let ancestors = if needs_ancestors {
+            collect_ancestor_dirs(root, git_root.as_deref())
+        } else {
+            vec![root.to_path_buf()]
+        };
         let base_dir = git_root.as_deref().unwrap_or(root);
 
-        let global_opt = match pre_resolved_global {
-            GlobalIgnoreResolution::ResolvedPath(gp) => Some(gp.clone()),
-            GlobalIgnoreResolution::ResolvedNone => None,
-            GlobalIgnoreResolution::Unresolved => find_global_gitignore_path(base_dir, home_dir),
-        };
-        if let Some(global_spec) =
-            global_opt.and_then(|gp| GitignoreMatcher::from_spec_file(base_dir, &gp))
-        {
-            specs.push(global_spec);
-        }
-        if let Some(excl) = git_root.as_deref().and_then(load_git_exclude_spec) {
-            specs.push(excl);
-        }
-        for dir in &ancestors {
-            if let Some(gi) = GitignoreMatcher::from_spec_file(dir, &dir.join(".gitignore")) {
-                specs.push(gi);
+        for &source in active_sources {
+            if source == NativeIgnoreSource::Gitignore {
+                let global_opt = match pre_resolved_global {
+                    GlobalIgnoreResolution::ResolvedPath(gp) => Some(gp.clone()),
+                    GlobalIgnoreResolution::ResolvedNone => None,
+                    GlobalIgnoreResolution::Unresolved => {
+                        find_global_gitignore_path(base_dir, home_dir)
+                    }
+                };
+                if let Some(global_spec) =
+                    global_opt.and_then(|gp| GitignoreMatcher::from_spec_file(base_dir, &gp))
+                {
+                    specs.push(ScopedIgnoreSpec::gitignore(
+                        SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+                        global_spec,
+                    ));
+                }
+                if let Some(excl) = git_root.as_deref().and_then(load_git_exclude_spec) {
+                    specs.push(ScopedIgnoreSpec::gitignore(
+                        SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+                        excl,
+                    ));
+                }
+            }
+            if source.is_nested() {
+                for dir in &ancestors {
+                    if let Some(spec) = load_source_spec(source, dir) {
+                        specs.push(spec);
+                    }
+                }
+            } else if let Some(spec) = load_source_spec(source, root) {
+                specs.push(spec);
             }
         }
     }
-    if let Some(custom_path) = custom_gitignore_file {
-        let expanded = match custom_path.to_str() {
-            Some(s) => expand_tilde(s, home_dir),
-            None => custom_path.to_path_buf(),
-        };
-        if let Some(custom_spec) = GitignoreMatcher::from_spec_file(root, &expanded) {
-            specs.push(custom_spec);
+    if let Some(custom_path) = custom_gitignore_file
+        && let Some(custom_spec) = load_expanded_gitignore_spec(
+            root,
+            custom_path,
+            home_dir,
+            SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+        )
+    {
+        specs.push(custom_spec);
+    }
+    for ext_path in ignore_files {
+        if let Some(ext_spec) =
+            load_expanded_gitignore_spec(root, ext_path, home_dir, SpecSourceKey::ExplicitFile)
+        {
+            specs.push(ext_spec);
         }
     }
     Arc::from(specs)
 }
 
-/// Load child `.git/info/exclude` and `.gitignore` specs during downward directory descent.
+/// Load nested child ignore specs during downward directory descent (`load_child_specs` parity).
 pub(crate) fn load_child_specs(
     child_dir: &Path,
-    active_specs: &Arc<[GitignoreMatcher]>,
-    respect_gitignore: bool,
-) -> Arc<[GitignoreMatcher]> {
-    if !respect_gitignore {
-        return Arc::clone(active_specs);
-    }
-    let nested_excl = if child_dir.join(".git").exists() {
-        load_git_exclude_spec(child_dir)
-    } else {
-        None
-    };
-    let local_gi = GitignoreMatcher::from_spec_file(child_dir, &child_dir.join(".gitignore"));
-    if nested_excl.is_none() && local_gi.is_none() {
-        return Arc::clone(active_specs);
-    }
-    let mut combined = Vec::with_capacity(active_specs.len() + 2);
-    combined.extend(active_specs.iter().cloned());
-    if let Some(ex) = nested_excl {
-        combined.push(ex);
-    }
-    if let Some(gi) = local_gi {
-        combined.push(gi);
-    }
-    Arc::from(combined)
-}
-
-/// Evaluate hierarchical gitignore rules in reverse order (deepest to shallowest).
-pub(crate) fn is_path_ignored(entry_path: &Path, is_dir: bool, specs: &[GitignoreMatcher]) -> bool {
-    for spec in specs.iter().rev() {
-        if let Some(decision) = spec.check_scoped(entry_path, is_dir) {
-            return decision;
+    active_specs: &Arc<[ScopedIgnoreSpec]>,
+    active_sources: &[NativeIgnoreSource],
+) -> Arc<[ScopedIgnoreSpec]> {
+    let mut new_specs = Vec::new();
+    for &source in active_sources {
+        if !source.is_nested() {
+            continue;
+        }
+        if source == NativeIgnoreSource::Gitignore
+            && child_dir.join(".git").exists()
+            && let Some(ex) = load_git_exclude_spec(child_dir)
+        {
+            new_specs.push(ScopedIgnoreSpec::gitignore(
+                SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+                ex,
+            ));
+        }
+        if let Some(spec) = load_source_spec(source, child_dir) {
+            new_specs.push(spec);
         }
     }
-    false
+    if new_specs.is_empty() {
+        return Arc::clone(active_specs);
+    }
+    let mut combined = Vec::with_capacity(active_specs.len() + new_specs.len());
+    combined.extend(active_specs.iter().cloned());
+    combined.extend(new_specs);
+    Arc::from(combined)
 }
 
 #[cfg(test)]

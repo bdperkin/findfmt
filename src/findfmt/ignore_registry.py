@@ -44,7 +44,7 @@ BUILTIN_IGNORE_SOURCES: dict[str, IgnoreSource] = {
     STYLELINTIGNORE_SOURCE.name: STYLELINTIGNORE_SOURCE,
 }
 
-NATIVE_IGNORE_SOURCES: frozenset[str] = frozenset({GITIGNORE_SOURCE.name})
+NATIVE_IGNORE_SOURCES: frozenset[str] = frozenset(BUILTIN_IGNORE_SOURCES)
 
 _CUSTOM_IGNORE_SOURCES: dict[str, IgnoreSource] = {}
 
@@ -222,11 +222,11 @@ def has_python_only_ignore_sources(
     *,
     respect_gitignore: bool = True,
 ) -> bool:
-    """Return True when active ignore configuration requires pure-Python fallback traversal."""
-    if ignore_files:
-        return True
+    """Return True when active ignore configuration requires pure-Python fallback traversal.
 
-    if not respect_gitignore and GITIGNORE_SOURCE.name in ignore_types:
-        return True
-
+    All built-in presets (``NATIVE_IGNORE_SOURCES``), explicit ``ignore_files``, and
+    ``--no-ignore --ignore-type gitignore`` combinations execute natively in ``findfmt_rs``;
+    only custom Python-registered ``IgnoreSource`` entries delegate to ``_fallback.py``.
+    """
+    _ = (ignore_files, respect_gitignore)
     return any(name not in NATIVE_IGNORE_SOURCES for name in ignore_types)

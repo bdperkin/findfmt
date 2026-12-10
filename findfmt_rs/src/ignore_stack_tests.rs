@@ -40,28 +40,32 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
 
     let canon_repo = fs::canonicalize(&repo).map_or(repo, |p| align_path_form(p, &tmp));
     let canon_sub = canon_repo.join("sub");
+    let gi_only = [NativeIgnoreSource::Gitignore];
     let root_specs = resolve_root_specs(
         &canon_repo,
-        true,
+        &gi_only,
         None,
+        &[],
         Some(&fake_home),
         &GlobalIgnoreResolution::Unresolved,
     );
     let tilde_specs = resolve_root_specs(
         &canon_repo,
-        false,
+        &[],
         Some(Path::new("~/explicit.ign")),
+        &[],
         Some(&fake_home),
         &GlobalIgnoreResolution::ResolvedNone,
     );
     let no_glob = resolve_root_specs(
         &canon_repo,
-        true,
+        &gi_only,
         Some(Path::new("~/missing_custom.ign")),
+        &[],
         Some(&fake_home),
         &GlobalIgnoreResolution::ResolvedNone,
     );
-    let sub_specs = load_child_specs(&canon_sub, &root_specs, true);
+    let sub_specs = load_child_specs(&canon_sub, &root_specs, &gi_only);
 
     assert!(is_path_ignored(
         &canon_repo.join("secret.excl"),
@@ -201,11 +205,12 @@ fn global_fallbacks_and_nested_git_exclude() -> Result<(), Box<dyn std::error::E
     fs::write(nested.join(".gitignore"), "*.ngi\n")?;
     assert!(find_git_config_excludes_with_xdg(&nested, None, None).is_none());
 
-    let empty_arc: Arc<[GitignoreMatcher]> = Arc::from([]);
-    let loaded = load_child_specs(&nested, &empty_arc, true);
+    let empty_arc: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
+    let gi_only = [NativeIgnoreSource::Gitignore];
+    let loaded = load_child_specs(&nested, &empty_arc, &gi_only);
     assert_eq!(loaded.len(), 2);
     fs::remove_file(nested.join(".gitignore"))?;
-    let excl_only = load_child_specs(&nested, &empty_arc, true);
+    let excl_only = load_child_specs(&nested, &empty_arc, &gi_only);
     assert_eq!(excl_only.len(), 1);
 
     let _ = fs::remove_dir_all(&tmp);
@@ -222,8 +227,9 @@ fn non_utf8_custom_gitignore_fallback() {
         let non_utf8 = Path::new(OsStr::from_bytes(b"/nonexistent_\xff.ign"));
         let specs = resolve_root_specs(
             &base,
-            false,
+            &[],
             Some(non_utf8),
+            &[],
             None,
             &GlobalIgnoreResolution::ResolvedNone,
         );
@@ -235,11 +241,126 @@ fn non_utf8_custom_gitignore_fallback() {
         let non_utf16 = PathBuf::from(std::ffi::OsString::from_wide(&[0xD800]));
         let specs = resolve_root_specs(
             &base,
-            false,
+            &[],
             Some(&non_utf16),
+            &[],
             None,
             &GlobalIgnoreResolution::ResolvedNone,
         );
         assert_eq!(specs.len(), 0);
     }
+}
+
+#[test]
+fn native_ignore_source_name_parsing_and_deduplication() {
+    use crate::ignore_sources::resolve_active_sources;
+
+    for (raw, expected) in [
+        (" GITIGNORE ", Some(NativeIgnoreSource::Gitignore)),
+        ("docker", Some(NativeIgnoreSource::Docker)),
+        ("eslint", Some(NativeIgnoreSource::Eslint)),
+        ("prettier", Some(NativeIgnoreSource::Prettier)),
+        ("npm", Some(NativeIgnoreSource::Npm)),
+        ("stylelint", Some(NativeIgnoreSource::Stylelint)),
+        ("custom_py", None),
+    ] {
+        assert_eq!(NativeIgnoreSource::from_name(raw), expected);
+    }
+
+    let deduped = resolve_active_sources(
+        true,
+        &[
+            NativeIgnoreSource::Gitignore,
+            NativeIgnoreSource::Docker,
+            NativeIgnoreSource::Docker,
+            NativeIgnoreSource::Npm,
+        ],
+    );
+    assert_eq!(
+        deduped,
+        vec![
+            NativeIgnoreSource::Gitignore,
+            NativeIgnoreSource::Docker,
+            NativeIgnoreSource::Npm,
+        ]
+    );
+    assert_eq!(
+        resolve_active_sources(false, &[NativeIgnoreSource::Docker]),
+        vec![NativeIgnoreSource::Docker]
+    );
+}
+
+#[test]
+fn multi_source_presets_per_source_negation_and_explicit_ignore_files()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_multi_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    let repo = tmp.join("repo");
+    let sub = repo.join("sub");
+    fs::create_dir_all(repo.join(".git"))?;
+    fs::create_dir_all(&sub)?;
+
+    fs::write(repo.join(".gitignore"), "*.log\n")?;
+    fs::write(repo.join(".dockerignore"), "build/\n!build/keep.txt\n")?;
+    fs::write(repo.join(".eslintignore"), "!keep.log\n*.lint\n")?;
+    fs::write(repo.join(".prettierignore"), "*.fmt\n")?;
+    fs::write(repo.join(".stylelintignore"), "*.css.map\n")?;
+    fs::write(repo.join(".npmignore"), "*.spec.ts\n")?;
+    fs::write(sub.join(".npmignore"), "!keep.spec.ts\n")?;
+    fs::write(sub.join(".eslintignore"), "*.sub_lint\n")?;
+    let extra = tmp.join("extra.ignore");
+    fs::write(&extra, "*.extra\n")?;
+
+    let all_sources = [
+        NativeIgnoreSource::Gitignore,
+        NativeIgnoreSource::Docker,
+        NativeIgnoreSource::Eslint,
+        NativeIgnoreSource::Prettier,
+        NativeIgnoreSource::Npm,
+        NativeIgnoreSource::Stylelint,
+    ];
+    let root_specs = resolve_root_specs(
+        &repo,
+        &all_sources,
+        None,
+        &[extra, tmp.join("missing.ignore")],
+        None,
+        &GlobalIgnoreResolution::ResolvedNone,
+    );
+    let sub_specs = load_child_specs(&sub, &root_specs, &all_sources);
+
+    // .eslintignore negation (!keep.log) must NOT override .gitignore (*.log)
+    for ignored_path in [
+        repo.join("keep.log"),
+        repo.join("a.lint"),
+        repo.join("a.fmt"),
+        repo.join("a.css.map"),
+        repo.join("a.extra"),
+        sub.join("drop.spec.ts"),
+        repo.join("build/drop.txt"),
+    ] {
+        assert!(is_path_ignored(&ignored_path, false, &sub_specs));
+    }
+    for kept_path in [
+        sub.join("a.sub_lint"),
+        sub.join("keep.spec.ts"),
+        repo.join("build/keep.txt"),
+    ] {
+        assert!(!is_path_ignored(&kept_path, false, &sub_specs));
+    }
+    assert!(!is_path_ignored(&repo.join("build"), true, &sub_specs));
+
+    let root_only = resolve_root_specs(
+        &sub,
+        &[NativeIgnoreSource::Eslint],
+        None,
+        &[],
+        None,
+        &GlobalIgnoreResolution::ResolvedNone,
+    );
+    assert!(is_path_ignored(&sub.join("a.sub_lint"), false, &root_only));
+    assert!(!is_path_ignored(&sub.join("a.lint"), false, &root_only));
+
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
 }

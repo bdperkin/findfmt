@@ -85,8 +85,9 @@ impl Drop for TestDirGuard {
 
 fn make_prune_cfg() -> WalkConfig {
     WalkConfig {
-        respect_gitignore: false,
+        active_ignore_sources: Vec::new(),
         custom_gitignore_file: None,
+        ignore_files: Vec::new(),
         scope: WalkScope {
             include_hidden: true,
             follow_symlinks: false,
@@ -128,7 +129,7 @@ fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std
     let mut mcfg = make_prune_cfg();
     mcfg.scope.follow_symlinks = true;
     let dk = DirKey::from_dir(&sub).ok_or("dk")?;
-    let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
+    let specs: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
     assert!(make_memo_key(&dk, &sub, tmp, &specs, &mcfg).1.is_none());
     mcfg.custom_gitignore_file = Some(tmp.join("c.ign"));
     assert!(make_memo_key(&dk, &sub, tmp, &specs, &mcfg).1.is_some());
@@ -267,7 +268,7 @@ fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn s
     let mut guard = TestDirGuard::new("findfmt_rs_wp3");
     let tmp = guard.path.clone();
     let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
-    let specs: Arc<[GitignoreMatcher]> = Arc::from([]);
+    let specs: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
     let mut memo = HashMap::new();
     let mut evs = Vec::new();
     let mut pcfg = make_prune_cfg();

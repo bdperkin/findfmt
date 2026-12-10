@@ -3,6 +3,7 @@
 use std::cmp::Ordering;
 use std::path::Path;
 
+use _rust_ext::dockerignore::DockerignoreMatcher;
 use _rust_ext::fuzz_entrypoints::fuzz_sort_and_gitignore_bytes;
 use _rust_ext::gitignore::{
     GitignoreMatcher, compile_glob_matcher, is_active_gitignore_line, trim_gitignore_line,
@@ -167,5 +168,36 @@ proptest! {
         prop_assert!(!matcher.is_ignored(&root.join(&whitelisted), false));
         prop_assert!(matcher.is_ignored(&root.join(&anchored), false));
         prop_assert!(!matcher.is_ignored(&root.join(&sub).join(&anchored), false));
+    }
+
+    #[test]
+    fn prop_dockerignore_never_panics_and_honors_root_anchoring_and_reinclude(
+        raw_rules in proptest::collection::vec(any::<u8>(), 0..=512),
+        dir_name in "[a-z][a-z0-9_]{1,8}",
+        stem in "[a-z][a-z0-9_]{1,8}",
+    ) {
+        let root = Path::new("/docker_ctx");
+        if let Some(m) = DockerignoreMatcher::from_bytes_lossy(root, &raw_rules) {
+            let _ = m.check_scoped(&root.join(&dir_name), true);
+            let _ = m.check_scoped(&root.join(&dir_name).join(&stem), false);
+        }
+
+        let rules = format!("*.log\n*\n!{dir_name}/{stem}.py\n");
+        let matcher = DockerignoreMatcher::from_text(root, &rules);
+        prop_assert!(matcher.is_some());
+        if let Some(m) = matcher {
+            // Directory leading to re-included file must not be pruned
+            prop_assert_eq!(m.check_scoped(&root.join(&dir_name), true), Some(false));
+            // Re-included file is explicitly allowed
+            prop_assert_eq!(
+                m.check_scoped(&root.join(&dir_name).join(format!("{stem}.py")), false),
+                Some(false)
+            );
+            // Non-whitelisted sibling stays ignored
+            prop_assert_eq!(
+                m.check_scoped(&root.join(&dir_name).join("other.txt"), false),
+                Some(true)
+            );
+        }
     }
 }

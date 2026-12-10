@@ -67,8 +67,8 @@ def test_builtin_gitignore_dialect_preset_metadata_and_protection() -> None:
         assert source.filename == filename
         assert source.dialect == IgnoreDialect.GITIGNORE.value
         assert source.nested is nested
-        assert name not in NATIVE_IGNORE_SOURCES
-        assert has_python_only_ignore_sources((name,)) is True
+        assert name in NATIVE_IGNORE_SOURCES
+        assert has_python_only_ignore_sources((name,)) is False
         assert unregister_ignore_source(name) is False
 
         with pytest.raises(ValueError, match="Cannot override built-in ignore source"):

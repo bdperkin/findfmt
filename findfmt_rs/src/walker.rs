@@ -188,8 +188,9 @@ impl NativeWalker {
         }
         let root_specs = resolve_root_specs(
             &resolved_root,
-            self.config.respect_gitignore,
+            &self.config.active_ignore_sources,
             self.config.custom_gitignore_file.as_deref(),
+            &self.config.ignore_files,
             self.config.home_dir.as_deref(),
             &target.global_gitignore,
         );
