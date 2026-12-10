@@ -26,14 +26,15 @@ def test_redos_terminal_escape_c1_osc_linear_time_integration() -> None:
     payload = "\x9d" * 50000 + ";test"
     sanitized = strip_ansi_escapes(payload)
     assert sanitized == payload
-    assert list(strings._ANSI_ESCAPE_RE.finditer(payload)) == []  # noqa: SLF001
+    ansi_re = strings._ANSI_ESCAPE_RE  # noqa: SLF001 - white-box internal ANSI regex test
+    assert list(ansi_re.finditer(payload)) == []
 
-    matches = list(strings._ANSI_ESCAPE_RE.finditer("\x9d" * 50000 + "0;Title\x9c"))  # noqa: SLF001
+    matches = list(ansi_re.finditer("\x9d" * 50000 + "0;Title\x9c"))
     assert len(matches) == 1
     assert matches[0].start() == 49999
 
-    assert strings._ANSI_ESCAPE_RE is terminal._ANSI_REGEX  # noqa: SLF001
-    assert strings._ANSI_ESCAPE_RE is hyperlinks._ESCAPE_SEQ_RE  # noqa: SLF001
+    assert ansi_re is terminal._ANSI_REGEX  # noqa: SLF001 - verify shared canonical ANSI regex
+    assert ansi_re is hyperlinks._ESCAPE_SEQ_RE  # noqa: SLF001 - verify shared canonical ANSI regex
 
 
 def test_bidi_override_trojan_source_tty_vs_piped_integration(

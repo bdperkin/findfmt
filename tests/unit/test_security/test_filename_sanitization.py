@@ -358,17 +358,18 @@ def test_c1_osc_regex_linear_time() -> None:
     stress_input = "\x9d" * 50_000
     result = strip_ansi_escapes(stress_input)
     assert result == stress_input
-    assert list(strings._ANSI_ESCAPE_RE.finditer(stress_input)) == []  # noqa: SLF001
+    ansi_re = strings._ANSI_ESCAPE_RE  # noqa: SLF001 - white-box stress test on internal regex
+    assert list(ansi_re.finditer(stress_input)) == []
 
     # Also verify interspersed non-terminating repetitive patterns
     interspersed = ("\x9d" + "x" * 10) * 5_000
     res_interspersed = strip_ansi_escapes(interspersed)
     assert res_interspersed == interspersed
-    assert list(strings._ANSI_ESCAPE_RE.finditer(interspersed)) == []  # noqa: SLF001
+    assert list(ansi_re.finditer(interspersed)) == []
 
     # Verify the character class excludes \x9d so a trailing valid sequence matches only the last
     # \x9d rather than greedily spanning all 50,000 preceding \x9d bytes
-    matches = list(strings._ANSI_ESCAPE_RE.finditer(stress_input + "0;Title\x9cpayload.txt"))  # noqa: SLF001
+    matches = list(ansi_re.finditer(stress_input + "0;Title\x9cpayload.txt"))
     assert len(matches) == 1
     assert matches[0].start() == len(stress_input) - 1
 
@@ -379,8 +380,9 @@ def test_c1_osc_regex_linear_time() -> None:
 
 def test_single_shared_control_sequence_pattern() -> None:
     """Verify utils.strings, terminal, and utils.hyperlinks share the identical compiled regex."""
-    assert strings._ANSI_ESCAPE_RE is terminal._ANSI_REGEX  # noqa: SLF001
-    assert strings._ANSI_ESCAPE_RE is hyperlinks._ESCAPE_SEQ_RE  # noqa: SLF001
+    ansi_re = strings._ANSI_ESCAPE_RE  # noqa: SLF001 - verify shared canonical ANSI regex
+    assert ansi_re is terminal._ANSI_REGEX  # noqa: SLF001 - verify terminal aliases canonical regex
+    assert ansi_re is hyperlinks._ESCAPE_SEQ_RE  # noqa: SLF001 - verify hyperlinks aliases canonical regex
 
 
 def test_mask_control_characters_bidi_controls() -> None:

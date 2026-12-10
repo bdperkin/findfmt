@@ -279,3 +279,22 @@ def test_discover_files_directories_and_default_globs(
         runpy.run_path(str(script_path), run_name="__main__")
 
     assert exc_info.value.code == 0
+
+
+def test_audit_ty_ignore_directives(tmp_path: Path) -> None:
+    """Ensure bare `# ty: ignore` directives fail while justified ones pass (#795)."""
+    bare_ty = f"# {'ty'}: ignore[import-not-found]"
+    bare_file = tmp_path / "bare_ty.py"
+    bare_file.write_text(f"import optional_dep  {bare_ty}\n", encoding="utf-8")
+    bare_result = runner.invoke(app, [str(bare_file)])
+    assert bare_result.exit_code == 1
+    assert "Found 1 unjustified suppression" in bare_result.output
+
+    justified_file = tmp_path / "justified_ty.py"
+    justified_file.write_text(
+        f"import optional_dep  {bare_ty} - optional fuzzing dependency only installed in CI\n",
+        encoding="utf-8",
+    )
+    justified_result = runner.invoke(app, [str(justified_file)])
+    assert justified_result.exit_code == 0
+    assert "Successfully audited 1 suppression(s)" in justified_result.output
