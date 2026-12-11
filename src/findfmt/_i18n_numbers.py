@@ -1,0 +1,148 @@
+"""Locale-aware decimal and integer grouping helpers for `findfmt.i18n`."""
+
+from __future__ import annotations
+
+import contextlib
+import locale
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+__all__ = [
+    "format_grouped_digits",
+    "format_integer_for_locale",
+    "format_number_for_locale",
+    "get_numeric_conventions",
+]
+
+_GROUPING_THRESHOLD: int = 1000
+_REGIONAL_DEFAULTS: Mapping[str, tuple[str, str, list[int]]] = {
+    "es": (",", ".", [3, 3, 0]),
+    "de": (",", ".", [3, 3, 0]),
+    "it": (",", ".", [3, 3, 0]),
+    "pt": (",", ".", [3, 3, 0]),
+    "fr": (",", "\u202f", [3, 3, 0]),
+    "en": (".", ",", [3, 3, 0]),
+    "ja": (".", ",", [3, 3, 0]),
+    "zh": (".", ",", [3, 3, 0]),
+}
+
+
+def format_grouped_digits(digits: str, sep: str, grouping: list[int]) -> str:
+    """Group digit string according to locale grouping rules."""
+    if not grouping or not sep:
+        return digits
+
+    groups: list[str] = []
+    tail = digits
+    rule_idx = 0
+    rule = grouping[0] if grouping else 0
+    char_max = getattr(locale, "CHAR_MAX", 127)
+    while tail and rule > 0:
+        if rule >= char_max:
+            break
+
+        groups.append(tail[-rule:])
+        tail = tail[:-rule]
+        if rule_idx + 1 < len(grouping):
+            rule_idx += 1
+            rule = grouping[rule_idx]
+            if rule == 0:
+                rule = grouping[rule_idx - 1]
+
+    if tail:
+        groups.append(tail)
+
+    return sep.join(reversed(groups))
+
+
+def _resolve_localeconv() -> tuple[str, str, list[int]]:
+    """Query localeconv safely and return decimal point, separator, and grouping."""
+    conv: Mapping[str, object] = {}
+    with contextlib.suppress(locale.Error, ValueError, OSError):
+        conv = locale.localeconv()
+
+    dec_pt = str(conv.get("decimal_point") or ".")
+    th_sep = str(conv.get("thousands_sep") or "")
+    raw_grp = conv.get("grouping")
+    grp: list[int] = list(raw_grp) if isinstance(raw_grp, (list, tuple)) else []
+    return dec_pt, th_sep, grp
+
+
+def get_numeric_conventions(current_locale: str) -> tuple[str, str, list[int]]:
+    """Resolve `(decimal_point, thousands_sep, grouping)` for the given locale."""
+    dec_pt, th_sep, grp = _resolve_localeconv()
+    curr = current_locale.split(".", maxsplit=1)[0].lower()
+    prefix = curr.split("_", maxsplit=1)[0]
+
+    # South Asian numbering system (India, Bangladesh, Nepal) uses lakh/crore [3, 2, 0]
+    if prefix in ("hi", "bn") or curr.endswith(("_in", "_bd")):
+        return dec_pt if dec_pt != "." else ".", th_sep or ",", [3, 2, 0]
+
+    if grp and th_sep:
+        return dec_pt, th_sep, grp
+
+    return _REGIONAL_DEFAULTS.get(prefix, (dec_pt, th_sep, grp))
+
+
+def format_number_for_locale(
+    value: float,
+    current_locale: str,
+    decimals: int = 1,
+    *,
+    grouping: bool = False,
+) -> str:
+    """Format a floating point number respecting LC_NUMERIC decimal separator."""
+    dec_pt, th_sep, grp = get_numeric_conventions(current_locale)
+
+    if not grouping:
+        th_sep = ""
+        grp = []
+
+    if grp != [3, 2, 0]:
+        try:
+            res = locale.format_string(f"%.{decimals}f", value, grouping=grouping)
+            has_sep = th_sep in res or abs(value) < _GROUPING_THRESHOLD
+            if dec_pt in res and (not grouping or has_sep):
+                return res
+        except (locale.Error, ValueError, TypeError):
+            pass
+
+    raw = f"{abs(value):.{decimals}f}"
+    parts = raw.split(".")
+    int_part = format_grouped_digits(parts[0], th_sep, grp)
+    sign = "-" if value < 0 else ""
+    if decimals > 0:
+        return f"{sign}{int_part}{dec_pt}{parts[1]}"
+
+    return f"{sign}{int_part}"
+
+
+def format_integer_for_locale(
+    value: int,
+    current_locale: str,
+    *,
+    grouping: bool = False,
+) -> str:
+    """Format an integer respecting LC_NUMERIC thousands separator if requested."""
+    if not grouping:
+        return str(value)
+
+    _dec_pt, th_sep, grp = get_numeric_conventions(current_locale)
+    if not th_sep or not grp:
+        return str(value)
+
+    if grp == [3, 2, 0]:
+        sign = "-" if value < 0 else ""
+        return sign + format_grouped_digits(str(abs(value)), th_sep, grp)
+
+    try:
+        res = locale.format_string("%d", value, grouping=True)
+        if th_sep in res or abs(value) < _GROUPING_THRESHOLD:
+            return res
+    except (locale.Error, ValueError, TypeError):
+        pass
+
+    sign = "-" if value < 0 else ""
+    return sign + format_grouped_digits(str(abs(value)), th_sep, grp)

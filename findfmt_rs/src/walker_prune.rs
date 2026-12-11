@@ -8,7 +8,7 @@ use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::ignore_stack::load_child_specs;
 use crate::tags::TagRegistry;
 use crate::walker_filter::{is_valid_descent_dir, resolve_relative_pathbuf};
-use crate::walker_prune_inspect::inspect_prune_dir;
+use crate::walker_prune_inspect::{PruneInspectCtx, inspect_prune_dir};
 use crate::walker_types::{DirKey, PruneCache, PruneMemoKey, WalkConfig, WalkEvent};
 
 /// Outcome of advancing a resumable `PruneSearch` up to the next completion or `on_error` pause.
@@ -83,10 +83,15 @@ impl PruneSearch {
     ) -> PrunePoll {
         if let Some((dir, specs, depth, inherited)) = self.initial_target.take() {
             let err_before = events.len();
-            if inspect_prune_dir(
-                self, &dir, &specs, depth, inherited, base_root, root_dev, config, registry, memo,
+            let mut ctx = PruneInspectCtx {
+                base_root,
+                root_dev,
+                config,
+                registry,
+                memo,
                 events,
-            ) {
+            };
+            if inspect_prune_dir(self, &dir, &specs, depth, inherited, &mut ctx) {
                 return PrunePoll::Matched;
             }
             if events.len() > err_before {
@@ -129,18 +134,21 @@ impl PruneSearch {
                     .should_inherit_match(&subdir, Some(base_root), parent_inh);
 
             let err_before = events.len();
-            if inspect_prune_dir(
-                self,
-                &subdir,
-                &child_specs,
-                child_depth,
-                child_inh,
+            let mut ctx = PruneInspectCtx {
                 base_root,
                 root_dev,
                 config,
                 registry,
                 memo,
                 events,
+            };
+            if inspect_prune_dir(
+                self,
+                &subdir,
+                &child_specs,
+                child_depth,
+                child_inh,
+                &mut ctx,
             ) {
                 if config.bounds.max_depth.is_none() {
                     for frame in &self.frames {

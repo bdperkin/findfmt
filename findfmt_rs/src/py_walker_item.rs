@@ -7,7 +7,7 @@ use pyo3::prelude::*;
 use crate::classifier::RawClassifyInput;
 #[cfg(not(unix))]
 use crate::classifier::{RawClassifiedFile, chain_uses_python_mimetypes, classify_chain_nogil};
-use crate::py_bridge::build_py_file_info;
+use crate::py_bridge::{FileInfoBuildCtx, OwnerCaches, build_py_file_info};
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
 use crate::py_paths::{PyHandles, pathbuf_to_py_path};
@@ -132,33 +132,31 @@ pub(crate) fn materialize_yield_item<'py>(
         )
     };
 
-    let mut user_map: HashMap<u32, Bound<'py, PyAny>> = uid_cache
-        .iter()
-        .map(|(&k, v)| (k, v.bind(py).clone()))
-        .collect();
-    let mut group_map: HashMap<u32, Bound<'py, PyAny>> = gid_cache
-        .iter()
-        .map(|(&k, v)| (k, v.bind(py).clone()))
-        .collect();
-
-    let info = build_py_file_info(
-        py,
+    let mut caches = OwnerCaches {
+        uid: uid_cache
+            .iter()
+            .map(|(&k, v)| (k, v.bind(py).clone()))
+            .collect(),
+        gid: gid_cache
+            .iter()
+            .map(|(&k, v)| (k, v.bind(py).clone()))
+            .collect(),
+    };
+    let ctx = FileInfoBuildCtx {
         handles,
-        &path_obj,
-        &raw_input,
+        path_obj: &path_obj,
+        raw_input: &raw_input,
         is_abs,
         has_entry,
-        Some((&root_obj, &root_pb)),
-        prefix_obj.as_ref().zip(prefix_pb.as_deref()),
-        raw_classified,
-        &mut user_map,
-        &mut group_map,
-    )?;
+        root_pair: Some((&root_obj, &root_pb)),
+        prefix_pair: prefix_obj.as_ref().zip(prefix_pb.as_deref()),
+    };
+    let info = build_py_file_info(py, &ctx, raw_classified, &mut caches)?;
 
-    for (k, v) in user_map {
+    for (k, v) in caches.uid {
         uid_cache.entry(k).or_insert_with(|| v.unbind());
     }
-    for (k, v) in group_map {
+    for (k, v) in caches.gid {
         gid_cache.entry(k).or_insert_with(|| v.unbind());
     }
     #[cfg(unix)]

@@ -36,6 +36,7 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "__init__.py": "py_core",
     "__main__.py": "py_cli",
     "_fallback.py": "py_core",
+    "_i18n_numbers.py": "py_core",
     "_native_hooks.py": "py_core",
     "classifier.py": "py_classifier",
     "core.py": "py_core",

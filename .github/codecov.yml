@@ -67,6 +67,7 @@ component_management:
       paths:
         - src/findfmt/__init__.py
         - src/findfmt/_fallback.py
+        - src/findfmt/_i18n_numbers.py
         - src/findfmt/_native_hooks.py
         - src/findfmt/core.py
         - src/findfmt/exceptions.py
@@ -99,7 +100,9 @@ component_management:
         - findfmt_rs/src/classifier.rs
         - findfmt_rs/src/classifier_batch.rs
         - findfmt_rs/src/classifier_helpers.rs
+        - findfmt_rs/src/classifier_optional_stages.rs
         - findfmt_rs/src/classifier_stages.rs
+        - findfmt_rs/src/classifier_stat.rs
         - findfmt_rs/src/file_format_backend.rs
         - findfmt_rs/src/header.rs
         - findfmt_rs/src/magika_backend.rs
@@ -109,6 +112,7 @@ component_management:
         - findfmt_rs/src/shebang.rs
         - findfmt_rs/src/tags.rs
         - findfmt_rs/src/tree_magic.rs
+        - findfmt_rs/src/tree_magic_db.rs
         - findfmt_rs/src/zip_safety.rs
     - component_id: rs_core
       name: rs_core
@@ -127,10 +131,12 @@ component_management:
         - findfmt_rs/src/glob_case.rs
         - findfmt_rs/src/glob_nfa.rs
         - findfmt_rs/src/glob_u32.rs
+        - findfmt_rs/src/ignore_git_config.rs
         - findfmt_rs/src/ignore_sources.rs
         - findfmt_rs/src/ignore_stack.rs
         - findfmt_rs/src/npm_files.rs
         - findfmt_rs/src/npm_json.rs
+        - findfmt_rs/src/npm_json_str.rs
         - findfmt_rs/src/patterns.rs
     - component_id: rs_walker
       name: rs_walker
