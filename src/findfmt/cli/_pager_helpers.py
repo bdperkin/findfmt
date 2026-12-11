@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import typer.core
 
+from findfmt.cli._entrypoints_argv import _iter_option_flags
 from findfmt.cli.terminal import is_color_enabled
 
 if TYPE_CHECKING:
@@ -128,14 +129,14 @@ def resolve_pager_flag(
             return bool(params["pager"])
 
     raw_args = _extract_raw_args(ctx, args)
-    for arg in reversed(raw_args):
-        if arg == "--no-pager":
-            return False
+    result: bool | None = None
+    for flag in _iter_option_flags(raw_args):
+        if flag == "--no-pager":
+            result = False
+        elif flag == "--pager":
+            result = True
 
-        if arg == "--pager":
-            return True
-
-    return None
+    return result
 
 
 def resolve_color_flag(
@@ -158,14 +159,14 @@ def resolve_color_flag(
             return bool(params["color"])
 
     raw_args = _extract_raw_args(ctx, args)
-    for arg in reversed(raw_args):
-        if arg in ("--no-color", "-n"):
-            return False
+    result: bool | None = None
+    for flag in _iter_option_flags(raw_args):
+        if flag in ("--no-color", "-n"):
+            result = False
+        elif flag in ("--color", "-C"):
+            result = True
 
-        if arg in ("--color", "-C"):
-            return True
-
-    return None
+    return result
 
 
 @contextlib.contextmanager

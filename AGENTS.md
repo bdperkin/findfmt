@@ -62,9 +62,9 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   `text.py`, `delimited.py`, `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`,
   `xml_formatter.py`, `badges.py`, `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`,
   `ipynb`, `csv`, `csv-table`, `tsv`, `markdown`, `rst`, `xml`, and `html`.
-- `src/findfmt/parsers/`: `--from-file` and `stdin` path-list parsers (`engine.py`, `flat_parser.py`,
-  `tab_parser.py`, `symlink_parser.py`) supporting `--offline` virtual classification, NUL-delimited input,
-  and root-boundary confinement (`--allow-outside-root`).
+- `src/findfmt/parsers/`: `--from-file` and `stdin` path-list parsers (`engine.py`, `_sorting.py`,
+  `flat_parser.py`, `tab_parser.py`, `symlink_parser.py`) supporting `--offline` virtual classification,
+  NUL-delimited input, and root-boundary confinement (`--allow-outside-root`).
 - `src/findfmt/models.py`, `ignore_sources.py`, `ignore_registry.py`, `metadata.py`, `sizes.py`,
   `exceptions.py`, `i18n.py`, `_i18n_numbers.py`, `utils/`: Core data models, pluggable `IgnoreSource`
   contract and registry, POSIX metadata formatting, IEC/SI size formatting, domain exceptions, and GNU

@@ -10,6 +10,7 @@ from typing import Any
 
 import typer
 
+from findfmt.cli._entrypoints_argv import extract_config_args
 from findfmt.cli.config_schema import (
     _extract_tool_section,
     validate_and_convert_config,
@@ -83,46 +84,6 @@ def reset_active_config() -> None:
     _state.path = None
     _state.data = {}
     _state.sources = {}
-
-
-def extract_config_args(
-    args: list[str],
-) -> tuple[str | None, bool, bool]:
-    """Pre-scan command-line arguments for configuration-related flags.
-
-    Respects POSIX '--' terminator: arguments after '--' are not interpreted
-    as configuration flags.
-
-    Args:
-        args: Raw command line argument list.
-
-    Returns:
-        Tuple of (config_path, no_config, show_config).
-    """
-    config_path: str | None = None
-    no_config: bool = False
-    show_config: bool = False
-
-    i = 0
-    while i < len(args):
-        arg = args[i]
-        if arg == "--":
-            break
-
-        if arg == "--no-config":
-            no_config = True
-        elif arg == "--show-config":
-            show_config = True
-        elif arg == "--config":
-            if i + 1 < len(args):
-                config_path = args[i + 1]
-                i += 1
-        elif arg.startswith("--config="):
-            config_path = arg.split("=", 1)[1]
-
-        i += 1
-
-    return config_path, no_config, show_config
 
 
 _VCS_MARKERS: tuple[str, ...] = (".git", ".hg", ".svn")

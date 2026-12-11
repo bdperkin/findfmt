@@ -56,20 +56,26 @@ def test_wrapper_exit_status_and_errors(tree: Path, capsys: pytest.CaptureFixtur
     assert "Traceback" not in capsys.readouterr().err
 
 
-def test_wrapper_honors_config_over_wrapper_defaults(
+def test_wrapper_preserves_defaults_over_config_and_yields_to_env_and_cli(
     tree: Path,
+    monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Wrapper entry points honor config file overrides while CLI flags still win (#454)."""
+    """Wrapper entry points preserve defining defaults above config files while env/CLI win (#898)."""
     (tree / ".secret").write_text("hidden\n", encoding="utf-8")
     cfg = tree / "findfmt.toml"
     cfg.write_text("hidden = false\n", encoding="utf-8")
 
     assert main_findfiles(["--config", str(cfg), str(tree)]) == 0
-    assert ".secret" not in capsys.readouterr().out
-
-    assert main_findfiles(["--config", str(cfg), "--hidden", str(tree)]) == 0
     assert ".secret" in capsys.readouterr().out
+
+    monkeypatch.setenv("FINDFMT_HIDDEN", "false")
+    assert main_findfiles(["--config", str(cfg), str(tree)]) == 0
+    assert ".secret" not in capsys.readouterr().out
+    monkeypatch.delenv("FINDFMT_HIDDEN")
+
+    assert main_findfiles(["--config", str(cfg), "--no-hidden", str(tree)]) == 0
+    assert ".secret" not in capsys.readouterr().out
 
 
 def test_human_readable_sizes_use_iec_labels(tree: Path) -> None:

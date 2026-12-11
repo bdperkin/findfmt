@@ -13,6 +13,7 @@ else:
 import typer
 import typer.core
 
+from findfmt.cli._entrypoints_argv import _has_option
 from findfmt.cli._pager_helpers import (
     _capture_help_output,
     _ensure_utf8_output,
@@ -24,10 +25,12 @@ from findfmt.cli._pager_helpers import (
     resolve_pager_flag,
 )
 from findfmt.cli.diagnostics import show_config_callback
+from findfmt.cli.env_config import _canonical_target_key
 from findfmt.cli.file_config import (
     extract_config_args,
     get_active_config_data,
     get_active_config_sources,
+    reset_active_config,
     resolve_and_load_config,
 )
 from findfmt.cli.signals import (
@@ -41,6 +44,7 @@ from findfmt.i18n import set_locale
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+    from pathlib import Path
 
     from rich.pager import Pager
     from typer.core import _click
@@ -58,6 +62,7 @@ _INTERNAL_REEXPORTS = (
     _help_color_env,
     _is_utf8,
 )
+_HELP_BYPASS_FLAGS: frozenset[str] = frozenset({"--help", "--help-all", "--generate-config"})
 
 
 def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
@@ -95,6 +100,19 @@ def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
         handle_broken_pipe(target_stream)
 
 
+def _load_context_config(args: list[str]) -> tuple[Path | None, dict[str, Any]]:
+    """Resolve configuration defaults for ``FindfmtCommand.make_context``."""
+    config_path, no_config, _ = extract_config_args(args)
+    if not _has_option(args, _HELP_BYPASS_FLAGS):
+        return resolve_and_load_config(explicit_path=config_path, no_config=no_config)
+
+    try:
+        return resolve_and_load_config(explicit_path=config_path, no_config=no_config)
+    except typer.Exit:
+        reset_active_config()
+        return None, {}
+
+
 class FindfmtCommand(typer.core.TyperCommand):
     """Custom TyperCommand routing help output through interactive pager on TTY."""
 
@@ -108,7 +126,7 @@ class FindfmtCommand(typer.core.TyperCommand):
     ) -> _click.Context:
         """Create Click execution context with injected configuration defaults.
 
-        Applies precedence: wrapper defaults < config file defaults < explicit CLI flags (#454).
+        Applies precedence: config file defaults < wrapper defaults < env < explicit CLI flags (#898).
 
         Args:
             info_name: Invoked command name.
@@ -120,39 +138,32 @@ class FindfmtCommand(typer.core.TyperCommand):
             Configured Click Context instance.
         """
         set_locale()
-        config_path, no_config, _ = extract_config_args(args)
-        help_requested = any(arg in ("--help", "-h", "--help-all", "--generate-config") for arg in args)
+        path, defaults = _load_context_config(args)
 
-        if not help_requested:
-            path, defaults = resolve_and_load_config(
-                explicit_path=config_path,
-                no_config=no_config,
-            )
-        else:
-            try:
-                path, defaults = resolve_and_load_config(
-                    explicit_path=config_path,
-                    no_config=no_config,
-                )
-            except typer.Exit:
-                path, defaults = None, {}
-
+        active_sources = get_active_config_sources()
+        env_targets = {
+            _canonical_target_key(raw_key)
+            for raw_key, source_label in active_sources.items()
+            if source_label == "env"
+        }
         existing_defaults = extra.get("default_map")
         wrapper_defaults = dict(existing_defaults) if isinstance(existing_defaults, dict) else {}
-        merged_defaults = {**wrapper_defaults, **defaults}
+        effective_wrapper_defaults = {
+            key: val for key, val in wrapper_defaults.items() if key not in env_targets
+        }
+        merged_defaults = {**defaults, **effective_wrapper_defaults}
 
         extra["obj"] = {"argv": list(args)}
         extra["default_map"] = merged_defaults
         ctx = super().make_context(info_name, args, parent=parent, **extra)
-        for key in wrapper_defaults:
-            if key not in defaults:
-                source = ctx.get_parameter_source(key)
-                if source is not None and source.name == "DEFAULT_MAP":
-                    ctx.set_parameter_source(key, type(source)["DEFAULT"])
+        for key in effective_wrapper_defaults:
+            source = ctx.get_parameter_source(key)
+            if source is not None and source.name == "DEFAULT_MAP":
+                ctx.set_parameter_source(key, type(source)["DEFAULT"])
 
         ctx.meta["findfmt_config_path"] = path
         ctx.meta["findfmt_config_data"] = get_active_config_data()
-        ctx.meta["findfmt_config_sources"] = get_active_config_sources()
+        ctx.meta["findfmt_config_sources"] = active_sources
         ctx.meta["findfmt_wrapper_defaults"] = wrapper_defaults
         if ctx.params.get("show_config"):
             show_config_callback(ctx=ctx, value=True)

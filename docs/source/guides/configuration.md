@@ -29,6 +29,15 @@ higher-priority sources override lower-priority sources:
 6. **Built-in Defaults** (Lowest Priority): Factory default options (`format = "text"`, `color = "auto"`,
    `pager = "auto"`, etc.).
 
+```text
+config file (user < project) < wrapper defaults < FINDFMT_* env < explicit CLI flags
+```
+
+Specialized command wrappers (`findfiles`, `findfilemime`, `findfilefmt`, `findshebang`, `findfmt0`, and
+`findsummary`) preserve their defining defaults (`hidden`, `list_tags`, `print0`, `summary`) above TOML
+configuration files while still yielding to `FINDFMT_*` environment variables and explicit CLI flags (such as
+`--no-hidden` or `--no-print0`).
+
 ```{note}
 Passing `--no-config` on the command line or setting `FINDFMT_CONFIG=""` completely
 suppresses discovery and loading of TOML configuration files, while `FINDFMT_<KEY>` environment
@@ -65,7 +74,8 @@ To view configuration status as part of general system diagnostics:
 findfmt --diagnostics
 ```
 
-To generate a self-documenting, annotated reference configuration file directly from the CLI:
+To generate a self-documenting, annotated reference configuration file directly from the CLI (with all default
+entries commented out so saving it does not override built-in or wrapper defaults):
 
 ```bash
 mkdir -p ~/.config/findfmt
