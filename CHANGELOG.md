@@ -7,6 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-11
+
+### Changed
+
+- *(core,rust)* Decompose remaining oversized Python runtime modules (`formatters/__init__.py`,
+  `traversal/engine.py`, `i18n.py`) and Rust modules (`tree_magic.rs`, `classifier_helpers.rs`,
+  `ignore_stack.rs`, `classifier_stages.rs`, `npm_json.rs`, and Rust test suites) to stay at or below the
+  350-line operational ceiling, and audit and remove 15 internal and type-checking suppressions across
+  `src/findfmt/` and `findfmt_rs/` while preserving 100% Python and Rust coverage and public API stability
+  (`#794`, `#895`).
+- *(cli)* Decompose all six oversized `src/findfmt/cli/` modules (`config_schema.py`, `runner.py`, `help.py`,
+  `pager.py`, `entrypoints.py`, `options.py`) into focused private helper modules at or below 350 lines,
+  eliminate two `PLR0913` suppressions via `FormatterRenderOptions`, and synchronize gettext catalog locations
+  and `AGENTS.md` (`#793`, `#894`).
+- *(tools)* Decompose all oversized `tools/` maintainer scripts below 350 lines, add `# ty: ignore[...]`
+  auditing to `tools/suppression_auditor.py`, and migrate legacy line-numbered `pyproject.toml` suppression
+  allowlist entries to inline justifications (`#795`, `#892`).
+
+### Testing
+
+- *(unit)* Organize `tools/` unit tests into `tests/unit/test_tools/` and relocate all remaining top-level
+  `tests/unit/test_*.py` suites into domain packages (`test_configs/`, `test_core/`, `test_docs/`,
+  `test_i18n/`, `test_rust/`, `test_cli/`, `test_formatters/`, `test_security/`) with an invariant guard in
+  `tests/unit/test_configs/test_package_invariants.py` (`#833`, `#834`, `#891`, `#893`).
+
 ## [1.5.1] - 2026-12-10
 
 ### Features
@@ -1117,4 +1142,5 @@ future 1.x releases.
 [1.4.4]: https://github.com/bdperkin/findfmt/compare/v1.4.3...v1.4.4
 [1.5.0]: https://github.com/bdperkin/findfmt/compare/v1.4.4...v1.5.0
 [1.5.1]: https://github.com/bdperkin/findfmt/compare/v1.5.0...v1.5.1
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.1...HEAD
+[1.5.2]: https://github.com/bdperkin/findfmt/compare/v1.5.1...v1.5.2
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.2...HEAD
