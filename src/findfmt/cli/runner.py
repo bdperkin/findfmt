@@ -9,6 +9,13 @@ from typing import TYPE_CHECKING, TextIO
 
 import typer
 
+from findfmt.cli._runner_formatting import (
+    FormatterRenderOptions,
+    build_formatter_kwargs,
+    create_formatter,
+    prepare_output_sink,
+    resolve_effective_format,
+)
 from findfmt.cli._tree_magic_diagnostics import emit_optional_backend_warnings
 from findfmt.cli.config import build_traversal_config
 from findfmt.cli.diagnostics import (
@@ -20,9 +27,7 @@ from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers, tra
 from findfmt.cli.summary import write_summary
 from findfmt.cli.terminal import (
     PagerController,
-    _reconfigure_cp437,
     _StreamingPagerStream,
-    is_color_enabled,
 )
 from findfmt.core import find_files
 from findfmt.exceptions import FindFmtError
@@ -92,142 +97,6 @@ def _open_output_sink(
     """Open destination output sink or return fallback stream."""
     sink = open_output_sink(output, fallback)
     return sink.stream, sink if output is not None else None
-
-
-def _resolve_effective_format(
-    output_format: OutputFormat,
-    *,
-    xml: bool,
-    html: str | None,
-    tree: bool,
-    json: bool = False,
-) -> OutputFormat:
-    """Resolve effective serialization format taking precedence rules into account."""
-    if xml:
-        return OutputFormat.XML
-
-    if html is not None:
-        return OutputFormat.HTML
-
-    if json:
-        return OutputFormat.JSON
-
-    if tree:
-        return OutputFormat.TREE
-
-    return output_format
-
-
-def _append_html_kwargs(  # noqa: PLR0913 - wide CLI/config signature
-    kwargs: dict[str, object],
-    config: TraversalConfig,
-    *,
-    html: str | None,
-    title: str | None,
-    intro: Path | None,
-    outro: Path | None,
-    no_links: bool,
-) -> None:
-    """Populate HTML-specific template and hyperlink arguments."""
-    kwargs["base_href"] = html if html is not None else config.base_href
-    kwargs["title"] = title if title is not None else config.html_title
-    kwargs["intro_file"] = intro if intro is not None else config.intro_file
-    kwargs["outro_file"] = outro if outro is not None else config.outro_file
-    kwargs["no_links"] = no_links or config.no_links
-
-
-def _build_formatter_kwargs(  # noqa: PLR0913 - wide CLI/config signature
-    config: TraversalConfig,
-    *,
-    effective_format: OutputFormat,
-    no_indent: bool,
-    ansi_lines: bool,
-    cp437: bool,
-    table_style: str | None,
-    target_stream: TextIO,
-    color: bool | None,
-    html: str | None,
-    title: str | None,
-    intro: Path | None,
-    outro: Path | None,
-    no_links: bool,
-) -> dict[str, object]:
-    """Assemble keyword arguments dictionary for target output formatter."""
-    is_tty = _is_stream_tty(target_stream)
-    if config.null_delimited or (effective_format == OutputFormat.TEXT and config.literal):
-        effective_literal, effective_hide_control_chars = True, False
-    elif effective_format == OutputFormat.TEXT and config.hide_control_chars:
-        effective_literal, effective_hide_control_chars = False, True
-    elif effective_format == OutputFormat.TEXT:
-        effective_literal, effective_hide_control_chars = not is_tty, is_tty
-    else:
-        effective_literal, effective_hide_control_chars = config.literal, config.hide_control_chars
-
-    kwargs: dict[str, object] = {
-        "no_indent": no_indent,
-        "ansi_lines": ansi_lines,
-        "cp437": cp437,
-        "show_permissions": config.show_permissions,
-        "show_user": config.show_user,
-        "show_group": config.show_group,
-        "show_inodes": config.show_inodes,
-        "show_device": config.show_device,
-        "show_size": config.show_size,
-        "human_readable": config.human_readable,
-        "show_si": config.show_si,
-        "accumulate_size": config.accumulate_size,
-        "show_mtime": config.show_mtime,
-        "show_ctime": config.show_ctime,
-        "time_format": config.time_format,
-        "classify": config.classify,
-        "hide_control_chars": effective_hide_control_chars,
-        "literal": effective_literal,
-        "quote_name": config.quote_name,
-        "hyperlink": config.hyperlink,
-        "hyperlink_schema": config.hyperlink_schema,
-        "hyperlink_authority": config.hyperlink_authority,
-        "csv_safe": config.csv_safe,
-    }
-    if effective_format == OutputFormat.HTML:
-        _append_html_kwargs(
-            kwargs,
-            config,
-            html=html,
-            title=title,
-            intro=intro,
-            outro=outro,
-            no_links=no_links,
-        )
-
-    if table_style is not None:
-        kwargs["table_style"] = table_style
-
-    color_on = is_color_enabled(target_stream, force_color=color)
-    if effective_format in (OutputFormat.TABLE, OutputFormat.TREE, OutputFormat.CSV_TABLE):
-        kwargs["force_color"] = color_on
-
-    return kwargs
-
-
-def _create_formatter(
-    effective_format: OutputFormat,
-    config: TraversalConfig,
-    sink: OutputSink,
-    formatter_kwargs: dict[str, object],
-) -> Formatter:
-    """Instantiate output formatter, exiting with code 2 on domain errors."""
-    try:
-        return get_formatter(
-            effective_format,
-            absolute=not config.relative_paths,
-            show_tags=config.show_tags,
-            delimiter="\0" if config.null_delimited else "\n",
-            **formatter_kwargs,
-        )
-    except FindFmtError as err:
-        sink.close()
-        emit_cli_error(err)
-        raise typer.Exit(code=2) from err
 
 
 def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
@@ -314,7 +183,7 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     if locale is not None:
         set_locale(locale)
 
-    effective_format = _resolve_effective_format(
+    effective_format = resolve_effective_format(
         output_format,
         xml=xml,
         html=html,
@@ -396,11 +265,8 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     match_count = total_bytes = 0
     had_traversal_error = False
 
-    reconfigure_surrogateescape(sys.stdout)
-    sink = open_output_sink(output, stream)
+    sink = prepare_output_sink(sys.stdout, output, stream, cp437=cp437, table_style=table_style)
     target_stream = sink.stream
-    if cp437 or table_style == "cp437":
-        _reconfigure_cp437(target_stream)
 
     pager_ctrl = pager_controller or PagerController(
         pager=pager,
@@ -408,14 +274,12 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         force_color=color,
     )
 
-    formatter_kwargs = _build_formatter_kwargs(
-        config,
+    render_opts = FormatterRenderOptions(
         effective_format=effective_format,
         no_indent=no_indent,
         ansi_lines=ansi_lines,
         cp437=cp437,
         table_style=table_style,
-        target_stream=target_stream,
         color=color,
         html=html,
         title=title,
@@ -423,12 +287,19 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         outro=outro,
         no_links=no_links,
     )
+    formatter_kwargs = build_formatter_kwargs(
+        config,
+        render_opts,
+        target_stream,
+        is_tty=_is_stream_tty(target_stream),
+    )
 
-    formatter = _create_formatter(
+    formatter = create_formatter(
         effective_format,
         config,
         sink,
         formatter_kwargs,
+        formatter_factory=get_formatter,
     )
 
     def _on_traversal_error(err: OSError) -> None:

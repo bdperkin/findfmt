@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import codecs
-import contextlib
-import io
-import os
 import sys
 from typing import TYPE_CHECKING, Any, TextIO
 
@@ -17,6 +13,16 @@ else:
 import typer
 import typer.core
 
+from findfmt.cli._pager_helpers import (
+    _capture_help_output,
+    _ensure_utf8_output,
+    _extract_from_context,
+    _extract_raw_args,
+    _help_color_env,
+    _is_utf8,
+    resolve_color_flag,
+    resolve_pager_flag,
+)
 from findfmt.cli.diagnostics import show_config_callback
 from findfmt.cli.file_config import (
     extract_config_args,
@@ -30,11 +36,11 @@ from findfmt.cli.signals import (
     is_broken_pipe_wrapper,
     trap_cli_signals,
 )
-from findfmt.cli.terminal import PagerController, is_color_enabled
+from findfmt.cli.terminal import PagerController
 from findfmt.i18n import set_locale
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Mapping, Sequence
+    from collections.abc import Sequence
 
     from rich.pager import Pager
     from typer.core import _click
@@ -46,149 +52,12 @@ __all__ = [
     "resolve_pager_flag",
 ]
 
-
-def _is_utf8(stream: object) -> bool:
-    """Return whether a text stream already encodes as UTF-8 (under any alias)."""
-    try:
-        return codecs.lookup(getattr(stream, "encoding", None) or "utf-8").name == "utf-8"
-    except LookupError:
-        return False
-
-
-def _ensure_utf8_output(
-    streams: Sequence[object] | None = None,
-    *,
-    env: Mapping[str, str] | None = None,
-    platform: str = sys.platform,
-) -> None:
-    """Write UTF-8 to redirected standard streams on Windows, as Python 3.15 does (#496).
-
-    Before Python 3.15 (PEP 686), Windows encodes redirected output with the ANSI code page, such
-    as cp1252, which cannot encode help-panel borders or most non-Latin file names. An explicit
-    ``PYTHONIOENCODING`` or ``PYTHONUTF8=0`` is respected. Elsewhere, the locale encoding is the
-    terminal's real encoding and is left unchanged.
-
-    Args:
-        streams: Streams to check (defaults to ``sys.stdout`` and ``sys.stderr``).
-        env: Environment variable mapping override.
-        platform: Platform identifier override.
-    """
-    mapping = os.environ if env is None else env
-    if platform != "win32" or "PYTHONIOENCODING" in mapping or mapping.get("PYTHONUTF8") == "0":
-        return
-
-    for stream in (sys.stdout, sys.stderr) if streams is None else streams:
-        reconfigure = getattr(stream, "reconfigure", None)
-        if callable(reconfigure) and not _is_utf8(stream):
-            reconfigure(encoding="utf-8", errors=getattr(stream, "errors", None) or "strict")
-
-
-def _extract_from_context(ctx: object | None) -> list[str] | None:
-    """Extract argv from Click/Typer context args or obj dictionary.
-
-    Args:
-        ctx: Click/Typer context instance, if available.
-
-    Returns:
-        List of argument strings, or None if not found.
-    """
-    if ctx is None:
-        return None
-
-    args = getattr(ctx, "args", None)
-    if isinstance(args, list | tuple) and args:
-        return [str(x) for x in args]
-
-    obj = getattr(ctx, "obj", None)
-    if isinstance(obj, dict):
-        cand = obj.get("argv")
-        if isinstance(cand, list | tuple) and cand:
-            return [str(x) for x in cand]
-
-    return None
-
-
-def _extract_raw_args(
-    ctx: object = None,
-    args: Sequence[str] | None = None,
-) -> list[str]:
-    """Extract raw argument string list from sequence, context, or sys.argv.
-
-    Args:
-        ctx: Click/Typer context, if available.
-        args: Optional explicit sequence of argument strings.
-
-    Returns:
-        List of raw command-line argument strings.
-    """
-    if args is not None:
-        return list(args)
-
-    cand = _extract_from_context(ctx)
-    if cand is not None:
-        return cand
-
-    return list(sys.argv[1:])
-
-
-def resolve_pager_flag(
-    ctx: object = None,
-    *,
-    args: Sequence[str] | None = None,
-) -> bool | None:
-    """Resolve explicit pager request from context, arguments, or environment.
-
-    Args:
-        ctx: Click/Typer context, if available.
-        args: Optional explicit sequence of argument strings.
-
-    Returns:
-        True if --pager requested, False if --no-pager requested, None for auto.
-    """
-    if ctx is not None:
-        params = getattr(ctx, "params", {})
-        if "pager" in params and params["pager"] is not None:
-            return bool(params["pager"])
-
-    raw_args = _extract_raw_args(ctx, args)
-    for arg in reversed(raw_args):
-        if arg == "--no-pager":
-            return False
-
-        if arg == "--pager":
-            return True
-
-    return None
-
-
-def resolve_color_flag(
-    ctx: object = None,
-    *,
-    args: Sequence[str] | None = None,
-) -> bool | None:
-    """Resolve explicit color output request from context, arguments, or environment.
-
-    Args:
-        ctx: Click/Typer context, if available.
-        args: Optional explicit sequence of argument strings.
-
-    Returns:
-        True if --color/-C requested, False if --no-color/-n requested, None for auto.
-    """
-    if ctx is not None:
-        params = getattr(ctx, "params", {})
-        if "color" in params and params["color"] is not None:
-            return bool(params["color"])
-
-    raw_args = _extract_raw_args(ctx, args)
-    for arg in reversed(raw_args):
-        if arg in ("--no-color", "-n"):
-            return False
-
-        if arg in ("--color", "-C"):
-            return True
-
-    return None
+_INTERNAL_REEXPORTS = (
+    _extract_from_context,
+    _extract_raw_args,
+    _help_color_env,
+    _is_utf8,
+)
 
 
 def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
@@ -224,55 +93,6 @@ def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
         controller.display(content)
     except BrokenPipeError:
         handle_broken_pipe(target_stream)
-
-
-@contextlib.contextmanager
-def _help_color_env(*, color_on: bool) -> Generator[None]:
-    """Configure environment variables for Rich help color rendering without global mutation."""
-    keys = ("TTY_COMPATIBLE", "FORCE_COLOR", "NO_COLOR", "TERM")
-    saved = {key: os.environ.get(key) for key in keys}
-    os.environ["TTY_COMPATIBLE"] = "1" if color_on else "0"
-    os.environ["FORCE_COLOR"] = "1" if color_on else ""
-    os.environ["NO_COLOR"] = "" if color_on else "1"
-    if color_on and os.environ.get("TERM", "").strip().lower() in ("", "dumb", "unknown"):
-        os.environ["TERM"] = "ansi"
-
-    try:
-        yield
-    finally:
-        for key, val in saved.items():
-            if val is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = val
-
-
-def _capture_help_output(
-    cmd: typer.core.TyperCommand,
-    ctx: _click.Context,
-    formatter: _click.HelpFormatter,
-) -> str:
-    """Capture formatted command help while preserving terminal ANSI color sequences.
-
-    Args:
-        cmd: Typer command instance to format help for.
-        ctx: Active Click context.
-        formatter: Click help formatter.
-
-    Returns:
-        Rendered help string.
-    """
-    color_flag = resolve_color_flag(ctx)
-    color_on = is_color_enabled(sys.stdout, force_color=color_flag)
-    buf = io.StringIO()
-    with _help_color_env(color_on=color_on), contextlib.redirect_stdout(buf):
-        typer.core.TyperCommand.format_help(cmd, ctx, formatter)
-
-    content = buf.getvalue()
-    if not content and formatter.getvalue():
-        return formatter.getvalue()
-
-    return content
 
 
 class FindfmtCommand(typer.core.TyperCommand):
