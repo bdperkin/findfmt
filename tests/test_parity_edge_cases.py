@@ -141,12 +141,16 @@ def test_parity_sorting_symlinks_xdev_and_accumulate_size(
     small = sub_a / "small.txt"
     large = sub_a / "large.txt"
     small.write_bytes(b"a" * 10)
-    large.write_bytes(b"b" * 500)
     os.utime(small, (1_700_000_000, 1_700_000_000))
+    large.write_bytes(b"b" * 500)
     os.utime(large, (1_700_000_500, 1_700_000_500))
 
-    (sub_b / "Case.txt").write_text("upper\n", encoding="utf-8")
-    (sub_b / "other.txt").write_text("lower\n", encoding="utf-8")
+    case_file = sub_b / "Case.txt"
+    other_file = sub_b / "other.txt"
+    case_file.write_text("upper\n", encoding="utf-8")
+    os.utime(case_file, (1_700_000_300, 1_700_000_300))
+    other_file.write_text("lower\n", encoding="utf-8")
+    os.utime(other_file, (1_700_000_400, 1_700_000_400))
     (sub_b / ".hidden_note").write_text("secret\n", encoding="utf-8")
 
     symlinks_ok = True
@@ -158,14 +162,11 @@ def test_parity_sorting_symlinks_xdev_and_accumulate_size(
     except OSError:
         symlinks_ok = False
 
-    # Pin directory mtimes explicitly after populating so NTFS WIN32_FIND_DATA matches stat()
-    os.utime(sub_a, (1_700_000_100, 1_700_000_100))
-    os.utime(sub_b, (1_700_000_200, 1_700_000_200))
-
+    # Sort inside sub_b so Windows NTFS non-resident directory size (#903) does not skew dir order
     for sort_by in (SortKey.SIZE, SortKey.TIME, SortKey.CTIME):
         assert_traversal_parity(
             TraversalConfig(
-                root_paths=(tmp_path,),
+                root_paths=(sub_b,),
                 sort_by=sort_by,
                 follow_symlinks=symlinks_ok,
             ),
