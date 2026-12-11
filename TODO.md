@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 322 Closed Issues | 94 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 323 Closed Issues | 95 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -58,8 +58,8 @@
 > closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, `#843`, and `#111`
 > under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
-> in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, and closed `#900`
-> under `#781` in v1.5.3)
+> in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900` and
+> `#783`, and added `#903`-`#904` under `#781` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1004,6 +1004,8 @@ Note: Ordered chronologically by completion date.
   Python/Rust architectural, quality, UX, and backlog audit (Closed: 2026-12-11)
 - [x] **[#900](https://github.com/bdperkin/findfmt/issues/900)** - fix(traversal): stop skipping
   non-executable shebang scripts under --tag `<interpreter>` and sync INTERPRETER_TAGS (Closed: 2026-12-11)
+- [x] **[#783](https://github.com/bdperkin/findfmt/issues/783)** - test(parity): audit behavioral, edge-case,
+  and fallback parity between findfmt_rs and \_fallback.py (Closed: 2026-12-11)
 
 ______________________________________________________________________
 
@@ -1054,13 +1056,6 @@ when picking up work.
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
-- [ ] **[#783](https://github.com/bdperkin/findfmt/issues/783)** - test(parity): audit behavioral, edge-case,
-  and fallback parity between findfmt_rs and \_fallback.py *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Eliminates subtle behavioral or
-  error-handling drift between the compiled PyO3 Rust engine and pure-Python fallback before freezing
-  functional behavior.
-
 - [ ] **[#898](https://github.com/bdperkin/findfmt/issues/898)** - fix(cli): fix --generate-config/wrapper
   precedence, -h config swallowing, --show-config, argv pre-scanners, and error boundaries *(Epic:
   [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
@@ -1074,6 +1069,20 @@ when picking up work.
   | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Prevents `--output` from clobbering
   `/dev/null`/FIFOs/symlinks, eliminates TTY pager duplicate output and unbounded RAM buffering, keeps XML 1.0
   well-formed under `--literal`, and guards `SIGPIPE` fd-1 redirection.
+
+- [ ] **[#903](https://github.com/bdperkin/findfmt/issues/903)** - fix(parity): resolve traversal, prune,
+  glob, ignore, and sorting parity divergences between findfmt_rs and \_fallback.py *(Epic:
+  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
+  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Eliminates all verified traversal,
+  `.dockerignore`/`npm` NFA, `--prune` inheritance/cycle memo, glob, sorting, and root-probing parity drifts
+  between Rust and pure-Python fallback.
+
+- [ ] **[#904](https://github.com/bdperkin/findfmt/issues/904)** - fix(parity): resolve classifier,
+  unreadable/TOCTOU, and online --from-file parity divergences *(Epic:
+  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
+  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Aligns `chmod 000`/TOCTOU header
+  handling, `file_format` compound-extension tags, `UnsupportedClassifierError`, `magika` cache locking, and
+  online `--from-file` classifier dispatch across backends.
 
 - [ ] **[#786](https://github.com/bdperkin/findfmt/issues/786)** - sec(audit): perform comprehensive
   application, FFI, parser, formatter, and supply-chain security audit *(Epic:
@@ -1591,11 +1600,12 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 4)* -
-  [#783](https://github.com/bdperkin/findfmt/issues/783),
+  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 5)* -
   [#784](https://github.com/bdperkin/findfmt/issues/784),
   [#898](https://github.com/bdperkin/findfmt/issues/898),
-  [#899](https://github.com/bdperkin/findfmt/issues/899)
+  [#899](https://github.com/bdperkin/findfmt/issues/899),
+  [#903](https://github.com/bdperkin/findfmt/issues/903),
+  [#904](https://github.com/bdperkin/findfmt/issues/904)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
   \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 2)* -
   [#796](https://github.com/bdperkin/findfmt/issues/796),
@@ -1804,7 +1814,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 8           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 9           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
