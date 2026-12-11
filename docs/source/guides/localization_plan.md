@@ -365,7 +365,7 @@ uv build
 
 ### 7.5. Step 5: Add Unit & Integration Tests
 
-Add test cases to `tests/unit/test_i18n_runtime.py` verifying:
+Add test cases to `tests/unit/test_i18n/test_i18n_runtime.py` verifying:
 
 1. Catalog loading via `override_locale("<locale>")`.
 2. Execution of the CLI with `--locale <locale>` or `--lang <locale>`.

@@ -187,7 +187,7 @@ ______________________________________________________________________
 
 `findfmt` supports every CPython feature release from the oldest version still receiving security fixes to the
 newest stable release, and tests the next release early without advertising it. Each change below is guarded
-by `tests/unit/test_python_support_policy.py`, so a partial update fails CI.
+by `tests/unit/test_configs/test_python_support_policy.py`, so a partial update fails CI.
 
 ### 5.1. When the Oldest Version Reaches End of Life
 
