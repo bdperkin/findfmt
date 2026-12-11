@@ -11,18 +11,56 @@ from findfmt.utils.strings import format_timestamp
 
 if TYPE_CHECKING:
     import os
+    from typing import Protocol
 
     from findfmt.models import FileInfo
 
-try:
-    import pwd
-except ImportError:
-    pwd = None  # type: ignore[assignment] - optional dependency fallback
+    class _PwdEntry(Protocol):
+        """Minimal structural protocol for `pwd.struct_passwd`."""
 
+        @property
+        def pw_name(self) -> str:
+            """Return the user's login name."""
+            ...
+
+    class _GrpEntry(Protocol):
+        """Minimal structural protocol for `grp.struct_group`."""
+
+        @property
+        def gr_name(self) -> str:
+            """Return the group name."""
+            ...
+
+    class _PwdModule(Protocol):
+        """Minimal structural protocol for the stdlib `pwd` module."""
+
+        def getpwuid(self, uid: int, /) -> _PwdEntry:
+            """Return password database entry for the given numeric UID."""
+            ...
+
+    class _GrpModule(Protocol):
+        """Minimal structural protocol for the stdlib `grp` module."""
+
+        def getgrgid(self, gid: int, /) -> _GrpEntry:
+            """Return group database entry for the given numeric GID."""
+            ...
+
+
+pwd: _PwdModule | None
 try:
-    import grp
+    import pwd as _pwd_mod
+
+    pwd = _pwd_mod
 except ImportError:
-    grp = None  # type: ignore[assignment] - optional dependency fallback
+    pwd = None
+
+grp: _GrpModule | None
+try:
+    import grp as _grp_mod
+
+    grp = _grp_mod
+except ImportError:
+    grp = None
 
 __all__ = [
     "clear_metadata_cache",

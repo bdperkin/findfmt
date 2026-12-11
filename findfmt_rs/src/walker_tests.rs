@@ -11,7 +11,7 @@ use crate::patterns::PatternMatcher;
 use crate::tags::{FilterCriteria, TagRegistry};
 use crate::walker_prune::tests::TestDirGuard;
 use crate::walker_prune::{PruneFrame, PrunePoll, PruneSearch};
-use crate::walker_prune_inspect::inspect_prune_dir;
+use crate::walker_prune_inspect::{PruneInspectCtx, inspect_prune_dir};
 use crate::walker_step::{ActiveRootState, drain_candidate_batch, partition_filtered_entry};
 use crate::walker_types::{
     GlobalIgnoreResolution, MimeSnapshot, PruneCache, WalkBounds, WalkConfig, WalkOsError,
@@ -219,18 +219,21 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
         PrunePoll::Matched
     ));
 
+    let mut ctx = PruneInspectCtx {
+        base_root: &tmp,
+        root_dev: None,
+        config: &pcfg,
+        registry: reg,
+        memo: &mut memo,
+        events: &mut pevs,
+    };
     assert!(!inspect_prune_dir(
         &mut search,
         &peer_hit_dir.join("ok.py"),
         &specs,
         1,
         false,
-        &tmp,
-        None,
-        &pcfg,
-        reg,
-        &mut memo,
-        &mut pevs,
+        &mut ctx,
     ));
     assert!(!inspect_prune_dir(
         &mut search,
@@ -238,12 +241,7 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
         &specs,
         1,
         false,
-        &tmp,
-        None,
-        &pcfg,
-        reg,
-        &mut memo,
-        &mut pevs,
+        &mut ctx,
     ));
     pcfg.bounds.max_depth = Some(5);
     let dk = DirKey::from_dir(&peer_hit_dir).ok_or("dk")?;
@@ -255,19 +253,15 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
             had_cycle_skip: false,
         },
     );
-    let _ = inspect_prune_dir(
-        &mut search,
-        &peer_hit_dir,
-        &specs,
-        2,
-        false,
-        &tmp,
-        None,
-        &pcfg,
-        reg,
-        &mut memo,
-        &mut pevs,
-    );
+    let mut ctx = PruneInspectCtx {
+        base_root: &tmp,
+        root_dev: None,
+        config: &pcfg,
+        registry: reg,
+        memo: &mut memo,
+        events: &mut pevs,
+    };
+    let _ = inspect_prune_dir(&mut search, &peer_hit_dir, &specs, 2, false, &mut ctx);
     Ok(())
 }
 
@@ -307,18 +301,21 @@ fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn st
     let mut mime_memo = HashMap::new();
     let mut pevs = Vec::new();
     let mut mime_search = PruneSearch::new(tmp.clone(), Arc::clone(&specs), 1, false);
+    let mut mime_ctx = PruneInspectCtx {
+        base_root: tmp,
+        root_dev: None,
+        config: &mime_cfg,
+        registry: reg,
+        memo: &mut mime_memo,
+        events: &mut pevs,
+    };
     assert!(inspect_prune_dir(
         &mut mime_search,
         tmp,
         &specs,
         1,
         false,
-        tmp,
-        None,
-        &mime_cfg,
-        reg,
-        &mut mime_memo,
-        &mut pevs,
+        &mut mime_ctx,
     ));
 
     let swapped_entry = tmp.join("swapped_to_dir.py");

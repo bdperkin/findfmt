@@ -5,7 +5,9 @@
 pub mod classifier;
 mod classifier_batch;
 mod classifier_helpers;
+mod classifier_optional_stages;
 mod classifier_stages;
+mod classifier_stat;
 pub mod dockerignore;
 mod dockerignore_nfa;
 pub mod file_format_backend;
@@ -15,6 +17,7 @@ mod glob_case;
 mod glob_nfa;
 mod glob_u32;
 pub mod header;
+mod ignore_git_config;
 mod ignore_sources;
 mod ignore_stack;
 pub mod magika_backend;
@@ -23,6 +26,7 @@ pub mod mime;
 pub mod mimetype_detector_backend;
 pub mod npm_files;
 mod npm_json;
+mod npm_json_str;
 mod patterns;
 mod py_bridge;
 mod py_classifiers;
@@ -35,6 +39,8 @@ pub mod shebang;
 pub mod sorting;
 pub mod tags;
 pub mod tree_magic;
+#[cfg(feature = "classifier-tree-magic")]
+mod tree_magic_db;
 mod walker;
 mod walker_batch;
 mod walker_descent;
@@ -145,13 +151,15 @@ fn classify_file_rs<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     py_bridge::classify_single_py(
         py,
-        path,
-        root_path,
-        prefix,
-        accumulated_size,
-        entry,
-        follow_symlinks,
-        classifiers,
+        &py_bridge::SingleClassifyArgs {
+            path,
+            root_path,
+            prefix,
+            accumulated_size,
+            entry,
+            follow_symlinks,
+            classifiers,
+        },
     )
 }
 
@@ -199,13 +207,15 @@ fn classify_file<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     py_bridge::classify_single_py(
         py,
-        path,
-        root_path,
-        prefix,
-        accumulated_size,
-        entry,
-        follow_symlinks,
-        classifiers,
+        &py_bridge::SingleClassifyArgs {
+            path,
+            root_path,
+            prefix,
+            accumulated_size,
+            entry,
+            follow_symlinks,
+            classifiers,
+        },
     )
 }
 
@@ -259,15 +269,17 @@ fn classify_batch_rs<'py>(
 ) -> PyResult<Bound<'py, PyList>> {
     py_bridge::classify_batch_py(
         py,
-        candidates,
-        root_path,
-        prefix,
-        follow_symlinks,
-        include_tags,
-        exclude_tags,
-        all_tags,
-        shebang_filter,
-        classifiers,
+        py_bridge::BatchClassifyArgs {
+            candidates,
+            root_path,
+            prefix,
+            follow_symlinks,
+            include_tags,
+            exclude_tags,
+            all_tags,
+            shebang_filter,
+            classifiers,
+        },
     )
 }
 

@@ -9,25 +9,21 @@ use crate::classifier_helpers::{
     identify_tags_from_buffer, identify_tags_without_buffer, infer_stage_outcome,
     mime_stage_outcome,
 };
-use crate::file_format_backend::{
-    FileFormatPathScan, is_file_format_compiled, scan_file_format_path,
+pub(crate) use crate::classifier_optional_stages::{
+    apply_magika_scan, is_eligible_for_magika_scan,
 };
+use crate::classifier_optional_stages::{
+    run_file_format_stage, run_magika_stage, run_mimetype_detector_stage, run_tree_magic_stage,
+};
+use crate::file_format_backend::is_file_format_compiled;
 use crate::header::{
     INFER_HEADER_BYTES, MAX_HEADER_BYTES, MIMETYPE_DETECTOR_HEADER_BYTES, infer_magic_signature,
 };
-use crate::magika_backend::{
-    MagikaPathScan, is_magika_compiled, magika_stage_outcome, scan_magika_path,
-};
-use crate::metadata::RawStat;
+use crate::magika_backend::is_magika_compiled;
 use crate::mime::guess_static_mime_type;
-use crate::mimetype_detector_backend::{
-    classify_mimetype_detector_buffer, is_mimetype_detector_compiled,
-    mimetype_detector_stage_outcome,
-};
+use crate::mimetype_detector_backend::is_mimetype_detector_compiled;
 use crate::tags::TagRegistry;
-use crate::tree_magic::{
-    TreeMagicStatus, classify_tree_magic_buffer, tree_magic_stage_outcome, tree_magic_status,
-};
+use crate::tree_magic::{TreeMagicStatus, tree_magic_status};
 
 pub(crate) type StageOutcome = (BTreeSet<String>, Option<String>, Option<String>);
 
@@ -73,24 +69,6 @@ pub(crate) fn select_chain_and_header_limit(
     (active_chain, header_limit, tree_magic_active)
 }
 
-fn mark_non_regular_entry(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    opened: &std::fs::Metadata,
-    pathext_upper: Option<&[String]>,
-) {
-    state.is_file = false;
-    state.size_bytes = opened.len();
-    state.raw_stat = Some(RawStat::from_std_metadata(opened));
-    state.is_executable = check_executable(
-        &input.filename,
-        false,
-        None,
-        state.raw_stat.as_ref(),
-        pathext_upper,
-    );
-}
-
 pub(crate) fn run_infer_stage(
     input: &RawClassifyInput,
     state: &mut ChainEntryState,
@@ -110,124 +88,6 @@ pub(crate) fn run_infer_stage(
         state.is_executable,
         pathext_upper.is_some(),
     ))
-}
-
-pub(crate) fn run_tree_magic_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    header_limit: usize,
-    pathext_upper: Option<&[String]>,
-    tree_magic_active: bool,
-) -> Option<StageOutcome> {
-    if !tree_magic_active {
-        return None;
-    }
-    state.ensure_header(header_limit, input, pathext_upper);
-    let (mt, ancestors) = state
-        .header_bytes()
-        .filter(|_| state.is_file)
-        .and_then(classify_tree_magic_buffer)?;
-    Some(tree_magic_stage_outcome(
-        &mt,
-        &ancestors,
-        state.exists && state.is_file,
-        &state.symlink,
-        state.is_executable,
-        pathext_upper.is_some(),
-    ))
-}
-
-pub(crate) fn run_mimetype_detector_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    header_limit: usize,
-    pathext_upper: Option<&[String]>,
-) -> Option<StageOutcome> {
-    if !is_mimetype_detector_compiled() {
-        return None;
-    }
-    state.ensure_header(header_limit, input, pathext_upper);
-    let (mt, ext, ancestors) = state
-        .header_bytes()
-        .filter(|_| state.is_file)
-        .and_then(|b| {
-            classify_mimetype_detector_buffer(&b[..b.len().min(MIMETYPE_DETECTOR_HEADER_BYTES)])
-        })?;
-    Some(mimetype_detector_stage_outcome(
-        &mt,
-        &ext,
-        &ancestors,
-        state.exists && state.is_file,
-        &state.symlink,
-        state.is_executable,
-        pathext_upper.is_some(),
-    ))
-}
-
-pub(crate) fn run_file_format_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    pathext_upper: Option<&[String]>,
-) -> Option<StageOutcome> {
-    if !is_file_format_compiled() || !state.exists || !state.is_file || !state.follow_target(input)
-    {
-        return None;
-    }
-    match scan_file_format_path(&input.path) {
-        FileFormatPathScan::Matched(mt, ext) => Some(infer_stage_outcome(
-            &mt,
-            &ext,
-            state.exists && state.is_file,
-            &state.symlink,
-            state.is_executable,
-            pathext_upper.is_some(),
-        )),
-        FileFormatPathScan::NonRegular(opened) => {
-            mark_non_regular_entry(input, state, &opened, pathext_upper);
-            None
-        }
-        FileFormatPathScan::Unmatched => None,
-    }
-}
-
-pub(crate) fn is_eligible_for_magika_scan(
-    input: &RawClassifyInput,
-    state: &ChainEntryState,
-) -> bool {
-    is_magika_compiled() && state.exists && state.is_file && state.follow_target(input)
-}
-
-pub(crate) fn apply_magika_scan(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    pathext_upper: Option<&[String]>,
-    scan: MagikaPathScan,
-) -> Option<StageOutcome> {
-    match scan {
-        MagikaPathScan::Matched(matched) => Some(magika_stage_outcome(
-            &matched,
-            state.exists && state.is_file,
-            &state.symlink,
-            state.is_executable,
-            pathext_upper.is_some(),
-        )),
-        MagikaPathScan::NonRegular(opened) => {
-            mark_non_regular_entry(input, state, &opened, pathext_upper);
-            None
-        }
-        MagikaPathScan::Unmatched => None,
-    }
-}
-
-pub(crate) fn run_magika_stage(
-    input: &RawClassifyInput,
-    state: &mut ChainEntryState,
-    pathext_upper: Option<&[String]>,
-) -> Option<StageOutcome> {
-    if !is_eligible_for_magika_scan(input, state) {
-        return None;
-    }
-    apply_magika_scan(input, state, pathext_upper, scan_magika_path(&input.path))
 }
 
 pub(crate) fn run_identify_stage(

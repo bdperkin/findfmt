@@ -1,0 +1,207 @@
+//! Feature-enabled `FreeDesktop` MIME database parser and hierarchy tests (#813).
+
+use std::env;
+use std::ffi::OsStr;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use super::{is_tree_magic_compiled, temp_test_dir};
+use crate::tree_magic::imp::{
+    classify_with_db, load_hierarchy_from_dirs, parse_magic_rule_count, parse_two_column_lines,
+    resolve_mime_dirs_from_vars,
+};
+
+pub(super) const XHTML_DOC: &[u8] = concat!(
+    "<?xml version=\"1.0\"?>\n",
+    "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" ",
+    "\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n",
+    "<html xmlns=\"http://www.w3.org/1999/xhtml\"></html>\n",
+)
+.as_bytes();
+pub(super) const XML_DOC: &[u8] = b"<?xml version=\"1.0\"?>\n<catalog><book id=\"1\"/></catalog>\n";
+pub(super) const PNG_DOC: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR";
+
+fn append_magic_rule(buf: &mut Vec<u8>, indent: u8, offset: u16, value: &[u8], range: Option<u16>) {
+    if indent > 0 {
+        buf.extend_from_slice(indent.to_string().as_bytes());
+    }
+    buf.push(b'>');
+    buf.extend_from_slice(offset.to_string().as_bytes());
+    buf.push(b'=');
+    let len = u16::try_from(value.len()).unwrap_or(0);
+    buf.extend_from_slice(&len.to_be_bytes());
+    buf.extend_from_slice(value);
+    if let Some(r) = range {
+        buf.push(b'+');
+        buf.extend_from_slice(r.to_string().as_bytes());
+    }
+    buf.push(b'\n');
+}
+
+pub(super) fn write_synthetic_mime_db(dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let mut magic = b"MIME-Magic\0\n".to_vec();
+    magic.extend_from_slice(b"[80:image/svg+xml]\n");
+    append_magic_rule(&mut magic, 0, 0, b"<!DOCTYPE svg", Some(256));
+    magic.extend_from_slice(b"[60:application/xhtml+xml]\n");
+    append_magic_rule(&mut magic, 0, 0, b"//W3C//DTD XHTML ", Some(256));
+    magic.extend_from_slice(b"[40:application/xml]\n");
+    append_magic_rule(&mut magic, 0, 0, b"<?xml", None);
+    magic.extend_from_slice(b"[50:image/png]\n");
+    append_magic_rule(&mut magic, 0, 0, b"\x89PNG\r\n\x1a\n", None);
+    fs::write(dir.join("magic"), magic)?;
+
+    fs::write(
+        dir.join("aliases"),
+        "text/xml application/xml\napplication/x-svg image/svg+xml\n",
+    )?;
+    fs::write(
+        dir.join("subclasses"),
+        "application/xml text/plain\n\
+         image/svg+xml application/xml\n\
+         image/svg+xml application/xml\n\
+         application/xhtml+xml text/xml\n\
+         image/png application/octet-stream\n\
+         text/plain all/all\n",
+    )?;
+    Ok(())
+}
+
+#[test]
+fn search_dir_resolution_and_magic_parsers() -> Result<(), Box<dyn std::error::Error>> {
+    assert!(is_tree_magic_compiled());
+    append_magic_rule(&mut Vec::new(), 1, 0, b"x", None);
+
+    let explicit = resolve_mime_dirs_from_vars(Some(OsStr::new("/custom/mime")), None, None, None);
+    assert_eq!(explicit, vec![PathBuf::from("/custom/mime")]);
+
+    let joined = env::join_paths(["/opt/a", "/opt/b"])?;
+    let xdg = resolve_mime_dirs_from_vars(
+        None,
+        Some(joined.as_os_str()),
+        Some(OsStr::new("/home/u/.data")),
+        None,
+    );
+    assert!(xdg.contains(&PathBuf::from("/opt/a/mime")));
+    assert!(xdg.contains(&PathBuf::from("/home/u/.data/mime")));
+
+    let fallback = resolve_mime_dirs_from_vars(
+        None,
+        Some(OsStr::new("")),
+        Some(OsStr::new("")),
+        Some(OsStr::new("/home/u")),
+    );
+    assert!(fallback.contains(&PathBuf::from("/home/u/.local/share/mime")));
+    assert_ne!(
+        resolve_mime_dirs_from_vars(None, None, None, None),
+        Vec::<PathBuf>::new()
+    );
+    Ok(())
+}
+
+#[test]
+fn magic_binary_and_column_parsers() {
+    let invalid_cases: &[&[u8]] = &[
+        b"not magic",
+        b"MIME-Magic\0\nbad_header\n",
+        b"MIME-Magic\0\n[:image/png]\n>0=\x00\x01a\n",
+        b"MIME-Magic\0\n[50:]\n>0=\x00\x01a\n",
+        b"MIME-Magic\0\n[50:image/png]\n>0=\x00\x00\n",
+        b"MIME-Magic\0\n[50:image/png]\n>0=\x00\x03a\n",
+    ];
+    for &sample in invalid_cases {
+        assert_eq!(parse_magic_rule_count(sample), None);
+    }
+    assert_eq!(parse_magic_rule_count(b"MIME-Magic\0\n"), Some(0));
+    assert_eq!(
+        parse_magic_rule_count(b"MIME-Magic\0\n[50:image/png]\n1>4=\x00\x02ab&\xff\x0f~2+16\n"),
+        Some(1)
+    );
+    assert_eq!(parse_two_column_lines("   \n"), None);
+    assert_eq!(parse_two_column_lines("only_one_token\n"), None);
+}
+
+#[test]
+fn hierarchy_loader_diamond_dag_and_overlays() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = temp_test_dir("dag")?;
+    let empty_overlay = dir.join("empty");
+    let header_only = dir.join("hdr");
+    let primary = dir.join("d1");
+    let secondary = dir.join("d2");
+    for sub in [&empty_overlay, &header_only, &primary, &secondary] {
+        fs::create_dir_all(sub)?;
+    }
+    assert!(load_hierarchy_from_dirs(std::slice::from_ref(&primary)).is_none());
+    fs::write(header_only.join("magic"), b"MIME-Magic\0\n")?;
+    assert!(load_hierarchy_from_dirs(std::slice::from_ref(&header_only)).is_none());
+
+    write_synthetic_mime_db(&primary)?;
+    write_synthetic_mime_db(&secondary)?;
+    fs::write(secondary.join("subclasses"), "image/svg+xml text/plain\n")?;
+    let db = load_hierarchy_from_dirs(&[empty_overlay, header_only, primary.clone(), secondary])
+        .ok_or("expected valid hierarchy")?;
+    assert_eq!(db.first_magic_path, primary.join("magic"));
+    assert_eq!(
+        db.ancestors_of("application/x-svg"),
+        vec!["application/xml".to_owned(), "text/plain".to_owned()]
+    );
+    assert_eq!(
+        db.ancestors_of("text/x-python"),
+        vec!["text/plain".to_owned()]
+    );
+    assert_eq!(classify_with_db(b"", &db, |_| "image/png"), None);
+    assert_eq!(classify_with_db(b"abc", &db, |_| "text/plain"), None);
+    assert_eq!(
+        classify_with_db(b"<x/>", &db, |_| "text/xml"),
+        Some(("application/xml".to_owned(), vec!["text/plain".to_owned()]))
+    );
+    Ok(())
+}
+
+#[test]
+fn hierarchy_loader_rejects_cycles_and_non_regular_entries()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = temp_test_dir("rejects")?;
+    let bad_magic = dir.join("bad_magic");
+    let bad_alias = dir.join("bad_alias");
+    let bad_sub = dir.join("bad_sub");
+    let cyclic_sub = dir.join("cyclic_sub");
+    let nonreg_magic = dir.join("nonreg_magic");
+    let nonreg_alias = dir.join("nonreg_alias");
+    for sub in [
+        &bad_magic,
+        &bad_alias,
+        &bad_sub,
+        &cyclic_sub,
+        &nonreg_magic,
+        &nonreg_alias,
+    ] {
+        fs::create_dir_all(sub)?;
+    }
+
+    fs::write(bad_magic.join("magic"), b"corrupt")?;
+    assert!(load_hierarchy_from_dirs(&[bad_magic]).is_none());
+
+    write_synthetic_mime_db(&bad_alias)?;
+    fs::write(bad_alias.join("aliases"), "broken_line\n")?;
+    assert!(load_hierarchy_from_dirs(&[bad_alias]).is_none());
+
+    write_synthetic_mime_db(&bad_sub)?;
+    fs::write(bad_sub.join("subclasses"), "broken_sub\n")?;
+    assert!(load_hierarchy_from_dirs(&[bad_sub]).is_none());
+
+    write_synthetic_mime_db(&cyclic_sub)?;
+    fs::write(
+        cyclic_sub.join("subclasses"),
+        "application/xml text/plain\ntext/plain application/xml\n",
+    )?;
+    assert!(load_hierarchy_from_dirs(&[cyclic_sub]).is_none());
+
+    fs::create_dir_all(nonreg_magic.join("magic"))?;
+    assert!(load_hierarchy_from_dirs(&[nonreg_magic]).is_none());
+
+    write_synthetic_mime_db(&nonreg_alias)?;
+    fs::remove_file(nonreg_alias.join("aliases"))?;
+    fs::create_dir_all(nonreg_alias.join("aliases"))?;
+    assert!(load_hierarchy_from_dirs(&[nonreg_alias]).is_none());
+    Ok(())
+}

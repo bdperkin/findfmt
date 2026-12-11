@@ -125,24 +125,24 @@ fn prune_candidate_matches(
             .matches_classified_item(&rel_pb, is_dir_item, inherited_match)
 }
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "Resumable prune-frame step threads borrow-split walker state"
-)]
+pub(crate) struct PruneInspectCtx<'a> {
+    pub base_root: &'a Path,
+    pub root_dev: Option<u64>,
+    pub config: &'a WalkConfig,
+    pub registry: &'a TagRegistry,
+    pub memo: &'a mut HashMap<PruneMemoKey, PruneCache>,
+    pub events: &'a mut Vec<WalkEvent>,
+}
+
 pub(crate) fn inspect_prune_dir(
     search: &mut PruneSearch,
     directory: &Path,
     specs: &Arc<[ScopedIgnoreSpec]>,
     current_depth: usize,
     inherited_match: bool,
-    base_root: &Path,
-    root_dev: Option<u64>,
-    config: &WalkConfig,
-    registry: &TagRegistry,
-    memo: &mut HashMap<PruneMemoKey, PruneCache>,
-    events: &mut Vec<WalkEvent>,
+    ctx: &mut PruneInspectCtx<'_>,
 ) -> bool {
-    if !is_valid_descent_dir(directory, config.scope.follow_symlinks) {
+    if !is_valid_descent_dir(directory, ctx.config.scope.follow_symlinks) {
         return false;
     }
     let Some(dir_key) = DirKey::from_dir(directory) else {
@@ -154,16 +154,21 @@ pub(crate) fn inspect_prune_dir(
         }
         return false;
     }
-    let memo_key = make_memo_key(&dir_key, directory, base_root, specs, config);
-    if let Some(hit) = check_prune_memo(memo, &memo_key, current_depth, config.bounds.max_depth) {
+    let memo_key = make_memo_key(&dir_key, directory, ctx.base_root, specs, ctx.config);
+    if let Some(hit) = check_prune_memo(
+        ctx.memo,
+        &memo_key,
+        current_depth,
+        ctx.config.bounds.max_depth,
+    ) {
         return hit;
     }
 
-    let Some(entries) = scan_sorted_for_prune(directory, events) else {
+    let Some(entries) = scan_sorted_for_prune(directory, ctx.events) else {
         if let Some(parent) = search.frames.last_mut() {
             parent.had_incomplete_child = true;
         }
-        memo.insert(
+        ctx.memo.insert(
             memo_key,
             PruneCache::Empty {
                 searched_from_depth: 0,
@@ -176,12 +181,12 @@ pub(crate) fn inspect_prune_dir(
     let mut subdirs: Vec<PathBuf> = Vec::new();
     for entry in &entries {
         let Some((entry_path, is_dir, is_cand_file, is_symlink)) =
-            filter_entry_nogil(entry, config, specs, root_dev, base_root)
+            filter_entry_nogil(entry, ctx.config, specs, ctx.root_dev, ctx.base_root)
         else {
             continue;
         };
         if is_dir {
-            if !should_skip_dir(&entry.file_name, config.scope.include_hidden) {
+            if !should_skip_dir(&entry.file_name, ctx.config.scope.include_hidden) {
                 subdirs.push(entry_path);
             }
         } else if is_cand_file
@@ -190,12 +195,12 @@ pub(crate) fn inspect_prune_dir(
                 entry_path,
                 is_symlink,
                 inherited_match,
-                base_root,
-                config,
-                registry,
+                ctx.base_root,
+                ctx.config,
+                ctx.registry,
             )
         {
-            memo.insert(
+            ctx.memo.insert(
                 memo_key,
                 PruneCache::Matched {
                     searched_from_depth: usize::MAX,
@@ -206,7 +211,7 @@ pub(crate) fn inspect_prune_dir(
     }
 
     if subdirs.is_empty() {
-        memo.insert(
+        ctx.memo.insert(
             memo_key,
             PruneCache::Empty {
                 searched_from_depth: 0,
@@ -215,7 +220,8 @@ pub(crate) fn inspect_prune_dir(
         );
         return false;
     }
-    if config
+    if ctx
+        .config
         .bounds
         .max_depth
         .is_some_and(|max_d| current_depth >= max_d)

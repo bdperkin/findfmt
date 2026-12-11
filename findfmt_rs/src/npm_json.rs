@@ -1,5 +1,7 @@
 //! Minimal strict RFC 8259 JSON parser for `package.json` `files` and `main` fields (#111).
 
+use crate::npm_json_str::parse_json_string;
+
 const MAX_JSON_DEPTH: usize = 64;
 
 struct JsonScanner<'a> {
@@ -36,79 +38,8 @@ impl<'a> JsonScanner<'a> {
         }
     }
 
-    fn parse_hex4(&mut self) -> Option<u16> {
-        let slice = self.bytes.get(self.pos..self.pos + 4)?;
-        let mut value = 0_u16;
-        for &b in slice {
-            let digit = match b {
-                b'0'..=b'9' => u16::from(b - b'0'),
-                b'a'..=b'f' => u16::from(b - b'a') + 10,
-                b'A'..=b'F' => u16::from(b - b'A') + 10,
-                _ => return None,
-            };
-            value = (value << 4) | digit;
-        }
-        self.pos += 4;
-        Some(value)
-    }
-
-    fn parse_unicode_escape(&mut self) -> Option<char> {
-        let first = self.parse_hex4()?;
-        if (0xD800..=0xDBFF).contains(&first) {
-            self.take_byte(b'\\')?;
-            self.take_byte(b'u')?;
-            let second = self.parse_hex4()?;
-            if !(0xDC00..=0xDFFF).contains(&second) {
-                return None;
-            }
-            let code = 0x1_0000 + ((u32::from(first - 0xD800) << 10) | u32::from(second - 0xDC00));
-            return char::from_u32(code);
-        }
-        char::from_u32(u32::from(first))
-    }
-
     fn parse_string(&mut self) -> Option<String> {
-        self.take_byte(b'"')?;
-        let mut out = String::new();
-        while self.pos < self.bytes.len() {
-            let b = self.bytes[self.pos];
-            if b == b'"' {
-                self.pos += 1;
-                return Some(out);
-            }
-            if b == b'\\' {
-                self.pos += 1;
-                let esc = *self.bytes.get(self.pos)?;
-                self.pos += 1;
-                let ch = match esc {
-                    b'"' => '"',
-                    b'\\' => '\\',
-                    b'/' => '/',
-                    b'b' => '\u{0008}',
-                    b'f' => '\u{000C}',
-                    b'n' => '\n',
-                    b'r' => '\r',
-                    b't' => '\t',
-                    b'u' => self.parse_unicode_escape()?,
-                    _ => return None,
-                };
-                out.push(ch);
-            } else if b < 0x20 {
-                return None;
-            } else {
-                let start = self.pos;
-                while let Some(&cur) = self.bytes.get(self.pos)
-                    && cur >= 0x20
-                    && cur != b'"'
-                    && cur != b'\\'
-                {
-                    self.pos += 1;
-                }
-                let chunk = std::str::from_utf8(&self.bytes[start..self.pos]).ok()?;
-                out.push_str(chunk);
-            }
-        }
-        None
+        parse_json_string(self.bytes, &mut self.pos)
     }
 
     fn skip_digits(&mut self) -> Option<()> {
@@ -247,6 +178,7 @@ impl<'a> JsonScanner<'a> {
             }
         }
     }
+
     fn parse_bin_object(&mut self) -> Option<Vec<String>> {
         self.take_byte(b'{')?;
         self.skip_ws();
@@ -279,6 +211,7 @@ impl<'a> JsonScanner<'a> {
             }
         }
     }
+
     fn parse_root_field(
         &mut self,
         key: &str,

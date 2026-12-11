@@ -45,7 +45,7 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   - `diagnostics.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics,
     optional backend availability/fallback warnings, summary frequency tables, and terminal sanitization.
 - `src/findfmt/traversal/`: Directory walking and filtering engine:
-  - `engine.py`: Core traversal loop yielding matched `FileInfo` records.
+  - `engine.py`, `_walk_loop.py`: Core traversal loop yielding matched `FileInfo` records.
   - `ignore.py`: Hierarchical `.gitignore`, `.git/info/exclude`, and global ignore evaluation via `pathspec`.
   - `patterns.py`, `filters.py`, `tags.py`: Glob pattern matching (`-P`, `-I`), tag/shebang filters, and
     directory pruning (`--prune`).
@@ -58,17 +58,17 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   custom classifier registration (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`,
   `magic_rust_backends.py`, `magika_backend.py`, `tree_magic_backend.py`, `mimetypes_backend.py`,
   `filetype_backend.py`, `puremagic_backend.py`, `_puremagic_scan.py`, `_inspection.py`).
-- `src/findfmt/formatters/`: Pluggable output serializers (`base.py`, `text.py`, `delimited.py`,
-  `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`, `xml_formatter.py`, `badges.py`,
-  `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`,
-  `tsv`, `markdown`, `rst`, `xml`, and `html`.
+- `src/findfmt/formatters/`: Pluggable output serializers (`_factory.py`, `_factory_kwargs.py`, `base.py`,
+  `text.py`, `delimited.py`, `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`,
+  `xml_formatter.py`, `badges.py`, `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`,
+  `ipynb`, `csv`, `csv-table`, `tsv`, `markdown`, `rst`, `xml`, and `html`.
 - `src/findfmt/parsers/`: `--from-file` and `stdin` path-list parsers (`engine.py`, `flat_parser.py`,
   `tab_parser.py`, `symlink_parser.py`) supporting `--offline` virtual classification, NUL-delimited input,
   and root-boundary confinement (`--allow-outside-root`).
 - `src/findfmt/models.py`, `ignore_sources.py`, `ignore_registry.py`, `metadata.py`, `sizes.py`,
-  `exceptions.py`, `i18n.py`, `utils/`: Core data models, pluggable `IgnoreSource` contract and registry,
-  POSIX metadata formatting, IEC/SI size formatting, domain exceptions, and GNU `gettext` internationalization
-  (`src/findfmt/locale/`).
+  `exceptions.py`, `i18n.py`, `_i18n_numbers.py`, `utils/`: Core data models, pluggable `IgnoreSource`
+  contract and registry, POSIX metadata formatting, IEC/SI size formatting, domain exceptions, and GNU
+  `gettext` internationalization (`src/findfmt/locale/`).
 - `tools/`: Maintainer and CI automation scripts (`verify_quality.py`, `quality_cli.py`, `quality_steps.py`,
   `quality_targets.py`, `quality_parity.py`, `dep_matrix.py`, `rust_coverage.py`, `rust_coverage_lcov.py`,
   `check_public_identity.py`, `line_linter.py`, `suppression_auditor.py`, `suppression_config.py`,
