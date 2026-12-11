@@ -21,6 +21,11 @@ fn splitext_and_tag_registry_lookup_parity() {
         reg.tags_from_interpreter("/usr/bin/python3.12.1")
             .contains("python3")
     );
+    let expected_interp_tags: BTreeSet<String> =
+        reg.interpreters.values().flatten().cloned().collect();
+    assert_eq!(reg.interpreter_tags, expected_interp_tags);
+    assert!(reg.interpreter_tags.contains("python"));
+    assert!(reg.interpreter_tags.contains("bash"));
 
     for (input, expected) in [
         ("https://example.com", None),

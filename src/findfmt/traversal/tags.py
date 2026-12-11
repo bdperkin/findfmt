@@ -6,6 +6,7 @@ import mimetypes
 from typing import TYPE_CHECKING
 
 import identify.identify as identify_engine
+from identify.interpreters import INTERPRETERS as _IDENTIFY_INTERPRETERS
 
 from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS
 
@@ -14,34 +15,7 @@ if TYPE_CHECKING:
 
 __all__ = ["GENERIC_TAGS", "INTERPRETER_TAGS", "can_skip_file_by_tags"]
 
-INTERPRETER_TAGS: frozenset[str] = frozenset(
-    {
-        "ash",
-        "awk",
-        "bash",
-        "bats",
-        "cbsd",
-        "csh",
-        "dash",
-        "erlang",
-        "expect",
-        "javascript",
-        "ksh",
-        "nushell",
-        "perl",
-        "php",
-        "php7",
-        "php8",
-        "python",
-        "python2",
-        "python3",
-        "ruby",
-        "sh",
-        "shell",
-        "tcsh",
-        "zsh",
-    },
-)
+INTERPRETER_TAGS: frozenset[str] = frozenset(tag for tags in _IDENTIFY_INTERPRETERS.values() for tag in tags)
 
 GENERIC_TAGS: frozenset[str] = frozenset(
     {
@@ -88,7 +62,18 @@ def can_skip_file_by_tags(
     *,
     is_executable: bool | None = None,
 ) -> bool:
-    """Determine if a file can be rejected early based on tag criteria."""
+    """Determine if a file can be rejected early based on tag criteria.
+
+    Args:
+        filename: Candidate basename to inspect.
+        config: Active traversal configuration.
+        is_executable: Deprecated compatibility hint (ignored because shebang
+            interpreter extraction runs on all regular files regardless of `+x`).
+
+    Returns:
+        True when the candidate can be safely skipped before full classification.
+    """
+    del is_executable
     if not _is_prefilter_eligible(config):
         return False
 
@@ -100,7 +85,7 @@ def can_skip_file_by_tags(
     if not config.include_tags or (config.include_tags & GENERIC_TAGS):
         return False
 
-    allow_interp = is_executable is not False and bool(config.include_tags & INTERPRETER_TAGS)
+    allow_interp = bool(config.include_tags & INTERPRETER_TAGS)
     possible_tags = _collect_possible_tags(filename, name_tags, allow_interpreters=allow_interp)
 
     if config.all_tags:

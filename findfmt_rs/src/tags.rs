@@ -22,6 +22,8 @@ pub struct TagRegistry {
     pub names: HashMap<String, Vec<String>>,
     /// Shebang interpreter token -> sorted tag list (`identify.interpreters.INTERPRETERS`).
     pub interpreters: HashMap<String, Vec<String>>,
+    /// Distinct interpreter tags derived from `interpreters` (`#900`).
+    pub interpreter_tags: BTreeSet<String>,
     /// Strict extension -> MIME type table used in standalone Rust tests.
     pub mime_types_strict: HashMap<String, String>,
     /// Multi-part extension alias table (e.g., `.tgz` -> `.tar.gz`).
@@ -91,6 +93,10 @@ fn extract_tag_map(obj: &Bound<'_, PyAny>) -> PyResult<HashMap<String, Vec<Strin
     Ok(out)
 }
 
+fn collect_interpreter_tags(interpreters: &HashMap<String, Vec<String>>) -> BTreeSet<String> {
+    interpreters.values().flatten().cloned().collect()
+}
+
 impl TagRegistry {
     /// Obtain or initialize the process-wide static `identify` tables.
     ///
@@ -109,11 +115,14 @@ impl TagRegistry {
         let ext_mod = py.import("identify.extensions")?;
         let interp_mod = py.import("identify.interpreters")?;
         let need_bin = ext_mod.getattr("EXTENSIONS_NEED_BINARY_CHECK")?;
+        let interpreters = extract_tag_map(&interp_mod.getattr("INTERPRETERS")?)?;
+        let interpreter_tags = collect_interpreter_tags(&interpreters);
         Ok(Self {
             extensions: extract_tag_map(&ext_mod.getattr("EXTENSIONS")?)?,
             extensions_need_binary_check: extract_tag_map(&need_bin)?,
             names: extract_tag_map(&ext_mod.getattr("NAMES")?)?,
-            interpreters: extract_tag_map(&interp_mod.getattr("INTERPRETERS")?)?,
+            interpreters,
+            interpreter_tags,
             mime_types_strict: HashMap::new(),
             mime_suffix_map: HashMap::new(),
             mime_encodings_map: HashMap::new(),
@@ -142,6 +151,7 @@ impl TagRegistry {
         let mut interpreters = HashMap::new();
         interpreters.insert("python3".into(), vec!["python".into(), "python3".into()]);
         interpreters.insert("bash".into(), vec!["bash".into(), "shell".into()]);
+        let interpreter_tags = collect_interpreter_tags(&interpreters);
         let mut mime_types_strict = HashMap::new();
         mime_types_strict.insert(".py".into(), "text/x-python".into());
         mime_types_strict.insert(".tar".into(), "application/x-tar".into());
@@ -154,6 +164,7 @@ impl TagRegistry {
             extensions_need_binary_check,
             names,
             interpreters,
+            interpreter_tags,
             mime_types_strict,
             mime_suffix_map,
             mime_encodings_map,

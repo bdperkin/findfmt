@@ -93,9 +93,6 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
 
     assert!(resolve_device_id(&reg_file, false, false).is_some());
     assert!(resolve_device_id(&reg_file, true, false).is_some());
-    assert!(executable_hint_for_skip(&tmp, "dir", false, false).is_some());
-    assert!(executable_hint_for_skip(&reg_file, "a.exe", false, true).is_some());
-    assert!(executable_hint_for_skip(&reg_file, "a.py", true, false).is_some());
     let missing_in = build_raw_classify_input(tmp.join("missing.py"), false, None, &cfg);
     assert_eq!(missing_in.filename, "missing.py");
     let _ = fs::remove_dir_all(&tmp);

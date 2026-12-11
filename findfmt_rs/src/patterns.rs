@@ -7,33 +7,6 @@ use crate::glob_u32::{GlobSpecU32, path_to_u32_segments};
 use crate::shebang::py_strip;
 use crate::tags::{FilterCriteria, TagRegistry};
 
-const INTERPRETER_TAGS: [&str; 24] = [
-    "ash",
-    "awk",
-    "bash",
-    "bats",
-    "cbsd",
-    "csh",
-    "dash",
-    "erlang",
-    "expect",
-    "javascript",
-    "ksh",
-    "nushell",
-    "perl",
-    "php",
-    "php7",
-    "php8",
-    "python",
-    "python2",
-    "python3",
-    "ruby",
-    "sh",
-    "shell",
-    "tcsh",
-    "zsh",
-];
-
 const GENERIC_TAGS: [&str; 7] = [
     "binary",
     "directory",
@@ -212,21 +185,17 @@ impl PatternMatcher {
     }
 }
 
-/// Inspect active tag criteria to skip prefilter stat and MIME lookups when unused (`_pruning.py` parity).
-pub(crate) fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bool, bool) {
+/// Inspect active tag criteria to skip prefilter MIME lookups when unused (`_pruning.py` parity).
+pub(crate) fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bool) {
     let active = !criteria.include_tags.is_empty() || !criteria.exclude_tags.is_empty();
     if !active {
-        return (false, false, false);
+        return (false, false);
     }
     let has_generic = GENERIC_TAGS
         .iter()
         .any(|&g| criteria.include_tags.contains(g));
     let needs_include_eval = !criteria.include_tags.is_empty() && !has_generic;
-    let needs_exec = needs_include_eval
-        && INTERPRETER_TAGS
-            .iter()
-            .any(|&it| criteria.include_tags.contains(it));
-    (true, needs_include_eval, needs_exec)
+    (true, needs_include_eval)
 }
 
 /// Early tag-based file rejection mirroring `src/findfmt/traversal/tags.py:can_skip_file_by_tags`.
@@ -234,7 +203,6 @@ pub(crate) fn can_skip_entry_by_tags(
     filename: &str,
     is_symlink: bool,
     follow_symlinks: bool,
-    is_executable: Option<bool>,
     criteria: &FilterCriteria,
     registry: &TagRegistry,
     guessed_mime: Option<&str>,
@@ -257,10 +225,9 @@ pub(crate) fn can_skip_entry_by_tags(
         return false;
     }
 
-    let wants_interpreter = INTERPRETER_TAGS
-        .iter()
-        .any(|&it| criteria.include_tags.contains(it));
-    let allow_interp = is_executable != Some(false) && wants_interpreter;
+    let allow_interp = !criteria
+        .include_tags
+        .is_disjoint(&registry.interpreter_tags);
 
     let mut possible: BTreeSet<String> = name_tags;
     if let Some(mt) = guessed_mime {
@@ -269,9 +236,7 @@ pub(crate) fn can_skip_entry_by_tags(
         possible.insert(primary.to_owned());
     }
     if allow_interp {
-        for &it in &INTERPRETER_TAGS {
-            possible.insert(it.to_owned());
-        }
+        possible.extend(registry.interpreter_tags.iter().cloned());
     }
 
     if criteria.all_tags {

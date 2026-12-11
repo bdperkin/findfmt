@@ -51,13 +51,7 @@ fn default_matcher_and_tag_prefilter_cover_all_tags_and_empty_criteria() {
     let reg = TagRegistry::sample_registry();
     let empty = FilterCriteria::default();
     assert!(!can_skip_entry_by_tags(
-        "app.py",
-        false,
-        false,
-        Some(false),
-        &empty,
-        &reg,
-        None
+        "app.py", false, false, &empty, &reg, None
     ));
 
     let all_crit = FilterCriteria {
@@ -70,7 +64,6 @@ fn default_matcher_and_tag_prefilter_cover_all_tags_and_empty_criteria() {
         "app.py",
         false,
         false,
-        Some(false),
         &all_crit,
         &reg,
         Some("text/x-python"),
@@ -79,9 +72,116 @@ fn default_matcher_and_tag_prefilter_cover_all_tags_and_empty_criteria() {
         "runner.rs",
         false,
         false,
-        Some(true),
         &all_crit,
         &reg,
         None,
     ));
+
+    let interp_crit = FilterCriteria {
+        include_tags: BTreeSet::from(["python".to_owned()]),
+        exclude_tags: BTreeSet::new(),
+        all_tags: false,
+        shebang_filter: None,
+    };
+    assert!(!can_skip_entry_by_tags(
+        "myscript",
+        false,
+        false,
+        &interp_crit,
+        &reg,
+        None,
+    ));
+    let non_interp_crit = FilterCriteria {
+        include_tags: BTreeSet::from(["rust".to_owned()]),
+        exclude_tags: BTreeSet::new(),
+        all_tags: false,
+        shebang_filter: None,
+    };
+    assert!(can_skip_entry_by_tags(
+        "myscript",
+        false,
+        false,
+        &non_interp_crit,
+        &reg,
+        None,
+    ));
+    assert_eq!(tag_prefilter_requirements(&empty), (false, false));
+    assert_eq!(tag_prefilter_requirements(&interp_crit), (true, true));
+}
+
+#[test]
+fn walker_discovers_non_executable_shebang_scripts_with_tag_and_prune()
+-> Result<(), Box<dyn std::error::Error>> {
+    use std::fs;
+
+    use crate::walker::NativeWalker;
+    use crate::walker_types::{GlobalIgnoreResolution, RootTarget, WalkConfig, WalkEvent};
+
+    let guard = crate::walker_prune::tests::TestDirGuard::new("findfmt_rs_900");
+    let root = &guard.path;
+    let script_dir = root.join("scripts");
+    let plain_dir = root.join("plain");
+    fs::create_dir_all(&script_dir)?;
+    fs::create_dir_all(&plain_dir)?;
+    let script = script_dir.join("myscript");
+    fs::write(&script, b"#!/usr/bin/env python3\nprint('hi')\n")?;
+    fs::write(plain_dir.join("notes"), b"just text\n")?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o644))?;
+    }
+
+    let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
+    let make_cfg = |dirs_only: bool, prune_empty: bool, shebang: Option<&str>| -> WalkConfig {
+        let mut cfg = crate::walker::tests::base_walk_cfg();
+        cfg.scope.include_hidden = true;
+        cfg.scope.dirs_only = dirs_only;
+        cfg.bounds.prune_empty = prune_empty;
+        cfg.filter = FilterCriteria {
+            include_tags: BTreeSet::from(["python".to_owned()]),
+            exclude_tags: BTreeSet::new(),
+            all_tags: false,
+            shebang_filter: shebang.map(str::to_owned),
+        };
+        cfg
+    };
+
+    let collect_paths = |cfg: WalkConfig| -> Vec<String> {
+        let mut walker = NativeWalker::new(
+            cfg,
+            reg,
+            vec![RootTarget {
+                resolved_root: Some(root.clone()),
+                prefix: None,
+                global_gitignore: GlobalIgnoreResolution::ResolvedNone,
+                initial_error: None,
+            }],
+        );
+        let mut out = Vec::new();
+        loop {
+            let batch = walker.next_batch(16);
+            if batch.is_empty() {
+                break;
+            }
+            for ev in batch {
+                if let WalkEvent::Item(item) = ev {
+                    let rel = item.path.strip_prefix(root).unwrap_or(&item.path);
+                    out.push(rel.to_string_lossy().replace('\\', "/"));
+                }
+            }
+        }
+        out
+    };
+
+    assert_eq!(
+        collect_paths(make_cfg(false, false, None)),
+        vec!["scripts/myscript"]
+    );
+    assert_eq!(
+        collect_paths(make_cfg(false, false, Some("python3"))),
+        vec!["scripts/myscript"]
+    );
+    assert_eq!(collect_paths(make_cfg(true, true, None)), vec!["scripts"]);
+    Ok(())
 }
