@@ -10,8 +10,8 @@ use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::patterns::{can_skip_entry_by_tags, tag_prefilter_requirements};
 use crate::tags::TagRegistry;
 use crate::walker_filter::{
-    build_raw_classify_input, executable_hint_for_skip, filter_entry_nogil, is_valid_descent_dir,
-    resolve_relative_pathbuf, should_skip_dir,
+    build_raw_classify_input, filter_entry_nogil, is_valid_descent_dir, resolve_relative_pathbuf,
+    should_skip_dir,
 };
 use crate::walker_prune::{PruneFrame, PruneSearch, make_memo_key};
 use crate::walker_sort::collect_scanned_entries;
@@ -73,23 +73,13 @@ fn prune_candidate_matches(
     config: &WalkConfig,
     registry: &TagRegistry,
 ) -> bool {
-    let (tag_active, needs_mime, needs_exec) = if config.is_default_identify_only() {
+    let (tag_active, needs_mime) = if config.is_default_identify_only() {
         tag_prefilter_requirements(&config.filter)
     } else {
-        (false, false, false)
+        (false, false)
     };
     if tag_active {
         let filename = entry.file_name.to_string_lossy();
-        let exec_hint = needs_exec
-            .then(|| {
-                executable_hint_for_skip(
-                    &entry_path,
-                    &filename,
-                    is_symlink,
-                    config.scope.follow_symlinks,
-                )
-            })
-            .flatten();
         let guessed_mime = needs_mime
             .then(|| {
                 let str_path = entry_path.to_string_lossy();
@@ -100,7 +90,6 @@ fn prune_candidate_matches(
             &filename,
             is_symlink,
             config.scope.follow_symlinks,
-            exec_hint,
             &config.filter,
             registry,
             guessed_mime.as_deref(),

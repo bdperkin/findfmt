@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, TypedDict
 
 from findfmt.classifier import _resolve_relative
 from findfmt.exceptions import make_negative_bound_error
-from findfmt.traversal.tags import INTERPRETER_TAGS, can_skip_file_by_tags
+from findfmt.traversal.tags import can_skip_file_by_tags
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, MutableMapping, Sequence
@@ -156,20 +156,13 @@ def _can_skip_entry_by_tags(
     *,
     filename: str,
 ) -> bool:
-    """Determine if a directory entry can be skipped early by filename/executable tags."""
+    """Determine if a directory entry can be skipped early by filename tags."""
     if entry is not None and config.follow_symlinks:
         with contextlib.suppress(OSError, RuntimeError):
             if entry.is_symlink() is True:
                 return False
 
-    is_exec: bool | None = None
-    if entry is not None and (config.include_tags & INTERPRETER_TAGS):
-        with contextlib.suppress(OSError, RuntimeError):
-            is_exec = bool(
-                entry.stat(follow_symlinks=config.follow_symlinks).st_mode & 0o111,
-            )
-
-    return can_skip_file_by_tags(filename, config, is_executable=is_exec)
+    return can_skip_file_by_tags(filename, config)
 
 
 def _can_skip_candidate_file(  # noqa: PLR0913 - wide CLI/config signature

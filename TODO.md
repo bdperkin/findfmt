@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 321 Closed Issues | 95 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 322 Closed Issues | 94 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -58,8 +58,8 @@
 > closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, `#843`, and `#111`
 > under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
-> in v1.5.2, released v1.5.2 and closed its milestone, closed `#782` and added `#898`-`#900` under `#781` in
-> v1.5.3)
+> in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, and closed `#900`
+> under `#781` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1002,6 +1002,8 @@ Note: Ordered chronologically by completion date.
   traversal, formatters, and i18n modules >350 lines and audit suppressions (Closed: 2026-12-11)
 - [x] **[#782](https://github.com/bdperkin/findfmt/issues/782)** - chore(audit): execute comprehensive hybrid
   Python/Rust architectural, quality, UX, and backlog audit (Closed: 2026-12-11)
+- [x] **[#900](https://github.com/bdperkin/findfmt/issues/900)** - fix(traversal): stop skipping
+  non-executable shebang scripts under --tag `<interpreter>` and sync INTERPRETER_TAGS (Closed: 2026-12-11)
 
 ______________________________________________________________________
 
@@ -1014,13 +1016,6 @@ tracking issues are listed in Section 3 and are delivered through their sub-issu
 when picking up work.
 
 ### 2.1. High Priority / Quick Wins
-
-- [ ] **[#900](https://github.com/bdperkin/findfmt/issues/900)** - fix(traversal): stop skipping
-  non-executable shebang scripts under --tag `<interpreter>` and sync INTERPRETER_TAGS *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.3)* - **Value:** High | **Effort:** S - **Rationale:** Fixes both Python and Rust tag
-  prefilters silently dropping non-executable extensionless `#!` scripts under `--tag <interpreter>` and syncs
-  `INTERPRETER_TAGS` with `identify.interpreters.INTERPRETERS`.
 
 - [ ] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute pre-v1.6
   pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n *(Epic:
@@ -1596,12 +1591,11 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 5)* -
+  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 4)* -
   [#783](https://github.com/bdperkin/findfmt/issues/783),
   [#784](https://github.com/bdperkin/findfmt/issues/784),
   [#898](https://github.com/bdperkin/findfmt/issues/898),
-  [#899](https://github.com/bdperkin/findfmt/issues/899),
-  [#900](https://github.com/bdperkin/findfmt/issues/900)
+  [#899](https://github.com/bdperkin/findfmt/issues/899)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
   \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 2)* -
   [#796](https://github.com/bdperkin/findfmt/issues/796),
@@ -1810,7 +1804,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 9           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 8           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |

@@ -11,8 +11,8 @@ use crate::patterns::can_skip_entry_by_tags;
 use crate::tags::TagRegistry;
 use crate::walker_batch::drain_file_candidate_batch;
 use crate::walker_filter::{
-    build_raw_classify_input, executable_hint_for_skip, filter_entry_nogil, is_valid_descent_dir,
-    resolve_relative_pathbuf, should_skip_dir,
+    build_raw_classify_input, filter_entry_nogil, is_valid_descent_dir, resolve_relative_pathbuf,
+    should_skip_dir,
 };
 use crate::walker_prune::{PrunePoll, PruneSearch};
 use crate::walker_sort::collect_and_sort_entries;
@@ -216,30 +216,20 @@ pub(crate) fn passes_file_prefilter(
     rel_pb: &Path,
     is_symlink: bool,
     inherited_match: bool,
-    prefilter: (bool, bool, bool),
+    prefilter: (bool, bool),
     config: &WalkConfig,
     registry: &TagRegistry,
 ) -> bool {
     if config.matcher.is_active() && !config.matcher.matches_file(rel_pb, None, inherited_match) {
         return false;
     }
-    let (tag_active, needs_mime, needs_exec) = prefilter;
+    let (tag_active, needs_mime) = prefilter;
     if !tag_active {
         return true;
     }
     let filename = cand_path
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let exec_hint = needs_exec
-        .then(|| {
-            executable_hint_for_skip(
-                cand_path,
-                &filename,
-                is_symlink,
-                config.scope.follow_symlinks,
-            )
-        })
-        .flatten();
     let guessed_mime = needs_mime
         .then(|| {
             let str_path = cand_path.to_string_lossy();
@@ -250,7 +240,6 @@ pub(crate) fn passes_file_prefilter(
         &filename,
         is_symlink,
         config.scope.follow_symlinks,
-        exec_hint,
         &config.filter,
         registry,
         guessed_mime.as_deref(),

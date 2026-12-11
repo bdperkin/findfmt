@@ -171,43 +171,6 @@ pub(crate) fn filter_entry_nogil(
     Some((entry.path.clone(), is_dir, is_candidate_file, is_symlink))
 }
 
-/// Compute `(st_mode & 0o111) != 0` hint for early interpreter-tag skipping (`_pruning.py` parity).
-pub(crate) fn executable_hint_for_skip(
-    entry_path: &Path,
-    filename: &str,
-    is_symlink: bool,
-    follow_symlinks: bool,
-) -> Option<bool> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        let _ = filename;
-        let meta = if follow_symlinks || !is_symlink {
-            fs::metadata(entry_path).ok()?
-        } else {
-            fs::symlink_metadata(entry_path).ok()?
-        };
-        Some((meta.mode() & 0o111) != 0)
-    }
-    #[cfg(windows)]
-    {
-        let meta = if follow_symlinks || !is_symlink {
-            fs::metadata(entry_path).ok()?
-        } else {
-            fs::symlink_metadata(entry_path).ok()?
-        };
-        if meta.is_dir() {
-            return Some(true);
-        }
-        Some(crate::metadata::has_windows_exec_suffix(filename))
-    }
-    #[cfg(not(any(unix, windows)))]
-    {
-        let _ = (entry_path, filename, is_symlink, follow_symlinks);
-        None
-    }
-}
-
 /// Build a `RawClassifyInput` for a filesystem path during GIL-free traversal.
 pub(crate) fn build_raw_classify_input(
     path: PathBuf,

@@ -20,7 +20,7 @@ pub(crate) fn drain_file_candidate_batch(
     let prefilter = if config.is_default_identify_only() {
         tag_prefilter_requirements(&config.filter)
     } else {
-        (false, false, false)
+        (false, false)
     };
 
     while events.len() < cap && !batch.targets.is_empty() {
