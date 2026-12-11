@@ -158,6 +158,10 @@ def test_parity_sorting_symlinks_xdev_and_accumulate_size(
     except OSError:
         symlinks_ok = False
 
+    # Pin directory mtimes explicitly after populating so NTFS WIN32_FIND_DATA matches stat()
+    os.utime(sub_a, (1_700_000_100, 1_700_000_100))
+    os.utime(sub_b, (1_700_000_200, 1_700_000_200))
+
     for sort_by in (SortKey.SIZE, SortKey.TIME, SortKey.CTIME):
         assert_traversal_parity(
             TraversalConfig(
