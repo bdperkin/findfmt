@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, cast
 
@@ -23,10 +24,13 @@ from findfmt.classifiers.mimetypes_backend import ACTIVE_RUST_MIME_GUESS
 from findfmt.classifiers.tree_magic_backend import ACTIVE_RUST_TREE_MAGIC, TreeMagicStatusCode
 
 if TYPE_CHECKING:
+    from collections import Counter
     from collections.abc import Callable, Generator, Sequence
     from pathlib import Path
 
     from findfmt.models import FileInfo
+
+    ErrorKey = tuple[int | None, str | None]
 
     NativeHooks = tuple[
         Callable[[str], str | None] | None,
@@ -194,3 +198,45 @@ def invoke_with_scoped_hooks(
 
     with scoped_rust_hooks():
         return run_fallback()
+
+
+def _error_key(err: OSError) -> ErrorKey:
+    """Build a stable deduplication key for an ``OSError`` reported via ``on_error``."""
+    raw_name = err.filename
+    return (err.errno, None if raw_name is None else os.fsdecode(raw_name))
+
+
+def track_on_error(
+    on_error: Callable[[OSError], None] | None,
+    seen_errors: Counter[ErrorKey],
+) -> Callable[[OSError], None] | None:
+    """Wrap ``on_error`` to record delivered errors before any mid-stream Rust panic."""
+    if on_error is None:
+        return None
+
+    def _record(err: OSError) -> None:
+        """Record an error key and forward it to the wrapped callback."""
+        seen_errors[_error_key(err)] += 1
+        on_error(err)
+
+    return _record
+
+
+def dedup_on_error(
+    on_error: Callable[[OSError], None] | None,
+    seen_errors: Counter[ErrorKey],
+) -> Callable[[OSError], None] | None:
+    """Wrap ``on_error`` to suppress errors already delivered before a Rust panic replay."""
+    if on_error is None:
+        return None
+
+    def _dedup(err: OSError) -> None:
+        """Drop errors already delivered pre-panic and forward new errors."""
+        key = _error_key(err)
+        if seen_errors[key] > 0:
+            seen_errors[key] -= 1
+            return
+
+        on_error(err)
+
+    return _dedup
