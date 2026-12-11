@@ -200,8 +200,11 @@ def test_help_pager_preserves_color_on_dumb_term_when_forced() -> None:
     assert "Usage: findfmt" in strip_ansi(mock_pager.contents[0])
 
 
-def test_make_context_parameter_source_tracking(tmp_path: Path) -> None:
-    """Verify make_context sets ParameterSource for wrapper, config, and CLI (#454)."""
+def test_make_context_parameter_source_tracking(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify make_context sets ParameterSource for config < wrapper < env < CLI (#898)."""
     reset_active_config()
     cfg = tmp_path / "c.toml"
     cfg.write_text("hidden = false\nmax_depth = 2\n", encoding="utf-8")
@@ -212,19 +215,29 @@ def test_make_context_parameter_source_tracking(tmp_path: Path) -> None:
         ["--config", str(cfg)],
         default_map={"hidden": True, "list_tags": True},
     )
-    assert ctx_cfg.params["hidden"] is False
-    assert getattr(ctx_cfg.get_parameter_source("hidden"), "name", None) == "DEFAULT_MAP"
+    assert ctx_cfg.params["hidden"] is True
+    assert getattr(ctx_cfg.get_parameter_source("hidden"), "name", None) == "DEFAULT"
     assert ctx_cfg.params["list_tags"] is True
     assert getattr(ctx_cfg.get_parameter_source("list_tags"), "name", None) == "DEFAULT"
     assert ctx_cfg.params["max_depth"] == 2
     assert getattr(ctx_cfg.get_parameter_source("max_depth"), "name", None) == "DEFAULT_MAP"
 
-    ctx_cli = cmd.make_context(
+    monkeypatch.setenv("FINDFMT_HIDDEN", "false")
+    ctx_env = cmd.make_context(
         "findfiles",
-        ["--config", str(cfg), "--hidden", "--no-list-tags"],
+        ["--config", str(cfg)],
         default_map={"hidden": True, "list_tags": True},
     )
-    assert ctx_cli.params["hidden"] is True
+    assert ctx_env.params["hidden"] is False
+    assert getattr(ctx_env.get_parameter_source("hidden"), "name", None) == "DEFAULT_MAP"
+    monkeypatch.delenv("FINDFMT_HIDDEN")
+
+    ctx_cli = cmd.make_context(
+        "findfiles",
+        ["--config", str(cfg), "--no-hidden", "--no-list-tags"],
+        default_map={"hidden": True, "list_tags": True},
+    )
+    assert ctx_cli.params["hidden"] is False
     assert getattr(ctx_cli.get_parameter_source("hidden"), "name", None) == "COMMANDLINE"
     assert ctx_cli.params["list_tags"] is False
     assert getattr(ctx_cli.get_parameter_source("list_tags"), "name", None) == "COMMANDLINE"

@@ -226,6 +226,10 @@ class _InvalidPatternError(TraversalError, ValueError):
     """Internal traversal and value error raised for malformed glob patterns."""
 
 
+class _OverflowBoundError(TraversalError, OverflowError):
+    """Internal traversal and overflow error raised when a bound exceeds platform usize."""
+
+
 class ParserError(FindFmtError, ValueError):
     """Base exception for external input parsing and outline ingestion errors."""
 
@@ -239,7 +243,7 @@ def make_negative_bound_error(field: str, value: int) -> TraversalError:
 
 def make_overflow_bound_error(field: str) -> OverflowError:
     """Construct a localized OverflowError when a bound exceeds platform usize."""
-    return OverflowError(
+    return _OverflowBoundError(
         _("{field} exceeds platform limit").format(field=field),
     )
 

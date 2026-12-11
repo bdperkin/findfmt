@@ -14,6 +14,7 @@ import typer
 
 from findfmt import _FALLBACK_VERSION
 from findfmt.classifiers.puremagic_backend import PUREMAGIC_MIN_PYTHON, get_python_version_pair
+from findfmt.cli._entrypoints_argv import _has_option
 from findfmt.cli._tree_magic_diagnostics import (
     get_file_format_status_label,
     get_magika_status_label,
@@ -172,6 +173,9 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     return "\n".join(lines) + "\n"
 
 
+_VERBOSE_FLAGS: frozenset[str] = frozenset({"--verbose", "--diagnostics"})
+
+
 def _is_in_context(ctx: object) -> bool:
     """Check if verbose output or diagnostics was requested in context.
 
@@ -187,8 +191,9 @@ def _is_in_context(ctx: object) -> bool:
 
     ctx_obj = getattr(ctx, "obj", None)
     if isinstance(ctx_obj, dict):
-        raw_argv = ctx_obj.get("argv", [])
-        return "--verbose" in raw_argv or "--diagnostics" in raw_argv
+        raw_argv = ctx_obj.get("argv")
+        if isinstance(raw_argv, list | tuple):
+            return _has_option([str(item) for item in raw_argv], _VERBOSE_FLAGS)
 
     return False
 
@@ -202,10 +207,10 @@ def _is_verbose_requested(ctx: object = None) -> bool:
     Returns:
         True if verbose or diagnostics is requested, False otherwise.
     """
-    if ctx is not None and _is_in_context(ctx):
-        return True
+    if ctx is not None:
+        return _is_in_context(ctx)
 
-    return "--verbose" in sys.argv or "--diagnostics" in sys.argv
+    return _has_option(sys.argv[1:], _VERBOSE_FLAGS)
 
 
 def version_callback(

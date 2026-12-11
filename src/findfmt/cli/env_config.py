@@ -214,7 +214,7 @@ def _cli_param_to_config_item(param_name: str, param_val: object) -> tuple[str, 
     if param_name == "output_format":
         return "format", str(param_val)
 
-    if param_name in ("tree", "json", "xml"):
+    if param_name in ("tree", "json", "xml") and param_val:
         return "format", param_name
 
     if param_name == "no_ignore":

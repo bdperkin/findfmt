@@ -94,7 +94,8 @@ def generate_reference_config() -> str:
         "# findfmt Annotated Reference Configuration",
         "#",
         "# Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml",
-        "# Precedence:    user < project (.findfmt.toml / pyproject.toml) < env < CLI",
+        "# Precedence:    user < project < wrapper < env < CLI",
+        "# All default entries below are commented out; uncomment to customize.",
         "# =============================================================================",
         "",
         "[tool.findfmt]",
@@ -113,6 +114,6 @@ def generate_reference_config() -> str:
             if default_val is None:
                 lines.append(f"# {key} = {example_when_none}")
             else:
-                lines.append(f"{key} = {_format_toml_value(default_val)}")
+                lines.append(f"# {key} = {_format_toml_value(default_val)}")
 
     return "\n".join(lines) + "\n"

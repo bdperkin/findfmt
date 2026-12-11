@@ -63,7 +63,8 @@ def format_file_label(  # noqa: PLR0913 - wide CLI/config signature
         show_ctime=show_ctime,
         time_format=time_format,
     )
-    prefix = f"[cyan][{' '.join(meta_parts)}][/] " if meta_parts else ""
+    escaped_meta = rich.markup.escape(f"[{' '.join(meta_parts)}]") if meta_parts else ""
+    prefix = f"[cyan]{escaped_meta}[/] " if escaped_meta else ""
     indicator = file_info.indicator if classify else None
     uri = (
         build_file_uri(

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-10 20:20-0500\n"
+"POT-Creation-Date: 2026-12-11 17:51-0500\n"
 "PO-Revision-Date: 2026-11-09 06:15-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: de\n"
@@ -85,17 +85,17 @@ msgstr ""
 "Ungültiges Sortierkriterium '{criteria}'. Auswahl aus: name, version, "
 "time, mtime, ctime, size, none."
 
-#: src/findfmt/exceptions.py:236 src/findfmt/models.py:26
+#: src/findfmt/exceptions.py:240 src/findfmt/models.py:26
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr "{field} muss nicht-negativ sein, erhalten: {value}"
 
-#: src/findfmt/exceptions.py:243
+#: src/findfmt/exceptions.py:247
 #, python-brace-format
 msgid "{field} exceeds platform limit"
 msgstr "{field} überschreitet das Plattformlimit"
 
-#: src/findfmt/exceptions.py:251
+#: src/findfmt/exceptions.py:255
 #, python-brace-format
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr "Ungültiges Glob-Muster: '{pattern}'"
@@ -884,38 +884,38 @@ msgstr ""
 msgid "Active configuration: {path}"
 msgstr "Aktive Konfiguration: {path}"
 
-#: src/findfmt/cli/diagnostics.py:50 src/findfmt/cli/diagnostics.py:55
+#: src/findfmt/cli/diagnostics.py:51 src/findfmt/cli/diagnostics.py:56
 msgid "I/O error"
 msgstr "E/A-Fehler"
 
-#: src/findfmt/cli/diagnostics.py:61
+#: src/findfmt/cli/diagnostics.py:62
 msgid "<unknown>"
 msgstr "<unbekannt>"
 
-#: src/findfmt/cli/diagnostics.py:64
+#: src/findfmt/cli/diagnostics.py:65
 #, python-brace-format
 msgid "findfmt: cannot open '{path}': {reason}"
 msgstr "findfmt: '{path}' kann nicht geöffnet werden: {reason}"
 
-#: src/findfmt/cli/diagnostics.py:78
+#: src/findfmt/cli/diagnostics.py:79
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
-#: src/findfmt/cli/diagnostics.py:124
+#: src/findfmt/cli/diagnostics.py:125
 msgid "not installed"
 msgstr "nicht installiert"
 
-#: src/findfmt/cli/diagnostics.py:130
+#: src/findfmt/cli/diagnostics.py:131
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "erfordert Python >={min_python}"
 
-#: src/findfmt/cli/diagnostics.py:158
+#: src/findfmt/cli/diagnostics.py:159
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/findfmt/cli/diagnostics.py:169
+#: src/findfmt/cli/diagnostics.py:170
 msgid "none"
 msgstr "keine"
 
@@ -978,17 +978,17 @@ msgstr ""
 "Dateien finden und Zusammenfassungsstatistiken auf stderr ausgeben, "
 "einschließlich versteckter Dateien unter Berücksichtigung von .gitignore."
 
-#: src/findfmt/cli/file_config.py:251
+#: src/findfmt/cli/file_config.py:212
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "Fehler: Konfigurationsdatei '{path}' nicht gefunden."
 
-#: src/findfmt/cli/file_config.py:263
+#: src/findfmt/cli/file_config.py:224
 #, python-brace-format
 msgid "Error: Invalid TOML in configuration file '{path}': {error}"
 msgstr "Fehler: Ungültiges TOML in Konfigurationsdatei '{path}': {error}"
 
-#: src/findfmt/cli/file_config.py:272
+#: src/findfmt/cli/file_config.py:233
 #, python-brace-format
 msgid "Error reading configuration file '{path}': {error}"
 msgstr "Fehler beim Lesen der Konfigurationsdatei '{path}': {error}"
@@ -1085,7 +1085,19 @@ msgstr "Symlink"
 msgid "Shebang"
 msgstr "Shebang-Direktive"
 
-#: src/findfmt/parsers/engine.py:320
+#: src/findfmt/parsers/engine.py:243
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "Eingabe kann nicht von der Standardeingabe gelesen werden: {error}"
+
+#: src/findfmt/parsers/engine.py:285
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr ""
+"Stammverzeichnis für den Durchlauf '{path}' kann nicht aufgelöst werden: "
+"{error}"
+
+#: src/findfmt/parsers/engine.py:298
 #, python-brace-format
 msgid "findfmt: warning: skipping path outside traversal root: '{path}'\n"
 msgstr ""

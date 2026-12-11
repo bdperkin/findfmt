@@ -208,10 +208,10 @@ def test_posix_double_dash_hyphenated_dir(tmp_path: Path, monkeypatch: pytest.Mo
     assert main_findfilemime(["--", "-weird-dir"]) == 0
     assert main_findfilefmt(["python", "--", "-weird-dir"]) == 0
     assert main_findfilefmt(["-t", "python", "--", "-weird-dir"]) == 0
-    assert main_findfilefmt(["--", "python", "-weird-dir"]) == 0
+    assert main_findfilefmt(["--", "-weird-dir"]) == 0
     assert main_findshebang(["python", "--", "-weird-dir"]) == 0
     assert main_findshebang(["--shebang", "python", "--", "-weird-dir"]) == 0
-    assert main_findshebang(["--", "python", "-weird-dir"]) == 0
+    assert main_findshebang(["--", "-weird-dir"]) == 0
     assert main_findfmt0(["--", "-weird-dir"]) == 0
     assert main_findsummary(["--", "-weird-dir"]) == 0
 

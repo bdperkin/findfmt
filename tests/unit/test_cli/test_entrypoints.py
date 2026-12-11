@@ -69,12 +69,16 @@ def test_extract_first_positional():
         ["--exclude", "test", "src/"],
     )
     assert _extract_first_positional(["--", "python", "src/"]) == (
-        "python",
-        ["--", "src/"],
+        None,
+        ["--", "python", "src/"],
     )
     assert _extract_first_positional(["--", "--weird", "src/"]) == (
-        "--weird",
-        ["--", "src/"],
+        None,
+        ["--", "--weird", "src/"],
+    )
+    assert _extract_first_positional(["python", "--", "-weird"]) == (
+        "python",
+        ["--", "-weird"],
     )
 
 
@@ -250,39 +254,70 @@ def test_systemexit_string_maps_to_1():
 @pytest.mark.parametrize(
     "case",
     [
-        (main_findfiles, [], "hidden = false\n", ["--hidden"], ".config/settings.yaml"),
-        (main_findfilemime, [], "hidden = false\nlist_tags = false\n", ["--list-tags"], "["),
-        (main_findfilefmt, ["yaml"], "hidden = false\n", ["--hidden"], ".config/settings.yaml"),
-        (main_findshebang, ["bash"], "hidden = false\n", ["--hidden"], ".hidden.sh"),
-        (main_findfmt0, [], "hidden = false\nprint0 = false\n", ["--print0"], "\0"),
-        (main_findsummary, [], "hidden = false\nsummary = false\n", ["--summary"], "Matched"),
+        (main_findfiles, [], "hidden = false\n", "FINDFMT_HIDDEN", ["--no-hidden"], ".config/settings.yaml"),
+        (
+            main_findfilemime,
+            [],
+            "hidden = false\nlist_tags = false\n",
+            "FINDFMT_LIST_TAGS",
+            ["--no-list-tags"],
+            "[",
+        ),
+        (
+            main_findfilefmt,
+            ["yaml"],
+            "hidden = false\n",
+            "FINDFMT_HIDDEN",
+            ["--no-hidden"],
+            ".config/settings.yaml",
+        ),
+        (main_findshebang, ["bash"], "hidden = false\n", "FINDFMT_HIDDEN", ["--no-hidden"], ".hidden.sh"),
+        (main_findfmt0, [], "hidden = false\nprint0 = false\n", "FINDFMT_PRINT0", ["--no-print0"], "\0"),
+        (
+            main_findsummary,
+            [],
+            "hidden = false\nsummary = false\n",
+            "FINDFMT_SUMMARY",
+            ["--no-summary"],
+            "Matched",
+        ),
     ],
 )
 def test_wrapper_config_and_cli_precedence(
     sample_repo: Path,
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    case: tuple[Any, list[str], str, list[str], str],
+    case: tuple[Any, list[str], str, str, list[str], str],
 ) -> None:
-    """Verify config file beats wrapper defaults and CLI flags beat config (#454)."""
-    wrapper, args, cfg_text, cli_flags, token = case
+    """Verify precedence: config file < wrapper defaults < env < CLI flags (#898)."""
+    wrapper, args, cfg_text, env_var, cli_neg_flags, token = case
     (sample_repo / ".hidden.sh").write_text("#!/bin/bash\necho hi\n", encoding="utf-8")
     reset_active_config()
     cfg = tmp_path / "c.toml"
     cfg.write_text(cfg_text, encoding="utf-8")
+
+    # Wrapper defaults preserve defining flags above config-file defaults
     assert wrapper([*args, "--config", str(cfg), str(sample_repo)]) == 0
     captured = capsys.readouterr()
-    assert token not in (captured.out + captured.err).replace("\\", "/")
+    assert token in (captured.out + captured.err).replace("\\", "/")
 
     assert wrapper(["--config", str(cfg), "--show-config"]) == 0
     show_out = capsys.readouterr().out
     assert f"Active configuration: {cfg}" in show_out
-    for line in cfg_text.strip().splitlines():
-        assert line in show_out
+    assert "hidden = true  # default" in show_out
 
-    assert wrapper([*args, "--config", str(cfg), *cli_flags, str(sample_repo)]) == 0
+    # FINDFMT_* environment variable overrides wrapper defaults
+    monkeypatch.setenv(env_var, "false")
+    assert wrapper([*args, "--config", str(cfg), str(sample_repo)]) == 0
+    env_captured = capsys.readouterr()
+    assert token not in (env_captured.out + env_captured.err).replace("\\", "/")
+    monkeypatch.delenv(env_var)
+
+    # Explicit CLI negation flags override wrapper defaults
+    assert wrapper([*args, "--config", str(cfg), *cli_neg_flags, str(sample_repo)]) == 0
     cli_captured = capsys.readouterr()
-    assert token in (cli_captured.out + cli_captured.err).replace("\\", "/")
+    assert token not in (cli_captured.out + cli_captured.err).replace("\\", "/")
     reset_active_config()
 
 
