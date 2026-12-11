@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -204,6 +205,9 @@ def _call_with_retry(
             is_retryable = err.code == _HTTP_TOO_MANY_REQUESTS or err.code >= _HTTP_INTERNAL_ERROR
             if not is_retryable or attempt + 1 >= attempts:
                 raise
+
+            with contextlib.suppress(OSError):
+                err.close()
         except (urllib.error.URLError, TimeoutError):
             if attempt + 1 >= attempts:
                 raise

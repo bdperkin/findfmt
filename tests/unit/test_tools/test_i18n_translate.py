@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import contextlib
 import io
 import json
+import sys
 import urllib.error
 import urllib.request
 from email.message import Message
 from pathlib import Path
 from typing import Self
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override
 
 import pytest
 from tools.i18n import _sanitize_po_locations, main
@@ -186,11 +193,26 @@ def test_call_with_retry_backoff() -> None:
     calls = 0
     url = "https://x"
 
+    close_calls = 0
+    retry_stream = io.BytesIO()
+
+    class _BrokenCloseHTTPError(urllib.error.HTTPError):
+        """HTTPError stub whose close() fails after releasing its underlying stream."""
+
+        @override
+        def close(self) -> None:
+            """Release the stub stream, then raise OSError to test retry resilience."""
+            nonlocal close_calls
+            close_calls += 1
+            super().close()
+            msg = "close failed"
+            raise OSError(msg)
+
     def _flaky_transport(_sys: str, _usr: str, _cfg: TranslationConfig) -> str:
         nonlocal calls
         calls += 1
         if calls == 1:
-            raise urllib.error.HTTPError(url, 429, "Rate limit", Message(), io.BytesIO())
+            raise _BrokenCloseHTTPError(url, 429, "Rate limit", Message(), retry_stream)
 
         if calls == 2:
             raise urllib.error.URLError(TimeoutError())
@@ -199,13 +221,20 @@ def test_call_with_retry_backoff() -> None:
 
     cfg = TranslationConfig(backend="mock", max_retries=3, retry_delay=0.25)
     assert _call_with_retry(_flaky_transport, "s", "u", cfg, sleeps.append) == '["recovered"]'
+    assert close_calls == 1
+    assert retry_stream.closed
     assert sleeps == [0.25, 0.5]
 
     def _bad_req(_sys: str, _usr: str, _cfg: TranslationConfig) -> str:
         raise urllib.error.HTTPError(url, 400, "Bad request", Message(), io.BytesIO())
 
-    with pytest.raises(urllib.error.HTTPError):
+    with pytest.raises(urllib.error.HTTPError) as bad_req_exc:
         _call_with_retry(_bad_req, "s", "u", cfg, sleeps.append)
+
+    with contextlib.closing(bad_req_exc.value) as bad_err:
+        assert bad_err.code == 400
+
+    assert sleeps == [0.25, 0.5]
 
     def _always_timeout(_sys: str, _usr: str, _cfg: TranslationConfig) -> str:
         raise TimeoutError

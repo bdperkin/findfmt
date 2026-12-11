@@ -78,7 +78,7 @@ def get_numeric_conventions(current_locale: str) -> tuple[str, str, list[int]]:
 
     # South Asian numbering system (India, Bangladesh, Nepal) uses lakh/crore [3, 2, 0]
     if prefix in ("hi", "bn") or curr.endswith(("_in", "_bd")):
-        return dec_pt if dec_pt != "." else ".", th_sep or ",", [3, 2, 0]
+        return dec_pt, th_sep or ",", [3, 2, 0]
 
     if grp and th_sep:
         return dec_pt, th_sep, grp
