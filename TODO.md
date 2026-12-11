@@ -57,7 +57,7 @@
 > 2026-12-08 added and closed `#876` under `#862` in v1.5.1, released v1.5.0 and closed its milestone, and
 > closed `#864` under `#862` in v1.5.1; 2026-12-09 closed `#444`, `#445`, `#447`, `#446`, `#843`, and `#111`
 > under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
-> and closed `#833`, `#795`, and `#834` under `#792` in v1.5.2)
+> and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2)
 
 ______________________________________________________________________
 
@@ -994,6 +994,8 @@ Note: Ordered chronologically by completion date.
   maintainer scripts exceeding the 350-line operational ceiling (Closed: 2026-12-10)
 - [x] **[#834](https://github.com/bdperkin/findfmt/issues/834)** - test(unit): organize remaining top-level
   tests/unit/ suites into domain packages (Closed: 2026-12-10)
+- [x] **[#793](https://github.com/bdperkin/findfmt/issues/793)** - refactor(cli): decompose src/findfmt/cli/
+  modules exceeding the 350-line operational ceiling (Closed: 2026-12-10)
 
 ______________________________________________________________________
 
@@ -1084,8 +1086,7 @@ when picking up work.
   [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
   | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
   localization milestones by ensuring every user-facing CLI/diagnostic string is safely wrapped, pluralized,
-  and extracted first. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
-  [#794](https://github.com/bdperkin/findfmt/issues/794),
+  and extracted first. Blocked by [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 ### 2.2. Medium Priority / Core Deliverables
@@ -1123,8 +1124,7 @@ when picking up work.
   [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Eliminates external guide and CLI
   reference drift right before Sphinx documentation and CLI catalogs enter v1.6.x multilingual translation.
-  Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
-  [#794](https://github.com/bdperkin/findfmt/issues/794),
+  Blocked by [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 - [ ] **[#800](https://github.com/bdperkin/findfmt/issues/800)** - docs(api): audit and align Python
@@ -1132,8 +1132,7 @@ when picking up work.
   [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns Python PEP 257/Google
   docstrings, Rust /// doc comments, and \_rust_ext.pyi stubs with actual runtime contracts and Sphinx
-  autodoc. Blocked by [#793](https://github.com/bdperkin/findfmt/issues/793),
-  [#794](https://github.com/bdperkin/findfmt/issues/794),
+  autodoc. Blocked by [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#802](https://github.com/bdperkin/findfmt/issues/802).
 
 - [ ] **[#866](https://github.com/bdperkin/findfmt/issues/866)** - sec(scorecard): achieve OpenSSF Best
@@ -1332,13 +1331,6 @@ when picking up work.
   [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Organic community-growth
   goal expanding contributor affiliations from 1 organization (`3/10`) to 3+ organizations (`10/10`).
-
-- [ ] **[#793](https://github.com/bdperkin/findfmt/issues/793)** - refactor(cli): decompose src/findfmt/cli/
-  modules exceeding the 350-line operational ceiling *(Epic:
-  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.2)* - **Value:** Medium | **Effort:** L - **Rationale:** Brings all 7 oversized CLI,
-  config, help, pager, and entrypoint modules under the 350-line operational ceiling before v1.6.x
-  localization edits.
 
 - [ ] **[#794](https://github.com/bdperkin/findfmt/issues/794)** - refactor(core): decompose classifier,
   traversal, formatters, and i18n modules >350 lines and audit suppressions *(Epic:
@@ -1599,8 +1591,7 @@ natively on GitHub.
   [#783](https://github.com/bdperkin/findfmt/issues/783),
   [#784](https://github.com/bdperkin/findfmt/issues/784)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 4)* -
-  [#793](https://github.com/bdperkin/findfmt/issues/793),
+  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 3)* -
   [#794](https://github.com/bdperkin/findfmt/issues/794),
   [#796](https://github.com/bdperkin/findfmt/issues/796),
   [#797](https://github.com/bdperkin/findfmt/issues/797)
@@ -1807,7 +1798,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout         | 2           |
+| v1.5.2          | Pre-v1.6 Modularity: Source & Tooling \<=350-Line Decomposition & Unit Test Package Layout         | 1           |
 | v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |

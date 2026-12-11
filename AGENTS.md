@@ -29,17 +29,19 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   pure-Python traversal and classification engines.
 - `src/findfmt/cli/`: Command-line interface powered by `Typer` and `Rich`:
   - `main.py`: Primary `Typer` application (`app`) and CLI invocation entry point.
-  - `options.py`: CLI option declarations (`--hidden`, `--tag`, `--list-tags`, `--format`, etc.).
-  - `runner.py`: Execution pipeline coordinating traversal, classification, formatting, and paging.
-  - `config.py`, `config_schema.py`, `config_template.py`, `_config_reference_sections.py`, `file_config.py`,
-    `env_config.py`: Layered configuration resolution, schema validation, and reference template generation
-    (`pyproject.toml`, `.findfmt.toml`, XDG user configuration, `FINDFMT_*` environment variables, and CLI
-    overrides).
-  - `help.py`: Categorized `--help`, `--help-all`, and man-page help rendering.
-  - `output_sink.py`, `pager.py`, `signals.py`: Atomic `--output` file writing, TTY auto-paging, and POSIX
-    signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean teardown).
-  - `entrypoints.py`: Specialized CLI wrapper commands (`findfiles`, `findfilefmt`, `findfilemime`,
-    `findfmt0`, `findshebang`, `findsummary`).
+  - `options.py`, `_options_meta.py`, `_options_output.py`: CLI option declarations (`--hidden`, `--tag`,
+    `--list-tags`, `--format`, etc.).
+  - `runner.py`, `_runner_formatting.py`: Execution pipeline coordinating traversal, classification,
+    formatting, and paging.
+  - `config.py`, `config_schema.py`, `_config_converters.py`, `config_template.py`,
+    `_config_reference_sections.py`, `file_config.py`, `env_config.py`: Layered configuration resolution,
+    schema validation, and reference template generation (`pyproject.toml`, `.findfmt.toml`, XDG user
+    configuration, `FINDFMT_*` environment variables, and CLI overrides).
+  - `help.py`, `_help_text.py`: Categorized `--help`, `--help-all`, and man-page help rendering.
+  - `output_sink.py`, `pager.py`, `_pager_helpers.py`, `signals.py`: Atomic `--output` file writing, TTY
+    auto-paging, and POSIX signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean teardown).
+  - `entrypoints.py`, `_entrypoints_argv.py`: Specialized CLI wrapper commands (`findfiles`, `findfilefmt`,
+    `findfilemime`, `findfmt0`, `findshebang`, `findsummary`).
   - `diagnostics.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics,
     optional backend availability/fallback warnings, summary frequency tables, and terminal sanitization.
 - `src/findfmt/traversal/`: Directory walking and filtering engine:
