@@ -21,10 +21,6 @@ _XML_POST_SURROGATE_MIN = 0xE000
 _XML_BMP_MAX = 0xFFFD
 _XML_SUPP_MIN = 0x10000
 _XML_UNICODE_MAX = 0x10FFFF
-_SURROGATE_MIN = 0xD800
-_SURROGATE_MAX = 0xDFFF
-_NONCHAR_FFFE = "\ufffe"
-_NONCHAR_FFFF = "\uffff"
 
 
 def is_valid_xml_char(c: str) -> bool:
@@ -49,22 +45,11 @@ def sanitize_xml_text(text: str) -> str:
 
 
 def clean_xml_text(val: str | None, *, literal: bool) -> str | None:
-    """Sanitize text for XML compatibility unless literal output is active."""
+    """Sanitize text for XML 1.0 well-formedness, preserving legal characters when literal."""
     if val is None:
         return None
 
     if literal:
-        has_invalid = any(
-            (_SURROGATE_MIN <= ord(c) <= _SURROGATE_MAX) or c in (_NONCHAR_FFFE, _NONCHAR_FFFF) for c in val
-        )
-        if has_invalid:
-            return "".join(
-                "?"
-                if (_SURROGATE_MIN <= ord(c) <= _SURROGATE_MAX) or c in (_NONCHAR_FFFE, _NONCHAR_FFFF)
-                else c
-                for c in val
-            )
-
-        return val
+        return "".join(c if is_valid_xml_char(c) else "?" for c in val)
 
     return sanitize_xml_text(val)

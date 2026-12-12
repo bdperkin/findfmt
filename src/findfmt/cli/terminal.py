@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import io
 import os
 import shutil
 import sys
@@ -15,6 +14,7 @@ else:
 
 from rich.console import Console
 
+from findfmt.cli._pager_stream import _StreamingPagerStream
 from findfmt.utils.strings import _ANSI_ESCAPE_RE
 
 if TYPE_CHECKING:
@@ -32,6 +32,7 @@ __all__ = [
 ]
 
 _ANSI_REGEX = _ANSI_ESCAPE_RE
+_INTERNAL_REEXPORTS = (_StreamingPagerStream,)
 
 
 def strip_ansi(text: str) -> str:
@@ -300,38 +301,3 @@ class PagerController:
         else:
             self.stream.write(out)
             self.stream.flush()
-
-
-class _StreamingPagerStream(io.StringIO):
-    """Text stream that streams directly to TTY until exceeding one screenful."""
-
-    def __init__(self, pager_ctrl: PagerController) -> None:
-        """Initialize streaming pager buffer for the given controller."""
-        super().__init__()
-        self._pager_ctrl = pager_ctrl
-        self._target = pager_ctrl.stream
-        self._color_active = is_color_enabled(
-            self._target,
-            env=pager_ctrl.env,
-            force_color=pager_ctrl.force_color,
-        )
-        self._pager_engaged = pager_ctrl.should_page(0)
-
-    @override
-    def write(self, s: str) -> int:
-        """Write chunk to buffer and stream directly while below pager threshold."""
-        out = s if self._color_active else strip_ansi(s)
-        written = super().write(out)
-        if not self._pager_engaged:
-            if self._pager_ctrl.should_page(len(self.getvalue().splitlines())):
-                self._pager_engaged = True
-            else:
-                self._target.write(out)
-                self._target.flush()
-
-        return written
-
-    def finish(self) -> None:
-        """Dispatch accumulated buffer to pager if screenful threshold was exceeded."""
-        if self._pager_engaged:
-            self._pager_ctrl.display(self.getvalue())

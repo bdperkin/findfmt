@@ -2,30 +2,34 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TextIO
 
 import typer
 
-from findfmt.cli.diagnostics import emit_cli_error
+from findfmt.cli.diagnostics import emit_cli_error, emit_traversal_error
 from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
-from findfmt.cli.terminal import _reconfigure_cp437, is_color_enabled
+from findfmt.cli.signals import trap_cli_signals
+from findfmt.cli.terminal import PagerController, _reconfigure_cp437, is_color_enabled
 from findfmt.exceptions import FindFmtError
 from findfmt.formatters import OutputFormat
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
     from pathlib import Path
 
     from findfmt.formatters.base import Formatter
-    from findfmt.models import TraversalConfig
+    from findfmt.models import FileInfo, TraversalConfig
 
 __all__ = [
     "FormatterRenderOptions",
     "build_formatter_kwargs",
     "create_formatter",
+    "prepare_formatter",
     "prepare_output_sink",
     "resolve_effective_format",
+    "run_delivery_stage",
 ]
 
 
@@ -177,3 +181,87 @@ def create_formatter(
         sink.close()
         emit_cli_error(err)
         raise typer.Exit(code=2) from err
+
+
+def prepare_formatter(
+    config: TraversalConfig,
+    opts: FormatterRenderOptions,
+    sink: OutputSink,
+    *,
+    is_tty: bool,
+    formatter_factory: Callable[..., Formatter],
+) -> Formatter:
+    """Build formatter kwargs and instantiate the active formatter for ``sink``."""
+    formatter_kwargs = build_formatter_kwargs(config, opts, sink.stream, is_tty=is_tty)
+    return create_formatter(
+        opts.effective_format,
+        config,
+        sink,
+        formatter_kwargs,
+        formatter_factory=formatter_factory,
+    )
+
+
+def run_delivery_stage(  # noqa: PLR0913 - wide CLI/config signature
+    config: TraversalConfig,
+    formatter: Formatter,
+    sink: OutputSink,
+    pager_ctrl: PagerController,
+    *,
+    find_files_func: Callable[[TraversalConfig], Iterable[FileInfo]] | None,
+    default_find_files: Callable[..., Iterable[FileInfo]],
+    deliver_fn: Callable[..., None],
+    write_summary_fn: Callable[..., None],
+    pager: bool | None,
+    custom_controller: bool,
+    color: bool | None,
+    exit_status: bool,
+) -> None:
+    """Stream matched files through formatter/sink, emit summary, and enforce exit status."""
+    tag_counter: Counter[str] = Counter()
+    match_count = total_bytes = 0
+    had_traversal_error = False
+
+    def _on_traversal_error(err: OSError) -> None:
+        """Report missing or unreadable path to stderr and mark traversal failure."""
+        nonlocal had_traversal_error
+        had_traversal_error = True
+        emit_traversal_error(err)
+
+    def _matched_files() -> Iterable[FileInfo]:
+        """Yield matched files while accumulating frequency statistics."""
+        nonlocal match_count, total_bytes
+        file_iter = (
+            find_files_func(config)
+            if find_files_func is not None
+            else default_find_files(config, on_error=_on_traversal_error)
+        )
+        for file_info in file_iter:
+            match_count += 1
+            if config.show_summary:
+                tag_counter.update(file_info.tags)
+                total_bytes += file_info.size_bytes
+
+            yield file_info
+
+    with trap_cli_signals(sink.stream):
+        try:
+            deliver_fn(
+                formatter,
+                _matched_files(),
+                pager_ctrl,
+                sink.stream,
+                pager=pager,
+                custom_controller=custom_controller,
+                null_delimited=config.null_delimited,
+                preserve_raw=config.literal or config.null_delimited,
+            )
+            sink.commit()
+        finally:
+            sink.close()
+
+        if config.show_summary:
+            write_summary_fn(match_count, tag_counter, total_bytes=total_bytes, force_color=color)
+
+        if had_traversal_error or (exit_status and match_count == 0):
+            raise typer.Exit(code=1)

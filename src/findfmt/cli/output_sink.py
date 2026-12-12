@@ -6,6 +6,7 @@ import atexit
 import contextlib
 import errno
 import os
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -19,6 +20,8 @@ if TYPE_CHECKING:
     from types import TracebackType
 
 __all__ = ["OutputSink", "open_output_sink", "reconfigure_surrogateescape"]
+
+_PROC_STATUS_PATH = Path("/proc/self/status")
 
 
 def reconfigure_surrogateescape(stream: TextIO) -> None:
@@ -58,12 +61,12 @@ class OutputSink:
         return self._closed
 
     def _close_stream(self) -> None:
-        """Flush and close active delivery stream if associated with temp staging."""
+        """Flush and close active delivery stream if owned by this sink."""
         if not self.stream.closed:
             with contextlib.suppress(OSError):
                 self.stream.flush()
 
-            if self.temp_path is not None:
+            if self.temp_path is not None or self.target_path is not None:
                 self.stream.close()
 
     def _cleanup_temp(self) -> None:
@@ -104,6 +107,8 @@ class OutputSink:
                     err=True,
                 )
                 raise typer.Exit(code=2) from e
+        elif self.target_path is not None:
+            self._close_stream()
 
     def close(self) -> None:
         """Close sink and remove uncommitted temporary staging file if needed."""
@@ -133,15 +138,44 @@ class OutputSink:
         self.close()
 
 
-def _create_staging_file(target_path: Path) -> tuple[TextIO, Path]:
-    """Create a temporary staging file in the target directory with matching permissions."""
-    if target_path.is_dir():
+def _read_process_umask(status_path: Path = _PROC_STATUS_PATH) -> int | None:
+    """Read the process umask without mutating global umask state, or None if unavailable."""
+    try:
+        text = status_path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+    for line in text.splitlines():
+        if line.startswith("Umask:"):
+            try:
+                return int(line.split(":", 1)[1].strip(), 8)
+            except ValueError:
+                return None
+
+    return None
+
+
+def _resolve_output_target(target_path: Path) -> tuple[Path, bool]:
+    """Resolve symlinks and detect directories or non-regular special files."""
+    resolved = target_path.resolve() if target_path.is_symlink() else target_path
+    try:
+        st = resolved.stat()
+    except FileNotFoundError:
+        return resolved, False
+
+    if stat.S_ISDIR(st.st_mode):
         raise IsADirectoryError(
             errno.EISDIR,
             os.strerror(errno.EISDIR),
             str(target_path),
         )
 
+    is_special = stat.S_ISCHR(st.st_mode) or stat.S_ISFIFO(st.st_mode) or stat.S_ISBLK(st.st_mode)
+    return resolved, is_special
+
+
+def _create_staging_file(target_path: Path) -> tuple[TextIO, Path]:
+    """Create a temporary staging file in the target directory with matching permissions."""
     target_dir = target_path.parent
     # Temporary staging file in the destination directory guarantees atomic replace
     raw_temp = tempfile.NamedTemporaryFile(  # noqa: SIM115 - staging file closed on commit
@@ -161,10 +195,10 @@ def _create_staging_file(target_path: Path) -> tuple[TextIO, Path]:
             with contextlib.suppress(OSError):
                 temp_path.chmod(target_path.stat().st_mode)
         else:
-            with contextlib.suppress(OSError, AttributeError):
-                current_umask = os.umask(0)
-                os.umask(current_umask)
-                temp_path.chmod(0o666 & ~current_umask)
+            umask = _read_process_umask()
+            if umask is not None:
+                with contextlib.suppress(OSError):
+                    temp_path.chmod(0o666 & ~umask)
     except OSError:
         with contextlib.suppress(OSError):
             temp_file.close()
@@ -182,6 +216,10 @@ def open_output_sink(
     fallback: TextIO | None = None,
 ) -> OutputSink:
     """Open destination output file atomically or return fallback text stream.
+
+    Existing character devices (such as ``/dev/null``), FIFOs, and block devices
+    are opened directly without staging or rename. Existing symlinks are resolved
+    to their target path before staging so atomic replacement preserves the link.
 
     Args:
         output: Target destination file path, or None for standard output.
@@ -201,8 +239,17 @@ def open_output_sink(
     target_path = Path(output) if isinstance(output, str) else output
 
     try:
-        temp_file, temp_path = _create_staging_file(target_path)
-    except OSError as e:
+        resolved_target, is_special = _resolve_output_target(target_path)
+        if is_special:
+            direct_stream = resolved_target.open(
+                "w",
+                encoding="utf-8",
+                errors="surrogateescape",
+            )
+            return OutputSink(stream=direct_stream, target_path=resolved_target)
+
+        temp_file, temp_path = _create_staging_file(resolved_target)
+    except (OSError, RuntimeError) as e:
         typer.echo(
             _("Error opening output file '{path}': {error}").format(
                 path=target_path,
@@ -215,5 +262,5 @@ def open_output_sink(
     return OutputSink(
         stream=temp_file,
         temp_path=temp_path,
-        target_path=target_path,
+        target_path=resolved_target,
     )

@@ -63,14 +63,15 @@ def handle_broken_pipe(stream: TextIO | None = None) -> None:
     with contextlib.suppress(BrokenPipeError, OSError):
         target.flush()
 
-    try:
-        devnull_fd = os.open(os.devnull, os.O_WRONLY)
+    if target is sys.stdout:
         try:
-            os.dup2(devnull_fd, sys.stdout.fileno())
-        finally:
-            os.close(devnull_fd)
-    except (OSError, io.UnsupportedOperation, AttributeError):
-        pass
+            devnull_fd = os.open(os.devnull, os.O_WRONLY)
+            try:
+                os.dup2(devnull_fd, sys.stdout.fileno())
+            finally:
+                os.close(devnull_fd)
+        except (OSError, io.UnsupportedOperation, AttributeError):
+            pass
 
     raise typer.Exit(code=0) from None
 

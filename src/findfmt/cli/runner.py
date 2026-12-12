@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import sys
-from collections import Counter
 from pathlib import Path  # noqa: TC003 - runtime signature introspection
 from typing import TYPE_CHECKING, TextIO
 
@@ -11,19 +10,16 @@ import typer
 
 from findfmt.cli._runner_formatting import (
     FormatterRenderOptions,
-    build_formatter_kwargs,
-    create_formatter,
+    prepare_formatter,
     prepare_output_sink,
     resolve_effective_format,
+    run_delivery_stage,
 )
 from findfmt.cli._tree_magic_diagnostics import emit_optional_backend_warnings
 from findfmt.cli.config import build_traversal_config
-from findfmt.cli.diagnostics import (
-    emit_cli_error,
-    emit_traversal_error,
-)
+from findfmt.cli.diagnostics import emit_cli_error
 from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
-from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers, trap_cli_signals
+from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers
 from findfmt.cli.summary import write_summary
 from findfmt.cli.terminal import (
     PagerController,
@@ -59,6 +55,8 @@ def _deliver_output(  # noqa: PLR0913 - wide CLI/config signature
     *,
     pager: bool | None,
     custom_controller: bool,
+    null_delimited: bool = False,
+    preserve_raw: bool = False,
 ) -> None:
     """Deliver formatted output directly or via interactive pager controller.
 
@@ -69,13 +67,23 @@ def _deliver_output(  # noqa: PLR0913 - wide CLI/config signature
         target_stream: Destination text stream.
         pager: Explicit pager override flag.
         custom_controller: Whether a custom controller was injected.
+        null_delimited: Whether output is NUL-delimited (--print0).
+        preserve_raw: Whether raw literal/NUL bytes must not be ANSI-stripped.
     """
     try:
         is_tty = _is_stream_tty(target_stream)
-        if custom_controller or (is_tty and pager is not False):
-            buf = _StreamingPagerStream(pager_ctrl)
-            formatter.stream(files, buf)
-            buf.finish()
+        allow_auto_page = not null_delimited or pager is True
+        if (custom_controller or (is_tty and pager is not False)) and allow_auto_page:
+            buf = _StreamingPagerStream(pager_ctrl, preserve_raw=preserve_raw)
+            try:
+                formatter.stream(files, buf)
+                buf.finish()
+            except KeyboardInterrupt:
+                buf.close(flush_unpaged=True)
+                raise
+            except BaseException:
+                buf.close()
+                raise
         else:
             formatter.stream(files, target_stream)
     except BrokenPipeError:
@@ -265,10 +273,6 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     if not offline:
         emit_optional_backend_warnings(config.classifiers)
 
-    tag_counter: Counter[str] = Counter()
-    match_count = total_bytes = 0
-    had_traversal_error = False
-
     sink = prepare_output_sink(sys.stdout, output, stream, cp437=cp437, table_style=table_style)
     target_stream = sink.stream
 
@@ -291,59 +295,24 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         outro=outro,
         no_links=no_links,
     )
-    formatter_kwargs = build_formatter_kwargs(
+    formatter = prepare_formatter(
         config,
         render_opts,
-        target_stream,
-        is_tty=_is_stream_tty(target_stream),
-    )
-
-    formatter = create_formatter(
-        effective_format,
-        config,
         sink,
-        formatter_kwargs,
+        is_tty=_is_stream_tty(target_stream),
         formatter_factory=get_formatter,
     )
-
-    def _on_traversal_error(err: OSError) -> None:
-        """Report missing or unreadable path to stderr and mark traversal failure."""
-        nonlocal had_traversal_error
-        had_traversal_error = True
-        emit_traversal_error(err)
-
-    def _matched_files() -> Iterable[FileInfo]:
-        """Yield matched files while accumulating frequency statistics."""
-        nonlocal match_count, total_bytes
-        file_iter = (
-            find_files_func(config)
-            if find_files_func is not None
-            else find_files(config, on_error=_on_traversal_error)
-        )
-        for file_info in file_iter:
-            match_count += 1
-            if config.show_summary:
-                tag_counter.update(file_info.tags)
-                total_bytes += file_info.size_bytes
-
-            yield file_info
-
-    with trap_cli_signals(target_stream):
-        try:
-            _deliver_output(
-                formatter,
-                _matched_files(),
-                pager_ctrl,
-                target_stream,
-                pager=pager,
-                custom_controller=pager_controller is not None,
-            )
-            sink.commit()
-        finally:
-            sink.close()
-
-        if config.show_summary:
-            write_summary(match_count, tag_counter, total_bytes=total_bytes, force_color=color)
-
-        if had_traversal_error or (exit_status and match_count == 0):
-            raise typer.Exit(code=1)
+    run_delivery_stage(
+        config,
+        formatter,
+        sink,
+        pager_ctrl,
+        find_files_func=find_files_func,
+        default_find_files=find_files,
+        deliver_fn=_deliver_output,
+        write_summary_fn=write_summary,
+        pager=pager,
+        custom_controller=pager_controller is not None,
+        color=color,
+        exit_status=exit_status,
+    )

@@ -286,10 +286,13 @@ def test_xml_formatter_injection_and_control_chars() -> None:
     assert "<script>" not in xml_output
     assert "&lt;script&gt;" in xml_output
 
-    # Literal mode preserves raw values
+    # Literal mode keeps XML 1.0 well-formed while retaining printable ANSI fragments (#899)
     fmt_literal = XmlFormatter(absolute=False, literal=True)
     xml_literal = fmt_literal.format([hostile_file])
-    assert "target\x03link" in xml_literal
+    parsed_literal = ET.fromstring(xml_literal)
+    assert parsed_literal.tag == "tree"
+    assert "target?link" in xml_literal
+    assert "[31mred" in xml_literal
 
 
 def test_html_formatter_xss_prevention() -> None:
