@@ -238,6 +238,14 @@ pub(crate) fn path_to_u32_segments(
     let mut segs = Vec::new();
     for comp in rel.components() {
         match comp {
+            #[cfg(windows)]
+            Component::Prefix(pfx) => {
+                for part in pfx.as_os_str().to_string_lossy().split(['\\', '/']) {
+                    if !part.is_empty() {
+                        segs.push(part.chars().map(u32::from).collect());
+                    }
+                }
+            }
             Component::Normal(part) if !part.is_empty() => {
                 segs.push(surrogateescape_codepoints(part, false));
             }
