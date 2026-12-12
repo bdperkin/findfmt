@@ -11,7 +11,13 @@ else:
     from typing_extensions import override
 
 from findfmt.exceptions import UnsupportedTableStyleError
-from findfmt.formatters.base import TABLE_FIELD_NAMES, Formatter, write_stream_safe
+from findfmt.formatters.base import (
+    TABLE_FIELD_NAMES,
+    Formatter,
+    _configure_stream_surrogateescape,
+    _write_text_safe,
+    write_stream_safe,
+)
 from findfmt.formatters.delimited import file_to_record
 from findfmt.utils.strings import (
     cell_width,
@@ -45,36 +51,46 @@ _MARKDOWN_ALIGNMENTS: tuple[str, ...] = (
 )
 
 
+_MARKDOWN_ESCAPE_TABLE = str.maketrans(
+    {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\\": "\\\\",
+        "|": "\\|",
+        "`": "\\`",
+        "\t": " ",
+        "\n": " ",
+        "\r": " ",
+    },
+)
+_RST_ESCAPE_TABLE = str.maketrans(
+    {
+        "|": "\\|",
+        "`": "\\`",
+        "\t": " ",
+        "\n": " ",
+        "\r": " ",
+    },
+)
+
+
 def escape_markdown_cell(cell: str) -> str:
     """Escape special characters, HTML metacharacters, and controls in a Markdown table cell."""
     clean = strip_ansi_escapes(cell)
-    escaped = (
-        clean.replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\\", "\\\\")
-        .replace("|", "\\|")
-        .replace("`", "\\`")
-        .replace("\t", " ")
-        .replace("\r\n", " ")
-        .replace("\n", " ")
-        .replace("\r", " ")
-    )
-    return mask_control_characters(escaped)
+    if "\r\n" in clean:
+        clean = clean.replace("\r\n", " ")
+
+    return mask_control_characters(clean.translate(_MARKDOWN_ESCAPE_TABLE))
 
 
 def escape_rst_cell(cell: str) -> str:
     """Escape special characters in a reStructuredText table cell."""
     clean = strip_ansi_escapes(cell)
-    escaped = (
-        clean.replace("|", "\\|")
-        .replace("`", "\\`")
-        .replace("\t", " ")
-        .replace("\r\n", " ")
-        .replace("\n", " ")
-        .replace("\r", " ")
-    )
-    return mask_control_characters(escaped)
+    if "\r\n" in clean:
+        clean = clean.replace("\r\n", " ")
+
+    return mask_control_characters(clean.translate(_RST_ESCAPE_TABLE))
 
 
 def _pad_cell(cell: str, width: int, alignment: str) -> str:
@@ -150,6 +166,23 @@ class MarkdownFormatter(Formatter):
     @override
     def stream(self, files: Iterable[FileInfo], stream: TextIO) -> None:
         """Stream formatted Markdown table to a text stream."""
+        if self.no_indent:
+            _configure_stream_surrogateescape(stream)
+            header_line = f"|{'|'.join(TABLE_FIELD_NAMES)}|\n"
+            seps = [
+                ":---:" if a == "center" else ("---:" if a == "right" else ":---")
+                for a in _MARKDOWN_ALIGNMENTS
+            ]
+            sep_line = f"|{'|'.join(seps)}|\n"
+            _write_text_safe(stream, header_line)
+            _write_text_safe(stream, sep_line)
+            for file_info in files:
+                row = [escape_markdown_cell(c) for c in file_to_record(file_info, absolute=self.absolute)]
+                _write_text_safe(stream, f"|{'|'.join(row)}|\n")
+
+            stream.flush()
+            return
+
         write_stream_safe(stream, self.format(files))
         stream.flush()
 

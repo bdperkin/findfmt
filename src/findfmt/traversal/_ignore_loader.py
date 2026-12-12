@@ -75,13 +75,13 @@ def load_ignore_file_spec(
     source: IgnoreSource = GITIGNORE_SOURCE,
 ) -> IgnoreMatcher | None:
     """Load and compile an ignore file using ``source``'s custom loader or pattern dialect."""
-    try:
-        if not spec_file.is_file():
-            return None
-    except OSError:
-        return None
-
     if source.loader is not None:
+        try:
+            if not spec_file.is_file():
+                return None
+        except OSError:
+            return None
+
         matcher = source.loader(spec_file)
         return wrap_source_matcher(matcher, source.name) if matcher is not None else None
 

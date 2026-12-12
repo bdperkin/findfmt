@@ -39,6 +39,7 @@ def _identify_tags_from_buffer(
     buffer: bytes,
     *,
     is_executable: bool,
+    shebang_parts: tuple[str, ...] | None = None,
 ) -> set[str]:
     """Identify file tags directly from an in-memory buffer."""
     tags = {identify_engine.FILE}
@@ -49,7 +50,9 @@ def _identify_tags_from_buffer(
     if t:
         tags.update(t)
     elif is_executable and buffer.startswith(b"#!"):
-        parts = identify_engine.parse_shebang(io.BytesIO(buffer))
+        parts = (
+            shebang_parts if shebang_parts is not None else identify_engine.parse_shebang(io.BytesIO(buffer))
+        )
         if parts:
             tags.update(identify_engine.tags_from_interpreter(parts[0]))
 
@@ -62,6 +65,34 @@ def _identify_tags_from_buffer(
     return tags
 
 
+def _identify_tags_with_shebang(  # noqa: PLR0913 - wide classification state signature
+    path: Path,
+    str_path: str,
+    *,
+    exists: bool,
+    is_regular_or_symlink: bool = True,
+    buffer: bytes | None = None,
+    is_executable: bool = False,
+    shebang_parts: tuple[str, ...] | None = None,
+) -> set[str]:
+    """Extract ``identify`` tags reusing ``buffer`` and pre-parsed ``shebang_parts``."""
+    try:
+        if not exists or not is_regular_or_symlink:
+            return set(identify_engine.tags_from_filename(path.name))
+
+        if buffer is not None:
+            return _identify_tags_from_buffer(
+                path.name,
+                buffer,
+                is_executable=is_executable,
+                shebang_parts=shebang_parts,
+            )
+
+        return set(identify_engine.tags_from_path(str_path))
+    except (ValueError, OSError):
+        return set(identify_engine.tags_from_filename(path.name))
+
+
 def identify_tags(  # noqa: PLR0913 - wide classification state signature
     path: Path,
     str_path: str,
@@ -72,16 +103,14 @@ def identify_tags(  # noqa: PLR0913 - wide classification state signature
     is_executable: bool = False,
 ) -> set[str]:
     """Extract ``identify`` tags with fallback handling, reusing ``buffer`` when available."""
-    try:
-        if not exists or not is_regular_or_symlink:
-            return set(identify_engine.tags_from_filename(path.name))
-
-        if buffer is not None:
-            return _identify_tags_from_buffer(path.name, buffer, is_executable=is_executable)
-
-        return set(identify_engine.tags_from_path(str_path))
-    except (ValueError, OSError):
-        return set(identify_engine.tags_from_filename(path.name))
+    return _identify_tags_with_shebang(
+        path,
+        str_path,
+        exists=exists,
+        is_regular_or_symlink=is_regular_or_symlink,
+        buffer=buffer,
+        is_executable=is_executable,
+    )
 
 
 def _shebang_info(
@@ -91,22 +120,22 @@ def _shebang_info(
     is_file: bool,
     is_symlink: bool,
     buffer: bytes | None = None,
-) -> tuple[str | None, set[str]]:
-    """Extract shebang line and interpreter tags if applicable."""
+) -> tuple[str | None, set[str], tuple[str, ...]]:
+    """Extract shebang line, interpreter tags, and parsed interpreter tokens if applicable."""
     if not (is_file and not is_symlink):
-        return None, set()
+        return None, set(), ()
 
     shebang = extract_shebang_from_buffer(buffer) if buffer is not None else extract_shebang(path)
     if shebang is None:
-        return None, set()
+        return None, set(), ()
 
-    parts = (
+    parts = tuple(
         identify_engine.parse_shebang(io.BytesIO(buffer))
         if buffer is not None
-        else identify_engine.parse_shebang_from_file(str_path)
+        else identify_engine.parse_shebang_from_file(str_path),
     )
     tags = {tag for part in parts for tag in identify_engine.tags_from_interpreter(part)}
-    return shebang, tags
+    return shebang, tags, parts
 
 
 def _augment_symlink_tags(
@@ -236,7 +265,7 @@ def classify_with_identify(state: InspectionState) -> ClassificationOutcome:
     """Execute the full ``identify`` + shebang + ``mimetypes`` enrichment backend."""
     header = state.ensure_header()
     buf = header if state.buffer is not None else None
-    shebang, shebang_tags = _shebang_info(
+    shebang, shebang_tags, shebang_parts = _shebang_info(
         state.path,
         state.str_path,
         is_file=state.is_file,
@@ -249,13 +278,14 @@ def classify_with_identify(state: InspectionState) -> ClassificationOutcome:
         shebang=shebang,
         stat_result=state.stat_result,
     )
-    tags = identify_tags(
+    tags = _identify_tags_with_shebang(
         state.path,
         state.str_path,
         exists=state.exists,
         is_regular_or_symlink=state.is_file or state.is_symlink,
         buffer=buf,
         is_executable=state.is_executable,
+        shebang_parts=shebang_parts,
     )
     tags.update(shebang_tags)
     _augment_symlink_tags(

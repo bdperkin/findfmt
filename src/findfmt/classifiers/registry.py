@@ -142,7 +142,7 @@ def normalize_classifier_chain(
     Raises:
         UnsupportedClassifierError: When an empty chain or unknown backend name is supplied.
     """
-    if classifiers is None:
+    if classifiers is None or classifiers == DEFAULT_CLASSIFIERS:
         return DEFAULT_CLASSIFIERS
 
     valid_names = get_available_classifier_names()
@@ -176,6 +176,9 @@ def ensure_classifier_chain_available(classifiers: Sequence[str]) -> None:
         MissingClassifierDependencyError: When an optional backend extra is missing.
         UnsupportedClassifierRuntimeError: When a backend requires a newer Python runtime.
     """
+    if classifiers == DEFAULT_CLASSIFIERS:
+        return
+
     if ClassifierBackend.FILETYPE.value in classifiers:
         ensure_filetype_available()
 

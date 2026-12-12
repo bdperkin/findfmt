@@ -106,11 +106,55 @@ def record_dir_disk_paths(
     dir_disk_paths: dict[tuple[str, ...], Path],
 ) -> None:
     """Record filesystem disk paths for directory parts if not already registered."""
+    if not dir_parts or dir_parts in dir_disk_paths:
+        return
+
     for idx in range(1, len(dir_parts) + 1):
         sub_t = dir_parts[:idx]
         if sub_t not in dir_disk_paths:
             parent_idx = len(parts) - 1 - idx
             dir_disk_paths[sub_t] = file_info.path.parents[parent_idx]
+
+
+def _build_dir_node_label(  # noqa: PLR0913 - wide CLI/config signature
+    raw_dir_name: str,
+    sub_tuple: tuple[str, ...],
+    *,
+    dir_sizes: dict[tuple[str, ...], str] | None,
+    dir_disk_paths: dict[tuple[str, ...], Path] | None,
+    classify: bool,
+    hide_control_chars: bool,
+    literal: bool,
+    quote_name: bool,
+    hyperlink: bool,
+    hyperlink_schema: str,
+    hyperlink_authority: str | None,
+) -> str:
+    """Format Rich label markup for a single intermediate directory tree node."""
+    size_suffix = (
+        f" [green]{dir_sizes[sub_tuple]}[/]" if dir_sizes is not None and sub_tuple in dir_sizes else ""
+    )
+    indicator = "/" if classify else None
+    dir_uri = (
+        build_file_uri(
+            dir_disk_paths[sub_tuple],
+            schema=hyperlink_schema,
+            authority=hyperlink_authority,
+        )
+        if (hyperlink and dir_disk_paths is not None and sub_tuple in dir_disk_paths)
+        else None
+    )
+    display_dir_name = format_display_path(
+        raw_dir_name,
+        quote_name=quote_name,
+        hide_control_chars=hide_control_chars,
+        literal=literal,
+        indicator=indicator,
+        hyperlink=hyperlink,
+        uri=dir_uri,
+        escape_markup=True,
+    )
+    return f"[bold blue]📁 {display_dir_name}[/]{size_suffix}"
 
 
 def traverse_tree_node(  # noqa: PLR0913 - wide CLI/config signature
@@ -129,37 +173,30 @@ def traverse_tree_node(  # noqa: PLR0913 - wide CLI/config signature
     hyperlink_authority: str | None = None,
 ) -> Tree:
     """Traverse or create branch nodes in tree for directory parts."""
+    if not dir_parts:
+        return tree
+
+    existing = dir_nodes.get(dir_parts)
+    if existing is not None:
+        return existing
+
     curr_node = tree
     for i in range(1, len(dir_parts) + 1):
         sub_tuple = dir_parts[:i]
         if sub_tuple not in dir_nodes:
-            size_suffix = (
-                f" [green]{dir_sizes[sub_tuple]}[/]"
-                if dir_sizes is not None and sub_tuple in dir_sizes
-                else ""
-            )
-            raw_dir_name = dir_parts[i - 1]
-            indicator = "/" if classify else None
-            dir_uri = (
-                build_file_uri(
-                    dir_disk_paths[sub_tuple],
-                    schema=hyperlink_schema,
-                    authority=hyperlink_authority,
-                )
-                if (hyperlink and dir_disk_paths is not None and sub_tuple in dir_disk_paths)
-                else None
-            )
-            display_dir_name = format_display_path(
-                raw_dir_name,
-                quote_name=quote_name,
+            node_label = _build_dir_node_label(
+                dir_parts[i - 1],
+                sub_tuple,
+                dir_sizes=dir_sizes,
+                dir_disk_paths=dir_disk_paths,
+                classify=classify,
                 hide_control_chars=hide_control_chars,
                 literal=literal,
-                indicator=indicator,
+                quote_name=quote_name,
                 hyperlink=hyperlink,
-                uri=dir_uri,
-                escape_markup=True,
+                hyperlink_schema=hyperlink_schema,
+                hyperlink_authority=hyperlink_authority,
             )
-            node_label = f"[bold blue]📁 {display_dir_name}[/]{size_suffix}"
             dir_nodes[sub_tuple] = curr_node.add(node_label)
 
         curr_node = dir_nodes[sub_tuple]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import sys
 from typing import TYPE_CHECKING, Any, TextIO
 
@@ -12,7 +13,11 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override
 
-from findfmt.formatters.base import Formatter, write_stream_safe
+from findfmt.formatters.base import (
+    Formatter,
+    _configure_stream_surrogateescape,
+    _write_text_safe,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -27,8 +32,8 @@ __all__ = [
     "escape_surrogates",
 ]
 
-_SURROGATE_MIN = 0xD800
-_SURROGATE_MAX = 0xDFFF
+_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
+_COMPACT_JSON_ENCODER = json.JSONEncoder(ensure_ascii=False)
 
 
 def escape_surrogates(text: str) -> str:
@@ -40,10 +45,10 @@ def escape_surrogates(text: str) -> str:
     Returns:
         String with surrogates replaced by ASCII escape sequences.
     """
-    if not any(_SURROGATE_MIN <= ord(c) <= _SURROGATE_MAX for c in text):
+    if text.isascii() or not _SURROGATE_RE.search(text):
         return text
 
-    return "".join(f"\\u{ord(c):04x}" if _SURROGATE_MIN <= ord(c) <= _SURROGATE_MAX else c for c in text)
+    return _SURROGATE_RE.sub(lambda match: f"\\u{ord(match.group(0)):04x}", text)
 
 
 class JsonFormatter(Formatter):
@@ -80,6 +85,33 @@ class JsonFormatter(Formatter):
         records = [f.to_dict(absolute=self.absolute) for f in files]
         return escape_surrogates(json.dumps(records, indent=self.indent, ensure_ascii=False)) + "\n"
 
+    @override
+    def stream(self, files: Iterable[FileInfo], stream: TextIO) -> None:
+        """Stream FileInfo records as a deterministic JSON array with bounded memory."""
+        _configure_stream_surrogateescape(stream)
+        wrote_any = False
+        indent = self.indent
+        encoder = (
+            _COMPACT_JSON_ENCODER if indent is None else json.JSONEncoder(indent=indent, ensure_ascii=False)
+        )
+        pad = "" if indent is None else " " * indent
+        newline_pad = "\n" + pad
+        for file_info in files:
+            raw_item = escape_surrogates(encoder.encode(file_info.to_dict(absolute=self.absolute)))
+            if not wrote_any:
+                _write_text_safe(stream, "[" if indent is None else "[\n")
+                wrote_any = True
+            else:
+                _write_text_safe(stream, ", " if indent is None else ",\n")
+
+            if indent is None:
+                _write_text_safe(stream, raw_item)
+            else:
+                _write_text_safe(stream, pad + raw_item.replace("\n", newline_pad))
+
+        _write_text_safe(stream, "[]\n" if not wrote_any else ("]\n" if indent is None else "\n]\n"))
+        stream.flush()
+
 
 class JsonlFormatter(Formatter):
     """Line-delimited JSON (NDJSON) record serializer for streaming pipelines."""
@@ -102,7 +134,7 @@ class JsonlFormatter(Formatter):
             Single line JSON string ending with a newline.
         """
         data = file_info.to_dict(absolute=self.absolute)
-        return escape_surrogates(json.dumps(data, ensure_ascii=False)) + "\n"
+        return escape_surrogates(_COMPACT_JSON_ENCODER.encode(data)) + "\n"
 
     @override
     def format(self, files: Iterable[FileInfo]) -> str:
@@ -124,8 +156,9 @@ class JsonlFormatter(Formatter):
             files: Iterable of classified file objects.
             stream: Target text stream.
         """
+        _configure_stream_surrogateescape(stream)
         for file_info in files:
-            write_stream_safe(stream, self.format_item(file_info))
+            _write_text_safe(stream, self.format_item(file_info))
 
         stream.flush()
 
@@ -172,6 +205,30 @@ class YamlFormatter(Formatter):
                 default_flow_style=False,
             ),
         )
+
+    @override
+    def stream(self, files: Iterable[FileInfo], stream: TextIO) -> None:
+        """Stream FileInfo records as block-style YAML entries with bounded memory."""
+        _configure_stream_surrogateescape(stream)
+        yaml_mod = importlib.import_module("yaml")
+        wrote_any = False
+        for file_info in files:
+            wrote_any = True
+            chunk = str(
+                yaml_mod.safe_dump(
+                    [file_info.to_dict(absolute=self.absolute)],
+                    sort_keys=False,
+                    indent=self.indent,
+                    allow_unicode=True,
+                    default_flow_style=False,
+                ),
+            )
+            _write_text_safe(stream, chunk)
+
+        if not wrote_any:
+            _write_text_safe(stream, "[]\n")
+
+        stream.flush()
 
 
 def _json_string_literal(payload: str) -> str:

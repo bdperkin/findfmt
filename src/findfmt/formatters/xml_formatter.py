@@ -223,11 +223,9 @@ class XmlFormatter(_MetadataFormatterBase):
         Returns:
             Well-formed XML document string ending with a newline.
         """
-        sorted_files = list(files)
-
         root = ET.Element("tree")
-        if sorted_files:
-            root_node = build_hierarchy_tree(sorted_files, absolute=self.absolute)
+        root_node = build_hierarchy_tree(files, absolute=self.absolute)
+        if root_node.children:
             dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}
             self._convert_node_to_xml(root_node, root, dir_sizes)
 

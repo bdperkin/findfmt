@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from findfmt.classifier import _resolve_relative
 from findfmt.classifiers.registry import has_python_only_classifiers
-from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.traversal._pruning import (
     _can_skip_entry_by_tags,
     _PruneFrame,
@@ -24,7 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, MutableMapping, Sequence
     from pathlib import Path
 
-    from findfmt.ignore_sources import IgnoreSpecType
+    from findfmt.ignore_sources import IgnoreSource, IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal.patterns import PatternMatcher
 
@@ -36,6 +35,7 @@ __all__ = [
     "DescendantSearchState",
     "PruneStepTarget",
     "inspect_entries_for_match",
+    "run_descendant_search",
     "search_matching_descendants",
 ]
 
@@ -53,6 +53,7 @@ class DescendantSearchState:
     active_memo: MutableMapping[Any, bool]
     frames: list[_PruneFrame]
     on_error: Callable[[OSError], None] | None
+    active_sources: tuple[IgnoreSource, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,10 +223,7 @@ def _step_prune_subdir(top: _PruneFrame, state: DescendantSearchState) -> bool:
     """Advance top prune frame by one subdirectory and return True on immediate match."""
     subdir = top.subdirs[top.idx]
     top.idx += 1
-    active_sources = resolve_configured_ignore_sources(
-        respect_gitignore=state.config.respect_gitignore,
-        ignore_types=state.config.ignore_types,
-    )
+    active_sources = state.active_sources
     child_specs = load_child_specs(subdir, top.specs, sources=active_sources) if active_sources else top.specs
     child_inherit = bool(
         state.matcher
@@ -273,3 +271,43 @@ def search_matching_descendants(target: PruneStepTarget, state: DescendantSearch
             state.active_visited.discard(frame.dir_key)
 
     return False
+
+
+def run_descendant_search(  # noqa: PLR0913 - wide CLI/config signature
+    directory: Path,
+    config: TraversalConfig,
+    specs: tuple[tuple[Path, IgnoreSpecType], ...],
+    *,
+    filter_entry_fn: FilterEntryFn,
+    classify_fn: Callable[..., FileInfo],
+    active_sources: tuple[IgnoreSource, ...],
+    root_dev: int | None = None,
+    current_depth: int = 1,
+    matcher: PatternMatcher | None = None,
+    inherited_match: bool = False,
+    base_root: Path | None = None,
+    visited: set[tuple[int, int]] | None = None,
+    memo: dict[tuple[int, int], bool] | None = None,
+    on_error: Callable[[OSError], None] | None = None,
+) -> bool:
+    """Build search state/target with pre-resolved ignore sources and execute descendant search."""
+    state = DescendantSearchState(
+        config=config,
+        root_dev=root_dev,
+        matcher=matcher,
+        filter_entry_fn=filter_entry_fn,
+        classify_fn=classify_fn,
+        active_visited=visited if visited is not None else set(),
+        active_memo=cast("MutableMapping[Any, bool]", memo) if memo is not None else {},
+        frames=[],
+        on_error=on_error,
+        active_sources=active_sources,
+    )
+    target = PruneStepTarget(
+        directory=directory,
+        specs=specs,
+        current_depth=current_depth,
+        inherited_match=inherited_match,
+        base_root=base_root,
+    )
+    return search_matching_descendants(target, state)

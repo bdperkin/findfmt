@@ -86,6 +86,9 @@ def parse_symlink_target(token: str) -> tuple[str, bool, str | None]:
         Tuple of (clean_path, is_symlink, symlink_target).
     """
     clean_token = token.strip()
+    if _SYMLINK_ARROW not in clean_token:
+        return _strip_quotes(clean_token), False, None
+
     arrow_idx = _find_last_unquoted_arrow(clean_token)
     if arrow_idx != -1:
         link_part = clean_token[:arrow_idx]

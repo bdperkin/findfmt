@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from findfmt.models import FileInfo
 
 __all__ = [
@@ -57,7 +59,7 @@ def ensure_dir_path(
 
 
 def build_hierarchy_tree(
-    sorted_files: list[FileInfo],
+    sorted_files: Iterable[FileInfo],
     *,
     absolute: bool,
 ) -> HierarchyNode:

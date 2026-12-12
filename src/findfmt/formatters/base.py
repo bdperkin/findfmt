@@ -58,6 +58,27 @@ TABLE_FIELD_NAMES: tuple[str, ...] = (
 )
 
 
+def _configure_stream_surrogateescape(stream: TextIO, *, skip_cp437: bool = True) -> None:
+    """Configure a text stream once for surrogateescape error handling when supported."""
+    reconfigure = getattr(stream, "reconfigure", None)
+    if callable(reconfigure) and (not skip_cp437 or getattr(stream, "encoding", None) != "cp437"):
+        reconfigure(errors="surrogateescape")
+
+
+def _write_text_safe(stream: TextIO, content: str) -> None:
+    """Write text to a preconfigured stream, falling back to raw buffer encoding on error."""
+    try:
+        stream.write(content)
+    except UnicodeEncodeError:
+        buffer = getattr(stream, "buffer", None)
+        if buffer is not None:
+            stream.flush()
+            encoding = getattr(stream, "encoding", None) or "utf-8"
+            buffer.write(content.encode(encoding, errors="surrogateescape"))
+        else:
+            raise
+
+
 def write_stream_safe(stream: TextIO, content: str) -> None:
     """Write text content to a text stream, handling surrogate escapes safely.
 
@@ -69,19 +90,8 @@ def write_stream_safe(stream: TextIO, content: str) -> None:
         stream: Target text stream.
         content: String content potentially containing surrogate code points.
     """
-    reconfigure = getattr(stream, "reconfigure", None)
-    if callable(reconfigure) and getattr(stream, "encoding", None) != "cp437":
-        reconfigure(errors="surrogateescape")
-
-    try:
-        stream.write(content)
-    except UnicodeEncodeError:
-        buffer = getattr(stream, "buffer", None)
-        if buffer is not None:
-            encoding = getattr(stream, "encoding", None) or "utf-8"
-            buffer.write(content.encode(encoding, errors="surrogateescape"))
-        else:
-            raise
+    _configure_stream_surrogateescape(stream)
+    _write_text_safe(stream, content)
 
 
 class Formatter(ABC):

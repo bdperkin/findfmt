@@ -170,6 +170,7 @@ def resolve_group_name(gid: int) -> str:
     return str(gid)
 
 
+@functools.lru_cache(maxsize=256)
 def format_permissions(mode: int) -> str:
     """Format file mode bits into standard ls -l permissions string.
 

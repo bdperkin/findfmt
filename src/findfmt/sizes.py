@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from findfmt.i18n import _, format_number
+from findfmt.i18n import _, format_number, get_locale_generation
 
 __all__ = [
     "BINARY_UNITS",
@@ -43,6 +43,23 @@ _TRANSLATABLE_UNITS: tuple[str, ...] = (
 )
 
 
+_UNIT_CACHE: list[tuple[tuple[int, object], tuple[tuple[str, ...], tuple[str, ...]]]] = []
+
+
+def _get_localized_units() -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Return cached translated `(BINARY_UNITS, SI_UNITS)` for the active locale."""
+    cache_key = (get_locale_generation(), _)
+    cached = _UNIT_CACHE[0] if _UNIT_CACHE else None
+    if cached is not None and cached[0] == cache_key:
+        return cached[1]
+
+    binary_localized = tuple(_(u) for u in BINARY_UNITS)
+    si_localized = tuple(_(u) for u in SI_UNITS)
+    pair = (binary_localized, si_localized)
+    _UNIT_CACHE[:] = [(cache_key, pair)]
+    return pair
+
+
 def format_size_bytes(size_bytes: int) -> str:
     """Format byte count into exact byte representation with unit suffix.
 
@@ -52,7 +69,8 @@ def format_size_bytes(size_bytes: int) -> str:
     Returns:
         Exact byte count string (e.g., '1024 B').
     """
-    return f"{size_bytes} {_('B')}"
+    binary_units, _si_units = _get_localized_units()
+    return f"{size_bytes} {binary_units[0]}"
 
 
 def format_size_binary(size_bytes: int) -> str:
@@ -64,16 +82,17 @@ def format_size_binary(size_bytes: int) -> str:
     Returns:
         Formatted binary size string (e.g., '1.0 KiB', '2.5 MiB').
     """
+    binary_units, _si_units = _get_localized_units()
     if size_bytes < _IEC_BASE:
-        return format_size_bytes(size_bytes)
+        return f"{size_bytes} {binary_units[0]}"
 
     value = float(size_bytes)
-    for unit in BINARY_UNITS[1:-1]:
+    for unit in binary_units[1:-1]:
         value /= _IEC_BASE
         if value < _IEC_BASE:
-            return f"{format_number(value, 1)} {_(unit)}"
+            return f"{format_number(value, 1)} {unit}"
 
-    return f"{format_number(value / _IEC_BASE, 1)} {_(BINARY_UNITS[-1])}"
+    return f"{format_number(value / _IEC_BASE, 1)} {binary_units[-1]}"
 
 
 def format_size_si(size_bytes: int) -> str:
@@ -85,16 +104,17 @@ def format_size_si(size_bytes: int) -> str:
     Returns:
         Formatted SI decimal size string (e.g., '1.0 kB', '2.5 MB').
     """
+    _binary_units, si_units = _get_localized_units()
     if size_bytes < _SI_BASE:
-        return format_size_bytes(size_bytes)
+        return f"{size_bytes} {si_units[0]}"
 
     value = float(size_bytes)
-    for unit in SI_UNITS[1:-1]:
+    for unit in si_units[1:-1]:
         value /= _SI_BASE
         if value < _SI_BASE:
-            return f"{format_number(value, 1)} {_(unit)}"
+            return f"{format_number(value, 1)} {unit}"
 
-    return f"{format_number(value / _SI_BASE, 1)} {_(SI_UNITS[-1])}"
+    return f"{format_number(value / _SI_BASE, 1)} {si_units[-1]}"
 
 
 def format_size(

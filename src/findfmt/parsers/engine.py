@@ -7,14 +7,20 @@ import importlib
 import os
 import sys
 from contextvars import ContextVar
-from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from findfmt.classifiers.mimetypes_backend import classify_virtual_entry
 from findfmt.exceptions import ParserError
 from findfmt.i18n import _
-from findfmt.models import FileInfo
+from findfmt.models import FileInfo, SortKey, TraversalConfig
+from findfmt.parsers._online_batch import (
+    ONLINE_BATCH_SIZE,
+    OnlineBatchContext,
+    classify_online_chunk,
+    finalize_online_info,
+    prepare_entry_target,
+)
 from findfmt.parsers._sorting import _sort_file_infos
 from findfmt.parsers.flat_parser import parse_flat_listing
 from findfmt.parsers.tab_parser import parse_tab_outline
@@ -26,7 +32,6 @@ if TYPE_CHECKING:
     from typing import TextIO
 
     from findfmt.classifiers.protocol import CustomClassifier
-    from findfmt.models import TraversalConfig
     from findfmt.parsers.flat_parser import ParsedEntry
 
 __all__ = [
@@ -136,25 +141,6 @@ def classify_file_offline(  # noqa: PLR0913 - wide CLI/config signature
     )
 
 
-def _lexical_candidate(
-    entry: ParsedEntry,
-    abspath_root: Path,
-    resolved_root: Path,
-) -> Path | None:
-    """Return candidate path if lexically within root, or None if it escapes."""
-    normalized = entry.path_str.replace("\\", "/")
-    raw_path = Path(normalized)
-    if raw_path.is_absolute() or normalized.startswith("/"):
-        lexical = Path(os.path.normpath(raw_path.absolute()))
-        if not (lexical.is_relative_to(resolved_root) or lexical.is_relative_to(abspath_root)):
-            return None
-
-        return lexical
-
-    candidate = Path(os.path.normpath(resolved_root / raw_path))
-    return candidate if candidate.is_relative_to(resolved_root) else None
-
-
 def _is_within_root(
     entry: ParsedEntry,
     root: Path,
@@ -163,43 +149,16 @@ def _is_within_root(
     offline: bool = False,
 ) -> bool:
     """Return True if entry stays within the traversal root directory."""
-    abspath_root = Path(os.path.normpath(root.absolute()))
-    candidate = _lexical_candidate(entry, abspath_root, resolved_root)
-    if candidate is None:
-        return False
-
-    if offline:
-        return True
-
-    try:
-        return candidate.resolve().is_relative_to(resolved_root)
-    except (OSError, RuntimeError):
-        return False
-
-
-def _safe_exists(path: Path) -> bool:
-    """Return True if path exists, treating OS or resolution errors as non-existent."""
-    try:
-        return path.exists()
-    except OSError:
-        return False
-
-
-def _resolve_target_path(entry: ParsedEntry, root: Path) -> tuple[Path, Path]:
-    """Compute target path and relative display path for an ingested entry."""
-    normalized = entry.path_str.replace("\\", "/")
-    raw_path = Path(normalized)
-    if raw_path.is_absolute() or normalized.startswith("/"):
-        rel_path = raw_path.relative_to(root) if raw_path.is_relative_to(root) else raw_path
-        return raw_path, rel_path
-
-    rel_target = root / raw_path
-    try:
-        target_path = rel_target.resolve() if _safe_exists(rel_target) else rel_target
-    except (OSError, RuntimeError):
-        target_path = rel_target
-
-    return target_path, raw_path
+    ctx = OnlineBatchContext(
+        root=root,
+        abspath_root=Path(os.path.normpath(root.absolute())),
+        resolved_root=resolved_root,
+        config=TraversalConfig(offline=offline, allow_outside_root=False),
+        active_classify=_resolve_online_classifier(),
+        allow_rust_batch=False,
+    )
+    within_root, _target, _rel, _exists = prepare_entry_target(entry, ctx, allow_outside_root=False)
+    return within_root
 
 
 def _resolve_and_classify(
@@ -210,8 +169,18 @@ def _resolve_and_classify(
     resolved_root: Path | None = None,
 ) -> FileInfo:
     """Resolve target path and classify entry via online or offline mechanisms."""
-    target_path, rel_path = _resolve_target_path(entry, root)
-    if config.offline or not _safe_exists(target_path):
+    effective_root = resolved_root if resolved_root is not None else root.resolve()
+    active_classify = _resolve_online_classifier()
+    ctx = OnlineBatchContext(
+        root=root,
+        abspath_root=Path(os.path.normpath(root.absolute())),
+        resolved_root=effective_root,
+        config=config,
+        active_classify=active_classify,
+        allow_rust_batch=False,
+    )
+    _within_root, target_path, rel_path, exists = prepare_entry_target(entry, ctx, allow_outside_root=True)
+    if config.offline or not exists:
         return classify_file_offline(
             target_path,
             relative_path=rel_path,
@@ -221,27 +190,13 @@ def _resolve_and_classify(
             custom_classifier=config.custom_classifier,
         )
 
-    active_classify = _resolve_online_classifier()
     info = active_classify(
         target_path,
         root_path=root,
         classifiers=config.classifiers,
         custom_classifier=config.custom_classifier,
     )
-    effective_root = resolved_root if resolved_root is not None else root.resolve()
-    if not info.path.is_relative_to(effective_root):
-        info = replace(info, relative_path=rel_path)
-
-    if entry.is_symlink or entry.symlink_target is not None:
-        new_tags = info.tags | frozenset({"symlink"})
-        return replace(
-            info,
-            is_symlink=True,
-            symlink_target=entry.symlink_target,
-            tags=new_tags,
-        )
-
-    return info
+    return finalize_online_info(info, entry, rel_path, effective_root)
 
 
 def _decode_bytes(data: bytes) -> str:
@@ -285,6 +240,59 @@ def _read_lines(from_file: str | None, stream: TextIO | None = None) -> list[str
     return []
 
 
+def _iter_classified_entries(
+    entries: Iterator[ParsedEntry],
+    root: Path,
+    resolved_root: Path,
+    config: TraversalConfig,
+) -> Iterator[FileInfo]:
+    """Validate, batch-classify, and filter parsed listing entries."""
+    matcher = create_pattern_matcher(config)
+    active_classify = _resolve_online_classifier()
+    core_mod = importlib.import_module("findfmt.core")
+    ctx = OnlineBatchContext(
+        root=root,
+        abspath_root=Path(os.path.normpath(root.absolute())),
+        resolved_root=resolved_root,
+        config=config,
+        active_classify=active_classify,
+        allow_rust_batch=(
+            not config.offline
+            and _ONLINE_CLASSIFY_OVERRIDE.get() is None
+            and active_classify is core_mod.DEFAULT_CLASSIFY_FILE
+        ),
+    )
+    pending_chunk: list[tuple[ParsedEntry, Path, Path, bool]] = []
+
+    def _flush_chunk() -> Iterator[FileInfo]:
+        """Classify buffered entries and yield those matching active filters."""
+        infos = classify_online_chunk(pending_chunk, ctx)
+        pending_chunk.clear()
+        for info in infos:
+            if matches_filter(info, config, matcher=matcher):
+                yield info
+
+    for entry in entries:
+        within_root, target_path, rel_path, exists = prepare_entry_target(entry, ctx)
+        if not within_root:
+            msg = _("findfmt: warning: skipping path outside traversal root: '{path}'\n").format(
+                path=entry.path_str,
+            )
+            sys.stderr.write(msg)
+            sys.stderr.flush()
+            continue
+
+        if entry.is_dir != config.dirs_only:
+            continue
+
+        pending_chunk.append((entry, target_path, rel_path, exists))
+        if len(pending_chunk) >= ONLINE_BATCH_SIZE:
+            yield from _flush_chunk()
+
+    if pending_chunk:
+        yield from _flush_chunk()
+
+
 def ingest_from_file(
     config: TraversalConfig,
     input_stream: TextIO | None = None,
@@ -313,28 +321,9 @@ def ingest_from_file(
         msg = _("Cannot resolve traversal root '{path}': {error}").format(path=root, error=err)
         raise ParserError(msg) from err
 
-    matcher = create_pattern_matcher(config)
-    matched: list[FileInfo] = []
+    classified = _iter_classified_entries(entries, root, resolved_root, config)
+    if config.sort_by == SortKey.NONE:
+        yield from classified
+        return
 
-    for entry in entries:
-        if not config.allow_outside_root and not _is_within_root(
-            entry,
-            root,
-            resolved_root,
-            offline=config.offline,
-        ):
-            msg = _("findfmt: warning: skipping path outside traversal root: '{path}'\n").format(
-                path=entry.path_str,
-            )
-            sys.stderr.write(msg)
-            sys.stderr.flush()
-            continue
-
-        if entry.is_dir != config.dirs_only:
-            continue
-
-        info = _resolve_and_classify(entry, root, config, resolved_root=resolved_root)
-        if matches_filter(info, config, matcher=matcher):
-            matched.append(info)
-
-    yield from _sort_file_infos(matched, config)
+    yield from _sort_file_infos(list(classified), config)

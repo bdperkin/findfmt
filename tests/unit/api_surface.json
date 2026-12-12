@@ -2560,7 +2560,8 @@
    "kind": "class",
    "members": {
     "__init__": "(self, *, absolute: 'bool' = False, indent: 'int | None' = 2, no_indent: 'bool' = False) -> 'None'",
-    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'"
+    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'",
+    "stream": "(self, files: 'Iterable[FileInfo]', stream: 'TextIO') -> 'None'"
    },
    "signature": "(*, absolute: 'bool' = False, indent: 'int | None' = 2, no_indent: 'bool' = False) -> 'None'"
   },
@@ -2697,7 +2698,8 @@
    "kind": "class",
    "members": {
     "__init__": "(self, *, absolute: 'bool' = False, indent: 'int' = 2, no_indent: 'bool' = False) -> 'None'",
-    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'"
+    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'",
+    "stream": "(self, files: 'Iterable[FileInfo]', stream: 'TextIO') -> 'None'"
    },
    "signature": "(*, absolute: 'bool' = False, indent: 'int' = 2, no_indent: 'bool' = False) -> 'None'"
   },
@@ -2896,7 +2898,8 @@
    "kind": "class",
    "members": {
     "__init__": "(self, *, absolute: 'bool' = False, indent: 'int | None' = 2, no_indent: 'bool' = False) -> 'None'",
-    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'"
+    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'",
+    "stream": "(self, files: 'Iterable[FileInfo]', stream: 'TextIO') -> 'None'"
    },
    "signature": "(*, absolute: 'bool' = False, indent: 'int | None' = 2, no_indent: 'bool' = False) -> 'None'"
   },
@@ -2914,7 +2917,8 @@
    "kind": "class",
    "members": {
     "__init__": "(self, *, absolute: 'bool' = False, indent: 'int' = 2, no_indent: 'bool' = False) -> 'None'",
-    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'"
+    "format": "(self, files: 'Iterable[FileInfo]') -> 'str'",
+    "stream": "(self, files: 'Iterable[FileInfo]', stream: 'TextIO') -> 'None'"
    },
    "signature": "(*, absolute: 'bool' = False, indent: 'int' = 2, no_indent: 'bool' = False) -> 'None'"
   },

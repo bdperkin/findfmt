@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -53,8 +54,43 @@ class SortKey(StrEnum):
     NONE = "none"
 
 
-_SURROGATE_MIN = 0xD800
-_SURROGATE_MAX = 0xDFFF
+_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
+
+
+def _add_optional_ownership_fields(info: FileInfo, result: dict[str, Any]) -> None:
+    """Populate optional symlink, permission, and ownership fields when present."""
+    if info.symlink_target is not None:
+        result["symlink_target"] = info.symlink_target
+
+    if info.permissions_str is not None:
+        result["permissions_str"] = info.permissions_str
+
+    if info.owner_user is not None:
+        result["owner_user"] = info.owner_user
+
+    if info.owner_group is not None:
+        result["owner_group"] = info.owner_group
+
+
+def _add_optional_stat_fields(info: FileInfo, result: dict[str, Any]) -> None:
+    """Populate optional inode, device, size, timestamp, and indicator fields when present."""
+    if info.inode is not None:
+        result["inode"] = info.inode
+
+    if info.device is not None:
+        result["device"] = info.device
+
+    if info.accumulated_size is not None:
+        result["accumulated_size"] = info.accumulated_size
+
+    if info.mtime is not None:
+        result["mtime"] = info.mtime
+
+    if info.ctime is not None:
+        result["ctime"] = info.ctime
+
+    if info.indicator is not None:
+        result["indicator"] = info.indicator
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,24 +157,13 @@ class FileInfo:
             "is_symlink": self.is_symlink,
             "size_bytes": self.size_bytes,
         }
-        if any(_SURROGATE_MIN <= ord(c) <= _SURROGATE_MAX for c in target_path_str):
+        if not target_path_str.isascii() and _SURROGATE_RE.search(target_path_str):
             result["path_bytes"] = list(
                 target_path_str.encode("utf-8", errors="surrogateescape"),
             )
 
-        optional_fields: tuple[tuple[str, Any], ...] = (
-            ("symlink_target", self.symlink_target),
-            ("permissions_str", self.permissions_str),
-            ("owner_user", self.owner_user),
-            ("owner_group", self.owner_group),
-            ("inode", self.inode),
-            ("device", self.device),
-            ("accumulated_size", self.accumulated_size),
-            ("mtime", self.mtime),
-            ("ctime", self.ctime),
-            ("indicator", self.indicator),
-        )
-        result.update({k: v for k, v in optional_fields if v is not None})
+        _add_optional_ownership_fields(self, result)
+        _add_optional_stat_fields(self, result)
         return result
 
 

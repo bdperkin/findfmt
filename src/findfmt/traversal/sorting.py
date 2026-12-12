@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import sys
@@ -90,6 +91,7 @@ class _SortChunk:
         return hash((self.is_digit, self.val_int, self.val_str))
 
 
+@functools.lru_cache(maxsize=4096)
 def natural_sort_key(
     name: str,
     *,

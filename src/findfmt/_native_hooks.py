@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import os
+from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import TYPE_CHECKING, cast
@@ -26,8 +27,7 @@ from findfmt.classifiers.mimetypes_backend import ACTIVE_RUST_MIME_GUESS
 from findfmt.classifiers.tree_magic_backend import ACTIVE_RUST_TREE_MAGIC, TreeMagicStatusCode
 
 if TYPE_CHECKING:
-    from collections import Counter
-    from collections.abc import Callable, Generator, Sequence
+    from collections.abc import Callable, Generator, Iterator, Sequence
     from pathlib import Path
     from types import ModuleType
 
@@ -273,3 +273,65 @@ def dedup_on_error(
         on_error(err)
 
     return _dedup
+
+
+def replay_after_panic(
+    config: TraversalConfig,
+    on_error: Callable[[OSError], None] | None,
+    remaining_skips: Counter[tuple[Path, Path]],
+    seen_errors: Counter[ErrorKey],
+) -> Iterator[FileInfo]:
+    """Replay pure-Python traversal after a mid-stream Rust panic with native hooks cleared."""
+    replay_iter = cast(
+        "Iterator[FileInfo]",
+        _get_fallback().find_files(config, on_error=dedup_on_error(on_error, seen_errors)),
+    )
+    while True:
+        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(None)
+        try:
+            with scoped_rust_hooks():
+                file_info = next(replay_iter)
+        except StopIteration:
+            return
+        finally:
+            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
+
+        key = (file_info.path, file_info.relative_path)
+        if remaining_skips[key] > 0:
+            remaining_skips[key] -= 1
+        else:
+            yield file_info
+
+
+def iter_fallback_with_hooks(
+    config: TraversalConfig,
+    on_error: Callable[[OSError], None] | None,
+    hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
+    native_hooks: NativeHooks | None = None,
+) -> Iterator[FileInfo]:
+    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
+    remaining_skips: Counter[tuple[Path, Path]] = Counter()
+    seen_errors: Counter[ErrorKey] = Counter()
+    fallback_iter = cast(
+        "Iterator[FileInfo]",
+        _get_fallback().find_files(config, on_error=track_on_error(on_error, seen_errors)),
+    )
+    while True:
+        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
+        try:
+            with scoped_rust_hooks(native_hooks):
+                item = next(fallback_iter)
+        except StopIteration:
+            return
+        except BaseException as exc:
+            if not is_rust_panic(exc):
+                raise
+
+            break
+        finally:
+            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
+
+        remaining_skips[(item.path, item.relative_path)] += 1
+        yield item
+
+    yield from replay_after_panic(config, on_error, remaining_skips, seen_errors)
