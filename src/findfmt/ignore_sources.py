@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -269,14 +270,27 @@ def get_spec_source_name(spec: IgnoreSpecType) -> str:
     return source_name if isinstance(source_name, str) else GITIGNORE_SOURCE.name
 
 
+@functools.lru_cache(maxsize=1024)
+def _base_dir_prefix(base_dir: Path) -> tuple[str, str]:
+    """Return cached `(base_posix, trailing_slash_prefix)` for an ignore spec base directory."""
+    base_str = base_dir.as_posix()
+    prefix = base_str if base_str.endswith("/") else base_str + "/"
+    return base_str, prefix
+
+
 def evaluate_ignore_spec(spec: IgnoreSpecType, rel_path: str, *, is_dir: bool) -> bool | None:
     """Evaluate a compiled ``IgnoreMatcher`` or raw ``pathspec.PathSpec`` against ``rel_path``."""
-    if isinstance(spec, (PathSpecMatcher, _ScopedIgnoreMatcher, IgnoreMatcher)):
+    if isinstance(spec, (PathSpecMatcher, _ScopedIgnoreMatcher)):
         result = spec.check_path(rel_path, is_dir=is_dir)
         return None if result is None else bool(result)
 
+    check_path = getattr(spec, "check_path", None)
+    if callable(check_path):
+        result = check_path(rel_path, is_dir=is_dir)
+        return None if result is None else bool(result)
+
     target_str = (rel_path + "/") if is_dir else rel_path
-    check = spec.check_file(target_str)
+    check = cast("PathSpecType", spec).check_file(target_str)
     return None if check.include is None else bool(check.include)
 
 
@@ -302,8 +316,7 @@ def is_path_ignored(
         if source_name in decided_sources:
             continue
 
-        base_str = base_dir.as_posix()
-        prefix = base_str if base_str.endswith("/") else base_str + "/"
+        base_str, prefix = _base_dir_prefix(base_dir)
         if entry_str.startswith(prefix):
             rel_str = entry_str[len(prefix) :]
         elif entry_str == base_str:

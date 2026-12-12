@@ -50,6 +50,7 @@ class _LocaleState:
 
     locale: str = "C"
     translation: gettext.NullTranslations = field(default_factory=gettext.NullTranslations)
+    generation: int = 0
 
 
 _STATE = _LocaleState()
@@ -131,6 +132,11 @@ def get_current_locale() -> str:
     return _STATE.locale
 
 
+def get_locale_generation() -> int:
+    """Return monotonic counter incremented whenever active locale state changes."""
+    return _STATE.generation
+
+
 def get_current_translation() -> gettext.NullTranslations:
     """Return the active gettext translation catalog object.
 
@@ -210,6 +216,7 @@ def set_locale(
         locales = [locale_name]
 
     _STATE.locale = locale_name
+    _STATE.generation += 1
 
     if locale_name in ("C", "POSIX"):
         _STATE.translation = gettext.NullTranslations()
@@ -262,6 +269,8 @@ def override_locale(
             with contextlib.suppress(locale.Error, ValueError, OSError):
                 locale.setlocale(locale.LC_ALL, saved_system_locale)
 
+        _STATE.generation += 1
+
 
 def locale_callback(value: str | None) -> str | None:
     """Typer/Click callback for --locale / --lang option."""
@@ -283,14 +292,25 @@ def ngettext(singular: str, plural: str, n: int) -> str:
 
 def _get_numeric_conventions() -> tuple[str, str, list[int]]:
     """Resolve (decimal_point, thousands_sep, grouping) for current locale."""
-    return get_numeric_conventions(_STATE.locale)
+    return get_numeric_conventions(_STATE.locale, generation=_STATE.generation)
 
 
 def format_number(value: float, decimals: int = 1, *, grouping: bool = False) -> str:
     """Format a floating point number respecting LC_NUMERIC decimal separator."""
-    return format_number_for_locale(value, _STATE.locale, decimals, grouping=grouping)
+    return format_number_for_locale(
+        value,
+        _STATE.locale,
+        decimals,
+        grouping=grouping,
+        generation=_STATE.generation,
+    )
 
 
 def format_integer(value: int, *, grouping: bool = False) -> str:
     """Format an integer respecting LC_NUMERIC thousands separator if requested."""
-    return format_integer_for_locale(value, _STATE.locale, grouping=grouping)
+    return format_integer_for_locale(
+        value,
+        _STATE.locale,
+        grouping=grouping,
+        generation=_STATE.generation,
+    )

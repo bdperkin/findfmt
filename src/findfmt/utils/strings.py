@@ -3,18 +3,17 @@
 from __future__ import annotations
 
 import datetime as dt
-import locale
 import re
 import stat
 import unicodedata
 from typing import TYPE_CHECKING
 
-from findfmt.i18n import get_current_locale
+from findfmt.utils._time_format import DEFAULT_TIME_FORMAT, resolve_time_format
 
 if TYPE_CHECKING:
     import os
+    from collections.abc import Callable
 
-DEFAULT_TIME_FORMAT = "%b %d %H:%M"
 _MIN_PRINTABLE_ASCII = 32
 _DEL_ASCII = 127
 _C1_CONTROL_MIN = 128
@@ -40,6 +39,10 @@ _URI_FORBIDDEN_CHARS = {
     or c == "\x1b"
 }
 
+_ASCII_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
+_ASCII_CTRL_TABLE = str.maketrans({**dict.fromkeys(range(_MIN_PRINTABLE_ASCII), "?"), _DEL_ASCII: "?"})
+_CELL_LEN_CACHE: list[Callable[[str], int]] = []
+
 __all__ = [
     "DEFAULT_TIME_FORMAT",
     "cell_width",
@@ -64,7 +67,20 @@ def strip_ansi_escapes(text: str) -> str:
     Returns:
         String with all recognized ANSI escape sequences removed.
     """
+    if "\x1b" not in text and "\x9b" not in text and "\x9d" not in text:
+        return text
+
     return _ANSI_ESCAPE_RE.sub("", text)
+
+
+def _get_cell_len() -> Callable[[str], int]:
+    """Return lazily imported and cached ``rich.cells.cell_len`` callable."""
+    if not _CELL_LEN_CACHE:
+        from rich.cells import cell_len
+
+        _CELL_LEN_CACHE.append(cell_len)
+
+    return _CELL_LEN_CACHE[0]
 
 
 def cell_width(text: str) -> int:
@@ -79,10 +95,11 @@ def cell_width(text: str) -> int:
     Returns:
         Total number of terminal display cells occupied by the string.
     """
-    from rich.cells import cell_len
-
     clean_text = strip_ansi_escapes(text)
-    return cell_len(clean_text)
+    if clean_text.isascii() and clean_text.isprintable():
+        return len(clean_text)
+
+    return _get_cell_len()(clean_text)
 
 
 def pad_to_cell_width(
@@ -142,6 +159,12 @@ def mask_control_characters(text: str) -> str:
         String with C0 (ord < 32), DEL (ord == 127), C1 (128 <= ord <= 159),
         and Unicode format (Cf) control characters replaced by '?'.
     """
+    if text.isascii():
+        if not _ASCII_CTRL_RE.search(text):
+            return text
+
+        return text.translate(_ASCII_CTRL_TABLE)
+
     return "".join(
         "?"
         if ord(c) < _MIN_PRINTABLE_ASCII
@@ -223,47 +246,6 @@ def format_display_path(  # noqa: PLR0913 - wide CLI/config signature
         result = _wrap_osc8_link(result, uri, escape_markup=escape_markup)
 
     return result
-
-
-def resolve_time_format(fmt: str | None = None) -> str:
-    """Resolve the active strftime format string respecting active locale.
-
-    If fmt is provided, it is returned verbatim.
-    Otherwise, if standard POSIX nl_langinfo(locale.D_T_FMT) is available and
-    the current locale is not C/POSIX, the localized datetime format is used.
-    If nl_langinfo is unavailable or raises an exception, a regional fallback or
-    DEFAULT_TIME_FORMAT is used.
-
-    Args:
-        fmt: Explicit strftime format string or None.
-
-    Returns:
-        Resolved strftime format string.
-    """
-    if fmt is not None:
-        return fmt
-
-    if hasattr(locale, "nl_langinfo") and hasattr(locale, "D_T_FMT"):
-        try:
-            lang_fmt = locale.nl_langinfo(locale.D_T_FMT)
-            if lang_fmt:
-                curr = get_current_locale()
-                if curr in ("C", "POSIX") and lang_fmt == "%a %b %e %H:%M:%S %Y":
-                    return DEFAULT_TIME_FORMAT
-
-                return lang_fmt
-        except (locale.Error, ValueError, OSError):
-            pass
-
-    curr = get_current_locale()
-    prefix = curr.split("_", maxsplit=1)[0].split(".", maxsplit=1)[0].lower()
-    fallback_formats = {
-        "ja": "%Y年%m月%d日 %H時%M分%S秒",
-        "de": "%d.%m.%Y %H:%M:%S",
-        "fr": "%d/%m/%Y %H:%M:%S",
-        "es": "%d/%m/%Y %H:%M:%S",
-    }
-    return fallback_formats.get(prefix, DEFAULT_TIME_FORMAT)
 
 
 def format_timestamp(ts: float | None, fmt: str | None = None) -> str:

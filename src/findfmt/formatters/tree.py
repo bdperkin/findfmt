@@ -131,13 +131,14 @@ class RichTreeFormatter(_MetadataFormatterBase):
 
     def _build_tree(self, files: Iterable[FileInfo]) -> Tree:
         """Construct a nested Rich Tree populated with directory branches and files."""
-        sorted_files = list(files)
         tree = self._init_tree_root()
         dir_nodes: dict[tuple[str, ...], Tree] = {}
         dir_disk_paths: dict[tuple[str, ...], Path] = {}
 
         dir_sizes_formatted: dict[tuple[str, ...], str] | None = None
+        iter_files: Iterable[FileInfo]
         if self.accumulate_size:
+            sorted_files = list(files)
             dir_sizes_formatted = compute_tree_dir_sizes(
                 sorted_files,
                 absolute=self.absolute,
@@ -145,8 +146,11 @@ class RichTreeFormatter(_MetadataFormatterBase):
                 show_si=self.show_si,
                 show_size=self.show_size,
             )
+            iter_files = sorted_files
+        else:
+            iter_files = files
 
-        for file_info in sorted_files:
+        for file_info in iter_files:
             target_path = file_info.path if self.absolute else file_info.relative_path
             is_abs = target_path.is_absolute()
             parts = target_path.parts

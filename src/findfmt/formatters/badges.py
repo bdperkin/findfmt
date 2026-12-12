@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import functools
+
 import rich.markup
 
 __all__ = ["TAG_COLOR_MAP", "format_tag_badge"]
@@ -21,6 +23,7 @@ TAG_COLOR_MAP: dict[str, str] = {
 }
 
 
+@functools.lru_cache(maxsize=512)
 def format_tag_badge(tag: str) -> str:
     """Render a colorful tag pill badge in Rich markup format."""
     color = TAG_COLOR_MAP.get(tag.lower(), "cyan")

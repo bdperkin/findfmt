@@ -9,15 +9,15 @@ from functools import partial
 from typing import TYPE_CHECKING, Literal, cast
 
 from findfmt._native_hooks import (
-    ACTIVE_RUST_BATCH_HOOKS,
     _are_extensions_disabled,
     _get_fallback,
     chain_needs_puremagic_fallback,
-    dedup_on_error,
     invoke_with_scoped_hooks,
     is_rust_panic,
+    iter_fallback_with_hooks,
     read_feature_status,
     read_tree_magic_status,
+    replay_after_panic,
     resolve_native_hooks,
     scoped_rust_hooks,
     track_on_error,
@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from types import ModuleType
 
-    from findfmt._native_hooks import ErrorKey, NativeHooks
+    from findfmt._native_hooks import ErrorKey
     from findfmt.classifiers.magic_rust_backends import RustFeatureStatusCode
     from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.classifiers.tree_magic_backend import TreeMagicStatusCode
@@ -195,6 +195,9 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
     )
 
 
+DEFAULT_CLASSIFY_FILE = classify_file
+
+
 def _classify_traversal_batch(
     candidates: Sequence[tuple[Path, os.DirEntry[str] | None, int | None]],
     config: TraversalConfig,
@@ -230,66 +233,33 @@ def _classify_traversal_batch(
         return None
 
 
-def _replay_after_panic(
-    config: TraversalConfig,
-    on_error: Callable[[OSError], None] | None,
-    remaining_skips: Counter[tuple[Path, Path]],
-    seen_errors: Counter[ErrorKey],
-) -> Iterator[FileInfo]:
-    """Replay pure-Python traversal after a mid-stream Rust panic with native hooks cleared."""
-    replay_iter = cast(
-        "Iterator[FileInfo]",
-        _get_fallback().find_files(config, on_error=dedup_on_error(on_error, seen_errors)),
+def classify_paths_batch(
+    paths: Sequence[Path],
+    *,
+    root_path: Path,
+    classifiers: Sequence[str],
+    custom_classifier: CustomClassifier | None = None,
+) -> list[FileInfo] | None:
+    """Classify a batch of paths in Rust with GIL released, or return None on fallback/panic."""
+    rust_ext = _get_rust_ext_for_chain(classifiers, custom_classifier)
+    rust_batch: Callable[..., list[FileInfo]] | None = (
+        getattr(rust_ext, "classify_batch_rs", None) if rust_ext is not None else None
     )
-    while True:
-        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(None)
-        try:
-            with scoped_rust_hooks():
-                file_info = next(replay_iter)
-        except StopIteration:
-            return
-        finally:
-            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
+    if rust_batch is None:
+        return None
 
-        key = (file_info.path, file_info.relative_path)
-        if remaining_skips[key] > 0:
-            remaining_skips[key] -= 1
-        else:
-            yield file_info
+    try:
+        return rust_batch(
+            [(p, None, None) for p in paths],
+            root_path=root_path,
+            follow_symlinks=False,
+            classifiers=classifiers,
+        )
+    except BaseException as exc:
+        if not is_rust_panic(exc):
+            raise
 
-
-def _iter_fallback_with_hooks(
-    config: TraversalConfig,
-    on_error: Callable[[OSError], None] | None,
-    hooks: tuple[Callable[..., FileInfo], Callable[..., list[FileInfo] | None]] | None,
-    native_hooks: NativeHooks | None = None,
-) -> Iterator[FileInfo]:
-    """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
-    remaining_skips: Counter[tuple[Path, Path]] = Counter()
-    seen_errors: Counter[ErrorKey] = Counter()
-    fallback_iter = cast(
-        "Iterator[FileInfo]",
-        _get_fallback().find_files(config, on_error=track_on_error(on_error, seen_errors)),
-    )
-    while True:
-        batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
-        try:
-            with scoped_rust_hooks(native_hooks):
-                item = next(fallback_iter)
-        except StopIteration:
-            return
-        except BaseException as exc:
-            if not is_rust_panic(exc):
-                raise
-
-            break
-        finally:
-            ACTIVE_RUST_BATCH_HOOKS.reset(batch_token)
-
-        remaining_skips[(item.path, item.relative_path)] += 1
-        yield item
-
-    yield from _replay_after_panic(config, on_error, remaining_skips, seen_errors)
+        return None
 
 
 def _needs_python_ignore(config: TraversalConfig) -> bool:
@@ -333,10 +303,10 @@ def find_files(
             if not is_rust_panic(exc):
                 raise
 
-            yield from _replay_after_panic(config, on_error, remaining_skips, seen_errors)
+            yield from replay_after_panic(config, on_error, remaining_skips, seen_errors)
             return
         else:
             return
 
     hooks = (classify_file, _classify_traversal_batch) if rust_ext is not None else None
-    yield from _iter_fallback_with_hooks(config, on_error, hooks, native_hooks)
+    yield from iter_fallback_with_hooks(config, on_error, hooks, native_hooks)

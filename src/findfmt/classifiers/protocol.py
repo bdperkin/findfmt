@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import os
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -124,16 +125,22 @@ def adjust_nt_tags(tags: set[str], *, is_executable: bool) -> None:
     tags.add(add_tag)
 
 
+@functools.lru_cache(maxsize=512)
+def _mime_tags_cached(mime_type: str) -> frozenset[str]:
+    """Return cached lowercase MIME tags for a non-empty MIME string."""
+    lowered = mime_type.strip().lower()
+    if not lowered:
+        return frozenset()
+
+    return frozenset((f"mime:{lowered}", lowered.split("/", 1)[0]))
+
+
 def mime_tags_for_type(mime_type: str | None) -> set[str]:
     """Return lowercase ``{'mime:<type>', '<media_type>'}`` for a MIME string, or an empty set."""
     if mime_type is None:
         return set()
 
-    lowered = mime_type.strip().lower()
-    if not lowered:
-        return set()
-
-    return {f"mime:{lowered}", lowered.split("/", 1)[0]}
+    return set(_mime_tags_cached(mime_type))
 
 
 def finalize_custom_outcome(

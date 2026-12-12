@@ -13,7 +13,12 @@ else:
     from typing_extensions import override
 
 from findfmt.exceptions import UnsupportedBoxStyleError
-from findfmt.formatters.base import TABLE_FIELD_NAMES, Formatter, write_stream_safe
+from findfmt.formatters.base import (
+    TABLE_FIELD_NAMES,
+    Formatter,
+    _configure_stream_surrogateescape,
+    _write_text_safe,
+)
 
 _QuotingType = Literal[0, 1, 2, 3]
 
@@ -98,6 +103,16 @@ def file_to_record(
     return raw_record
 
 
+_TSV_ESCAPE_TABLE = str.maketrans(
+    {
+        "\\": "\\\\",
+        "\t": "\\t",
+        "\r": "\\r",
+        "\n": "\\n",
+    },
+)
+
+
 def escape_tsv_cell(cell: str) -> str:
     """Escape special characters in TSV cell to preserve single-line records.
 
@@ -107,7 +122,7 @@ def escape_tsv_cell(cell: str) -> str:
     Returns:
         Escaped cell value with tabs, newlines, and backslashes escaped.
     """
-    return cell.replace("\\", "\\\\").replace("\t", "\\t").replace("\r", "\\r").replace("\n", "\\n")
+    return cell.translate(_TSV_ESCAPE_TABLE)
 
 
 class CsvFormatter(Formatter):
@@ -159,9 +174,7 @@ class CsvFormatter(Formatter):
             files: Iterable of classified file objects.
             stream: Target text stream.
         """
-        reconfigure = getattr(stream, "reconfigure", None)
-        if callable(reconfigure):
-            reconfigure(errors="surrogateescape")
+        _configure_stream_surrogateescape(stream, skip_cp437=False)
 
         if self.lineterminator == "\r\n":
             writer = csv.writer(
@@ -184,14 +197,14 @@ class CsvFormatter(Formatter):
                 lineterminator="\r\n",
             )
             writer.writerow(TABLE_FIELD_NAMES)
-            write_stream_safe(stream, row_buf.getvalue()[:-2] + self.lineterminator)
+            _write_text_safe(stream, row_buf.getvalue()[:-2] + self.lineterminator)
             for file_info in files:
                 row_buf.seek(0)
                 row_buf.truncate(0)
                 writer.writerow(
                     file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe),
                 )
-                write_stream_safe(stream, row_buf.getvalue()[:-2] + self.lineterminator)
+                _write_text_safe(stream, row_buf.getvalue()[:-2] + self.lineterminator)
 
         stream.flush()
 
@@ -239,11 +252,12 @@ class TsvFormatter(Formatter):
             files: Iterable of classified file objects.
             stream: Target text stream.
         """
-        write_stream_safe(stream, "\t".join(TABLE_FIELD_NAMES) + self.lineterminator)
+        _configure_stream_surrogateescape(stream, skip_cp437=False)
+        _write_text_safe(stream, "\t".join(TABLE_FIELD_NAMES) + self.lineterminator)
         for file_info in files:
             record = file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe)
-            escaped_cells = [escape_tsv_cell(c) for c in record]
-            write_stream_safe(stream, "\t".join(escaped_cells) + self.lineterminator)
+            escaped_cells = [c.translate(_TSV_ESCAPE_TABLE) for c in record]
+            _write_text_safe(stream, "\t".join(escaped_cells) + self.lineterminator)
 
         stream.flush()
 

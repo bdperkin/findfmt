@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import html
 import sys
 from typing import TYPE_CHECKING, TextIO
@@ -22,7 +23,11 @@ from findfmt.formatters._html_template import (
     build_href,
     read_utf8_fragment,
 )
-from findfmt.formatters.base import _MetadataFormatterBase, write_stream_safe
+from findfmt.formatters.base import (
+    _configure_stream_surrogateescape,
+    _MetadataFormatterBase,
+    _write_text_safe,
+)
 from findfmt.sizes import format_size
 from findfmt.utils.strings import format_display_path
 
@@ -33,6 +38,15 @@ if TYPE_CHECKING:
     from findfmt.models import FileInfo
 
 __all__ = ["HtmlFormatter"]
+
+_HTML_HEAD_TEMPLATE, _HTML_TAIL_TEMPLATE = HTML_TEMPLATE.split("{listing}", 1)
+
+
+@functools.lru_cache(maxsize=512)
+def _format_html_tag_badge(tag: str) -> str:
+    """Render an escaped HTML badge span for a classification tag."""
+    escaped = html.escape(tag)
+    return f' <span class="badge badge-{escaped}">{escaped}</span>'
 
 
 class HtmlFormatter(_MetadataFormatterBase):
@@ -179,10 +193,7 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         tags_part = ""
         if file_info.tags:
-            tags_part = "".join(
-                f' <span class="badge badge-{html.escape(t)}">{html.escape(t)}</span>'
-                for t in sorted(file_info.tags)
-            )
+            tags_part = "".join(_format_html_tag_badge(t) for t in sorted(file_info.tags))
 
         mime_part = ""
         if file_info.mime_type is not None and file_info.mime_type:
@@ -217,24 +228,23 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         return f"{meta_part}{icon}{link_part}{size_part}{tags_and_mime}"
 
-    def _render_tree_lines(
+    def _iter_tree_lines(
         self,
         node: HierarchyNode,
         dir_sizes: dict[int, int] | None,
-        lines: list[str],
         prefix: str = "",
-    ) -> None:
-        """Recursively traverse tree nodes and emit formatted line entries."""
+    ) -> Iterable[str]:
+        """Yield formatted HTML tree lines without materializing an intermediate list."""
         items = list(node.children.values())
+        last_idx = len(items) - 1
         for idx, child in enumerate(items):
-            is_last = idx == len(items) - 1
+            is_last = idx == last_idx
             guide = "" if self.no_indent else ("└── " if is_last else "├── ")
-            entry_line = f"{prefix}{guide}{self._format_entry(child, dir_sizes)}"
-            lines.append(entry_line)
+            yield f"{prefix}{guide}{self._format_entry(child, dir_sizes)}"
 
             if child.children:
                 next_prefix = "" if self.no_indent else (prefix + ("    " if is_last else "│   "))
-                self._render_tree_lines(child, dir_sizes, lines, prefix=next_prefix)
+                yield from self._iter_tree_lines(child, dir_sizes, prefix=next_prefix)
 
     @override
     def format(self, files: Iterable[FileInfo]) -> str:
@@ -246,14 +256,12 @@ class HtmlFormatter(_MetadataFormatterBase):
         Returns:
             Semantic HTML5 document string.
         """
-        sorted_files = list(files)
+        root_node = build_hierarchy_tree(files, absolute=self.absolute)
 
         listing = ""
-        if sorted_files:
-            root_node = build_hierarchy_tree(sorted_files, absolute=self.absolute)
+        if root_node.children:
             dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}
-            lines = [self._format_entry(root_node, dir_sizes)]
-            self._render_tree_lines(root_node, dir_sizes, lines)
+            lines = [self._format_entry(root_node, dir_sizes), *self._iter_tree_lines(root_node, dir_sizes)]
             listing = "\n".join(lines)
 
         intro_part = f"{self.intro}\n" if self.intro is not None and self.intro else ""
@@ -274,5 +282,19 @@ class HtmlFormatter(_MetadataFormatterBase):
             files: Iterable of classified file objects.
             stream: Target text stream.
         """
-        write_stream_safe(stream, self.format(files))
+        _configure_stream_surrogateescape(stream)
+        root_node = build_hierarchy_tree(files, absolute=self.absolute)
+        intro_part = f"{self.intro}\n" if self.intro is not None and self.intro else ""
+        outro_part = f"{self.outro}\n" if self.outro is not None and self.outro else ""
+        _write_text_safe(
+            stream,
+            _HTML_HEAD_TEMPLATE.format(title=html.escape(self.title), intro=intro_part),
+        )
+        if root_node.children:
+            dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}
+            _write_text_safe(stream, self._format_entry(root_node, dir_sizes))
+            for line in self._iter_tree_lines(root_node, dir_sizes):
+                _write_text_safe(stream, f"\n{line}")
+
+        _write_text_safe(stream, _HTML_TAIL_TEMPLATE.format(outro=outro_part))
         stream.flush()

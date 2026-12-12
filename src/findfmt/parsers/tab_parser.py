@@ -40,6 +40,29 @@ def _clean_outline_line(raw: str) -> tuple[int, str, bool, str | None, bool] | N
     return indent_col, clean_name, is_symlink, target, has_slash
 
 
+def _emit_outline_entry(
+    item: tuple[int, str, bool, str | None, bool],
+    *,
+    next_col: int | None,
+    stack: list[tuple[int, str]],
+) -> ParsedEntry:
+    """Update hierarchy stack and construct one ParsedEntry using 1-item lookahead."""
+    col, name, is_symlink, target, has_slash = item
+    is_dir = has_slash or (next_col is not None and next_col > col)
+
+    while stack and stack[-1][0] >= col:
+        stack.pop()
+
+    stack.append((col, name))
+    full_path = "/".join(segment for _, segment in stack)
+    return ParsedEntry(
+        path_str=full_path,
+        is_symlink=is_symlink,
+        symlink_target=target,
+        is_dir=is_dir,
+    )
+
+
 def parse_tab_outline(lines: Iterable[str]) -> Iterator[ParsedEntry]:
     """Parse hierarchical outline text into reconstructed full path entries.
 
@@ -53,32 +76,17 @@ def parse_tab_outline(lines: Iterable[str]) -> Iterator[ParsedEntry]:
     Yields:
         ParsedEntry instances with fully qualified path strings.
     """
-    parsed_items: list[tuple[int, str, bool, str | None, bool]] = []
+    stack: list[tuple[int, str]] = []
+    prev: tuple[int, str, bool, str | None, bool] | None = None
     for line in lines:
         item = _clean_outline_line(line.rstrip("\r\n"))
-        if item is not None:
-            parsed_items.append(item)
+        if item is None:
+            continue
 
-    if not parsed_items:
-        return
+        if prev is not None:
+            yield _emit_outline_entry(prev, next_col=item[0], stack=stack)
 
-    stack: list[tuple[int, str]] = []
-    total = len(parsed_items)
+        prev = item
 
-    for i in range(total):
-        col, name, is_symlink, target, has_slash = parsed_items[i]
-        has_children = i + 1 < total and parsed_items[i + 1][0] > col
-        is_dir = has_slash or has_children
-
-        while stack and stack[-1][0] >= col:
-            stack.pop()
-
-        stack.append((col, name))
-        full_path = "/".join(segment for _, segment in stack)
-
-        yield ParsedEntry(
-            path_str=full_path,
-            is_symlink=is_symlink,
-            symlink_target=target,
-            is_dir=is_dir,
-        )
+    if prev is not None:
+        yield _emit_outline_entry(prev, next_col=None, stack=stack)

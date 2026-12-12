@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from findfmt.classifier import classify_file as _py_classify_file
 from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.traversal._batch_dispatch import BatchEmitContext, stream_classified_candidates
 from findfmt.traversal._descendants import (
     DescendantSearchState,
-    PruneStepTarget,
     inspect_entries_for_match,
-    search_matching_descendants,
+    run_descendant_search,
 )
 from findfmt.traversal._pruning import (
     ACTIVE_RUST_BATCH_HOOKS,
@@ -35,14 +34,14 @@ from findfmt.traversal.tags import can_skip_file_by_tags
 if TYPE_CHECKING:
     import os
     import sys
-    from collections.abc import Callable, Iterator, MutableMapping, Sequence
+    from collections.abc import Callable, Iterator, Sequence
 
     if sys.version_info >= (3, 12):
         from typing import Unpack
     else:
         from typing_extensions import Unpack
 
-    from findfmt.ignore_sources import IgnoreSpecType
+    from findfmt.ignore_sources import IgnoreSource, IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal._pruning import ClassifyKwargs
     from findfmt.traversal.patterns import PatternMatcher
@@ -189,28 +188,26 @@ def has_matching_descendants(  # noqa: PLR0913 - wide CLI/config signature
     on_error: Callable[[OSError], None] | None = None,
 ) -> bool:
     """Determine whether a directory or any subtrees contain matching files."""
-    resolved_memo: MutableMapping[Any, bool] = (
-        cast("MutableMapping[Any, bool]", memo) if memo is not None else {}
+    active_sources = resolve_configured_ignore_sources(
+        respect_gitignore=config.respect_gitignore,
+        ignore_types=config.ignore_types,
     )
-    state = DescendantSearchState(
-        config=config,
-        root_dev=root_dev,
-        matcher=matcher,
+    return run_descendant_search(
+        directory,
+        config,
+        specs,
         filter_entry_fn=filter_directory_entry,
         classify_fn=classify_file,
-        active_visited=visited if visited is not None else set(),
-        active_memo=resolved_memo,
-        frames=[],
-        on_error=on_error,
-    )
-    target = PruneStepTarget(
-        directory=directory,
-        specs=specs,
+        active_sources=active_sources,
+        root_dev=root_dev,
         current_depth=current_depth,
+        matcher=matcher,
         inherited_match=inherited_match,
         base_root=base_root,
+        visited=visited,
+        memo=memo,
+        on_error=on_error,
     )
-    return search_matching_descendants(target, state)
 
 
 def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
@@ -223,17 +220,11 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
     current_depth: int,
     matcher: PatternMatcher | None,
     inherited_match: bool,
+    active_sources: tuple[IgnoreSource, ...],
     prune_memo: dict[tuple[int, int], bool] | None = None,
     on_error: Callable[[OSError], None] | None = None,
 ) -> bool:
     """Determine if a directory should be skipped due to empty pruning."""
-    if not (config.dirs_only and config.prune_empty):
-        return False
-
-    active_sources = resolve_configured_ignore_sources(
-        respect_gitignore=config.respect_gitignore,
-        ignore_types=config.ignore_types,
-    )
     child_specs = load_child_specs(path, specs, sources=active_sources) if active_sources else specs
     child_inherit = bool(
         matcher
@@ -243,10 +234,13 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
             parent_inherited=inherited_match,
         ),
     )
-    return not has_matching_descendants(
+    return not run_descendant_search(
         path,
         config,
         child_specs,
+        filter_entry_fn=filter_directory_entry,
+        classify_fn=classify_file,
+        active_sources=active_sources,
         root_dev=root_dev,
         current_depth=current_depth + 1,
         matcher=matcher,
@@ -273,9 +267,18 @@ def _iter_eligible_candidates(  # noqa: PLR0913 - wide CLI/config signature
     on_error: Callable[[OSError], None] | None,
 ) -> Iterator[tuple[Path, os.DirEntry[str] | None, int | None]]:
     """Yield eligible candidate tuples lazily before bounded-chunk classification."""
+    prune_dirs = config.dirs_only and config.prune_empty
+    active_sources: tuple[IgnoreSource, ...] = (
+        resolve_configured_ignore_sources(
+            respect_gitignore=config.respect_gitignore,
+            ignore_types=config.ignore_types,
+        )
+        if prune_dirs
+        else ()
+    )
     for item in targets:
         path, entry = item if isinstance(item, tuple) else (item, None)
-        if _should_skip_dir_prune(
+        if prune_dirs and _should_skip_dir_prune(
             path,
             config,
             specs,
@@ -284,6 +287,7 @@ def _iter_eligible_candidates(  # noqa: PLR0913 - wide CLI/config signature
             current_depth=current_depth,
             matcher=matcher,
             inherited_match=inherited_match,
+            active_sources=active_sources,
             prune_memo=prune_memo,
             on_error=on_error,
         ):

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from findfmt.utils.strings import strip_ansi_escapes
 
 __all__ = [
@@ -21,6 +23,7 @@ _XML_POST_SURROGATE_MIN = 0xE000
 _XML_BMP_MAX = 0xFFFD
 _XML_SUPP_MIN = 0x10000
 _XML_UNICODE_MAX = 0x10FFFF
+_INVALID_XML_CHAR_RE = re.compile(r"[^\x09\x0a\x0d\x20-\x7e\xa0-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
 def is_valid_xml_char(c: str) -> bool:
@@ -40,8 +43,7 @@ def sanitize_xml_text(text: str) -> str:
 
     Strips ANSI escapes and masks invalid control characters, surrogates, and noncharacters.
     """
-    clean = strip_ansi_escapes(text)
-    return "".join(c if is_valid_xml_char(c) else "?" for c in clean)
+    return _INVALID_XML_CHAR_RE.sub("?", strip_ansi_escapes(text))
 
 
 def clean_xml_text(val: str | None, *, literal: bool) -> str | None:
@@ -50,6 +52,6 @@ def clean_xml_text(val: str | None, *, literal: bool) -> str | None:
         return None
 
     if literal:
-        return "".join(c if is_valid_xml_char(c) else "?" for c in val)
+        return _INVALID_XML_CHAR_RE.sub("?", val)
 
     return sanitize_xml_text(val)

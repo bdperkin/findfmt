@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import urllib.parse
 from typing import TYPE_CHECKING
 
@@ -33,6 +34,25 @@ def _normalize_schema(schema: str) -> tuple[str, str]:
     return scheme, rest.strip("/")
 
 
+@functools.lru_cache(maxsize=128)
+def _prepare_uri_prefix(schema: str, authority: str | None) -> str:
+    """Return sanitized and normalized URI prefix for a `(schema, authority)` pair."""
+    sanitized_schema = _sanitize_uri_component(schema)
+    scheme, rest_clean = _normalize_schema(sanitized_schema)
+
+    if authority is not None and authority:
+        sanitized_auth = _sanitize_uri_component(authority)
+        if rest_clean:
+            return f"{scheme}://{sanitized_auth}/{rest_clean}"
+
+        return f"{scheme}://{sanitized_auth}"
+
+    if rest_clean:
+        return f"{scheme}://{rest_clean}"
+
+    return f"{scheme}://"
+
+
 def build_file_uri(
     path: PurePath | str,
     *,
@@ -56,20 +76,8 @@ def build_file_uri(
 
     raw_bytes = posix_path.encode("utf-8", errors="surrogateescape")
     quoted_path = urllib.parse.quote_from_bytes(raw_bytes, safe=b"/:")
-    sanitized_schema = _sanitize_uri_component(schema)
-    scheme, rest_clean = _normalize_schema(sanitized_schema)
-
-    if authority is not None and authority:
-        sanitized_auth = _sanitize_uri_component(authority)
-        if rest_clean:
-            return f"{scheme}://{sanitized_auth}/{rest_clean}{quoted_path}"
-
-        return f"{scheme}://{sanitized_auth}{quoted_path}"
-
-    if rest_clean:
-        return f"{scheme}://{rest_clean}{quoted_path}"
-
-    return f"{scheme}://{quoted_path}"
+    prefix = _prepare_uri_prefix(schema, authority)
+    return f"{prefix}{quoted_path}"
 
 
 def format_rich_link(text: str, uri: str) -> str:

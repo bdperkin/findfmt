@@ -36,6 +36,7 @@ from findfmt.classifiers.mimetypes_backend import (
     classify_with_mimetypes,
 )
 from findfmt.classifiers.protocol import (
+    DEFAULT_CLASSIFIERS,
     ClassificationOutcome,
     ClassifierBackend,
     CustomClassifier,
@@ -210,8 +211,12 @@ def classify_file(  # noqa: PLR0913 - wide CLI/config signature
         msg = "custom_classifier must be callable or None"
         raise TypeError(msg)
 
-    chain = normalize_classifier_chain(classifiers)
-    ensure_classifier_chain_available(chain)
+    if classifiers is None or classifiers == DEFAULT_CLASSIFIERS:
+        chain = DEFAULT_CLASSIFIERS
+    else:
+        chain = normalize_classifier_chain(classifiers)
+        ensure_classifier_chain_available(chain)
+
     str_path = str(path)
     is_symlink, exists, is_file, size_bytes, stat_result = _inspect_metadata(
         path,
@@ -238,7 +243,10 @@ def classify_file(  # noqa: PLR0913 - wide CLI/config signature
         stat_result=stat_result,
         is_executable=initial_exec,
     )
-    outcome = _run_classifier_chain(state, chain, custom_classifier)
+    if chain == DEFAULT_CLASSIFIERS and custom_classifier is None:
+        outcome = classify_with_identify(state)
+    else:
+        outcome = _run_classifier_chain(state, chain, custom_classifier)
 
     permissions_str, owner_user, owner_group, inode, device = extract_metadata(state.stat_result)
     relative_path = _resolve_relative(path, root_path, prefix=prefix)

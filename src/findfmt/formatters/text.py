@@ -10,7 +10,11 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override
 
-from findfmt.formatters.base import _MetadataFormatterBase, write_stream_safe
+from findfmt.formatters.base import (
+    _configure_stream_surrogateescape,
+    _MetadataFormatterBase,
+    _write_text_safe,
+)
 from findfmt.utils.strings import (
     mask_control_characters,
     strip_ansi_escapes,
@@ -91,6 +95,34 @@ class TextFormatter(_MetadataFormatterBase):
         self._set_size_options(exact=show_size, human=human_readable, si=show_si)
         self._set_path_options(classify=classify, ctrl=hide_control_chars, literal=literal, quote=quote_name)
         self._set_hyperlink_options(link=hyperlink, schema=hyperlink_schema, authority=hyperlink_authority)
+        self._plain_path_mode = not any(
+            (
+                show_tags,
+                show_permissions,
+                show_user,
+                show_group,
+                show_inodes,
+                show_device,
+                show_size,
+                human_readable,
+                show_si,
+                show_mtime,
+                show_ctime,
+                classify,
+                quote_name,
+                hyperlink,
+            ),
+        )
+
+    def _format_plain_path(self, file_info: FileInfo) -> str:
+        """Format a plain-path line without metadata, tags, quoting, or hyperlink overhead."""
+        display_path = str(file_info.path if self.absolute else file_info.relative_path)
+        if not self.literal:
+            display_path = mask_control_characters(strip_ansi_escapes(display_path))
+        elif self.hide_control_chars:
+            display_path = mask_control_characters(display_path)
+
+        return f"{display_path}{self.delimiter}"
 
     def format_item(self, file_info: FileInfo) -> str:
         """Format an individual file record as a text line.
@@ -101,6 +133,9 @@ class TextFormatter(_MetadataFormatterBase):
         Returns:
             Formatted line string including trailing delimiter.
         """
+        if self._plain_path_mode:
+            return self._format_plain_path(file_info)
+
         meta_parts = self._format_stat_parts(file_info, include_size=True)
         display_path = self._format_file_display_path(file_info)
         if not self.literal and meta_parts:
@@ -137,7 +172,8 @@ class TextFormatter(_MetadataFormatterBase):
             files: Iterable of classified file objects.
             stream: Target text stream.
         """
+        _configure_stream_surrogateescape(stream)
         for file_info in files:
-            write_stream_safe(stream, self.format_item(file_info))
+            _write_text_safe(stream, self.format_item(file_info))
 
         stream.flush()
