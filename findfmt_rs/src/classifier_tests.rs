@@ -157,6 +157,7 @@ fn identify_without_buffer_unreadable_file_and_exe_parity() -> Result<(), Box<dy
     );
     let exe = identify_tags_without_buffer(&plain, "notes.rs", true, true, true, &reg);
     assert!(exe.contains("file") && exe.contains("executable"));
+    assert!(identify_tags_without_buffer(&plain, "mystery", true, true, false, &reg).is_empty());
     assert!(
         identify_tags_without_buffer(&plain, "notes.rs", false, true, false, &reg).contains("rust")
     );
