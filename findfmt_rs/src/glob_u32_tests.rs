@@ -92,6 +92,14 @@ fn glob_spec_epsilon_convergence_and_path_segments() {
         path_to_u32_segments(Path::new("/root/item.rs"), Some(Path::new("/root/item.rs")));
     assert_eq!(dot_segs.len(), 0);
     assert!(fallback_name.is_some());
+
+    #[cfg(windows)]
+    {
+        let (drive_segs, _) = path_to_u32_segments(Path::new(r"C:\abs\leaf.py"), None);
+        assert_eq!(drive_segs.len(), 3);
+        let (unc_segs, _) = path_to_u32_segments(Path::new(r"\\server\share\leaf.py"), None);
+        assert_eq!(unc_segs.len(), 3);
+    }
 }
 
 #[test]
