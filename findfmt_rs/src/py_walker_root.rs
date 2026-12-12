@@ -92,6 +92,33 @@ fn resolve_global_gitignore_py(
     }
 }
 
+fn call_bool_probe(py: Python<'_>, obj: &Bound<'_, PyAny>, method: &str) -> PyResult<Option<bool>> {
+    match obj.call_method0(method) {
+        Ok(val) => Ok(Some(val.extract::<bool>().unwrap_or(false))),
+        Err(err)
+            if err.is_instance_of::<pyo3::exceptions::PyOSError>(py)
+                || err.is_instance_of::<pyo3::exceptions::PyRuntimeError>(py) =>
+        {
+            Ok(None)
+        }
+        Err(err) => Err(err),
+    }
+}
+
+fn probe_root_is_file_or_link(
+    py: Python<'_>,
+    res_obj: &Bound<'_, PyAny>,
+    follow_symlinks: bool,
+) -> PyResult<Option<bool>> {
+    let Some(is_reg) = call_bool_probe(py, res_obj, "is_file")? else {
+        return Ok(None);
+    };
+    if is_reg || follow_symlinks {
+        return Ok(Some(is_reg));
+    }
+    call_bool_probe(py, res_obj, "is_symlink")
+}
+
 /// Resolve a single Python root `Path` immediately prior to walking it (`engine.py` lazy parity).
 pub(crate) fn resolve_single_root_py<'py>(
     py: Python<'py>,
@@ -121,31 +148,34 @@ pub(crate) fn resolve_single_root_py<'py>(
     let (resolved_pb, prefix_pb) = match resolved_bound {
         Some(ref res_obj) => {
             let (rpb, _, _, _) = py_path_to_pathbuf(py, handles, res_obj)?;
-            let pfx = if relative_prefix {
-                let is_file = res_obj
-                    .call_method0("is_file")?
-                    .extract::<bool>()
-                    .unwrap_or(false)
-                    || (!follow_symlinks
-                        && res_obj
-                            .call_method0("is_symlink")?
-                            .extract::<bool>()
-                            .unwrap_or(false));
+            if relative_prefix {
+                let Some(is_file) = probe_root_is_file_or_link(py, res_obj, follow_symlinks)?
+                else {
+                    return Ok((
+                        RootTarget {
+                            resolved_root: None,
+                            prefix: None,
+                            global_gitignore: GlobalIgnoreResolution::Unresolved,
+                            initial_error: None,
+                        },
+                        root_py_err,
+                    ));
+                };
                 let pfx_arg = if is_file {
                     root_obj.getattr("parent")?
                 } else {
                     root_obj.clone()
                 };
                 let computed = handles.compute_relative_prefix.bind(py).call1((pfx_arg,))?;
-                if computed.is_none() {
+                let pfx = if computed.is_none() {
                     None
                 } else {
                     Some(py_path_to_pathbuf(py, handles, &computed)?.0)
-                }
+                };
+                (Some(rpb), pfx)
             } else {
-                None
-            };
-            (Some(rpb), pfx)
+                (Some(rpb), None)
+            }
         }
         None => (None, None),
     };

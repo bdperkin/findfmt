@@ -92,4 +92,32 @@ fn glob_spec_epsilon_convergence_and_path_segments() {
         path_to_u32_segments(Path::new("/root/item.rs"), Some(Path::new("/root/item.rs")));
     assert_eq!(dot_segs.len(), 0);
     assert!(fallback_name.is_some());
+
+    #[cfg(windows)]
+    {
+        let (drive_segs, _) = path_to_u32_segments(Path::new(r"C:\abs\leaf.py"), None);
+        assert_eq!(drive_segs.len(), 3);
+        let (unc_segs, _) = path_to_u32_segments(Path::new(r"\\server\share\leaf.py"), None);
+        assert_eq!(unc_segs.len(), 3);
+    }
+}
+
+#[test]
+fn star_and_doublestar_star_match_pathspec_embedded_newline_parity() {
+    let (star_only, _) = GlobSpecU32::from_lines_lenient(["*"], false);
+    let (dstar_star, _) = GlobSpecU32::from_lines_lenient(["**/*"], false);
+    let (anchored_star, _) = GlobSpecU32::from_lines_lenient(["/*"], false);
+
+    assert!(!star_only.matches_segments(&segs("\n"), false));
+    assert!(star_only.matches_segments(&segs("a\nb"), false));
+    assert!(!dstar_star.matches_segments(&segs("\n"), false));
+    assert!(dstar_star.matches_segments(&segs("a\nb"), false));
+    let nested_nl: Vec<Vec<u32>> = vec![
+        "a\n".chars().map(u32::from).collect(),
+        "b".chars().map(u32::from).collect(),
+    ];
+    assert!(star_only.matches_segments(&nested_nl, false));
+    assert!(dstar_star.matches_segments(&nested_nl, false));
+    assert!(anchored_star.matches_segments(&segs("\n"), false));
+    assert!(!anchored_star.matches_segments(&nested_nl, false));
 }

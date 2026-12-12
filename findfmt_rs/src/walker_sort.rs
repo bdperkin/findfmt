@@ -17,11 +17,7 @@ use crate::walker_types::{
 type MetricSortEntry = (Vec<u32>, (f64, f64, u64), ScannedEntry);
 
 fn stat_sort_metrics(entry: &ScannedEntry, follow_symlinks: bool) -> (f64, f64, u64) {
-    let is_sym = entry
-        .file_type
-        .as_ref()
-        .is_some_and(fs::FileType::is_symlink);
-    let meta_res = if is_sym && follow_symlinks {
+    let meta_res = if follow_symlinks {
         fs::metadata(&entry.path)
     } else {
         fs::symlink_metadata(&entry.path)
@@ -224,6 +220,11 @@ fn accumulate_sizes_with_visited(
                 }
             }
         }
+        curr_subdirs.sort_by(|a, b| {
+            let ak = surrogateescape_codepoints(a.file_name().unwrap_or_default(), false);
+            let bk = surrogateescape_codepoints(b.file_name().unwrap_or_default(), false);
+            ak.cmp(&bk)
+        });
         let push_subs: Vec<PathBuf> = curr_subdirs.iter().rev().cloned().collect();
         stack.push((curr_path, true, curr_files_size, curr_subdirs));
         for sub in push_subs {

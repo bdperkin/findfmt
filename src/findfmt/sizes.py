@@ -162,6 +162,7 @@ def _scan_dir_entries(
     except OSError:
         pass
 
+    subdirs.sort(key=lambda p: p.name)
     return files_size, subdirs
 
 

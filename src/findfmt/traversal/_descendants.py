@@ -10,7 +10,6 @@ from findfmt.classifiers.registry import has_python_only_classifiers
 from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.traversal._pruning import (
     _can_skip_entry_by_tags,
-    _check_visited_or_memo,
     _PruneFrame,
     _scan_sorted_entries,
     check_depth_limit,
@@ -140,44 +139,27 @@ def _make_memo_key(
     return dir_key
 
 
-def _step_prune_directory(target: PruneStepTarget, state: DescendantSearchState) -> bool:
-    """Inspect a single directory for matching files or push its subdirs onto stack."""
-    try:
-        st = target.directory.stat()
-        dir_key = (st.st_dev, st.st_ino)
-    except (OSError, RuntimeError):
-        return False
+def _mark_parent_incomplete(state: DescendantSearchState) -> None:
+    """Flag the active parent prune frame when a child subtree was skipped early."""
+    if state.frames:
+        state.frames[-1].had_incomplete_child = True
 
-    memo_key = _make_memo_key(dir_key, target, state)
-    cached, val = _check_visited_or_memo(dir_key, memo_key, state.active_visited, state.active_memo)
-    if cached:
-        return val
 
-    entries = _scan_sorted_entries(
-        target.directory,
-        state.active_memo,
-        memo_key,
-        on_error=state.on_error,
-    )
-    if entries is None:
-        return False
+def _push_prune_frame_or_finalize(
+    dir_key: tuple[int, int],
+    memo_key: tuple[int, int] | tuple[int, int, Path],
+    subdirs: list[Path],
+    target: PruneStepTarget,
+    state: DescendantSearchState,
+) -> None:
+    """Push a prune frame when descending, or record emptiness/incompleteness."""
+    if not subdirs:
+        state.active_memo[memo_key] = False
+        return
 
-    subdirs, found = inspect_entries_for_match(
-        entries,
-        target.specs,
-        inherited_match=target.inherited_match,
-        base_root=target.base_root,
-        state=state,
-    )
-    if found:
-        state.active_memo[memo_key] = True
-        return True
-
-    if not subdirs or not check_depth_limit(target.current_depth, state.config.max_depth):
-        if not subdirs:
-            state.active_memo[memo_key] = False
-
-        return False
+    if not check_depth_limit(target.current_depth, state.config.max_depth):
+        _mark_parent_incomplete(state)
+        return
 
     state.active_visited.add(dir_key)
     effective_root = target.base_root if target.base_root is not None else target.directory
@@ -192,6 +174,47 @@ def _step_prune_directory(target: PruneStepTarget, state: DescendantSearchState)
             effective_root=effective_root,
         ),
     )
+
+
+def _step_prune_directory(target: PruneStepTarget, state: DescendantSearchState) -> bool:
+    """Inspect a single directory for matching files or push its subdirs onto stack."""
+    try:
+        st = target.directory.stat()
+        dir_key = (st.st_dev, st.st_ino)
+    except (OSError, RuntimeError):
+        _mark_parent_incomplete(state)
+        return False
+
+    if dir_key in state.active_visited:
+        _mark_parent_incomplete(state)
+        return False
+
+    memo_key = _make_memo_key(dir_key, target, state)
+    if memo_key in state.active_memo:
+        return state.active_memo[memo_key]
+
+    entries = _scan_sorted_entries(
+        target.directory,
+        state.active_memo,
+        memo_key,
+        on_error=state.on_error,
+    )
+    if entries is None:
+        _mark_parent_incomplete(state)
+        return False
+
+    subdirs, found = inspect_entries_for_match(
+        entries,
+        target.specs,
+        inherited_match=target.inherited_match,
+        base_root=target.base_root,
+        state=state,
+    )
+    if found:
+        state.active_memo[memo_key] = True
+        return True
+
+    _push_prune_frame_or_finalize(dir_key, memo_key, subdirs, target, state)
     return False
 
 
@@ -235,7 +258,9 @@ def search_matching_descendants(target: PruneStepTarget, state: DescendantSearch
             if top.idx >= len(top.subdirs):
                 state.frames.pop()
                 state.active_visited.discard(top.dir_key)
-                if state.config.max_depth is None:
+                if top.had_incomplete_child:
+                    _mark_parent_incomplete(state)
+                elif state.config.max_depth is None:
                     state.active_memo[top.memo_key] = False
             elif _step_prune_subdir(top, state):
                 if state.config.max_depth is None:

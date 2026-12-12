@@ -89,6 +89,7 @@ class _PruneFrame:
         "depth",
         "dir_key",
         "effective_root",
+        "had_incomplete_child",
         "idx",
         "inherited_match",
         "memo_key",
@@ -115,6 +116,7 @@ class _PruneFrame:
         self.depth = depth
         self.inherited_match = inherited_match
         self.effective_root = effective_root
+        self.had_incomplete_child = False
 
 
 def check_file_limit(count: int, file_limit: int | None) -> bool:
@@ -181,22 +183,6 @@ def _can_skip_candidate_file(  # noqa: PLR0913 - wide CLI/config signature
         return True
 
     return _can_skip_entry_by_tags(entry, config, filename=path.name)
-
-
-def _check_visited_or_memo(
-    dir_key: tuple[int, int],
-    memo_key: tuple[int, int] | tuple[int, int, Path],
-    visited: set[tuple[int, int]],
-    memo: MutableMapping[Any, bool],
-) -> tuple[bool, bool]:
-    """Check if directory key is already visited or cached in memo."""
-    if dir_key in visited:
-        return True, False
-
-    if memo_key in memo:
-        return True, memo[memo_key]
-
-    return False, False
 
 
 def _scan_sorted_entries(

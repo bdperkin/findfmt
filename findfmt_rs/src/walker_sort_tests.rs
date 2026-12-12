@@ -105,5 +105,32 @@ fn walker_sort_unix_cycles_fifo_and_broken_symlink() -> Result<(), Box<dyn std::
     cfg.sort.sort_by = WalkSortKey::Size;
     let mut evs = Vec::new();
     assert!(collect_and_sort_entries(&tmp, &cfg, &mut evs).is_some());
+
+    // [N5] DT_UNKNOWN (file_type: None) symlink dereferences when follow_symlinks=true,
+    // and broken symlinks return (0.0, 0.0, 0) matching Python sorting.py.
+    let target = tmp.join("real_payload.txt");
+    fs::write(&target, b"0123456789abcdef")?;
+    let sym = tmp.join("dt_unknown_link.txt");
+    symlink(&target, &sym)?;
+    let (_, _, followed_size) = stat_sort_metrics(
+        &ScannedEntry {
+            path: sym.clone(),
+            file_name: OsString::from("dt_unknown_link.txt"),
+            file_type: None,
+        },
+        true,
+    );
+    assert_eq!(followed_size, 16);
+    assert_eq!(
+        stat_sort_metrics(
+            &ScannedEntry {
+                path: tmp.join("broken_sort.py"),
+                file_name: OsString::from("broken_sort.py"),
+                file_type: None,
+            },
+            true,
+        ),
+        (0.0, 0.0, 0),
+    );
     Ok(())
 }

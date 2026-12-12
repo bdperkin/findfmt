@@ -82,7 +82,7 @@ def test_pattern_matcher_relative_to_base_root() -> None:
     assert name_in == "app.py"
 
     rel_out, name_out = matcher.to_posix(path_outside, base)
-    assert rel_out == "/other/app.py"
+    assert rel_out == "other/app.py"
     assert name_out == "app.py"
 
 

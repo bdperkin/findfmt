@@ -235,6 +235,14 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
         ignore_types=config.ignore_types,
     )
     child_specs = load_child_specs(path, specs, sources=active_sources) if active_sources else specs
+    child_inherit = bool(
+        matcher
+        and matcher.should_inherit_match(
+            path,
+            base_root=base_root,
+            parent_inherited=inherited_match,
+        ),
+    )
     return not has_matching_descendants(
         path,
         config,
@@ -242,7 +250,7 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
         root_dev=root_dev,
         current_depth=current_depth + 1,
         matcher=matcher,
-        inherited_match=inherited_match,
+        inherited_match=child_inherit,
         base_root=base_root,
         memo=prune_memo,
         on_error=on_error,
