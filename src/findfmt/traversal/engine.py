@@ -11,6 +11,7 @@ from findfmt.classifiers.registry import ensure_classifier_chain_available
 from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.models import SortKey
 from findfmt.parsers import ingest_from_file
+from findfmt.parsers.engine import _use_online_classifier
 from findfmt.sizes import calculate_accumulated_sizes
 from findfmt.traversal._walk_loop import (
     WalkContext,
@@ -270,6 +271,19 @@ def _traverse_single_root(
     )
 
 
+def _iter_from_file_with_fallback_classifier(config: TraversalConfig) -> Iterator[FileInfo]:
+    """Advance ``ingest_from_file`` step-by-step while scoping the fallback classifier per step."""
+    listing_iter = iter(ingest_from_file(config))
+    while True:
+        with _use_online_classifier(classify_file):
+            try:
+                item = next(listing_iter)
+            except StopIteration:
+                return
+
+        yield item
+
+
 def find_files(
     config: TraversalConfig,
     *,
@@ -280,7 +294,7 @@ def find_files(
     check_file_limit(0, config.file_limit)
     ensure_classifier_chain_available(config.classifiers)
     if config.from_file is not None:
-        yield from ingest_from_file(config)
+        yield from _iter_from_file_with_fallback_classifier(config)
         return
 
     matcher = create_pattern_matcher(config)

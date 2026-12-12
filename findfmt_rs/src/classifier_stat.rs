@@ -104,18 +104,15 @@ pub(crate) fn read_regular_header_bounded(
     is_file: &mut bool,
     size_bytes: &mut u64,
     raw_stat: &mut Option<RawStat>,
-) -> Vec<u8> {
-    match read_header_nonblocking(path, max_bytes) {
-        Some(hdr) => {
-            if let Some(ref opened) = hdr.opened_meta
-                && !opened.file_type().is_file()
-            {
-                *is_file = false;
-                *size_bytes = opened.len();
-                *raw_stat = Some(RawStat::from_std_metadata(opened));
-            }
-            hdr.buffer
-        }
-        None => Vec::new(),
+) -> Option<Vec<u8>> {
+    let hdr = read_header_nonblocking(path, max_bytes)?;
+    if let Some(ref opened) = hdr.opened_meta
+        && !opened.file_type().is_file()
+    {
+        *is_file = false;
+        *size_bytes = opened.len();
+        *raw_stat = Some(RawStat::from_std_metadata(opened));
+        return None;
     }
+    Some(hdr.buffer)
 }

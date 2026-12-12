@@ -54,6 +54,7 @@ pub(crate) fn identify_tags_without_buffer(
     filename: &str,
     exists: bool,
     is_regular_or_symlink: bool,
+    is_executable: bool,
     registry: &TagRegistry,
 ) -> BTreeSet<String> {
     if !exists || !is_regular_or_symlink {
@@ -75,7 +76,16 @@ pub(crate) fn identify_tags_without_buffer(
             return BTreeSet::from(["socket".to_owned()]);
         }
     }
-    registry.tags_from_filename(filename)
+    let mut name_tags = registry.tags_from_filename(filename);
+    if lst.file_type().is_file() && (name_tags.contains("text") || name_tags.contains("binary")) {
+        name_tags.insert("file".to_owned());
+        name_tags.insert(if is_executable {
+            "executable".to_owned()
+        } else {
+            "non-executable".to_owned()
+        });
+    }
+    name_tags
 }
 
 pub(crate) enum HeaderCache {
@@ -129,7 +139,7 @@ impl ChainEntryState {
     ) {
         if matches!(self.header_cache, HeaderCache::Unloaded) {
             self.header_cache = if self.exists && self.is_file && self.follow_target(input) {
-                let buf = read_regular_header_bounded(
+                let maybe_buf = read_regular_header_bounded(
                     &input.path,
                     max_bytes,
                     &mut self.is_file,
@@ -145,7 +155,10 @@ impl ChainEntryState {
                         pathext_upper,
                     );
                 }
-                HeaderCache::Loaded(buf)
+                match maybe_buf {
+                    Some(buf) => HeaderCache::Loaded(buf),
+                    None => HeaderCache::Skipped,
+                }
             } else {
                 HeaderCache::Skipped
             };
@@ -254,6 +267,18 @@ pub(crate) fn mime_stage_outcome(
     (tags, None, Some(mt.to_owned()))
 }
 
+pub(crate) fn insert_extension_tags(tags: &mut BTreeSet<String>, ext: &str) {
+    let clean_ext = ext.trim().trim_start_matches('.').to_ascii_lowercase();
+    if !clean_ext.is_empty() {
+        if let Some((_, tail)) = clean_ext.rsplit_once('.')
+            && !tail.is_empty()
+        {
+            tags.insert(tail.to_owned());
+        }
+        tags.insert(clean_ext);
+    }
+}
+
 pub(crate) fn infer_stage_outcome(
     mt: &str,
     ext: &str,
@@ -269,10 +294,7 @@ pub(crate) fn infer_stage_outcome(
     } else {
         "binary".to_owned()
     });
-    let clean_ext = ext.trim().to_ascii_lowercase();
-    if !clean_ext.is_empty() {
-        tags.insert(clean_ext);
-    }
+    insert_extension_tags(&mut tags, ext);
     tags.insert(format!("mime:{lowered}"));
     tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
     (tags, None, Some(mt.to_owned()))

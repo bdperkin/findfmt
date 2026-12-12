@@ -59,7 +59,7 @@
 > under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
-> `#783`, `#898`, `#899`, and `#903`, and added `#903`-`#904` under `#781` in v1.5.3)
+> `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1014,6 +1014,8 @@ Note: Ordered chronologically by completion date.
   2026-12-11)
 - [x] **[#903](https://github.com/bdperkin/findfmt/issues/903)** - fix(parity): resolve traversal, prune,
   glob, ignore, and sorting parity divergences between findfmt_rs and \_fallback.py (Closed: 2026-12-11)
+- [x] **[#904](https://github.com/bdperkin/findfmt/issues/904)** - fix(parity): resolve classifier,
+  unreadable/TOCTOU, and online --from-file parity divergences (Closed: 2026-12-11)
 
 ______________________________________________________________________
 
@@ -1063,13 +1065,6 @@ when picking up work.
   **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
-
-- [ ] **[#904](https://github.com/bdperkin/findfmt/issues/904)** - fix(parity): resolve classifier,
-  unreadable/TOCTOU, and online --from-file parity divergences *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Aligns `chmod 000`/TOCTOU header
-  handling, `file_format` compound-extension tags, `UnsupportedClassifierError`, `magika` cache locking, and
-  online `--from-file` classifier dispatch across backends.
 
 - [ ] **[#786](https://github.com/bdperkin/findfmt/issues/786)** - sec(audit): perform comprehensive
   application, FFI, parser, formatter, and supply-chain security audit *(Epic:
@@ -1587,9 +1582,8 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 2)* -
-  [#784](https://github.com/bdperkin/findfmt/issues/784),
-  [#904](https://github.com/bdperkin/findfmt/issues/904)
+  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 1)* -
+  [#784](https://github.com/bdperkin/findfmt/issues/784)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
   \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 2)* -
   [#796](https://github.com/bdperkin/findfmt/issues/796),
@@ -1794,11 +1788,11 @@ pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
 `v1.5.2` (5), `v1.5.3` (6), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
-their final child issues (`130` open issues total; `0` unassigned).
+their final child issues (`129` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 6           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 5           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |

@@ -289,6 +289,15 @@ def _iter_fallback_with_hooks(
     yield from _replay_after_panic(config, on_error, remaining_skips, seen_errors)
 
 
+def _needs_python_ignore(config: TraversalConfig) -> bool:
+    """Return True when directory traversal requires Python-only ignore sources."""
+    return config.from_file is None and has_python_only_ignore_sources(
+        config.ignore_types,
+        config.ignore_files,
+        respect_gitignore=config.respect_gitignore,
+    )
+
+
 def find_files(
     config: TraversalConfig,
     *,
@@ -297,11 +306,7 @@ def find_files(
     """Discover and classify files via findfmt._rust_ext when available, falling back to pure Python."""
     ensure_classifier_chain_available(config.classifiers)
     rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
-    needs_python_ignore = has_python_only_ignore_sources(
-        config.ignore_types,
-        config.ignore_files,
-        respect_gitignore=config.respect_gitignore,
-    )
+    needs_python_ignore = _needs_python_ignore(config)
     rust_find: Callable[..., Iterable[FileInfo]] | None = (
         getattr(rust_ext, "find_files", None) if rust_ext is not None and not needs_python_ignore else None
     )

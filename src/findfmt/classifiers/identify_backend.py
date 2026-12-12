@@ -191,9 +191,15 @@ class InspectionState:
         ):
             return
 
+        if not stat.S_ISREG(opened_stat.st_mode):
+            self.buffer = None
+            self.header_max_bytes = limit
+            self.header_complete = True
+            return
+
         self.buffer = buf
         self.header_max_bytes = limit
-        if not stat.S_ISREG(opened_stat.st_mode) or len(buf) < limit:
+        if len(buf) < limit:
             self.header_complete = True
 
     def ensure_header(self, max_bytes: int = 2048) -> bytes:
