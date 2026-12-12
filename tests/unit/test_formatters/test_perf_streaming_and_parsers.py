@@ -309,19 +309,23 @@ def test_from_file_symlink_dotdot_and_short_batch_fallback(
     (dir_a / "file.txt").write_text("from a\n", encoding="utf-8")
     (dir_b / "file.txt").write_text("from b\n", encoding="utf-8")
     try:
-        (dir_a / "link").symlink_to(dir_c)
+        (dir_a / "link").symlink_to(dir_c, target_is_directory=True)
     except OSError:
         pytest.skip("symlinks unavailable")
+
+    expected_path = (tmp_path / "a/link/../file.txt").resolve()
+    if os.name == "posix":
+        assert expected_path == (dir_b / "file.txt").resolve()
 
     listing = tmp_path / "paths.txt"
     listing.write_text("a/link/../file.txt\n", encoding="utf-8")
     cfg = TraversalConfig(root_paths=(tmp_path,), from_file=str(listing))
     items = list(ingest_from_file(cfg))
     assert len(items) == 1
-    assert items[0].path == (dir_b / "file.txt").resolve()
+    assert items[0].path == expected_path
 
     # Short batch return triggers safe per-file fallback instead of zip ValueError
     monkeypatch.setattr(core, "classify_paths_batch", lambda *_a, **_kw: [])
     items_fallback = list(ingest_from_file(cfg))
     assert len(items_fallback) == 1
-    assert items_fallback[0].path == (dir_b / "file.txt").resolve()
+    assert items_fallback[0].path == expected_path
