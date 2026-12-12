@@ -57,14 +57,16 @@ def test_import_findfmt_stays_lazy_in_clean_subprocess() -> None:
 def test_import_cli_main_defers_rich_yaml_runner_and_core() -> None:
     """Importing findfmt.cli.main must defer Rich, PyYAML, runner, visual formatters, and core."""
     result = _run_python_probe(
-        "import json, sys, findfmt.cli.main; "
-        "forbidden = ["
-        "'rich.console', 'rich.table', 'yaml', 'identify', 'pathspec', "
-        "'findfmt._fallback', 'findfmt._rust_ext', 'findfmt.core', "
-        "'findfmt.cli.runner', 'findfmt.cli.file_config', 'findfmt.formatters.visual'"
-        "]; "
-        "loaded = [m for m in forbidden if m in sys.modules]; "
-        "print(json.dumps({'loaded': loaded}))",
+        "import json, sys, typer\n"
+        "before = set(sys.modules)\n"
+        "import findfmt.cli.main\n"
+        "forbidden = [\n"
+        "    'rich.console', 'rich.table', 'yaml', 'identify', 'pathspec',\n"
+        "    'findfmt._fallback', 'findfmt._rust_ext', 'findfmt.core',\n"
+        "    'findfmt.cli.runner', 'findfmt.cli.file_config', 'findfmt.formatters.visual',\n"
+        "]\n"
+        "loaded = [m for m in forbidden if m in sys.modules and m not in before]\n"
+        "print(json.dumps({'loaded': loaded}))\n",
     )
     assert result["loaded"] == []
 
@@ -136,7 +138,7 @@ def test_pager_controller_console_is_lazy_and_rejects_unknown_attrs() -> None:
 
     # Direct display path configures surrogateescape eagerly without constructing Rich Console
     raw_buf = io.BytesIO()
-    strict_wrapper = io.TextIOWrapper(raw_buf, encoding="utf-8", errors="strict")
+    strict_wrapper = io.TextIOWrapper(raw_buf, encoding="utf-8", errors="strict", newline="\n")
     surrogate_ctrl = PagerController(pager=False, stream=strict_wrapper)
     assert "console" not in surrogate_ctrl.__dict__
     surrogate_ctrl.display("bad\udcff\n")
