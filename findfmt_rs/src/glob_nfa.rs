@@ -242,6 +242,12 @@ pub(crate) fn compile_gitignore_rule(raw_line: &str) -> Result<Option<CompiledRu
         };
         return Ok(Some(CompiledRuleU32 { negated, kind }));
     }
+    if segs.len() == 2 && segs[0] == "**" && segs[1] == "*" {
+        return Ok(Some(CompiledRuleU32 {
+            negated,
+            kind: RuleKind::AnyDot,
+        }));
+    }
     if segs.len() == 3 && segs[0] == "**" && segs[1] == "*" && segs[2] == "**" {
         return Ok(Some(CompiledRuleU32 {
             negated,

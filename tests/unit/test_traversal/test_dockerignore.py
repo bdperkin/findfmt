@@ -25,9 +25,9 @@ from findfmt.traversal._dockerignore import (
     compile_dockerignore_lines,
     load_dockerignore_file,
 )
-from findfmt.traversal._glob_rules import (
-    _compile_char_class,
-    _compile_segment_regex,
+from findfmt.traversal._glob_nfa import (
+    _compile_segment_exact,
+    _parse_char_class,
     _read_class_char,
 )
 from findfmt.traversal._ignore_loader import load_source_spec
@@ -112,14 +112,20 @@ def test_dockerignore_go_filepath_match_syntax_and_edges() -> None:
     assert _read_class_char("a", 1) is None
     assert _read_class_char("a]", 1) is None
     assert _read_class_char("a\\", 1) is None
-    assert _compile_char_class("[a-\\]", 0) is None
-    assert _compile_segment_regex("abc\\") is None
+    assert _parse_char_class("[a-\\]", 0) is None
+    assert _compile_segment_exact("abc\\") is None
 
-    # Leading ** inside segment (empty prefix before **) and ** inside [...] char class
+    # Leading ** inside segment and ** inside [...] char class
     edge_matcher = compile_dockerignore_lines(["*", "!**tail/keep.txt", "![a**b]/keep.txt"])
     assert edge_matcher is not None
     assert edge_matcher.check_path("anytail", is_dir=True) is False
     assert edge_matcher.check_path("a", is_dir=True) is False
+
+    # Escaped-star followed by wildcard before / falls back cleanly when prefix fails to compile
+    esc_star_matcher = compile_dockerignore_lines([r"a\**/file.txt"])
+    assert esc_star_matcher is not None
+    assert esc_star_matcher.check_path("a*x/file.txt", is_dir=False) is True
+    assert esc_star_matcher.check_path("ax/file.txt", is_dir=False) is None
 
     # Comment-only / empty inputs return None
     assert compile_dockerignore_lines(["# comment only\n", "  \n"]) is None

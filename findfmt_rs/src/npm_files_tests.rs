@@ -149,6 +149,25 @@ fn package_json_empty_files_main_escape_and_descendant_reinclude() {
         esc_inside_brace.check_scoped(&root.join("c.js"), false),
         Some(false)
     );
+
+    // [N4] Duplicate "bin" keys use last-key-wins overwrite (string or non-string)
+    let dup_bin = PackageJsonFilesMatcher::from_text(
+        root,
+        r#"{"files": [], "bin": {"cli": "bin/old.js", "cli": "bin/new.js", "drop": "bin/x.js", "drop": 123}}"#,
+    )
+    .expect_npm();
+    assert_eq!(
+        dup_bin.check_scoped(&root.join("bin/old.js"), false),
+        Some(true)
+    );
+    assert_eq!(
+        dup_bin.check_scoped(&root.join("bin/new.js"), false),
+        Some(false)
+    );
+    assert_eq!(
+        dup_bin.check_scoped(&root.join("bin/x.js"), false),
+        Some(true)
+    );
 }
 
 #[test]

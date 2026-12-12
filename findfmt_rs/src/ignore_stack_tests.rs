@@ -196,6 +196,13 @@ fn global_fallbacks_and_nested_git_exclude() -> Result<(), Box<dyn std::error::E
         find_git_config_excludes_with_xdg(&base, Some(&home), Some(xdg_dir.as_os_str())),
         Some(base.join("rel.ign"))
     );
+    fs::write(base.join("home.ign"), "*.home\n")?;
+    fs::write(home.join(".gitconfig"), "[core]\nexcludesfile = home.ign\n")?;
+    assert_eq!(
+        find_git_config_excludes_with_xdg(&base, Some(&home), Some(xdg_dir.as_os_str())),
+        Some(base.join("home.ign"))
+    );
+    fs::remove_file(home.join(".gitconfig"))?;
     let _ = prev_xdg;
 
     let nested = base.join("subrepo");

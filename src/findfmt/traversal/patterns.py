@@ -67,7 +67,7 @@ def _find_invalid_gitignore_line(lines: list[str]) -> str:
     for line in lines[:-1]:
         try:
             pathspec.PathSpec.from_lines("gitignore", [line])
-        except ValueError:
+        except (ValueError, re.error):
             return line
 
     return lines[-1]
@@ -91,7 +91,7 @@ def compile_pattern_spec(
 
     try:
         spec = pathspec.PathSpec.from_lines("gitignore", lines)
-    except ValueError as err:
+    except (ValueError, re.error) as err:
         raise make_invalid_pattern_error(_find_invalid_gitignore_line(lines)) from err
 
     if ignore_case:
@@ -136,7 +136,7 @@ class PatternMatcher:
             with contextlib.suppress(ValueError):
                 p = p.relative_to(base_root)
 
-        return p.as_posix(), p.name
+        return p.as_posix().lstrip("/"), p.name
 
     def should_exclude(
         self,

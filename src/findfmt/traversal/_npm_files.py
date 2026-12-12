@@ -25,6 +25,45 @@ __all__ = [
 ]
 
 _MAX_BRACE_EXPANSIONS = 64
+_MAX_JSON_DEPTH = 64
+
+
+class _JsonObjectPairs:
+    """Preserves raw JSON object member pairs so depth checks inspect duplicate keys."""
+
+    __slots__ = ("pairs",)
+
+    def __init__(self, pairs: list[tuple[str, object]]) -> None:
+        self.pairs = pairs
+
+
+def _reject_json_constant(token: str) -> None:
+    """Reject non-standard JSON constants (NaN, Infinity, -Infinity) for RFC 8259 parity."""
+    msg = f"Invalid RFC 8259 JSON constant: {token}"
+    raise ValueError(msg)
+
+
+def _ignore_json_int(_raw: str) -> int:
+    """Return a sentinel int without converting arbitrary-length digits (RFC 8259 parity)."""
+    return 0
+
+
+def _exceeds_json_depth(root: object, max_depth: int = _MAX_JSON_DEPTH) -> bool:
+    """Return True if any nested JSON container or value exceeds ``max_depth``."""
+    stack: list[tuple[object, int]] = [(root, 0)]
+    while stack:
+        current, depth = stack.pop()
+        if depth > max_depth:
+            return True
+
+        if isinstance(current, _JsonObjectPairs):
+            next_depth = depth + 1
+            stack.extend((val, next_depth) for _, val in current.pairs)
+        elif isinstance(current, list):
+            next_depth = depth + 1
+            stack.extend((item, next_depth) for item in current)
+
+    return False
 
 
 def _is_always_included_root_file(filename: str) -> bool:
@@ -247,20 +286,28 @@ def load_package_json_files_spec(
             return None
 
         raw_text = pkg_file.read_text(encoding="utf-8")
-        data = json.loads(raw_text)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        data = json.loads(
+            raw_text,
+            parse_constant=_reject_json_constant,
+            parse_int=_ignore_json_int,
+            object_pairs_hook=_JsonObjectPairs,
+        )
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
         return None
 
-    if not isinstance(data, dict):
+    if not isinstance(data, _JsonObjectPairs) or _exceeds_json_depth(data):
         return None
 
-    files_field = data.get("files")
+    root_map = dict(data.pairs)
+    files_field = root_map.get("files")
     if not isinstance(files_field, list):
         return None
 
+    bin_raw = root_map.get("bin")
+    bin_field: object = dict(bin_raw.pairs) if isinstance(bin_raw, _JsonObjectPairs) else bin_raw
     return compile_package_json_files(
         files_field,
-        main=data.get("main"),
-        bin_field=data.get("bin"),
+        main=root_map.get("main"),
+        bin_field=bin_field,
         source_name=source_name,
     )

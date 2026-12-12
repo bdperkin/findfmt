@@ -1,5 +1,7 @@
 //! Minimal strict RFC 8259 JSON parser for `package.json` `files` and `main` fields (#111).
 
+use std::collections::HashMap;
+
 use crate::npm_json_str::parse_json_string;
 
 const MAX_JSON_DEPTH: usize = 64;
@@ -165,7 +167,7 @@ impl<'a> JsonScanner<'a> {
             if self.peek() == Some(b'"') {
                 entries.push(self.parse_string()?);
             } else {
-                self.skip_value(1)?;
+                self.skip_value(2)?;
             }
             self.skip_ws();
             match self.peek()? {
@@ -182,19 +184,20 @@ impl<'a> JsonScanner<'a> {
     fn parse_bin_object(&mut self) -> Option<Vec<String>> {
         self.take_byte(b'{')?;
         self.skip_ws();
-        let mut targets = Vec::new();
+        let mut entries: HashMap<String, Option<String>> = HashMap::new();
         if self.peek() == Some(b'}') {
             self.pos += 1;
-            return Some(targets);
+            return Some(Vec::new());
         }
         loop {
-            let _ = self.parse_string()?;
+            let key = self.parse_string()?;
             self.skip_ws();
             self.take_byte(b':')?;
             self.skip_ws();
             if self.peek() == Some(b'"') {
-                targets.push(self.parse_string()?);
+                entries.insert(key, Some(self.parse_string()?));
             } else {
+                entries.insert(key, None);
                 self.skip_value(2)?;
             }
             self.skip_ws();
@@ -205,7 +208,7 @@ impl<'a> JsonScanner<'a> {
                 }
                 b'}' => {
                     self.pos += 1;
-                    return Some(targets);
+                    return Some(entries.into_values().flatten().collect());
                 }
                 _ => return None,
             }

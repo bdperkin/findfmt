@@ -124,14 +124,16 @@ pub(crate) fn find_git_config_excludes_with_xdg(
     });
     let val = repo_val
         .or_else(|| {
-            let xdg = xdg_override.filter(|v| !v.is_empty())?;
-            parse_core_excludes_from_ini(&PathBuf::from(xdg).join("git").join("config"))
+            let home = home_dir?;
+            parse_core_excludes_from_ini(&home.join(".gitconfig"))
         })
         .or_else(|| {
-            let home = home_dir?;
-            parse_core_excludes_from_ini(&home.join(".gitconfig")).or_else(|| {
+            if let Some(xdg) = xdg_override.filter(|v| !v.is_empty()) {
+                parse_core_excludes_from_ini(&PathBuf::from(xdg).join("git").join("config"))
+            } else {
+                let home = home_dir?;
                 parse_core_excludes_from_ini(&home.join(".config").join("git").join("config"))
-            })
+            }
         })?;
     let mut configured = expand_tilde(&val, home_dir);
     if !configured.is_absolute() {
