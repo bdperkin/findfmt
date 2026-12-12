@@ -33,7 +33,7 @@ from findfmt.ignore_registry import normalize_ignore_files
 from findfmt.models import TraversalConfig
 
 if TYPE_CHECKING:
-    from findfmt.formatters import OutputFormat
+    from findfmt.formatters.base import OutputFormat
 
 __all__ = [
     "build_traversal_config",

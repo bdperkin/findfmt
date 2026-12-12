@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 from typing import TYPE_CHECKING, Any, TextIO
 
@@ -24,15 +25,6 @@ from findfmt.cli._pager_helpers import (
     resolve_color_flag,
     resolve_pager_flag,
 )
-from findfmt.cli.diagnostics import show_config_callback
-from findfmt.cli.env_config import _canonical_target_key
-from findfmt.cli.file_config import (
-    extract_config_args,
-    get_active_config_data,
-    get_active_config_sources,
-    reset_active_config,
-    resolve_and_load_config,
-)
 from findfmt.cli.signals import (
     handle_broken_pipe,
     install_signal_handlers,
@@ -40,7 +32,6 @@ from findfmt.cli.signals import (
     trap_cli_signals,
 )
 from findfmt.cli.terminal import PagerController
-from findfmt.i18n import set_locale
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -63,6 +54,29 @@ _INTERNAL_REEXPORTS = (
     _is_utf8,
 )
 _HELP_BYPASS_FLAGS: frozenset[str] = frozenset({"--help", "--help-all", "--generate-config"})
+_PLAIN_VERSION_FLAGS: frozenset[str] = frozenset({"--version", "-v", "-V"})
+_PLAIN_VERSION_DISQUALIFIERS: frozenset[str] = frozenset(
+    {
+        "--config",
+        "--diagnostics",
+        "--generate-config",
+        "--help",
+        "--help-all",
+        "--known-tags",
+        "--lang",
+        "--locale",
+        "--show-config",
+        "--verbose",
+    },
+)
+
+
+def _is_plain_version_request(args: Sequence[str]) -> bool:
+    """Return True when args request plain version output without diagnostics or config."""
+    return _has_option(args, _PLAIN_VERSION_FLAGS) and not _has_option(
+        args,
+        _PLAIN_VERSION_DISQUALIFIERS,
+    )
 
 
 def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
@@ -102,15 +116,28 @@ def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
 
 def _load_context_config(args: list[str]) -> tuple[Path | None, dict[str, Any]]:
     """Resolve configuration defaults for ``FindfmtCommand.make_context``."""
-    config_path, no_config, _ = extract_config_args(args)
+    file_config = importlib.import_module("findfmt.cli.file_config")
+    config_path, no_config, _ = file_config.extract_config_args(args)
     if not _has_option(args, _HELP_BYPASS_FLAGS):
-        return resolve_and_load_config(explicit_path=config_path, no_config=no_config)
+        return file_config.resolve_and_load_config(explicit_path=config_path, no_config=no_config)
 
     try:
-        return resolve_and_load_config(explicit_path=config_path, no_config=no_config)
+        return file_config.resolve_and_load_config(explicit_path=config_path, no_config=no_config)
     except typer.Exit:
-        reset_active_config()
+        file_config.reset_active_config()
         return None, {}
+
+
+def _merge_wrapper_defaults(
+    defaults: dict[str, Any],
+    existing_defaults: object,
+    active_sources: dict[str, str],
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Combine config defaults with wrapper defaults while letting env overrides win."""
+    env_targets = importlib.import_module("findfmt.cli.env_config").resolve_env_target_keys(active_sources)
+    wrapper_defaults = dict(existing_defaults) if isinstance(existing_defaults, dict) else {}
+    effective_wrapper_defaults = {key: val for key, val in wrapper_defaults.items() if key not in env_targets}
+    return {**defaults, **effective_wrapper_defaults}, wrapper_defaults, effective_wrapper_defaults
 
 
 class FindfmtCommand(typer.core.TyperCommand):
@@ -137,21 +164,19 @@ class FindfmtCommand(typer.core.TyperCommand):
         Returns:
             Configured Click Context instance.
         """
-        set_locale()
-        path, defaults = _load_context_config(args)
+        if _is_plain_version_request(args):
+            extra["obj"] = {"argv": list(args)}
+            return super().make_context(info_name, args, parent=parent, **extra)
 
-        active_sources = get_active_config_sources()
-        env_targets = {
-            _canonical_target_key(raw_key)
-            for raw_key, source_label in active_sources.items()
-            if source_label == "env"
-        }
-        existing_defaults = extra.get("default_map")
-        wrapper_defaults = dict(existing_defaults) if isinstance(existing_defaults, dict) else {}
-        effective_wrapper_defaults = {
-            key: val for key, val in wrapper_defaults.items() if key not in env_targets
-        }
-        merged_defaults = {**defaults, **effective_wrapper_defaults}
+        importlib.import_module("findfmt.i18n").set_locale()
+        path, defaults = _load_context_config(args)
+        file_config = importlib.import_module("findfmt.cli.file_config")
+        active_sources = file_config.get_active_config_sources()
+        merged_defaults, wrapper_defaults, effective_wrapper_defaults = _merge_wrapper_defaults(
+            defaults,
+            extra.get("default_map"),
+            active_sources,
+        )
 
         extra["obj"] = {"argv": list(args)}
         extra["default_map"] = merged_defaults
@@ -162,11 +187,11 @@ class FindfmtCommand(typer.core.TyperCommand):
                 ctx.set_parameter_source(key, type(source)["DEFAULT"])
 
         ctx.meta["findfmt_config_path"] = path
-        ctx.meta["findfmt_config_data"] = get_active_config_data()
+        ctx.meta["findfmt_config_data"] = file_config.get_active_config_data()
         ctx.meta["findfmt_config_sources"] = active_sources
         ctx.meta["findfmt_wrapper_defaults"] = wrapper_defaults
         if ctx.params.get("show_config"):
-            show_config_callback(ctx=ctx, value=True)
+            importlib.import_module("findfmt.cli.diagnostics").show_config_callback(ctx=ctx, value=True)
 
         return ctx
 

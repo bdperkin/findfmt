@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
 import sys
 from typing import TYPE_CHECKING
-
-from findfmt.cli.signals import is_broken_pipe_wrapper
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
@@ -229,8 +228,17 @@ def extract_config_args(
     return config_path, no_config, show_config
 
 
+_STRICT_VERSION_FLAGS: frozenset[str] = frozenset({"--version", "-v", "-V"})
+
+
+def _is_strict_plain_version_argv(args: Sequence[str]) -> bool:
+    """Return True when every CLI argument is a plain version flag (no other flags or args)."""
+    return bool(args) and all(arg in _STRICT_VERSION_FLAGS for arg in args)
+
+
 def _handle_system_exit(exc: SystemExit) -> int:
     """Map SystemExit to an integer exit status code."""
+    is_broken_pipe_wrapper = importlib.import_module("findfmt.cli.signals").is_broken_pipe_wrapper
     if exc.code == 1 and (is_broken_pipe_wrapper(sys.stdout) or is_broken_pipe_wrapper(sys.stderr)):
         return 0
 

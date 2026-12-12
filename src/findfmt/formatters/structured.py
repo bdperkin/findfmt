@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 from typing import TYPE_CHECKING, Any, TextIO
@@ -10,8 +11,6 @@ if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override
-
-import yaml
 
 from findfmt.formatters.base import Formatter, write_stream_safe
 
@@ -162,9 +161,10 @@ class YamlFormatter(Formatter):
         Returns:
             YAML document string ending with a newline.
         """
+        yaml_mod = importlib.import_module("yaml")
         records = [f.to_dict(absolute=self.absolute) for f in files]
         return str(
-            yaml.safe_dump(
+            yaml_mod.safe_dump(
                 records,
                 sort_keys=False,
                 indent=self.indent,

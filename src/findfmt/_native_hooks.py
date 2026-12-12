@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, cast
 
 from findfmt.classifiers.infer_backend import ACTIVE_RUST_INFER
@@ -27,10 +29,21 @@ if TYPE_CHECKING:
     from collections import Counter
     from collections.abc import Callable, Generator, Sequence
     from pathlib import Path
+    from types import ModuleType
 
-    from findfmt.models import FileInfo
+    from findfmt.models import FileInfo, TraversalConfig
 
     ErrorKey = tuple[int | None, str | None]
+
+    BatchClassifyHook = Callable[
+        [
+            Sequence[tuple[Path, os.DirEntry[str] | None, int | None]],
+            TraversalConfig,
+            Path,
+            Path | None,
+        ],
+        list[FileInfo] | None,
+    ]
 
     NativeHooks = tuple[
         Callable[[str], str | None] | None,
@@ -43,7 +56,13 @@ if TYPE_CHECKING:
         Callable[[Path | str], MagikaTuple | None] | None,
     ]
 
+ACTIVE_RUST_BATCH_HOOKS: ContextVar[tuple[Callable[..., FileInfo], BatchClassifyHook] | None] = ContextVar(
+    "ACTIVE_RUST_BATCH_HOOKS",
+    default=None,
+)
+
 __all__ = [
+    "ACTIVE_RUST_BATCH_HOOKS",
     "chain_needs_puremagic_fallback",
     "invoke_with_scoped_hooks",
     "is_rust_panic",
@@ -52,6 +71,20 @@ __all__ = [
     "resolve_native_hooks",
     "scoped_rust_hooks",
 ]
+
+
+_DISABLE_ENV_VAR = "FINDFMT_NO_EXTENSIONS"
+_TRUTHY_ENV_VALUES: frozenset[str] = frozenset({"1", "true", "yes", "on"})
+
+
+def _are_extensions_disabled() -> bool:
+    """Return True when native extensions are disabled via FINDFMT_NO_EXTENSIONS."""
+    return os.environ.get(_DISABLE_ENV_VAR, "").strip().lower() in _TRUTHY_ENV_VALUES
+
+
+def _get_fallback() -> ModuleType:
+    """Lazily import the pure-Python fallback module on demand."""
+    return importlib.import_module("findfmt._fallback")
 
 
 def is_rust_panic(exc: BaseException) -> bool:

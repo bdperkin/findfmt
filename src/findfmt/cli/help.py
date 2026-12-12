@@ -6,9 +6,7 @@ import importlib
 from typing import TYPE_CHECKING
 
 import typer
-from typer.main import get_command
 
-from findfmt.classifier import get_known_tags
 from findfmt.cli._help_text import (
     _DEFAULT_PANEL,
     _MANUAL_FOOTER,
@@ -98,7 +96,6 @@ from findfmt.cli._help_text import (
     HELP_XML,
 )
 from findfmt.cli.diagnostics import get_version
-from findfmt.cli.pager import display_with_pager
 from findfmt.i18n import _
 
 if TYPE_CHECKING:
@@ -237,6 +234,7 @@ def get_help_all() -> str:
         Formatted multi-line manual text string ending in a newline.
     """
     app = importlib.import_module("findfmt.cli.main").app
+    get_command = importlib.import_module("typer.main").get_command
     command = get_command(app)
     ctx = command.context_class(command)
     groups: dict[str, list[str]] = {panel: [] for panel in _PANEL_ORDER}
@@ -274,6 +272,7 @@ def help_all_callback(
         ctx = None
 
     if value:
+        display_with_pager = importlib.import_module("findfmt.cli.pager").display_with_pager
         display_with_pager(get_help_all(), ctx=ctx)
         raise typer.Exit(code=0)
 
@@ -296,6 +295,8 @@ def known_tags_callback(
         ctx = None
 
     if value:
+        get_known_tags = importlib.import_module("findfmt.classifier").get_known_tags
+        display_with_pager = importlib.import_module("findfmt.cli.pager").display_with_pager
         content = "".join(f"{tag}\n" for tag in sorted(get_known_tags()))
         display_with_pager(content, ctx=ctx)
         raise typer.Exit(code=0)

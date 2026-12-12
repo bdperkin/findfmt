@@ -274,3 +274,12 @@ def collect_context_config_overrides(
             )
 
     return data, sources
+
+
+def resolve_env_target_keys(active_sources: Mapping[str, str]) -> set[str]:
+    """Return canonical CLI parameter keys sourced from environment variables."""
+    return {
+        _canonical_target_key(raw_key)
+        for raw_key, source_label in active_sources.items()
+        if source_label == "env"
+    }

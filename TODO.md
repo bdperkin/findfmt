@@ -60,7 +60,7 @@
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
-> closed `#784` and added `#910`-`#912` under `#781` in v1.5.3)
+> closed `#784`, added `#910`-`#912`, and closed `#910` under `#781` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1022,6 +1022,8 @@ Note: Ordered chronologically by completion date.
   [#910](https://github.com/bdperkin/findfmt/issues/910),
   [#911](https://github.com/bdperkin/findfmt/issues/911),
   [#912](https://github.com/bdperkin/findfmt/issues/912))
+- [x] **[#910](https://github.com/bdperkin/findfmt/issues/910)** - perf(cli): optimize CLI cold-start latency
+  via PEP 562 lazy imports and --version fast-path (Closed: 2026-12-12)
 
 ______________________________________________________________________
 
@@ -1071,13 +1073,6 @@ when picking up work.
   **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
-
-- [ ] **[#910](https://github.com/bdperkin/findfmt/issues/910)** - perf(cli): optimize CLI cold-start latency
-  via PEP 562 lazy imports and --version fast-path *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Cuts `import findfmt` (~121 ms) and
-  `findfmt --version` (~292 ms) latency via PEP 562 lazy package exports, deferred heavy CLI/formatter
-  imports, single-parse `pyproject.toml`, and a `--version` fast-path.
 
 - [ ] **[#912](https://github.com/bdperkin/findfmt/issues/912)** - perf(format): eliminate per-line
   reconfigure flushes, optimize sanitizers/streaming, and fix --from-file O(N²) sorting *(Epic:
@@ -1602,8 +1597,7 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 3)* -
-  [#910](https://github.com/bdperkin/findfmt/issues/910),
+  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 2)* -
   [#911](https://github.com/bdperkin/findfmt/issues/911),
   [#912](https://github.com/bdperkin/findfmt/issues/912)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
@@ -1810,11 +1804,11 @@ pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
 `v1.5.2` (5), `v1.5.3` (6), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
-their final child issues (`131` open issues total; `0` unassigned).
+their final child issues (`130` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 7           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 6           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |

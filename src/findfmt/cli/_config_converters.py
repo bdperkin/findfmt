@@ -8,7 +8,7 @@ import typer
 
 from findfmt.classifiers.registry import normalize_classifier_chain
 from findfmt.exceptions import UnsupportedClassifierError, UnsupportedIgnoreSourceError
-from findfmt.formatters import OutputFormat
+from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
 from findfmt.ignore_registry import normalize_ignore_types
 

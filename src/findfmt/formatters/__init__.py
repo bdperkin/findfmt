@@ -2,51 +2,71 @@
 
 from __future__ import annotations
 
+import importlib
 from typing import TYPE_CHECKING
 
-from findfmt.exceptions import UnsupportedBoxStyleError
-from findfmt.formatters._factory import (
-    create_delimited_formatter,
-    create_document_formatter,
-    create_markup_formatter,
-    create_structured_formatter,
-    create_text_formatter,
-)
 from findfmt.formatters._factory_kwargs import (
     extract_visual_kwargs,
     normalize_format_name,
 )
 from findfmt.formatters.base import (
-    TABLE_FIELD_NAMES,
-    Formatter,
     OutputFormat,
     UnsupportedFormatError,
-    write_stream_safe,
 )
-from findfmt.formatters.delimited import (
-    FORMULA_TRIGGER_CHARS,
-    CsvFormatter,
-    CsvTableFormatter,
-    TsvFormatter,
-    sanitize_csv_cell,
-)
-from findfmt.formatters.html_formatter import HtmlFormatter
-from findfmt.formatters.markup import (
-    MarkdownFormatter,
-    RstFormatter,
-    UnsupportedTableStyleError,
-)
-from findfmt.formatters.structured import (
-    IpynbFormatter,
-    JsonFormatter,
-    JsonlFormatter,
-    YamlFormatter,
-)
-from findfmt.formatters.text import TextFormatter
-from findfmt.formatters.xml_formatter import XmlFormatter
 
 if TYPE_CHECKING:
+    from findfmt.exceptions import UnsupportedBoxStyleError
+    from findfmt.formatters.base import (
+        TABLE_FIELD_NAMES,
+        Formatter,
+        write_stream_safe,
+    )
+    from findfmt.formatters.delimited import (
+        FORMULA_TRIGGER_CHARS,
+        CsvFormatter,
+        CsvTableFormatter,
+        TsvFormatter,
+        sanitize_csv_cell,
+    )
+    from findfmt.formatters.html_formatter import HtmlFormatter
+    from findfmt.formatters.markup import (
+        MarkdownFormatter,
+        RstFormatter,
+        UnsupportedTableStyleError,
+    )
+    from findfmt.formatters.structured import (
+        IpynbFormatter,
+        JsonFormatter,
+        JsonlFormatter,
+        YamlFormatter,
+    )
+    from findfmt.formatters.text import TextFormatter
     from findfmt.formatters.visual import RichTableFormatter, RichTreeFormatter
+    from findfmt.formatters.xml_formatter import XmlFormatter
+
+_LAZY_ATTRS: dict[str, str] = {
+    "CsvFormatter": "findfmt.formatters.delimited",
+    "CsvTableFormatter": "findfmt.formatters.delimited",
+    "FORMULA_TRIGGER_CHARS": "findfmt.formatters.delimited",
+    "Formatter": "findfmt.formatters.base",
+    "HtmlFormatter": "findfmt.formatters.html_formatter",
+    "IpynbFormatter": "findfmt.formatters.structured",
+    "JsonFormatter": "findfmt.formatters.structured",
+    "JsonlFormatter": "findfmt.formatters.structured",
+    "MarkdownFormatter": "findfmt.formatters.markup",
+    "RichTableFormatter": "findfmt.formatters.visual",
+    "RichTreeFormatter": "findfmt.formatters.visual",
+    "RstFormatter": "findfmt.formatters.markup",
+    "TABLE_FIELD_NAMES": "findfmt.formatters.base",
+    "TextFormatter": "findfmt.formatters.text",
+    "TsvFormatter": "findfmt.formatters.delimited",
+    "UnsupportedBoxStyleError": "findfmt.exceptions",
+    "UnsupportedTableStyleError": "findfmt.formatters.markup",
+    "XmlFormatter": "findfmt.formatters.xml_formatter",
+    "YamlFormatter": "findfmt.formatters.structured",
+    "sanitize_csv_cell": "findfmt.formatters.delimited",
+    "write_stream_safe": "findfmt.formatters.base",
+}
 
 __all__ = [
     "FORMULA_TRIGGER_CHARS",
@@ -143,8 +163,10 @@ def get_formatter(
     if delimiter is not None:
         kwargs["delimiter"] = delimiter
 
+    factory = importlib.import_module("findfmt.formatters._factory")
+
     if fmt_str == OutputFormat.TEXT.value:
-        return create_text_formatter(
+        return factory.create_text_formatter(
             absolute=absolute,
             show_tags=show_tags,
             delimiter=delimiter,
@@ -156,7 +178,7 @@ def get_formatter(
         return visual
 
     record_delim = delimiter if delimiter is not None else "\n"
-    delimited = create_delimited_formatter(
+    delimited = factory.create_delimited_formatter(
         fmt_str,
         absolute=absolute,
         record_delimiter=record_delim,
@@ -165,15 +187,15 @@ def get_formatter(
     if delimited is not None:
         return delimited
 
-    markup = create_markup_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
+    markup = factory.create_markup_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
     if markup is not None:
         return markup
 
-    structured = create_structured_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
+    structured = factory.create_structured_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
     if structured is not None:
         return structured
 
-    document = create_document_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
+    document = factory.create_document_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
     if document is not None:
         return document
 
@@ -181,17 +203,18 @@ def get_formatter(
     raise UnsupportedFormatError(str(format_type), valid_formats)
 
 
-def __getattr__(name: str) -> type[Formatter]:
-    """Lazily resolve Rich visual formatters on module attribute access."""
-    if name == "RichTableFormatter":
-        from findfmt.formatters.visual import RichTableFormatter
-
-        return RichTableFormatter
-
-    if name == "RichTreeFormatter":
-        from findfmt.formatters.visual import RichTreeFormatter
-
-        return RichTreeFormatter
+def __getattr__(name: str) -> object:
+    """Lazily resolve formatter classes and helpers on module attribute access."""
+    mod_name = _LAZY_ATTRS.get(name)
+    if mod_name is not None:
+        value = getattr(importlib.import_module(mod_name), name)
+        globals()[name] = value
+        return value
 
     msg = f"module {__name__!r} has no attribute {name!r}"
     raise AttributeError(msg)
+
+
+def __dir__() -> list[str]:
+    """Return module attributes including lazily exported formatter symbols."""
+    return sorted({*globals(), *__all__})

@@ -13,7 +13,7 @@ from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_su
 from findfmt.cli.signals import trap_cli_signals
 from findfmt.cli.terminal import PagerController, _reconfigure_cp437, is_color_enabled
 from findfmt.exceptions import FindFmtError
-from findfmt.formatters import OutputFormat
+from findfmt.formatters.base import OutputFormat
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable

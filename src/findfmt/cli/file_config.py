@@ -121,30 +121,60 @@ def _project_search_dirs(start_dir: Path) -> list[Path]:
     return [start_dir]
 
 
-def _pyproject_has_findfmt_section(path: Path) -> bool:
-    """Return True if pyproject.toml defines [tool.findfmt] or fails to parse."""
+def _read_pyproject_section(path: Path) -> tuple[bool, dict[str, Any] | None]:
+    """Read pyproject.toml once, returning ``(has_section_or_error, extracted_section)``."""
     try:
         with path.open("rb") as f:
             data = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError):
-        return True
+        return True, None
 
-    return bool(_extract_tool_section(data, path))
+    section = _extract_tool_section(data, path)
+    return bool(section), section or None
 
 
-def _find_project_config_file(cwd: Path | None = None) -> Path | None:
-    """Discover a project .findfmt.toml or pyproject.toml up to the VCS root."""
+def _find_project_config_with_data(cwd: Path | None = None) -> tuple[Path | None, dict[str, Any] | None]:
+    """Discover a project .findfmt.toml or pyproject.toml up to the VCS root, reusing parsed data."""
     start_dir = (cwd if cwd is not None else Path.cwd()).resolve()
     for directory in _project_search_dirs(start_dir):
         dot_findfmt = directory / ".findfmt.toml"
         if dot_findfmt.is_file():
-            return dot_findfmt
+            return dot_findfmt, None
 
         pyproject = directory / "pyproject.toml"
-        if pyproject.is_file() and _pyproject_has_findfmt_section(pyproject):
-            return pyproject
+        if pyproject.is_file():
+            has_section, section = _read_pyproject_section(pyproject)
+            if has_section:
+                return pyproject, section
 
-    return None
+    return None, None
+
+
+def _find_config_file_with_data(
+    explicit_path: Path | str | None = None,
+    *,
+    no_config: bool = False,
+    cwd: Path | None = None,
+) -> tuple[Path | None, bool, dict[str, Any] | None]:
+    """Resolve configuration file path, explicit flag, and any pre-parsed pyproject.toml section."""
+    if no_config:
+        return None, False, None
+
+    if explicit_path is not None:
+        path_str = str(explicit_path).strip()
+        return (Path(path_str), True, None) if path_str else (None, False, None)
+
+    env_config = os.environ.get("FINDFMT_CONFIG")
+    if env_config is not None:
+        trimmed = env_config.strip()
+        return (Path(trimmed), True, None) if trimmed else (None, False, None)
+
+    project_config, preloaded = _find_project_config_with_data(cwd)
+    if project_config is not None:
+        return project_config, False, preloaded
+
+    user_config = _get_standard_user_config_path()
+    return (user_config, False, None) if user_config.is_file() else (None, False, None)
 
 
 def find_config_file(
@@ -173,24 +203,12 @@ def find_config_file(
         Tuple of (resolved_file_path, is_explicit).
         is_explicit is True when path originates from --config or FINDFMT_CONFIG.
     """
-    if no_config:
-        return None, False
-
-    if explicit_path is not None:
-        path_str = str(explicit_path).strip()
-        return (Path(path_str), True) if path_str else (None, False)
-
-    env_config = os.environ.get("FINDFMT_CONFIG")
-    if env_config is not None:
-        trimmed = env_config.strip()
-        return (Path(trimmed), True) if trimmed else (None, False)
-
-    project_config = _find_project_config_file(cwd)
-    if project_config is not None:
-        return project_config, False
-
-    user_config = _get_standard_user_config_path()
-    return (user_config, False) if user_config.is_file() else (None, False)
+    path, is_explicit, _ = _find_config_file_with_data(
+        explicit_path=explicit_path,
+        no_config=no_config,
+        cwd=cwd,
+    )
+    return path, is_explicit
 
 
 def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
@@ -245,9 +263,12 @@ def _load_validated_layer(
     layer_path: Path,
     *,
     is_explicit: bool,
+    preloaded_raw: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Load and validate a single TOML configuration file layer."""
-    raw = load_toml_config(layer_path, is_explicit=is_explicit)
+    raw = (
+        preloaded_raw if preloaded_raw is not None else load_toml_config(layer_path, is_explicit=is_explicit)
+    )
     converted = validate_and_convert_config(raw, layer_path) if raw else {}
     return raw, converted
 
@@ -268,7 +289,7 @@ def resolve_and_load_config(
     Returns:
         Tuple of (active_config_path, defaults_dict).
     """
-    path, is_explicit = find_config_file(
+    path, is_explicit, preloaded_raw = _find_config_file_with_data(
         explicit_path=explicit_path,
         no_config=no_config,
         cwd=cwd,
@@ -283,7 +304,11 @@ def resolve_and_load_config(
             file_raw, file_converted = _load_validated_layer(user_config, is_explicit=False)
             sources = dict.fromkeys(file_raw, "user config")
 
-        layer_raw, layer_converted = _load_validated_layer(path, is_explicit=is_explicit)
+        layer_raw, layer_converted = _load_validated_layer(
+            path,
+            is_explicit=is_explicit,
+            preloaded_raw=preloaded_raw,
+        )
         layer_source = "project config" if sources else "config"
         file_raw, sources = merge_raw_config_with_sources(
             file_raw,

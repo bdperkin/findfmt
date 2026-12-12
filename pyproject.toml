@@ -257,7 +257,7 @@ whitelist-regex = []
 
 [tool.deptry]
 extend_exclude = [ "docs", "tests", "tools" ]
-per_rule_ignores = { DEP002 = [ "filetype", "puremagic", "typing-extensions" ] }
+per_rule_ignores = { DEP002 = [ "filetype", "puremagic", "pyyaml", "typing-extensions" ] }
 known_first_party = [ "findfmt" ]
 
 [tool.vulture]
