@@ -175,12 +175,14 @@ def test_xml_formatter_clean_val_none() -> None:
 
 
 def test_xml_formatter_literal_masks_surrogates() -> None:
-    """Verify XmlFormatter in literal mode masks surrogates and noncharacters."""
+    """Verify XmlFormatter in literal mode masks surrogates, noncharacters, and illegal XML 1.0 chars."""
     fmt = XmlFormatter(literal=True)
     surrogate_text = "file_\udcff\ufffe_literal.txt"
     clean_val = fmt._clean_val  # noqa: SLF001 - white-box unit test for internal helper
     assert clean_val(surrogate_text) == "file_??_literal.txt"
-    assert clean_val("normal_literal\x03.txt") == "normal_literal\x03.txt"
+    assert clean_val("normal_literal\x03.txt") == "normal_literal?.txt"
+    assert clean_val("ansi_\x1b[31mred\x1b[0m.txt") == "ansi_?[31mred?[0m.txt"
+    assert clean_val("legal\t\n\r\u202e.txt") == "legal\t\n\r\u202e.txt"
 
 
 def test_file_info_to_dict_with_surrogate_path() -> None:

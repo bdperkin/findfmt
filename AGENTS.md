@@ -38,8 +38,9 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
     schema validation, and reference template generation (`pyproject.toml`, `.findfmt.toml`, XDG user
     configuration, `FINDFMT_*` environment variables, and CLI overrides).
   - `help.py`, `_help_text.py`: Categorized `--help`, `--help-all`, and man-page help rendering.
-  - `output_sink.py`, `pager.py`, `_pager_helpers.py`, `signals.py`: Atomic `--output` file writing, TTY
-    auto-paging, and POSIX signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean teardown).
+  - `output_sink.py`, `pager.py`, `_pager_helpers.py`, `_pager_stream.py`, `signals.py`: Atomic `--output`
+    file writing, TTY auto-paging, and POSIX signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean
+    teardown).
   - `entrypoints.py`, `_entrypoints_argv.py`: Specialized CLI wrapper commands (`findfiles`, `findfilefmt`,
     `findfilemime`, `findfmt0`, `findshebang`, `findsummary`).
   - `diagnostics.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics,

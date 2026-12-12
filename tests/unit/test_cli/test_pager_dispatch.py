@@ -21,7 +21,7 @@ else:
 import pytest
 import typer
 import typer.core
-from rich.pager import Pager, SystemPager
+from rich.pager import Pager
 from typer.testing import CliRunner
 
 from findfmt.cli import app
@@ -39,8 +39,6 @@ from findfmt.models import FileInfo, TraversalConfig
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
-
-    from pytest_mock import MockerFixture
 
 
 class MockInteractiveStream(io.StringIO):
@@ -279,6 +277,8 @@ def _make_file_info(idx: int) -> FileInfo:
 def _run_streaming_findfmt(
     stream: TextIO,
     find_files_func: Callable[[TraversalConfig], Iterable[FileInfo]],
+    *,
+    pager: bool | None = None,
 ) -> None:
     """Execute findfmt with TEXT format on a provided stream and generator."""
     execute_findfmt(
@@ -295,12 +295,13 @@ def _run_streaming_findfmt(
         list_tags=False,
         summary=False,
         find_files_func=find_files_func,
+        pager=pager,
         stream=stream,
     )
 
 
 def test_tty_output_streams_before_pager_threshold(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify TTY output streams entries immediately before reaching terminal height."""
+    """Verify TTY output below terminal height buffers cleanly and flushes once without paging (#899)."""
     tty_stream = MockInteractiveStream()
     monkeypatch.setattr(
         shutil,
@@ -323,7 +324,7 @@ def test_tty_output_streams_before_pager_threshold(monkeypatch: pytest.MonkeyPat
     worker.start()
     try:
         assert ready_event.wait(timeout=5.0)
-        assert tty_stream.getvalue().splitlines() == [f"file_{i}.py" for i in range(5)]
+        assert tty_stream.getvalue() == ""
     finally:
         unblock_event.set()
         worker.join(timeout=5.0)
@@ -332,17 +333,23 @@ def test_tty_output_streams_before_pager_threshold(monkeypatch: pytest.MonkeyPat
 
 
 def test_pager_engaged_after_screenful(
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    mocker: MockerFixture,
 ) -> None:
-    """Verify output exceeding terminal height engages the pager with full content."""
+    """Verify output exceeding terminal height streams to pager without duplicating lines 1..H (#899)."""
     tty_stream = MockInteractiveStream()
     monkeypatch.setattr(
         shutil,
         "get_terminal_size",
         lambda *_args, **_kwargs: os.terminal_size((80, 10)),
     )
-    pager_spy = mocker.patch.object(SystemPager, "show")
+    paged_file = tmp_path / "paged.txt"
+    capture_py = tmp_path / "capture_pager.py"
+    capture_py.write_text(
+        f"import pathlib, sys\npathlib.Path({str(paged_file)!r}).write_text(sys.stdin.read(), 'utf-8')\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("PAGER", f'"{sys.executable}" "{capture_py}"')
     streamed_at_ten: list[str] = []
 
     def _fifteen_files(_cfg: TraversalConfig) -> Iterable[FileInfo]:
@@ -354,10 +361,9 @@ def test_pager_engaged_after_screenful(
 
     _run_streaming_findfmt(tty_stream, _fifteen_files)
 
-    assert streamed_at_ten == [f"file_{i}.py" for i in range(10)]
-    pager_spy.assert_called_once()
-    paged_text = pager_spy.call_args.args[0]
-    assert paged_text.splitlines() == [f"file_{i}.py" for i in range(15)]
+    assert streamed_at_ten == []
+    assert tty_stream.getvalue() == ""
+    assert paged_file.read_text(encoding="utf-8").splitlines() == [f"file_{i}.py" for i in range(15)]
 
 
 def test_keyboard_interrupt_preserves_streamed_output(
@@ -386,7 +392,7 @@ def test_keyboard_interrupt_preserves_streamed_output(
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX pty test")
 def test_tty_first_line_appears_under_250ms_in_pty(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify the first line appears in under 250 ms on a large tree in a real POSIX PTY."""
+    """Verify the first line appears in under 250 ms on a large tree in a real POSIX PTY (--no-pager)."""
     monkeypatch.setattr(
         shutil,
         "get_terminal_size",
@@ -403,7 +409,7 @@ def test_tty_first_line_appears_under_250ms_in_pty(monkeypatch: pytest.MonkeyPat
 
     slave_stream = os.fdopen(slave_fd, "w", encoding="utf-8", buffering=1)
     worker = threading.Thread(
-        target=lambda: _run_streaming_findfmt(slave_stream, _slow_large_tree),
+        target=lambda: _run_streaming_findfmt(slave_stream, _slow_large_tree, pager=False),
     )
     t0 = time.perf_counter()
     worker.start()

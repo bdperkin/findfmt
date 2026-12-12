@@ -67,13 +67,15 @@ def test_handle_broken_pipe_real_dup2():
 
 
 def test_handle_broken_pipe_with_stream():
-    """Verify handle_broken_pipe flushes custom stream and exits with 0."""
+    """Verify handle_broken_pipe flushes custom stream without redirecting process stdout (#899)."""
     mock_stream = MagicMock()
-    with pytest.raises(typer.Exit) as exc:
-        handle_broken_pipe(mock_stream)
+    with patch("os.dup2") as mock_dup2:
+        with pytest.raises(typer.Exit) as exc:
+            handle_broken_pipe(mock_stream)
 
-    mock_stream.flush.assert_called_once()
-    assert exc.value.exit_code == 0
+        mock_stream.flush.assert_called_once()
+        mock_dup2.assert_not_called()
+        assert exc.value.exit_code == 0
 
 
 def test_handle_broken_pipe_stream_flush_raises():

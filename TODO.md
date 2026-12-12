@@ -59,7 +59,7 @@
 > under `#383` in v1.5.1; 2026-12-10 closed epic `#383` in v1.5.1, released v1.5.1 and closed its milestone,
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
-> `#783`, and `#898`, and added `#903`-`#904` under `#781` in v1.5.3)
+> `#783`, `#898`, and `#899`, and added `#903`-`#904` under `#781` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1009,6 +1009,9 @@ Note: Ordered chronologically by completion date.
 - [x] **[#898](https://github.com/bdperkin/findfmt/issues/898)** - fix(cli): fix --generate-config/wrapper
   precedence, -h config swallowing, --show-config, argv pre-scanners, and error boundaries (Closed:
   2026-12-11)
+- [x] **[#899](https://github.com/bdperkin/findfmt/issues/899)** - fix(cli): harden atomic --output special
+  files/symlinks, \_StreamingPagerStream TTY streaming, XML 1.0 --literal, and SIGPIPE fd guard (Closed:
+  2026-12-11)
 
 ______________________________________________________________________
 
@@ -1058,13 +1061,6 @@ when picking up work.
   **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
-
-- [ ] **[#899](https://github.com/bdperkin/findfmt/issues/899)** - fix(cli): harden atomic --output special
-  files/symlinks, \_StreamingPagerStream TTY streaming, XML 1.0 --literal, and SIGPIPE fd guard *(Epic:
-  [[Epic] Core Architecture, Backend Parity & Performance Optimization Audit (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/781)
-  | Milestone: v1.5.3)* - **Value:** High | **Effort:** M - **Rationale:** Prevents `--output` from clobbering
-  `/dev/null`/FIFOs/symlinks, eliminates TTY pager duplicate output and unbounded RAM buffering, keeps XML 1.0
-  well-formed under `--literal`, and guards `SIGPIPE` fd-1 redirection.
 
 - [ ] **[#903](https://github.com/bdperkin/findfmt/issues/903)** - fix(parity): resolve traversal, prune,
   glob, ignore, and sorting parity divergences between findfmt_rs and \_fallback.py *(Epic:
@@ -1596,9 +1592,8 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 4)* -
+  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 3)* -
   [#784](https://github.com/bdperkin/findfmt/issues/784),
-  [#899](https://github.com/bdperkin/findfmt/issues/899),
   [#903](https://github.com/bdperkin/findfmt/issues/903),
   [#904](https://github.com/bdperkin/findfmt/issues/904)
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
@@ -1809,7 +1804,7 @@ their final child issues (`131` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 8           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 7           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
