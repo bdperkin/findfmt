@@ -142,6 +142,7 @@ def test_locale_caches_handle_direct_calls_and_invalidation() -> None:
 
     with override_locale("C"):
         assert format_number(-0.0, decimals=1, grouping=False) == "-0.0"
+        assert format_number(12.5, decimals=1, grouping=True) == "12.5"
         assert format_number(1234.0, decimals=0, grouping=True) in ("1,234", "1234")
         assert format_size_bytes(512) == "512 B"
         assert format_size_binary(2048) == "2.0 KiB"
