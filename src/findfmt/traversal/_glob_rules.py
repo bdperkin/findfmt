@@ -9,7 +9,9 @@ from findfmt.traversal._glob_nfa import (
     _MATCH_INST,
     _STEP_ANY_INST,
     _STEP_SLASH_INST,
+    _compile_nfa_table,
     _compile_segment_exact,
+    _CompiledNfa,
     _emit_middle_doublestar,
     _emit_optional_prefix_slash,
     _emit_repeat,
@@ -38,7 +40,7 @@ def _collapse_doublestar_segments(segments: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(collapsed)
 
 
-def _build_segment_descendant(seg: str) -> tuple[tuple[_NfaInst, ...] | None, bool] | None:
+def _build_segment_descendant(seg: str) -> tuple[_CompiledNfa | None, bool] | None:
     """Build ``(nfa_or_none, crosses_slash)`` for checking directory descendant reachability."""
     if seg == "**":
         return None, True
@@ -80,13 +82,13 @@ def _emit_non_dstar_segment(
     return False
 
 
-def _compile_full_nfa(segments: tuple[str, ...]) -> tuple[_NfaInst, ...]:
+def _compile_full_nfa(segments: tuple[str, ...]) -> _CompiledNfa:
     """Assemble the full-path linear-time Thompson NFA from pre-validated segments."""
     prog: list[_NfaInst] = []
     if segments == ("**",):
         _emit_repeat(prog, _STEP_ANY_INST)
         prog.append(_MATCH_INST)
-        return tuple(prog)
+        return _compile_nfa_table(prog)
 
     last_idx = len(segments) - 1
     prev_consumed_slash = True
@@ -110,7 +112,7 @@ def _compile_full_nfa(segments: tuple[str, ...]) -> tuple[_NfaInst, ...]:
             )
 
     prog.append(_MATCH_INST)
-    return tuple(prog)
+    return _compile_nfa_table(prog)
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,12 +120,12 @@ class GlobRule:
     """Compiled single root-anchored glob rule with segment matchers for descendant pruning."""
 
     negated: bool
-    program: tuple[_NfaInst, ...]
-    segment_matchers: tuple[tuple[tuple[_NfaInst, ...] | None, bool], ...]
+    program: _CompiledNfa
+    segment_matchers: tuple[tuple[_CompiledNfa | None, bool], ...]
 
     def matches_path_or_parent(self, prefixes: tuple[str, ...]) -> bool:
         """Return True if this rule matches the entry path or any parent directory prefix."""
-        return any(_eval_nfa(self.program, prefix) for prefix in prefixes)
+        return _eval_nfa(self.program, prefixes[-1], match_prefix_slash=True)
 
     def can_match_descendant(self, dir_parts: tuple[str, ...]) -> bool:
         """Return True if this rule could match a strict descendant of ``dir_parts``."""
@@ -152,7 +154,7 @@ def clean_posix_pattern(raw_pattern: str) -> str | None:
 def compile_cleaned_glob_rule(cleaned: str, *, negated: bool) -> GlobRule | None:
     """Compile a pre-cleaned POSIX pattern into a ``GlobRule`` or ``None``."""
     segments = _collapse_doublestar_segments(tuple(cleaned.split("/")))
-    seg_matchers: list[tuple[tuple[_NfaInst, ...] | None, bool]] = []
+    seg_matchers: list[tuple[_CompiledNfa | None, bool]] = []
     for seg in segments:
         desc = _build_segment_descendant(seg)
         if desc is None:

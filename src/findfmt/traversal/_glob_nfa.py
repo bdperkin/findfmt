@@ -1,4 +1,4 @@
-"""Linear-time Thompson NFA primitives and segment emitter for POSIX/Docker globs (#446, #903)."""
+"""Linear-time bitmask Thompson NFA primitives and segment emitter for POSIX/Docker globs (#446, #903)."""
 
 from __future__ import annotations
 
@@ -39,6 +39,17 @@ class _NfaInst:
     step: _StepSpec = _DEFAULT_STEP
 
 
+@dataclass(frozen=True, slots=True)
+class _CompiledNfa:
+    """Bitmask-compiled Thompson NFA with precomputed epsilon closures."""
+
+    start_mask: int
+    start_match: bool
+    steps: tuple[_StepSpec, ...]
+    next_masks: tuple[int, ...]
+    next_matches: tuple[bool, ...]
+
+
 _STEP_ANY_INST = _NfaInst(_OP_STEP, step=_DEFAULT_STEP)
 _STEP_NON_SLASH_INST = _NfaInst(_OP_STEP, step=_StepSpec(_STEP_NON_SLASH))
 _SLASH_CP = ord("/")
@@ -46,22 +57,22 @@ _STEP_SLASH_INST = _NfaInst(_OP_STEP, step=_StepSpec(_STEP_CHAR, codepoint=_SLAS
 _MATCH_INST = _NfaInst(_OP_MATCH)
 
 
-def _add_epsilon_states(
-    prog: tuple[_NfaInst, ...],
+def _epsilon_closure(
+    prog: list[_NfaInst],
     start_pc: int,
-    out: list[tuple[int, _StepSpec]],
-    visited: list[int],
-    gen: int,
-) -> bool:
-    """Expand epsilon transitions from ``start_pc`` and return whether Match is reached."""
-    stack = [start_pc]
+    step_index: dict[int, int],
+) -> tuple[int, bool]:
+    """Compute bitmask of reachable Step indices and Match reachability from ``start_pc``."""
+    mask = 0
     matched = False
+    seen: set[int] = set()
+    stack = [start_pc]
     while stack:
         cur = stack.pop()
-        if visited[cur] == gen:
+        if cur in seen:
             continue
 
-        visited[cur] = gen
+        seen.add(cur)
         inst = prog[cur]
         if inst.op == _OP_MATCH:
             matched = True
@@ -69,9 +80,35 @@ def _add_epsilon_states(
             stack.append(inst.arg2)
             stack.append(inst.arg1)
         else:
-            out.append((cur, inst.step))
+            mask |= 1 << step_index[cur]
 
-    return matched
+    return mask, matched
+
+
+def _compile_nfa_table(prog: list[_NfaInst]) -> _CompiledNfa:
+    """Compile an instruction list into a bitmask NFA with precomputed epsilon closures."""
+    step_index: dict[int, int] = {}
+    steps: list[_StepSpec] = []
+    for pc, inst in enumerate(prog):
+        if inst.op == _OP_STEP:
+            step_index[pc] = len(steps)
+            steps.append(inst.step)
+
+    start_mask, start_match = _epsilon_closure(prog, 0, step_index)
+    next_masks: list[int] = []
+    next_matches: list[bool] = []
+    for pc in step_index:
+        nm, nmatch = _epsilon_closure(prog, pc + 1, step_index)
+        next_masks.append(nm)
+        next_matches.append(nmatch)
+
+    return _CompiledNfa(
+        start_mask=start_mask,
+        start_match=start_match,
+        steps=tuple(steps),
+        next_masks=tuple(next_masks),
+        next_matches=tuple(next_matches),
+    )
 
 
 def _eval_step(step: _StepSpec, cp: int) -> bool:
@@ -89,35 +126,45 @@ def _eval_step(step: _StepSpec, cp: int) -> bool:
     return cp != _SLASH_CP and (any(lo <= cp <= hi for lo, hi in step.ranges) != step.negated)
 
 
+def _advance_state(nfa: _CompiledNfa, state: int, cp: int) -> tuple[int, bool]:
+    """Advance active bitmask ``state`` by one Unicode codepoint ``cp``."""
+    steps = nfa.steps
+    next_masks = nfa.next_masks
+    next_matches = nfa.next_matches
+    next_state = 0
+    matched = False
+    bits = state
+    while bits:
+        lsb = bits & -bits
+        bits ^= lsb
+        idx = lsb.bit_length() - 1
+        if _eval_step(steps[idx], cp):
+            next_state |= next_masks[idx]
+            matched = matched or next_matches[idx]
+
+    return next_state, matched
+
+
 def _eval_nfa(
-    prog: tuple[_NfaInst, ...],
+    nfa: _CompiledNfa,
     text: str,
     *,
     prefix_only: bool = False,
+    match_prefix_slash: bool = False,
 ) -> bool:
-    """Evaluate a compiled linear-time Thompson NFA over ``text``."""
-    curr: list[tuple[int, _StepSpec]] = []
-    next_states: list[tuple[int, _StepSpec]] = []
-    visited = [0] * len(prog)
-    gen = 1
-
-    matched = _add_epsilon_states(prog, 0, curr, visited, gen)
+    """Evaluate a bitmask-compiled linear-time Thompson NFA over ``text``."""
+    state = nfa.start_mask
+    matched = nfa.start_match
     for ch in text:
-        if not curr:
-            return False
-
-        cp = ord(ch)
-        next_states.clear()
-        gen += 1
-        matched = False
-        for pc, step in curr:
-            if _eval_step(step, cp) and _add_epsilon_states(prog, pc + 1, next_states, visited, gen):
-                matched = True
-
-        if prefix_only and matched:
+        if match_prefix_slash and matched and ch == "/":
             return True
 
-        curr, next_states = next_states, curr
+        if not state:
+            return False
+
+        state, matched = _advance_state(nfa, state, ord(ch))
+        if prefix_only and matched:
+            return True
 
     return matched
 
@@ -246,11 +293,11 @@ def _emit_segment_nfa(prog: list[_NfaInst], segment: str) -> bool:
     return True
 
 
-def _compile_segment_exact(segment: str) -> tuple[_NfaInst, ...] | None:
-    """Compile a single segment into a standalone anchored NFA or ``None`` if invalid."""
+def _compile_segment_exact(segment: str) -> _CompiledNfa | None:
+    """Compile a single segment into a standalone bitmask NFA or ``None`` if invalid."""
     prog: list[_NfaInst] = []
     if not _emit_segment_nfa(prog, segment):
         return None
 
     prog.append(_MATCH_INST)
-    return tuple(prog)
+    return _compile_nfa_table(prog)

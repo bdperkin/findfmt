@@ -12,6 +12,7 @@ import pytest
 from findfmt import _fallback, core
 from findfmt.exceptions import TraversalError
 from findfmt.models import FileInfo, SortKey, TraversalConfig
+from findfmt.traversal._glob_nfa import _MATCH_INST, _OP_SPLIT, _compile_nfa_table, _NfaInst
 from findfmt.traversal._npm_files import load_package_json_files_spec
 from tests.test_parity_assertions import assert_traversal_parity_with_ext
 
@@ -84,6 +85,8 @@ def test_k1_dockerignore_and_npm_multistar_backtracking_parity(
         "package.json",
         "x/y/yz",
     ]
+    diamond = _compile_nfa_table([_NfaInst(_OP_SPLIT, 1, 2), _NfaInst(_OP_SPLIT, 2, 2), _MATCH_INST])
+    assert diamond.start_match is True
 
 
 def test_k2_dirs_only_prune_match_dirs_inheritance_parity(
