@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import os
-from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any, TypedDict
 
+from findfmt._native_hooks import ACTIVE_RUST_BATCH_HOOKS
 from findfmt.classifier import _resolve_relative
 from findfmt.exceptions import make_negative_bound_error
 from findfmt.traversal.tags import can_skip_file_by_tags
@@ -27,23 +27,10 @@ if TYPE_CHECKING:
         follow_symlinks: bool
         classifiers: Sequence[str] | str | None
         custom_classifier: CustomClassifier | None
-
-    BatchClassifyHook = Callable[
-        [
-            Sequence[tuple[Path, os.DirEntry[str] | None, int | None]],
-            TraversalConfig,
-            Path,
-            Path | None,
-        ],
-        list[FileInfo] | None,
-    ]
 else:
     IgnoreSpecType = Any
 
-ACTIVE_RUST_BATCH_HOOKS: ContextVar[tuple[Callable[..., FileInfo], BatchClassifyHook] | None] = ContextVar(
-    "ACTIVE_RUST_BATCH_HOOKS",
-    default=None,
-)
+_REEXPORTED_BATCH_HOOKS = ACTIVE_RUST_BATCH_HOOKS
 
 __all__ = [
     "check_depth_limit",

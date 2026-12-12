@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from findfmt.cli import app
+import sys
+
+from findfmt.cli.entrypoints import main
 
 __all__: list[str] = []
 
 if __name__ == "__main__":
-    app()
+    sys.exit(main())

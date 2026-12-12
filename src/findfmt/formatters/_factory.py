@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-import csv
+import importlib
+from typing import TYPE_CHECKING, cast
 
 from findfmt.formatters._factory_kwargs import (
     as_path,
@@ -12,21 +13,9 @@ from findfmt.formatters._factory_kwargs import (
     resolve_indent,
 )
 from findfmt.formatters.base import Formatter, OutputFormat
-from findfmt.formatters.delimited import (
-    CsvFormatter,
-    CsvTableFormatter,
-    TsvFormatter,
-)
-from findfmt.formatters.html_formatter import HtmlFormatter
-from findfmt.formatters.markup import MarkdownFormatter, RstFormatter
-from findfmt.formatters.structured import (
-    IpynbFormatter,
-    JsonFormatter,
-    JsonlFormatter,
-    YamlFormatter,
-)
-from findfmt.formatters.text import TextFormatter
-from findfmt.formatters.xml_formatter import XmlFormatter
+
+if TYPE_CHECKING:
+    from findfmt.formatters.text import TextFormatter
 
 __all__ = [
     "create_delimited_formatter",
@@ -46,22 +35,32 @@ def create_structured_formatter(
     """Instantiate structured formatter if matched."""
     no_indent = bool(kwargs.get("no_indent", False))
     if fmt_str == OutputFormat.JSON.value:
-        return JsonFormatter(
-            absolute=absolute,
-            indent=resolve_indent(kwargs, 2),
-            no_indent=no_indent,
+        structured = importlib.import_module("findfmt.formatters.structured")
+        return cast(
+            "Formatter",
+            structured.JsonFormatter(
+                absolute=absolute,
+                indent=resolve_indent(kwargs, 2),
+                no_indent=no_indent,
+            ),
         )
 
     if fmt_str == OutputFormat.JSONL.value:
-        return JsonlFormatter(absolute=absolute)
+        structured = importlib.import_module("findfmt.formatters.structured")
+        return cast("Formatter", structured.JsonlFormatter(absolute=absolute))
 
     if fmt_str == OutputFormat.YAML.value:
+        structured = importlib.import_module("findfmt.formatters.structured")
         indent_val = resolve_indent(kwargs, 2)
         indent_int = indent_val if isinstance(indent_val, int) else 2
-        return YamlFormatter(absolute=absolute, indent=indent_int, no_indent=no_indent)
+        return cast(
+            "Formatter",
+            structured.YamlFormatter(absolute=absolute, indent=indent_int, no_indent=no_indent),
+        )
 
     if fmt_str == OutputFormat.IPYNB.value:
-        return IpynbFormatter(absolute=absolute)
+        structured = importlib.import_module("findfmt.formatters.structured")
+        return cast("Formatter", structured.IpynbFormatter(absolute=absolute))
 
     return None
 
@@ -74,26 +73,34 @@ def create_document_formatter(
 ) -> Formatter | None:
     """Instantiate XML or HTML document serializer if matched."""
     if fmt_str == OutputFormat.XML.value:
+        xml_mod = importlib.import_module("findfmt.formatters.xml_formatter")
         common = extract_document_kwargs(kwargs)
-        return XmlFormatter(
-            absolute=absolute,
-            no_indent=bool(kwargs.get("no_indent", False)),
-            **common,
+        return cast(
+            "Formatter",
+            xml_mod.XmlFormatter(
+                absolute=absolute,
+                no_indent=bool(kwargs.get("no_indent", False)),
+                **common,
+            ),
         )
 
     if fmt_str == OutputFormat.HTML.value:
+        html_mod = importlib.import_module("findfmt.formatters.html_formatter")
         common = extract_document_kwargs(kwargs)
-        return HtmlFormatter(
-            absolute=absolute,
-            base_href=as_str(kwargs.get("base_href")),
-            title=as_str(kwargs.get("title")),
-            intro=as_str(kwargs.get("intro")),
-            intro_file=as_path(kwargs.get("intro_file")),
-            outro=as_str(kwargs.get("outro")),
-            outro_file=as_path(kwargs.get("outro_file")),
-            no_links=bool(kwargs.get("no_links", False)),
-            no_indent=bool(kwargs.get("no_indent", False)),
-            **common,
+        return cast(
+            "Formatter",
+            html_mod.HtmlFormatter(
+                absolute=absolute,
+                base_href=as_str(kwargs.get("base_href")),
+                title=as_str(kwargs.get("title")),
+                intro=as_str(kwargs.get("intro")),
+                intro_file=as_path(kwargs.get("intro_file")),
+                outro=as_str(kwargs.get("outro")),
+                outro_file=as_path(kwargs.get("outro_file")),
+                no_links=bool(kwargs.get("no_links", False)),
+                no_indent=bool(kwargs.get("no_indent", False)),
+                **common,
+            ),
         )
 
     return None
@@ -111,38 +118,51 @@ def create_delimited_formatter(
     csv_safe = bool(kwargs.get("csv_safe", False))
 
     if fmt_str == OutputFormat.CSV.value:
+        csv_mod = importlib.import_module("csv")
+        delimited = importlib.import_module("findfmt.formatters.delimited")
         csv_delim = kwargs.get("delimiter", ",")
         if csv_delim in {"\n", "\0"}:
             csv_delim = ","
 
         delim_str = str(csv_delim)
-        quoting = kwargs.get("quoting", csv.QUOTE_MINIMAL)
-        quoting_int = int(quoting) if isinstance(quoting, int) else csv.QUOTE_MINIMAL
-        return CsvFormatter(
-            absolute=absolute,
-            delimiter=delim_str,
-            quoting=quoting_int,
-            lineterminator=lineterminator,
-            csv_safe=csv_safe,
+        quoting = kwargs.get("quoting", csv_mod.QUOTE_MINIMAL)
+        quoting_int = int(quoting) if isinstance(quoting, int) else csv_mod.QUOTE_MINIMAL
+        return cast(
+            "Formatter",
+            delimited.CsvFormatter(
+                absolute=absolute,
+                delimiter=delim_str,
+                quoting=quoting_int,
+                lineterminator=lineterminator,
+                csv_safe=csv_safe,
+            ),
         )
 
     if fmt_str == OutputFormat.TSV.value:
-        return TsvFormatter(
-            absolute=absolute,
-            lineterminator=lineterminator,
-            csv_safe=csv_safe,
+        delimited = importlib.import_module("findfmt.formatters.delimited")
+        return cast(
+            "Formatter",
+            delimited.TsvFormatter(
+                absolute=absolute,
+                lineterminator=lineterminator,
+                csv_safe=csv_safe,
+            ),
         )
 
     if fmt_str == OutputFormat.CSV_TABLE.value:
+        delimited = importlib.import_module("findfmt.formatters.delimited")
         style = kwargs.get("table_style", "rounded")
         style_str = style if isinstance(style, str) else "rounded"
         color_raw = kwargs.get("force_color")
         color = color_raw if isinstance(color_raw, bool) else None
-        return CsvTableFormatter(
-            absolute=absolute,
-            table_style=style_str,
-            force_color=color,
-            csv_safe=csv_safe,
+        return cast(
+            "Formatter",
+            delimited.CsvTableFormatter(
+                absolute=absolute,
+                table_style=style_str,
+                force_color=color,
+                csv_safe=csv_safe,
+            ),
         )
 
     return None
@@ -156,15 +176,20 @@ def create_markup_formatter(
 ) -> Formatter | None:
     """Instantiate markup table formatter if matched."""
     if fmt_str == OutputFormat.MARKDOWN.value:
-        return MarkdownFormatter(
-            absolute=absolute,
-            no_indent=bool(kwargs.get("no_indent", False)),
+        markup = importlib.import_module("findfmt.formatters.markup")
+        return cast(
+            "Formatter",
+            markup.MarkdownFormatter(
+                absolute=absolute,
+                no_indent=bool(kwargs.get("no_indent", False)),
+            ),
         )
 
     if fmt_str == OutputFormat.RST.value:
+        markup = importlib.import_module("findfmt.formatters.markup")
         style = kwargs.get("table_style", "grid")
         style_str = str(style) if isinstance(style, str) else "grid"
-        return RstFormatter(absolute=absolute, table_style=style_str)
+        return cast("Formatter", markup.RstFormatter(absolute=absolute, table_style=style_str))
 
     return None
 
@@ -177,9 +202,10 @@ def create_text_formatter(
     kwargs: dict[str, object],
 ) -> TextFormatter:
     """Instantiate text formatter."""
+    text_mod = importlib.import_module("findfmt.formatters.text")
     delim = delimiter if delimiter is not None else "\n"
     common = extract_text_kwargs(kwargs)
-    return TextFormatter(
+    return text_mod.TextFormatter(
         absolute=absolute,
         show_tags=show_tags,
         delimiter=delim,

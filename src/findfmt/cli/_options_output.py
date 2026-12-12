@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 
 from findfmt.cli import help as h
-from findfmt.formatters import OutputFormat
+from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
 
 __all__ = [

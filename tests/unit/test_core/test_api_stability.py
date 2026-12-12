@@ -320,8 +320,13 @@ def test_lazy_module_getattr_and_importtime() -> None:
     with pytest.raises(AttributeError, match="has no attribute 'nonexistent_symbol'"):
         findfmt.__getattr__("nonexistent_symbol")
 
-    assert findfmt.formatters.__getattr__("RichTableFormatter").__name__ == "RichTableFormatter"
-    assert findfmt.formatters.__getattr__("RichTreeFormatter").__name__ == "RichTreeFormatter"
+    assert (
+        getattr(findfmt.formatters.__getattr__("RichTableFormatter"), "__name__", None)
+        == "RichTableFormatter"
+    )
+    assert (
+        getattr(findfmt.formatters.__getattr__("RichTreeFormatter"), "__name__", None) == "RichTreeFormatter"
+    )
     with pytest.raises(AttributeError, match="has no attribute 'nonexistent_formatter'"):
         findfmt.formatters.__getattr__("nonexistent_formatter")
 

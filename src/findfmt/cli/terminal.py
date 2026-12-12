@@ -2,17 +2,11 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import shutil
 import sys
-from typing import TYPE_CHECKING, TextIO
-
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override
-
-from rich.console import Console
+from typing import TYPE_CHECKING, TextIO, cast
 
 from findfmt.cli._pager_stream import _StreamingPagerStream
 from findfmt.utils.strings import _ANSI_ESCAPE_RE
@@ -20,6 +14,7 @@ from findfmt.utils.strings import _ANSI_ESCAPE_RE
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from rich.console import Console
     from rich.pager import Pager
 
 __all__ = [
@@ -101,14 +96,23 @@ def is_color_enabled(
     return bool(getattr(target, "isatty", lambda: False)())
 
 
-class _PipeSafeConsole(Console):
-    """Rich Console subclass that propagates BrokenPipeError to CLI signal handlers."""
+def _on_broken_pipe(self: Console) -> None:
+    """Suppress further Console buffer writes and re-raise BrokenPipeError."""
+    self.quiet = True
+    raise BrokenPipeError
 
-    @override
-    def on_broken_pipe(self) -> None:
-        """Suppress further Console buffer writes and re-raise BrokenPipeError."""
-        self.quiet = True
-        raise BrokenPipeError
+
+_PIPE_SAFE_CONSOLE_CACHE: list[type[Console]] = []
+
+
+def _get_pipe_safe_console_cls() -> type[Console]:
+    """Lazily construct and cache the broken-pipe-safe Rich Console subclass."""
+    if not _PIPE_SAFE_CONSOLE_CACHE:
+        console_cls = importlib.import_module("rich.console").Console
+        sub = type("_PipeSafeConsole", (console_cls,), {"on_broken_pipe": _on_broken_pipe})
+        _PIPE_SAFE_CONSOLE_CACHE.append(cast("type[Console]", sub))
+
+    return _PIPE_SAFE_CONSOLE_CACHE[0]
 
 
 def _reconfigure_cp437(stream: TextIO) -> None:
@@ -116,6 +120,13 @@ def _reconfigure_cp437(stream: TextIO) -> None:
     reconfigure = getattr(stream, "reconfigure", None)
     if callable(reconfigure):
         reconfigure(encoding="cp437", errors="replace")
+
+
+def _configure_surrogateescape(stream: TextIO) -> None:
+    """Configure stream for surrogateescape error handling unless using CP437."""
+    reconfigure = getattr(stream, "reconfigure", None)
+    if callable(reconfigure) and getattr(stream, "encoding", None) != "cp437":
+        reconfigure(errors="surrogateescape")
 
 
 def get_console(
@@ -137,16 +148,15 @@ def get_console(
         Configured Rich Console instance.
     """
     target = stream if stream is not None else sys.stdout
-    reconfigure = getattr(target, "reconfigure", None)
-    if callable(reconfigure) and getattr(target, "encoding", None) != "cp437":
-        reconfigure(errors="surrogateescape")
+    _configure_surrogateescape(target)
 
     active_env = os.environ if env is None else env
     color_on = force_color if force_color is not None else is_color_enabled(target, env=active_env)
     is_tty = getattr(target, "isatty", lambda: False)()
 
+    pipe_safe_console = _get_pipe_safe_console_cls()
     if not color_on:
-        return _PipeSafeConsole(
+        return pipe_safe_console(
             file=target,
             no_color=True,
             force_terminal=False,
@@ -156,14 +166,14 @@ def get_console(
 
     is_dumb_term = active_env.get("TERM", "").strip().lower() in ("dumb", "unknown")
     if is_tty and not is_dumb_term:
-        return _PipeSafeConsole(
+        return pipe_safe_console(
             file=target,
             no_color=False,
             width=width,
             highlight=False,
         )
 
-    return _PipeSafeConsole(
+    return pipe_safe_console(
         file=target,
         no_color=False,
         force_terminal=True,
@@ -253,9 +263,13 @@ class PagerController:
         self.pager_impl = pager_impl
         self.env = env
         self.force_color = force_color
-        self.console = (
-            console if console is not None else get_console(self.stream, env=env, force_color=force_color)
-        )
+        if console is not None:
+            self.console = console
+        else:
+            _configure_surrogateescape(self.stream)
+
+    if TYPE_CHECKING:
+        console: Console
 
     def should_page(self, line_count: int) -> bool:
         """Determine whether output with line_count should be routed through a pager.
@@ -301,3 +315,13 @@ class PagerController:
         else:
             self.stream.write(out)
             self.stream.flush()
+
+    def __getattr__(self, name: str) -> object:
+        """Lazily construct and cache the Rich Console on first ``.console`` access."""
+        if name == "console":
+            console = get_console(self.stream, env=self.env, force_color=self.force_color)
+            self.console = console
+            return console
+
+        msg = f"{type(self).__name__!r} object has no attribute {name!r}"
+        raise AttributeError(msg)

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import importlib
+from typing import TYPE_CHECKING
+
 import typer
 
 from findfmt.cli import help as h
-from findfmt.cli import runner
 from findfmt.cli.diagnostics import (
     diagnostics_callback,
     get_diagnostics,
@@ -101,8 +103,10 @@ from findfmt.cli.options import (
 )
 from findfmt.cli.pager import FindfmtCommand
 from findfmt.cli.terminal import PagerController
-from findfmt.core import find_files
-from findfmt.formatters import OutputFormat
+from findfmt.formatters.base import OutputFormat
+
+if TYPE_CHECKING:
+    from findfmt.core import find_files
 
 get_help_all = h.get_help_all
 help_all_callback = h.help_all_callback
@@ -239,7 +243,18 @@ def findfmt(
             "generate_config",
         }
     }
-    runner.execute_findfmt(**params)
+    importlib.import_module("findfmt.cli.runner").execute_findfmt(**params)
+
+
+def __getattr__(name: str) -> object:
+    """Lazily resolve heavy re-exports such as find_files on demand."""
+    if name == "find_files":
+        value = importlib.import_module("findfmt.core").find_files
+        globals()["find_files"] = value
+        return value
+
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
 
 
 if __name__ == "__main__":

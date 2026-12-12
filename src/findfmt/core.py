@@ -6,10 +6,12 @@ import importlib
 import os
 from collections import Counter
 from functools import partial
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
-from findfmt import _fallback
 from findfmt._native_hooks import (
+    ACTIVE_RUST_BATCH_HOOKS,
+    _are_extensions_disabled,
+    _get_fallback,
     chain_needs_puremagic_fallback,
     dedup_on_error,
     invoke_with_scoped_hooks,
@@ -26,7 +28,6 @@ from findfmt.classifiers.registry import (
     normalize_classifier_chain,
 )
 from findfmt.ignore_registry import has_python_only_ignore_sources
-from findfmt.traversal._pruning import ACTIVE_RUST_BATCH_HOOKS
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -51,14 +52,6 @@ __all__ = [
     "is_rust_extension_loaded",
 ]
 
-_DISABLE_ENV_VAR = "FINDFMT_NO_EXTENSIONS"
-_TRUTHY_ENV_VALUES: frozenset[str] = frozenset({"1", "true", "yes", "on"})
-
-
-def _are_extensions_disabled() -> bool:
-    """Return True when native extensions are disabled via FINDFMT_NO_EXTENSIONS."""
-    return os.environ.get(_DISABLE_ENV_VAR, "").strip().lower() in _TRUTHY_ENV_VALUES
-
 
 def _import_rust_ext() -> ModuleType | None:
     """Import findfmt._rust_ext unless disabled via environment or unavailable."""
@@ -71,7 +64,8 @@ def _import_rust_ext() -> ModuleType | None:
         return None
 
 
-_RUST_EXT: ModuleType | None = _import_rust_ext()
+_UNLOADED: object = object()
+_RUST_EXT: ModuleType | object | None = _UNLOADED
 
 
 def _get_rust_ext() -> ModuleType | None:
@@ -79,7 +73,10 @@ def _get_rust_ext() -> ModuleType | None:
     if _are_extensions_disabled():
         return None
 
-    return _RUST_EXT
+    if _RUST_EXT is _UNLOADED:
+        globals()["_RUST_EXT"] = _import_rust_ext()
+
+    return cast("ModuleType | None", _RUST_EXT)
 
 
 def _is_native_direntry(entry: os.DirEntry[str] | None) -> bool:
@@ -183,7 +180,7 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
 
     return invoke_with_scoped_hooks(
         partial(
-            _fallback.classify_file,
+            _get_fallback().classify_file,
             path,
             root_path,
             prefix,
@@ -240,7 +237,10 @@ def _replay_after_panic(
     seen_errors: Counter[ErrorKey],
 ) -> Iterator[FileInfo]:
     """Replay pure-Python traversal after a mid-stream Rust panic with native hooks cleared."""
-    replay_iter = _fallback.find_files(config, on_error=dedup_on_error(on_error, seen_errors))
+    replay_iter = cast(
+        "Iterator[FileInfo]",
+        _get_fallback().find_files(config, on_error=dedup_on_error(on_error, seen_errors)),
+    )
     while True:
         batch_token = ACTIVE_RUST_BATCH_HOOKS.set(None)
         try:
@@ -267,7 +267,10 @@ def _iter_fallback_with_hooks(
     """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
     remaining_skips: Counter[tuple[Path, Path]] = Counter()
     seen_errors: Counter[ErrorKey] = Counter()
-    fallback_iter = _fallback.find_files(config, on_error=track_on_error(on_error, seen_errors))
+    fallback_iter = cast(
+        "Iterator[FileInfo]",
+        _get_fallback().find_files(config, on_error=track_on_error(on_error, seen_errors)),
+    )
     while True:
         batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)
         try:

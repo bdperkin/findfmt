@@ -27,13 +27,13 @@ from findfmt.cli.terminal import (
 )
 from findfmt.core import find_files
 from findfmt.exceptions import FindFmtError
-from findfmt.formatters import OutputFormat, get_formatter
+from findfmt.formatters import get_formatter
 from findfmt.i18n import set_locale
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-    from findfmt.formatters.base import Formatter
+    from findfmt.formatters.base import Formatter, OutputFormat
     from findfmt.models import FileInfo, TraversalConfig
 
 __all__ = ["execute_findfmt"]

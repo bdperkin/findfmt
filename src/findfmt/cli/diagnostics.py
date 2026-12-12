@@ -2,26 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
 import os
-import platform
-import shutil
-import subprocess
 import sys
-from importlib.metadata import PackageNotFoundError, version
 from typing import TYPE_CHECKING
 
 import typer
 
 from findfmt import _FALLBACK_VERSION
-from findfmt.classifiers.puremagic_backend import PUREMAGIC_MIN_PYTHON, get_python_version_pair
 from findfmt.cli._entrypoints_argv import _has_option
-from findfmt.cli._tree_magic_diagnostics import (
-    get_file_format_status_label,
-    get_magika_status_label,
-    get_mimetype_detector_status_label,
-    get_tree_magic_status_label,
-)
-from findfmt.core import get_active_backend
 from findfmt.exceptions import _sanitize_diagnostic_text as sanitize_diagnostic_text
 from findfmt.i18n import _
 
@@ -79,15 +68,27 @@ def emit_cli_error(message: object) -> None:
     typer.echo(_("Error: {message}").format(message=safe_msg), err=True)
 
 
+def version(distribution_name: str) -> str:
+    """Resolve installed package metadata version lazily."""
+    metadata_mod = importlib.import_module("importlib.metadata")
+    return str(metadata_mod.version(distribution_name))
+
+
+def get_python_version_pair() -> tuple[int, int]:
+    """Return active ``(major, minor)`` Python version without eager classifier import."""
+    return (sys.version_info.major, sys.version_info.minor)
+
+
 def get_version() -> str:
     """Retrieve package version or fallback string.
 
     Returns:
         Version string.
     """
+    metadata_mod = importlib.import_module("importlib.metadata")
     try:
         return version("findfmt")
-    except PackageNotFoundError:
+    except metadata_mod.PackageNotFoundError:
         return _FALLBACK_VERSION
 
 
@@ -97,12 +98,14 @@ def get_git_version() -> str | None:
     Returns:
         Git version string or None if git is not detected.
     """
+    shutil = importlib.import_module("shutil")
     git_path = shutil.which("git")
     if git_path is None:
         return None
 
+    subprocess = importlib.import_module("subprocess")
     try:
-        proc = subprocess.run(  # noqa: S603 - vetted executable args list
+        proc = subprocess.run(
             [git_path, "--version"],
             capture_output=True,
             text=True,
@@ -110,7 +113,7 @@ def get_git_version() -> str | None:
             timeout=2.0,
         )
         if proc.returncode == 0:
-            return proc.stdout.strip()
+            return str(proc.stdout).strip()
     except (OSError, subprocess.SubprocessError):
         pass
 
@@ -119,15 +122,17 @@ def get_git_version() -> str | None:
 
 def _get_package_status(package_name: str) -> str:
     """Return installed version string for ``package_name`` or localized 'not installed'."""
+    metadata_mod = importlib.import_module("importlib.metadata")
     try:
         return version(package_name)
-    except PackageNotFoundError:
+    except metadata_mod.PackageNotFoundError:
         return _("not installed")
 
 
 def _get_puremagic_status() -> str:
     """Return installed ``puremagic`` version, missing-extra status, or Python >=3.12 note."""
-    if get_python_version_pair() < PUREMAGIC_MIN_PYTHON:
+    puremagic_mod = importlib.import_module("findfmt.classifiers.puremagic_backend")
+    if get_python_version_pair() < puremagic_mod.PUREMAGIC_MIN_PYTHON:
         return _("requires Python >={min_python}").format(min_python="3.12")
 
     return _get_package_status("puremagic")
@@ -142,18 +147,21 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     Returns:
         Formatted multi-line diagnostics string ending in a newline.
     """
+    platform_mod = importlib.import_module("platform")
+    get_active_backend = importlib.import_module("findfmt.core").get_active_backend
+    backend_diag = importlib.import_module("findfmt.cli._tree_magic_diagnostics")
     lines: list[str] = [f"findfmt {get_version()}"]
     py_ver = sys.version.split()[0]
-    plat = platform.platform()
+    plat = platform_mod.platform()
     lines.append(f"Python: {py_ver} ({plat})")
     lines.append(f"Backend: {get_active_backend()}")
     lines.append(f"identify: {_get_package_status('identify')}")
     lines.append(f"filetype: {_get_package_status('filetype')}")
     lines.append(f"puremagic: {_get_puremagic_status()}")
-    lines.append(f"file_format: {get_file_format_status_label()}")
-    lines.append(f"mimetype_detector: {get_mimetype_detector_status_label()}")
-    lines.append(f"tree_magic: {get_tree_magic_status_label()}")
-    lines.append(f"magika: {get_magika_status_label()}")
+    lines.append(f"file_format: {backend_diag.get_file_format_status_label()}")
+    lines.append(f"mimetype_detector: {backend_diag.get_mimetype_detector_status_label()}")
+    lines.append(f"tree_magic: {backend_diag.get_tree_magic_status_label()}")
+    lines.append(f"magika: {backend_diag.get_magika_status_label()}")
 
     git_ver = get_git_version()
     lines.append(f"Git: {git_ver or _('not found')}")
