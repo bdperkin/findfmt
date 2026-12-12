@@ -159,3 +159,8 @@ def __getattr__(name: str) -> object:
 
     msg = f"module {__name__!r} has no attribute {name!r}"
     raise AttributeError(msg)
+
+
+def __dir__() -> list[str]:
+    """Return module attributes including lazily exported classifier symbols."""
+    return sorted({*globals(), *__all__})

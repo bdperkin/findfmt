@@ -257,5 +257,10 @@ def __getattr__(name: str) -> object:
     raise AttributeError(msg)
 
 
+def __dir__() -> list[str]:
+    """Return module attributes including lazily resolved re-exports."""
+    return sorted({*globals(), "find_files"})
+
+
 if __name__ == "__main__":
     app()

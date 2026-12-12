@@ -250,3 +250,31 @@ def test_diagnostics_lazy_helpers_direct() -> None:
     # Verify structured module still formats YAML lazily
     structured = importlib.import_module("findfmt.formatters.structured")
     assert structured.YamlFormatter().format([]) == "[]\n"
+
+
+def test_lazy_barrels_expose_all_exports_via_dir() -> None:
+    """PEP 562 __dir__ exposes public exports for Sphinx autodoc without eager loading."""
+    for mod_name in (
+        "findfmt",
+        "findfmt.formatters",
+        "findfmt.traversal",
+        "findfmt.classifiers",
+        "findfmt.parsers",
+    ):
+        mod = importlib.import_module(mod_name)
+        names = set(dir(mod))
+        assert set(mod.__all__).issubset(names), f"{mod_name} missing __all__ entries in dir()"
+
+    cli_main = importlib.import_module("findfmt.cli.main")
+    assert "find_files" in dir(cli_main)
+
+    # Verify dir(findfmt) does not trigger eager imports of heavy runtime modules
+    result = _run_python_probe(
+        "import json, sys, findfmt\n"
+        "names = dir(findfmt)\n"
+        "heavy = ('rich', 'typer', 'yaml', 'identify', 'pathspec', 'findfmt.core')\n"
+        "loaded = [m for m in heavy if m in sys.modules]\n"
+        "print(json.dumps({'has_find_files': 'find_files' in names, 'loaded': loaded}))\n",
+    )
+    assert result["has_find_files"] is True
+    assert result["loaded"] == []
