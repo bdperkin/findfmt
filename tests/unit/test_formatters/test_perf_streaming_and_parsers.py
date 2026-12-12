@@ -223,6 +223,18 @@ def test_classify_paths_batch_fallback_and_panic_handling(
     with pytest.raises(RuntimeError, match="unexpected"):
         core.classify_paths_batch([target], root_path=tmp_path, classifiers=("identify",))
 
+    # Exercise batched-hit path in ingest_from_file even when findfmt._rust_ext is absent
+    listing = tmp_path / "batch_hit.txt"
+    listing.write_text("sample.py\n", encoding="utf-8")
+    synthetic_info = FileInfo(
+        path=target.resolve(),
+        relative_path=Path("sample.py"),
+        tags=frozenset({"file", "python", "text"}),
+    )
+    monkeypatch.setattr(core, "classify_paths_batch", lambda *_a, **_kw: [synthetic_info])
+    batched_items = list(ingest_from_file(TraversalConfig(root_paths=(tmp_path,), from_file=str(listing))))
+    assert batched_items == [synthetic_info]
+
 
 def test_parse_tab_outline_streams_with_one_item_lookahead() -> None:
     """parse_tab_outline yields earlier entries before consuming the entire input generator."""
