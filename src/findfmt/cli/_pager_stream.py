@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 __all__: list[str] = []
 
 _PAGER_ABORT_WAIT_SECONDS = 1.0
+_MIN_QUOTED_TOKEN_LEN = 2
 
 
 def _resolve_subprocess_stdout(target: TextIO) -> TextIO | None:
@@ -42,6 +43,27 @@ def _resolve_subprocess_stdout(target: TextIO) -> TextIO | None:
     return target
 
 
+def _unquote_windows_token(token: str) -> str:
+    """Strip one pair of matching outer quotes preserved by ``shlex.split(posix=False)``."""
+    if len(token) >= _MIN_QUOTED_TOKEN_LEN and token[0] == token[-1] and token[0] in {'"', "'"}:
+        return token[1:-1]
+
+    return token
+
+
+def _split_pager_tokens(pager_env: str, *, posix: bool) -> list[str] | None:
+    """Split ``pager_env`` into argv tokens for POSIX or Windows quoting."""
+    try:
+        tokens = shlex.split(pager_env, posix=posix)
+    except ValueError:
+        return None
+
+    if not posix:
+        return [_unquote_windows_token(token) for token in tokens]
+
+    return tokens
+
+
 def _resolve_pager_command(env: Mapping[str, str] | None = None) -> list[str] | None:
     """Resolve an executable pager command argv from ``PAGER`` or system defaults."""
     active_env = os.environ if env is None else env
@@ -50,9 +72,8 @@ def _resolve_pager_command(env: Mapping[str, str] | None = None) -> list[str] | 
         if not pager_env.strip():
             return None
 
-        try:
-            tokens = shlex.split(pager_env, posix=(os.name != "nt"))
-        except ValueError:
+        tokens = _split_pager_tokens(pager_env, posix=(os.name != "nt"))
+        if tokens is None:
             return None
 
         exe = shutil.which(tokens[0])

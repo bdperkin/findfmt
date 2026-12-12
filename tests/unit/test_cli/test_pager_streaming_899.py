@@ -15,6 +15,7 @@ import typer
 from findfmt.cli._pager_stream import (
     _resolve_pager_command,
     _resolve_subprocess_stdout,
+    _split_pager_tokens,
     _StreamingPagerStream,
 )
 from findfmt.cli.runner import _deliver_output, execute_findfmt
@@ -47,6 +48,11 @@ def test_resolve_pager_command_variants() -> None:
     assert _resolve_pager_command({"PAGER": "   "}) is None
     assert _resolve_pager_command({"PAGER": "'unclosed"}) is None
     assert _resolve_pager_command({"PAGER": "definitely_nonexistent_pager_bin_xyz"}) is None
+    assert _split_pager_tokens('"C:\\Program Files\\less.exe" -R', posix=False) == [
+        "C:\\Program Files\\less.exe",
+        "-R",
+    ]
+    assert _split_pager_tokens("'/usr/bin/less' -R", posix=True) == ["/usr/bin/less", "-R"]
 
     py_cmd = f"{shlex.quote(sys.executable)} -c pass"
     resolved = _resolve_pager_command({"PAGER": py_cmd})
