@@ -6,7 +6,9 @@ use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::*;
-use crate::classifier_helpers::{identify_tags_without_buffer, read_regular_header_bounded};
+use crate::classifier_helpers::{
+    identify_tags_without_buffer, infer_stage_outcome, read_regular_header_bounded,
+};
 use crate::header::MAX_HEADER_BYTES;
 
 #[test]
@@ -63,18 +65,10 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
     assert_eq!(all.len(), 2);
     assert!(all[1].1.is_executable);
 
-    assert!(identify_tags_without_buffer(&plain, "notes.rs", false, true, &reg).contains("rust"));
-    assert!(identify_tags_without_buffer(&plain, "notes.rs", true, true, &reg).contains("rust"));
-    assert!(
-        identify_tags_without_buffer(&dir.join("missing.rs"), "missing.rs", true, true, &reg)
-            .contains("rust")
-    );
-    assert!(identify_tags_without_buffer(&dir, "d", true, true, &reg).contains("directory"));
-
     let mut is_file = true;
     let mut sz = 0;
     let mut raw_st = None;
-    assert_eq!(
+    assert!(
         read_regular_header_bounded(
             &dir.join("vanished"),
             MAX_HEADER_BYTES,
@@ -82,8 +76,7 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
             &mut sz,
             &mut raw_st,
         )
-        .len(),
-        0
+        .is_none()
     );
 
     let stale_file_stat = RawStat {
@@ -133,6 +126,56 @@ fn classify_mimetypes_kind_parsing_and_structural_symlink() {
 
     let sym_tags = structural_tags_nogil(false, &SymlinkState::Symlink(None), false, false);
     assert!(sym_tags.contains("symlink"));
+
+    let (compound_tags, _, _) = infer_stage_outcome(
+        "application/gzip",
+        ".tar.gz",
+        true,
+        &SymlinkState::NotSymlink,
+        false,
+        false,
+    );
+    assert!(compound_tags.contains("tar.gz"));
+    assert!(compound_tags.contains("gz"));
+}
+
+#[test]
+fn identify_without_buffer_unreadable_file_and_exe_parity() -> Result<(), Box<dyn std::error::Error>>
+{
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let dir = env::temp_dir().join(format!("findfmt_rs_unrd_{}_{nanos}", std::process::id()));
+    fs::create_dir_all(&dir)?;
+    let plain = dir.join("notes.rs");
+    fs::write(&plain, b"fn main() {}\n")?;
+    let reg = TagRegistry::sample_registry();
+
+    let non_exe = identify_tags_without_buffer(&plain, "notes.rs", true, true, false, &reg);
+    assert!(
+        non_exe.contains("rust") && non_exe.contains("file") && non_exe.contains("non-executable")
+    );
+    let exe = identify_tags_without_buffer(&plain, "notes.rs", true, true, true, &reg);
+    assert!(exe.contains("file") && exe.contains("executable"));
+    assert!(identify_tags_without_buffer(&plain, "mystery", true, true, false, &reg).is_empty());
+    assert!(
+        identify_tags_without_buffer(&plain, "notes.rs", false, true, false, &reg).contains("rust")
+    );
+    assert!(
+        identify_tags_without_buffer(
+            &dir.join("missing.rs"),
+            "missing.rs",
+            true,
+            true,
+            false,
+            &reg
+        )
+        .contains("rust")
+    );
+    assert!(identify_tags_without_buffer(&dir, "d", true, true, false, &reg).contains("directory"));
+
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
 }
 
 #[test]
@@ -279,12 +322,16 @@ fn classify_unix_shebang_symlink_socket_and_fifo() -> Result<(), Box<dyn std::er
     );
     assert!(res_link.is_symlink());
     assert!(res_link.symlink_target().is_some());
-    assert!(identify_tags_without_buffer(&link, "link_rs", true, true, &reg).contains("symlink"));
+    assert!(
+        identify_tags_without_buffer(&link, "link_rs", true, true, false, &reg).contains("symlink")
+    );
 
     let sock_path = env::temp_dir().join(format!("ff_s_{}.sock", std::process::id()));
     let _ = fs::remove_file(&sock_path);
     let _listener = UnixListener::bind(&sock_path)?;
-    assert!(identify_tags_without_buffer(&sock_path, "s", true, true, &reg).contains("socket"));
+    assert!(
+        identify_tags_without_buffer(&sock_path, "s", true, true, false, &reg).contains("socket")
+    );
     let _ = fs::remove_file(&sock_path);
 
     let fifo_path = dir.join("p.fifo");
@@ -292,7 +339,9 @@ fn classify_unix_shebang_symlink_socket_and_fifo() -> Result<(), Box<dyn std::er
         .arg(&fifo_path)
         .status()?;
     assert!(st.success());
-    assert!(identify_tags_without_buffer(&fifo_path, "p.py", true, true, &reg).contains("python"));
+    let fifo_tags = identify_tags_without_buffer(&fifo_path, "p.py", true, true, false, &reg);
+    assert!(fifo_tags.contains("python"));
+    assert!(!fifo_tags.contains("file"));
 
     let _ = fs::remove_dir_all(&dir);
     Ok(())

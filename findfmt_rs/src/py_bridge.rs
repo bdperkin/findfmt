@@ -163,7 +163,10 @@ pub(crate) fn extract_classifier_chain<'py>(
             let err = handles
                 .unsupported_classifier_error_cls
                 .bind(py)
-                .call1((name, "identify, mime_guess, mimetypes"))?;
+                .call1((
+                    name,
+                    "file_format, identify, infer, magika, mime_guess, mimetype_detector, mimetypes, tree_magic",
+                ))?;
             return Err(PyErr::from_value(err));
         };
         chain.push(kind);

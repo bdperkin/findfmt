@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import os
 import stat
+import threading
 from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
@@ -65,11 +66,13 @@ ACTIVE_RUST_MAGIKA_PATH: ContextVar[Callable[[Path | str], MagikaTuple | None] |
 )
 
 _CACHED_PY_MAGIKA: list[tuple[object, object]] = []
+_CACHED_PY_MAGIKA_LOCK = threading.Lock()
 
 
 def reset_python_magika_cache() -> None:
     """Clear the cached Python ``magika.Magika`` client instance."""
-    _CACHED_PY_MAGIKA.clear()
+    with _CACHED_PY_MAGIKA_LOCK:
+        _CACHED_PY_MAGIKA.clear()
 
 
 def is_generic_magika_prediction(label: str, mime_type: str) -> bool:
@@ -100,17 +103,18 @@ def _get_python_magika_client() -> object | None:
     if not callable(magika_cls):
         return None
 
-    if _CACHED_PY_MAGIKA and _CACHED_PY_MAGIKA[0][0] is magika_cls:
-        return _CACHED_PY_MAGIKA[0][1]
+    with _CACHED_PY_MAGIKA_LOCK:
+        if _CACHED_PY_MAGIKA and _CACHED_PY_MAGIKA[0][0] is magika_cls:
+            return _CACHED_PY_MAGIKA[0][1]
 
-    try:
-        client = magika_cls()
-    except (OSError, RuntimeError, ValueError):
-        return None
+        try:
+            client = magika_cls()
+        except (OSError, RuntimeError, ValueError):
+            return None
 
-    _CACHED_PY_MAGIKA.clear()
-    _CACHED_PY_MAGIKA.append((magika_cls, client))
-    return client
+        _CACHED_PY_MAGIKA.clear()
+        _CACHED_PY_MAGIKA.append((magika_cls, client))
+        return client
 
 
 def _normalize_python_magika_result(result: object) -> MagikaTuple | None:

@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
+import importlib
 import os
 import sys
+from contextvars import ContextVar
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from findfmt.classifier import classify_file
 from findfmt.classifiers.mimetypes_backend import classify_virtual_entry
 from findfmt.exceptions import ParserError
 from findfmt.i18n import _
@@ -20,7 +22,7 @@ from findfmt.traversal.boundaries import matches_filter
 from findfmt.traversal.patterns import create_pattern_matcher
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Callable, Generator, Iterator, Sequence
     from typing import TextIO
 
     from findfmt.classifiers.protocol import CustomClassifier
@@ -32,6 +34,31 @@ __all__ = [
     "detect_input_format",
     "ingest_from_file",
 ]
+
+_ONLINE_CLASSIFY_OVERRIDE: ContextVar[Callable[..., FileInfo] | None] = ContextVar(
+    "FINDFMT_ONLINE_CLASSIFY_OVERRIDE",
+    default=None,
+)
+
+
+@contextlib.contextmanager
+def _use_online_classifier(classify_fn: Callable[..., FileInfo]) -> Generator[None, None, None]:
+    """Scope an explicit online classifier override (used by pure-Python fallback)."""
+    token = _ONLINE_CLASSIFY_OVERRIDE.set(classify_fn)
+    try:
+        yield
+    finally:
+        _ONLINE_CLASSIFY_OVERRIDE.reset(token)
+
+
+def _resolve_online_classifier() -> Callable[..., FileInfo]:
+    """Return active online classifier (``core.classify_file`` unless overridden by fallback)."""
+    override = _ONLINE_CLASSIFY_OVERRIDE.get()
+    if override is not None:
+        return override
+
+    core_mod = importlib.import_module("findfmt.core")
+    return cast("Callable[..., FileInfo]", core_mod.classify_file)
 
 
 class _NulDelimitedLines(list[str]):
@@ -194,7 +221,8 @@ def _resolve_and_classify(
             custom_classifier=config.custom_classifier,
         )
 
-    info = classify_file(
+    active_classify = _resolve_online_classifier()
+    info = active_classify(
         target_path,
         root_path=root,
         classifiers=config.classifiers,

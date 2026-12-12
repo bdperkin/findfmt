@@ -131,6 +131,7 @@ pub(crate) fn run_identify_stage(
                 &input.filename,
                 state.exists,
                 state.is_file || is_symlink,
+                state.is_executable,
                 registry,
             )
         }

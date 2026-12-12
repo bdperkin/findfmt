@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::classifier_helpers::{SymlinkState, structural_tags_nogil};
+use crate::classifier_helpers::{SymlinkState, insert_extension_tags, structural_tags_nogil};
 
 /// Return `true` when the `classifier-mimetype-detector` Cargo feature is compiled into this build.
 #[must_use]
@@ -119,15 +119,7 @@ pub fn mimetype_detector_stage_outcome(
     } else {
         "binary".to_owned()
     });
-    let clean_ext = ext.trim().trim_start_matches('.').to_ascii_lowercase();
-    if !clean_ext.is_empty() {
-        if let Some((_, tail)) = clean_ext.rsplit_once('.')
-            && !tail.is_empty()
-        {
-            tags.insert(tail.to_owned());
-        }
-        tags.insert(clean_ext);
-    }
+    insert_extension_tags(&mut tags, ext);
     tags.insert(format!("mime:{lowered}"));
     tags.insert(lowered.split('/').next().unwrap_or(&lowered).to_owned());
     for ancestor in ancestors {
