@@ -26,30 +26,9 @@ type MaterializedItem<'py> = Option<Bound<'py, PyAny>>;
 fn refresh_windows_stat_in_place(
     classified: &mut RawClassifiedFile,
     pre: &(bool, bool, bool, u64, Option<RawStat>),
-    filename: &str,
-    pathext_upper: Option<&[String]>,
 ) {
     let raw_stat = pre.4.as_ref();
     let is_dir = raw_stat.is_some_and(RawStat::is_dir);
-    let is_exec = crate::classifier_stat::check_executable(
-        filename,
-        pre.1,
-        classified.shebang.as_deref(),
-        raw_stat,
-        pathext_upper,
-    );
-    if is_exec != classified.is_executable {
-        classified.is_executable = is_exec;
-        if !is_dir && !classified.is_symlink() {
-            if is_exec {
-                classified.tags.remove("non-executable");
-                classified.tags.insert("executable".to_owned());
-            } else {
-                classified.tags.remove("executable");
-                classified.tags.insert("non-executable".to_owned());
-            }
-        }
-    }
     classified.size_bytes = classified.accumulated_size.unwrap_or(pre.3);
     classified.permissions_str = raw_stat.map(|st| format_filemode(st.mode));
     classified.uid = raw_stat.and_then(|st| st.uid);
@@ -58,8 +37,12 @@ fn refresh_windows_stat_in_place(
     classified.device = raw_stat.and_then(|st| st.dev);
     classified.mtime = raw_stat.and_then(|st| st.mtime);
     classified.ctime = raw_stat.and_then(|st| st.ctime);
-    classified.indicator =
-        classification_indicator(is_dir, classified.is_symlink(), is_exec, raw_stat);
+    classified.indicator = classification_indicator(
+        is_dir,
+        classified.is_symlink(),
+        classified.is_executable,
+        raw_stat,
+    );
 }
 
 #[cfg(not(unix))]
@@ -97,7 +80,7 @@ fn refresh_windows_yield_item(
         && pre.4.as_ref().is_some_and(RawStat::is_dir) == item.classified.is_dir;
     let pathext_ref = walk_cfg.pathext_upper.as_deref();
     let (win_in, refreshed) = if same_kind {
-        refresh_windows_stat_in_place(&mut item.classified, &pre, &item.filename, pathext_ref);
+        refresh_windows_stat_in_place(&mut item.classified, &pre);
         let win_in = RawClassifyInput {
             path: item.path,
             str_path: item.str_path,
@@ -205,5 +188,57 @@ pub(crate) fn materialize_yield_item<'py>(
     #[cfg(not(unix))]
     {
         Ok(Some(info))
+    }
+}
+
+#[cfg(all(test, not(unix)))]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::*;
+    use crate::classifier_stat::SymlinkState;
+
+    #[test]
+    fn refresh_windows_yield_item_reclassifies_when_kind_changes() -> PyResult<()> {
+        Python::initialize();
+        Python::attach(|py| {
+            let path_cls = py.import("pathlib")?.getattr("Path")?;
+            let missing_pb = std::env::temp_dir().join("findfmt_win_vanished_toctou_911.py");
+            let path_obj = path_cls.call1((missing_pb.to_string_lossy().as_ref(),))?;
+            let cfg = crate::walker::tests::base_walk_cfg();
+            let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
+            let stale_item = WalkYieldItem {
+                path: missing_pb.clone(),
+                str_path: missing_pb.to_string_lossy().into_owned(),
+                filename: "findfmt_win_vanished_toctou_911.py".to_owned(),
+                root_path: std::env::temp_dir(),
+                prefix: None,
+                follow_symlinks: false,
+                has_entry: true,
+                inherited_match: false,
+                classified: RawClassifiedFile {
+                    tags: BTreeSet::from(["file".to_owned()]),
+                    shebang: None,
+                    mime_type: None,
+                    is_executable: false,
+                    is_dir: false,
+                    exists: true,
+                    symlink: SymlinkState::NotSymlink,
+                    size_bytes: 0,
+                    permissions_str: None,
+                    uid: None,
+                    gid: None,
+                    inode: None,
+                    device: None,
+                    accumulated_size: None,
+                    mtime: None,
+                    ctime: None,
+                    indicator: None,
+                },
+            };
+            let res = refresh_windows_yield_item(py, &path_obj, &cfg, reg, stale_item);
+            assert!(res.is_some());
+            Ok(())
+        })
     }
 }

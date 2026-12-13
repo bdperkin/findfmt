@@ -254,5 +254,28 @@ mod tests {
         );
         encode_pattern_path_u32(Path::new("/"), None, &mut target, &mut name);
         assert!(target.is_empty() && name.is_empty());
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let non_utf8 = OsStr::from_bytes(b"pre\xffpost");
+            buf.clear();
+            push_surrogateescape_u32(non_utf8, &mut buf);
+            assert!(buf.contains(&0xDCFF));
+            assert_eq!(
+                crate::walker_types::cmp_surrogateescape_osstr(non_utf8, OsStr::new("z")),
+                std::cmp::Ordering::Less
+            );
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::ffi::OsStringExt;
+            let unpaired = std::ffi::OsString::from_wide(&[u16::from(b'a'), 0xD800]);
+            buf.clear();
+            push_surrogateescape_u32(&unpaired, &mut buf);
+            assert_eq!(buf, vec![u32::from('a'), 0xD800]);
+            encode_pattern_path_u32(Path::new(r"C:\abs\leaf.py"), None, &mut target, &mut name);
+            assert!(!target.is_empty());
+        }
     }
 }

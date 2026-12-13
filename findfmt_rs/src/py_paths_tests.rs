@@ -78,6 +78,15 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
         )?;
         assert_eq!(captured.len(), 5);
 
+        #[cfg(unix)]
+        {
+            use std::ffi::OsStr;
+            use std::os::unix::ffi::OsStrExt;
+            let bad_pb = PathBuf::from(OsStr::from_bytes(b"bad_\xff.py"));
+            let decoded = pathbuf_to_py_str(py, &handles, &bad_pb)?;
+            assert!(!decoded.is_none());
+        }
+
         #[cfg(not(unix))]
         {
             let types_mod = py.import("types")?;

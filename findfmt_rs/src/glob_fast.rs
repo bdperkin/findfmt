@@ -214,6 +214,8 @@ mod tests {
         assert!(eval_literal_segment(&lit, false, &t_nl, false, 16));
         assert!(!eval_literal_segment(&lit, false, &t_blocked, false, 16));
         assert!(eval_suffix_segment(&suf, false, &t_suf_nl, true, 16));
+        let t_suf_dir: Vec<u32> = "pkg.py/mod.txt".chars().map(u32::from).collect();
+        assert!(eval_suffix_segment(&suf, true, &t_suf_dir, false, 16));
         assert!(eval_anchored_literal(&lit, false, &t_anc_nl, true, 16));
         assert!(!eval_anchored_literal(&lit, true, &t_anc_nl, true, 16));
         assert!(try_extract_literal("").is_none());
