@@ -4,40 +4,52 @@ use pyo3::types::PyList;
 
 use super::*;
 
+fn build_test_handles(py: Python<'_>, os_strerror: Py<PyAny>) -> PyResult<PyHandles> {
+    let builtins = py.import("builtins")?;
+    #[cfg(unix)]
+    let os_mod = py.import("os")?;
+    let pathlib = py.import("pathlib")?;
+    let path_cls = pathlib.getattr("Path")?;
+    let none = || py.None();
+    Ok(PyHandles {
+        path_home: path_cls.getattr("home")?.unbind(),
+        path_cls: path_cls.unbind(),
+        file_info_cls: none(),
+        #[cfg(unix)]
+        fsencode: os_mod.getattr("fsencode")?.unbind(),
+        #[cfg(unix)]
+        fsdecode: os_mod.getattr("fsdecode")?.unbind(),
+        os_strerror,
+        sorted_fn: builtins.getattr("sorted")?.unbind(),
+        resolve_user_name: none(),
+        resolve_group_name: none(),
+        resolve_relative: none(),
+        compute_relative_prefix: none(),
+        trav_ignore_mod: none(),
+        orig_find_global_gitignore: none(),
+        orig_find_git_config_excludes: none(),
+        orig_shutil_which: none(),
+        i18n_gettext: builtins.getattr("str")?.unbind(),
+        make_negative_bound_error: none(),
+        make_overflow_bound_error: none(),
+        make_invalid_pattern_error: none(),
+        unsupported_classifier_error_cls: none(),
+        normalize_classifier_chain: none(),
+        ingest_from_file: none(),
+        fallback_find_files: none(),
+        unicode_major: 16,
+        #[cfg(unix)]
+        fs_encoding_is_utf8: true,
+    })
+}
+
 #[test]
 fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
     Python::initialize();
     Python::attach(|py| {
         let builtins = py.import("builtins")?;
         let os_mod = py.import("os")?;
-        let pathlib = py.import("pathlib")?;
-        let path_cls = pathlib.getattr("Path")?;
-        let none = || py.None();
-        let handles = PyHandles {
-            path_home: path_cls.getattr("home")?.unbind(),
-            path_cls: path_cls.unbind(),
-            file_info_cls: none(),
-            #[cfg(unix)]
-            fsencode: os_mod.getattr("fsencode")?.unbind(),
-            #[cfg(unix)]
-            fsdecode: os_mod.getattr("fsdecode")?.unbind(),
-            os_strerror: os_mod.getattr("strerror")?.unbind(),
-            sorted_fn: builtins.getattr("sorted")?.unbind(),
-            resolve_user_name: none(),
-            resolve_group_name: none(),
-            resolve_relative: none(),
-            compute_relative_prefix: none(),
-            find_global_gitignore_path: none(),
-            i18n_gettext: builtins.getattr("str")?.unbind(),
-            make_negative_bound_error: none(),
-            make_overflow_bound_error: none(),
-            make_invalid_pattern_error: none(),
-            unsupported_classifier_error_cls: none(),
-            normalize_classifier_chain: none(),
-            ingest_from_file: none(),
-            fallback_find_files: none(),
-            unicode_major: 16,
-        };
+        let handles = build_test_handles(py, os_mod.getattr("strerror")?.unbind())?;
 
         let captured = PyList::empty(py);
         let append_cb = captured.getattr("append")?.unbind();
@@ -54,31 +66,7 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
             )?;
         }
 
-        let bad_handles = PyHandles {
-            path_home: handles.path_home.clone_ref(py),
-            path_cls: handles.path_cls.clone_ref(py),
-            file_info_cls: none(),
-            #[cfg(unix)]
-            fsencode: handles.fsencode.clone_ref(py),
-            #[cfg(unix)]
-            fsdecode: handles.fsdecode.clone_ref(py),
-            os_strerror: builtins.getattr("len")?.unbind(),
-            sorted_fn: handles.sorted_fn.clone_ref(py),
-            resolve_user_name: none(),
-            resolve_group_name: none(),
-            resolve_relative: none(),
-            compute_relative_prefix: none(),
-            find_global_gitignore_path: none(),
-            i18n_gettext: handles.i18n_gettext.clone_ref(py),
-            make_negative_bound_error: none(),
-            make_overflow_bound_error: none(),
-            make_invalid_pattern_error: none(),
-            unsupported_classifier_error_cls: none(),
-            normalize_classifier_chain: none(),
-            ingest_from_file: none(),
-            fallback_find_files: none(),
-            unicode_major: 16,
-        };
+        let bad_handles = build_test_handles(py, builtins.getattr("len")?.unbind())?;
         deliver_walk_os_error(
             py,
             &bad_handles,
@@ -89,6 +77,15 @@ fn deliver_walk_os_error_handles_missing_and_invalid_errno() -> PyResult<()> {
             },
         )?;
         assert_eq!(captured.len(), 5);
+
+        #[cfg(unix)]
+        {
+            use std::ffi::OsStr;
+            use std::os::unix::ffi::OsStrExt;
+            let bad_pb = PathBuf::from(OsStr::from_bytes(b"bad_\xff.py"));
+            let decoded = pathbuf_to_py_str(py, &handles, &bad_pb)?;
+            assert!(!decoded.is_none());
+        }
 
         #[cfg(not(unix))]
         {

@@ -18,7 +18,7 @@ use crate::ignore_sources::{
     NativeIgnoreSource, ScopedIgnoreSpec, SpecSourceKey, load_root_npm_package_files,
     load_source_spec,
 };
-use crate::walker_types::GlobalIgnoreResolution;
+use crate::walker_types::{GlobalIgnoreResolution, ScannedEntry};
 
 /// Locate the nearest enclosing Git repository root containing a `.git` directory or pointer file.
 pub(crate) fn find_git_repo_root(start_dir: &Path) -> Option<PathBuf> {
@@ -182,6 +182,53 @@ pub(crate) fn load_child_specs(
             ));
         }
         if let Some(spec) = load_source_spec(source, child_dir) {
+            new_specs.push(spec);
+        }
+    }
+    if new_specs.is_empty() {
+        return Arc::clone(active_specs);
+    }
+    let mut combined = Vec::with_capacity(active_specs.len() + new_specs.len());
+    combined.extend(active_specs.iter().cloned());
+    combined.extend(new_specs);
+    Arc::from(combined)
+}
+
+fn has_entry_ascii_ci(entries: &[ScannedEntry], expected: &str) -> bool {
+    entries.iter().any(|e| {
+        e.file_name
+            .to_str()
+            .is_some_and(|name| name.eq_ignore_ascii_case(expected))
+    })
+}
+
+/// Load nested child ignore specs using already-scanned directory entries to avoid redundant `stat`s.
+pub(crate) fn load_child_specs_from_entries(
+    child_dir: &Path,
+    entries: &[ScannedEntry],
+    active_specs: &Arc<[ScopedIgnoreSpec]>,
+    active_sources: &[NativeIgnoreSource],
+) -> Arc<[ScopedIgnoreSpec]> {
+    if active_sources.is_empty() {
+        return Arc::clone(active_specs);
+    }
+    let mut new_specs = Vec::new();
+    for &source in active_sources {
+        if !source.is_nested() {
+            continue;
+        }
+        if source == NativeIgnoreSource::Gitignore
+            && has_entry_ascii_ci(entries, ".git")
+            && let Some(ex) = load_git_exclude_spec(child_dir)
+        {
+            new_specs.push(ScopedIgnoreSpec::gitignore(
+                SpecSourceKey::Builtin(NativeIgnoreSource::Gitignore),
+                ex,
+            ));
+        }
+        if has_entry_ascii_ci(entries, source.filename())
+            && let Some(spec) = load_source_spec(source, child_dir)
+        {
             new_specs.push(spec);
         }
     }

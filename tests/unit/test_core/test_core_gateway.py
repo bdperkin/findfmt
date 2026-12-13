@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 import findfmt
 from findfmt import _fallback, classifier, core
 from findfmt.cli import app
-from findfmt.models import FileInfo, TraversalConfig
+from findfmt.models import FileInfo, SortKey, TraversalConfig
 from findfmt.traversal import engine as traversal_engine
 
 if TYPE_CHECKING:
@@ -272,3 +272,39 @@ def test_cli_parity_across_backends_and_simulated_panic(
     res_panic = runner.invoke(app, [str(sample_repo)])
     assert res_panic.exit_code == 0
     assert res_panic.stdout == res_missing.stdout
+
+
+def test_sorted_from_file_panic_replay_retains_yielded_progress(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mid-stream Rust panic on sorted --from-file must not duplicate already-yielded items (#911)."""
+    (tmp_path / "a.py").write_text("a = 1\n", encoding="utf-8")
+    (tmp_path / "b.py").write_text("b = 2\n", encoding="utf-8")
+    listing = tmp_path / "paths.txt"
+    listing.write_text("a.py\nb.py\n", encoding="utf-8")
+    cfg = TraversalConfig(root_paths=(tmp_path,), from_file=str(listing))
+    expected = list(_fallback.find_files(cfg))
+    assert [f.relative_path.name for f in expected] == ["a.py", "b.py"]
+
+    panic_cls = _make_rust_panic_cls()
+    panicking_ext = _FakeRustExt("findfmt._rust_ext")
+
+    def _yield_one_then_panic(*_args: object, **_kwargs: object) -> Iterator[FileInfo]:
+        yield expected[0]
+        msg = "simulated mid-stream from_file panic"
+        raise panic_cls(msg)
+
+    panicking_ext.find_files = _yield_one_then_panic
+    monkeypatch.setattr(core, "_RUST_EXT", panicking_ext)
+    monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
+
+    replayed = list(core.find_files(cfg))
+    assert [f.relative_path.name for f in replayed] == ["a.py", "b.py"]
+
+    # Also exercise normal completion of scoped --from-file and unsorted SortKey.NONE streams
+    # (ensures 100% branch coverage of _panic_replay in pure-Python wheel runs without _rust_ext).
+    panicking_ext.find_files = lambda *_args, **_kwargs: iter(expected)
+    assert [f.relative_path.name for f in core.find_files(cfg)] == ["a.py", "b.py"]
+    unsorted_cfg = TraversalConfig(root_paths=(tmp_path,), sort_by=SortKey.NONE)
+    assert [f.relative_path.name for f in core.find_files(unsorted_cfg)] == ["a.py", "b.py"]

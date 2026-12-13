@@ -1,5 +1,7 @@
 //! Linear-time Thompson NFA compiler & evaluator for `.dockerignore` Go globs (`#446`, `#843`).
 
+use crate::glob_scratch::with_glob_scratch;
+
 #[derive(Clone, Debug)]
 pub(crate) enum StepInst {
     AnyChar,
@@ -25,28 +27,29 @@ pub(crate) enum SegmentDescendant {
     AnyCrossSlash,
 }
 
-fn add_epsilon_states<'a>(
-    prog: &'a [DocInst],
+fn add_epsilon_states(
+    prog: &[DocInst],
     start_pc: usize,
-    out: &mut Vec<(usize, &'a StepInst)>,
-    visited: &mut [bool],
+    out: &mut Vec<usize>,
+    visited: &mut [u32],
+    stamp: u32,
     stack: &mut Vec<usize>,
 ) -> bool {
     stack.clear();
     stack.push(start_pc);
     let mut matched = false;
     while let Some(cur) = stack.pop() {
-        if visited[cur] {
+        if visited[cur] == stamp {
             continue;
         }
-        visited[cur] = true;
+        visited[cur] = stamp;
         match &prog[cur] {
             DocInst::Match => matched = true,
             &DocInst::Split(a, b) => {
                 stack.push(b);
                 stack.push(a);
             }
-            DocInst::Step(step) => out.push((cur, step)),
+            DocInst::Step(_) => out.push(cur),
         }
     }
     matched
@@ -68,33 +71,48 @@ fn eval_step(step: &StepInst, cp: u32) -> bool {
 
 /// Evaluate a compiled `.dockerignore` Thompson NFA over PEP 383 `u32` codepoints.
 pub(crate) fn eval_nfa(prog: &[DocInst], text: &[u32], prefix_only: bool) -> bool {
-    let mut curr = Vec::with_capacity(prog.len());
-    let mut next = Vec::with_capacity(prog.len());
-    let mut visited = vec![false; prog.len()];
-    let mut stack = Vec::with_capacity(prog.len());
+    with_glob_scratch(|scratch| {
+        scratch.curr.clear();
+        let stamp0 = scratch.next_stamp(prog.len());
+        let mut matched = add_epsilon_states(
+            prog,
+            0,
+            &mut scratch.curr,
+            &mut scratch.visited,
+            stamp0,
+            &mut scratch.stack,
+        );
 
-    let mut matched = add_epsilon_states(prog, 0, &mut curr, &mut visited, &mut stack);
-
-    for &cp in text {
-        if curr.is_empty() {
-            return false;
-        }
-        next.clear();
-        visited.fill(false);
-        matched = false;
-        for &(pc, step) in &curr {
-            if eval_step(step, cp)
-                && add_epsilon_states(prog, pc + 1, &mut next, &mut visited, &mut stack)
-            {
-                matched = true;
+        for &cp in text {
+            if scratch.curr.is_empty() {
+                return false;
             }
+            scratch.next.clear();
+            let stamp = scratch.next_stamp(prog.len());
+            matched = false;
+            for i in 0..scratch.curr.len() {
+                let pc = scratch.curr[i];
+                if let DocInst::Step(ref step) = prog[pc]
+                    && eval_step(step, cp)
+                    && add_epsilon_states(
+                        prog,
+                        pc + 1,
+                        &mut scratch.next,
+                        &mut scratch.visited,
+                        stamp,
+                        &mut scratch.stack,
+                    )
+                {
+                    matched = true;
+                }
+            }
+            if prefix_only && matched {
+                return true;
+            }
+            std::mem::swap(&mut scratch.curr, &mut scratch.next);
         }
-        if prefix_only && matched {
-            return true;
-        }
-        std::mem::swap(&mut curr, &mut next);
-    }
-    matched
+        matched
+    })
 }
 
 fn emit_repeat(prog: &mut Vec<DocInst>, atom: StepInst) {
@@ -278,4 +296,20 @@ pub(crate) fn compile_full_nfa(segments: &[&str]) -> Vec<DocInst> {
     }
     prog.push(DocInst::Match);
     prog
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn eval_nfa_preserves_distinct_generations_across_repeated_calls() {
+        let prog = compile_full_nfa(&["a"]);
+        let a = [u32::from('a')];
+        let b = [u32::from('b')];
+        assert!(eval_nfa(&prog, &a, false));
+        assert!(eval_nfa(&prog, &a, true));
+        assert!(!eval_nfa(&prog, &b, false));
+        assert!(eval_nfa(&prog, &a, false));
+    }
 }

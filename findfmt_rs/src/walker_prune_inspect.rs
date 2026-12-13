@@ -5,19 +5,19 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::classifier::classify_chain_nogil;
+use crate::classifier::classify_chain_nogil_with_hint;
 use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::patterns::{can_skip_entry_by_tags, tag_prefilter_requirements};
 use crate::tags::TagRegistry;
 use crate::walker_filter::{
-    build_raw_classify_input, filter_entry_nogil, is_valid_descent_dir, resolve_relative_pathbuf,
-    should_skip_dir,
+    EntryKind, FilteredEntry, PrefilterMime, build_raw_classify_input_with_hints,
+    filter_entry_nogil, resolve_relative_pathbuf, should_skip_dir,
 };
 use crate::walker_prune::{PruneFrame, PruneSearch, make_memo_key};
 use crate::walker_sort::collect_scanned_entries;
 use crate::walker_types::{
     DirKey, PruneCache, PruneMemoKey, ScannedEntry, WalkConfig, WalkEvent, WalkOsError,
-    surrogateescape_codepoints,
+    cmp_surrogateescape_osstr,
 };
 
 fn scan_sorted_for_prune(
@@ -36,10 +36,11 @@ fn scan_sorted_for_prune(
             path: ent.path(),
             file_name: ent.file_name(),
             file_type: ent.file_type().ok(),
+            cached_stat: None,
         })
     });
     let mut entries = collect_scanned_entries(directory, mapped, None, events)?;
-    entries.sort_by_key(|e| surrogateescape_codepoints(&e.file_name, false));
+    entries.sort_by(|a, b| cmp_surrogateescape_osstr(&a.file_name, &b.file_name));
     Some(entries)
 }
 
@@ -66,44 +67,55 @@ fn check_prune_memo(
 
 fn prune_candidate_matches(
     entry: &ScannedEntry,
-    entry_path: PathBuf,
-    is_symlink: bool,
+    filtered: FilteredEntry,
     inherited_match: bool,
     base_root: &Path,
     config: &WalkConfig,
     registry: &TagRegistry,
 ) -> bool {
     let (tag_active, needs_mime) = if config.is_default_identify_only() {
-        tag_prefilter_requirements(&config.filter)
+        tag_prefilter_requirements(&config.filter, registry)
     } else {
         (false, false)
     };
+    let is_symlink = filtered.kind == EntryKind::SymlinkFile;
+    let known_regular = filtered.kind == EntryKind::RegularFile;
+    let mut pre_guessed_mime = PrefilterMime::Uncomputed;
     if tag_active {
         let filename = entry.file_name.to_string_lossy();
-        let guessed_mime = needs_mime
-            .then(|| {
-                let str_path = entry_path.to_string_lossy();
-                config.mime_snapshot.guess_mime_type(&str_path)
-            })
-            .flatten();
+        let guessed_opt = needs_mime.then(|| {
+            let str_path = filtered.path.to_string_lossy();
+            config.mime_snapshot.guess_mime_type(&str_path)
+        });
+        let guessed_ref = guessed_opt.as_ref().and_then(Option::as_deref);
         if can_skip_entry_by_tags(
             &filename,
             is_symlink,
             config.scope.follow_symlinks,
             &config.filter,
             registry,
-            guessed_mime.as_deref(),
+            guessed_ref,
         ) {
             return false;
         }
+        pre_guessed_mime = guessed_opt.map_or(PrefilterMime::Uncomputed, PrefilterMime::Resolved);
     }
-    let rel_pb = resolve_relative_pathbuf(&entry_path, base_root, None);
-    let raw_in = build_raw_classify_input(entry_path, config.scope.follow_symlinks, None, config);
-    let classified = classify_chain_nogil(
+    let rel_pb = resolve_relative_pathbuf(&filtered.path, base_root, None);
+    let raw_in = build_raw_classify_input_with_hints(
+        filtered.path,
+        config.scope.follow_symlinks,
+        None,
+        config,
+        pre_guessed_mime,
+        is_symlink,
+        filtered.cached_stat,
+    );
+    let classified = classify_chain_nogil_with_hint(
         &raw_in,
         &config.classifiers,
         registry,
         config.pathext_upper.as_deref(),
+        known_regular,
     );
     let is_dir_item = classified.is_dir || classified.tags.contains("directory");
     config
@@ -131,10 +143,8 @@ pub(crate) fn inspect_prune_dir(
     inherited_match: bool,
     ctx: &mut PruneInspectCtx<'_>,
 ) -> bool {
-    if !is_valid_descent_dir(directory, ctx.config.scope.follow_symlinks) {
-        return false;
-    }
-    let Some(dir_key) = DirKey::from_dir(directory) else {
+    let Some(dir_key) = DirKey::from_valid_descent_dir(directory, ctx.config.scope.follow_symlinks)
+    else {
         return false;
     };
     if search.visited.contains(&dir_key) {
@@ -169,26 +179,26 @@ pub(crate) fn inspect_prune_dir(
 
     let mut subdirs: Vec<PathBuf> = Vec::new();
     for entry in &entries {
-        let Some((entry_path, is_dir, is_cand_file, is_symlink)) =
+        let Some(filtered) =
             filter_entry_nogil(entry, ctx.config, specs, ctx.root_dev, ctx.base_root)
         else {
             continue;
         };
-        if is_dir {
+        if filtered.kind == EntryKind::Dir {
             if !should_skip_dir(&entry.file_name, ctx.config.scope.include_hidden) {
-                subdirs.push(entry_path);
+                subdirs.push(filtered.path);
             }
-        } else if is_cand_file
-            && prune_candidate_matches(
-                entry,
-                entry_path,
-                is_symlink,
-                inherited_match,
-                ctx.base_root,
-                ctx.config,
-                ctx.registry,
-            )
-        {
+        } else if matches!(
+            filtered.kind,
+            EntryKind::RegularFile | EntryKind::SymlinkFile
+        ) && prune_candidate_matches(
+            entry,
+            filtered,
+            inherited_match,
+            ctx.base_root,
+            ctx.config,
+            ctx.registry,
+        ) {
             ctx.memo.insert(
                 memo_key,
                 PruneCache::Matched {

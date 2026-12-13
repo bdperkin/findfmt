@@ -49,10 +49,11 @@ fn walker_sort_metrics_du_accumulation_and_read_errors() -> Result<(), Box<dyn s
     );
     assert_eq!(
         stat_sort_metrics(
-            &ScannedEntry {
+            &mut ScannedEntry {
                 path: tmp.join("gone"),
                 file_name: OsString::from("gone"),
                 file_type: None,
+                cached_stat: None,
             },
             false,
         ),
@@ -113,20 +114,22 @@ fn walker_sort_unix_cycles_fifo_and_broken_symlink() -> Result<(), Box<dyn std::
     let sym = tmp.join("dt_unknown_link.txt");
     symlink(&target, &sym)?;
     let (_, _, followed_size) = stat_sort_metrics(
-        &ScannedEntry {
+        &mut ScannedEntry {
             path: sym.clone(),
             file_name: OsString::from("dt_unknown_link.txt"),
             file_type: None,
+            cached_stat: None,
         },
         true,
     );
     assert_eq!(followed_size, 16);
     assert_eq!(
         stat_sort_metrics(
-            &ScannedEntry {
+            &mut ScannedEntry {
                 path: tmp.join("broken_sort.py"),
                 file_name: OsString::from("broken_sort.py"),
                 file_type: None,
+                cached_stat: None,
             },
             true,
         ),

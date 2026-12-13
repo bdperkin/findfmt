@@ -80,6 +80,10 @@ fn uncompiled_file_format_stubs_and_fallbacks() -> Result<(), Box<dyn std::error
         scan_file_format_path(&sample),
         FileFormatPathScan::Unmatched
     ));
+    assert!(matches!(
+        super::scan_file_format_path_with_header(&sample, 2048),
+        (FileFormatPathScan::Unmatched, None)
+    ));
     assert!(chain_uses_python_mimetypes(&[ClassifierKind::FileFormat]));
 
     let reg = TagRegistry::sample_registry();
@@ -251,6 +255,25 @@ mod feature_enabled_tests {
             classify_chain_nogil(&swapped_input, &[ClassifierKind::FileFormat], &reg, None);
         assert_eq!(swapped_res.mime_type, None);
         assert!(!swapped_res.tags.contains("file"));
+
+        // Cover FileFormatPathScan::Unmatched with maybe_header = None (unopenable path in chain).
+        let gone = dir.join("gone_after_stat.py");
+        let gone_in = RawClassifyInput {
+            path: gone.clone(),
+            str_path: gone.to_string_lossy().into_owned(),
+            filename: "gone_after_stat.py".into(),
+            follow_symlinks: false,
+            accumulated_size: None,
+            pre_stat: Some((false, true, true, 10, None)),
+            pre_guessed_mime: None,
+        };
+        let gone_res = classify_chain_nogil(
+            &gone_in,
+            &[ClassifierKind::FileFormat, ClassifierKind::Identify],
+            &reg,
+            None,
+        );
+        assert!(gone_res.tags.contains("python"));
 
         let _ = fs::remove_dir_all(&dir);
         Ok(())

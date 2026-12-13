@@ -6,22 +6,37 @@ use std::sync::Arc;
 
 use crate::classifier::classify_chain_nogil;
 use crate::ignore_sources::ScopedIgnoreSpec;
-use crate::ignore_stack::load_child_specs;
-use crate::patterns::can_skip_entry_by_tags;
+use crate::ignore_stack::{load_child_specs, load_child_specs_from_entries};
+use crate::metadata::RawStat;
 use crate::tags::TagRegistry;
 use crate::walker_batch::drain_file_candidate_batch;
 use crate::walker_filter::{
-    build_raw_classify_input, filter_entry_nogil, is_valid_descent_dir, resolve_relative_pathbuf,
-    should_skip_dir,
+    EntryKind, FilteredEntry, build_raw_classify_input, filter_entry_nogil, is_valid_descent_dir,
+    resolve_relative_pathbuf, should_skip_dir,
 };
 use crate::walker_prune::{PrunePoll, PruneSearch};
 use crate::walker_sort::collect_and_sort_entries;
 use crate::walker_types::{DirKey, PruneCache, PruneMemoKey, WalkConfig, WalkEvent, WalkYieldItem};
 
+pub(crate) struct DirEnterSpec {
+    pub specs: Arc<[ScopedIgnoreSpec]>,
+    pub load_child_ignore: bool,
+    pub depth: usize,
+    pub inherited_match: bool,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct BatchTarget {
+    pub path: PathBuf,
+    pub is_symlink: bool,
+    pub known_regular: bool,
+    pub cached_stat: Option<RawStat>,
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct CandidateBatch {
-    pub targets: VecDeque<(PathBuf, bool)>,
-    pub active_prune: Option<((PathBuf, bool), PruneSearch)>,
+    pub targets: VecDeque<BatchTarget>,
+    pub active_prune: Option<(BatchTarget, PruneSearch)>,
     pub specs: Arc<[ScopedIgnoreSpec]>,
     pub depth: usize,
     pub inherited_match: bool,
@@ -59,18 +74,30 @@ pub(crate) struct ActiveRootState {
 
 pub(crate) fn partition_filtered_entry(
     subdirs: &mut Vec<PathBuf>,
-    files: &mut Vec<(PathBuf, bool)>,
+    files: &mut Vec<BatchTarget>,
     file_name: &std::ffi::OsStr,
     include_hidden: bool,
-    filtered: (PathBuf, bool, bool, bool),
+    filtered: FilteredEntry,
 ) {
-    let (entry_path, is_dir, is_cand_file, is_symlink) = filtered;
-    if is_dir {
-        if !should_skip_dir(file_name, include_hidden) {
-            subdirs.push(entry_path);
+    match filtered.kind {
+        EntryKind::Dir => {
+            if !should_skip_dir(file_name, include_hidden) {
+                subdirs.push(filtered.path);
+            }
         }
-    } else if is_cand_file {
-        files.push((entry_path, is_symlink));
+        EntryKind::RegularFile => files.push(BatchTarget {
+            path: filtered.path,
+            is_symlink: false,
+            known_regular: true,
+            cached_stat: filtered.cached_stat,
+        }),
+        EntryKind::SymlinkFile => files.push(BatchTarget {
+            path: filtered.path,
+            is_symlink: true,
+            known_regular: false,
+            cached_stat: filtered.cached_stat,
+        }),
+        EntryKind::Other => {}
     }
 }
 
@@ -78,14 +105,24 @@ pub(crate) fn enter_directory_state(
     config: &WalkConfig,
     state: &mut ActiveRootState,
     curr_dir: &Path,
-    specs: Arc<[ScopedIgnoreSpec]>,
-    current_depth: usize,
-    inherited_match: bool,
+    enter: DirEnterSpec,
     events: &mut Vec<WalkEvent>,
 ) {
     let Some(entries) = collect_and_sort_entries(curr_dir, config, events) else {
         return;
     };
+    let specs = if enter.load_child_ignore {
+        load_child_specs_from_entries(
+            curr_dir,
+            &entries,
+            &enter.specs,
+            &config.active_ignore_sources,
+        )
+    } else {
+        enter.specs
+    };
+    let current_depth = enter.depth;
+    let inherited_match = enter.inherited_match;
     let mut subdirs = Vec::new();
     let mut files = Vec::new();
 
@@ -104,8 +141,17 @@ pub(crate) fn enter_directory_state(
         );
     }
 
-    let raw_targets: VecDeque<(PathBuf, bool)> = if config.scope.dirs_only {
-        subdirs.iter().cloned().map(|p| (p, false)).collect()
+    let raw_targets: VecDeque<BatchTarget> = if config.scope.dirs_only {
+        subdirs
+            .iter()
+            .cloned()
+            .map(|path| BatchTarget {
+                path,
+                is_symlink: false,
+                known_regular: false,
+                cached_stat: None,
+            })
+            .collect()
     } else {
         VecDeque::from(files)
     };
@@ -170,7 +216,7 @@ fn next_batch_candidate(
             &mut state.prune_memo,
             events,
         ) {
-            PrunePoll::Matched => BatchStep::Ready(cand.0),
+            PrunePoll::Matched => BatchStep::Ready(cand.path),
             PrunePoll::Empty => BatchStep::Skip,
             PrunePoll::YieldedError => {
                 batch.active_prune = Some((cand, search));
@@ -183,17 +229,18 @@ fn next_batch_candidate(
         return BatchStep::PauseOrDone;
     };
     if !config.bounds.prune_empty {
-        return BatchStep::Ready(cand.0);
+        return BatchStep::Ready(cand.path);
     }
-    if !is_valid_descent_dir(&cand.0, config.scope.follow_symlinks) {
+    if !is_valid_descent_dir(&cand.path, config.scope.follow_symlinks) {
         return BatchStep::Skip;
     }
-    let child_specs = load_child_specs(&cand.0, &batch.specs, &config.active_ignore_sources);
-    let child_inh =
-        config
-            .matcher
-            .should_inherit_match(&cand.0, Some(&state.base_root), batch.inherited_match);
-    let mut search = PruneSearch::new(cand.0.clone(), child_specs, batch.depth + 1, child_inh);
+    let child_specs = load_child_specs(&cand.path, &batch.specs, &config.active_ignore_sources);
+    let child_inh = config.matcher.should_inherit_match(
+        &cand.path,
+        Some(&state.base_root),
+        batch.inherited_match,
+    );
+    let mut search = PruneSearch::new(cand.path.clone(), child_specs, batch.depth + 1, child_inh);
     match search.poll(
         &state.base_root,
         state.root_dev,
@@ -202,48 +249,13 @@ fn next_batch_candidate(
         &mut state.prune_memo,
         events,
     ) {
-        PrunePoll::Matched => BatchStep::Ready(cand.0),
+        PrunePoll::Matched => BatchStep::Ready(cand.path),
         PrunePoll::Empty => BatchStep::Skip,
         PrunePoll::YieldedError => {
             batch.active_prune = Some((cand, search));
             BatchStep::PauseOrDone
         }
     }
-}
-
-pub(crate) fn passes_file_prefilter(
-    cand_path: &Path,
-    rel_pb: &Path,
-    is_symlink: bool,
-    inherited_match: bool,
-    prefilter: (bool, bool),
-    config: &WalkConfig,
-    registry: &TagRegistry,
-) -> bool {
-    if config.matcher.is_active() && !config.matcher.matches_file(rel_pb, None, inherited_match) {
-        return false;
-    }
-    let (tag_active, needs_mime) = prefilter;
-    if !tag_active {
-        return true;
-    }
-    let filename = cand_path
-        .file_name()
-        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let guessed_mime = needs_mime
-        .then(|| {
-            let str_path = cand_path.to_string_lossy();
-            config.mime_snapshot.guess_mime_type(&str_path)
-        })
-        .flatten();
-    !can_skip_entry_by_tags(
-        &filename,
-        is_symlink,
-        config.scope.follow_symlinks,
-        &config.filter,
-        registry,
-        guessed_mime.as_deref(),
-    )
 }
 
 pub(crate) fn drain_candidate_batch(

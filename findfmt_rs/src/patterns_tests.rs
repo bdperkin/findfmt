@@ -1,5 +1,7 @@
 //! Unit tests for `findfmt_rs::patterns` (#581, #582, #590).
 
+use std::collections::BTreeSet;
+
 use super::*;
 
 #[test]
@@ -105,8 +107,47 @@ fn default_matcher_and_tag_prefilter_cover_all_tags_and_empty_criteria() {
         &reg,
         None,
     ));
-    assert_eq!(tag_prefilter_requirements(&empty), (false, false));
-    assert_eq!(tag_prefilter_requirements(&interp_crit), (true, true));
+    assert_eq!(tag_prefilter_requirements(&empty, &reg), (false, false));
+    assert_eq!(
+        tag_prefilter_requirements(&interp_crit, &reg),
+        (false, false)
+    );
+    assert_eq!(
+        tag_prefilter_requirements(&non_interp_crit, &reg),
+        (true, true)
+    );
+    let interp_with_excl = FilterCriteria {
+        include_tags: BTreeSet::from(["python".to_owned()]),
+        exclude_tags: BTreeSet::from(["rust".to_owned()]),
+        all_tags: false,
+        shebang_filter: None,
+    };
+    assert_eq!(
+        tag_prefilter_requirements(&interp_with_excl, &reg),
+        (true, false)
+    );
+    let mime_crit = FilterCriteria {
+        include_tags: BTreeSet::from(["mime:text/x-python".to_owned()]),
+        exclude_tags: BTreeSet::new(),
+        all_tags: false,
+        shebang_filter: None,
+    };
+    assert!(!can_skip_entry_by_tags(
+        "app.py",
+        false,
+        false,
+        &mime_crit,
+        &reg,
+        Some("text/x-python"),
+    ));
+    assert!(can_skip_entry_by_tags(
+        "notes.bin",
+        false,
+        false,
+        &mime_crit,
+        &reg,
+        Some("application/octet-stream"),
+    ));
 }
 
 #[test]

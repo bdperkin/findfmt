@@ -5,9 +5,8 @@ use std::collections::BTreeSet;
 
 use crate::classifier::{ClassifierKind, RawClassifyInput};
 use crate::classifier_helpers::{
-    ChainEntryState, augment_symlink_and_mime_tags, check_executable, extract_shebang_info,
-    identify_tags_from_buffer, identify_tags_without_buffer, infer_stage_outcome,
-    mime_stage_outcome,
+    ChainEntryState, augment_symlink_and_mime_tags, check_executable, identify_tags_from_buffer,
+    identify_tags_without_buffer, infer_stage_outcome, mime_stage_outcome,
 };
 pub(crate) use crate::classifier_optional_stages::{
     apply_magika_scan, is_eligible_for_magika_scan,
@@ -22,7 +21,23 @@ use crate::header::{
 use crate::magika_backend::is_magika_compiled;
 use crate::mime::guess_static_mime_type;
 use crate::mimetype_detector_backend::is_mimetype_detector_compiled;
+use crate::shebang::{extract_shebang_from_buffer, parse_shebang_tokens};
 use crate::tags::TagRegistry;
+
+fn extract_shebang_info(
+    buffer: &[u8],
+    registry: &TagRegistry,
+) -> (Option<String>, Vec<String>, BTreeSet<String>) {
+    let Some(raw_sb) = extract_shebang_from_buffer(buffer) else {
+        return (None, Vec::new(), BTreeSet::new());
+    };
+    let parts = parse_shebang_tokens(buffer);
+    let mut sb_tags = BTreeSet::new();
+    for part in &parts {
+        sb_tags.extend(registry.tags_from_interpreter(part));
+    }
+    (Some(raw_sb), parts, sb_tags)
+}
 use crate::tree_magic::{TreeMagicStatus, tree_magic_status};
 
 pub(crate) type StageOutcome = (BTreeSet<String>, Option<String>, Option<String>);
@@ -67,6 +82,18 @@ pub(crate) fn select_chain_and_header_limit(
         MAX_HEADER_BYTES
     };
     (active_chain, header_limit, tree_magic_active)
+}
+
+pub(crate) fn first_stage_reads_header(
+    active_chain: &[ClassifierKind],
+    tree_magic_active: bool,
+) -> bool {
+    match active_chain.first().copied() {
+        Some(ClassifierKind::Identify | ClassifierKind::Infer) => true,
+        Some(ClassifierKind::MimetypeDetector) => is_mimetype_detector_compiled(),
+        Some(ClassifierKind::TreeMagic) => tree_magic_active,
+        _ => false,
+    }
 }
 
 pub(crate) fn run_infer_stage(
@@ -191,7 +218,9 @@ pub(crate) fn evaluate_stages_until_match(
             ClassifierKind::Infer => {
                 run_infer_stage(input, state, ctx.header_limit, ctx.pathext_upper)
             }
-            ClassifierKind::FileFormat => run_file_format_stage(input, state, ctx.pathext_upper),
+            ClassifierKind::FileFormat => {
+                run_file_format_stage(input, state, ctx.header_limit, ctx.pathext_upper)
+            }
             ClassifierKind::MimetypeDetector => {
                 run_mimetype_detector_stage(input, state, ctx.header_limit, ctx.pathext_upper)
             }

@@ -70,12 +70,17 @@ fn mime_case_fallback_and_live_python_db_lookup() {
     );
     Python::initialize();
     Python::attach(|py| {
+        if let Ok(mime_mod) = py.import("mimetypes") {
+            let _ = mime_mod.setattr("_db", py.None());
+        }
         if let Ok(cache) = LiveMimeDb::from_python(py) {
             assert_eq!(
                 cache.guess_mime_type("data:text/plain,hello"),
                 Some("text/plain".into())
             );
+            assert!(cache.guess_mime_type("main.py").is_some());
         }
+        assert!(LiveMimeDb::from_python(py).is_ok());
     });
 }
 

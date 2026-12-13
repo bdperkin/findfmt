@@ -11,12 +11,12 @@ use crate::sorting::natural_sort_key_osstr;
 use crate::walker_filter::{is_hidden_name, is_valid_descent_dir};
 use crate::walker_types::{
     DirKey, ScannedEntry, WalkConfig, WalkEvent, WalkOsError, WalkSortKey,
-    surrogateescape_codepoints,
+    cmp_surrogateescape_osstr, surrogateescape_codepoints,
 };
 
 type MetricSortEntry = (Vec<u32>, (f64, f64, u64), ScannedEntry);
 
-fn stat_sort_metrics(entry: &ScannedEntry, follow_symlinks: bool) -> (f64, f64, u64) {
+fn stat_sort_metrics(entry: &mut ScannedEntry, follow_symlinks: bool) -> (f64, f64, u64) {
     let meta_res = if follow_symlinks {
         fs::metadata(&entry.path)
     } else {
@@ -26,7 +26,9 @@ fn stat_sort_metrics(entry: &ScannedEntry, follow_symlinks: bool) -> (f64, f64, 
         return (0.0, 0.0, 0);
     };
     let raw = RawStat::from_std_metadata(&meta);
-    (raw.mtime.unwrap_or(0.0), raw.ctime.unwrap_or(0.0), raw.size)
+    let metrics = (raw.mtime.unwrap_or(0.0), raw.ctime.unwrap_or(0.0), raw.size);
+    entry.cached_stat = Some(raw);
+    metrics
 }
 
 pub(crate) fn collect_scanned_entries<I>(
@@ -76,21 +78,27 @@ pub(crate) fn collect_and_sort_entries(
             path: ent.path(),
             file_name: ent.file_name(),
             file_type: ent.file_type().ok(),
+            cached_stat: None,
         })
     });
     let mut entries = collect_scanned_entries(dir, mapped, config.bounds.file_limit, events)?;
 
     match config.sort.sort_by {
         WalkSortKey::None => {}
+        WalkSortKey::Name if !config.sort.ignore_case => {
+            entries.sort_by(|a, b| {
+                let ord = cmp_surrogateescape_osstr(&a.file_name, &b.file_name);
+                if config.sort.reverse_sort {
+                    ord.reverse()
+                } else {
+                    ord
+                }
+            });
+        }
         WalkSortKey::Name => {
             let mut keyed: Vec<(Vec<u32>, ScannedEntry)> = entries
                 .into_iter()
-                .map(|e| {
-                    (
-                        surrogateescape_codepoints(&e.file_name, config.sort.ignore_case),
-                        e,
-                    )
-                })
+                .map(|e| (surrogateescape_codepoints(&e.file_name, true), e))
                 .collect();
             keyed.sort_by(|a, b| {
                 let ord = a.0.cmp(&b.0);
@@ -128,9 +136,9 @@ pub(crate) fn collect_and_sort_entries(
             let descending = !config.sort.reverse_sort;
             let mut keyed: Vec<MetricSortEntry> = entries
                 .into_iter()
-                .map(|e| {
+                .map(|mut e| {
                     let nk = surrogateescape_codepoints(&e.file_name, config.sort.ignore_case);
-                    let metrics = stat_sort_metrics(&e, config.scope.follow_symlinks);
+                    let metrics = stat_sort_metrics(&mut e, config.scope.follow_symlinks);
                     (nk, metrics, e)
                 })
                 .collect();
@@ -221,9 +229,10 @@ fn accumulate_sizes_with_visited(
             }
         }
         curr_subdirs.sort_by(|a, b| {
-            let ak = surrogateescape_codepoints(a.file_name().unwrap_or_default(), false);
-            let bk = surrogateescape_codepoints(b.file_name().unwrap_or_default(), false);
-            ak.cmp(&bk)
+            cmp_surrogateescape_osstr(
+                a.file_name().unwrap_or_default(),
+                b.file_name().unwrap_or_default(),
+            )
         });
         let push_subs: Vec<PathBuf> = curr_subdirs.iter().rev().cloned().collect();
         stack.push((curr_path, true, curr_files_size, curr_subdirs));

@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use crate::classifier::RawClassifyInput;
 use crate::header::read_header_nonblocking;
+#[cfg(unix)]
+use crate::header::read_regular_nofollow_nonblocking;
 use crate::metadata::RawStat;
 
 /// Symbolic link status and optional target path for a classified entry.
@@ -96,6 +98,40 @@ pub(crate) fn check_executable(
         return exts.iter().any(|ext| upper_name.ends_with(ext.as_str())) || shebang.is_some();
     }
     stat.is_some_and(|st| (st.mode & 0o111) != 0)
+}
+
+#[cfg(unix)]
+pub(crate) enum FusedOpenOutcome {
+    Opened {
+        is_file: bool,
+        size_bytes: u64,
+        raw: RawStat,
+        header: Option<Vec<u8>>,
+    },
+    Fallback {
+        perm_denied: bool,
+    },
+}
+
+/// Attempt a fused Unix `open(O_NONBLOCK | O_NOFOLLOW)` + `fstat` + bounded read for `DT_REG`.
+#[cfg(unix)]
+pub(crate) fn try_fused_unix_regular_open(path: &Path, max_bytes: usize) -> FusedOpenOutcome {
+    match read_regular_nofollow_nonblocking(path, max_bytes) {
+        Ok((header, meta)) => {
+            let raw = RawStat::from_std_metadata(&meta);
+            let is_file = raw.is_reg();
+            let size_bytes = raw.size;
+            FusedOpenOutcome::Opened {
+                is_file,
+                size_bytes,
+                raw,
+                header,
+            }
+        }
+        Err(err) => FusedOpenOutcome::Fallback {
+            perm_denied: err.kind() == std::io::ErrorKind::PermissionDenied,
+        },
+    }
 }
 
 pub(crate) fn read_regular_header_bounded(

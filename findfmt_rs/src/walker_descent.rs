@@ -3,13 +3,12 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use crate::ignore_sources::ScopedIgnoreSpec;
 use crate::ignore_stack::load_child_specs;
 use crate::tags::TagRegistry;
 use crate::walker_filter::is_valid_descent_dir;
 use crate::walker_prune::{PrunePoll, PruneSearch};
 use crate::walker_step::{
-    ActiveRootState, PendingSubdirPrune, drain_candidate_batch, enter_directory_state,
+    ActiveRootState, DirEnterSpec, PendingSubdirPrune, drain_candidate_batch, enter_directory_state,
 };
 use crate::walker_types::{DirKey, WalkConfig, WalkEvent};
 
@@ -21,9 +20,7 @@ pub(crate) fn finish_subdir_descent(
     config: &WalkConfig,
     state: &mut ActiveRootState,
     subdir: &Path,
-    child_specs: Arc<[ScopedIgnoreSpec]>,
-    child_depth: usize,
-    child_inh: bool,
+    enter: DirEnterSpec,
     events: &mut Vec<WalkEvent>,
 ) {
     let allow = if config.scope.follow_symlinks {
@@ -32,15 +29,39 @@ pub(crate) fn finish_subdir_descent(
         true
     };
     if allow {
-        enter_directory_state(
+        enter_directory_state(config, state, subdir, enter, events);
+    }
+}
+
+fn poll_subdir_prune(
+    config: &WalkConfig,
+    registry: &'static TagRegistry,
+    state: &mut ActiveRootState,
+    mut pending: PendingSubdirPrune,
+    events: &mut Vec<WalkEvent>,
+) {
+    match pending.search.poll(
+        &state.base_root,
+        state.root_dev,
+        config,
+        registry,
+        &mut state.prune_memo,
+        events,
+    ) {
+        PrunePoll::Matched => finish_subdir_descent(
             config,
             state,
-            subdir,
-            child_specs,
-            child_depth,
-            child_inh,
+            &pending.subdir,
+            DirEnterSpec {
+                specs: pending.child_specs,
+                load_child_ignore: false,
+                depth: pending.child_depth,
+                inherited_match: pending.child_inh,
+            },
             events,
-        );
+        ),
+        PrunePoll::Empty => {}
+        PrunePoll::YieldedError => state.pending_subdir_prune = Some(pending),
     }
 }
 
@@ -55,31 +76,8 @@ pub(crate) fn advance_active_root(
         drain_candidate_batch(config, registry, &mut state, events, cap);
         return has_work_remaining(&state).then_some(state);
     }
-    if let Some(mut pending) = state.pending_subdir_prune.take() {
-        match pending.search.poll(
-            &state.base_root,
-            state.root_dev,
-            config,
-            registry,
-            &mut state.prune_memo,
-            events,
-        ) {
-            PrunePoll::Matched => {
-                finish_subdir_descent(
-                    config,
-                    &mut state,
-                    &pending.subdir,
-                    pending.child_specs,
-                    pending.child_depth,
-                    pending.child_inh,
-                    events,
-                );
-            }
-            PrunePoll::Empty => {}
-            PrunePoll::YieldedError => {
-                state.pending_subdir_prune = Some(pending);
-            }
-        }
+    if let Some(pending) = state.pending_subdir_prune.take() {
+        poll_subdir_prune(config, registry, &mut state, pending, events);
         return has_work_remaining(&state).then_some(state);
     }
 
@@ -92,64 +90,48 @@ pub(crate) fn advance_active_root(
 
     let subdir = top.subdirs[top.idx].clone();
     top.idx += 1;
-    if !is_valid_descent_dir(&subdir, config.scope.follow_symlinks) {
-        return has_work_remaining(&state).then_some(state);
-    }
-
     let parent_specs = Arc::clone(&top.specs);
     let child_depth = top.depth + 1;
-    let parent_inh = top.inherited_match;
-    let child_specs = load_child_specs(&subdir, &parent_specs, &config.active_ignore_sources);
     let child_inh =
         config
             .matcher
-            .should_inherit_match(&subdir, Some(&state.base_root), parent_inh);
+            .should_inherit_match(&subdir, Some(&state.base_root), top.inherited_match);
 
     if config.scope.dirs_only && config.bounds.prune_empty {
-        let mut search = PruneSearch::new(
+        if !is_valid_descent_dir(&subdir, config.scope.follow_symlinks) {
+            return has_work_remaining(&state).then_some(state);
+        }
+        let child_specs = load_child_specs(&subdir, &parent_specs, &config.active_ignore_sources);
+        let search = PruneSearch::new(
             subdir.clone(),
             Arc::clone(&child_specs),
             child_depth,
             child_inh,
         );
-        match search.poll(
-            &state.base_root,
-            state.root_dev,
+        poll_subdir_prune(
             config,
             registry,
-            &mut state.prune_memo,
+            &mut state,
+            PendingSubdirPrune {
+                subdir,
+                child_specs,
+                child_depth,
+                child_inh,
+                search,
+            },
             events,
-        ) {
-            PrunePoll::Matched => {
-                finish_subdir_descent(
-                    config,
-                    &mut state,
-                    &subdir,
-                    child_specs,
-                    child_depth,
-                    child_inh,
-                    events,
-                );
-            }
-            PrunePoll::Empty => {}
-            PrunePoll::YieldedError => {
-                state.pending_subdir_prune = Some(PendingSubdirPrune {
-                    subdir,
-                    child_specs,
-                    child_depth,
-                    child_inh,
-                    search,
-                });
-            }
-        }
+        );
     } else {
         finish_subdir_descent(
             config,
             &mut state,
             &subdir,
-            child_specs,
-            child_depth,
-            child_inh,
+            DirEnterSpec {
+                specs: parent_specs,
+                load_child_ignore: true,
+                depth: child_depth,
+                inherited_match: child_inh,
+            },
             events,
         );
     }

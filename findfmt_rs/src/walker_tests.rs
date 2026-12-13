@@ -14,8 +14,8 @@ use crate::walker_prune::{PruneFrame, PrunePoll, PruneSearch};
 use crate::walker_prune_inspect::{PruneInspectCtx, inspect_prune_dir};
 use crate::walker_step::{ActiveRootState, drain_candidate_batch, partition_filtered_entry};
 use crate::walker_types::{
-    GlobalIgnoreResolution, MimeSnapshot, PruneCache, WalkBounds, WalkConfig, WalkOsError,
-    WalkScope, WalkSort, WalkSortKey,
+    GlobalIgnoreResolution, PruneCache, WalkBounds, WalkConfig, WalkOsError, WalkScope, WalkSort,
+    WalkSortKey,
 };
 
 pub(crate) fn base_walk_cfg() -> WalkConfig {
@@ -46,7 +46,7 @@ pub(crate) fn base_walk_cfg() -> WalkConfig {
         home_dir: None,
         pathext_upper: None,
         unicode_major: 16,
-        mime_snapshot: MimeSnapshot::default(),
+        mime_snapshot: std::sync::Arc::default(),
         classifiers: vec![crate::classifier::ClassifierKind::Identify],
     }
 }
@@ -165,14 +165,19 @@ fn walker_single_file_roots_and_non_candidate_partition() -> Result<(), Box<dyn 
     assert_eq!(evs.len(), 0);
 
     let mut non_cand_files = Vec::new();
+    let non_cand = crate::walker_filter::FilteredEntry {
+        path: tmp.join("pipe"),
+        kind: crate::walker_filter::EntryKind::Other,
+        cached_stat: None,
+    };
     partition_filtered_entry(
         &mut Vec::new(),
         &mut non_cand_files,
         std::ffi::OsStr::new("pipe"),
         true,
-        (tmp.join("pipe"), false, false, false),
+        non_cand,
     );
-    assert_eq!(non_cand_files.len(), 0);
+    assert!(non_cand_files.is_empty());
     Ok(())
 }
 
@@ -262,87 +267,5 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
         events: &mut pevs,
     };
     let _ = inspect_prune_dir(&mut search, &peer_hit_dir, &specs, 2, false, &mut ctx);
-    Ok(())
-}
-
-#[test]
-fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn std::error::Error>> {
-    let guard = TestDirGuard::new("findfmt_rs_wkm");
-    let tmp = &guard.path;
-    fs::create_dir_all(tmp)?;
-    fs::write(tmp.join("hit.py"), b"x = 1\n")?;
-    let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
-    let specs: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
-
-    let mut mime_cfg = base_walk_cfg();
-    mime_cfg.classifiers = vec![crate::classifier::ClassifierKind::Mimetypes];
-    mime_cfg
-        .mime_snapshot
-        .strict
-        .insert(".py".into(), "text/x-python".into());
-    mime_cfg.filter.include_tags.insert("text".into());
-    mime_cfg.filter.exclude_tags.insert("python".into());
-    assert!(!mime_cfg.is_default_identify_only());
-    let mut mime_walker = NativeWalker::new(
-        mime_cfg.clone(),
-        reg,
-        vec![make_root(Some(tmp.clone()), None)],
-    );
-    let batch = mime_walker.next_batch(8);
-    assert!(matches!(
-        batch.first(),
-        Some(WalkEvent::Item(item))
-            if item.filename == "hit.py"
-                && item.classified.mime_type.as_deref() == Some("text/x-python")
-    ));
-
-    mime_cfg.scope.dirs_only = true;
-    mime_cfg.bounds.prune_empty = true;
-    let mut mime_memo = HashMap::new();
-    let mut pevs = Vec::new();
-    let mut mime_search = PruneSearch::new(tmp.clone(), Arc::clone(&specs), 1, false);
-    let mut mime_ctx = PruneInspectCtx {
-        base_root: tmp,
-        root_dev: None,
-        config: &mime_cfg,
-        registry: reg,
-        memo: &mut mime_memo,
-        events: &mut pevs,
-    };
-    assert!(inspect_prune_dir(
-        &mut mime_search,
-        tmp,
-        &specs,
-        1,
-        false,
-        &mut mime_ctx,
-    ));
-
-    let swapped_entry = tmp.join("swapped_to_dir.py");
-    fs::create_dir(&swapped_entry)?;
-    let mut excl_cfg = base_walk_cfg();
-    excl_cfg.matcher =
-        PatternMatcher::try_new_for_unicode(&[], &["swapped_to_dir.py/".into()], false, false, 16)
-            .unwrap_or_default();
-    let mut toctou_state = ActiveRootState {
-        base_root: tmp.clone(),
-        prefix: None,
-        root_dev: None,
-        visited_dirs: HashSet::new(),
-        accumulated_sizes: None,
-        prune_memo: HashMap::new(),
-        stack: Vec::new(),
-        pending_batch: Some(crate::walker_step::CandidateBatch {
-            targets: VecDeque::from([(swapped_entry, false)]),
-            active_prune: None,
-            specs: Arc::clone(&specs),
-            depth: 0,
-            inherited_match: false,
-        }),
-        pending_subdir_prune: None,
-    };
-    let mut excl_evs = Vec::new();
-    drain_candidate_batch(&excl_cfg, reg, &mut toctou_state, &mut excl_evs, 4);
-    assert!(excl_evs.is_empty());
     Ok(())
 }

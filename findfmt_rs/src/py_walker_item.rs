@@ -1,13 +1,14 @@
 //! Materialization of `WalkYieldItem` records into Python `FileInfo` objects (#582, #588).
 
-use std::collections::HashMap;
-
 use pyo3::prelude::*;
 
 use crate::classifier::RawClassifyInput;
 #[cfg(not(unix))]
 use crate::classifier::{RawClassifiedFile, chain_uses_python_mimetypes, classify_chain_nogil};
-use crate::py_bridge::{FileInfoBuildCtx, OwnerCaches, build_py_file_info};
+#[cfg(not(unix))]
+use crate::metadata::{RawStat, classification_indicator, format_filemode};
+use crate::py_bridge::{FileInfoBuildCtx, build_py_file_info};
+use crate::py_mime_cache::MaterializeCaches;
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
 use crate::py_paths::{PyHandles, pathbuf_to_py_path};
@@ -22,12 +23,35 @@ type MaterializedItem<'py> = Bound<'py, PyAny>;
 type MaterializedItem<'py> = Option<Bound<'py, PyAny>>;
 
 #[cfg(not(unix))]
+fn refresh_windows_stat_in_place(
+    classified: &mut RawClassifiedFile,
+    pre: &(bool, bool, bool, u64, Option<RawStat>),
+) {
+    let raw_stat = pre.4.as_ref();
+    let is_dir = raw_stat.is_some_and(RawStat::is_dir);
+    classified.size_bytes = classified.accumulated_size.unwrap_or(pre.3);
+    classified.permissions_str = raw_stat.map(|st| format_filemode(st.mode));
+    classified.uid = raw_stat.and_then(|st| st.uid);
+    classified.gid = raw_stat.and_then(|st| st.gid);
+    classified.inode = raw_stat.and_then(|st| st.ino);
+    classified.device = raw_stat.and_then(|st| st.dev);
+    classified.mtime = raw_stat.and_then(|st| st.mtime);
+    classified.ctime = raw_stat.and_then(|st| st.ctime);
+    classified.indicator = classification_indicator(
+        is_dir,
+        classified.is_symlink(),
+        classified.is_executable,
+        raw_stat,
+    );
+}
+
+#[cfg(not(unix))]
 fn refresh_windows_yield_item(
     py: Python<'_>,
     path_obj: &Bound<'_, PyAny>,
     walk_cfg: &WalkConfig,
     registry: &'static TagRegistry,
-    item: WalkYieldItem,
+    mut item: WalkYieldItem,
 ) -> Option<(
     RawClassifyInput,
     RawClassifiedFile,
@@ -51,20 +75,39 @@ fn refresh_windows_yield_item(
                 };
         }
     }
-    let pre_guessed_mime = chain_uses_python_mimetypes(&walk_cfg.classifiers)
-        .then(|| walk_cfg.mime_snapshot.guess_mime_type(&item.str_path));
-    let win_in = RawClassifyInput {
-        path: item.path,
-        str_path: item.str_path,
-        filename: item.filename,
-        follow_symlinks: item.follow_symlinks,
-        accumulated_size: item.classified.accumulated_size,
-        pre_stat: Some(pre),
-        pre_guessed_mime,
-    };
+    let same_kind = pre.1 == item.classified.exists
+        && pre.0 == item.classified.is_symlink()
+        && pre.4.as_ref().is_some_and(RawStat::is_dir) == item.classified.is_dir
+        && (item.classified.is_dir || pre.3 == item.classified.size_bytes);
     let pathext_ref = walk_cfg.pathext_upper.as_deref();
-    let refreshed =
-        py.detach(|| classify_chain_nogil(&win_in, &walk_cfg.classifiers, registry, pathext_ref));
+    let (win_in, refreshed) = if same_kind {
+        refresh_windows_stat_in_place(&mut item.classified, &pre);
+        let win_in = RawClassifyInput {
+            path: item.path,
+            str_path: item.str_path,
+            filename: item.filename,
+            follow_symlinks: item.follow_symlinks,
+            accumulated_size: item.classified.accumulated_size,
+            pre_stat: None,
+            pre_guessed_mime: None,
+        };
+        (win_in, item.classified)
+    } else {
+        let pre_guessed_mime = chain_uses_python_mimetypes(&walk_cfg.classifiers)
+            .then(|| walk_cfg.mime_snapshot.guess_mime_type(&item.str_path));
+        let win_in = RawClassifyInput {
+            path: item.path,
+            str_path: item.str_path,
+            filename: item.filename,
+            follow_symlinks: item.follow_symlinks,
+            accumulated_size: item.classified.accumulated_size,
+            pre_stat: Some(pre),
+            pre_guessed_mime,
+        };
+        let re = py
+            .detach(|| classify_chain_nogil(&win_in, &walk_cfg.classifiers, registry, pathext_ref));
+        (win_in, re)
+    };
     let is_dir_item = refreshed.is_dir || refreshed.tags.contains("directory");
     if walk_cfg.scope.dirs_only && !is_dir_item {
         return None;
@@ -93,16 +136,12 @@ pub(crate) fn materialize_yield_item<'py>(
     handles: &PyHandles,
     walk_cfg: &WalkConfig,
     registry: &'static TagRegistry,
-    uid_cache: &mut HashMap<u32, Py<PyAny>>,
-    gid_cache: &mut HashMap<u32, Py<PyAny>>,
+    caches: &mut MaterializeCaches,
     item: WalkYieldItem,
 ) -> PyResult<MaterializedItem<'py>> {
     let path_obj = pathbuf_to_py_path(py, handles, &item.path)?;
-    let root_obj = pathbuf_to_py_path(py, handles, &item.root_path)?;
-    let prefix_obj = match item.prefix {
-        Some(ref pfx) => Some(pathbuf_to_py_path(py, handles, pfx)?),
-        None => None,
-    };
+    let root_obj = caches.get_or_build_root_obj(py, handles, &item.root_path)?;
+    let prefix_obj = caches.get_or_build_prefix_obj(py, handles, item.prefix.as_deref())?;
     let is_abs = item.path.is_absolute();
 
     #[cfg(not(unix))]
@@ -132,16 +171,6 @@ pub(crate) fn materialize_yield_item<'py>(
         )
     };
 
-    let mut caches = OwnerCaches {
-        uid: uid_cache
-            .iter()
-            .map(|(&k, v)| (k, v.bind(py).clone()))
-            .collect(),
-        gid: gid_cache
-            .iter()
-            .map(|(&k, v)| (k, v.bind(py).clone()))
-            .collect(),
-    };
     let ctx = FileInfoBuildCtx {
         handles,
         path_obj: &path_obj,
@@ -151,14 +180,8 @@ pub(crate) fn materialize_yield_item<'py>(
         root_pair: Some((&root_obj, &root_pb)),
         prefix_pair: prefix_obj.as_ref().zip(prefix_pb.as_deref()),
     };
-    let info = build_py_file_info(py, &ctx, raw_classified, &mut caches)?;
+    let info = build_py_file_info(py, &ctx, raw_classified, caches)?;
 
-    for (k, v) in caches.uid {
-        uid_cache.entry(k).or_insert_with(|| v.unbind());
-    }
-    for (k, v) in caches.gid {
-        gid_cache.entry(k).or_insert_with(|| v.unbind());
-    }
     #[cfg(unix)]
     {
         Ok(info)
@@ -166,5 +189,57 @@ pub(crate) fn materialize_yield_item<'py>(
     #[cfg(not(unix))]
     {
         Ok(Some(info))
+    }
+}
+
+#[cfg(all(test, not(unix)))]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::*;
+    use crate::classifier_stat::SymlinkState;
+
+    #[test]
+    fn refresh_windows_yield_item_reclassifies_when_kind_changes() -> PyResult<()> {
+        Python::initialize();
+        Python::attach(|py| {
+            let path_cls = py.import("pathlib")?.getattr("Path")?;
+            let missing_pb = std::env::temp_dir().join("findfmt_win_vanished_toctou_911.py");
+            let path_obj = path_cls.call1((missing_pb.to_string_lossy().as_ref(),))?;
+            let cfg = crate::walker::tests::base_walk_cfg();
+            let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
+            let stale_item = WalkYieldItem {
+                path: missing_pb.clone(),
+                str_path: missing_pb.to_string_lossy().into_owned(),
+                filename: "findfmt_win_vanished_toctou_911.py".to_owned(),
+                root_path: std::env::temp_dir(),
+                prefix: None,
+                follow_symlinks: false,
+                has_entry: true,
+                inherited_match: false,
+                classified: RawClassifiedFile {
+                    tags: BTreeSet::from(["file".to_owned()]),
+                    shebang: None,
+                    mime_type: None,
+                    is_executable: false,
+                    is_dir: false,
+                    exists: true,
+                    symlink: SymlinkState::NotSymlink,
+                    size_bytes: 0,
+                    permissions_str: None,
+                    uid: None,
+                    gid: None,
+                    inode: None,
+                    device: None,
+                    accumulated_size: None,
+                    mtime: None,
+                    ctime: None,
+                    indicator: None,
+                },
+            };
+            let res = refresh_windows_yield_item(py, &path_obj, &cfg, reg, stale_item);
+            assert!(res.is_some());
+            Ok(())
+        })
     }
 }

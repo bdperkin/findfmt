@@ -29,8 +29,7 @@ use crate::tags::{FilterCriteria, TagRegistry};
 use crate::tree_magic::classify_tree_magic_buffer;
 use crate::walker::NativeWalker;
 use crate::walker_types::{
-    GlobalIgnoreResolution, MimeSnapshot, RootTarget, WalkBounds, WalkConfig, WalkScope, WalkSort,
-    WalkSortKey,
+    GlobalIgnoreResolution, RootTarget, WalkBounds, WalkConfig, WalkScope, WalkSort, WalkSortKey,
 };
 
 static FUZZ_REGISTRY: OnceLock<TagRegistry> = OnceLock::new();
@@ -295,7 +294,7 @@ pub(crate) fn fuzz_sort_and_gitignore_in(data: &[u8], scratch_base: &Path) -> Ve
             home_dir: None,
             pathext_upper: None,
             unicode_major: 16,
-            mime_snapshot: MimeSnapshot::default(),
+            mime_snapshot: std::sync::Arc::default(),
             classifiers: vec![ClassifierKind::Identify],
         };
         let target = RootTarget {

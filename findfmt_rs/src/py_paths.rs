@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use pyo3::prelude::*;
-#[cfg(unix)]
-use pyo3::types::PyBytes;
 #[cfg(not(unix))]
 use pyo3::types::PyDict;
+#[cfg(unix)]
+use pyo3::types::{PyBytes, PyString};
 
 #[cfg(not(unix))]
 use crate::metadata::RawStat;
@@ -27,7 +27,10 @@ pub(crate) struct PyHandles {
     pub resolve_group_name: Py<PyAny>,
     pub resolve_relative: Py<PyAny>,
     pub compute_relative_prefix: Py<PyAny>,
-    pub find_global_gitignore_path: Py<PyAny>,
+    pub trav_ignore_mod: Py<PyAny>,
+    pub orig_find_global_gitignore: Py<PyAny>,
+    pub orig_find_git_config_excludes: Py<PyAny>,
+    pub orig_shutil_which: Py<PyAny>,
     pub i18n_gettext: Py<PyAny>,
     pub make_negative_bound_error: Py<PyAny>,
     pub make_overflow_bound_error: Py<PyAny>,
@@ -37,6 +40,8 @@ pub(crate) struct PyHandles {
     pub ingest_from_file: Py<PyAny>,
     pub fallback_find_files: Py<PyAny>,
     pub unicode_major: u8,
+    #[cfg(unix)]
+    pub fs_encoding_is_utf8: bool,
 }
 
 static PY_HANDLES: OnceLock<PyHandles> = OnceLock::new();
@@ -64,7 +69,24 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
         .and_then(|v| v.extract::<String>().ok())
         .and_then(|s| s.split('.').next()?.parse::<u8>().ok())
         .unwrap_or(16);
+    #[cfg(unix)]
+    let fs_encoding_is_utf8 = py
+        .import("sys")
+        .ok()
+        .and_then(|s| s.call_method0("getfilesystemencoding").ok())
+        .and_then(|v| v.extract::<String>().ok())
+        .is_some_and(|enc| {
+            matches!(
+                enc.to_ascii_lowercase().as_str(),
+                "utf-8" | "utf8" | "utf_8"
+            )
+        });
     let path_cls_bound = pathlib.getattr("Path")?;
+    let orig_find_global_gitignore = trav_ignore.getattr("find_global_gitignore_path")?.unbind();
+    let orig_find_git_config_excludes = trav_ignore
+        .getattr("_find_git_config_excludes_file")?
+        .unbind();
+    let orig_shutil_which = trav_ignore.getattr("shutil")?.getattr("which")?.unbind();
     let built = PyHandles {
         path_home: path_cls_bound.getattr("home")?.unbind(),
         path_cls: path_cls_bound.unbind(),
@@ -79,7 +101,10 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
         resolve_group_name: metadata.getattr("resolve_group_name")?.unbind(),
         resolve_relative: classifier.getattr("_resolve_relative")?.unbind(),
         compute_relative_prefix: classifier.getattr("compute_relative_prefix")?.unbind(),
-        find_global_gitignore_path: trav_ignore.getattr("find_global_gitignore_path")?.unbind(),
+        trav_ignore_mod: trav_ignore.into_any().unbind(),
+        orig_find_global_gitignore,
+        orig_find_git_config_excludes,
+        orig_shutil_which,
         i18n_gettext: i18n.getattr("_")?.unbind(),
         make_negative_bound_error: exceptions.getattr("make_negative_bound_error")?.unbind(),
         make_overflow_bound_error: exceptions.getattr("make_overflow_bound_error")?.unbind(),
@@ -91,6 +116,8 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
         ingest_from_file: parsers.getattr("ingest_from_file")?.unbind(),
         fallback_find_files: trav_engine.getattr("find_files")?.unbind(),
         unicode_major,
+        #[cfg(unix)]
+        fs_encoding_is_utf8,
     };
     Ok(PY_HANDLES.get_or_init(|| built))
 }
@@ -137,6 +164,11 @@ pub(crate) fn pathbuf_to_py_str<'py>(
     {
         use std::os::unix::ffi::OsStrExt;
 
+        if let Some(s) = pb.as_os_str().to_str()
+            && (s.is_ascii() || handles.fs_encoding_is_utf8)
+        {
+            return Ok(PyString::new(py, s).into_any());
+        }
         let b = PyBytes::new(py, pb.as_os_str().as_bytes());
         handles.fsdecode.bind(py).call1((b,))
     }
@@ -219,19 +251,7 @@ pub(crate) fn fetch_windows_pre_stat(
     (is_symlink, true, is_file, size, Some(raw))
 }
 
-#[cfg(windows)]
-pub(crate) fn windows_pathext_upper() -> Option<Vec<String>> {
-    const DEFAULT_PATHEXT: &str = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC";
-    let env_val = std::env::var("PATHEXT").ok();
-    Some(crate::metadata::parse_pathext_upper(
-        env_val.as_deref().unwrap_or(DEFAULT_PATHEXT),
-    ))
-}
-
-#[cfg(not(windows))]
-pub(crate) const fn windows_pathext_upper() -> Option<Vec<String>> {
-    None
-}
+pub(crate) use crate::py_mime_cache::windows_pathext_upper;
 
 pub(crate) fn compute_relative_py<'py>(
     py: Python<'py>,

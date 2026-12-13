@@ -1,5 +1,6 @@
 //! Unit tests for `findfmt_rs::ignore_stack` (#582, #590).
 
+use std::ffi::OsStr;
 use std::fs;
 
 use super::*;
@@ -219,6 +220,64 @@ fn global_fallbacks_and_nested_git_exclude() -> Result<(), Box<dyn std::error::E
     fs::remove_file(nested.join(".gitignore"))?;
     let excl_only = load_child_specs(&nested, &empty_arc, &gi_only);
     assert_eq!(excl_only.len(), 1);
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}
+
+#[test]
+fn load_child_specs_from_entries_and_git_config_file_overrides()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("findfmt_rs_ign_cfg_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    let home = tmp.join("home");
+    let nested = tmp.join("subrepo");
+    fs::create_dir_all(nested.join(".git").join("info"))?;
+    fs::write(nested.join(".git").join("info").join("exclude"), "*.nex\n")?;
+
+    let empty_arc: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
+    let gi_only = [NativeIgnoreSource::Gitignore];
+    let git_entry = ScannedEntry {
+        path: nested.join(".git"),
+        file_name: std::ffi::OsString::from(".git"),
+        file_type: None,
+        cached_stat: None,
+    };
+    let from_entries = load_child_specs_from_entries(&nested, &[git_entry], &empty_arc, &gi_only);
+    assert_eq!(from_entries.len(), 1);
+
+    let cfg_files_sys = crate::ignore_git_config::collect_git_config_files(
+        &nested,
+        Some(&home),
+        None,
+        Some(OsStr::new("/tmp/custom_global_cfg")),
+        false,
+        Some(OsStr::new("/tmp/custom_sys_cfg")),
+    );
+    assert!(
+        cfg_files_sys
+            .iter()
+            .any(|p| p == Path::new("/tmp/custom_global_cfg"))
+    );
+    assert!(
+        cfg_files_sys
+            .iter()
+            .any(|p| p == Path::new("/tmp/custom_sys_cfg"))
+    );
+    let cfg_files_default_sys = crate::ignore_git_config::collect_git_config_files(
+        &nested,
+        None,
+        None,
+        Some(OsStr::new("")),
+        false,
+        None,
+    );
+    #[cfg(unix)]
+    assert!(
+        cfg_files_default_sys
+            .iter()
+            .any(|p| p == Path::new("/etc/gitconfig"))
+    );
+    let _ = cfg_files_default_sys;
 
     let _ = fs::remove_dir_all(&tmp);
     Ok(())

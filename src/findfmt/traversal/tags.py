@@ -30,30 +30,40 @@ GENERIC_TAGS: frozenset[str] = frozenset(
 )
 
 
-def _collect_possible_tags(
-    filename: str,
-    name_tags: frozenset[str] | set[str],
-    *,
-    allow_interpreters: bool,
-) -> set[str]:
-    """Collect possible tags from filename, MIME type, and interpreters."""
+def _mime_tags_for_filename(filename: str) -> tuple[str, str] | None:
+    """Return ``(mime:<type>, <primary>)`` for ``filename``, or ``None`` if unknown."""
     mime_type, _ = mimetypes.guess_type(filename)
-    mime_tags: set[str] = set()
-    if mime_type is not None:
-        mime_tags.add(f"mime:{mime_type}")
-        mime_tags.add(mime_type.split("/", 1)[0])
+    if mime_type is None:
+        return None
 
-    possible = set(name_tags) | mime_tags
-    if allow_interpreters:
-        possible.update(INTERPRETER_TAGS)
-
-    return possible
+    return (f"mime:{mime_type}", mime_type.split("/", 1)[0])
 
 
 def _is_prefilter_eligible(config: TraversalConfig) -> bool:
     """Return True when default identify-only tag prefiltering is safe to apply."""
     has_tags = bool(config.include_tags or config.exclude_tags)
     return has_tags and config.custom_classifier is None and config.classifiers == DEFAULT_CLASSIFIERS
+
+
+def _can_skip_by_include_tags(
+    filename: str,
+    name_tags: frozenset[str] | set[str],
+    config: TraversalConfig,
+) -> bool:
+    """Return True when ``config.include_tags`` cannot be satisfied for ``filename``."""
+    if config.all_tags:
+        missing = config.include_tags - name_tags - INTERPRETER_TAGS
+        if not missing:
+            return False
+
+        mime_tags = _mime_tags_for_filename(filename)
+        return mime_tags is None or not missing.issubset(mime_tags)
+
+    if (config.include_tags & INTERPRETER_TAGS) or (config.include_tags & name_tags):
+        return False
+
+    mime_tags = _mime_tags_for_filename(filename)
+    return mime_tags is None or not bool(config.include_tags & set(mime_tags))
 
 
 def can_skip_file_by_tags(
@@ -78,17 +88,10 @@ def can_skip_file_by_tags(
         return False
 
     name_tags = identify_engine.tags_from_filename(filename)
-
     if config.exclude_tags and bool(name_tags & config.exclude_tags):
         return True
 
     if not config.include_tags or (config.include_tags & GENERIC_TAGS):
         return False
 
-    allow_interp = bool(config.include_tags & INTERPRETER_TAGS)
-    possible_tags = _collect_possible_tags(filename, name_tags, allow_interpreters=allow_interp)
-
-    if config.all_tags:
-        return not config.include_tags.issubset(possible_tags)
-
-    return not bool(config.include_tags & possible_tags)
+    return _can_skip_by_include_tags(filename, name_tags, config)

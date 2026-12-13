@@ -4,33 +4,20 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyFrozenSet, PyList};
+use pyo3::types::{PyList, PyTuple};
 
 use crate::classifier::{
-    ClassifierKind, RawClassifiedFile, RawClassifyInput, chain_uses_python_mimetypes,
-    classify_batch_nogil_with_chain, classify_chain_nogil,
+    ClassifierKind, RawClassifiedFile, RawClassifyInput, classify_batch_nogil_with_chain,
+    classify_chain_nogil,
 };
+use crate::py_mime_cache::{MaterializeCaches, optional_mime_snapshot};
 #[cfg(not(unix))]
 use crate::py_paths::fetch_windows_pre_stat;
 use crate::py_paths::{
     PyHandles, compute_relative_py, get_handles, pathbuf_to_py_str, py_path_to_pathbuf,
     windows_pathext_upper,
 };
-use crate::tags::{FilterCriteria, LiveMimeDb, TagRegistry};
-
-pub(crate) struct OwnerCaches<'py> {
-    pub uid: HashMap<u32, Bound<'py, PyAny>>,
-    pub gid: HashMap<u32, Bound<'py, PyAny>>,
-}
-
-impl OwnerCaches<'_> {
-    pub(crate) fn new() -> Self {
-        Self {
-            uid: HashMap::new(),
-            gid: HashMap::new(),
-        }
-    }
-}
+use crate::tags::{FilterCriteria, TagRegistry};
 
 pub(crate) struct FileInfoBuildCtx<'a, 'py> {
     pub handles: &'a PyHandles,
@@ -67,25 +54,25 @@ pub(crate) struct BatchClassifyArgs<'a, 'py> {
 fn resolve_owner_cached<'py>(
     py: Python<'py>,
     id_opt: Option<u32>,
-    cache: &mut HashMap<u32, Bound<'py, PyAny>>,
+    cache: &mut HashMap<u32, Py<PyAny>>,
     resolver: &Py<PyAny>,
-) -> PyResult<Option<Bound<'py, PyAny>>> {
+) -> PyResult<Bound<'py, PyAny>> {
     let Some(id) = id_opt else {
-        return Ok(None);
+        return Ok(py.None().into_bound(py));
     };
     if let Some(cached) = cache.get(&id) {
-        return Ok(Some(cached.clone()));
+        return Ok(cached.bind(py).clone());
     }
     let owner_name = resolver.bind(py).call1((id,))?;
-    cache.insert(id, owner_name.clone());
-    Ok(Some(owner_name))
+    cache.insert(id, owner_name.clone().unbind());
+    Ok(owner_name)
 }
 
 pub(crate) fn build_py_file_info<'py>(
     py: Python<'py>,
     ctx: &FileInfoBuildCtx<'_, 'py>,
     raw_res: RawClassifiedFile,
-    caches: &mut OwnerCaches<'py>,
+    caches: &mut MaterializeCaches,
 ) -> PyResult<Bound<'py, PyAny>> {
     let is_symlink = raw_res.is_symlink();
     let resolved_path = if !ctx.has_entry && !is_symlink && raw_res.exists && !ctx.is_abs {
@@ -101,14 +88,14 @@ pub(crate) fn build_py_file_info<'py>(
         ctx.root_pair,
         ctx.prefix_pair,
     )?;
-    let py_tags = PyFrozenSet::new(py, raw_res.tags.iter().map(String::as_str))?;
+    let py_tags = caches.get_or_build_tags(py, raw_res.tags)?;
 
-    let symlink_target_py: Option<Bound<'py, PyAny>> = match raw_res.symlink_target() {
+    let symlink_target_py = match raw_res.symlink.target() {
         Some(t_pb) => {
             let decoded = pathbuf_to_py_str(py, ctx.handles, t_pb)?;
-            Some(decoded.call_method1("removeprefix", (r"\\?\",))?)
+            decoded.call_method1("removeprefix", (r"\\?\",))?
         }
-        None => None,
+        None => py.None().into_bound(py),
     };
 
     let owner_user = resolve_owner_cached(
@@ -123,28 +110,35 @@ pub(crate) fn build_py_file_info<'py>(
         &mut caches.gid,
         &ctx.handles.resolve_group_name,
     )?;
+    let perms_py = caches.get_or_build_perms(py, raw_res.permissions_str.as_deref());
 
-    let kwargs = PyDict::new(py);
-    kwargs.set_item("path", resolved_path)?;
-    kwargs.set_item("relative_path", relative_path)?;
-    kwargs.set_item("tags", py_tags)?;
-    kwargs.set_item("shebang", raw_res.shebang)?;
-    kwargs.set_item("mime_type", raw_res.mime_type)?;
-    kwargs.set_item("is_executable", raw_res.is_executable)?;
-    kwargs.set_item("is_symlink", is_symlink)?;
-    kwargs.set_item("symlink_target", symlink_target_py)?;
-    kwargs.set_item("size_bytes", raw_res.size_bytes)?;
-    kwargs.set_item("permissions_str", raw_res.permissions_str)?;
-    kwargs.set_item("owner_user", owner_user)?;
-    kwargs.set_item("owner_group", owner_group)?;
-    kwargs.set_item("inode", raw_res.inode)?;
-    kwargs.set_item("device", raw_res.device)?;
-    kwargs.set_item("accumulated_size", raw_res.accumulated_size)?;
-    kwargs.set_item("mtime", raw_res.mtime)?;
-    kwargs.set_item("ctime", raw_res.ctime)?;
-    kwargs.set_item("indicator", raw_res.indicator)?;
-
-    ctx.handles.file_info_cls.bind(py).call((), Some(&kwargs))
+    // Field order MUST match `dataclasses.fields(FileInfo)` in `src/findfmt/models.py`.
+    let positional = [
+        resolved_path,
+        relative_path,
+        py_tags,
+        raw_res.shebang.into_pyobject(py)?.into_any(),
+        raw_res.mime_type.into_pyobject(py)?.into_any(),
+        raw_res
+            .is_executable
+            .into_pyobject(py)?
+            .to_owned()
+            .into_any(),
+        is_symlink.into_pyobject(py)?.to_owned().into_any(),
+        symlink_target_py,
+        raw_res.size_bytes.into_pyobject(py)?.into_any(),
+        perms_py,
+        owner_user,
+        owner_group,
+        raw_res.inode.into_pyobject(py)?.into_any(),
+        raw_res.device.into_pyobject(py)?.into_any(),
+        raw_res.accumulated_size.into_pyobject(py)?.into_any(),
+        raw_res.mtime.into_pyobject(py)?.into_any(),
+        raw_res.ctime.into_pyobject(py)?.into_any(),
+        raw_res.indicator.into_pyobject(py)?.into_any(),
+    ];
+    let args = PyTuple::new(py, positional)?;
+    ctx.handles.file_info_cls.bind(py).call(&args, None)
 }
 
 pub(crate) fn extract_classifier_chain<'py>(
@@ -174,17 +168,6 @@ pub(crate) fn extract_classifier_chain<'py>(
     Ok(chain)
 }
 
-fn optional_live_mime_db<'py>(
-    py: Python<'py>,
-    chain: &[ClassifierKind],
-) -> PyResult<Option<LiveMimeDb<'py>>> {
-    if chain_uses_python_mimetypes(chain) {
-        Ok(Some(LiveMimeDb::from_python(py)?))
-    } else {
-        Ok(None)
-    }
-}
-
 /// Execute single-file native classification (`classify_file` and `classify_file_rs`).
 pub(crate) fn classify_single_py<'py>(
     py: Python<'py>,
@@ -193,9 +176,8 @@ pub(crate) fn classify_single_py<'py>(
     let handles = get_handles(py)?;
     let chain = extract_classifier_chain(py, handles, args.classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
-    let mime_db = optional_live_mime_db(py, &chain)?;
+    let mime_snap = optional_mime_snapshot(py, &chain)?;
     let (pb, str_path, filename, is_abs) = py_path_to_pathbuf(py, handles, args.path)?;
-    let pre_guessed_mime = mime_db.as_ref().map(|db| db.guess_mime_type(&str_path));
     let root_decoded = match args.root_path {
         Some(rp) => Some((rp, py_path_to_pathbuf(py, handles, rp)?.0)),
         None => None,
@@ -214,20 +196,24 @@ pub(crate) fn classify_single_py<'py>(
     #[cfg(unix)]
     let pre_stat = None;
 
-    let raw_input = RawClassifyInput {
+    let mut raw_input = RawClassifyInput {
         path: pb,
         str_path,
         filename,
         follow_symlinks: args.follow_symlinks,
         accumulated_size: args.accumulated_size,
         pre_stat,
-        pre_guessed_mime,
+        pre_guessed_mime: None,
     };
     let pathext = windows_pathext_upper();
-    let raw_res =
-        py.detach(|| classify_chain_nogil(&raw_input, &chain, registry, pathext.as_deref()));
+    let raw_res = py.detach(|| {
+        if let Some(ref snap) = mime_snap {
+            raw_input.pre_guessed_mime = Some(snap.guess_mime_type(&raw_input.str_path));
+        }
+        classify_chain_nogil(&raw_input, &chain, registry, pathext.as_deref())
+    });
 
-    let mut caches = OwnerCaches::new();
+    let mut caches = MaterializeCaches::new();
     let ctx = FileInfoBuildCtx {
         handles,
         path_obj: args.path,
@@ -257,7 +243,7 @@ pub(crate) fn classify_batch_py<'py>(
     let handles = get_handles(py)?;
     let chain = extract_classifier_chain(py, handles, args.classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
-    let mime_db = optional_live_mime_db(py, &chain)?;
+    let mime_snap = optional_mime_snapshot(py, &chain)?;
     let root_decoded = match args.root_path {
         Some(rp) => Some((rp, py_path_to_pathbuf(py, handles, rp)?.0)),
         None => None,
@@ -276,7 +262,6 @@ pub(crate) fn classify_batch_py<'py>(
         let has_entry = !entry_obj.is_none();
         let accum_opt: Option<u64> = tup.get_item(2)?.extract()?;
         let (pb, str_path, filename, is_abs) = py_path_to_pathbuf(py, handles, &path_obj)?;
-        let pre_guessed_mime = mime_db.as_ref().map(|db| db.guess_mime_type(&str_path));
         #[cfg(not(unix))]
         let pre_stat = Some(fetch_windows_pre_stat(
             py,
@@ -295,7 +280,7 @@ pub(crate) fn classify_batch_py<'py>(
             follow_symlinks: args.follow_symlinks,
             accumulated_size: accum_opt,
             pre_stat,
-            pre_guessed_mime,
+            pre_guessed_mime: None,
         });
     }
 
@@ -309,6 +294,11 @@ pub(crate) fn classify_batch_py<'py>(
     let pathext = windows_pathext_upper();
 
     let matched = py.detach(|| {
+        if let Some(ref snap) = mime_snap {
+            for raw_in in &mut raw_inputs {
+                raw_in.pre_guessed_mime = Some(snap.guess_mime_type(&raw_in.str_path));
+            }
+        }
         classify_batch_nogil_with_chain(
             &raw_inputs,
             &chain,
@@ -319,7 +309,7 @@ pub(crate) fn classify_batch_py<'py>(
     });
 
     let out = PyList::empty(py);
-    let mut caches = OwnerCaches::new();
+    let mut caches = MaterializeCaches::new();
     for (idx, raw_res) in matched {
         let (ref path_obj, is_abs, has_entry) = py_items[idx];
         let ctx = FileInfoBuildCtx {
