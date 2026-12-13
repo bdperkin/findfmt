@@ -6,6 +6,7 @@ use super::*;
 
 fn build_test_handles(py: Python<'_>, os_strerror: Py<PyAny>) -> PyResult<PyHandles> {
     let builtins = py.import("builtins")?;
+    #[cfg(unix)]
     let os_mod = py.import("os")?;
     let pathlib = py.import("pathlib")?;
     let path_cls = pathlib.getattr("Path")?;

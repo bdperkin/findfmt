@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 import findfmt
 from findfmt import _fallback, classifier, core
 from findfmt.cli import app
-from findfmt.models import FileInfo, TraversalConfig
+from findfmt.models import FileInfo, SortKey, TraversalConfig
 from findfmt.traversal import engine as traversal_engine
 
 if TYPE_CHECKING:
@@ -301,3 +301,10 @@ def test_sorted_from_file_panic_replay_retains_yielded_progress(
 
     replayed = list(core.find_files(cfg))
     assert [f.relative_path.name for f in replayed] == ["a.py", "b.py"]
+
+    # Also exercise normal completion of scoped --from-file and unsorted SortKey.NONE streams
+    # (ensures 100% branch coverage of _panic_replay in pure-Python wheel runs without _rust_ext).
+    panicking_ext.find_files = lambda *_args, **_kwargs: iter(expected)
+    assert [f.relative_path.name for f in core.find_files(cfg)] == ["a.py", "b.py"]
+    unsorted_cfg = TraversalConfig(root_paths=(tmp_path,), sort_by=SortKey.NONE)
+    assert [f.relative_path.name for f in core.find_files(unsorted_cfg)] == ["a.py", "b.py"]
