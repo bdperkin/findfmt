@@ -165,9 +165,10 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   command injection.
 - **Mitigation**: Both `src/findfmt/` and `findfmt_rs/` contain zero invocations of `os.system` or
   shell-evaluated subprocesses. Filesystem operations use Python `os`/`pathlib` and memory-safe Rust `std::fs`
-  primitives; the sole external process lookup (`git config --get core.excludesFile` when no XDG global ignore
-  file exists) executes an explicit argument vector (`shell=False` / `Command::new`) with
-  `GIT_TERMINAL_PROMPT=0` and a bounded 2-second timeout.
+  primitives; the sole external process lookup (`git config --global --includes --get core.excludesFile`,
+  falling back to `git config --system --includes --get core.excludesFile` unless `GIT_CONFIG_NOSYSTEM` is
+  set, never reading repository-local `.git/config` or passing `-C <root>`) executes an explicit argument
+  vector (`shell=False`) with `GIT_TERMINAL_PROMPT=0` and a bounded 2-second timeout.
 
 ### 3.5. GitHub Actions & CI/CD Hardening
 

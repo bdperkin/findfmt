@@ -221,23 +221,24 @@ def test_resolve_and_load_config_parses_pyproject_toml_only_once(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Discovering and loading [tool.findfmt] from pyproject.toml must invoke tomllib.load once."""
-    (tmp_path / ".git").mkdir()
-    pyproject = tmp_path / "pyproject.toml"
+    """Discovering and loading [tool.findfmt] from pyproject.toml must invoke tomllib.loads once."""
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    pyproject = repo / "pyproject.toml"
     pyproject.write_text("[tool.findfmt]\nhidden = true\n", encoding="utf-8")
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
     monkeypatch.setattr(file_config, "_get_standard_user_config_path", lambda: tmp_path / "missing_user.toml")
 
-    real_load = tomllib.load
+    real_loads = tomllib.loads
     load_count = 0
 
-    def _counting_load(fp: io.BufferedReader) -> dict[str, Any]:
+    def _counting_loads(s: str) -> dict[str, Any]:
         nonlocal load_count
         load_count += 1
-        return real_load(fp)
+        return real_loads(s)
 
-    monkeypatch.setattr(tomllib, "load", _counting_load)
-    path, defaults = file_config.resolve_and_load_config(cwd=tmp_path)
+    monkeypatch.setattr(tomllib, "loads", _counting_loads)
+    path, defaults = file_config.resolve_and_load_config(cwd=repo)
     assert path == pyproject.resolve()
     assert defaults["hidden"] is True
     assert load_count == 1

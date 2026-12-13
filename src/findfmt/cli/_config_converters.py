@@ -7,7 +7,11 @@ from typing import TYPE_CHECKING, NoReturn
 import typer
 
 from findfmt.classifiers.registry import normalize_classifier_chain
-from findfmt.exceptions import UnsupportedClassifierError, UnsupportedIgnoreSourceError
+from findfmt.exceptions import (
+    UnsupportedClassifierError,
+    UnsupportedIgnoreSourceError,
+    _sanitize_diagnostic_text,
+)
 from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
 from findfmt.ignore_registry import normalize_ignore_types
@@ -27,9 +31,9 @@ def _emit_invalid_value(key: str, path: Path, error: object) -> NoReturn:
     """Emit a localized configuration value error to stderr and exit with code 2."""
     typer.echo(
         _("Error: Invalid value for '{key}' in '{path}': {error}").format(
-            key=key,
-            path=path,
-            error=error,
+            key=_sanitize_diagnostic_text(key),
+            path=_sanitize_diagnostic_text(str(path)),
+            error=_sanitize_diagnostic_text(str(error)),
         ),
         err=True,
     )

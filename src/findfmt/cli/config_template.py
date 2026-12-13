@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from findfmt.cli._config_reference_sections import REFERENCE_SECTIONS as _REFERENCE_SECTIONS
+from findfmt.exceptions import _sanitize_diagnostic_text
 from findfmt.i18n import _
 
 if TYPE_CHECKING:
@@ -51,7 +52,7 @@ def format_config_dump(
     Returns:
         Formatted multi-line diagnostic string ending in a newline.
     """
-    active_label = str(path) if path is not None else _("(none)")
+    active_label = _sanitize_diagnostic_text(str(path)) if path is not None else _("(none)")
     if not config_dict:
         return _("Active configuration: {path} (using built-in defaults)\n").format(
             path=active_label,
@@ -61,9 +62,10 @@ def format_config_dump(
     source_map = sources if sources is not None else {}
     lines = [_("Active configuration: {path}").format(path=active_label), "", "[tool.findfmt]"]
     for key in sorted(config_dict):
-        val_str = _format_toml_value(config_dict[key])
-        source_label = source_map.get(key, fallback_source)
-        lines.append(f"{key} = {val_str}  # {source_label}")
+        safe_key = _sanitize_diagnostic_text(str(key))
+        val_str = _sanitize_diagnostic_text(_format_toml_value(config_dict[key]))
+        source_label = _sanitize_diagnostic_text(str(source_map.get(key, fallback_source)))
+        lines.append(f"{safe_key} = {val_str}  # {source_label}")
 
     return "\n".join(lines) + "\n"
 

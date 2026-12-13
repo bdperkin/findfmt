@@ -86,7 +86,7 @@ pub(crate) fn get_handles(py: Python<'_>) -> PyResult<&'static PyHandles> {
     let orig_find_git_config_excludes = trav_ignore
         .getattr("_find_git_config_excludes_file")?
         .unbind();
-    let orig_shutil_which = trav_ignore.getattr("shutil")?.getattr("which")?.unbind();
+    let orig_shutil_which = py.import("shutil")?.getattr("which")?.unbind();
     let built = PyHandles {
         path_home: path_cls_bound.getattr("home")?.unbind(),
         path_cls: path_cls_bound.unbind(),

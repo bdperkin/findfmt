@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from findfmt.classifiers.mimetypes_backend import classify_virtual_entry
-from findfmt.exceptions import ParserError
+from findfmt.exceptions import ParserError, _sanitize_diagnostic_text
 from findfmt.i18n import _
 from findfmt.models import FileInfo, SortKey, TraversalConfig
 from findfmt.parsers._online_batch import (
@@ -276,7 +276,7 @@ def _iter_classified_entries(
         within_root, target_path, rel_path, exists = prepare_entry_target(entry, ctx)
         if not within_root:
             msg = _("findfmt: warning: skipping path outside traversal root: '{path}'\n").format(
-                path=entry.path_str,
+                path=_sanitize_diagnostic_text(entry.path_str),
             )
             sys.stderr.write(msg)
             sys.stderr.flush()

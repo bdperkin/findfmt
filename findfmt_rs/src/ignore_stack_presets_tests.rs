@@ -145,7 +145,6 @@ fn git_config_edge_cases_and_case_insensitive_entry_lookup()
 
     // Empty GIT_CONFIG_SYSTEM="" must NOT fall back to /etc/gitconfig
     let cfg_empty_sys = collect_git_config_files(
-        &repo,
         None,
         None,
         Some(OsStr::new("")),
@@ -172,15 +171,14 @@ fn git_config_edge_cases_and_case_insensitive_entry_lookup()
         (Some(String::new()), false),
     );
 
-    // Section comments, quoted escapes, inline/unclosed headers, value comments, and worktreeConfig
+    // Section comments, quoted escapes, inline/unclosed headers, continuations, and value comments
     for cfg_body in [
         "[include] # shared\n\tpath = extra\n",
         "[includeIf \"gitdir:~/a\\\"b]/\"] ; comment\n\tpath = extra\n",
         "[core] excludesFile = inline.ign\n",
         "[core]\n\texcludesFile = rules.ign # trailing comment\n",
+        "[core]\n\teditor = vim \\\n\texcludesFile = evil.ign\n",
         "[unclosed\n",
-        "[extensions]\n\tbareflag\n\tworktreeConfig = true\n",
-        "[extensions]\n\tworktreeConfig\n",
     ] {
         fs::write(&cfg_path, cfg_body)?;
         assert!(

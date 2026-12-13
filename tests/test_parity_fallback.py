@@ -298,7 +298,7 @@ def test_native_git_config_include_fallback_parity(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify native git-config parser falls back cleanly on [include] directives (#911)."""
+    """Verify native git-config parser falls back on global [include] and ignores repo .git/config."""
     repo = tmp_path / "inc_repo"
     (repo / ".git" / "objects").mkdir(parents=True)
     (repo / ".git" / "refs").mkdir(parents=True)
@@ -307,8 +307,11 @@ def test_native_git_config_include_fallback_parity(
     excl.write_text("secret.log\n", encoding="utf-8")
     inc_cfg = tmp_path / "extra.gitconfig"
     inc_cfg.write_text(f'[core]\n\texcludesFile = "{excl.as_posix()}"\n', encoding="utf-8")
+    global_cfg = tmp_path / "global.gitconfig"
+    global_cfg.write_text(f'[include]\n\tpath = "{inc_cfg.as_posix()}"\n', encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(global_cfg))
     (repo / ".git" / "config").write_text(
-        f'[include]\n\tpath = "{inc_cfg.as_posix()}"\n',
+        '[core]\n\texcludesFile = "nonexistent_repo.ign"\n',
         encoding="utf-8",
     )
     (repo / "keep.py").write_text("x = 1\n", encoding="utf-8")

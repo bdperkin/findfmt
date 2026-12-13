@@ -85,7 +85,7 @@ fn resolve_global_gitignore_py(
     let trav_mod = handles.trav_ignore_mod.bind(py);
     let cur_find_global = trav_mod.getattr("find_global_gitignore_path")?;
     let cur_find_git_cfg = trav_mod.getattr("_find_git_config_excludes_file")?;
-    let cur_shutil_which = trav_mod.getattr("shutil")?.getattr("which")?;
+    let cur_shutil_which = py.import("shutil")?.getattr("which")?;
     let use_native = cur_find_global.is(handles.orig_find_global_gitignore.bind(py))
         && cur_find_git_cfg.is(handles.orig_find_git_config_excludes.bind(py))
         && cur_shutil_which.is(handles.orig_shutil_which.bind(py));

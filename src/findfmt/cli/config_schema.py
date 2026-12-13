@@ -19,6 +19,7 @@ from findfmt.cli._config_converters import (
     _validate_classifier_list,
     _validate_ignore_type_list,
 )
+from findfmt.exceptions import _sanitize_diagnostic_text
 from findfmt.i18n import _
 
 __all__ = [
@@ -170,8 +171,8 @@ def _warn_deprecated_format_bool(raw_key: str, canonical_key: str, path: Path) -
         "Warning: Configuration key '{key}' in '{path}' is deprecated and will be removed "
         "in v2.0.0; use 'format = \"{fmt}\"' instead.",
     ).format(
-        key=raw_key,
-        path=path,
+        key=_sanitize_diagnostic_text(raw_key),
+        path=_sanitize_diagnostic_text(str(path)),
         fmt=canonical_key,
     )
     typer.echo(msg, err=True)
@@ -180,19 +181,21 @@ def _warn_deprecated_format_bool(raw_key: str, canonical_key: str, path: Path) -
 
 def _report_unknown_key(raw_key: str, key: str, path: Path) -> NoReturn:
     """Emit an unknown configuration key error with an optional close-match suggestion."""
+    safe_key = _sanitize_diagnostic_text(raw_key)
+    safe_path = _sanitize_diagnostic_text(str(path))
     matches = difflib.get_close_matches(key, sorted(ACCEPTED_CONFIG_KEYS), n=1, cutoff=0.6)
     if matches:
         msg = _(
             "Error: Unknown configuration key '{key}' in '{path}'. Did you mean '{suggestion}'?",
         ).format(
-            key=raw_key,
-            path=path,
+            key=safe_key,
+            path=safe_path,
             suggestion=matches[0],
         )
     else:
         msg = _("Error: Unknown configuration key '{key}' in '{path}'.").format(
-            key=raw_key,
-            path=path,
+            key=safe_key,
+            path=safe_path,
         )
 
     typer.echo(msg, err=True)
@@ -287,9 +290,9 @@ def validate_and_convert_config(raw_data: dict[str, Any], path: Path) -> dict[st
                 _(
                     "Error: Conflicting configuration keys '{first}' and '{second}' in '{path}'.",
                 ).format(
-                    first=seen_targets[target_name],
-                    second=raw_key,
-                    path=path,
+                    first=_sanitize_diagnostic_text(seen_targets[target_name]),
+                    second=_sanitize_diagnostic_text(raw_key),
+                    path=_sanitize_diagnostic_text(str(path)),
                 ),
                 err=True,
             )

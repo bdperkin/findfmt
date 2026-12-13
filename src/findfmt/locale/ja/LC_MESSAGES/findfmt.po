@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-12 23:18-0500\n"
+"POT-Creation-Date: 2026-12-13 12:31-0500\n"
 "PO-Revision-Date: 2026-11-09 08:05-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: ja\n"
@@ -140,45 +140,55 @@ msgstr "PB"
 msgid "EB"
 msgstr "EB"
 
-#: src/findfmt/cli/_config_converters.py:29
+#: src/findfmt/cli/_config_converters.py:33
 #, python-brace-format
 msgid "Error: Invalid value for '{key}' in '{path}': {error}"
 msgstr "エラー: '{path}' 内の '{key}' の値が無効です: {error}"
 
-#: src/findfmt/cli/_config_converters.py:42
+#: src/findfmt/cli/_config_converters.py:46
 #, python-brace-format
 msgid "expected string format name, got {type_name}"
 msgstr "文字列のフォーマット名が必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/_config_converters.py:53
+#: src/findfmt/cli/_config_converters.py:57
 #, python-brace-format
 msgid "unsupported format '{val}'. Valid options: {valid}"
 msgstr "サポートされていない形式 '{val}' です。有効なオプション: {valid}"
 
-#: src/findfmt/cli/_config_converters.py:79
+#: src/findfmt/cli/_config_converters.py:83
 #, python-brace-format
 msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
 msgstr "'auto'、'always'、'never'、または真偽値が必要ですが、'{val}' が指定されました"
 
-#: src/findfmt/cli/_config_converters.py:88
+#: src/findfmt/cli/_config_converters.py:92
 #, python-brace-format
 msgid "expected boolean (true/false), got {type_name}"
 msgstr "真偽値 (true/false) が必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/_config_converters.py:104
+#: src/findfmt/cli/_config_converters.py:108
 #, python-brace-format
 msgid "expected string or list of strings, got {type_name}"
 msgstr "文字列または文字列のリストが必要ですが、{type_name} が指定されました"
 
-#: src/findfmt/cli/_config_converters.py:113
+#: src/findfmt/cli/_config_converters.py:117
 #, python-brace-format
 msgid "expected non-negative integer, got {val}"
 msgstr "非負整数が必要ですが、{val} が指定されました"
 
-#: src/findfmt/cli/_config_converters.py:122
+#: src/findfmt/cli/_config_converters.py:126
 #, python-brace-format
 msgid "expected string, got {type_name}"
 msgstr "文字列が必要ですが、{type_name} が指定されました"
+
+#: src/findfmt/cli/_config_trust.py:177
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered"
+" project configuration '{path}'. Use '--config', user config, or CLI "
+"flags instead."
+msgstr ""
+"警告: 自動検出されたプロジェクト設定 '{path}' 内の制限付き設定キー '{key}' を無視します。代わりに '--config'、"
+"ユーザー設定、または CLI フラグを使用してください。"
 
 #: src/findfmt/cli/_help_text.py:10
 msgid ""
@@ -721,7 +731,7 @@ msgstr "エラー: 入力ファイル '{path}' が見つかりません。"
 msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
 msgstr "エラー: --dirsfirst と --filesfirst を同時に指定することはできません。"
 
-#: src/findfmt/cli/config_schema.py:170
+#: src/findfmt/cli/config_schema.py:171
 #, python-brace-format
 msgid ""
 "Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
@@ -730,35 +740,35 @@ msgstr ""
 "警告: '{path}' 内の設定キー '{key}' は非推奨であり、v2.0.0 で削除されます。代わりに 'format = "
 "\"{fmt}\"' を使用してください。"
 
-#: src/findfmt/cli/config_schema.py:186
+#: src/findfmt/cli/config_schema.py:189
 #, python-brace-format
 msgid ""
 "Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
 "'{suggestion}'?"
 msgstr "エラー: '{path}' 内に不明な設定キー '{key}' があります。'{suggestion}' のことですか？"
 
-#: src/findfmt/cli/config_schema.py:193
+#: src/findfmt/cli/config_schema.py:196
 #, python-brace-format
 msgid "Error: Unknown configuration key '{key}' in '{path}'."
 msgstr "エラー: '{path}' 内に不明な設定キー '{key}' があります。"
 
-#: src/findfmt/cli/config_schema.py:288
+#: src/findfmt/cli/config_schema.py:291
 #, python-brace-format
 msgid ""
 "Error: Conflicting configuration keys '{first}' and '{second}' in "
 "'{path}'."
 msgstr "エラー: '{path}' 内で設定キー '{first}' と '{second}' が競合しています。"
 
-#: src/findfmt/cli/config_template.py:54
+#: src/findfmt/cli/config_template.py:55
 msgid "(none)"
 msgstr "(なし)"
 
-#: src/findfmt/cli/config_template.py:56
+#: src/findfmt/cli/config_template.py:57
 #, python-brace-format
 msgid "Active configuration: {path} (using built-in defaults)\n"
 msgstr "有効な設定: {path} (組み込みの既定値を使用中)\n"
 
-#: src/findfmt/cli/config_template.py:62
+#: src/findfmt/cli/config_template.py:63
 #, python-brace-format
 msgid "Active configuration: {path}"
 msgstr "有効な設定: {path}"
@@ -781,20 +791,20 @@ msgstr "findfmt: '{path}' を開けません: {reason}"
 msgid "Error: {message}"
 msgstr "エラー: {message}"
 
-#: src/findfmt/cli/diagnostics.py:129
+#: src/findfmt/cli/diagnostics.py:130
 msgid "not installed"
 msgstr "未インストール"
 
-#: src/findfmt/cli/diagnostics.py:136
+#: src/findfmt/cli/diagnostics.py:137
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "Python >={min_python} が必要"
 
-#: src/findfmt/cli/diagnostics.py:167
+#: src/findfmt/cli/diagnostics.py:168
 msgid "not found"
 msgstr "見つかりません"
 
-#: src/findfmt/cli/diagnostics.py:178
+#: src/findfmt/cli/diagnostics.py:179
 msgid "none"
 msgstr "なし"
 
@@ -845,7 +855,7 @@ msgid ""
 " respecting .gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むファイルを検索して要約統計を stderr に出力します。"
 
-#: src/findfmt/cli/file_config.py:230
+#: src/findfmt/cli/file_config.py:232
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "エラー: 設定ファイル '{path}' が見つかりません。"
@@ -872,7 +882,7 @@ msgstr "タグによるフィルタリング"
 msgid "Traversal Controls"
 msgstr "探索の制御"
 
-#: src/findfmt/cli/output_sink.py:103 src/findfmt/cli/output_sink.py:254
+#: src/findfmt/cli/output_sink.py:111 src/findfmt/cli/output_sink.py:302
 #, python-brace-format
 msgid "Error opening output file '{path}': {error}"
 msgstr "出力ファイル '{path}' を開く際のエラー: {error}"

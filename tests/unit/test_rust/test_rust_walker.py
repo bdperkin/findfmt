@@ -120,8 +120,10 @@ def test_find_files_rs_worktree_gitdir_tilde_excludes_and_invalid_gitignore(
         git_repo = tmp_path / "git_cfg_repo"
         git_repo.mkdir()
         subprocess.run(["git", "init", str(git_repo)], check=True, capture_output=True)
+        global_cfg = home_dir / ".gitconfig"
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(global_cfg))
         subprocess.run(
-            ["git", "-C", str(git_repo), "config", "core.excludesFile", "~/my_global.ign"],
+            ["git", "config", "--global", "core.excludesFile", "~/my_global.ign"],
             check=True,
             capture_output=True,
         )

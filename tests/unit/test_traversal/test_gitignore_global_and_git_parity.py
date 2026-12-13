@@ -95,7 +95,7 @@ def test_core_excludesfile_resolved_relative_to_root(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify git -C <root> config is used even when process cwd is in a different repository."""
+    """Verify global core.excludesFile resolves relative to root and ignores repo-local .git/config."""
     other_repo = tmp_path / "other_repo"
     other_repo.mkdir()
     subprocess.run(["git", "init", str(other_repo)], check=True, capture_output=True)
@@ -110,11 +110,19 @@ def test_core_excludesfile_resolved_relative_to_root(
     target_repo = tmp_path / "target_repo"
     target_repo.mkdir()
     subprocess.run(["git", "init", str(target_repo)], check=True, capture_output=True)
+    repo_excl = target_repo / ".git" / "repo_local.excludes"
+    repo_excl.write_text("*.keep_in_target\n", encoding="utf-8")
+    subprocess.run(
+        ["git", "-C", str(target_repo), "config", "core.excludesFile", str(repo_excl)],
+        check=True,
+        capture_output=True,
+    )
     target_excl = target_repo / ".git" / "custom.excludes"
     target_excl.write_text("*.target_excluded\n", encoding="utf-8")
-    # Configure relative path in target_repo to verify both `git -C root` and relative resolution
+    global_cfg = tmp_path / "global.gitconfig"
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(global_cfg))
     subprocess.run(
-        ["git", "-C", str(target_repo), "config", "core.excludesFile", ".git/custom.excludes"],
+        ["git", "config", "--global", "core.excludesFile", ".git/custom.excludes"],
         check=True,
         capture_output=True,
     )

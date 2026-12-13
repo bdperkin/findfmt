@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Self, TextIO, cast
 
 import typer
 
+from findfmt.exceptions import _sanitize_diagnostic_text
 from findfmt.i18n import _
 
 if TYPE_CHECKING:
@@ -108,8 +109,8 @@ class OutputSink:
                 self._cleanup_temp()
                 typer.echo(
                     _("Error opening output file '{path}': {error}").format(
-                        path=self.target_path,
-                        error=e,
+                        path=_sanitize_diagnostic_text(str(self.target_path)),
+                        error=_sanitize_diagnostic_text(str(e)),
                     ),
                     err=True,
                 )
@@ -299,8 +300,8 @@ def open_output_sink(
     except (OSError, RuntimeError) as e:
         typer.echo(
             _("Error opening output file '{path}': {error}").format(
-                path=target_path,
-                error=e,
+                path=_sanitize_diagnostic_text(str(target_path)),
+                error=_sanitize_diagnostic_text(str(e)),
             ),
             err=True,
         )

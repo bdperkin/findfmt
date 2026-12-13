@@ -63,6 +63,15 @@ def isolate_git_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         if env_var not in os.environ and candidate.is_dir():
             monkeypatch.setenv(env_var, str(candidate))
 
+    for git_repo_var in (
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_COMMON_DIR",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+    ):
+        monkeypatch.delenv(git_repo_var, raising=False)
+
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))

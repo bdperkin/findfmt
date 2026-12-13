@@ -66,7 +66,7 @@ def test_find_files_rs_missing_root_on_error_and_interrupt_propagation(
     def _raise_keyboard_interrupt(*_args: object, **_kwargs: object) -> str | None:
         raise KeyboardInterrupt
 
-    monkeypatch.setattr("findfmt.traversal.ignore.shutil.which", _raise_keyboard_interrupt)
+    monkeypatch.setattr("shutil.which", _raise_keyboard_interrupt)
     live_cfg = TraversalConfig(root_paths=(tmp_path,), respect_gitignore=True)
     with pytest.raises(KeyboardInterrupt):
         list(rust_ext.find_files_rs(live_cfg))

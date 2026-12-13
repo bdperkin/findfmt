@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib
 import os
-import shutil
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -21,6 +19,8 @@ from findfmt.ignore_sources import (
     is_path_ignored,
 )
 from findfmt.traversal._git_dir import (
+    _find_xdg_git_file,
+    _query_trusted_git_excludes,
     collect_ancestor_dirs,
     find_git_repo_root,
     resolve_git_exclude_path,
@@ -31,6 +31,7 @@ from findfmt.traversal._ignore_loader import (
     load_spec_file,
 )
 from findfmt.traversal._npm_files import load_package_json_files_spec
+from findfmt.utils._safe_which import safe_which
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -58,50 +59,30 @@ __all__ = [
 
 
 def _find_git_config_excludes_file(root: Path | None = None) -> Path | None:
-    """Find core.excludesFile from git config if available and existing."""
-    git_path = shutil.which("git")
+    """Find core.excludesFile from user/system global git config (never repo-local .git/config)."""
+    git_path = safe_which("git")
     if git_path is None:
         return None
 
-    cmd = [git_path]
-    if root is not None:
-        cmd.extend(["-C", str(root)])
-
-    cmd.extend(["config", "--get", "core.excludesFile"])
-
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
-        proc = subprocess.run(  # noqa: S603 - vetted executable args list
-            cmd,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=2.0,
-        )
-        if proc.returncode == 0 and proc.stdout.strip():
-            configured = Path(proc.stdout.strip()).expanduser()
-            if not configured.is_absolute() and root is not None:
-                configured = root / configured
-
-            return configured if configured.is_file() else None
+        raw = _query_trusted_git_excludes(git_path, env)
     except (OSError, subprocess.SubprocessError):
-        pass
+        return None
 
-    return None
+    if raw is None or not raw:
+        return None
+
+    configured = Path(raw).expanduser()
+    if not configured.is_absolute() and root is not None:
+        configured = root / configured
+
+    return configured if configured.is_file() else None
 
 
 def _find_standard_global_gitignore() -> Path | None:
     """Find global gitignore from standard XDG or home directory paths."""
-    xdg_env = os.environ.get("XDG_CONFIG_HOME", "")
-    if xdg_env:
-        xdg_path = Path(xdg_env) / "git" / "ignore"
-        return xdg_path if xdg_path.is_file() else None
-
-    with contextlib.suppress(OSError, RuntimeError):
-        xdg_path = Path.home() / ".config" / "git" / "ignore"
-        if xdg_path.is_file():
-            return xdg_path
-
-    return None
+    return _find_xdg_git_file("ignore")
 
 
 def find_global_gitignore_path(root: Path | None = None) -> Path | None:
