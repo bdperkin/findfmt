@@ -231,4 +231,45 @@ proptest! {
             );
         }
     }
+
+    #[test]
+    fn prop_gitignore_deep_nesting_escapes_and_nested_negations(
+        segments in proptest::collection::vec("[a-z][a-z0-9_]{0,6}", 1..=10),
+        stem in "[a-z][a-z0-9_]{1,8}",
+    ) {
+        let root = Path::new("/deep_repo");
+        let deep_rel = segments.join("/");
+        let keep_file = format!("{deep_rel}/{stem}.keep");
+        let drop_file = format!("{deep_rel}/{stem}.tmp");
+        let escaped_hash = format!("\\#{stem}.txt");
+        let rules = format!(
+            "!{deep_rel}/\n*.tmp\n!{keep_file}\n{escaped_hash}\n",
+        );
+        let (matcher, errs) = GitignoreMatcher::from_text(root, &rules);
+        prop_assert_eq!(errs, 0);
+
+        let keep_path = root.join(&keep_file);
+        let drop_path = root.join(&drop_file);
+        let hash_path = root.join(format!("#{stem}.txt"));
+
+        prop_assert_eq!(matcher.is_ignored(&keep_path, false), false);
+        prop_assert_eq!(matcher.is_ignored(&drop_path, false), true);
+        prop_assert_eq!(matcher.is_ignored(&hash_path, false), true);
+        // Deterministic across repeated checks
+        prop_assert_eq!(
+            matcher.is_ignored(&keep_path, false),
+            matcher.is_ignored(&keep_path, false)
+        );
+    }
+
+    #[test]
+    fn prop_version_sort_separators_leading_zeros_and_key_consistency(
+        a in "[a-z0-9/\\\\._-]{0,36}",
+        b in "[a-z0-9/\\\\._-]{0,36}",
+        ignore_case in any::<bool>(),
+    ) {
+        let cmp_ab = compare_natural(&a, &b, ignore_case);
+        let key_cmp = natural_sort_key(&a, ignore_case).cmp(&natural_sort_key(&b, ignore_case));
+        prop_assert_eq!(cmp_ab, key_cmp);
+    }
 }

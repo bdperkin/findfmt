@@ -66,14 +66,19 @@ def test_cargo_fuzz_manifest_and_seed_corpus_integrity() -> None:
     assert manifest["package"]["metadata"]["cargo-fuzz"] is True
 
     bins = manifest["bin"]
-    expected_names = {"fuzz_shebang_header", "fuzz_classifier_tags", "fuzz_sort_gitignore"}
+    expected_names = {
+        "fuzz_shebang_header",
+        "fuzz_classifier_tags",
+        "fuzz_sort_gitignore",
+        "fuzz_patterns_and_ignore",
+    }
     assert {entry["name"] for entry in bins} == expected_names
     for entry in bins:
         target_file = fuzz_dir / entry["path"]
         assert target_file.is_file(), f"Missing cargo-fuzz target source: {target_file}"
 
     seed_files = sorted((fuzz_dir / "seed_corpus").glob("*.txt"))
-    assert len(seed_files) >= 3
+    assert len(seed_files) >= 8
     for seed_file in seed_files:
         raw = seed_file.read_bytes()
         fuzz_classifier.TestOneInput(raw)

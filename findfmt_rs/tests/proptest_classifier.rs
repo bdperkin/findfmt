@@ -1,10 +1,15 @@
 //! Property-based (`proptest`) suite for `findfmt_rs` header, shebang, MIME, and tag classification (#585).
 
 use std::collections::BTreeSet;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 
-use _rust_ext::classifier::{RawClassifyInput, classify_one_nogil};
+use _rust_ext::classifier::{
+    ClassifierKind, RawClassifyInput, classify_batch_nogil, classify_chain_nogil,
+    classify_one_nogil,
+};
 use _rust_ext::fuzz_entrypoints::{fuzz_classifier_and_tags_bytes, fuzz_shebang_and_header_bytes};
-use _rust_ext::header::{TEXT_CHECK_BYTES, is_text_buffer};
+use _rust_ext::header::{TEXT_CHECK_BYTES, infer_magic_signature, is_text_buffer};
 use _rust_ext::metadata::format_filemode;
 use _rust_ext::mime::py_splitext;
 use _rust_ext::shebang::{
@@ -12,6 +17,26 @@ use _rust_ext::shebang::{
 };
 use _rust_ext::tags::TagRegistry;
 use proptest::prelude::*;
+
+static PROP_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
+struct TempDirGuard(PathBuf);
+
+impl TempDirGuard {
+    fn new(prefix: &str) -> std::io::Result<Self> {
+        let pid = std::process::id();
+        let seq = PROP_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("{prefix}_{pid}_{seq}"));
+        std::fs::create_dir(&dir)?;
+        Ok(Self(dir))
+    }
+}
+
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 proptest! {
     #![proptest_config(ProptestConfig {
@@ -161,5 +186,107 @@ proptest! {
         let out = classify_one_nogil(&input, &reg, None);
         prop_assert!(!out.exists);
         let _: BTreeSet<String> = out.tags;
+    }
+
+    #[test]
+    fn prop_shebang_crlf_cr_nul_malformed_utf8_and_long_lines(
+        interp in "[a-z][a-z0-9_.-]{1,15}",
+        extra_bytes in proptest::collection::vec(any::<u8>(), 0..=128),
+        line_ending in prop_oneof![Just(b"\n".as_slice()), Just(b"\r\n".as_slice()), Just(b"\r".as_slice()), Just(b"".as_slice())],
+        embed_nul in any::<bool>(),
+        long_pad in any::<bool>(),
+    ) {
+        let mut buf = Vec::from(b"#!/usr/bin/env ".as_slice());
+        buf.extend_from_slice(interp.as_bytes());
+        if embed_nul {
+            buf.push(0);
+        }
+        buf.extend_from_slice(&extra_bytes);
+        if long_pad {
+            buf.extend(std::iter::repeat_n(b'a', 9000));
+        }
+        buf.extend_from_slice(line_ending);
+        buf.extend_from_slice(b"body_line\n");
+
+        let extracted_a = extract_shebang_from_buffer(&buf);
+        let extracted_b = extract_shebang_from_buffer(&buf);
+        prop_assert_eq!(&extracted_a, &extracted_b);
+        prop_assert!(extracted_a.is_some());
+        if let Some(line) = extracted_a {
+            prop_assert!(!line.contains('\n'));
+            prop_assert_eq!(py_strip(&line), line.as_str());
+        }
+
+        let tokens_a = parse_shebang_tokens(&buf);
+        let tokens_b = parse_shebang_tokens(&buf);
+        prop_assert_eq!(tokens_a, tokens_b);
+        prop_assert_eq!(is_text_buffer(&buf), is_text_buffer(&buf));
+        prop_assert_eq!(infer_magic_signature(&buf), infer_magic_signature(&buf));
+    }
+
+    #[test]
+    fn prop_nix_shell_multiline_shebang_extraction_is_deterministic(
+        interp in prop_oneof![Just("bash"), Just("python3"), Just("sh"), Just("perl"), Just("ruby")],
+        pkg in "[a-z][a-z0-9_-]{1,12}",
+        use_crlf in any::<bool>(),
+    ) {
+        let eol = if use_crlf { "\r\n" } else { "\n" };
+        let script = format!("#! /usr/bin/env nix-shell{eol}#! nix-shell -i {interp} -p {pkg}{eol}echo ok{eol}");
+        let raw = script.as_bytes();
+        let extracted = extract_shebang_from_buffer(raw);
+        prop_assert!(extracted.is_some());
+        let toks_a = parse_shebang_tokens(raw);
+        let toks_b = parse_shebang_tokens(raw);
+        prop_assert_eq!(&toks_a, &toks_b);
+        prop_assert!(!toks_a.is_empty());
+    }
+
+    #[test]
+    fn prop_classifier_and_batch_determinism_on_disk(
+        stem in "[a-z][a-z0-9_]{0,12}",
+        ext in prop_oneof![Just(""), Just(".py"), Just(".sh"), Just(".json"), Just(".bin"), Just(".txt")],
+        payload in proptest::collection::vec(any::<u8>(), 0..=1536),
+    ) {
+        let guard = match TempDirGuard::new("findfmt_prop_cls") {
+            Ok(dir) => dir,
+            Err(err) => return Err(TestCaseError::fail(format!("create temp dir failed: {err}"))),
+        };
+        let filename = format!("{stem}{ext}");
+        let path = guard.0.join(&filename);
+        if let Err(err) = std::fs::write(&path, &payload) {
+            return Err(TestCaseError::fail(format!("write fixture failed: {err}")));
+        }
+        let reg = TagRegistry::sample_registry();
+        let input = RawClassifyInput {
+            path,
+            str_path: filename.clone(),
+            filename,
+            follow_symlinks: false,
+            accumulated_size: None,
+            pre_stat: None,
+            pre_guessed_mime: None,
+        };
+        let one_a = classify_one_nogil(&input, &reg, None);
+        let one_b = classify_one_nogil(&input, &reg, None);
+        prop_assert_eq!(one_a.tags.clone(), one_b.tags);
+        prop_assert_eq!(one_a.mime_type.clone(), one_b.mime_type);
+        prop_assert_eq!(one_a.shebang.clone(), one_b.shebang);
+
+        let batch = classify_batch_nogil(std::slice::from_ref(&input), None, &reg, None);
+        prop_assert_eq!(batch.len(), 1);
+        prop_assert_eq!(batch[0].1.tags.clone(), one_a.tags);
+        prop_assert_eq!(batch[0].1.mime_type.clone(), one_a.mime_type);
+
+        let chain = [
+            ClassifierKind::MimeGuess,
+            ClassifierKind::MimetypeDetector,
+            ClassifierKind::FileFormat,
+            ClassifierKind::Infer,
+            ClassifierKind::Identify,
+        ];
+        let ch_a = classify_chain_nogil(&input, &chain, &reg, None);
+        let ch_b = classify_chain_nogil(&input, &chain, &reg, None);
+        prop_assert_eq!(ch_a.tags, ch_b.tags);
+        prop_assert_eq!(ch_a.mime_type, ch_b.mime_type);
     }
 }

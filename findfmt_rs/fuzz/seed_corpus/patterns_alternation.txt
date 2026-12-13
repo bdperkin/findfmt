@@ -1,0 +1,8 @@
+*.py|*.rs|[a-z]|[!0-9]
+[z-a]|unclosed[abc|trail\
+**/nested/*.py
+---
+nested/v2.py
+nested/v10.py
+nested/v02.py
+sub/file.rs

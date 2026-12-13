@@ -1,0 +1,10 @@
+*
+!sub/
+!sub/keep.py
+**/a/b/**
+x**y*z
+sub/drop.log
+---
+sub/keep.py
+a/other/a/b/file.txt
+x/y/yz

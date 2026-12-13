@@ -1,0 +1,4 @@
+%PDF-1.7
+PK0304mimetypeapplication/epub+zip
+<?xml version="1.0" encoding="UTF-8"?>
+<root attr="value"/>

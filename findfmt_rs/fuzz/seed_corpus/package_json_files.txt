@@ -1,0 +1,5 @@
+{"files":["src/**/*.py","!src/ignore.py"],"main":"index.js","bin":{"cli":"bin/run.js"}}
+src/app.py
+src/ignore.py
+bin/run.js
+package.json

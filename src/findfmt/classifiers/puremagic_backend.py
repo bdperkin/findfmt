@@ -164,6 +164,11 @@ def _open_regular_stream_and_probe(
     return _scan_opened_fd(fd, st, path, puremagic_mod)
 
 
+def _is_textual_match(raw_mime: str, probe: bytes) -> bool:
+    """Return True when ``raw_mime`` is a ``text/*`` media type or ``probe`` is textual."""
+    return raw_mime.lower().startswith("text/") or identify_engine.is_text(io.BytesIO(probe))
+
+
 def _build_puremagic_outcome(
     matches: Sequence[_PureMagicMatch],
     probe: bytes,
@@ -182,7 +187,7 @@ def _build_puremagic_outcome(
         return ClassificationOutcome(matched=False, tags=frozenset(base_tags))
 
     tags = set(base_tags)
-    tags.add("text" if identify_engine.is_text(io.BytesIO(probe)) else "binary")
+    tags.add("text" if _is_textual_match(raw_mime, probe) else "binary")
     if raw_ext:
         tags.add(raw_ext)
         if "." in raw_ext:
