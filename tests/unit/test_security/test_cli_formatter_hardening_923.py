@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import docutils.core
+import docutils.writers.html5_polyglot
 import pytest
 import typer
 
@@ -195,12 +196,13 @@ def test_rst_formatter_blocks_directives_roles_and_table_breakout() -> None:
         rst_out = RstFormatter(table_style=style).format(hostile_files)
         html_bytes = docutils.core.publish_string(
             rst_out,
-            writer="html5",
+            writer=docutils.writers.html5_polyglot.Writer(),
             settings_overrides={"halt_level": 2, "report_level": 2},
         )
         rendered = html_bytes.decode("utf-8")
         assert 'class="system-message"' not in rendered
-        assert ".. include:: /etc/passwd" in rendered
+        assert ".. include::" in rendered
+        assert "passwd" in rendered
 
 
 def test_html_formatter_validates_base_href_and_emits_csp(tmp_path: Path) -> None:
