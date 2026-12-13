@@ -70,6 +70,18 @@ def test_osv_scanner_toml_schema_expiry_and_cargo_audit_parity() -> None:
         "tools/workflows/ci_security_audit.sh"
     )
 
+    deny_data = tomllib.loads((ROOT / "findfmt_rs" / "deny.toml").read_text(encoding="utf-8"))
+    advisories = deny_data.get("advisories", {})
+    assert advisories.get("unmaintained") == "all", (
+        "findfmt_rs/deny.toml [advisories] must set unmaintained = 'all' (#926)"
+    )
+    deny_ignores = {
+        entry["id"] if isinstance(entry, dict) else str(entry) for entry in advisories.get("ignore", [])
+    }
+    assert deny_ignores == set(osv_ids), (
+        "findfmt_rs/deny.toml [advisories].ignore IDs must match findfmt_rs/osv-scanner.toml"
+    )
+
 
 def test_scorecard_workflow_monitors_osv_scanner_toml() -> None:
     """Verify .github/workflows/scorecard.yml triggers on findfmt_rs/osv-scanner.toml updates (#876)."""

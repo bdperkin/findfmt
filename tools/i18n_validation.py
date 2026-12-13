@@ -2,16 +2,32 @@
 
 from __future__ import annotations
 
-import ast
 import re
 import string
 import sys
 from collections import Counter
-from dataclasses import dataclass
 from typing import TYPE_CHECKING
+
+from rich.errors import StyleSyntaxError
+from rich.style import Style
+from tools.i18n_po_parser import PoCatalogEntry, _unescape_po_str, parse_po_catalog
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+__all__ = [
+    "PoCatalogEntry",
+    "_unescape_po_str",
+    "extract_brace_placeholders",
+    "extract_printf_placeholders",
+    "extract_rich_tags",
+    "mask_placeholders",
+    "parse_po_catalog",
+    "unmask_placeholders",
+    "validate_catalogs",
+    "validate_message_pair",
+    "validate_po_file",
+]
 
 _FORMATTER = string.Formatter()
 _PRINTF_SPEC_PATTERN = (
@@ -20,101 +36,16 @@ _PRINTF_SPEC_PATTERN = (
 _RICH_STYLE_WORDS = r"bold|dim|italic|underline|blink|reverse|strike|red|green|yellow|blue|magenta|cyan|white"
 _RICH_TAG_PATTERN = rf"\[(?:/[a-z_ ]*|(?=(?:{_RICH_STYLE_WORDS})\b)[a-z_ ]+)\]"
 
+_ASCII_SPACE = 0x20
+_ASCII_DEL = 0x7F
+_C1_END = 0x9F
+_BRACKET_CANDIDATE_RE = re.compile(r"\[([^\[\]]+)\]")
+_RICH_LINK_RE = re.compile(r"(?i)(?:^|\s)link(?:=|\s)")
 _PRINTF_RE = re.compile(_PRINTF_SPEC_PATTERN)
-_RICH_TAG_RE = re.compile(_RICH_TAG_PATTERN)
 _MASK_TARGET_RE = re.compile(
     rf"(?P<esc>\{{\{{|\}}\}}|%%)|(?P<token>\{{[^{{}}]+\}}|{_PRINTF_SPEC_PATTERN}|{_RICH_TAG_PATTERN})",
 )
 _MASK_TOKEN_RE = re.compile(r"__PH_\d+__")
-_MSGSTR_PLURAL_RE = re.compile(r"^msgstr\[(\d+)\]\s+(.*)$")
-
-
-@dataclass(frozen=True)
-class PoCatalogEntry:
-    """Parsed gettext PO entry with source strings, translations, and line number."""
-
-    msgid: str
-    msgid_plural: str | None
-    msgstrs: tuple[str, ...]
-    line_number: int = 1
-
-
-def _unescape_po_str(escaped: str) -> str:
-    """Unescape a double-quoted PO string literal."""
-    stripped = escaped.strip()
-    if not (stripped.startswith('"') and stripped.endswith('"')):
-        return stripped
-
-    try:
-        return str(ast.literal_eval(stripped))
-    except (ValueError, SyntaxError):
-        return stripped.strip('"')
-
-
-class _CatalogParser:
-    """State machine for parsing active entries from a gettext PO catalog."""
-
-    def __init__(self) -> None:
-        self.entries: list[PoCatalogEntry] = []
-        self._field: str | int | None = None
-        self._msgid: str = ""
-        self._msgid_plural: str | None = None
-        self._msgstrs: dict[int, str] = {}
-        self._line: int = 1
-
-    def flush(self) -> None:
-        """Finalize and append the active PO entry if non-header."""
-        if self._field is not None and self._msgid:
-            ordered = tuple(self._msgstrs[k] for k in sorted(self._msgstrs))
-            self.entries.append(
-                PoCatalogEntry(self._msgid, self._msgid_plural, ordered, self._line),
-            )
-
-        self._field = None
-        self._msgid = ""
-        self._msgid_plural = None
-        self._msgstrs = {}
-
-    def _append_continuation(self, val: str) -> None:
-        """Append an unescaped continuation line to the active PO field."""
-        if self._field == "msgid":
-            self._msgid += val
-        elif self._field == "msgid_plural" and self._msgid_plural is not None:
-            self._msgid_plural += val
-        elif isinstance(self._field, int):
-            self._msgstrs[self._field] = self._msgstrs.get(self._field, "") + val
-
-    def feed(self, line_no: int, line: str) -> None:
-        """Process one stripped, non-comment line from a PO file."""
-        if line.startswith("msgid "):
-            self.flush()
-            self._line = line_no
-            self._field = "msgid"
-            self._msgid = _unescape_po_str(line[6:])
-        elif line.startswith("msgid_plural "):
-            self._field = "msgid_plural"
-            self._msgid_plural = _unescape_po_str(line[13:])
-        elif line.startswith("msgstr "):
-            self._field = 0
-            self._msgstrs[0] = _unescape_po_str(line[7:])
-        elif (match := _MSGSTR_PLURAL_RE.match(line)) is not None:
-            idx = int(match.group(1))
-            self._field = idx
-            self._msgstrs[idx] = _unescape_po_str(match.group(2))
-        elif line.startswith('"') and line.endswith('"'):
-            self._append_continuation(_unescape_po_str(line))
-
-
-def parse_po_catalog(po_text: str) -> list[PoCatalogEntry]:
-    """Parse all non-header, non-obsolete entries from PO file text."""
-    parser = _CatalogParser()
-    for line_no, raw_line in enumerate(po_text.splitlines(), start=1):
-        line = raw_line.strip()
-        if line and not line.startswith("#"):
-            parser.feed(line_no, line)
-
-    parser.flush()
-    return parser.entries
 
 
 def extract_brace_placeholders(text: str) -> set[str]:
@@ -144,9 +75,64 @@ def extract_printf_placeholders(text: str) -> list[str]:
     return [m.group(0) for m in _PRINTF_RE.finditer(text) if m.group(0) != "%%"]
 
 
+def _has_odd_preceding_backslashes(text: str, index: int) -> bool:
+    """Return True if `index` is preceded by an odd number of backslashes."""
+    count = 0
+    pos = index - 1
+    while pos >= 0 and text[pos] == "\\":
+        count += 1
+        pos -= 1
+
+    return count % 2 == 1
+
+
+def _is_rich_tag_body(inner: str) -> bool:
+    """Return True if bracket contents match Rich markup syntax and parse as a tag."""
+    if not inner or not (inner[0].isascii() and (inner[0].islower() or inner[0] in "#/@")):
+        return False
+
+    stripped = inner.strip()
+    if stripped.startswith(("/", "@")) or _RICH_LINK_RE.search(stripped) is not None:
+        return True
+
+    try:
+        Style.parse(stripped)
+    except StyleSyntaxError:
+        return False
+
+    return True
+
+
 def extract_rich_tags(text: str) -> list[str]:
-    """Extract Rich console style markup tags (e.g. `[bold]`, `[cyan]`, `[/]`)."""
-    return [m.group(0) for m in _RICH_TAG_RE.finditer(text)]
+    """Extract Rich console style, color, link, and handler markup tags from text."""
+    return [
+        m.group(0)
+        for m in _BRACKET_CANDIDATE_RE.finditer(text)
+        if not _has_odd_preceding_backslashes(text, m.start()) and _is_rich_tag_body(m.group(1))
+    ]
+
+
+def _find_disallowed_control_chars(text: str) -> set[str]:
+    """Return C0/C1 control characters other than LF and TAB present in `text`."""
+    return {
+        ch
+        for ch in text
+        if (ord(ch) < _ASCII_SPACE and ch not in {"\n", "\t"}) or (_ASCII_DEL <= ord(ch) <= _C1_END)
+    }
+
+
+def _validate_control_chars(msgid: str, msgstr: str, msgid_plural: str | None) -> list[str]:
+    """Reject unexpected C0/C1 control characters (such as ESC, CR, or NUL) in `msgstr`."""
+    allowed = _find_disallowed_control_chars(msgid)
+    if msgid_plural is not None:
+        allowed |= _find_disallowed_control_chars(msgid_plural)
+
+    unexpected = sorted(_find_disallowed_control_chars(msgstr) - allowed)
+    if not unexpected:
+        return []
+
+    rendered = ", ".join(f"U+{ord(ch):04X}" for ch in unexpected)
+    return [f"Unexpected control character(s) in msgstr: {rendered}"]
 
 
 def _are_rich_tags_balanced(tags: list[str]) -> bool:
@@ -260,6 +246,7 @@ def validate_message_pair(msgid: str, msgstr: str, *, msgid_plural: str | None =
         expected |= extract_brace_placeholders(msgid_plural)
 
     return [
+        *_validate_control_chars(msgid, msgstr, msgid_plural),
         *_validate_brace_parity(expected, msgstr),
         *_validate_printf_and_rich(msgid, msgstr, msgid_plural),
     ]

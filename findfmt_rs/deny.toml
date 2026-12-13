@@ -9,6 +9,10 @@ exclude-unpublished = false
 [advisories]
 version = 2
 yanked = "deny"
+unmaintained = "all"
+ignore = [
+  { id = "RUSTSEC-2024-0436", reason = "paste 1.0.15 (informational unmaintained proc-macro notice, zero CVEs) enters Cargo.lock only via non-default classifier-magika's macOS target edge (magika-tract-runtime -> tract-metal -> metal); excluded from default wheels and unused at runtime (findfmt_rs pins magika::Backend::Cpu) (#876, #926)" },
+]
 
 [licenses]
 version = 2

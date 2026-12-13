@@ -57,8 +57,28 @@ def test_extract_printf_and_rich_tags() -> None:
         "[cyan]",
         "[/]",
     ]
-    # CLI help metasyntax in get_help_all() must not be misclassified as Rich style tags
+    # CLI help metasyntax and non-Rich uppercase/leading-space brackets are ignored
     assert extract_rich_tags("Usage: findfmt [OPTIONS] [PATHS]... [default: no-print0]") == []
+    assert extract_rich_tags(r"Escaped \[bold] tag, [RED], [ red], and [   ] spaces") == []
+    assert validate_message_pair("Choose [RED]", "Choisir [RED]") == []
+
+    # Rich links, backgrounds, hex/rgb/256 colors, short tags, and event handlers are detected (#926)
+    assert extract_rich_tags("[link=https://evil.example]click[/link]") == [
+        "[link=https://evil.example]",
+        "[/link]",
+    ]
+    assert extract_rich_tags(r"\\[link https://evil.example/a b]x[/]") == [
+        "[link https://evil.example/a b]",
+        "[/]",
+    ]
+    assert extract_rich_tags("[on red][#ff0000][rgb(1,2,3)][color(196)][b][@click=quit]") == [
+        "[on red]",
+        "[#ff0000]",
+        "[rgb(1,2,3)]",
+        "[color(196)]",
+        "[b]",
+        "[@click=quit]",
+    ]
 
 
 def test_mask_and_unmask_placeholders_roundtrip() -> None:
@@ -143,6 +163,27 @@ def test_validate_message_pair_detections() -> None:
     # Unbalanced Rich tags (closing before opening)
     errs = validate_message_pair("[bold]Top tags:[/]", "[/]Etiquetas principales:[bold]")
     assert any("Unbalanced Rich markup tags" in e for e in errs)
+
+    # Unrequested Rich link/color/background tags rejected (#926)
+    for hostile in (
+        "[link=https://evil.example]Hola[/link]",
+        "[on red]Hola[/]",
+        "[#ff0000]Hola[/]",
+        "[b]Hola[/b]",
+    ):
+        errs = validate_message_pair("Hello", hostile)
+        assert any("Rich markup tag mismatch" in e for e in errs), hostile
+
+    # Unexpected C0/C1 control characters rejected, while LF and TAB remain allowed (#926)
+    assert validate_message_pair("Line 1\n\tLine 2", "Linea 1\n\tLinea 2") == []
+    for bad_ctrl, expected_hex in (
+        ("Hola \x1b[31mrojo", "U+001B"),
+        ("Hola\rsobrescribir", "U+000D"),
+        ("Hola\x00nulo", "U+0000"),
+        ("Hola\x9b31m", "U+009B"),
+    ):
+        errs = validate_message_pair("Hello", bad_ctrl)
+        assert any("Unexpected control character" in e and expected_hex in e for e in errs), bad_ctrl
 
 
 def test_parse_and_validate_po_file(tmp_path: Path) -> None:

@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import contextlib
+import http.client
+import io
+import ipaddress
 import json
 import os
 import re
+import ssl
 import time
 import urllib.error
-import urllib.request
+import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -21,6 +25,7 @@ __all__ = [
     "DEFAULT_BATCH_SIZE",
     "DEFAULT_MODELS",
     "DEFAULT_TEMPERATURE",
+    "MAX_RESPONSE_BYTES",
     "SUPPORTED_BACKENDS",
     "TranslationConfig",
     "TransportFn",
@@ -44,8 +49,14 @@ DEFAULT_API_URLS: dict[str, str] = {
 }
 DEFAULT_BATCH_SIZE = 25
 DEFAULT_TEMPERATURE = 0.0
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+_HTTP_OK_MIN = 200
+_HTTP_OK_MAX = 299
+_HTTP_REDIRECT_MIN = 300
+_HTTP_REDIRECT_MAX = 399
 _HTTP_TOO_MANY_REQUESTS = 429
 _HTTP_INTERNAL_ERROR = 500
+_LOOPBACK_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
 _MOCK_PLURAL_COUNT_RE = re.compile(r"JSON array of exactly (\d+) strings")
 _SINGULAR_PREFIX = "Source singular (msgid): "
 
@@ -77,18 +88,108 @@ class TranslationConfig:
 TransportFn = Callable[[str, str, TranslationConfig], str]
 
 
-def _post_json(url: str, payload: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
-    """Send an HTTP POST request with a JSON body and return the decoded JSON dictionary."""
-    if not url.startswith(("https://", "http://")):
+def _is_loopback_host(hostname: str) -> bool:
+    """Return True if `hostname` is `localhost` or a loopback IP address."""
+    lower = hostname.lower()
+    if lower in _LOOPBACK_HOSTS:
+        return True
+
+    try:
+        return ipaddress.ip_address(lower).is_loopback
+    except ValueError:
+        return False
+
+
+def _validate_endpoint_url(url: str, *, allow_loopback_http: bool) -> urllib.parse.SplitResult:
+    """Validate translation endpoint scheme, host, and loopback-only HTTP policy."""
+    parsed = urllib.parse.urlsplit(url)
+    scheme = parsed.scheme.lower()
+    if scheme not in {"https", "http"}:
         msg = f"Unsupported URL scheme in translation endpoint: {url}"
         raise ValueError(msg)
 
+    if parsed.username is not None or parsed.password is not None:
+        msg = "Userinfo credentials in translation endpoint URL are not permitted"
+        raise ValueError(msg)
+
+    hostname = parsed.hostname
+    if hostname is None or not hostname:
+        msg = f"Missing host in translation endpoint: {url}"
+        raise ValueError(msg)
+
+    if scheme == "http":
+        if not allow_loopback_http:
+            msg = f"HTTPS is required for translation endpoint: {url}"
+            raise ValueError(msg)
+
+        if not _is_loopback_host(hostname):
+            msg = f"Cleartext HTTP is only permitted for loopback hosts: {url}"
+            raise ValueError(msg)
+
+    return parsed
+
+
+def _open_connection(
+    parsed: urllib.parse.SplitResult,
+    timeout: float = 60.0,
+) -> http.client.HTTPConnection:
+    """Open a direct HTTP or HTTPS connection without automatic redirect following."""
+    host = parsed.hostname or ""
+    if parsed.scheme.lower() == "https":
+        return http.client.HTTPSConnection(
+            host,
+            port=parsed.port,
+            timeout=timeout,
+            context=ssl.create_default_context(),
+        )
+
+    return http.client.HTTPConnection(host, port=parsed.port, timeout=timeout)
+
+
+def _post_json(
+    url: str,
+    payload: dict[str, Any],
+    headers: dict[str, str],
+    *,
+    allow_loopback_http: bool = False,
+    max_response_bytes: int = MAX_RESPONSE_BYTES,
+) -> dict[str, Any]:
+    """Send an HTTP POST request with a JSON body and return the decoded JSON dictionary."""
+    parsed = _validate_endpoint_url(url, allow_loopback_http=allow_loopback_http)
     req_headers = {"Content-Type": "application/json", **headers}
     body_bytes = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=body_bytes, headers=req_headers, method="POST")
-    with urllib.request.urlopen(req, timeout=60.0) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    target = parsed.path or "/"
+    if parsed.query:
+        target = f"{target}?{parsed.query}"
 
+    conn = _open_connection(parsed, timeout=60.0)
+    try:
+        try:
+            conn.request("POST", target, body=body_bytes, headers=req_headers)
+            resp = conn.getresponse()
+            status = resp.status
+            reason = resp.reason
+            resp_headers = resp.headers
+            raw_bytes = resp.read(max_response_bytes + 1) if _HTTP_OK_MIN <= status <= _HTTP_OK_MAX else b""
+        except TimeoutError:
+            raise
+        except (http.client.HTTPException, OSError) as err:
+            raise urllib.error.URLError(err) from err
+    finally:
+        conn.close()
+
+    if _HTTP_REDIRECT_MIN <= status <= _HTTP_REDIRECT_MAX:
+        msg = f"HTTP redirects are not permitted for translation endpoints (status {status})"
+        raise ValueError(msg)
+
+    if not (_HTTP_OK_MIN <= status <= _HTTP_OK_MAX):
+        raise urllib.error.HTTPError(url, status, reason, resp_headers, io.BytesIO())
+
+    if len(raw_bytes) > max_response_bytes:
+        msg = f"Translation response exceeded maximum size of {max_response_bytes} bytes"
+        raise ValueError(msg)
+
+    data = json.loads(raw_bytes.decode("utf-8"))
     if not isinstance(data, dict):
         msg = "Expected JSON object response from translation provider"
         raise TypeError(msg)
@@ -162,7 +263,7 @@ def _call_ollama(model: str, chat_msgs: list[dict[str, str]], config: Translatio
     url = config.api_url or os.environ.get("OLLAMA_HOST") or DEFAULT_API_URLS["ollama"]
     opts = {"temperature": config.temperature}
     body = {"model": model, "stream": False, "options": opts, "messages": chat_msgs}
-    return str(_post_json(url, body, {})["message"]["content"])
+    return str(_post_json(url, body, {}, allow_loopback_http=True)["message"]["content"])
 
 
 def _default_transport(system_prompt: str, user_prompt: str, config: TranslationConfig) -> str:

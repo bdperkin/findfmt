@@ -7,9 +7,7 @@ import io
 import json
 import sys
 import urllib.error
-import urllib.request
 from email.message import Message
-from typing import Self
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -17,6 +15,7 @@ else:
     from typing_extensions import override
 
 import pytest
+from tools import i18n_transport
 from tools.i18n_translate import (
     TranslationConfig,
     _call_with_retry,
@@ -33,20 +32,57 @@ from tools.i18n_translate import (
 )
 
 
-class _DummyResponse:
-    """Context manager stub for `urllib.request.urlopen` responses."""
+class _DummyHTTPResponse:
+    """Stub for `http.client.HTTPResponse` returned by `_DummyHTTPConnection`."""
 
-    def __init__(self, payload: object) -> None:
-        self._bytes = json.dumps(payload).encode("utf-8")
+    def __init__(
+        self,
+        payload: object,
+        *,
+        status: int = 200,
+        reason: str = "OK",
+        raw_bytes: bytes | None = None,
+    ) -> None:
+        self.status = status
+        self.reason = reason
+        self.headers = Message()
+        self._bytes = raw_bytes if raw_bytes is not None else json.dumps(payload).encode("utf-8")
 
-    def read(self) -> bytes:
-        return self._bytes
+    def read(self, amt: int | None = None) -> bytes:
+        return self._bytes if amt is None else self._bytes[:amt]
 
-    def __enter__(self) -> Self:
-        return self
 
-    def __exit__(self, *_args: object) -> None:
-        pass
+class _DummyHTTPConnection:
+    """Stub for `http.client.HTTPConnection` / `HTTPSConnection`."""
+
+    def __init__(
+        self,
+        response: _DummyHTTPResponse | None = None,
+        *,
+        exc: BaseException | None = None,
+    ) -> None:
+        self._response = response
+        self._exc = exc
+        self.requests: list[tuple[str, str, bytes | None, dict[str, str]]] = []
+        self.closed = False
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        body: bytes | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        self.requests.append((method, url, body, dict(headers or {})))
+        if self._exc is not None:
+            raise self._exc
+
+    def getresponse(self) -> _DummyHTTPResponse:
+        assert self._response is not None
+        return self._response
+
+    def close(self) -> None:
+        self.closed = True
 
 
 def test_config_and_po_string_formatting() -> None:
@@ -55,7 +91,7 @@ def test_config_and_po_string_formatting() -> None:
     assert TranslationConfig(backend="anthropic").resolved_model() == "claude-3-5-haiku-latest"
     assert TranslationConfig(backend="ollama", model="llama3").resolved_model() == "llama3"
 
-    assert escape_po_string('a\\b"c\td') == 'a\\\\b\\"c\\td'
+    assert escape_po_string('a\\b"c\td\re') == 'a\\\\b\\"c\\td\\re'
     assert format_po_msgstr("msgstr", "simple") == ['msgstr "simple"']
     assert format_po_msgstr("msgstr", "line1\nline2\n") == [
         'msgstr ""',
@@ -79,6 +115,17 @@ def test_header_attribution_and_block_helpers() -> None:
     replaced = apply_header_attribution(updated, "anthropic", "claude-3-5-haiku-latest")
     assert replaced.count("X-Generator:") == 1
     assert '"X-Generator: findfmt-i18n (anthropic/claude-3-5-haiku-latest)\\n"' in replaced
+
+    injected = apply_header_attribution(
+        header,
+        'openai"\n',
+        'gpt\r\n"Plural-Forms: evil\x1b[31m\\',
+    )
+    gen_lines = [ln for ln in injected.splitlines() if ln.startswith('"X-Generator:')]
+    assert len(gen_lines) == 1
+    assert "\r" not in gen_lines[0]
+    assert "\x1b" not in gen_lines[0]
+    assert 'openai\\"/gpt\\"Plural-Forms: evil[31m\\\\' in gen_lines[0]
 
     singular_blk = '#: src/a.py:1\nmsgid "hello"\nmsgstr ""'
     assert update_block_msgstrs(singular_blk, ("hola",), is_plural=False) == (
@@ -123,13 +170,14 @@ def test_prompt_json_extraction_and_validation() -> None:
 
 
 def test_post_json_and_provider_transports(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify stdlib HTTP transport for openai, anthropic, ollama, and error paths."""
-    with pytest.raises(ValueError, match="Unsupported URL scheme"):
-        _post_json("ftp://example.com", {}, {})
+    """Verify stdlib HTTP transport for openai, anthropic, and ollama providers (#926)."""
 
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_k: _DummyResponse(["not-dict"]))
+    def _patch_conn(conn: _DummyHTTPConnection) -> None:
+        monkeypatch.setattr(i18n_transport, "_open_connection", lambda *_a, **_k: conn)
+
+    _patch_conn(_DummyHTTPConnection(_DummyHTTPResponse(["not-dict"])))
     with pytest.raises(TypeError, match="Expected JSON object"):
-        _post_json("https://api.openai.com/v1/chat/completions", {}, {})
+        _post_json("https://api.openai.com/v1/chat/completions?v=1", {}, {})
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
@@ -139,29 +187,25 @@ def test_post_json_and_provider_transports(monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
         _default_transport("sys", "usr", TranslationConfig(backend="anthropic"))
 
-    monkeypatch.setattr(
-        urllib.request,
-        "urlopen",
-        lambda *_a, **_k: _DummyResponse({"choices": [{"message": {"content": '["ok-oai"]'}}]}),
-    )
+    oai_resp = _DummyHTTPResponse({"choices": [{"message": {"content": '["ok-oai"]'}}]})
+    _patch_conn(_DummyHTTPConnection(oai_resp))
     oai_cfg = TranslationConfig(backend="openai", api_key="sk-test")
     assert _default_transport("sys", "usr", oai_cfg) == '["ok-oai"]'
 
-    monkeypatch.setattr(
-        urllib.request,
-        "urlopen",
-        lambda *_a, **_k: _DummyResponse({"content": [{"text": '["ok-ant"]'}]}),
-    )
+    _patch_conn(_DummyHTTPConnection(_DummyHTTPResponse({"content": [{"text": '["ok-ant"]'}]})))
     ant_cfg = TranslationConfig(backend="anthropic", api_key="ant-test")
     assert _default_transport("sys", "usr", ant_cfg) == '["ok-ant"]'
 
-    monkeypatch.setattr(
-        urllib.request,
-        "urlopen",
-        lambda *_a, **_k: _DummyResponse({"message": {"content": '["ok-oll"]'}}),
-    )
-    oll_cfg = TranslationConfig(backend="ollama")
-    assert _default_transport("sys", "usr", oll_cfg) == '["ok-oll"]'
+    for oll_url in (
+        "http://localhost:11434/api/chat",
+        "http://127.0.0.1:11434/api/chat",
+        "http://[::1]:11434/api/chat",
+        "http://127.0.0.2:11434/api/chat",
+        "https://ollama.example.com/api/chat",
+    ):
+        _patch_conn(_DummyHTTPConnection(_DummyHTTPResponse({"message": {"content": '["ok-oll"]'}})))
+        oll_cfg = TranslationConfig(backend="ollama", api_url=oll_url)
+        assert _default_transport("sys", "usr", oll_cfg) == '["ok-oll"]'
 
     with pytest.raises(ValueError, match="Unsupported translation backend"):
         _default_transport("sys", "usr", TranslationConfig(backend="unknown"))

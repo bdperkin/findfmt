@@ -31,9 +31,22 @@ __all__ = [
 ]
 
 
+_ASCII_SPACE = 0x20
+_ASCII_DEL = 0x7F
+_C1_END = 0x9F
+
+
 def escape_po_string(value: str) -> str:
-    """Escape backslashes, double quotes, and tabs for a PO string literal."""
-    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t")
+    """Escape backslashes, double quotes, tabs, and carriage returns for a PO string literal."""
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t").replace("\r", "\\r")
+
+
+def _sanitize_header_token(value: str) -> str:
+    """Strip C0/C1 control characters and PO-escape a header attribution token."""
+    cleaned = "".join(
+        ch for ch in value if ord(ch) >= _ASCII_SPACE and not (_ASCII_DEL <= ord(ch) <= _C1_END)
+    )
+    return escape_po_string(cleaned)
 
 
 def format_po_msgstr(key: str, value: str) -> list[str]:
@@ -54,7 +67,9 @@ def format_po_msgstr(key: str, value: str) -> list[str]:
 
 def apply_header_attribution(block: str, backend: str, model: str) -> str:
     """Record `X-Generator` AI model attribution in the PO header block."""
-    attr_line = f'"X-Generator: findfmt-i18n ({backend}/{model})\\n"'
+    safe_backend = _sanitize_header_token(backend)
+    safe_model = _sanitize_header_token(model)
+    attr_line = f'"X-Generator: findfmt-i18n ({safe_backend}/{safe_model})\\n"'
     lines = block.splitlines()
     for idx, line in enumerate(lines):
         if line.startswith('"X-Generator:'):

@@ -11,7 +11,11 @@ SRC_DIR="${FINDFMT_CONTAINER_SRC_DIR:-/src}"
 VENV_DIR="${UV_PROJECT_ENVIRONMENT:-/opt/findfmt}"
 BUILD_PYTHON="${UV_PYTHON:-/usr/local/bin/python3}"
 UV_BIN="${FINDFMT_CONTAINER_UV_BIN:-uv}"
-WORK_DIR="${FINDFMT_CONTAINER_WORK_DIR:-/tmp/findfmt-wheel-work}"
+if [ -n "${FINDFMT_CONTAINER_WORK_DIR:-}" ]; then
+  WORK_DIR="$FINDFMT_CONTAINER_WORK_DIR"
+else
+  WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/findfmt-wheel-work.XXXXXX")"
+fi
 
 NATIVE_WHEELS_DIR="${WORK_DIR}/native-wheels"
 BUILT_WHEEL_DIR="${WORK_DIR}/built-wheel"
