@@ -39,16 +39,18 @@ __all__ = [
     "sanitize_csv_cell",
 ]
 
-FORMULA_TRIGGER_CHARS: tuple[str, ...] = ("=", "+", "-", "@", "\t", "\r")
+FORMULA_TRIGGER_CHARS: tuple[str, ...] = ("=", "+", "-", "@", "\t", "\r", "\n")
+_FORMULA_LEADING_TRIGGERS: tuple[str, ...] = ("=", "+", "-", "@")
+_FORMULA_WHITESPACE = " \t\r\n\v\f"
 
 
 def sanitize_csv_cell(cell: str) -> str:
     """Neutralize spreadsheet formula injection by prefixing trigger characters with a single quote.
 
     Spreadsheet applications (e.g. Excel, LibreOffice Calc, Google Sheets) interpret
-    cells beginning with '=', '+', '-', '@', TAB, or CR as executable formulas or commands.
-    Prefixing such cells with a single quote (') forces spreadsheet engines to treat the
-    content strictly as text.
+    cells beginning with '=', '+', '-', '@', TAB, CR, LF, or leading whitespace followed
+    by a formula trigger as executable formulas or commands. Prefixing such cells with a
+    single quote (') forces spreadsheet engines to treat the content strictly as text.
 
     Args:
         cell: Raw cell string value.
@@ -56,7 +58,9 @@ def sanitize_csv_cell(cell: str) -> str:
     Returns:
         Sanitized cell string prefixed with "'" if beginning with a formula trigger, else unchanged.
     """
-    if cell.startswith(FORMULA_TRIGGER_CHARS):
+    if cell.startswith(FORMULA_TRIGGER_CHARS) or cell.lstrip(_FORMULA_WHITESPACE).startswith(
+        _FORMULA_LEADING_TRIGGERS,
+    ):
         return f"'{cell}"
 
     return cell
@@ -302,8 +306,9 @@ class CsvTableFormatter(Formatter):
 
     def _build_table(self, files: Iterable[FileInfo]) -> Table:
         """Construct a Rich Table populated with CSV record rows."""
-        import rich.markup
         from rich.table import Table
+
+        from findfmt.utils.strings import _sanitize_rich_text
 
         table = Table(
             box=self.box_style,
@@ -316,8 +321,7 @@ class CsvTableFormatter(Formatter):
 
         for file_info in files:
             rec = file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe)
-            escaped_rec = [rich.markup.escape(c) for c in rec]
-            table.add_row(*escaped_rec)
+            table.add_row(*(_sanitize_rich_text(c) for c in rec))
 
         return table
 

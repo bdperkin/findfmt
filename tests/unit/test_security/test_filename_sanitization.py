@@ -188,14 +188,14 @@ def test_c1_osc_regex_linear_time() -> None:
     """Verify C1-OSC escape stripping prevents backtracking across \\x9d boundaries (#345)."""
     stress_input = "\x9d" * 50_000
     result = strip_ansi_escapes(stress_input)
-    assert result == stress_input
+    assert result == ""
     ansi_re = strings._ANSI_ESCAPE_RE  # noqa: SLF001 - white-box stress test on internal regex
     assert list(ansi_re.finditer(stress_input)) == []
 
     # Also verify interspersed non-terminating repetitive patterns
     interspersed = ("\x9d" + "x" * 10) * 5_000
     res_interspersed = strip_ansi_escapes(interspersed)
-    assert res_interspersed == interspersed
+    assert res_interspersed == "x" * 50_000
     assert list(ansi_re.finditer(interspersed)) == []
 
     # Verify the character class excludes \x9d so a trailing valid sequence matches only the last

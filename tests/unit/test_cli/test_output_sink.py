@@ -169,10 +169,10 @@ def test_open_output_sink_chmod_os_error(tmp_path: Path) -> None:
 
 
 def test_open_output_sink_cleanup_on_setup_os_error(tmp_path: Path) -> None:
-    """Verify open_output_sink cleans up open temp file if an OSError occurs after creation."""
+    """Verify open_output_sink raises exit code 2 when temp creation fails."""
     target = tmp_path / "setup_fail.txt"
     with (
-        patch.object(Path, "exists", side_effect=OSError("Stat failed")),
+        patch("tempfile.NamedTemporaryFile", side_effect=OSError("Temp failed")),
         pytest.raises(typer.Exit) as exc,
     ):
         open_output_sink(target)
@@ -182,27 +182,21 @@ def test_open_output_sink_cleanup_on_setup_os_error(tmp_path: Path) -> None:
     assert [p for p in tmp_path.iterdir() if p.name.startswith(".")] == []
 
 
-def test_open_output_sink_cleanup_tolerates_errors(tmp_path: Path) -> None:
-    """Verify open_output_sink error handler tolerates OSError during close and unlink."""
-    target = tmp_path / "cleanup_err.txt"
-
-    class FailingFile:
-        def __init__(self, name: str) -> None:
-            self.name = name
-
-        def close(self) -> None:
-            msg = "Close failed"
-            raise OSError(msg)
-
+def test_open_output_sink_special_fdopen_closes_fd(tmp_path: Path) -> None:
+    """Verify _open_special_target closes raw fd if os.fdopen fails."""
+    target = tmp_path / "dev_fake"
+    target.write_text("", encoding="utf-8")
     with (
-        patch("tempfile.NamedTemporaryFile", return_value=FailingFile(str(tmp_path / "f.tmp"))),
-        patch.object(Path, "unlink", side_effect=OSError("Unlink failed")),
-        patch.object(Path, "exists", side_effect=OSError("Stat failed")),
+        patch("findfmt.cli.output_sink._resolve_output_target", return_value=(target, True, 0o600)),
+        patch("os.open", return_value=99),
+        patch("os.fdopen", side_effect=OSError("fdopen failed")),
+        patch("os.close") as mock_close,
         pytest.raises(typer.Exit) as exc,
     ):
         open_output_sink(target)
 
     assert exc.value.exit_code == 2
+    mock_close.assert_called_once_with(99)
 
 
 def test_open_output_sink_is_dir_error(tmp_path: Path) -> None:

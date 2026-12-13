@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from typing import TYPE_CHECKING, TextIO
 
@@ -59,6 +60,9 @@ _MARKDOWN_ESCAPE_TABLE = str.maketrans(
         "\\": "\\\\",
         "|": "\\|",
         "`": "\\`",
+        "!": "\\!",
+        "[": "\\[",
+        "]": "\\]",
         "\t": " ",
         "\n": " ",
         "\r": " ",
@@ -66,13 +70,20 @@ _MARKDOWN_ESCAPE_TABLE = str.maketrans(
 )
 _RST_ESCAPE_TABLE = str.maketrans(
     {
+        "\\": "\\\\",
         "|": "\\|",
         "`": "\\`",
+        ":": "\\:",
+        "*": "\\*",
+        "[": "\\[",
+        "]": "\\]",
         "\t": " ",
         "\n": " ",
         "\r": " ",
     },
 )
+_RST_TRAILING_UNDERSCORE_RE = re.compile(r"_(?!\w)")
+_RST_LEADING_BLOCK_TRIGGERS: tuple[str, ...] = ("..", "==", "--")
 
 
 def escape_markdown_cell(cell: str) -> str:
@@ -85,12 +96,21 @@ def escape_markdown_cell(cell: str) -> str:
 
 
 def escape_rst_cell(cell: str) -> str:
-    """Escape special characters in a reStructuredText table cell."""
+    """Escape special characters and directive/table triggers in a reStructuredText cell."""
     clean = strip_ansi_escapes(cell)
     if "\r\n" in clean:
         clean = clean.replace("\r\n", " ")
 
-    return mask_control_characters(clean.translate(_RST_ESCAPE_TABLE))
+    escaped = mask_control_characters(clean.translate(_RST_ESCAPE_TABLE))
+    if "_" in escaped:
+        escaped = _RST_TRAILING_UNDERSCORE_RE.sub(r"\_", escaped)
+
+    stripped_lead = escaped.lstrip(" ")
+    if stripped_lead.startswith(_RST_LEADING_BLOCK_TRIGGERS):
+        lead_len = len(escaped) - len(stripped_lead)
+        escaped = f"{escaped[:lead_len]}\\{stripped_lead}"
+
+    return escaped
 
 
 def _pad_cell(cell: str, width: int, alignment: str) -> str:

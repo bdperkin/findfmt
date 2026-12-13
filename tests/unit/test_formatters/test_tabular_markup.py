@@ -93,7 +93,7 @@ def test_escape_helpers() -> None:
     raw = 'pipe|slash\\tab\tnewline\rcarriage\nquote"'
     assert escape_tsv_cell(raw) == 'pipe|slash\\\\tab\\tnewline\\rcarriage\\nquote"'
     assert escape_markdown_cell(raw) == 'pipe\\|slash\\\\tab newline carriage quote"'
-    assert escape_rst_cell(raw) == 'pipe\\|slash\\tab newline carriage quote"'
+    assert escape_rst_cell(raw) == 'pipe\\|slash\\\\tab newline carriage quote"'
 
 
 def test_csv_formatter(sample_files: list[FileInfo], special_file: FileInfo) -> None:

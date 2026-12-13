@@ -98,9 +98,7 @@ def test_output_sink_fifo_and_symlinks(tmp_path: Path) -> None:
     assert received == ["fifo payload\n"]
     assert stat.S_ISFIFO(fifo_path.stat().st_mode)
 
-    target_dir = tmp_path / "real_dir"
-    target_dir.mkdir()
-    real_file = target_dir / "dest.txt"
+    real_file = tmp_path / "dest.txt"
     real_file.write_text("old\n", encoding="utf-8")
     link_file = tmp_path / "link.txt"
     link_file.symlink_to(real_file)
@@ -112,14 +110,26 @@ def test_output_sink_fifo_and_symlinks(tmp_path: Path) -> None:
     assert link_file.is_symlink()
     assert real_file.read_text(encoding="utf-8") == "new content\n"
 
-    dangling_target = target_dir / "created.txt"
+    other_dir = tmp_path / "other_dir"
+    other_dir.mkdir()
+    outside_file = other_dir / "outside.txt"
+    outside_file.write_text("protected\n", encoding="utf-8")
+    cross_dir_link = tmp_path / "escape.txt"
+    cross_dir_link.symlink_to(outside_file)
+    with pytest.raises(typer.Exit) as cross_exc:
+        open_output_sink(cross_dir_link)
+
+    assert cross_exc.value.exit_code == 2
+    assert outside_file.read_text(encoding="utf-8") == "protected\n"
+
+    dangling_target = tmp_path / "missing.txt"
     dangling_link = tmp_path / "dangling.txt"
     dangling_link.symlink_to(dangling_target)
-    with open_output_sink(dangling_link) as sink:
-        sink.stream.write("created via link\n")
+    with pytest.raises(typer.Exit) as dangling_exc:
+        open_output_sink(dangling_link)
 
-    assert dangling_link.is_symlink()
-    assert dangling_target.read_text(encoding="utf-8") == "created via link\n"
+    assert dangling_exc.value.exit_code == 2
+    assert not dangling_target.exists()
 
     loop_a = tmp_path / "loop_a"
     loop_b = tmp_path / "loop_b"

@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 __all__ = ["OutputSink", "open_output_sink", "reconfigure_surrogateescape"]
 
 _PROC_STATUS_PATH = Path("/proc/self/status")
+_PENDING_COMMIT_MODES: dict[Path, int] = {}
 
 
 def reconfigure_surrogateescape(stream: TextIO) -> None:
@@ -72,6 +73,7 @@ class OutputSink:
     def _cleanup_temp(self) -> None:
         """Unlink staging temporary file from destination directory."""
         if self.temp_path is not None:
+            _PENDING_COMMIT_MODES.pop(self.temp_path, None)
             with contextlib.suppress(OSError):
                 self.temp_path.unlink(missing_ok=True)
 
@@ -95,6 +97,11 @@ class OutputSink:
         if self.temp_path is not None and self.target_path is not None:
             self._unregister_atexit()
             self._close_stream()
+            commit_mode = _PENDING_COMMIT_MODES.pop(self.temp_path, None)
+            if commit_mode is not None:
+                with contextlib.suppress(OSError):
+                    self.temp_path.chmod(commit_mode)
+
             try:
                 os.replace(self.temp_path, self.target_path)  # noqa: PTH105 - atomic file replace
             except OSError as e:
@@ -155,13 +162,53 @@ def _read_process_umask(status_path: Path = _PROC_STATUS_PATH) -> int | None:
     return None
 
 
-def _resolve_output_target(target_path: Path) -> tuple[Path, bool]:
-    """Resolve symlinks and detect directories or non-regular special files."""
-    resolved = target_path.resolve() if target_path.is_symlink() else target_path
+def _get_effective_uid() -> int | None:
+    """Return effective POSIX UID when available, or None on platforms without geteuid."""
+    geteuid = getattr(os, "geteuid", None)
+    return int(geteuid()) if callable(geteuid) else None
+
+
+def _validate_symlink_target(target_path: Path, link_stat: os.stat_result) -> tuple[Path, os.stat_result]:
+    """Resolve an output symlink, rejecting dangling, cross-directory, or foreign-owned links."""
     try:
-        st = resolved.stat()
+        resolved = target_path.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise PermissionError(
+            errno.EACCES,
+            "Refusing to follow dangling symlink output target",
+            str(target_path),
+        ) from exc
+
+    if resolved.parent != target_path.parent.resolve():
+        raise PermissionError(
+            errno.EACCES,
+            "Refusing to follow symlink output target outside destination directory",
+            str(target_path),
+        )
+
+    target_stat = resolved.stat()
+    euid = _get_effective_uid()
+    if euid is not None and (link_stat.st_uid != euid or target_stat.st_uid != euid):
+        raise PermissionError(
+            errno.EACCES,
+            "Refusing to follow symlink output target owned by another user",
+            str(target_path),
+        )
+
+    return resolved, target_stat
+
+
+def _resolve_output_target(target_path: Path) -> tuple[Path, bool, int | None]:
+    """Validate symlinks and detect directories, special files, and masked permission bits."""
+    try:
+        lstat_res = target_path.lstat()
     except FileNotFoundError:
-        return resolved, False
+        return target_path, False, None
+
+    if stat.S_ISLNK(lstat_res.st_mode):
+        resolved, st = _validate_symlink_target(target_path, lstat_res)
+    else:
+        resolved, st = target_path, lstat_res
 
     if stat.S_ISDIR(st.st_mode):
         raise IsADirectoryError(
@@ -171,11 +218,26 @@ def _resolve_output_target(target_path: Path) -> tuple[Path, bool]:
         )
 
     is_special = stat.S_ISCHR(st.st_mode) or stat.S_ISFIFO(st.st_mode) or stat.S_ISBLK(st.st_mode)
-    return resolved, is_special
+    existing_mode = stat.S_IMODE(st.st_mode) & 0o777
+    return resolved, is_special, existing_mode
 
 
-def _create_staging_file(target_path: Path) -> tuple[TextIO, Path]:
-    """Create a temporary staging file in the target directory with matching permissions."""
+def _open_special_target(target_path: Path) -> TextIO:
+    """Open an existing character/FIFO/block special file without following a swapped symlink."""
+    flags = os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(target_path, flags)
+    try:
+        return os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape")
+    except Exception:
+        os.close(fd)
+        raise
+
+
+def _create_staging_file(
+    target_path: Path,
+    existing_mode: int | None,
+) -> tuple[TextIO, Path, int | None]:
+    """Create a private (0600) staging file and compute final commit permission bits."""
     target_dir = target_path.parent
     # Temporary staging file in the destination directory guarantees atomic replace
     raw_temp = tempfile.NamedTemporaryFile(  # noqa: SIM115 - staging file closed on commit
@@ -190,25 +252,13 @@ def _create_staging_file(target_path: Path) -> tuple[TextIO, Path]:
     temp_file = cast("TextIO", raw_temp)
     temp_path = Path(temp_file.name)
 
-    try:
-        if target_path.exists():
-            with contextlib.suppress(OSError):
-                temp_path.chmod(target_path.stat().st_mode)
-        else:
-            umask = _read_process_umask()
-            if umask is not None:
-                with contextlib.suppress(OSError):
-                    temp_path.chmod(0o666 & ~umask)
-    except OSError:
-        with contextlib.suppress(OSError):
-            temp_file.close()
+    if existing_mode is not None:
+        commit_mode: int | None = existing_mode
+    else:
+        umask = _read_process_umask()
+        commit_mode = (0o666 & ~umask) if umask is not None else None
 
-        with contextlib.suppress(OSError):
-            temp_path.unlink(missing_ok=True)
-
-        raise
-
-    return temp_file, temp_path
+    return temp_file, temp_path, commit_mode
 
 
 def open_output_sink(
@@ -218,8 +268,9 @@ def open_output_sink(
     """Open destination output file atomically or return fallback text stream.
 
     Existing character devices (such as ``/dev/null``), FIFOs, and block devices
-    are opened directly without staging or rename. Existing symlinks are resolved
-    to their target path before staging so atomic replacement preserves the link.
+    are opened directly without staging or rename. Existing same-directory,
+    same-owner symlinks to regular files are resolved to preserve the link while
+    dangling, cross-directory, and foreign-owned symlinks are rejected.
 
     Args:
         output: Target destination file path, or None for standard output.
@@ -239,16 +290,12 @@ def open_output_sink(
     target_path = Path(output) if isinstance(output, str) else output
 
     try:
-        resolved_target, is_special = _resolve_output_target(target_path)
+        resolved_target, is_special, existing_mode = _resolve_output_target(target_path)
         if is_special:
-            direct_stream = resolved_target.open(
-                "w",
-                encoding="utf-8",
-                errors="surrogateescape",
-            )
+            direct_stream = _open_special_target(resolved_target)
             return OutputSink(stream=direct_stream, target_path=resolved_target)
 
-        temp_file, temp_path = _create_staging_file(resolved_target)
+        temp_file, temp_path, commit_mode = _create_staging_file(resolved_target, existing_mode)
     except (OSError, RuntimeError) as e:
         typer.echo(
             _("Error opening output file '{path}': {error}").format(
@@ -258,6 +305,9 @@ def open_output_sink(
             err=True,
         )
         raise typer.Exit(code=2) from e
+
+    if commit_mode is not None:
+        _PENDING_COMMIT_MODES[temp_path] = commit_mode
 
     return OutputSink(
         stream=temp_file,

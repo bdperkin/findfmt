@@ -18,10 +18,12 @@ from findfmt.formatters._hierarchy import (
     compute_accumulated_dir_sizes,
 )
 from findfmt.formatters._html_template import (
+    DEFAULT_CSP_META,
     DEFAULT_TITLE,
     HTML_TEMPLATE,
     build_href,
     read_utf8_fragment,
+    validate_base_href,
 )
 from findfmt.formatters.base import (
     _configure_stream_surrogateescape,
@@ -111,7 +113,7 @@ class HtmlFormatter(_MetadataFormatterBase):
             quote_name: Whether to enclose filenames in double quotes.
         """
         super().__init__(absolute=absolute)
-        self.base_href = base_href
+        self.base_href = validate_base_href(base_href)
         self.title = title if title is not None else DEFAULT_TITLE
         self.intro = intro
         if self.intro is None and intro_file is not None:
@@ -266,8 +268,10 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         intro_part = f"{self.intro}\n" if self.intro is not None and self.intro else ""
         outro_part = f"{self.outro}\n" if self.outro is not None and self.outro else ""
+        csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
 
         return HTML_TEMPLATE.format(
+            csp=csp_part,
             title=html.escape(self.title),
             intro=intro_part,
             listing=listing,
@@ -286,9 +290,10 @@ class HtmlFormatter(_MetadataFormatterBase):
         root_node = build_hierarchy_tree(files, absolute=self.absolute)
         intro_part = f"{self.intro}\n" if self.intro is not None and self.intro else ""
         outro_part = f"{self.outro}\n" if self.outro is not None and self.outro else ""
+        csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
         _write_text_safe(
             stream,
-            _HTML_HEAD_TEMPLATE.format(title=html.escape(self.title), intro=intro_part),
+            _HTML_HEAD_TEMPLATE.format(csp=csp_part, title=html.escape(self.title), intro=intro_part),
         )
         if root_node.children:
             dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}

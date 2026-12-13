@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import functools
+import re
 import urllib.parse
 from typing import TYPE_CHECKING
 
-from findfmt.utils.strings import _ANSI_ESCAPE_RE, _URI_FORBIDDEN_CHARS, format_osc8_link
+from findfmt.utils.strings import (
+    _ANSI_ESCAPE_RE,
+    _strip_uri_forbidden,
+    format_osc8_link,
+    strip_ansi_escapes,
+)
 
 if TYPE_CHECKING:
     from pathlib import PurePath
@@ -19,18 +25,30 @@ __all__ = [
 ]
 
 _ESCAPE_SEQ_RE = _ANSI_ESCAPE_RE
+_VALID_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*$")
+_RICH_URI_ENCODE_TABLE = str.maketrans(
+    {
+        "[": "%5B",
+        "]": "%5D",
+        '"': "%22",
+        "'": "%27",
+        " ": "%20",
+    },
+)
 
 
 def _sanitize_uri_component(comp: str) -> str:
-    """Sanitize authority or scheme against ANSI escapes and control characters."""
-    stripped = _ESCAPE_SEQ_RE.sub("", comp)
-    return "".join(c for c in stripped if c not in _URI_FORBIDDEN_CHARS)
+    """Sanitize authority or scheme against ANSI escapes, controls, BiDi, and markup chars."""
+    return _strip_uri_forbidden(strip_ansi_escapes(comp)).translate(_RICH_URI_ENCODE_TABLE)
 
 
 def _normalize_schema(schema: str) -> tuple[str, str]:
     """Parse scheme and rest components from a URI schema specification."""
     schema_str = schema if "://" in schema else f"{schema}://"
     scheme, rest = schema_str.split("://", 1)
+    if not _VALID_SCHEME_RE.fullmatch(scheme):
+        scheme = "file"
+
     return scheme, rest.strip("/")
 
 
@@ -90,12 +108,7 @@ def format_rich_link(text: str, uri: str) -> str:
     Returns:
         Rich markup string in [link=uri]text[/link] format.
     """
-    clean_uri = (
-        "".join(c for c in uri if c not in _URI_FORBIDDEN_CHARS)
-        .replace("[", "%5B")
-        .replace("]", "%5D")
-        .replace('"', "%22")
-    )
+    clean_uri = _strip_uri_forbidden(strip_ansi_escapes(uri)).translate(_RICH_URI_ENCODE_TABLE)
     return f"[link={clean_uri}]{text}[/link]"
 
 
