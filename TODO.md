@@ -61,7 +61,8 @@
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
 > closed `#784`, added `#910`-`#912`, closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
-> `#792` in v1.5.3, and released v1.5.3 and closed its milestone)
+> `#792` in v1.5.3, and released v1.5.3 and closed its milestone; 2026-12-13 closed `#786` and added
+> `#923`-`#926` under `#785` in v1.5.4)
 
 ______________________________________________________________________
 
@@ -1037,6 +1038,8 @@ Note: Ordered chronologically by completion date.
   classifier, parser, formatter, security, and benchmark test suites >350 lines (Closed: 2026-12-12)
 - [x] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
   \>350-Line Modules & Eliminate Unjustified Suppressions (Closed: 2026-12-12)
+- [x] **[#786](https://github.com/bdperkin/findfmt/issues/786)** - sec(audit): perform comprehensive
+  application, FFI, parser, formatter, and supply-chain security audit (Closed: 2026-12-13)
 
 ______________________________________________________________________
 
@@ -1087,12 +1090,33 @@ when picking up work.
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
-- [ ] **[#786](https://github.com/bdperkin/findfmt/issues/786)** - sec(audit): perform comprehensive
-  application, FFI, parser, formatter, and supply-chain security audit *(Epic:
+- [ ] **[#923](https://github.com/bdperkin/findfmt/issues/923)** - sec(cli): harden terminal/ANSI
+  sanitization, pager execution, --output symlinks, and formatter escaping *(Epic:
   [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/785)
-  | Milestone: v1.5.4)* - **Value:** High | **Effort:** M - **Rationale:** Audits every untrusted filesystem,
-  FFI, parser, formatter, config, and maintainer-tooling boundary before freezing functional code for v1.6.x
-  localizations.
+  | Milestone: v1.5.4)* - **Value:** High | **Effort:** M - **Rationale:** Remediates High/Medium terminal
+  escape, Windows CWD hijacking, pager `shell=True`, RST LFI, HTML XSS, Markdown, CSV, hyperlink, and
+  `--output` symlink findings from `#786`.
+
+- [ ] **[#924](https://github.com/bdperkin/findfmt/issues/924)** - sec(config): enforce repo-local config
+  trust boundaries, safe ancestor discovery, and diagnostics hardening *(Epic:
+  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/785)
+  | Milestone: v1.5.4)* - **Value:** High | **Effort:** M - **Rationale:** Prevents untrusted repo-local
+  `.findfmt.toml`/`pyproject.toml`/`.git/config` files and shared ancestor directories from weakening security
+  controls or injecting terminal escapes.
+
+- [ ] **[#925](https://github.com/bdperkin/findfmt/issues/925)** - sec(engine): bound ignore/parser reads, fix
+  symlink TOCTOU, NFA/ReDoS, and traversal boundary parity *(Epic:
+  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/785)
+  | Milestone: v1.5.4)* - **Value:** High | **Effort:** L - **Rationale:** Eliminates unbounded ignore/parser
+  reads, FIFO hangs, `_glob_nfa` O(M²) and `pathspec` ReDoS, `O_NOFOLLOW` TOCTOU races, and `--du`/`--prune`/
+  `--offline` boundary bypasses across Rust and Python.
+
+- [ ] **[#926](https://github.com/bdperkin/findfmt/issues/926)** - sec(tooling): harden i18n transport, LLM
+  catalog validation, and supply-chain checks *(Epic:
+  [[Epic] Security Hardening & 100% Python/Rust Coverage Assurance (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/785)
+  | Milestone: v1.5.4)* - **Value:** Medium | **Effort:** S - **Rationale:** Enforces HTTPS and no-redirect
+  credential protection in `tools/i18n_transport.py`, blocks control/Rich-link injection in LLM `.po` outputs,
+  and hardens supply-chain checks.
 
 - [ ] **[#789](https://github.com/bdperkin/findfmt/issues/789)** - test(fuzz): harden Rust cargo-fuzz targets
   and differential Python-Rust proptest suites in findfmt_rs *(Epic:
@@ -1586,9 +1610,12 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
-  Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 2)* -
-  [#786](https://github.com/bdperkin/findfmt/issues/786),
-  [#787](https://github.com/bdperkin/findfmt/issues/787)
+  Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 5)* -
+  [#787](https://github.com/bdperkin/findfmt/issues/787),
+  [#923](https://github.com/bdperkin/findfmt/issues/923),
+  [#924](https://github.com/bdperkin/findfmt/issues/924),
+  [#925](https://github.com/bdperkin/findfmt/issues/925),
+  [#926](https://github.com/bdperkin/findfmt/issues/926)
 - [ ] **[#788](https://github.com/bdperkin/findfmt/issues/788)** - [Epic] Adversarial Fuzzing & Property-Based
   Testing Hardening (Rust & Python) *(Milestone: v1.5.4 | Open sub-issues: 3)* -
   [#789](https://github.com/bdperkin/findfmt/issues/789),
@@ -1785,11 +1812,14 @@ pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
 `v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
-their final child issues (`124` open issues total; `0` unassigned).
+their final child issues.
+
+Updated on 2026-12-13 after completing security audit `#786`: added remediation sub-issues `#923`-`#926` under
+Epic `#785` in `v1.5.4` (`10` open in `v1.5.4`; `127` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
+| v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 10          |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
