@@ -157,6 +157,16 @@ fn check_entry_device_and_stat(
     }
 }
 
+const fn entry_kind_from_flags(is_dir: bool, is_file: bool, file_kind: EntryKind) -> EntryKind {
+    if is_dir {
+        EntryKind::Dir
+    } else if is_file {
+        file_kind
+    } else {
+        EntryKind::Other
+    }
+}
+
 fn classify_entry_kind(
     entry: &ScannedEntry,
     is_symlink: bool,
@@ -165,22 +175,14 @@ fn classify_entry_kind(
 ) -> Option<EntryKind> {
     if !is_symlink {
         if let Some(ft) = entry.file_type {
-            return Some(if ft.is_dir() {
-                EntryKind::Dir
-            } else if ft.is_file() {
-                EntryKind::RegularFile
-            } else {
-                EntryKind::Other
-            });
+            return Some(entry_kind_from_flags(
+                ft.is_dir(),
+                ft.is_file(),
+                EntryKind::RegularFile,
+            ));
         }
         let meta = fs::symlink_metadata(&entry.path).ok()?;
-        let kind = if meta.is_dir() {
-            EntryKind::Dir
-        } else if meta.is_file() {
-            EntryKind::RegularFile
-        } else {
-            EntryKind::Other
-        };
+        let kind = entry_kind_from_flags(meta.is_dir(), meta.is_file(), EntryKind::RegularFile);
         if cached_stat.is_none() {
             *cached_stat = Some(RawStat::from_std_metadata(&meta));
         }
@@ -190,13 +192,11 @@ fn classify_entry_kind(
         return Some(EntryKind::SymlinkFile);
     }
     let target_meta = fs::metadata(&entry.path).ok()?;
-    Some(if target_meta.is_dir() {
-        EntryKind::Dir
-    } else if target_meta.is_file() {
-        EntryKind::SymlinkFile
-    } else {
-        EntryKind::Other
-    })
+    Some(entry_kind_from_flags(
+        target_meta.is_dir(),
+        target_meta.is_file(),
+        EntryKind::SymlinkFile,
+    ))
 }
 
 /// Filter a directory entry by hidden status, `-x` device boundary, gitignore, and `-I` patterns.

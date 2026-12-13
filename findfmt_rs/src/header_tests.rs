@@ -80,6 +80,10 @@ fn regular_and_missing_header_reads() -> Result<(), Box<dyn std::error::Error>> 
     let res = read_header_nonblocking(&file_path, MAX_HEADER_BYTES).ok_or("header read")?;
     assert!(res.opened_meta.as_ref().is_some_and(Metadata::is_file));
     assert!(res.buffer.starts_with(b"#!/usr/bin/env python3"));
+    assert!(crate::classifier_stages::first_stage_reads_header(
+        &[crate::classifier::ClassifierKind::TreeMagic],
+        true
+    ));
 
     let dir_res = read_header_nonblocking(&dir, MAX_HEADER_BYTES).ok_or("dir header")?;
     assert_eq!(dir_res.buffer.len(), 0);
@@ -172,10 +176,6 @@ fn fifo_swap_never_blocks_and_reports_non_regular() -> Result<(), Box<dyn std::e
         true,
     );
     assert!(!gone_res.exists);
-    assert!(crate::classifier_stages::first_stage_reads_header(
-        &[crate::classifier::ClassifierKind::TreeMagic],
-        true
-    ));
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(&locked, fs::Permissions::from_mode(0o644));

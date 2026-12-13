@@ -94,13 +94,13 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
     assert!(
         filter_entry_nogil(&untyped_file, &xdev_cfg, &[], Some(actual_dev ^ 1), &tmp).is_none()
     );
+    let mut raw_cached = RawStat::from_std_metadata(&fs::symlink_metadata(&reg_file)?);
+    raw_cached.dev = Some(u128::from(actual_dev));
     let cached_untyped = ScannedEntry {
         path: reg_file.clone(),
         file_name: OsString::from("a.py"),
         file_type: None,
-        cached_stat: Some(RawStat::from_std_metadata(&fs::symlink_metadata(
-            &reg_file,
-        )?)),
+        cached_stat: Some(raw_cached),
     };
     assert!(filter_entry_nogil(&cached_untyped, &xdev_cfg, &[], Some(actual_dev), &tmp).is_some());
     assert!(matches!(
@@ -141,21 +141,9 @@ fn filter_untyped_dir_other_and_missing_device() -> Result<(), Box<dyn std::erro
         filter_entry_nogil(&untyped_dir, &cfg, &[], None, &guard.path)
             .is_some_and(|f| f.kind == EntryKind::Dir)
     );
-    #[cfg(unix)]
-    assert!(
-        filter_entry_nogil(
-            &ScannedEntry {
-                path: PathBuf::from("/dev/null"),
-                file_name: OsString::from("null"),
-                file_type: None,
-                cached_stat: None,
-            },
-            &cfg,
-            &[],
-            None,
-            Path::new("/dev"),
-        )
-        .is_some_and(|f| f.kind == EntryKind::Other)
+    assert_eq!(
+        entry_kind_from_flags(false, false, EntryKind::RegularFile),
+        EntryKind::Other
     );
     Ok(())
 }

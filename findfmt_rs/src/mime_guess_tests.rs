@@ -123,6 +123,11 @@ fn classify_chain_mime_guess_hit_miss_and_fallthrough() -> Result<(), Box<dyn st
         .contains("makefile")
     );
 
+    #[cfg(windows)]
+    {
+        assert!(!should_delegate_colon_to_python(r"C:\dir\file.py"));
+        assert!(should_delegate_colon_to_python(r"C:\dir\a:b.py"));
+    }
     let _ = fs::remove_dir_all(&dir);
     Ok(())
 }

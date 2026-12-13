@@ -276,6 +276,13 @@ mod tests {
             assert_eq!(buf, vec![u32::from('a'), 0xD800]);
             encode_pattern_path_u32(Path::new(r"C:\abs\leaf.py"), None, &mut target, &mut name);
             assert!(!target.is_empty());
+            encode_pattern_path_u32(
+                Path::new(r"\\server\share\leaf.py"),
+                None,
+                &mut target,
+                &mut name,
+            );
+            assert!(target.contains(&u32::from('/')));
         }
     }
 }
