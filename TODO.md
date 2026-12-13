@@ -60,8 +60,8 @@
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
-> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
-> `#792` in v1.5.3)
+> closed `#784`, added `#910`-`#912`, closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
+> `#792` in v1.5.3, and released v1.5.3 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1737,8 +1737,8 @@ v1.1.0 was released on 2026-10-24, v1.1.1 on 2026-11-05, v1.1.2 on 2026-11-06, v
 2026-11-08, v1.1.5 on 2026-11-09, v1.2.0 on 2026-11-10, v1.2.1 on 2026-11-11, v1.2.2 on 2026-11-13, v1.3.0 and
 v1.3.1 on 2026-11-15, v1.3.2 on 2026-11-17, v1.3.3 on 2026-11-18, v1.4.0 on 2026-11-20, v1.4.1 on 2026-11-24,
 v1.4.2 on 2026-11-30, v1.4.3 on 2026-12-02, v1.4.4 on 2026-12-04, v1.5.0 on 2026-12-08, v1.5.1 on 2026-12-10,
-and v1.5.2 on 2026-12-11 (PyPI, GHCR, and immutable GitHub Releases with SLSA provenance), and their
-milestones are closed.
+v1.5.2 on 2026-12-11, and v1.5.3 on 2026-12-12 (PyPI, GHCR, and immutable GitHub Releases with SLSA
+provenance), and their milestones are closed.
 
 Realigned on 2026-11-09 ahead of v1.2.0: pulled #366 into v1.2.0, closed #311 and #474 as not planned,
 promoted the Hybrid Python-Rust engine track (#576-#598) from v1.8.0-v1.8.4 to v1.4.0-v1.4.4 so native Rust
@@ -1789,7 +1789,6 @@ their final child issues (`124` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 0           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
