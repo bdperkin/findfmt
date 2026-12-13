@@ -77,7 +77,8 @@ fn refresh_windows_yield_item(
     }
     let same_kind = pre.1 == item.classified.exists
         && pre.0 == item.classified.is_symlink()
-        && pre.4.as_ref().is_some_and(RawStat::is_dir) == item.classified.is_dir;
+        && pre.4.as_ref().is_some_and(RawStat::is_dir) == item.classified.is_dir
+        && (item.classified.is_dir || pre.3 == item.classified.size_bytes);
     let pathext_ref = walk_cfg.pathext_upper.as_deref();
     let (win_in, refreshed) = if same_kind {
         refresh_windows_stat_in_place(&mut item.classified, &pre);
