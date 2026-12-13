@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use super::*;
+use crate::fuzz_entrypoints_patterns::fuzz_patterns_and_ignore_in;
 
 #[test]
 fn fuzz_entrypoints_handle_normal_and_missing_scratch_base() {
@@ -28,4 +29,31 @@ fn fuzz_entrypoints_handle_normal_and_missing_scratch_base() {
     assert_eq!(fallback_mode_len, 10);
     let fallback_keys = fuzz_sort_and_gitignore_in(b"*.pyc\na1\na2", missing_base);
     assert_ne!(fallback_keys.len(), 0);
+}
+
+#[test]
+fn fuzz_patterns_and_zip_entrypoints_cover_all_sort_and_ignore_modes() {
+    for prefix in [0x00_u8, 0x20, 0x40, 0x60, 0x9F] {
+        let mut payload = vec![prefix];
+        payload.extend_from_slice(
+            b"*.py|*.rs\n*.skip\n{\"files\":[\"sub/keep.py\"]}\nsub/keep.py\nsub/\nroot.txt\n",
+        );
+        assert!(fuzz_patterns_and_ignore_bytes(&payload) > 0);
+    }
+
+    // Exact 3x18-byte layout so middle slice is pure JSON for PackageJsonFilesMatcher.
+    let npm_payload = b"*.py|*.rs\n*.skip\n\n{\"files\":[\"a.py\"]}a.py\nsub/\nroot.txt";
+    assert!(fuzz_patterns_and_ignore_bytes(npm_payload) > 0);
+
+    let invalid_pat = b"\x03[z-a]\n*.log\n!keep.log\na.log\nkeep.log\n";
+    assert!(fuzz_patterns_and_ignore_bytes(invalid_pat) > 0);
+
+    let missing_base = Path::new("/nonexistent_findfmt_scratch_parent/missing");
+    assert!(fuzz_patterns_and_ignore_in(b"*.py\n*.log\na.py\n", missing_base) > 0);
+
+    assert!(fuzz_zip_precheck_bytes(b"plain text sample"));
+    assert!(fuzz_zip_precheck_bytes(
+        b"PK\x03\x04\x14\x00\x00\x00\x00\x00"
+    ));
+    assert!(fuzz_zip_precheck_bytes(b"\x7fELF\x02\x01\x01\x00"));
 }

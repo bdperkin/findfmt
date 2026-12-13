@@ -16,6 +16,7 @@ except ImportError:
 if atheris is not None:
     with atheris.instrument_imports():
         from findfmt import _fallback, core
+        from findfmt._native_hooks import resolve_native_hooks, scoped_rust_hooks
         from findfmt.classifier import extract_shebang, get_known_tags
 
         try:
@@ -24,12 +25,22 @@ if atheris is not None:
             _rust_ext = None
 else:
     from findfmt import _fallback, core
+    from findfmt._native_hooks import resolve_native_hooks, scoped_rust_hooks
     from findfmt.classifier import extract_shebang, get_known_tags
 
     try:
         from findfmt import _rust_ext
     except ImportError:
         _rust_ext = None
+
+
+_FUZZ_CLASSIFIER_CHAINS: tuple[tuple[str, ...], ...] = (
+    ("identify",),
+    ("mime_guess",),
+    ("infer",),
+    ("file_format",),
+    ("mimetype_detector",),
+)
 
 
 def _build_candidate_path(tmpdir: str, ext: str, selector: int) -> Path:
@@ -79,9 +90,15 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
         if not target_path.exists():
             return
 
-        with contextlib.suppress(OSError, ValueError, UnicodeDecodeError):
-            py_info = _fallback.classify_file(target_path)
-            core_info = core.classify_file(target_path)
+        chain = _FUZZ_CLASSIFIER_CHAINS[selector % len(_FUZZ_CLASSIFIER_CHAINS)]
+        active_rust = _rust_ext if core.is_rust_backend_active() else None
+        hooks = resolve_native_hooks(active_rust) if active_rust is not None else None
+        with (
+            contextlib.suppress(OSError, ValueError, UnicodeDecodeError),
+            scoped_rust_hooks(hooks),
+        ):
+            py_info = _fallback.classify_file(target_path, classifiers=chain)
+            core_info = core.classify_file(target_path, classifiers=chain)
             assert core_info == py_info
             assert py_info.path == target_path
             assert isinstance(py_info.tags, frozenset)
@@ -89,10 +106,13 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
             assert isinstance(py_info.is_symlink, bool)
             assert isinstance(py_info.size_bytes, int)
 
-            if _rust_ext is not None:
-                rs_info = _rust_ext.classify_file_rs(target_path)
+            if active_rust is not None:
+                rs_info = active_rust.classify_file_rs(target_path, classifiers=chain)
                 assert rs_info == py_info
-                batch_info = _rust_ext.classify_batch_rs([(target_path, None, None)])
+                batch_info = active_rust.classify_batch_rs(
+                    [(target_path, None, None)],
+                    classifiers=chain,
+                )
                 assert batch_info == [py_info]
 
             _ = extract_shebang(target_path)

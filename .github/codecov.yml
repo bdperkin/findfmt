@@ -119,6 +119,7 @@ component_management:
       name: rs_core
       paths:
         - findfmt_rs/src/fuzz_entrypoints.rs
+        - findfmt_rs/src/fuzz_entrypoints_patterns.rs
         - findfmt_rs/src/lib.rs
         - findfmt_rs/src/py_bridge.rs
         - findfmt_rs/src/py_classifiers.rs

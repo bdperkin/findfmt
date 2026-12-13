@@ -12,6 +12,7 @@ pub mod dockerignore;
 mod dockerignore_nfa;
 pub mod file_format_backend;
 pub mod fuzz_entrypoints;
+mod fuzz_entrypoints_patterns;
 pub mod gitignore;
 mod glob_case;
 mod glob_fast;

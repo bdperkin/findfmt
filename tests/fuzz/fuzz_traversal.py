@@ -62,6 +62,11 @@ def _setup_synthetic_tree(
         gitignore_path.write_text(gitignore_text, encoding="utf-8", errors="replace")
         os.utime(gitignore_path, (base_ts, base_ts))
 
+    dockerignore_path = root / ".dockerignore"
+    with contextlib.suppress(OSError):
+        dockerignore_path.write_text(gitignore_text, encoding="utf-8", errors="replace")
+        os.utime(dockerignore_path, (base_ts, base_ts))
+
     git_dir = root / ".git" / "info"
     git_dir.mkdir(parents=True, exist_ok=True)
     exclude_path = git_dir / "exclude"
@@ -105,7 +110,7 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
 
     if atheris is not None:
         fdp = atheris.FuzzedDataProvider(data)
-        flags = fdp.ConsumeIntInRange(0, 31)
+        flags = fdp.ConsumeIntInRange(0, 127)
         sort_idx = fdp.ConsumeIntInRange(0, len(_SORT_KEYS) - 1)
         gitignore_text = fdp.ConsumeUnicodeNoSurrogates(120)
         filter_tag = fdp.ConsumeUnicodeNoSurrogates(24)
@@ -129,14 +134,19 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
             _ = load_gitignore_spec(root)
             _ = load_git_exclude_spec(root)
 
+            extra_ignores = ("gitignore", "docker") if (flags & 16) != 0 else ("gitignore",)
             config = TraversalConfig(
                 root_paths=(root,),
                 include_tags=candidate_tags,
                 respect_gitignore=True,
+                ignore_types=extra_ignores,
                 include_hidden=(flags & 1) == 0,
                 follow_symlinks=(flags & 2) != 0,
                 dirs_first=(flags & 4) != 0,
                 reverse_sort=(flags & 8) != 0,
+                prune_empty=(flags & 16) != 0,
+                accumulate_size=(flags & 32) != 0,
+                include_patterns=("*.py|*.dat",) if (flags & 64) != 0 else (),
                 sort_by=_SORT_KEYS[sort_idx],
             )
 

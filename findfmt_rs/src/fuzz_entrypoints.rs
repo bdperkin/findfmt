@@ -32,10 +32,14 @@ use crate::walker_types::{
     GlobalIgnoreResolution, RootTarget, WalkBounds, WalkConfig, WalkScope, WalkSort, WalkSortKey,
 };
 
+pub use crate::fuzz_entrypoints_patterns::{
+    fuzz_patterns_and_ignore_bytes, fuzz_zip_precheck_bytes,
+};
+
 static FUZZ_REGISTRY: OnceLock<TagRegistry> = OnceLock::new();
 static SCRATCH_SEQ: AtomicU64 = AtomicU64::new(0);
 
-fn shared_registry() -> &'static TagRegistry {
+pub(crate) fn shared_registry() -> &'static TagRegistry {
     FUZZ_REGISTRY.get_or_init(TagRegistry::sample_registry)
 }
 
@@ -95,7 +99,11 @@ pub(crate) fn create_private_scratch_dir_in(base: &Path) -> Option<PathBuf> {
     None
 }
 
-fn write_exclusive_sample(dir: &Path, safe_name: &str, payload: &[u8]) -> Option<PathBuf> {
+pub(crate) fn write_exclusive_sample(
+    dir: &Path,
+    safe_name: &str,
+    payload: &[u8],
+) -> Option<PathBuf> {
     let file_path = dir.join(safe_name);
     let mut file = OpenOptions::new()
         .write(true)

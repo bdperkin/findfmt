@@ -1,0 +1,2 @@
+#!/usr/bin/env -S 'python3' "arg with space" --flag=1
+print("adversarial shebang seed")

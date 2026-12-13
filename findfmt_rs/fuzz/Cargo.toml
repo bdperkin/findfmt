@@ -33,6 +33,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "fuzz_patterns_and_ignore"
+path = "fuzz_targets/fuzz_patterns_and_ignore.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "fuzz_shebang_header"
 path = "fuzz_targets/fuzz_shebang_header.rs"
 test = false
