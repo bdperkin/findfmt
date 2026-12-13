@@ -8,7 +8,9 @@ import time
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-from findfmt.models import TraversalConfig
+import pytest
+
+from findfmt.models import SortKey, TraversalConfig
 from findfmt.traversal._bounded_read import read_regular_file_bounded
 from findfmt.traversal._dockerignore import compile_dockerignore_lines
 from findfmt.traversal._gitignore_nfa import LinearGitignoreSpec, compile_gitignore_rule
@@ -16,6 +18,7 @@ from findfmt.traversal._gitignore_nfa_eval import _OP_MATCH, _GiInst, eval_gi_nf
 from findfmt.traversal._glob_nfa import _compile_segment_exact, _eval_nfa
 from findfmt.traversal._glob_rules import compile_cleaned_glob_rule
 from findfmt.traversal.patterns import compile_pattern_spec
+from findfmt.traversal.sorting import _SortChunk, natural_sort_key
 from tests.test_parity_assertions import assert_traversal_parity
 
 if TYPE_CHECKING:
@@ -125,12 +128,18 @@ def test_linear_gitignore_nfa_redos_proof_and_edge_cases(
     assert spec.match_file("a" * 25 + "b")
     assert time.monotonic() - start < 0.5
 
-    # Bracket edge cases: leading `]` inside class and unclosed `[` treated as literal
+    # Bracket edge cases: leading `]` inside class, unclosed `[`, ignore_case class, trailing escape
     assert spec.match_file("]")
     assert spec.match_file("a")
     assert spec.match_file("[unclosed")
     assert compile_gitignore_rule("   ") is None
     assert compile_gitignore_rule("# comment") is None
+    icase_spec = LinearGitignoreSpec.from_gitignore_lines(["[a-c].txt", "foo**bar", "**/*"], ignore_case=True)
+    assert icase_spec.match_file("B.TXT")
+    assert icase_spec.match_file("fooxxxbar")
+    assert icase_spec.match_file("any/file.txt")
+    with pytest.raises(ValueError, match="foo"):
+        compile_gitignore_rule("foo\\")
 
     # Epsilon-visited dedup & direct empty-match branch in eval_gi_nfa
     assert eval_gi_nfa((_GiInst(_OP_MATCH),), "")
@@ -147,3 +156,24 @@ def test_linear_gitignore_nfa_redos_proof_and_edge_cases(
     cfg = TraversalConfig(root_paths=(tmp_path,), include_patterns=(evil_pattern,))
     items = assert_traversal_parity(cfg, monkeypatch)
     assert [it.relative_path.as_posix() for it in items] == ["a" * 25 + "b"]
+
+
+def test_version_sort_handles_5000_digit_and_unicode_decimal_filenames(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify SortKey.VERSION handles 5000+ digit runs without ValueError and matches Rust."""
+    huge_a = "9" * 5000
+    huge_b = "1" + "0" * 5000
+    huge_a_padded = "000" + huge_a
+    assert _SortChunk(huge_a) == _SortChunk(huge_a_padded)
+    assert _SortChunk(huge_a) < _SortChunk(huge_b)
+    assert _SortChunk("\u0661\u0660") == _SortChunk("10")
+    assert natural_sort_key(f"f_{huge_a}") < natural_sort_key(f"f_{huge_b}")
+
+    # Cross-backend parity with long digit filenames on disk (within 255-byte POSIX name limit)
+    (tmp_path / ("f_" + "9" * 200)).write_text("a\n", encoding="utf-8")
+    (tmp_path / ("f_" + "1" + "0" * 200)).write_text("b\n", encoding="utf-8")
+    cfg = TraversalConfig(root_paths=(tmp_path,), sort_by=SortKey.VERSION)
+    items = assert_traversal_parity(cfg, monkeypatch)
+    assert [it.path.name for it in items] == ["f_" + "9" * 200, "f_" + "1" + "0" * 200]

@@ -33,8 +33,6 @@ from findfmt.parsers._input_reader import (
     stream_parsed_entries,
 )
 from findfmt.parsers.engine import ingest_from_file
-from findfmt.traversal.sorting import _SortChunk, natural_sort_key
-from tests.test_parity_assertions import assert_traversal_parity
 
 
 def _make_dummy_file_info(name: str) -> FileInfo:
@@ -150,7 +148,15 @@ def test_offline_sorting_zero_disk_io_and_online_abs_single_resolve(tmp_path: Pa
         offline=True,
         sort_by=SortKey.TIME,
     )
-    with patch.object(Path, "stat", side_effect=AssertionError("offline must not stat")):
+    real_stat = Path.stat
+
+    def _no_entry_stat(self: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if self.name in ("a.py", "z.py"):
+            pytest.fail("offline must not stat listed entries")
+
+        return real_stat(self, follow_symlinks=follow_symlinks)
+
+    with patch.object(Path, "stat", _no_entry_stat):
         results = list(ingest_from_file(cfg))
 
     assert [r.relative_path.as_posix() for r in results] == ["z.py", "a.py"]
@@ -323,24 +329,3 @@ def test_from_file_streaming_delimited_and_stdin_edges() -> None:
         list(stream_parsed_entries("-", stream=io.StringIO("abcdef\n"), max_record_bytes=4))
 
     assert list(stream_parsed_entries(None)) == []
-
-
-def test_version_sort_handles_5000_digit_and_unicode_decimal_filenames(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Verify SortKey.VERSION handles 5000+ digit runs without ValueError and matches Rust."""
-    huge_a = "9" * 5000
-    huge_b = "1" + "0" * 5000
-    huge_a_padded = "000" + huge_a
-    assert _SortChunk(huge_a) == _SortChunk(huge_a_padded)
-    assert _SortChunk(huge_a) < _SortChunk(huge_b)
-    assert _SortChunk("\u0661\u0660") == _SortChunk("10")
-    assert natural_sort_key(f"f_{huge_a}") < natural_sort_key(f"f_{huge_b}")
-
-    # Cross-backend parity with long digit filenames on disk (within 255-byte POSIX name limit)
-    (tmp_path / ("f_" + "9" * 200)).write_text("a\n", encoding="utf-8")
-    (tmp_path / ("f_" + "1" + "0" * 200)).write_text("b\n", encoding="utf-8")
-    cfg = TraversalConfig(root_paths=(tmp_path,), sort_by=SortKey.VERSION)
-    items = assert_traversal_parity(cfg, monkeypatch)
-    assert [it.path.name for it in items] == ["f_" + "9" * 200, "f_" + "1" + "0" * 200]

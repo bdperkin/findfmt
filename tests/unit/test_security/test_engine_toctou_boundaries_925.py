@@ -129,36 +129,36 @@ def test_du_honors_one_file_system_file_limit_and_toctou_revalidation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verify --du honors -x device boundary, --filelimit, and TOCTOU subdir symlink swaps."""
-    sub = tmp_path / "sub"
-    sub.mkdir()
+    du_root = tmp_path / "du_root"
+    sub = du_root / "sub"
+    sub.mkdir(parents=True)
     (sub / "a.txt").write_bytes(b"12345")
     (sub / "b.txt").write_bytes(b"67890")
-    (tmp_path / "root.txt").write_bytes(b"abc")
+    (du_root / "root.txt").write_bytes(b"abc")
 
     # -x device mismatch skips entries on other devices
-    sizes_xdev = _calculate_accumulated_sizes(tmp_path, root_dev=999_999_999)
-    assert sizes_xdev[tmp_path] == 0
+    sizes_xdev = _calculate_accumulated_sizes(du_root, root_dev=999_999_999)
+    assert sizes_xdev[du_root] == 0
 
-    # --filelimit skips directories exceeding entry count (parity across Rust and Python)
+    # --filelimit skips directories exceeding entry count (pure-Python first, then parity)
     cfg = TraversalConfig(
-        root_paths=(tmp_path,),
+        root_paths=(du_root,),
         dirs_only=True,
         accumulate_size=True,
         file_limit=1,
     )
-    items = assert_traversal_parity(cfg, monkeypatch)
-    assert items == []
+    assert list(find_files(cfg)) == []
 
     # Subdir exceeding file_limit=1 is skipped while root (2 entries: sub + root.txt) has limit=2
     cfg2 = TraversalConfig(
-        root_paths=(tmp_path,),
+        root_paths=(du_root,),
         dirs_only=True,
         accumulate_size=True,
         file_limit=2,
     )
-    items2 = assert_traversal_parity(cfg2, monkeypatch)
-    assert len(items2) == 1
-    assert items2[0].accumulated_size == 10
+    py_items2 = list(find_files(cfg2))
+    assert len(py_items2) == 1
+    assert py_items2[0].accumulated_size == 10
 
     # TOCTOU swap: queued subdir replaced with symlink before expansion returns 0 and never descends
     ext_dir = tmp_path / "outside"
@@ -181,6 +181,8 @@ def test_du_honors_one_file_system_file_limit_and_toctou_revalidation(
         sizes_swapped = _calculate_accumulated_sizes(swap_root, follow_symlinks=False)
 
     assert sizes_swapped[victim] == 0
+    assert assert_traversal_parity(cfg, monkeypatch) == []
+    assert len(assert_traversal_parity(cfg2, monkeypatch)) == 1
 
 
 def test_prune_honors_file_limit_and_descent_toctou_revalidation(
@@ -211,8 +213,7 @@ def test_prune_honors_file_limit_and_descent_toctou_revalidation(
         prune_empty=True,
         file_limit=2,
     )
-    items = assert_traversal_parity(cfg_lim2, monkeypatch)
-    assert [it.relative_path.as_posix() for it in items] == ["small"]
+    assert [it.relative_path.as_posix() for it in find_files(cfg_lim2)] == ["small"]
 
     # is_valid_descent_dir OSError branch lets scandir report PermissionError via on_error
     with patch.object(Path, "stat", side_effect=OSError("stat failed")):
@@ -274,6 +275,8 @@ def test_prune_honors_file_limit_and_descent_toctou_revalidation(
         walked = list(traverse_directory(tmp_path, TraversalConfig(root_paths=(tmp_path,))))
 
     assert all("small" not in it.relative_path.parts for it in walked)
+    items = assert_traversal_parity(cfg_lim2, monkeypatch)
+    assert [it.relative_path.as_posix() for it in items] == ["small"]
 
 
 def test_symlinks_posix_inode_cycle_and_one_file_system_fail_closed(tmp_path: Path) -> None:
