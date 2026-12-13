@@ -7,6 +7,55 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-12
+
+### Performance
+
+- *(cli)* Reduce CLI cold-start and import latency through PEP 562 lazy package exports (`__getattr__`),
+  deferred heavy CLI/formatter/fallback imports, single-parse `pyproject.toml` configuration discovery, and a
+  `--version` fast-path (`#910`, `#914`).
+- *(rust)* Eliminate hot-loop NFA/glob allocations in `findfmt_rs` via reusable `NfaScratch` with reverse rule
+  short-circuiting and literal/suffix fast-paths, remove per-file `OwnerCaches` cloning and per-root
+  `git config` subprocess forks, deduplicate traversal/header syscalls, cache `Arc<MimeSnapshot>`, skip
+  `scoped_rust_hooks` on native walks, and bound sorted streaming panic-replay memory to O(1) (`#911`,
+  `#916`).
+- *(format)* Replace per-line `stream.reconfigure()` flushes with single-configure `surrogateescape` streaming
+  I/O, accelerate JSON/XML/control-character sanitizers and locale number/time formatting, add streaming
+  output for `json`, `yaml`, and `markdown`, replace O(N²) `--from-file` sorting with chunked
+  `classify_batch_rs` FFI batching, and optimize pure-Python fallback traversal and classifier paths (`#912`,
+  `#915`).
+
+### Fixed
+
+- *(traversal)* Stop skipping non-executable (`0o644`) extensionless `#!` shebang scripts under
+  `--tag <interpreter>` (including `--prune`) in both Python and Rust, and derive `INTERPRETER_TAGS` from
+  `identify.interpreters.INTERPRETERS` with cross-backend parity tests (`#900`, `#902`).
+- *(cli)* Comment out default entries in `--generate-config` and preserve wrapper command defaults above TOML
+  configuration files, stop treating `-h` (`--human-readable`) as a help flag, fix `--show-config` negated
+  format reporting and `--` option pre-scanners, and convert unhandled parser, `OverflowError`, and
+  `MarkupError` failures into localized diagnostics (`#898`, `#906`).
+- *(cli)* Harden `--output` handling for `/dev/null`, FIFOs, and symlinks without mutating process-wide
+  `os.umask`, fix `_StreamingPagerStream` first-screen duplication and O(N²) line counting while preserving
+  `--literal`/`--print0` bytes under `NO_COLOR=1`, emit valid XML 1.0 under `--literal`, and guard `SIGPIPE`
+  descriptor teardown (`#899`, `#907`).
+- *(parity)* Resolve traversal, `--prune`, `.dockerignore` Thompson NFA, invalid glob bracket range
+  (`InvalidPatternError`), `package.json` `"files"`/`"bin"`, ignore, and sorting divergences between
+  `findfmt_rs` and `_fallback.py` (`#903`, `#908`).
+- *(parity)* Align `PermissionDenied` (`chmod 000`) and TOCTOU FIFO-swap classification in Rust with Python
+  fallback, fix `file_format` compound-extension tags and `UnsupportedClassifierError` backend lists, guard
+  `magika_backend` cache access with a lock, and route online `--from-file` classification through
+  `findfmt.core.classify_file` (`#904`, `#909`).
+
+### Testing
+
+- *(refactor)* Decompose all remaining unit test modules exceeding 350 lines into behavior-grouped suites
+  (bringing `src/`, `findfmt_rs/`, `tools/`, and `tests/` to zero files over 350 lines) and add permanent
+  modularity and suppression-audit invariants in `tests/unit/test_configs/test_package_invariants.py`, closing
+  Epic `#792` (`#796`, `#797`, `#792`, `#918`, `#919`, `#920`).
+- *(parity)* Complete hybrid Python/Rust architecture, parity, and performance audits (`#782`, `#783`,
+  `#784`), harden streaming panic-replay recovery, and add end-to-end parity verification closing Epic `#781`
+  (`#781`, `#901`, `#905`, `#913`, `#917`).
+
 ## [1.5.2] - 2026-12-11
 
 ### Changed
@@ -1143,4 +1192,5 @@ future 1.x releases.
 [1.5.0]: https://github.com/bdperkin/findfmt/compare/v1.4.4...v1.5.0
 [1.5.1]: https://github.com/bdperkin/findfmt/compare/v1.5.0...v1.5.1
 [1.5.2]: https://github.com/bdperkin/findfmt/compare/v1.5.1...v1.5.2
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.2...HEAD
+[1.5.3]: https://github.com/bdperkin/findfmt/compare/v1.5.2...v1.5.3
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.3...HEAD

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-11 17:51-0500\n"
+"POT-Creation-Date: 2026-12-12 23:18-0500\n"
 "PO-Revision-Date: 2026-11-09 08:05-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: ja\n"
@@ -73,7 +73,7 @@ msgstr ""
 "無効なソート基準です '{criteria}'。次から選択してください: name, version, time, mtime, ctime, "
 "size, none。"
 
-#: src/findfmt/exceptions.py:240 src/findfmt/models.py:26
+#: src/findfmt/exceptions.py:240 src/findfmt/models.py:27
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr "{field} は非負である必要がありますが、{value} が指定されました"
@@ -88,7 +88,7 @@ msgstr "{field} がプラットフォームの上限を超えています"
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr "無効な glob パターンです: '{pattern}'"
 
-#: src/findfmt/sizes.py:30 src/findfmt/sizes.py:55
+#: src/findfmt/sizes.py:30
 msgid "B"
 msgstr "B"
 
@@ -763,54 +763,54 @@ msgstr "有効な設定: {path} (組み込みの既定値を使用中)\n"
 msgid "Active configuration: {path}"
 msgstr "有効な設定: {path}"
 
-#: src/findfmt/cli/diagnostics.py:51 src/findfmt/cli/diagnostics.py:56
+#: src/findfmt/cli/diagnostics.py:40 src/findfmt/cli/diagnostics.py:45
 msgid "I/O error"
 msgstr "入出力エラー"
 
-#: src/findfmt/cli/diagnostics.py:62
+#: src/findfmt/cli/diagnostics.py:51
 msgid "<unknown>"
 msgstr "<不明>"
 
-#: src/findfmt/cli/diagnostics.py:65
+#: src/findfmt/cli/diagnostics.py:54
 #, python-brace-format
 msgid "findfmt: cannot open '{path}': {reason}"
 msgstr "findfmt: '{path}' を開けません: {reason}"
 
-#: src/findfmt/cli/diagnostics.py:79
+#: src/findfmt/cli/diagnostics.py:68
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "エラー: {message}"
 
-#: src/findfmt/cli/diagnostics.py:125
+#: src/findfmt/cli/diagnostics.py:129
 msgid "not installed"
 msgstr "未インストール"
 
-#: src/findfmt/cli/diagnostics.py:131
+#: src/findfmt/cli/diagnostics.py:136
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "Python >={min_python} が必要"
 
-#: src/findfmt/cli/diagnostics.py:159
+#: src/findfmt/cli/diagnostics.py:167
 msgid "not found"
 msgstr "見つかりません"
 
-#: src/findfmt/cli/diagnostics.py:170
+#: src/findfmt/cli/diagnostics.py:178
 msgid "none"
 msgstr "なし"
 
-#: src/findfmt/cli/entrypoints.py:108
+#: src/findfmt/cli/entrypoints.py:125
 msgid ""
 "Find all files and directories, including hidden files respecting "
 ".gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むすべてのファイルとディレクトリを検索します。"
 
-#: src/findfmt/cli/entrypoints.py:127
+#: src/findfmt/cli/entrypoints.py:144
 msgid ""
 "Find files and list detected format and MIME tags, including hidden files"
 " respecting .gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むファイルを検索して検出されたフォーマットタグと MIME タグを一覧表示します。"
 
-#: src/findfmt/cli/entrypoints.py:156
+#: src/findfmt/cli/entrypoints.py:173
 msgid ""
 "Find files by format tag, including hidden files respecting .gitignore.\n"
 "\n"
@@ -821,7 +821,7 @@ msgstr ""
 "\n"
 "最初の位置引数として TAG を指定できます（例: 'findfilefmt python'）。"
 
-#: src/findfmt/cli/entrypoints.py:185
+#: src/findfmt/cli/entrypoints.py:202
 msgid ""
 "Find files by shebang interpreter pattern, including hidden files "
 "respecting .gitignore.\n"
@@ -833,34 +833,34 @@ msgstr ""
 "\n"
 "最初の位置引数として INTERPRETER を指定できます（例: 'findshebang bash'）。"
 
-#: src/findfmt/cli/entrypoints.py:207
+#: src/findfmt/cli/entrypoints.py:224
 msgid ""
 "Find files and output NUL-delimited paths (--print0), including hidden "
 "files respecting .gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むファイルを検索して NUL 区切りのパスを出力します（--print0）。"
 
-#: src/findfmt/cli/entrypoints.py:227
+#: src/findfmt/cli/entrypoints.py:244
 msgid ""
 "Find files and print summary statistics to stderr, including hidden files"
 " respecting .gitignore."
 msgstr ".gitignore を考慮し、隠しファイルを含むファイルを検索して要約統計を stderr に出力します。"
 
-#: src/findfmt/cli/file_config.py:212
+#: src/findfmt/cli/file_config.py:230
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "エラー: 設定ファイル '{path}' が見つかりません。"
 
-#: src/findfmt/cli/file_config.py:224
+#: src/findfmt/cli/file_config.py:242
 #, python-brace-format
 msgid "Error: Invalid TOML in configuration file '{path}': {error}"
 msgstr "エラー: 設定ファイル '{path}' の TOML が無効です: {error}"
 
-#: src/findfmt/cli/file_config.py:233
+#: src/findfmt/cli/file_config.py:251
 #, python-brace-format
 msgid "Error reading configuration file '{path}': {error}"
 msgstr "設定ファイル '{path}' の読み込みエラー: {error}"
 
-#: src/findfmt/cli/help.py:254
+#: src/findfmt/cli/help.py:252
 msgid "Comprehensive CLI Reference"
 msgstr "包括的な CLI リファレンス"
 
@@ -872,7 +872,7 @@ msgstr "タグによるフィルタリング"
 msgid "Traversal Controls"
 msgstr "探索の制御"
 
-#: src/findfmt/cli/output_sink.py:100 src/findfmt/cli/output_sink.py:207
+#: src/findfmt/cli/output_sink.py:103 src/findfmt/cli/output_sink.py:254
 #, python-brace-format
 msgid "Error opening output file '{path}': {error}"
 msgstr "出力ファイル '{path}' を開く際のエラー: {error}"
@@ -951,17 +951,17 @@ msgstr "シンボリックリンク"
 msgid "Shebang"
 msgstr "シェバンディレクティブ"
 
-#: src/findfmt/parsers/engine.py:243
+#: src/findfmt/parsers/engine.py:226
 #, python-brace-format
 msgid "Cannot read input from standard input: {error}"
 msgstr "標準入力から入力を読み取れません: {error}"
 
-#: src/findfmt/parsers/engine.py:285
-#, python-brace-format
-msgid "Cannot resolve traversal root '{path}': {error}"
-msgstr "走査ルート '{path}' を解決できません: {error}"
-
-#: src/findfmt/parsers/engine.py:298
+#: src/findfmt/parsers/engine.py:278
 #, python-brace-format
 msgid "findfmt: warning: skipping path outside traversal root: '{path}'\n"
 msgstr "findfmt: 警告: 探索ルート外のパスをスキップしています: '{path}'\n"
+
+#: src/findfmt/parsers/engine.py:321
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "走査ルート '{path}' を解決できません: {error}"

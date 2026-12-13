@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-11 17:51-0500\n"
+"POT-Creation-Date: 2026-12-12 23:18-0500\n"
 "PO-Revision-Date: 2026-11-09 06:15-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: de\n"
@@ -85,7 +85,7 @@ msgstr ""
 "Ungültiges Sortierkriterium '{criteria}'. Auswahl aus: name, version, "
 "time, mtime, ctime, size, none."
 
-#: src/findfmt/exceptions.py:240 src/findfmt/models.py:26
+#: src/findfmt/exceptions.py:240 src/findfmt/models.py:27
 #, python-brace-format
 msgid "{field} must be non-negative, got {value}"
 msgstr "{field} muss nicht-negativ sein, erhalten: {value}"
@@ -100,7 +100,7 @@ msgstr "{field} überschreitet das Plattformlimit"
 msgid "Invalid glob pattern: '{pattern}'"
 msgstr "Ungültiges Glob-Muster: '{pattern}'"
 
-#: src/findfmt/sizes.py:30 src/findfmt/sizes.py:55
+#: src/findfmt/sizes.py:30
 msgid "B"
 msgstr "B"
 
@@ -884,42 +884,42 @@ msgstr ""
 msgid "Active configuration: {path}"
 msgstr "Aktive Konfiguration: {path}"
 
-#: src/findfmt/cli/diagnostics.py:51 src/findfmt/cli/diagnostics.py:56
+#: src/findfmt/cli/diagnostics.py:40 src/findfmt/cli/diagnostics.py:45
 msgid "I/O error"
 msgstr "E/A-Fehler"
 
-#: src/findfmt/cli/diagnostics.py:62
+#: src/findfmt/cli/diagnostics.py:51
 msgid "<unknown>"
 msgstr "<unbekannt>"
 
-#: src/findfmt/cli/diagnostics.py:65
+#: src/findfmt/cli/diagnostics.py:54
 #, python-brace-format
 msgid "findfmt: cannot open '{path}': {reason}"
 msgstr "findfmt: '{path}' kann nicht geöffnet werden: {reason}"
 
-#: src/findfmt/cli/diagnostics.py:79
+#: src/findfmt/cli/diagnostics.py:68
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
-#: src/findfmt/cli/diagnostics.py:125
+#: src/findfmt/cli/diagnostics.py:129
 msgid "not installed"
 msgstr "nicht installiert"
 
-#: src/findfmt/cli/diagnostics.py:131
+#: src/findfmt/cli/diagnostics.py:136
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "erfordert Python >={min_python}"
 
-#: src/findfmt/cli/diagnostics.py:159
+#: src/findfmt/cli/diagnostics.py:167
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/findfmt/cli/diagnostics.py:170
+#: src/findfmt/cli/diagnostics.py:178
 msgid "none"
 msgstr "keine"
 
-#: src/findfmt/cli/entrypoints.py:108
+#: src/findfmt/cli/entrypoints.py:125
 msgid ""
 "Find all files and directories, including hidden files respecting "
 ".gitignore."
@@ -927,7 +927,7 @@ msgstr ""
 "Alle Dateien und Verzeichnisse finden, einschließlich versteckter Dateien"
 " unter Berücksichtigung von .gitignore."
 
-#: src/findfmt/cli/entrypoints.py:127
+#: src/findfmt/cli/entrypoints.py:144
 msgid ""
 "Find files and list detected format and MIME tags, including hidden files"
 " respecting .gitignore."
@@ -935,7 +935,7 @@ msgstr ""
 "Dateien finden und erkannte Format- sowie MIME-Tags auflisten, "
 "einschließlich versteckter Dateien unter Berücksichtigung von .gitignore."
 
-#: src/findfmt/cli/entrypoints.py:156
+#: src/findfmt/cli/entrypoints.py:173
 msgid ""
 "Find files by format tag, including hidden files respecting .gitignore.\n"
 "\n"
@@ -948,7 +948,7 @@ msgstr ""
 "Optional TAG als erstes Positionsargument angeben (z. B. 'findfilefmt "
 "python')."
 
-#: src/findfmt/cli/entrypoints.py:185
+#: src/findfmt/cli/entrypoints.py:202
 msgid ""
 "Find files by shebang interpreter pattern, including hidden files "
 "respecting .gitignore.\n"
@@ -962,7 +962,7 @@ msgstr ""
 "Optional INTERPRETER als erstes Positionsargument angeben (z. B. "
 "'findshebang bash')."
 
-#: src/findfmt/cli/entrypoints.py:207
+#: src/findfmt/cli/entrypoints.py:224
 msgid ""
 "Find files and output NUL-delimited paths (--print0), including hidden "
 "files respecting .gitignore."
@@ -970,7 +970,7 @@ msgstr ""
 "Dateien finden und NUL-getrennte Pfade ausgeben (--print0), "
 "einschließlich versteckter Dateien unter Berücksichtigung von .gitignore."
 
-#: src/findfmt/cli/entrypoints.py:227
+#: src/findfmt/cli/entrypoints.py:244
 msgid ""
 "Find files and print summary statistics to stderr, including hidden files"
 " respecting .gitignore."
@@ -978,22 +978,22 @@ msgstr ""
 "Dateien finden und Zusammenfassungsstatistiken auf stderr ausgeben, "
 "einschließlich versteckter Dateien unter Berücksichtigung von .gitignore."
 
-#: src/findfmt/cli/file_config.py:212
+#: src/findfmt/cli/file_config.py:230
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "Fehler: Konfigurationsdatei '{path}' nicht gefunden."
 
-#: src/findfmt/cli/file_config.py:224
+#: src/findfmt/cli/file_config.py:242
 #, python-brace-format
 msgid "Error: Invalid TOML in configuration file '{path}': {error}"
 msgstr "Fehler: Ungültiges TOML in Konfigurationsdatei '{path}': {error}"
 
-#: src/findfmt/cli/file_config.py:233
+#: src/findfmt/cli/file_config.py:251
 #, python-brace-format
 msgid "Error reading configuration file '{path}': {error}"
 msgstr "Fehler beim Lesen der Konfigurationsdatei '{path}': {error}"
 
-#: src/findfmt/cli/help.py:254
+#: src/findfmt/cli/help.py:252
 msgid "Comprehensive CLI Reference"
 msgstr "Umfassende CLI-Referenz"
 
@@ -1005,7 +1005,7 @@ msgstr "Tag-Filterung"
 msgid "Traversal Controls"
 msgstr "Verzeichnisdurchlauf"
 
-#: src/findfmt/cli/output_sink.py:100 src/findfmt/cli/output_sink.py:207
+#: src/findfmt/cli/output_sink.py:103 src/findfmt/cli/output_sink.py:254
 #, python-brace-format
 msgid "Error opening output file '{path}': {error}"
 msgstr "Fehler beim Öffnen der Ausgabedatei '{path}': {error}"
@@ -1085,21 +1085,21 @@ msgstr "Symlink"
 msgid "Shebang"
 msgstr "Shebang-Direktive"
 
-#: src/findfmt/parsers/engine.py:243
+#: src/findfmt/parsers/engine.py:226
 #, python-brace-format
 msgid "Cannot read input from standard input: {error}"
 msgstr "Eingabe kann nicht von der Standardeingabe gelesen werden: {error}"
 
-#: src/findfmt/parsers/engine.py:285
-#, python-brace-format
-msgid "Cannot resolve traversal root '{path}': {error}"
-msgstr ""
-"Stammverzeichnis für den Durchlauf '{path}' kann nicht aufgelöst werden: "
-"{error}"
-
-#: src/findfmt/parsers/engine.py:298
+#: src/findfmt/parsers/engine.py:278
 #, python-brace-format
 msgid "findfmt: warning: skipping path outside traversal root: '{path}'\n"
 msgstr ""
 "findfmt: Warnung: Pfad außerhalb des Suchstammverzeichnisses wird "
 "übersprungen: '{path}'\n"
+
+#: src/findfmt/parsers/engine.py:321
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr ""
+"Stammverzeichnis für den Durchlauf '{path}' kann nicht aufgelöst werden: "
+"{error}"
