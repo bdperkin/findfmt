@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import contextlib
+import io
 import os
 import re
 import shutil
 import stat
+import struct
 import tempfile
 import zipfile
 from pathlib import Path
@@ -20,6 +22,16 @@ __all__ = ["bound_deep_scan_path"]
 _MAX_SPOOL_BYTES = 32 * 1024 * 1024
 _MAX_ZIP_SCAN_MEMBER_BYTES = 16 * 1024 * 1024
 _MAX_ZIP_ENTRIES = 65_536
+_MAX_ZIP_CD_BYTES = 4 * 1024 * 1024
+_EOCD_MIN_BYTES = 22
+_EOCD_MAX_TAIL_BYTES = _EOCD_MIN_BYTES + 65_535
+_EOCD_SIG = b"PK\x05\x06"
+_EOCD64_LOCATOR_SIG = b"PK\x06\x07"
+_EOCD64_SIG = b"PK\x06\x06"
+_EOCD64_LOCATOR_BYTES = 20
+_EOCD64_MIN_BYTES = 56
+_U16_MAX = 0xFFFF
+_U32_MAX = 0xFFFFFFFF
 _ZIP_INSPECTED_MEMBERS: frozenset[str] = frozenset(
     {
         "[Content_Types].xml",
@@ -64,8 +76,66 @@ def _extract_scan_suffix(path: Path) -> str:
     return single if _SAFE_SUFFIX_RE.fullmatch(single) else ""
 
 
+def _is_zip64_eocd_bounded(stream: BinaryIO, eocd_offset: int) -> bool:
+    """Validate ZIP64 EOCD entry count and central-directory size before ``zipfile.ZipFile``."""
+    loc_off = eocd_offset - _EOCD64_LOCATOR_BYTES
+    if loc_off < 0:
+        return False
+
+    try:
+        stream.seek(loc_off)
+        locator = stream.read(_EOCD64_LOCATOR_BYTES)
+        if len(locator) < _EOCD64_LOCATOR_BYTES or locator[:4] != _EOCD64_LOCATOR_SIG:
+            return False
+
+        (eocd64_off,) = struct.unpack_from("<Q", locator, 8)
+        stream.seek(eocd64_off)
+        eocd64 = stream.read(_EOCD64_MIN_BYTES)
+        stream.seek(0)
+    except OSError:
+        return False
+
+    if len(eocd64) < _EOCD64_MIN_BYTES or eocd64[:4] != _EOCD64_SIG:
+        return False
+
+    total_entries, cd_size = struct.unpack_from("<QQ", eocd64, 32)
+    return total_entries <= _MAX_ZIP_ENTRIES and cd_size <= _MAX_ZIP_CD_BYTES
+
+
+def _is_zip_eocd_bounded(stream: BinaryIO) -> bool:
+    """Pre-check ZIP/ZIP64 EOCD entry count and central-directory size before ``zipfile.ZipFile``."""
+    try:
+        stream_len = stream.seek(0, io.SEEK_END)
+        if stream_len < _EOCD_MIN_BYTES:
+            return False
+
+        tail_len = min(stream_len, _EOCD_MAX_TAIL_BYTES)
+        tail_start = stream_len - tail_len
+        stream.seek(tail_start)
+        tail = stream.read(tail_len)
+        stream.seek(0)
+    except OSError:
+        return False
+
+    pos = tail.rfind(_EOCD_SIG)
+    if pos < 0 or len(tail) - pos < _EOCD_MIN_BYTES:
+        return False
+
+    total_entries, cd_size = struct.unpack_from("<HI", tail, pos + 10)
+    has_zip64_loc = (
+        pos >= _EOCD64_LOCATOR_BYTES and tail[pos - _EOCD64_LOCATOR_BYTES : pos - 16] == _EOCD64_LOCATOR_SIG
+    )
+    if has_zip64_loc or total_entries == _U16_MAX or cd_size == _U32_MAX:
+        return _is_zip64_eocd_bounded(stream, tail_start + pos)
+
+    return total_entries <= _MAX_ZIP_ENTRIES and cd_size <= _MAX_ZIP_CD_BYTES
+
+
 def _is_zip_safe_for_deep_scan(stream: BinaryIO) -> bool:
-    """Reject ZIP archives whose inspected metadata members exceed safe decompression bounds."""
+    """Reject ZIP archives whose central directory or inspected members exceed safe bounds."""
+    if not _is_zip_eocd_bounded(stream):
+        return False
+
     try:
         with zipfile.ZipFile(stream) as zf:
             infos = zf.infolist()
@@ -135,12 +205,11 @@ def bound_deep_scan_path(
     stream: BinaryIO,
 ) -> Generator[Path | None]:
     """Yield an extension-preserving regular-file path bound to ``fd`` without reopening ``path``."""
-    if not _is_deep_scan_permitted(probe, stream) or (
-        (proc_path := _resolve_proc_fd_path(fd, st)) is None and st.st_size > _MAX_SPOOL_BYTES
-    ):
+    if st.st_size > _MAX_SPOOL_BYTES or not _is_deep_scan_permitted(probe, stream):
         yield None
         return
 
+    proc_path = _resolve_proc_fd_path(fd, st)
     try:
         tmp_dir = Path(tempfile.mkdtemp(prefix="findfmt-pm-"))
     except OSError:

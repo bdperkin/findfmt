@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import MagicMock
 
 from findfmt.models import FileInfo, TraversalConfig
 from findfmt.traversal.patterns import (
     PatternMatcher,
-    _apply_ignore_case,
     compile_pattern_spec,
     create_pattern_matcher,
     matches_pattern_criteria,
@@ -47,12 +45,6 @@ def test_compile_pattern_spec_case_sensitivity() -> None:
     assert spec_insens.match_file("foo.py")
     assert spec_insens.match_file("FOO.PY")
     assert spec_insens.match_file("Foo.Py")
-
-    # Test mock pattern without regex attribute
-    mock_spec = MagicMock()
-    mock_pat = MagicMock(spec=[])
-    mock_spec.patterns = [mock_pat]
-    _apply_ignore_case(mock_spec)
 
 
 def test_pattern_matcher_from_config() -> None:

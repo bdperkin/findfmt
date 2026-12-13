@@ -138,9 +138,14 @@ def _scan_opened_fd(
 def _open_regular_stream_and_probe(
     path: Path,
     puremagic_mod: _PureMagicModule,
+    *,
+    follow_symlinks: bool = False,
 ) -> tuple[Sequence[_PureMagicMatch], bytes, os.stat_result | None]:
     """Open ``path`` non-blocking, verify ``S_ISREG`` via ``fstat``, and run ``magic_stream``."""
     flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    if not follow_symlinks:
+        flags |= getattr(os, "O_NOFOLLOW", 0)
+
     try:
         fd = os.open(path, flags)
     except OSError:
@@ -211,7 +216,11 @@ def classify_with_puremagic(ctx: ClassifierContext) -> ClassificationOutcome:
     if not (ctx.exists and ctx.is_file):
         return ClassificationOutcome(matched=False, tags=frozenset(base_tags))
 
-    matches, probe, opened_stat = _open_regular_stream_and_probe(ctx.path, puremagic_mod)
+    matches, probe, opened_stat = _open_regular_stream_and_probe(
+        ctx.path,
+        puremagic_mod,
+        follow_symlinks=ctx.follow_symlinks,
+    )
     if opened_stat is None:
         fallback_buf = ctx.read_header(_FALLBACK_BUFFER_BYTES)
         if fallback_buf:
@@ -238,7 +247,11 @@ def classify_state_with_puremagic(state: InspectionState) -> ClassificationOutco
     """Classify mutable ``InspectionState`` via ``puremagic`` while caching probe metadata."""
     puremagic_mod = ensure_puremagic_available()
     if state.exists and state.is_file and state.follow_target:
-        matches, probe, opened_stat = _open_regular_stream_and_probe(state.path, puremagic_mod)
+        matches, probe, opened_stat = _open_regular_stream_and_probe(
+            state.path,
+            puremagic_mod,
+            follow_symlinks=state.follow_symlinks,
+        )
         state.record_opened_header(probe, opened_stat, _PROBE_HEADER_BYTES)
     else:
         matches, probe = (), b""

@@ -8,7 +8,7 @@ use crate::file_format_backend::{
 };
 use crate::header::MIMETYPE_DETECTOR_HEADER_BYTES;
 use crate::magika_backend::{
-    MagikaPathScan, is_magika_compiled, magika_stage_outcome, scan_magika_path,
+    MagikaPathScan, is_magika_compiled, magika_stage_outcome, scan_magika_path_opt,
 };
 use crate::metadata::RawStat;
 use crate::mimetype_detector_backend::{
@@ -97,7 +97,8 @@ pub(crate) fn run_file_format_stage(
     {
         return None;
     }
-    let (scan, maybe_header) = scan_file_format_path_with_header(&input.path, header_limit);
+    let (scan, maybe_header) =
+        scan_file_format_path_with_header(&input.path, header_limit, input.follow_symlinks);
     match scan {
         FileFormatPathScan::Matched(mt, ext) => Some(infer_stage_outcome(
             &mt,
@@ -157,5 +158,10 @@ pub(crate) fn run_magika_stage(
     if !is_eligible_for_magika_scan(input, state) {
         return None;
     }
-    apply_magika_scan(input, state, pathext_upper, scan_magika_path(&input.path))
+    apply_magika_scan(
+        input,
+        state,
+        pathext_upper,
+        scan_magika_path_opt(&input.path, input.follow_symlinks),
+    )
 }

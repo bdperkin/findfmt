@@ -112,6 +112,31 @@ def _resolve_relative_target(
         return rel_target, True
 
 
+def _is_direct_symlink(path: Path) -> bool:
+    """Return True when ``path`` itself is a symbolic link (without following it)."""
+    try:
+        return path.is_symlink()
+    except OSError:
+        return False
+
+
+def _select_online_abs_target(
+    raw_path: Path,
+    pre_resolved: Path | None,
+    *,
+    offline: bool,
+    follow_symlinks: bool,
+) -> Path:
+    """Preserve in-root symlink identity when not following symlinks; use canonical path otherwise."""
+    if offline or pre_resolved is None:
+        return raw_path
+
+    if not follow_symlinks and _is_direct_symlink(raw_path):
+        return raw_path
+
+    return pre_resolved
+
+
 def prepare_entry_target(
     entry: ParsedEntry,
     ctx: OnlineBatchContext,
@@ -140,8 +165,14 @@ def prepare_entry_target(
 
     if is_abs:
         rel_path = raw_path.relative_to(ctx.root) if raw_path.is_relative_to(ctx.root) else raw_path
-        exists = False if offline else _safe_exists(raw_path)
-        return True, raw_path, rel_path, exists
+        target = _select_online_abs_target(
+            raw_path,
+            pre_resolved,
+            offline=offline,
+            follow_symlinks=ctx.config.follow_symlinks,
+        )
+        exists = False if offline else _safe_exists(target)
+        return True, target, rel_path, exists
 
     target_path, exists = _resolve_relative_target(ctx.root / raw_path, pre_resolved, offline=offline)
     return True, target_path, raw_path, exists

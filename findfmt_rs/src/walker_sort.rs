@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 
 use crate::metadata::RawStat;
 use crate::sorting::natural_sort_key_osstr;
+#[cfg(not(unix))]
+use crate::walker_filter::resolve_device_id;
 use crate::walker_filter::{is_hidden_name, is_valid_descent_dir};
 use crate::walker_types::{
     DirKey, ScannedEntry, WalkConfig, WalkEvent, WalkOsError, WalkSortKey,
@@ -157,19 +159,95 @@ pub(crate) fn collect_and_sort_entries(
     Some(entries)
 }
 
+fn entry_matches_du_device(
+    path: &Path,
+    meta: &fs::Metadata,
+    follow_symlinks: bool,
+    root_dev: Option<u64>,
+) -> bool {
+    let Some(expected) = root_dev else {
+        return true;
+    };
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let _ = (path, follow_symlinks);
+        meta.dev() == expected
+    }
+    #[cfg(not(unix))]
+    {
+        resolve_device_id(path, meta.file_type().is_symlink(), follow_symlinks) == Some(expected)
+    }
+}
+
 /// Calculate accumulated directory disk usage iteratively (`src/findfmt/sizes.py` parity).
 pub(crate) fn calculate_accumulated_sizes_nogil(
     root: &Path,
     follow_symlinks: bool,
     include_hidden: bool,
+    root_dev: Option<u64>,
+    file_limit: Option<usize>,
 ) -> HashMap<PathBuf, u64> {
-    accumulate_sizes_with_visited(root, follow_symlinks, include_hidden, HashSet::new())
+    accumulate_sizes_with_visited(
+        root,
+        follow_symlinks,
+        include_hidden,
+        root_dev,
+        file_limit,
+        HashSet::new(),
+    )
+}
+
+fn scan_du_dir_entries(
+    curr_path: &Path,
+    follow_symlinks: bool,
+    include_hidden: bool,
+    root_dev: Option<u64>,
+    file_limit: Option<usize>,
+) -> (u64, Vec<PathBuf>) {
+    let mut curr_files_size = 0_u64;
+    let mut curr_subdirs = Vec::new();
+    let Ok(rd) = fs::read_dir(curr_path) else {
+        return (curr_files_size, curr_subdirs);
+    };
+    for (idx, ent) in rd.flatten().enumerate() {
+        if file_limit.is_some_and(|lim| idx >= lim) {
+            return (0, Vec::new());
+        }
+        if !include_hidden && is_hidden_name(&ent.file_name()) {
+            continue;
+        }
+        let p = ent.path();
+        let meta_opt = if follow_symlinks {
+            fs::metadata(&p).ok()
+        } else {
+            ent.metadata().ok()
+        };
+        if let Some(m) = meta_opt
+            && entry_matches_du_device(&p, &m, follow_symlinks, root_dev)
+        {
+            if m.is_dir() {
+                curr_subdirs.push(p);
+            } else if m.is_file() {
+                curr_files_size = curr_files_size.saturating_add(m.len());
+            }
+        }
+    }
+    curr_subdirs.sort_by(|a, b| {
+        cmp_surrogateescape_osstr(
+            a.file_name().unwrap_or_default(),
+            b.file_name().unwrap_or_default(),
+        )
+    });
+    (curr_files_size, curr_subdirs)
 }
 
 fn accumulate_sizes_with_visited(
     root: &Path,
     follow_symlinks: bool,
     include_hidden: bool,
+    root_dev: Option<u64>,
+    file_limit: Option<usize>,
     mut visited: HashSet<DirKey>,
 ) -> HashMap<PathBuf, u64> {
     let mut sizes: HashMap<PathBuf, u64> = HashMap::new();
@@ -181,7 +259,7 @@ fn accumulate_sizes_with_visited(
             let sub_total: u64 = subdirs
                 .iter()
                 .map(|s| sizes.get(s).copied().unwrap_or(0))
-                .sum();
+                .fold(0_u64, u64::saturating_add);
             sizes.insert(curr_path, files_size.saturating_add(sub_total));
             continue;
         }
@@ -206,34 +284,13 @@ fn accumulate_sizes_with_visited(
             sizes.insert(curr_path, sz);
             continue;
         }
-        let mut curr_files_size = 0_u64;
-        let mut curr_subdirs = Vec::new();
-        if let Ok(rd) = fs::read_dir(&curr_path) {
-            for ent in rd.flatten() {
-                if !include_hidden && is_hidden_name(&ent.file_name()) {
-                    continue;
-                }
-                let p = ent.path();
-                let meta_opt = if follow_symlinks {
-                    fs::metadata(&p).ok()
-                } else {
-                    ent.metadata().ok()
-                };
-                if let Some(m) = meta_opt {
-                    if m.is_dir() {
-                        curr_subdirs.push(p);
-                    } else if m.is_file() {
-                        curr_files_size = curr_files_size.saturating_add(m.len());
-                    }
-                }
-            }
-        }
-        curr_subdirs.sort_by(|a, b| {
-            cmp_surrogateescape_osstr(
-                a.file_name().unwrap_or_default(),
-                b.file_name().unwrap_or_default(),
-            )
-        });
+        let (curr_files_size, curr_subdirs) = scan_du_dir_entries(
+            &curr_path,
+            follow_symlinks,
+            include_hidden,
+            root_dev,
+            file_limit,
+        );
         let push_subs: Vec<PathBuf> = curr_subdirs.iter().rev().cloned().collect();
         stack.push((curr_path, true, curr_files_size, curr_subdirs));
         for sub in push_subs {

@@ -7,6 +7,8 @@ import os
 import subprocess
 from pathlib import Path
 
+from findfmt.traversal._bounded_read import MAX_GIT_POINTER_BYTES, read_regular_file_bounded
+
 __all__ = [
     "collect_ancestor_dirs",
     "find_git_repo_root",
@@ -19,10 +21,11 @@ def _resolve_commondir(resolved_gitdir: Path) -> Path | None:
     """Resolve linked-worktree commondir preserving spaces and raw POSIX pathname bytes."""
     commondir_file = resolved_gitdir / "commondir"
     with contextlib.suppress(OSError, RuntimeError):
-        if not commondir_file.is_file():
+        raw_bytes = read_regular_file_bounded(commondir_file, max_bytes=MAX_GIT_POINTER_BYTES)
+        if raw_bytes is None:
             return None
 
-        raw = commondir_file.read_bytes().rstrip(b"\r\n")
+        raw = raw_bytes.rstrip(b"\r\n")
         if not raw:
             return None
 
@@ -41,8 +44,9 @@ def resolve_effective_git_dir(root: Path) -> Path | None:
         if git_path.is_dir():
             return git_path
 
-        if git_path.is_file():
-            content = git_path.read_text(encoding="utf-8", errors="replace").strip()
+        raw_bytes = read_regular_file_bounded(git_path, max_bytes=MAX_GIT_POINTER_BYTES)
+        if raw_bytes is not None:
+            content = raw_bytes.decode("utf-8", errors="replace").strip()
             if content.startswith("gitdir:"):
                 gitdir_str = content.split(":", 1)[1].strip()
                 resolved_gitdir = (root / gitdir_str).resolve()

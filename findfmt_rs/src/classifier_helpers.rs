@@ -194,6 +194,7 @@ impl ChainEntryState {
                 let maybe_buf = read_regular_header_bounded(
                     &input.path,
                     max_bytes,
+                    input.follow_symlinks,
                     &mut self.is_file,
                     &mut self.size_bytes,
                     &mut self.raw_stat,

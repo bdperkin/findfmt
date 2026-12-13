@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from findfmt.traversal._glob_nfa_sparse import eval_sparse_nfa
+
 __all__: list[str] = []
 
 _STEP_ANY = 0
@@ -14,6 +16,9 @@ _STEP_CLASS = 3
 _OP_SPLIT = 0
 _OP_STEP = 1
 _OP_MATCH = 2
+
+_BITMASK_STEP_LIMIT = 256
+_MAX_GLOB_SEGMENT_CHARS = 4096
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,13 +46,14 @@ class _NfaInst:
 
 @dataclass(frozen=True, slots=True)
 class _CompiledNfa:
-    """Bitmask-compiled Thompson NFA with precomputed epsilon closures."""
+    """Linear-time Thompson NFA using bitmask closures for small patterns and sparse sets for large."""
 
     start_mask: int
     start_match: bool
     steps: tuple[_StepSpec, ...]
     next_masks: tuple[int, ...]
     next_matches: tuple[bool, ...]
+    sparse_prog: tuple[_NfaInst, ...] = ()
 
 
 _STEP_ANY_INST = _NfaInst(_OP_STEP, step=_DEFAULT_STEP)
@@ -86,13 +92,23 @@ def _epsilon_closure(
 
 
 def _compile_nfa_table(prog: list[_NfaInst]) -> _CompiledNfa:
-    """Compile an instruction list into a bitmask NFA with precomputed epsilon closures."""
+    """Compile an instruction list into a bitmask NFA (<=256 steps) or O(M) sparse NFA."""
     step_index: dict[int, int] = {}
     steps: list[_StepSpec] = []
     for pc, inst in enumerate(prog):
         if inst.op == _OP_STEP:
             step_index[pc] = len(steps)
             steps.append(inst.step)
+
+    if len(steps) > _BITMASK_STEP_LIMIT:
+        return _CompiledNfa(
+            start_mask=0,
+            start_match=False,
+            steps=(),
+            next_masks=(),
+            next_matches=(),
+            sparse_prog=tuple(prog),
+        )
 
     start_mask, start_match = _epsilon_closure(prog, 0, step_index)
     next_masks: list[int] = []
@@ -152,7 +168,16 @@ def _eval_nfa(
     prefix_only: bool = False,
     match_prefix_slash: bool = False,
 ) -> bool:
-    """Evaluate a bitmask-compiled linear-time Thompson NFA over ``text``."""
+    """Evaluate a compiled linear-time Thompson NFA over ``text``."""
+    if nfa.sparse_prog:
+        return eval_sparse_nfa(
+            nfa.sparse_prog,
+            text,
+            _eval_step,
+            prefix_only=prefix_only,
+            match_prefix_slash=match_prefix_slash,
+        )
+
     state = nfa.start_mask
     matched = nfa.start_match
     for ch in text:
@@ -257,19 +282,31 @@ def _parse_char_class(segment: str, start: int) -> tuple[_StepSpec, int] | None:
     return _StepSpec(_STEP_CLASS, negated=negated, ranges=tuple(ranges)), idx + 1
 
 
+def _emit_star_run(prog: list[_NfaInst], segment: str, idx: int) -> int:
+    """Emit ``*`` or collapsed ``**+`` wildcard run and return the next segment index."""
+    length = len(segment)
+    if idx + 1 < length and segment[idx + 1] == "*":
+        while idx < length and segment[idx] == "*":
+            idx += 1
+
+        _emit_repeat(prog, _STEP_ANY_INST)
+        return idx
+
+    _emit_repeat(prog, _STEP_NON_SLASH_INST)
+    return idx + 1
+
+
 def _emit_segment_nfa(prog: list[_NfaInst], segment: str) -> bool:
     """Append Thompson NFA instructions for a single path segment; return False if invalid."""
-    idx = 0
     length = len(segment)
+    if length > _MAX_GLOB_SEGMENT_CHARS:
+        return False
+
+    idx = 0
     while idx < length:
         ch = segment[idx]
         if ch == "*":
-            if idx + 1 < length and segment[idx + 1] == "*":
-                _emit_repeat(prog, _STEP_ANY_INST)
-                idx += 2
-            else:
-                _emit_repeat(prog, _STEP_NON_SLASH_INST)
-                idx += 1
+            idx = _emit_star_run(prog, segment, idx)
         elif ch == "?":
             prog.append(_STEP_NON_SLASH_INST)
             idx += 1

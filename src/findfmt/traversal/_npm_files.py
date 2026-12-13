@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from findfmt.ignore_sources import NPMIGNORE_SOURCE
+from findfmt.traversal._bounded_read import MAX_IGNORE_FILE_BYTES, read_regular_file_bounded
 from findfmt.traversal._glob_rules import (
     GlobRule,
     clean_posix_pattern,
@@ -281,11 +282,12 @@ def load_package_json_files_spec(
 ) -> PackageJsonFilesMatcher | None:
     """Load ``package.json`` from ``directory`` and compile its ``files`` allowlist if present."""
     pkg_file = directory / "package.json"
-    try:
-        if not pkg_file.is_file():
-            return None
+    raw_bytes = read_regular_file_bounded(pkg_file, max_bytes=MAX_IGNORE_FILE_BYTES)
+    if raw_bytes is None:
+        return None
 
-        raw_text = pkg_file.read_text(encoding="utf-8")
+    try:
+        raw_text = raw_bytes.decode("utf-8")
         data = json.loads(
             raw_text,
             parse_constant=_reject_json_constant,

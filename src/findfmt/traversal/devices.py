@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import os
+    from collections.abc import Callable
     from pathlib import Path
 
 __all__ = ["check_device_boundary", "resolve_device"]
@@ -42,3 +43,29 @@ def resolve_device(root: Path, *, one_file_system: bool, root_dev: int | None) -
             return root_dev if root_dev is not None else root.stat().st_dev
 
     return None
+
+
+def _resolve_device_strict(
+    root: Path,
+    *,
+    one_file_system: bool,
+    root_dev: int | None,
+    on_error: Callable[[OSError], None] | None = None,
+) -> tuple[int | None, bool]:
+    """Resolve root device ID failing closed via ``on_error`` when ``-x`` cannot stat root."""
+    if not one_file_system:
+        return None, True
+
+    if root_dev is not None:
+        return root_dev, True
+
+    try:
+        return root.stat().st_dev, True
+    except (OSError, RuntimeError) as err:
+        if isinstance(err, OSError) and on_error is not None:
+            if not err.filename:
+                err.filename = str(root)
+
+            on_error(err)
+
+        return None, False

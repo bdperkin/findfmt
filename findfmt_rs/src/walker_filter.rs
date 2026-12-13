@@ -81,7 +81,8 @@ pub(crate) fn resolve_device_id(
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
-        let meta = if follow_symlinks || !is_symlink {
+        let _ = is_symlink;
+        let meta = if follow_symlinks {
             fs::metadata(path).ok()?
         } else {
             fs::symlink_metadata(path).ok()?
@@ -95,8 +96,9 @@ pub(crate) fn resolve_device_id(
         const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
         const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
 
+        let _ = is_symlink;
         let mut flags = FILE_FLAG_BACKUP_SEMANTICS;
-        if is_symlink && !follow_symlinks {
+        if !follow_symlinks {
             flags |= FILE_FLAG_OPEN_REPARSE_POINT;
         }
         let handle = fs::OpenOptions::new()
@@ -134,7 +136,8 @@ fn check_entry_device_and_stat(
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
-        let meta = if follow_symlinks || !is_symlink {
+        let _ = is_symlink;
+        let meta = if follow_symlinks {
             fs::metadata(entry_path).ok()
         } else {
             fs::symlink_metadata(entry_path).ok()

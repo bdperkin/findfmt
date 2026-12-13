@@ -269,3 +269,28 @@ fn walker_portable_prune_inspect_and_poll_resume() -> Result<(), Box<dyn std::er
     let _ = inspect_prune_dir(&mut search, &peer_hit_dir, &specs, 2, false, &mut ctx);
     Ok(())
 }
+
+#[test]
+fn walker_one_file_system_fails_closed_on_missing_device_id()
+-> Result<(), Box<dyn std::error::Error>> {
+    let guard = TestDirGuard::new("findfmt_rs_xdev_fail");
+    let tmp = guard.path.clone();
+    fs::create_dir_all(&tmp)?;
+    fs::write(tmp.join("inside.py"), b"x = 1\n")?;
+
+    let mut cfg = base_walk_cfg();
+    cfg.bounds.one_file_system = true;
+    let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
+    let mut walker = NativeWalker::new(cfg, reg, Vec::new());
+    let target = RootTarget {
+        resolved_root: Some(tmp.clone()),
+        prefix: None,
+        initial_error: None,
+        global_gitignore: GlobalIgnoreResolution::default(),
+    };
+    let mut events = Vec::new();
+    walker.start_root_with_device_resolver(target, &mut events, |_| None);
+    assert!(walker.active_root.is_none());
+    assert!(matches!(events.as_slice(), [WalkEvent::Error(_)]));
+    Ok(())
+}

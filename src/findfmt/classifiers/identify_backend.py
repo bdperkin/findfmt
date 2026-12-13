@@ -14,7 +14,6 @@ import identify.identify as identify_engine
 from findfmt.classifiers._inspection import (
     _check_executable,
     _read_initial_buffer,
-    extract_shebang,
     extract_shebang_from_buffer,
 )
 from findfmt.classifiers.protocol import (
@@ -65,9 +64,36 @@ def _identify_tags_from_buffer(
     return tags
 
 
+def _identify_tags_without_buffer(path: Path, *, is_executable: bool) -> set[str]:
+    """Extract ``identify`` tags via ``lstat`` and filename without opening ``path``."""
+    try:
+        lst = path.stat(follow_symlinks=False)
+    except OSError:
+        return set(identify_engine.tags_from_filename(path.name))
+
+    mode = lst.st_mode
+    if stat.S_ISDIR(mode):
+        return {identify_engine.DIRECTORY}
+
+    if stat.S_ISLNK(mode):
+        return {identify_engine.SYMLINK}
+
+    if stat.S_ISSOCK(mode):
+        return {identify_engine.SOCKET}
+
+    name_tags = set(identify_engine.tags_from_filename(path.name))
+    if stat.S_ISREG(mode) and (identify_engine.ENCODING_TAGS & name_tags):
+        name_tags.add(identify_engine.FILE)
+        name_tags.add(
+            identify_engine.EXECUTABLE if is_executable else identify_engine.NON_EXECUTABLE,
+        )
+
+    return name_tags
+
+
 def _identify_tags_with_shebang(  # noqa: PLR0913 - wide classification state signature
     path: Path,
-    str_path: str,
+    _str_path: str,
     *,
     exists: bool,
     is_regular_or_symlink: bool = True,
@@ -88,7 +114,7 @@ def _identify_tags_with_shebang(  # noqa: PLR0913 - wide classification state si
                 shebang_parts=shebang_parts,
             )
 
-        return set(identify_engine.tags_from_path(str_path))
+        return _identify_tags_without_buffer(path, is_executable=is_executable)
     except (ValueError, OSError):
         return set(identify_engine.tags_from_filename(path.name))
 
@@ -114,26 +140,22 @@ def identify_tags(  # noqa: PLR0913 - wide classification state signature
 
 
 def _shebang_info(
-    path: Path,
-    str_path: str,
+    _path: Path,
+    _str_path: str,
     *,
     is_file: bool,
     is_symlink: bool,
     buffer: bytes | None = None,
 ) -> tuple[str | None, set[str], tuple[str, ...]]:
-    """Extract shebang line, interpreter tags, and parsed interpreter tokens if applicable."""
-    if not (is_file and not is_symlink):
+    """Extract shebang line, interpreter tags, and parsed interpreter tokens from ``buffer``."""
+    if not (is_file and not is_symlink) or buffer is None:
         return None, set(), ()
 
-    shebang = extract_shebang_from_buffer(buffer) if buffer is not None else extract_shebang(path)
+    shebang = extract_shebang_from_buffer(buffer)
     if shebang is None:
         return None, set(), ()
 
-    parts = tuple(
-        identify_engine.parse_shebang(io.BytesIO(buffer))
-        if buffer is not None
-        else identify_engine.parse_shebang_from_file(str_path),
-    )
+    parts = tuple(identify_engine.parse_shebang(io.BytesIO(buffer)))
     tags = {tag for part in parts for tag in identify_engine.tags_from_interpreter(part)}
     return shebang, tags, parts
 
@@ -238,7 +260,11 @@ class InspectionState:
             if not (self.exists and self.is_file and self.follow_target):
                 self.header_complete = True
             else:
-                buf, opened_stat = _read_initial_buffer(self.path, max_bytes=limit)
+                buf, opened_stat = _read_initial_buffer(
+                    self.path,
+                    max_bytes=limit,
+                    follow_symlinks=self.follow_symlinks,
+                )
                 self.record_opened_header(buf, opened_stat, limit)
 
         return (self.buffer or b"")[:limit]

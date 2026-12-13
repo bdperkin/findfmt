@@ -16,7 +16,9 @@ from findfmt.ignore_sources import (
     PathSpecType,
     wrap_source_matcher,
 )
+from findfmt.traversal._bounded_read import MAX_IGNORE_FILE_BYTES, read_regular_file_bounded
 from findfmt.traversal._dockerignore import load_dockerignore_file
+from findfmt.traversal._gitignore_nfa import LinearGitignoreSpec
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -46,25 +48,37 @@ def _trim_gitignore_line(raw_line: str) -> str:
     return line
 
 
+_LINEAR_GITIGNORE_DIALECTS: frozenset[str] = frozenset(
+    {IgnoreDialect.GITIGNORE.value, "gitwildmatch"},
+)
+
+
 def load_spec_file(
     spec_file: Path,
     *,
     dialect: str = IgnoreDialect.GITIGNORE.value,
 ) -> PathSpecType | None:
-    """Load and compile pathspec patterns from a specification file using ``dialect``."""
+    """Load and compile bounded regular-file ignore patterns using ``dialect``."""
     try:
-        if not spec_file.is_file():
+        raw_bytes = read_regular_file_bounded(spec_file, max_bytes=MAX_IGNORE_FILE_BYTES)
+        if raw_bytes is None:
             return None
 
+        text = raw_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n").decode("utf-8", errors="replace")
         use_gitignore_trim = dialect == IgnoreDialect.GITIGNORE.value
-        with spec_file.open("r", encoding="utf-8", errors="replace") as f:
-            lines: list[str] = []
-            for raw_line in f:
-                line = _trim_gitignore_line(raw_line) if use_gitignore_trim else raw_line.rstrip("\r\n")
-                if line.strip() and not line.startswith("#"):
-                    lines.append(line)
+        lines: list[str] = []
+        for raw_line in text.split("\n"):
+            line = _trim_gitignore_line(raw_line) if use_gitignore_trim else raw_line
+            if line.strip() and not line.startswith("#"):
+                lines.append(line)
 
-            return pathspec.PathSpec.from_lines(dialect, lines) if lines else None
+        if not lines:
+            return None
+
+        if dialect in _LINEAR_GITIGNORE_DIALECTS:
+            return LinearGitignoreSpec.from_gitignore_lines(lines)
+
+        return pathspec.PathSpec.from_lines(dialect, lines)
     except (OSError, ValueError, KeyError, re.error):
         return None
 

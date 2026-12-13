@@ -18,6 +18,12 @@ pub const MIMETYPE_DETECTOR_HEADER_BYTES: usize = 3072;
 /// Maximum prefix bytes inspected for libmagic-style binary vs. text detection.
 pub const TEXT_CHECK_BYTES: usize = 1024;
 
+/// Maximum bytes read for ignore specification files (`.gitignore`, `.dockerignore`, `package.json`).
+pub const MAX_IGNORE_FILE_BYTES: usize = 4 * 1024 * 1024;
+
+/// Maximum bytes read for `.git` `gitdir:` pointer and linked-worktree `commondir` files.
+pub const MAX_GIT_POINTER_BYTES: usize = 64 * 1024;
+
 /// Result of opening a candidate file and inspecting its file-descriptor metadata.
 #[derive(Debug)]
 pub struct HeaderInspection {
@@ -34,7 +40,16 @@ pub struct HeaderInspection {
 /// or `None` when opening or stating `path` fails.
 #[must_use]
 pub fn open_regular_nonblocking(path: &Path) -> Option<(Option<File>, Metadata)> {
-    open_regular_with_hook(path, || {})
+    open_regular_with_hook_opt(path, true, || {})
+}
+
+/// Open `path` without blocking on FIFOs/pipes, applying `O_NOFOLLOW` on Unix when `!follow_symlinks`.
+#[must_use]
+pub(crate) fn open_regular_nonblocking_opt(
+    path: &Path,
+    follow_symlinks: bool,
+) -> Option<(Option<File>, Metadata)> {
+    open_regular_with_hook_opt(path, follow_symlinks, || {})
 }
 
 pub(crate) fn inspect_regular_handle(file: File) -> Option<(Option<File>, Metadata)> {
@@ -43,8 +58,9 @@ pub(crate) fn inspect_regular_handle(file: File) -> Option<(Option<File>, Metada
     Some((regular_file, meta))
 }
 
-pub(crate) fn open_regular_with_hook<F>(
+pub(crate) fn open_regular_with_hook_opt<F>(
     path: &Path,
+    follow_symlinks: bool,
     before_open: F,
 ) -> Option<(Option<File>, Metadata)>
 where
@@ -55,16 +71,25 @@ where
     {
         use std::os::unix::fs::OpenOptionsExt;
 
+        let flags = if follow_symlinks {
+            libc::O_NONBLOCK
+        } else {
+            libc::O_NONBLOCK | libc::O_NOFOLLOW
+        };
         let file = OpenOptions::new()
             .read(true)
-            .custom_flags(libc::O_NONBLOCK)
+            .custom_flags(flags)
             .open(path)
             .ok()?;
         inspect_regular_handle(file)
     }
     #[cfg(not(unix))]
     {
-        let target_meta = fs::metadata(path).ok()?;
+        let target_meta = if follow_symlinks {
+            fs::metadata(path).ok()?
+        } else {
+            fs::symlink_metadata(path).ok()?
+        };
         if !target_meta.file_type().is_file() {
             return Some((None, target_meta));
         }
@@ -80,7 +105,45 @@ where
 /// FIFO/named-pipe swap hangs (#363, #583).
 #[must_use]
 pub fn read_header_nonblocking(path: &Path, max_bytes: usize) -> Option<HeaderInspection> {
-    read_header_with_hook(path, max_bytes, || {})
+    read_header_with_hook_opt(path, max_bytes, true, || {})
+}
+
+/// Read up to `max_bytes` from `path` honoring `follow_symlinks` (`O_NOFOLLOW` when `false`).
+#[must_use]
+pub(crate) fn read_header_nonblocking_opt(
+    path: &Path,
+    max_bytes: usize,
+    follow_symlinks: bool,
+) -> Option<HeaderInspection> {
+    read_header_with_hook_opt(path, max_bytes, follow_symlinks, || {})
+}
+
+/// Read an entire regular file non-blocking up to `max_bytes`, returning `None` if non-regular or larger.
+#[must_use]
+pub(crate) fn read_regular_file_bounded(path: &Path, max_bytes: usize) -> Option<Vec<u8>> {
+    let (maybe_file, meta) = open_regular_nonblocking_opt(path, true)?;
+    let mut file = maybe_file?;
+    if meta.len() > u64::try_from(max_bytes).unwrap_or(u64::MAX) {
+        return None;
+    }
+    let buf = read_bounded_chunked(&mut file, max_bytes.saturating_add(1))?;
+    (buf.len() <= max_bytes).then_some(buf)
+}
+
+pub(crate) fn read_bounded_chunked<R: Read>(reader: &mut R, max_bytes: usize) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut chunk = [0_u8; 8192];
+    while out.len() < max_bytes {
+        let want = (max_bytes - out.len()).min(chunk.len());
+        match reader.read(&mut chunk[..want]) {
+            Ok(0) => break,
+            Ok(n) => out.extend_from_slice(&chunk[..n]),
+            Err(err) if err.kind() == io::ErrorKind::Interrupted => {}
+            Err(err) if err.kind() == io::ErrorKind::WouldBlock => break,
+            Err(_) => return None,
+        }
+    }
+    Some(out)
 }
 
 /// Internal testable variant allowing a pre-open hook to simulate TOCTOU swaps.
@@ -92,7 +155,19 @@ pub fn read_header_with_hook<F>(
 where
     F: FnOnce(),
 {
-    let (maybe_file, meta) = open_regular_with_hook(path, before_open)?;
+    read_header_with_hook_opt(path, max_bytes, true, before_open)
+}
+
+fn read_header_with_hook_opt<F>(
+    path: &Path,
+    max_bytes: usize,
+    follow_symlinks: bool,
+    before_open: F,
+) -> Option<HeaderInspection>
+where
+    F: FnOnce(),
+{
+    let (maybe_file, meta) = open_regular_with_hook_opt(path, follow_symlinks, before_open)?;
     let buffer = match maybe_file {
         Some(mut file) => read_bounded_sized(&mut file, meta.len(), max_bytes)?,
         None => Vec::new(),

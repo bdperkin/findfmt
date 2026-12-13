@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from findfmt.ignore_sources import DOCKERIGNORE_SOURCE
+from findfmt.traversal._bounded_read import MAX_IGNORE_FILE_BYTES, read_regular_file_bounded
 from findfmt.traversal._glob_rules import (
     GlobRule,
     clean_posix_pattern,
@@ -104,12 +105,13 @@ def load_dockerignore_file(
     *,
     source_name: str = DOCKERIGNORE_SOURCE.name,
 ) -> DockerignoreMatcher | None:
-    """Load and compile a ``.dockerignore`` file into a ``DockerignoreMatcher``."""
-    try:
-        if not spec_file.is_file():
-            return None
-
-        with spec_file.open("r", encoding="utf-8", errors="replace") as f:
-            return compile_dockerignore_lines(f, source_name=source_name)
-    except OSError:
+    """Load and compile a bounded regular ``.dockerignore`` file into a ``DockerignoreMatcher``."""
+    raw_bytes = read_regular_file_bounded(spec_file, max_bytes=MAX_IGNORE_FILE_BYTES)
+    if raw_bytes is None:
         return None
+
+    normalized = raw_bytes.replace(b"\r\n", b"\n").replace(b"\r", b"\n").decode("utf-8", errors="replace")
+    return compile_dockerignore_lines(
+        normalized.split("\n"),
+        source_name=source_name,
+    )

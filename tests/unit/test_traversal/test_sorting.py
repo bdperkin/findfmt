@@ -79,7 +79,7 @@ def test_version_sort_unicode_superscript_digits(tmp_path: Path) -> None:
     chunk_sup2 = _SortChunk("²")
     assert not chunk_sup2.is_digit
     assert chunk_sup2.val_str == "²"
-    assert chunk_sup2.val_int == 0
+    assert chunk_sup2.val_len == 0
 
     chunk_sup3 = _SortChunk("³")
     assert not chunk_sup3.is_digit

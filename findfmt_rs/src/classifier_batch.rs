@@ -11,7 +11,7 @@ use crate::classifier_stages::{
     ChainEvalCtx, StageOutcome, apply_magika_scan, evaluate_stages_until_match,
     is_eligible_for_magika_scan,
 };
-use crate::magika_backend::scan_magika_paths_batch;
+use crate::magika_backend::scan_magika_paths_batch_opt;
 use crate::tags::{FilterCriteria, TagRegistry};
 
 type ItemBatchSlot = (
@@ -32,7 +32,7 @@ pub(crate) fn classify_batch_at_magika_stage(
 
     let mut slots: Vec<ItemBatchSlot> = Vec::with_capacity(inputs.len());
     let mut eligible_indices: Vec<usize> = Vec::new();
-    let mut batch_paths: Vec<&Path> = Vec::new();
+    let mut batch_paths: Vec<(&Path, bool)> = Vec::new();
 
     for (idx, input) in inputs.iter().enumerate() {
         let mut state = ChainEntryState::from_input(input, ctx.pathext_upper);
@@ -41,13 +41,13 @@ pub(crate) fn classify_batch_at_magika_stage(
             evaluate_stages_until_match(prefix_stages, input, &mut state, &cached_py_mime, ctx);
         if matched.is_none() && is_eligible_for_magika_scan(input, &state) {
             eligible_indices.push(idx);
-            batch_paths.push(&input.path);
+            batch_paths.push((&input.path, input.follow_symlinks));
         }
         slots.push((state, cached_py_mime, matched));
     }
 
     if !batch_paths.is_empty() {
-        let scans = scan_magika_paths_batch(&batch_paths);
+        let scans = scan_magika_paths_batch_opt(&batch_paths);
         for (item_idx, scan) in eligible_indices.into_iter().zip(scans) {
             let slot = &mut slots[item_idx];
             slot.2 = apply_magika_scan(&inputs[item_idx], &mut slot.0, ctx.pathext_upper, scan);

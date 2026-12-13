@@ -37,7 +37,7 @@ def test_load_gitignore_spec_missing(tmp_path: Path):
 
 def test_load_gitignore_spec_os_error(tmp_path: Path):
     (tmp_path / ".gitignore").write_text("*.tmp", encoding="utf-8")
-    with patch.object(Path, "open", side_effect=OSError("Read error")):
+    with patch("os.open", side_effect=OSError("Read error")):
         assert load_gitignore_spec(tmp_path) is None
 
 
@@ -72,7 +72,7 @@ def test_load_git_exclude_spec_os_error(tmp_path: Path):
     git_dir = tmp_path / ".git" / "info"
     git_dir.mkdir(parents=True)
     (git_dir / "exclude").write_text("*.custom", encoding="utf-8")
-    with patch.object(Path, "open", side_effect=OSError("Error")):
+    with patch("os.open", side_effect=OSError("Error")):
         assert load_git_exclude_spec(tmp_path) is None
 
 

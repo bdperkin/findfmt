@@ -72,6 +72,7 @@ fn classify_portable_pathext_batch_vanished_and_swapped_stat()
         read_regular_header_bounded(
             &dir.join("vanished"),
             MAX_HEADER_BYTES,
+            false,
             &mut is_file,
             &mut sz,
             &mut raw_st,

@@ -22,6 +22,7 @@ use crate::walker_types::{
 
 fn scan_sorted_for_prune(
     directory: &Path,
+    file_limit: Option<usize>,
     events: &mut Vec<WalkEvent>,
 ) -> Option<Vec<ScannedEntry>> {
     let rd = match fs::read_dir(directory) {
@@ -39,7 +40,7 @@ fn scan_sorted_for_prune(
             cached_stat: None,
         })
     });
-    let mut entries = collect_scanned_entries(directory, mapped, None, events)?;
+    let mut entries = collect_scanned_entries(directory, mapped, file_limit, events)?;
     entries.sort_by(|a, b| cmp_surrogateescape_osstr(&a.file_name, &b.file_name));
     Some(entries)
 }
@@ -163,7 +164,8 @@ pub(crate) fn inspect_prune_dir(
         return hit;
     }
 
-    let Some(entries) = scan_sorted_for_prune(directory, ctx.events) else {
+    let Some(entries) = scan_sorted_for_prune(directory, ctx.config.bounds.file_limit, ctx.events)
+    else {
         if let Some(parent) = search.frames.last_mut() {
             parent.had_incomplete_child = true;
         }

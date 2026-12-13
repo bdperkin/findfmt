@@ -1,6 +1,5 @@
 //! Root-only `.dockerignore` parser and `moby/patternmatcher` evaluator (`#446`, `#843`).
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::dockerignore_nfa::{
@@ -8,6 +7,7 @@ use crate::dockerignore_nfa::{
 };
 use crate::gitignore::split_universal_lines;
 use crate::glob_u32::path_to_u32_segments;
+use crate::header::{MAX_IGNORE_FILE_BYTES, read_regular_file_bounded};
 use crate::shebang::py_strip;
 
 #[derive(Clone, Debug)]
@@ -140,10 +140,7 @@ impl DockerignoreMatcher {
     /// Load and compile a `.dockerignore` file from disk, returning `None` if absent or empty.
     #[must_use]
     pub fn from_spec_file(base_dir: &Path, spec_file: &Path) -> Option<Self> {
-        if !spec_file.is_file() {
-            return None;
-        }
-        let raw_bytes = fs::read(spec_file).ok()?;
+        let raw_bytes = read_regular_file_bounded(spec_file, MAX_IGNORE_FILE_BYTES)?;
         Self::from_bytes_lossy(base_dir, &raw_bytes)
     }
 

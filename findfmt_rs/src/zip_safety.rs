@@ -12,7 +12,7 @@ const EOCD64_LOCATOR_SIGNATURE: &[u8] = b"PK\x06\x07";
 const EOCD_MIN_SIZE: usize = 22;
 const EOCD_MAX_SIZE: usize = EOCD_MIN_SIZE + (u16::MAX as usize);
 const EOCD64_LOCATOR_SIZE: u64 = 20;
-const ENTRY_LIMIT: usize = 1024;
+const ENTRY_LIMIT: usize = 4096;
 const MAX_SAFE_MIMETYPE_BYTES: u32 = 4096;
 
 /// Precheck disposition before delegating a `Read + Seek` stream to `file_format::FileFormat`.
@@ -91,6 +91,7 @@ fn inspect_zip_central_dir<R: Read + Seek>(reader: &mut R, stream_len: u64) -> O
     let mut cdfh = [0_u8; 46];
     for _ in 0..count {
         reader.read_exact(&mut cdfh).ok()?;
+        let compression_method = u16::from_le_bytes([cdfh[10], cdfh[11]]);
         let comp = u32::from_le_bytes([cdfh[20], cdfh[21], cdfh[22], cdfh[23]]);
         let uncomp = u32::from_le_bytes([cdfh[24], cdfh[25], cdfh[26], cdfh[27]]);
         let name_len = u16::from_le_bytes([cdfh[28], cdfh[29]]);
@@ -98,20 +99,23 @@ fn inspect_zip_central_dir<R: Read + Seek>(reader: &mut R, stream_len: u64) -> O
         let comment_len = u16::from_le_bytes([cdfh[32], cdfh[33]]);
         let local_off = u32::from_le_bytes([cdfh[42], cdfh[43], cdfh[44], cdfh[45]]);
 
-        if name_len == 8 && comp == uncomp {
+        if name_len == 8 && (compression_method == 0 || comp == uncomp) {
             let mut name = [0_u8; 8];
             reader.read_exact(&mut name).ok()?;
             if &name == b"mimetype" {
+                let declared_len = comp.max(uncomp);
                 let needed = u64::from(local_off)
                     .saturating_add(38)
-                    .saturating_add(u64::from(comp));
-                return Some(if needed > stream_len {
-                    ZipPrecheck::CorruptMimetype
-                } else if comp > MAX_SAFE_MIMETYPE_BYTES {
-                    ZipPrecheck::OversizedGenericZip
-                } else {
-                    ZipPrecheck::Proceed
-                });
+                    .saturating_add(u64::from(declared_len));
+                if needed > stream_len {
+                    return Some(ZipPrecheck::CorruptMimetype);
+                }
+                if declared_len > MAX_SAFE_MIMETYPE_BYTES {
+                    return Some(ZipPrecheck::OversizedGenericZip);
+                }
+                if comp == uncomp {
+                    return Some(ZipPrecheck::Proceed);
+                }
             }
             reader
                 .seek(SeekFrom::Current(
@@ -288,6 +292,39 @@ pub(crate) mod tests {
         // 4. ZIP64 locator with oversized `mimetype` entry is also rejected without OOM
         let zip64_bomb = build_zip64_corrupt_mimetype();
         assert_eq!(classify_file_format_buffer(&zip64_bomb), None);
+
+        // 5. Stored compression_method == 0 with mismatched comp != uncomp is also caught (#925)
+        let mut stored_mismatch = build_stored_zip(&[("mimetype", b"application/epub+zip")]);
+        let mm_pos = stored_mismatch
+            .windows(8)
+            .rposition(|w| w == b"mimetype")
+            .ok_or("central dir mimetype mismatch")?;
+        stored_mismatch[mm_pos - 22..mm_pos - 18].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(classify_file_format_buffer(&stored_mismatch), None);
+
+        // 6. Small mismatched `mimetype` followed by oversized equal-size `mimetype` is rejected
+        let mut two_mimes =
+            build_stored_zip(&[("mimetype", b"ab"), ("mimetype", b"application/epub+zip")]);
+        let cd_start = two_mimes
+            .windows(4)
+            .position(|w| w == b"PK\x01\x02")
+            .ok_or("cd start")?;
+        let first_cd_pos = two_mimes[cd_start..]
+            .windows(8)
+            .position(|w| w == b"mimetype")
+            .map(|p| p + cd_start)
+            .ok_or("first cd mimetype")?;
+        // Make first CD entry small mismatch (comp=1, uncomp=2)
+        two_mimes[first_cd_pos - 26..first_cd_pos - 22].copy_from_slice(&1_u32.to_le_bytes());
+        two_mimes[first_cd_pos - 22..first_cd_pos - 18].copy_from_slice(&2_u32.to_le_bytes());
+        // Make second CD entry oversized equal-size (comp=u32::MAX, uncomp=u32::MAX)
+        let second_cd_pos = two_mimes
+            .windows(8)
+            .rposition(|w| w == b"mimetype")
+            .ok_or("second cd mimetype")?;
+        two_mimes[second_cd_pos - 26..second_cd_pos - 22].copy_from_slice(&u32::MAX.to_le_bytes());
+        two_mimes[second_cd_pos - 22..second_cd_pos - 18].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(classify_file_format_buffer(&two_mimes), None);
 
         let _ = fs::remove_dir_all(&dir);
         Ok(())

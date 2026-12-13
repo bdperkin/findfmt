@@ -1,8 +1,4 @@
-//! Optional `magika` AI-powered text and code content detection backend (#814).
-//!
-//! Gated behind the non-default `classifier-magika` Cargo feature to keep default `PyPI` wheel
-//! sizes compact while providing pure-Rust `tract` CPU inference, pooled `Session` reuse across
-//! worker threads, `O_NONBLOCK` + `fstat` regular-file safety, and batched feature evaluation.
+//! Optional `magika` AI-powered text/code content backend (#814, `classifier-magika` feature).
 
 use std::collections::BTreeSet;
 use std::fs::Metadata;
@@ -147,7 +143,7 @@ mod imp {
         None
     }
 
-    pub(super) fn scan_paths_batch(paths: &[&Path]) -> Vec<MagikaPathScan> {
+    pub(super) fn scan_paths_batch(paths: &[(&Path, bool)]) -> Vec<MagikaPathScan> {
         paths.iter().map(|_| MagikaPathScan::Unmatched).collect()
     }
 }
@@ -158,7 +154,7 @@ mod imp {
     use std::sync::{Mutex, OnceLock};
 
     use super::{MagikaMatch, MagikaPathScan, build_magika_match};
-    use crate::header::open_regular_nonblocking;
+    use crate::header::open_regular_nonblocking_opt;
 
     struct MagikaEngine {
         runtime: magika::Runtime,
@@ -252,7 +248,7 @@ mod imp {
         })
     }
 
-    pub(super) fn scan_paths_batch(paths: &[&Path]) -> Vec<MagikaPathScan> {
+    pub(super) fn scan_paths_batch(paths: &[(&Path, bool)]) -> Vec<MagikaPathScan> {
         if paths.is_empty() {
             return Vec::new();
         }
@@ -262,8 +258,9 @@ mod imp {
             let mut pending_indices: Vec<usize> = Vec::new();
             let mut pending_features: Vec<magika::Features> = Vec::new();
 
-            for (idx, path) in paths.iter().enumerate() {
-                let Some((maybe_file, meta)) = open_regular_nonblocking(path) else {
+            for (idx, &(path, follow_symlinks)) in paths.iter().enumerate() {
+                let Some((maybe_file, meta)) = open_regular_nonblocking_opt(path, follow_symlinks)
+                else {
                     continue;
                 };
                 let Some(file) = maybe_file else {
@@ -294,27 +291,32 @@ mod imp {
 }
 
 /// Classify an in-memory byte slice via `magika`, returning [`MagikaMatch`] (#814).
-///
-/// Returns `None` when `classifier-magika` is disabled, `buffer` is empty, or detection
-/// resolves only to generic/low-confidence `txt`, `unknown`, or `empty`.
 #[must_use]
 pub fn classify_magika_buffer(buffer: &[u8]) -> Option<MagikaMatch> {
     imp::classify_buffer(buffer)
 }
 
 /// Scan a slice of filesystem paths via `magika` in a single batched inference pass (#814).
-///
-/// Preserves `O_NONBLOCK` + `fstat` regular-file verification for every path before sampling
-/// prefix/suffix content windows, never blocking on FIFOs, sockets, or devices.
 #[must_use]
 pub fn scan_magika_paths_batch(paths: &[&Path]) -> Vec<MagikaPathScan> {
+    let pairs: Vec<(&Path, bool)> = paths.iter().map(|&p| (p, true)).collect();
+    imp::scan_paths_batch(&pairs)
+}
+
+/// Scan `(path, follow_symlinks)` pairs via `magika` honoring per-entry `O_NOFOLLOW` (#925).
+#[must_use]
+pub(crate) fn scan_magika_paths_batch_opt(paths: &[(&Path, bool)]) -> Vec<MagikaPathScan> {
     imp::scan_paths_batch(paths)
 }
 
 /// Scan a single filesystem path via `magika` with `O_NONBLOCK` + `fstat` regular-file reporting.
 #[must_use]
 pub fn scan_magika_path(path: &Path) -> MagikaPathScan {
-    imp::scan_paths_batch(std::slice::from_ref(&path))
+    scan_magika_path_opt(path, true)
+}
+
+pub(crate) fn scan_magika_path_opt(path: &Path, follow_symlinks: bool) -> MagikaPathScan {
+    imp::scan_paths_batch(&[(path, follow_symlinks)])
         .into_iter()
         .next()
         .unwrap_or(MagikaPathScan::Unmatched)

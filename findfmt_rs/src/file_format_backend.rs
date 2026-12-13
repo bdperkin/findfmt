@@ -52,6 +52,7 @@ mod imp {
     pub(super) const fn scan_path_with_header(
         _path: &Path,
         _header_limit: usize,
+        _follow_symlinks: bool,
     ) -> (FileFormatPathScan, Option<Vec<u8>>) {
         (FileFormatPathScan::Unmatched, None)
     }
@@ -65,7 +66,7 @@ mod imp {
     use file_format::FileFormat;
 
     use super::FileFormatPathScan;
-    use crate::header::{open_regular_nonblocking, read_bounded_sized};
+    use crate::header::{open_regular_nonblocking_opt, read_bounded_sized};
     use crate::zip_safety::{ZipPrecheck, precheck_zip_mimetype};
 
     fn map_detected_format(fmt: FileFormat) -> Option<(String, String)> {
@@ -102,14 +103,15 @@ mod imp {
     }
 
     pub(super) fn scan_path(path: &Path) -> FileFormatPathScan {
-        scan_path_with_header(path, 0).0
+        scan_path_with_header(path, 0, true).0
     }
 
     pub(super) fn scan_path_with_header(
         path: &Path,
         header_limit: usize,
+        follow_symlinks: bool,
     ) -> (FileFormatPathScan, Option<Vec<u8>>) {
-        let Some((maybe_file, meta)) = open_regular_nonblocking(path) else {
+        let Some((maybe_file, meta)) = open_regular_nonblocking_opt(path, follow_symlinks) else {
             return (FileFormatPathScan::Unmatched, None);
         };
         let Some(mut file) = maybe_file else {
@@ -160,8 +162,9 @@ pub fn scan_file_format_path(path: &Path) -> FileFormatPathScan {
 pub(crate) fn scan_file_format_path_with_header(
     path: &Path,
     header_limit: usize,
+    follow_symlinks: bool,
 ) -> (FileFormatPathScan, Option<Vec<u8>>) {
-    imp::scan_path_with_header(path, header_limit)
+    imp::scan_path_with_header(path, header_limit, follow_symlinks)
 }
 
 #[cfg(test)]

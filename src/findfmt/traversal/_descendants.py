@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import stat
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
@@ -13,6 +14,7 @@ from findfmt.traversal._pruning import (
     _scan_sorted_entries,
     check_depth_limit,
     is_candidate_file_entry,
+    is_valid_descent_dir,
     should_skip_dir,
 )
 from findfmt.traversal.filters import matches_filter
@@ -177,13 +179,33 @@ def _push_prune_frame_or_finalize(
     )
 
 
+def _resolve_prune_dir_key(
+    directory: Path,
+    *,
+    follow_symlinks: bool,
+) -> tuple[tuple[int, int] | None, bool]:
+    """Return ``(dir_key, is_incomplete)`` for a prune target, rejecting TOCTOU symlink swaps."""
+    try:
+        st = directory.stat(follow_symlinks=follow_symlinks)
+    except (OSError, RuntimeError):
+        return None, True
+
+    if not follow_symlinks and (stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode)):
+        return None, False
+
+    return (st.st_dev, st.st_ino), False
+
+
 def _step_prune_directory(target: PruneStepTarget, state: DescendantSearchState) -> bool:
     """Inspect a single directory for matching files or push its subdirs onto stack."""
-    try:
-        st = target.directory.stat()
-        dir_key = (st.st_dev, st.st_ino)
-    except (OSError, RuntimeError):
-        _mark_parent_incomplete(state)
+    dir_key, stat_failed = _resolve_prune_dir_key(
+        target.directory,
+        follow_symlinks=state.config.follow_symlinks,
+    )
+    if dir_key is None:
+        if stat_failed:
+            _mark_parent_incomplete(state)
+
         return False
 
     if dir_key in state.active_visited:
@@ -198,6 +220,7 @@ def _step_prune_directory(target: PruneStepTarget, state: DescendantSearchState)
         target.directory,
         state.active_memo,
         memo_key,
+        file_limit=state.config.file_limit,
         on_error=state.on_error,
     )
     if entries is None:
@@ -223,6 +246,9 @@ def _step_prune_subdir(top: _PruneFrame, state: DescendantSearchState) -> bool:
     """Advance top prune frame by one subdirectory and return True on immediate match."""
     subdir = top.subdirs[top.idx]
     top.idx += 1
+    if not is_valid_descent_dir(subdir, follow_symlinks=state.config.follow_symlinks):
+        return False
+
     active_sources = state.active_sources
     child_specs = load_child_specs(subdir, top.specs, sources=active_sources) if active_sources else top.specs
     child_inherit = bool(

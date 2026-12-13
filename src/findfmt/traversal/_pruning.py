@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import stat
 from typing import TYPE_CHECKING, Any, TypedDict
 
 from findfmt._native_hooks import ACTIVE_RUST_BATCH_HOOKS
@@ -172,17 +173,36 @@ def _can_skip_candidate_file(  # noqa: PLR0913 - wide CLI/config signature
     return _can_skip_entry_by_tags(entry, config, filename=path.name)
 
 
+def is_valid_descent_dir(directory: Path, *, follow_symlinks: bool) -> bool:
+    """Revalidate a queued directory path before opening or loading child ignore files."""
+    if follow_symlinks:
+        return True
+
+    try:
+        st = directory.stat(follow_symlinks=False)
+    except OSError:
+        return True
+
+    return not stat.S_ISLNK(st.st_mode) and stat.S_ISDIR(st.st_mode)
+
+
 def _scan_sorted_entries(
     directory: Path,
     memo: MutableMapping[Any, bool],
     memo_key: tuple[int, int] | tuple[int, int, Path],
     *,
+    file_limit: int | None = None,
     on_error: Callable[[OSError], None] | None = None,
 ) -> list[os.DirEntry[str]] | None:
-    """Scan directory entries safely, closing handle and tracking memo on error."""
+    """Scan directory entries safely, enforcing ``file_limit`` and tracking memo on error."""
     try:
+        entries: list[os.DirEntry[str]] = []
         with os.scandir(directory) as scan_it:
-            return sorted(scan_it, key=lambda e: e.name)
+            for entry in scan_it:
+                entries.append(entry)
+                if file_limit is not None and len(entries) > file_limit:
+                    memo[memo_key] = False
+                    return None
     except (OSError, RuntimeError) as err:
         memo[memo_key] = False
         if isinstance(err, OSError) and on_error is not None:
@@ -192,3 +212,6 @@ def _scan_sorted_entries(
             on_error(err)
 
         return None
+    else:
+        entries.sort(key=lambda e: e.name)
+        return entries

@@ -203,5 +203,21 @@ fn hierarchy_loader_rejects_cycles_and_non_regular_entries()
     fs::remove_file(nonreg_alias.join("aliases"))?;
     fs::create_dir_all(nonreg_alias.join("aliases"))?;
     assert!(load_hierarchy_from_dirs(&[nonreg_alias]).is_none());
+
+    // Deep linear 5000-node subclass chain verifies iterative DFS never overflows stack (#925)
+    let deep_chain = dir.join("deep_chain");
+    fs::create_dir_all(&deep_chain)?;
+    write_synthetic_mime_db(&deep_chain)?;
+    let mut sub_lines = String::new();
+    for i in 0..5000_usize {
+        use std::fmt::Write;
+        let _ = writeln!(
+            sub_lines,
+            "application/x-depth-{i} application/x-depth-{}",
+            i + 1
+        );
+    }
+    fs::write(deep_chain.join("subclasses"), sub_lines)?;
+    assert!(load_hierarchy_from_dirs(&[deep_chain]).is_some());
     Ok(())
 }
