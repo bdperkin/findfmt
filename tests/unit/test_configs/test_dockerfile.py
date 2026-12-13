@@ -252,3 +252,22 @@ def test_container_install_script_skips_pure_wheel_and_builds_sdist_or_source(tm
     assert proc3.returncode == 1
     assert "mismatched findfmt wheel versions" in proc3.stderr
     assert not work_dir3.exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX container helper script")
+def test_container_install_script_defaults_work_dir_via_mktemp(tmp_path: Path) -> None:
+    """When FINDFMT_CONTAINER_WORK_DIR is unset, mktemp -d creates and cleans a private dir (#926)."""
+    src_dir, _, log_file, env = _setup_mock_builder_env(tmp_path)
+    tmp_root = tmp_path / "tmpdir"
+    tmp_root.mkdir()
+    env.pop("FINDFMT_CONTAINER_WORK_DIR", None)
+    env["TMPDIR"] = str(tmp_root)
+    (src_dir / "dist" / "findfmt-1.4.3-cp311-abi3-linux_x86_64.whl").write_text("native", encoding="utf-8")
+
+    proc = subprocess.run(["sh", str(INSTALL_SCRIPT)], env=env, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    assert list(tmp_root.iterdir()) == [], "mktemp work directory must be removed on exit"
+
+    calls = log_file.read_text(encoding="utf-8")
+    assert "/tmp/findfmt-wheel-work/" not in calls
+    assert f"{tmp_root}/findfmt-wheel-work." in calls

@@ -2,7 +2,7 @@
 build-backend = "hatchling.build"
 requires = [
   "hatch-maturin-build>=0.1.1",
-  "hatch-vcs",
+  "hatch-vcs>=0.5",
   "hatchling>=1.27",
   "maturin>=1.14",
   "trove-classifiers>=2025.5.8.13",
@@ -109,7 +109,7 @@ docs = [
 ]
 build = [
   "hatch-maturin-build>=0.1.1",
-  "hatch-vcs",
+  "hatch-vcs>=0.5",
   "hatchling>=1.27",
   "maturin>=1.14",
   "trove-classifiers>=2025.5.8.13",
@@ -214,7 +214,9 @@ lint.per-file-ignores."tests/**/*" = [
   "S",
   "TC",
 ]
-lint.per-file-ignores."tools/**/*" = [ "INP001", "S", "T201" ]
+lint.per-file-ignores."tools/**/*" = [ "INP001", "S603", "S607", "T201" ]
+lint.per-file-ignores."tools/benchmark_topologies.py" = [ "S311" ]
+lint.per-file-ignores."tools/verify_release_version.py" = [ "S101" ]
 lint.pydocstyle.convention = "google"
 
 [tool.pylint]

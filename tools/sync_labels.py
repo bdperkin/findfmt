@@ -30,6 +30,14 @@ class InvalidSchemaError(LabelSyncError):
         super().__init__("Invalid labels.yml schema: Expected a list of label definitions.")
 
 
+class InvalidLabelNameError(LabelSyncError):
+    """Raised when a label name starts with a leading hyphen."""
+
+    def __init__(self, name: str) -> None:
+        """Initialize error with offending label name."""
+        super().__init__(f"Invalid label name {name!r}: label names must not start with '-'.")
+
+
 def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
     """Synchronize labels defined in labels_file to current GitHub repository.
 
@@ -56,8 +64,12 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
         if not name:
             continue
 
+        name_str = str(name)
+        if name_str.startswith("-"):
+            raise InvalidLabelNameError(name_str)
+
         if dry_run:
-            sys.stdout.write(f"[DRY-RUN] Would create/update label: {name} ({color})\n")
+            sys.stdout.write(f"[DRY-RUN] Would create/update label: {name_str} ({color})\n")
             continue
 
         # Use gh label create with --force to create or update existing label
@@ -65,7 +77,7 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
             "gh",
             "label",
             "create",
-            name,
+            name_str,
             "--color",
             color,
             "--description",
@@ -74,9 +86,9 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
         ]
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if proc.returncode == 0:
-            sys.stdout.write(f"[✓] Synced label: {name}\n")
+            sys.stdout.write(f"[✓] Synced label: {name_str}\n")
         else:
-            sys.stderr.write(f"[-] Failed to sync label {name}: {proc.stderr.strip()}\n")
+            sys.stderr.write(f"[-] Failed to sync label {name_str}: {proc.stderr.strip()}\n")
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:

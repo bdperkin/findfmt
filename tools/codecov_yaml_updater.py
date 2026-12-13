@@ -49,7 +49,7 @@ def _check_no_duplicate_keys(node: yaml.Node | None, visited: set[int]) -> None:
 
 def safe_load_unique(raw_text: str) -> dict[str, Any] | list[Any] | str | float | bool | None:
     """Parse YAML safely while rejecting duplicate mapping keys."""
-    _check_no_duplicate_keys(yaml.compose(raw_text), set())
+    _check_no_duplicate_keys(yaml.compose(raw_text, Loader=yaml.SafeLoader), set())
     return yaml.safe_load(raw_text)
 
 
@@ -209,7 +209,7 @@ def update_individual_components_yaml(
 ) -> str:
     """Surgically replace or insert `component_management.individual_components` while preserving siblings."""
     lines = raw_text.splitlines()
-    root_node = yaml.compose(raw_text)
+    root_node = yaml.compose(raw_text, Loader=yaml.SafeLoader)
     if not isinstance(root_node, MappingNode) or root_node.flow_style:
         return _render_flow_root_fallback(parsed_root, components)
 
