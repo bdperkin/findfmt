@@ -6,7 +6,6 @@ import contextlib
 import io
 import os
 import shlex
-import shutil
 import subprocess
 import sys
 from typing import TYPE_CHECKING
@@ -16,6 +15,7 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override
 
+from findfmt.utils._safe_which import safe_which
 from findfmt.utils.strings import strip_ansi_escapes
 
 if TYPE_CHECKING:
@@ -76,15 +76,73 @@ def _resolve_pager_command(env: Mapping[str, str] | None = None) -> list[str] | 
         if tokens is None:
             return None
 
-        exe = shutil.which(tokens[0])
+        exe = safe_which(tokens[0], env=active_env)
         return [exe, *tokens[1:]] if exe is not None else None
 
-    less_path = shutil.which("less")
+    less_path = safe_which("less", env=active_env)
     if less_path is not None:
         return [less_path, "-R"]
 
-    more_path = shutil.which("more")
+    more_path = safe_which("more", env=active_env)
     return [more_path] if more_path is not None else None
+
+
+def _terminate_pager_process(proc: subprocess.Popen[str]) -> None:
+    """Terminate and reap a pager subprocess with bounded kill escalation."""
+    with contextlib.suppress(OSError):
+        proc.terminate()
+
+    try:
+        proc.wait(timeout=_PAGER_ABORT_WAIT_SECONDS)
+    except subprocess.TimeoutExpired:
+        with contextlib.suppress(OSError):
+            proc.kill()
+
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            proc.wait(timeout=_PAGER_ABORT_WAIT_SECONDS)
+    except OSError:
+        pass
+
+
+class _SafeSubprocessPager:
+    """Rich-compatible pager executing vetted argv lists without ``shell=True`` (#923)."""
+
+    def __init__(self, target: TextIO, env: Mapping[str, str] | None = None) -> None:
+        """Initialize subprocess pager targeting ``target`` with optional ``env``."""
+        self._target = target
+        self._env = env
+
+    def show(self, content: str) -> None:
+        """Display ``content`` through a vetted pager executable or write directly."""
+        cmd = _resolve_pager_command(self._env)
+        if cmd is None:
+            self._target.write(content)
+            self._target.flush()
+            return
+
+        try:
+            proc = subprocess.Popen(  # noqa: S603 - vetted executable args list
+                cmd,
+                stdin=subprocess.PIPE,
+                stdout=_resolve_subprocess_stdout(self._target),
+                text=True,
+                encoding="utf-8",
+                errors="surrogateescape",
+            )
+        except OSError:
+            self._target.write(content)
+            self._target.flush()
+            return
+
+        try:
+            proc.communicate(content)
+        except BaseException:
+            if proc.stdin is not None:
+                with contextlib.suppress(OSError):
+                    proc.stdin.close()
+
+            _terminate_pager_process(proc)
+            raise
 
 
 class _StreamingPagerStream(io.StringIO):
@@ -144,19 +202,7 @@ class _StreamingPagerStream(io.StringIO):
             proc = self._proc
             self._proc = None
             if terminate:
-                with contextlib.suppress(OSError):
-                    proc.terminate()
-
-                try:
-                    proc.wait(timeout=_PAGER_ABORT_WAIT_SECONDS)
-                except subprocess.TimeoutExpired:
-                    with contextlib.suppress(OSError):
-                        proc.kill()
-
-                    with contextlib.suppress(OSError, subprocess.TimeoutExpired):
-                        proc.wait(timeout=_PAGER_ABORT_WAIT_SECONDS)
-                except OSError:
-                    pass
+                _terminate_pager_process(proc)
             else:
                 with contextlib.suppress(OSError):
                     proc.wait()

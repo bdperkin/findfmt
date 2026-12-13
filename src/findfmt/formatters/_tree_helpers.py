@@ -5,13 +5,11 @@ from __future__ import annotations
 import collections
 from typing import TYPE_CHECKING
 
-import rich.markup
-
 from findfmt.formatters.badges import format_tag_badge
 from findfmt.metadata import format_metadata_parts
 from findfmt.sizes import format_size
 from findfmt.utils.hyperlinks import build_file_uri
-from findfmt.utils.strings import format_display_path
+from findfmt.utils.strings import _sanitize_rich_text, format_display_path
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -63,7 +61,7 @@ def format_file_label(  # noqa: PLR0913 - wide CLI/config signature
         show_ctime=show_ctime,
         time_format=time_format,
     )
-    escaped_meta = rich.markup.escape(f"[{' '.join(meta_parts)}]") if meta_parts else ""
+    escaped_meta = _sanitize_rich_text(f"[{' '.join(meta_parts)}]") if meta_parts else ""
     prefix = f"[cyan]{escaped_meta}[/] " if escaped_meta else ""
     indicator = file_info.indicator if classify else None
     uri = (
@@ -94,7 +92,7 @@ def format_file_label(  # noqa: PLR0913 - wide CLI/config signature
         exact=show_size,
     )
     size_part = f" [green]{formatted_sz}[/]"
-    mime_val = rich.markup.escape(file_info.mime_type or "")
+    mime_val = _sanitize_rich_text(file_info.mime_type or "")
     mime_part = f" [dim]{mime_val}[/]" if mime_val else ""
     return f"{prefix}📄 {display_name}{size_part}{tags_part}{mime_part}"
 

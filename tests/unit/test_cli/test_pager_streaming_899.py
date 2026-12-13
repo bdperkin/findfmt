@@ -59,13 +59,14 @@ def test_resolve_pager_command_variants() -> None:
     assert resolved is not None
     assert resolved[1:] == ["-c", "pass"]
 
-    with patch("shutil.which", side_effect=lambda name: "/usr/bin/less" if name == "less" else None):
+    target = "findfmt.cli._pager_stream.safe_which"
+    with patch(target, side_effect=lambda name, **_kw: "/usr/bin/less" if name == "less" else None):
         assert _resolve_pager_command({}) == ["/usr/bin/less", "-R"]
 
-    with patch("shutil.which", side_effect=lambda name: "/usr/bin/more" if name == "more" else None):
+    with patch(target, side_effect=lambda name, **_kw: "/usr/bin/more" if name == "more" else None):
         assert _resolve_pager_command({}) == ["/usr/bin/more"]
 
-    with patch("shutil.which", return_value=None):
+    with patch(target, return_value=None):
         assert _resolve_pager_command({}) is None
 
 

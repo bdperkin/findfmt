@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import os
+import stat
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -10,7 +12,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 import typer
 
-from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
+from findfmt.cli.output_sink import (
+    OutputSink,
+    _get_effective_uid,
+    _resolve_output_target,
+    open_output_sink,
+    reconfigure_surrogateescape,
+)
 from findfmt.cli.runner import _open_output_sink
 
 
@@ -169,10 +177,10 @@ def test_open_output_sink_chmod_os_error(tmp_path: Path) -> None:
 
 
 def test_open_output_sink_cleanup_on_setup_os_error(tmp_path: Path) -> None:
-    """Verify open_output_sink cleans up open temp file if an OSError occurs after creation."""
+    """Verify open_output_sink raises exit code 2 when temp creation fails."""
     target = tmp_path / "setup_fail.txt"
     with (
-        patch.object(Path, "exists", side_effect=OSError("Stat failed")),
+        patch("tempfile.NamedTemporaryFile", side_effect=OSError("Temp failed")),
         pytest.raises(typer.Exit) as exc,
     ):
         open_output_sink(target)
@@ -182,27 +190,21 @@ def test_open_output_sink_cleanup_on_setup_os_error(tmp_path: Path) -> None:
     assert [p for p in tmp_path.iterdir() if p.name.startswith(".")] == []
 
 
-def test_open_output_sink_cleanup_tolerates_errors(tmp_path: Path) -> None:
-    """Verify open_output_sink error handler tolerates OSError during close and unlink."""
-    target = tmp_path / "cleanup_err.txt"
-
-    class FailingFile:
-        def __init__(self, name: str) -> None:
-            self.name = name
-
-        def close(self) -> None:
-            msg = "Close failed"
-            raise OSError(msg)
-
+def test_open_output_sink_special_fdopen_closes_fd(tmp_path: Path) -> None:
+    """Verify _open_special_target closes raw fd if os.fdopen fails."""
+    target = tmp_path / "dev_fake"
+    target.write_text("", encoding="utf-8")
     with (
-        patch("tempfile.NamedTemporaryFile", return_value=FailingFile(str(tmp_path / "f.tmp"))),
-        patch.object(Path, "unlink", side_effect=OSError("Unlink failed")),
-        patch.object(Path, "exists", side_effect=OSError("Stat failed")),
+        patch("findfmt.cli.output_sink._resolve_output_target", return_value=(target, True, 0o600)),
+        patch("os.open", return_value=99),
+        patch("os.fdopen", side_effect=OSError("fdopen failed")),
+        patch("os.close") as mock_close,
         pytest.raises(typer.Exit) as exc,
     ):
         open_output_sink(target)
 
     assert exc.value.exit_code == 2
+    mock_close.assert_called_once_with(99)
 
 
 def test_open_output_sink_is_dir_error(tmp_path: Path) -> None:
@@ -229,3 +231,57 @@ def test_runner_open_output_sink_backward_compatibility(tmp_path: Path) -> None:
     sink2.commit()
     sink2.close()
     assert target.read_text() == "content"
+
+
+def test_resolve_output_target_symlink_guards_cross_platform(tmp_path: Path) -> None:
+    """Exercise symlink validation and UID checks on all platforms including Windows (#923)."""
+    assert _get_effective_uid() is None or isinstance(_get_effective_uid(), int)
+    dest = tmp_path / "dest.txt"
+    dest.write_text("ok", encoding="utf-8")
+    link = tmp_path / "link.txt"
+    other = tmp_path / "sub" / "outside.txt"
+    other.parent.mkdir()
+    other.write_text("out", encoding="utf-8")
+
+    real_st = dest.stat()
+    fake_lnk = os.stat_result((stat.S_IFLNK | 0o777, *real_st[1:]))
+
+    with (
+        patch.object(Path, "lstat", return_value=fake_lnk),
+        patch.object(Path, "resolve", side_effect=FileNotFoundError),
+        pytest.raises(PermissionError, match="dangling"),
+    ):
+        _resolve_output_target(link)
+
+    with (
+        patch.object(Path, "lstat", return_value=fake_lnk),
+        patch.object(Path, "resolve", side_effect=[other, tmp_path]),
+        pytest.raises(PermissionError, match="outside"),
+    ):
+        _resolve_output_target(link)
+
+    with (
+        patch.object(Path, "lstat", return_value=fake_lnk),
+        patch.object(Path, "resolve", side_effect=[dest, tmp_path]),
+        patch("findfmt.cli.output_sink._get_effective_uid", return_value=real_st.st_uid + 1),
+        pytest.raises(PermissionError, match="another user"),
+    ):
+        _resolve_output_target(link)
+
+    with (
+        patch.object(Path, "lstat", return_value=fake_lnk),
+        patch.object(Path, "resolve", side_effect=[dest, tmp_path]),
+        patch("findfmt.cli.output_sink._get_effective_uid", return_value=real_st.st_uid),
+    ):
+        resolved, is_special, mode = _resolve_output_target(link)
+        assert resolved == dest
+        assert is_special is False
+        assert mode == stat.S_IMODE(real_st.st_mode) & 0o777
+
+    with (
+        patch.object(Path, "lstat", return_value=fake_lnk),
+        patch.object(Path, "resolve", side_effect=[dest, tmp_path]),
+        patch("findfmt.cli.output_sink._get_effective_uid", return_value=None),
+    ):
+        resolved_no_uid, _, _ = _resolve_output_target(link)
+        assert resolved_no_uid == dest

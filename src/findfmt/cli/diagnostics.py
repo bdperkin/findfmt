@@ -98,8 +98,9 @@ def get_git_version() -> str | None:
     Returns:
         Git version string or None if git is not detected.
     """
-    shutil = importlib.import_module("shutil")
-    git_path = shutil.which("git")
+    from findfmt.utils._safe_which import safe_which
+
+    git_path = safe_which("git")
     if git_path is None:
         return None
 

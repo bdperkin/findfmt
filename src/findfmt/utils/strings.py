@@ -21,14 +21,18 @@ _C1_CONTROL_MAX = 159
 
 _ANSI_ESCAPE_RE = re.compile(
     r"""
-    \x1b\[[0-?]*[ -/]*[@-~]                  # 7-bit CSI sequence
-    | \x1b\][^\x07\x1b]*(?:\x07|\x1b\\)        # 7-bit OSC sequence
-    | \x1b[ -/]*[0-~]                        # 7-bit Fe/Fs/Fp sequence
-    | \x9b[0-?]*[ -/]*[@-~]                  # 8-bit C1 CSI sequence
-    | \x9d[^\x07\x1b\x9c\x9d]*(?:\x07|\x1b\\|\x9c)    # 8-bit C1 OSC sequence
+    \x1b\[[0-?]*[ -/]*[@-~]                                          # 7-bit CSI sequence
+    | \x1b\][^\x07\x1b]*(?:\x07|\x1b\\)                              # 7-bit OSC sequence
+    | \x1b[PX^_][^\x07\x1b\x90\x98\x9c\x9d\x9e\x9f]*(?:\x07|\x1b\\|\x9c)  # 7-bit DCS/SOS/PM/APC
+    | \x1b[ -/]*[0-~]                                                # 7-bit Fe/Fs/Fp sequence
+    | \x9b[0-?]*[ -/]*[@-~]                                          # 8-bit C1 CSI sequence
+    | \x9d[^\x07\x1b\x90\x98\x9c\x9d\x9e\x9f]*(?:\x07|\x1b\\|\x9c)   # 8-bit C1 OSC sequence
+    | [\x90\x98\x9e\x9f][^\x07\x1b\x90\x98\x9c\x9d\x9e\x9f]*(?:\x07|\x1b\\|\x9c)  # 8-bit DCS/SOS/PM/APC
     """,
     re.VERBOSE,
 )
+_ANSI_INTRODUCERS: tuple[str, ...] = ("\x1b", "\x90", "\x98", "\x9b", "\x9d", "\x9e", "\x9f")
+_STRAY_ANSI_TABLE = str.maketrans(dict.fromkeys(_ANSI_INTRODUCERS, ""))
 
 _URI_FORBIDDEN_CHARS = {
     c
@@ -59,18 +63,77 @@ __all__ = [
 
 
 def strip_ansi_escapes(text: str) -> str:
-    """Strip ANSI escape sequences (CSI, OSC, and 8-bit C1 sequences) from text.
+    """Strip ANSI escape sequences (CSI, OSC, DCS/SOS/PM/APC, and 8-bit C1) from text.
+
+    Iterates until fixed point so nested sequences cannot reassemble a live escape,
+    then removes any stray 7-bit or 8-bit escape introducers.
 
     Args:
         text: Input string potentially containing ANSI escape sequences.
 
     Returns:
-        String with all recognized ANSI escape sequences removed.
+        String with all recognized ANSI escape sequences and introducers removed.
     """
-    if "\x1b" not in text and "\x9b" not in text and "\x9d" not in text:
+    if not any(ch in text for ch in _ANSI_INTRODUCERS):
         return text
 
-    return _ANSI_ESCAPE_RE.sub("", text)
+    current = text
+    while True:
+        cleaned = _ANSI_ESCAPE_RE.sub("", current)
+        if cleaned == current:
+            break
+
+        current = cleaned
+
+    return current.translate(_STRAY_ANSI_TABLE)
+
+
+def _strip_uri_forbidden(uri: str) -> str:
+    """Strip ASCII/C1 control characters and Unicode format (Cf/BiDi) controls from a URI."""
+    return "".join(
+        c
+        for c in uri
+        if c not in _URI_FORBIDDEN_CHARS and not (ord(c) > _DEL_ASCII and unicodedata.category(c) == "Cf")
+    )
+
+
+def mask_control_characters(text: str) -> str:
+    """Replace non-printable and bidirectional control characters with question marks.
+
+    Args:
+        text: Input string potentially containing control characters.
+
+    Returns:
+        String with C0 (ord < 32), DEL (ord == 127), C1 (128 <= ord <= 159),
+        and Unicode format (Cf) control characters replaced by '?'.
+    """
+    if text.isascii():
+        if not _ASCII_CTRL_RE.search(text):
+            return text
+
+        return text.translate(_ASCII_CTRL_TABLE)
+
+    return "".join(
+        "?"
+        if ord(c) < _MIN_PRINTABLE_ASCII
+        or ord(c) == _DEL_ASCII
+        or (_C1_CONTROL_MIN <= ord(c) <= _C1_CONTROL_MAX)
+        or (ord(c) > _DEL_ASCII and unicodedata.category(c) == "Cf")
+        else c
+        for c in text
+    )
+
+
+def _sanitize_terminal_text(text: str) -> str:
+    """Strip ANSI escape sequences and mask C0/C1/BiDi control characters for terminal display."""
+    return mask_control_characters(strip_ansi_escapes(text))
+
+
+def _sanitize_rich_text(text: str) -> str:
+    """Sanitize terminal escapes and control characters, then escape Rich markup brackets."""
+    import rich.markup
+
+    return rich.markup.escape(_sanitize_terminal_text(text))
 
 
 def _get_cell_len() -> Callable[[str], int]:
@@ -145,35 +208,8 @@ def format_osc8_link(text: str, uri: str) -> str:
     Returns:
         ANSI string containing OSC 8 escape sequences wrapping the text.
     """
-    clean_uri = "".join(c for c in uri if c not in _URI_FORBIDDEN_CHARS)
+    clean_uri = _strip_uri_forbidden(uri)
     return f"\033]8;;{clean_uri}\033\\{text}\033]8;;\033\\"
-
-
-def mask_control_characters(text: str) -> str:
-    """Replace non-printable and bidirectional control characters with question marks.
-
-    Args:
-        text: Input string potentially containing control characters.
-
-    Returns:
-        String with C0 (ord < 32), DEL (ord == 127), C1 (128 <= ord <= 159),
-        and Unicode format (Cf) control characters replaced by '?'.
-    """
-    if text.isascii():
-        if not _ASCII_CTRL_RE.search(text):
-            return text
-
-        return text.translate(_ASCII_CTRL_TABLE)
-
-    return "".join(
-        "?"
-        if ord(c) < _MIN_PRINTABLE_ASCII
-        or ord(c) == _DEL_ASCII
-        or (_C1_CONTROL_MIN <= ord(c) <= _C1_CONTROL_MAX)
-        or (ord(c) > _DEL_ASCII and unicodedata.category(c) == "Cf")
-        else c
-        for c in text
-    )
 
 
 def quote_filename(text: str) -> str:
@@ -190,9 +226,11 @@ def quote_filename(text: str) -> str:
 
 
 def _wrap_osc8_link(text: str, uri: str, *, escape_markup: bool) -> str:
-    """Wrap text in an OSC 8 hyperlink, keeping a leading markup escape intact."""
-    if escape_markup and text.startswith("\\"):
-        return format_osc8_link(f"\\{text}", uri)
+    """Wrap text in an OSC 8 hyperlink, keeping Rich markup safe when enabled."""
+    if escape_markup:
+        safe_uri = uri.replace("[", "%5B").replace("]", "%5D")
+        wrapped_text = f"\\{text}" if text.startswith("\\") else text
+        return format_osc8_link(wrapped_text, safe_uri)
 
     return format_osc8_link(text, uri)
 

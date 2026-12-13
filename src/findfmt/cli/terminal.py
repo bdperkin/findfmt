@@ -8,7 +8,7 @@ import shutil
 import sys
 from typing import TYPE_CHECKING, TextIO, cast
 
-from findfmt.cli._pager_stream import _StreamingPagerStream
+from findfmt.cli._pager_stream import _SafeSubprocessPager, _StreamingPagerStream
 from findfmt.utils.strings import _ANSI_ESCAPE_RE
 
 if TYPE_CHECKING:
@@ -301,8 +301,14 @@ class PagerController:
         out = content if color_active else strip_ansi(content)
         lines = len(out.splitlines())
         if self.should_page(lines):
+            pager_impl = (
+                self.pager_impl
+                if self.pager_impl is not None
+                else cast("Pager", _SafeSubprocessPager(self.stream, self.env))
+            )
+
             try:
-                with self.console.pager(pager=self.pager_impl, styles=True):
+                with self.console.pager(pager=pager_impl, styles=True):
                     self.console.print(
                         out,
                         end="",

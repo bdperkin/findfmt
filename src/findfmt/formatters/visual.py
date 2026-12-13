@@ -11,7 +11,6 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override
 
-import rich.markup
 from rich import box
 from rich.panel import Panel
 from rich.table import Table
@@ -24,6 +23,7 @@ from findfmt.formatters.glyphs import CP437_BOX
 from findfmt.formatters.tree import RichTreeFormatter
 from findfmt.i18n import _, format_integer, ngettext
 from findfmt.sizes import format_size
+from findfmt.utils.strings import _sanitize_rich_text
 
 if TYPE_CHECKING:
     from collections import Counter
@@ -207,9 +207,9 @@ class RichTableFormatter(_MetadataFormatterBase):
             exact=self.show_size,
         )
         display_path = self._format_file_display_path(file_info, escape_markup=True)
-        row = [rich.markup.escape(c) for c in row]
-        mime_val = rich.markup.escape(file_info.mime_type or "")
-        shebang_val = rich.markup.escape(file_info.shebang or "")
+        row = [_sanitize_rich_text(c) for c in row]
+        mime_val = _sanitize_rich_text(file_info.mime_type or "")
+        shebang_val = _sanitize_rich_text(file_info.shebang or "")
         row.extend(
             [
                 display_path,

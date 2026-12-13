@@ -25,7 +25,7 @@ def test_redos_terminal_escape_c1_osc_linear_time_integration() -> None:
     """Verify C1-OSC terminal escape sequence processing prevents backtracking across \\x9d."""
     payload = "\x9d" * 50000 + ";test"
     sanitized = strip_ansi_escapes(payload)
-    assert sanitized == payload
+    assert sanitized == ";test"
     ansi_re = strings._ANSI_ESCAPE_RE  # noqa: SLF001 - white-box internal ANSI regex test
     assert list(ansi_re.finditer(payload)) == []
 

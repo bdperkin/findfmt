@@ -11,20 +11,29 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 __all__ = [
+    "DEFAULT_CSP_META",
     "DEFAULT_TITLE",
     "HTML_TEMPLATE",
     "build_href",
     "read_utf8_fragment",
+    "validate_base_href",
 ]
 
 DEFAULT_TITLE = "Directory Tree"
+DEFAULT_CSP_META = (
+    '  <meta http-equiv="Content-Security-Policy" '
+    "content=\"default-src 'none'; style-src 'unsafe-inline'\">\n"
+)
+_ALLOWED_BASE_HREF_SCHEMES: frozenset[str] = frozenset({"", "http", "https", "file"})
+_MIN_PRINTABLE_ASCII = 32
+_DEL_ASCII = 127
 
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title}</title>
+{csp}  <title>{title}</title>
   <style>
     body {{
       font-family:
@@ -100,11 +109,33 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def validate_base_href(base_href: str | None) -> str | None:
+    """Validate optional HTML base_href against disallowed URI schemes and control bytes."""
+    if base_href is None or not base_href:
+        return base_href
+
+    if any(ord(c) < _MIN_PRINTABLE_ASCII or ord(c) == _DEL_ASCII for c in base_href):
+        msg = "Invalid control character in base_href URI."
+        raise FindFmtError(msg)
+
+    cleaned = base_href.strip()
+    scheme = urllib.parse.urlsplit(cleaned).scheme.lower()
+    if scheme not in _ALLOWED_BASE_HREF_SCHEMES:
+        msg = (
+            f"Unsupported base_href URI scheme: '{scheme}'. "
+            "Allowed schemes: http, https, file, or relative path."
+        )
+        raise FindFmtError(msg)
+
+    return cleaned
+
+
 def build_href(base_href: str | None, target_path: Path) -> str:
     """Format and URL-encode path with optional base HREF prefix."""
+    safe_base = validate_base_href(base_href)
     posix_path = target_path.as_posix()
     if posix_path in {".", ""}:
-        return base_href or "."
+        return safe_base or "."
 
     quoted_segments = [
         urllib.parse.quote_from_bytes(
@@ -115,13 +146,13 @@ def build_href(base_href: str | None, target_path: Path) -> str:
     ]
     quoted_path = "/".join(quoted_segments)
 
-    if base_href is None or not base_href:
+    if safe_base is None or not safe_base:
         return quoted_path
 
-    if base_href.endswith("/"):
-        return f"{base_href}{quoted_path}"
+    if safe_base.endswith("/"):
+        return f"{safe_base}{quoted_path}"
 
-    return f"{base_href}/{quoted_path}"
+    return f"{safe_base}/{quoted_path}"
 
 
 def read_utf8_fragment(path: Path) -> str:
