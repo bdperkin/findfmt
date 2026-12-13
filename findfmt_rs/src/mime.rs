@@ -1,5 +1,7 @@
 //! MIME lookup, `splitext`, and URL-scheme resolution mirroring Python's `mimetypes` (#583).
 
+use std::borrow::Cow;
+
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 
@@ -87,7 +89,9 @@ pub fn guess_static_mime_type(path: &str) -> Option<&'static str> {
     trailing_extension(path).and_then(|ext| mime_guess::from_ext(ext).first_raw())
 }
 
-pub(crate) fn py_splitext_mode(path: &str, posix_only: bool) -> (String, String) {
+/// Zero-allocation slice version of [`py_splitext`] matching `os.path.splitext` leading-dot semantics.
+#[must_use]
+pub(crate) fn py_splitext_slice(path: &str, posix_only: bool) -> (&str, &str) {
     #[cfg(windows)]
     let sep_idx = if posix_only {
         path.rfind('/')
@@ -102,15 +106,29 @@ pub(crate) fn py_splitext_mode(path: &str, posix_only: bool) -> (String, String)
     let name_start = sep_idx.map_or(0, |i| i + 1);
     let filename = &path[name_start..];
     let Some(non_dot_rel) = filename.bytes().position(|b| b != b'.') else {
-        return (path.to_owned(), String::new());
+        return (path, "");
     };
     let search_start = name_start + non_dot_rel;
     match path[search_start..].rfind('.') {
         Some(dot_rel) => {
             let dot_idx = search_start + dot_rel;
-            (path[..dot_idx].to_owned(), path[dot_idx..].to_owned())
+            (&path[..dot_idx], &path[dot_idx..])
         }
-        None => (path.to_owned(), String::new()),
+        None => (path, ""),
+    }
+}
+
+pub(crate) fn py_splitext_mode(path: &str, posix_only: bool) -> (String, String) {
+    let (root, ext) = py_splitext_slice(path, posix_only);
+    (root.to_owned(), ext.to_owned())
+}
+
+#[inline]
+pub(crate) fn lowercase_cow(s: &str) -> Cow<'_, str> {
+    if s.bytes().all(|b| b.is_ascii() && !b.is_ascii_uppercase()) {
+        Cow::Borrowed(s)
+    } else {
+        Cow::Owned(s.to_lowercase())
     }
 }
 
@@ -252,22 +270,35 @@ where
     FEnc: Fn(&str) -> bool,
     FType: Fn(&str) -> Option<String>,
 {
-    let (mut base, mut ext) = py_splitext_mode(target, posix_only);
-    for _ in 0..8 {
-        let lower = ext.to_lowercase();
+    let (base_slice, ext_slice) = py_splitext_slice(target, posix_only);
+    let first_lower = lowercase_cow(ext_slice);
+    let Some(first_mapped) = lookup_suffix(&first_lower) else {
+        if has_encoding(ext_slice) {
+            let (_, ne) = py_splitext_slice(base_slice, posix_only);
+            return lookup_type(&lowercase_cow(ne));
+        }
+        return lookup_type(&first_lower);
+    };
+
+    let mut combined = format!("{base_slice}{first_mapped}");
+    let (mut base, mut ext) = py_splitext_mode(&combined, posix_only);
+    for _ in 1..8 {
+        let lower = lowercase_cow(&ext);
         let Some(mapped) = lookup_suffix(&lower) else {
             break;
         };
-        let combined = format!("{base}{mapped}");
+        combined.clear();
+        combined.push_str(&base);
+        combined.push_str(&mapped);
         let (nb, ne) = py_splitext_mode(&combined, posix_only);
         base = nb;
         ext = ne;
     }
     if has_encoding(&ext) {
-        let (_, ne) = py_splitext_mode(&base, posix_only);
-        ext = ne;
+        let (_, ne) = py_splitext_slice(&base, posix_only);
+        return lookup_type(&lowercase_cow(ne));
     }
-    lookup_type(&ext.to_lowercase())
+    lookup_type(&lowercase_cow(&ext))
 }
 
 #[cfg(test)]

@@ -1,13 +1,16 @@
 //! Core GIL-free traversal types, directory keys, and PEP 383 codepoint ordering (#582).
 
+use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use crate::classifier::{ClassifierKind, RawClassifiedFile};
 use crate::ignore_sources::NativeIgnoreSource;
+use crate::metadata::RawStat;
 use crate::mime::guess_mime_with_lookup;
 use crate::patterns::PatternMatcher;
 use crate::tags::FilterCriteria;
@@ -65,6 +68,22 @@ impl DirKey {
         {
             fs::canonicalize(path).ok().map(Self::Canonical)
         }
+    }
+
+    /// Revalidate descent directory and extract its identity key in a single syscall on Unix.
+    pub(crate) fn from_valid_descent_dir(path: &Path, follow_symlinks: bool) -> Option<Self> {
+        #[cfg(unix)]
+        if !follow_symlinks {
+            use std::os::unix::fs::MetadataExt;
+            let meta = fs::symlink_metadata(path).ok()?;
+            return (!meta.file_type().is_symlink() && meta.file_type().is_dir())
+                .then(|| Self::Inode(meta.dev(), meta.ino()));
+        }
+        #[cfg(not(unix))]
+        if !crate::walker_filter::is_valid_descent_dir(path, follow_symlinks) {
+            return None;
+        }
+        Self::from_dir(path)
     }
 }
 
@@ -145,7 +164,7 @@ pub(crate) struct WalkConfig {
     pub home_dir: Option<PathBuf>,
     pub pathext_upper: Option<Vec<String>>,
     pub unicode_major: u8,
-    pub mime_snapshot: MimeSnapshot,
+    pub mime_snapshot: Arc<MimeSnapshot>,
     pub classifiers: Vec<ClassifierKind>,
 }
 
@@ -206,6 +225,42 @@ pub(crate) struct ScannedEntry {
     pub path: PathBuf,
     pub file_name: OsString,
     pub file_type: Option<fs::FileType>,
+    pub cached_stat: Option<RawStat>,
+}
+
+/// Compute `relative_path` mirroring `classifier.py:_resolve_relative`.
+pub(crate) fn resolve_relative_pathbuf(
+    path: &Path,
+    base_root: &Path,
+    prefix: Option<&Path>,
+) -> PathBuf {
+    let Ok(rel) = path.strip_prefix(base_root) else {
+        return path.to_path_buf();
+    };
+    let rel_norm = if rel.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        rel
+    };
+    match prefix {
+        Some(pfx) if !pfx.as_os_str().is_empty() && pfx != Path::new(".") => pfx.join(rel_norm),
+        _ => rel_norm.to_path_buf(),
+    }
+}
+
+/// Zero-allocation exact Python `str` ordering (`PEP 383` `surrogateescape`) for two `OsStr`s.
+pub(crate) fn cmp_surrogateescape_osstr(a: &OsStr, b: &OsStr) -> Ordering {
+    #[cfg(unix)]
+    {
+        if let (Some(sa), Some(sb)) = (a.to_str(), b.to_str()) {
+            return sa.cmp(sb);
+        }
+        surrogateescape_codepoints(a, false).cmp(&surrogateescape_codepoints(b, false))
+    }
+    #[cfg(not(unix))]
+    {
+        a.to_string_lossy().cmp(&b.to_string_lossy())
+    }
 }
 
 /// Convert `OsStr` into PEP 383 `surrogateescape` codepoints (`u32`) for exact Python `str` ordering.

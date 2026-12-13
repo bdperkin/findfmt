@@ -1,9 +1,8 @@
 //! Glob pattern matching (`-P`, `-I`, `--ignore-case`, `--match-dirs`) and early tag skipping (#582).
 
-use std::collections::BTreeSet;
 use std::path::Path;
 
-use crate::glob_u32::{GlobSpecU32, path_to_u32_segments};
+use crate::glob_u32::GlobSpecU32;
 use crate::shebang::py_strip;
 use crate::tags::{FilterCriteria, TagRegistry};
 
@@ -62,24 +61,6 @@ fn compile_pattern_spec(
     GlobSpecU32::try_from_lines_with_unicode(&lines, ignore_case, unicode_major)
 }
 
-fn match_spec_u32(
-    spec: &GlobSpecU32,
-    rel_segs: &[Vec<u32>],
-    name_opt: Option<&Vec<u32>>,
-    is_dir: bool,
-) -> bool {
-    let name_slice = name_opt.map_or(&[][..], std::slice::from_ref);
-    if is_dir {
-        spec.matches_segments(rel_segs, true)
-            || (!name_slice.is_empty() && spec.matches_segments(name_slice, true))
-            || spec.matches_segments(rel_segs, false)
-            || (!name_slice.is_empty() && spec.matches_segments(name_slice, false))
-    } else {
-        spec.matches_segments(rel_segs, false)
-            || (!name_slice.is_empty() && spec.matches_segments(name_slice, false))
-    }
-}
-
 /// Compiled include (`-P`) and exclude (`-I`) pattern matcher mirroring `PatternMatcher` in `patterns.py`.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct PatternMatcher {
@@ -117,8 +98,7 @@ impl PatternMatcher {
         let Some(ref spec) = self.exclude_spec else {
             return false;
         };
-        let (rel_segs, name_opt) = path_to_u32_segments(path, base_root);
-        match_spec_u32(spec, &rel_segs, name_opt.as_ref(), is_dir)
+        spec.matches_path(path, base_root, is_dir)
     }
 
     pub(crate) fn matches_file(
@@ -136,16 +116,14 @@ impl PatternMatcher {
         if inherited_match {
             return true;
         }
-        let (rel_segs, name_opt) = path_to_u32_segments(path, base_root);
-        match_spec_u32(spec, &rel_segs, name_opt.as_ref(), false)
+        spec.matches_path(path, base_root, false)
     }
 
     pub(crate) fn matches_dir(&self, path: &Path, base_root: Option<&Path>) -> bool {
         let Some(ref spec) = self.include_spec else {
             return true;
         };
-        let (rel_segs, name_opt) = path_to_u32_segments(path, base_root);
-        match_spec_u32(spec, &rel_segs, name_opt.as_ref(), true)
+        spec.matches_path(path, base_root, true)
     }
 
     pub(crate) fn should_inherit_match(
@@ -186,7 +164,10 @@ impl PatternMatcher {
 }
 
 /// Inspect active tag criteria to skip prefilter MIME lookups when unused (`_pruning.py` parity).
-pub(crate) fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bool) {
+pub(crate) fn tag_prefilter_requirements(
+    criteria: &FilterCriteria,
+    registry: &TagRegistry,
+) -> (bool, bool) {
     let active = !criteria.include_tags.is_empty() || !criteria.exclude_tags.is_empty();
     if !active {
         return (false, false);
@@ -194,8 +175,24 @@ pub(crate) fn tag_prefilter_requirements(criteria: &FilterCriteria) -> (bool, bo
     let has_generic = GENERIC_TAGS
         .iter()
         .any(|&g| criteria.include_tags.contains(g));
-    let needs_include_eval = !criteria.include_tags.is_empty() && !has_generic;
+    let interp_short_circuit = !criteria.all_tags
+        && !criteria
+            .include_tags
+            .is_disjoint(&registry.interpreter_tags);
+    let needs_include_eval =
+        !criteria.include_tags.is_empty() && !has_generic && !interp_short_circuit;
+    if !needs_include_eval && criteria.exclude_tags.is_empty() {
+        return (false, false);
+    }
     (true, needs_include_eval)
+}
+
+fn tag_matches_guessed_mime(tag: &str, guessed_mime: Option<&str>) -> bool {
+    let Some(mt) = guessed_mime else {
+        return false;
+    };
+    let primary = mt.split('/').next().unwrap_or(mt);
+    tag == primary || tag.strip_prefix("mime:") == Some(mt)
 }
 
 /// Early tag-based file rejection mirroring `src/findfmt/traversal/tags.py:can_skip_file_by_tags`.
@@ -225,25 +222,25 @@ pub(crate) fn can_skip_entry_by_tags(
         return false;
     }
 
-    let allow_interp = !criteria
-        .include_tags
-        .is_disjoint(&registry.interpreter_tags);
-
-    let mut possible: BTreeSet<String> = name_tags;
-    if let Some(mt) = guessed_mime {
-        possible.insert(format!("mime:{mt}"));
-        let primary = mt.split('/').next().unwrap_or(mt);
-        possible.insert(primary.to_owned());
-    }
-    if allow_interp {
-        possible.extend(registry.interpreter_tags.iter().cloned());
-    }
-
     if criteria.all_tags {
-        !criteria.include_tags.is_subset(&possible)
-    } else {
-        criteria.include_tags.is_disjoint(&possible)
+        return criteria.include_tags.iter().any(|tag| {
+            !name_tags.contains(tag)
+                && !registry.interpreter_tags.contains(tag)
+                && !tag_matches_guessed_mime(tag, guessed_mime)
+        });
     }
+
+    if !criteria
+        .include_tags
+        .is_disjoint(&registry.interpreter_tags)
+        || !criteria.include_tags.is_disjoint(&name_tags)
+    {
+        return false;
+    }
+    !criteria
+        .include_tags
+        .iter()
+        .any(|tag| tag_matches_guessed_mime(tag, guessed_mime))
 }
 
 #[cfg(test)]

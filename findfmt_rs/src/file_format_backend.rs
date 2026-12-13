@@ -48,17 +48,24 @@ mod imp {
     pub(super) const fn scan_path(_path: &Path) -> FileFormatPathScan {
         FileFormatPathScan::Unmatched
     }
+
+    pub(super) const fn scan_path_with_header(
+        _path: &Path,
+        _header_limit: usize,
+    ) -> (FileFormatPathScan, Option<Vec<u8>>) {
+        (FileFormatPathScan::Unmatched, None)
+    }
 }
 
 #[cfg(feature = "classifier-file-format")]
 mod imp {
-    use std::io::{Cursor, Read, Seek};
+    use std::io::{Cursor, Read, Seek, SeekFrom};
     use std::path::Path;
 
     use file_format::FileFormat;
 
     use super::FileFormatPathScan;
-    use crate::header::open_regular_nonblocking;
+    use crate::header::{open_regular_nonblocking, read_bounded_sized};
     use crate::zip_safety::{ZipPrecheck, precheck_zip_mimetype};
 
     fn map_detected_format(fmt: FileFormat) -> Option<(String, String)> {
@@ -95,15 +102,28 @@ mod imp {
     }
 
     pub(super) fn scan_path(path: &Path) -> FileFormatPathScan {
+        scan_path_with_header(path, 0).0
+    }
+
+    pub(super) fn scan_path_with_header(
+        path: &Path,
+        header_limit: usize,
+    ) -> (FileFormatPathScan, Option<Vec<u8>>) {
         let Some((maybe_file, meta)) = open_regular_nonblocking(path) else {
-            return FileFormatPathScan::Unmatched;
+            return (FileFormatPathScan::Unmatched, None);
         };
-        let Some(file) = maybe_file else {
-            return FileFormatPathScan::NonRegular(meta);
+        let Some(mut file) = maybe_file else {
+            return (FileFormatPathScan::NonRegular(meta), None);
         };
-        match classify_seekable_reader(file, meta.len()) {
-            Some((mime, ext)) => FileFormatPathScan::Matched(mime, ext),
-            None => FileFormatPathScan::Unmatched,
+        if let Some((mime, ext)) = classify_seekable_reader(&mut file, meta.len()) {
+            (FileFormatPathScan::Matched(mime, ext), None)
+        } else {
+            let header = if header_limit > 0 && file.seek(SeekFrom::Start(0)).is_ok() {
+                read_bounded_sized(&mut file, meta.len(), header_limit)
+            } else {
+                None
+            };
+            (FileFormatPathScan::Unmatched, header)
         }
     }
 }
@@ -134,6 +154,14 @@ pub fn classify_file_format_path(path: &Path) -> Option<(String, String)> {
 #[must_use]
 pub fn scan_file_format_path(path: &Path) -> FileFormatPathScan {
     imp::scan_path(path)
+}
+
+/// Scan `path` via `file-format`, capturing up to `header_limit` leading bytes when unmatched.
+pub(crate) fn scan_file_format_path_with_header(
+    path: &Path,
+    header_limit: usize,
+) -> (FileFormatPathScan, Option<Vec<u8>>) {
+    imp::scan_path_with_header(path, header_limit)
 }
 
 #[cfg(test)]

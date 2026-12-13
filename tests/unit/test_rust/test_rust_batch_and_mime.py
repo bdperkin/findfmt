@@ -234,3 +234,47 @@ def test_bounded_chunk_batch_emission_and_context_isolation(
     native_it = core.find_files(chunk_cfg)
     assert next(native_it).relative_path == Path("f_0000.py")
     assert len(list(native_it)) == total - 1
+
+
+def test_mime_snapshot_cache_invalidates_on_in_place_replacement(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Replacing an existing mimetypes registration must invalidate Rust's cached snapshot (#911)."""
+    rust_ext = _load_rust_ext()
+    monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
+    monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
+
+    ext = ".ffcache911"
+    sample = tmp_path / f"sample{ext}"
+    sample.write_text("hello\n", encoding="utf-8")
+
+    mimetypes.init()
+    db = getattr(mimetypes, "_db", None)
+    assert db is not None
+    strict_map = db.types_map[1]
+    prev = strict_map.get(ext)
+    try:
+        mimetypes.add_type("text/x-ffcache-v1", ext)
+        cfg = TraversalConfig(root_paths=(tmp_path,), classifiers=("mimetypes",))
+        first_single = core.classify_file(sample, classifiers=("mimetypes",))
+        first_walk = list(core.find_files(cfg))
+        assert first_single.mime_type == "text/x-ffcache-v1"
+        assert [f.mime_type for f in first_walk] == ["text/x-ffcache-v1"]
+
+        # Replace existing mapping in place (same dict pointer and length)
+        mimetypes.add_type("application/x-ffcache-v2", ext)
+        second_single = core.classify_file(sample, classifiers=("mimetypes",))
+        second_batch = rust_ext.classify_batch_rs(
+            [(sample, None, None)],
+            classifiers=("mimetypes",),
+        )
+        second_walk = list(core.find_files(cfg))
+        assert second_single.mime_type == "application/x-ffcache-v2"
+        assert [f.mime_type for f in second_batch] == ["application/x-ffcache-v2"]
+        assert [f.mime_type for f in second_walk] == ["application/x-ffcache-v2"]
+    finally:
+        if prev is None:
+            strict_map.pop(ext, None)
+        else:
+            strict_map[ext] = prev

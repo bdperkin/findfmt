@@ -43,7 +43,10 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
         resolve_relative_pathbuf(&tmp, &tmp, Some(Path::new("pfx"))),
         Path::new("pfx/.")
     );
-    assert!(check_entry_device(&reg_file, false, false, None));
+    assert!(matches!(
+        check_entry_device_and_stat(&reg_file, false, false, None, None),
+        DeviceCheck::Keep(_)
+    ));
 
     let cfg = WalkConfig {
         active_ignore_sources: Vec::new(),
@@ -72,7 +75,7 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
         home_dir: None,
         pathext_upper: None,
         unicode_major: 16,
-        mime_snapshot: crate::walker_types::MimeSnapshot::default(),
+        mime_snapshot: std::sync::Arc::default(),
         classifiers: vec![crate::classifier::ClassifierKind::Identify],
     };
 
@@ -80,9 +83,10 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
         path: reg_file.clone(),
         file_name: OsString::from("a.py"),
         file_type: None,
+        cached_stat: None,
     };
     let filtered = filter_entry_nogil(&untyped_file, &cfg, &[], None, &tmp);
-    assert!(filtered.is_some_and(|(_, is_dir, is_file, is_sym)| !is_dir && is_file && !is_sym));
+    assert!(filtered.is_some_and(|f| f.kind == EntryKind::RegularFile));
 
     let actual_dev = resolve_device_id(&reg_file, false, false).ok_or("dev")?;
     let mut xdev_cfg = cfg.clone();
@@ -90,12 +94,69 @@ fn filter_helpers_cover_missing_dirs_relative_fallbacks_and_untyped_entries()
     assert!(
         filter_entry_nogil(&untyped_file, &xdev_cfg, &[], Some(actual_dev ^ 1), &tmp).is_none()
     );
+    let cached_untyped = ScannedEntry {
+        path: reg_file.clone(),
+        file_name: OsString::from("a.py"),
+        file_type: None,
+        cached_stat: Some(RawStat::from_std_metadata(&fs::symlink_metadata(
+            &reg_file,
+        )?)),
+    };
+    assert!(filter_entry_nogil(&cached_untyped, &xdev_cfg, &[], Some(actual_dev), &tmp).is_some());
+    assert!(matches!(
+        check_entry_device_and_stat(&reg_file, true, false, Some(actual_dev), None),
+        DeviceCheck::Keep(_)
+    ));
 
     assert!(resolve_device_id(&reg_file, false, false).is_some());
     assert!(resolve_device_id(&reg_file, true, false).is_some());
     let missing_in = build_raw_classify_input(tmp.join("missing.py"), false, None, &cfg);
     assert_eq!(missing_in.filename, "missing.py");
     let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}
+
+#[test]
+fn filter_untyped_dir_other_and_missing_device() -> Result<(), Box<dyn std::error::Error>> {
+    let guard = crate::walker_prune::tests::TestDirGuard::new("findfmt_rs_wfu");
+    fs::create_dir_all(&guard.path)?;
+    let cfg = crate::walker::tests::base_walk_cfg();
+    assert!(matches!(
+        check_entry_device_and_stat(
+            &guard.path.join("never_created"),
+            false,
+            false,
+            Some(1),
+            None,
+        ),
+        DeviceCheck::Excluded
+    ));
+    let untyped_dir = ScannedEntry {
+        path: guard.path.clone(),
+        file_name: OsString::from("sub"),
+        file_type: None,
+        cached_stat: None,
+    };
+    assert!(
+        filter_entry_nogil(&untyped_dir, &cfg, &[], None, &guard.path)
+            .is_some_and(|f| f.kind == EntryKind::Dir)
+    );
+    #[cfg(unix)]
+    assert!(
+        filter_entry_nogil(
+            &ScannedEntry {
+                path: PathBuf::from("/dev/null"),
+                file_name: OsString::from("null"),
+                file_type: None,
+                cached_stat: None,
+            },
+            &cfg,
+            &[],
+            None,
+            Path::new("/dev"),
+        )
+        .is_some_and(|f| f.kind == EntryKind::Other)
+    );
     Ok(())
 }
 
@@ -133,7 +194,7 @@ fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
         home_dir: None,
         pathext_upper: None,
         unicode_major: 16,
-        mime_snapshot: crate::walker_types::MimeSnapshot::default(),
+        mime_snapshot: std::sync::Arc::default(),
         classifiers: vec![crate::classifier::ClassifierKind::Identify],
     };
 
@@ -149,6 +210,7 @@ fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
                 path: broken,
                 file_name: OsString::from("broken_win.py"),
                 file_type: None,
+                cached_stat: None,
             };
             assert!(filter_entry_nogil(&untyped_broken, &follow_cfg, &[], None, tmp).is_none());
         }
@@ -158,9 +220,10 @@ fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
                 path: sym_ok,
                 file_name: OsString::from("sym_ok.py"),
                 file_type: None,
+                cached_stat: None,
             };
             let sym_res = filter_entry_nogil(&untyped_sym, &cfg, &[], None, tmp);
-            assert!(sym_res.is_some_and(|(_, _, _, is_sym)| is_sym));
+            assert!(sym_res.is_some_and(|f| f.kind == EntryKind::SymlinkFile));
         }
     }
 
@@ -174,9 +237,113 @@ fn filter_symlink_and_device_edges() -> Result<(), Box<dyn std::error::Error>> {
             path: sym,
             file_name: OsString::from("sym.py"),
             file_type: None,
+            cached_stat: None,
         };
         let sym_res = filter_entry_nogil(&untyped_sym, &cfg, &[], None, tmp);
-        assert!(sym_res.is_some_and(|(_, _, _, is_sym)| is_sym));
+        assert!(sym_res.is_some_and(|f| f.kind == EntryKind::SymlinkFile));
     }
+    Ok(())
+}
+
+#[test]
+fn walker_mimetypes_chain_bypasses_identify_prefilter() -> Result<(), Box<dyn std::error::Error>> {
+    use std::collections::{HashMap, HashSet, VecDeque};
+    use std::sync::Arc;
+
+    use crate::patterns::PatternMatcher;
+    use crate::tags::TagRegistry;
+    use crate::walker::NativeWalker;
+    use crate::walker_prune::PruneSearch;
+    use crate::walker_prune_inspect::{PruneInspectCtx, inspect_prune_dir};
+    use crate::walker_step::{ActiveRootState, BatchTarget, CandidateBatch, drain_candidate_batch};
+    use crate::walker_types::{GlobalIgnoreResolution, RootTarget, WalkEvent};
+
+    let guard = crate::walker_prune::tests::TestDirGuard::new("findfmt_rs_wkm");
+    let tmp = &guard.path;
+    fs::create_dir_all(tmp)?;
+    fs::write(tmp.join("hit.py"), b"x = 1\n")?;
+    let reg = Box::leak(Box::new(TagRegistry::sample_registry()));
+    let specs: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
+
+    let mut mime_cfg = crate::walker::tests::base_walk_cfg();
+    mime_cfg.classifiers = vec![crate::classifier::ClassifierKind::Mimetypes];
+    Arc::make_mut(&mut mime_cfg.mime_snapshot)
+        .strict
+        .insert(".py".into(), "text/x-python".into());
+    mime_cfg.filter.include_tags.insert("text".into());
+    mime_cfg.filter.exclude_tags.insert("python".into());
+    assert!(!mime_cfg.is_default_identify_only());
+    let mut mime_walker = NativeWalker::new(
+        mime_cfg.clone(),
+        reg,
+        vec![RootTarget {
+            resolved_root: Some(tmp.clone()),
+            prefix: None,
+            global_gitignore: GlobalIgnoreResolution::ResolvedNone,
+            initial_error: None,
+        }],
+    );
+    let batch = mime_walker.next_batch(8);
+    assert!(matches!(
+        batch.first(),
+        Some(WalkEvent::Item(item))
+            if item.filename == "hit.py"
+                && item.classified.mime_type.as_deref() == Some("text/x-python")
+    ));
+
+    mime_cfg.scope.dirs_only = true;
+    mime_cfg.bounds.prune_empty = true;
+    let mut mime_memo = HashMap::new();
+    let mut pevs = Vec::new();
+    let mut mime_search = PruneSearch::new(tmp.clone(), Arc::clone(&specs), 1, false);
+    let mut mime_ctx = PruneInspectCtx {
+        base_root: tmp,
+        root_dev: None,
+        config: &mime_cfg,
+        registry: reg,
+        memo: &mut mime_memo,
+        events: &mut pevs,
+    };
+    assert!(inspect_prune_dir(
+        &mut mime_search,
+        tmp,
+        &specs,
+        1,
+        false,
+        &mut mime_ctx,
+    ));
+
+    let swapped_entry = tmp.join("swapped_to_dir.py");
+    fs::create_dir(&swapped_entry)?;
+    let mut excl_cfg = crate::walker::tests::base_walk_cfg();
+    excl_cfg.matcher =
+        PatternMatcher::try_new_for_unicode(&[], &["swapped_to_dir.py/".into()], false, false, 16)
+            .unwrap_or_default();
+    let swapped_target = BatchTarget {
+        path: swapped_entry,
+        is_symlink: false,
+        known_regular: false,
+        cached_stat: None,
+    };
+    let mut toctou_state = ActiveRootState {
+        base_root: tmp.clone(),
+        prefix: None,
+        root_dev: None,
+        visited_dirs: HashSet::new(),
+        accumulated_sizes: None,
+        prune_memo: HashMap::new(),
+        stack: Vec::new(),
+        pending_batch: Some(CandidateBatch {
+            targets: VecDeque::from([swapped_target]),
+            active_prune: None,
+            specs: Arc::clone(&specs),
+            depth: 0,
+            inherited_match: false,
+        }),
+        pending_subdir_prune: None,
+    };
+    let mut excl_evs = Vec::new();
+    drain_candidate_batch(&excl_cfg, reg, &mut toctou_state, &mut excl_evs, 4);
+    assert!(excl_evs.is_empty());
     Ok(())
 }

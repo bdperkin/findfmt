@@ -1,10 +1,14 @@
 //! Lossless PEP 383 `surrogateescape` (`u32`) gitignore-glob matcher (`pathspec` parity, #582).
 
-use std::path::{Component, Path};
+use std::path::Path;
 
 use crate::glob_case::re_ignorecase_equivalents;
+use crate::glob_fast::{eval_anchored_literal, eval_literal_segment, eval_suffix_segment};
 use crate::glob_nfa::{CompiledRuleU32, Inst, RuleKind, compile_gitignore_rule};
-use crate::walker_types::surrogateescape_codepoints;
+pub(crate) use crate::glob_scratch::path_to_u32_segments;
+use crate::glob_scratch::{
+    NfaScratch, encode_normalized_rel_u32, encode_pattern_path_u32, with_glob_scratch,
+};
 
 #[inline]
 fn at_end_pos(text: &[u32], pos: usize) -> bool {
@@ -16,16 +20,17 @@ fn add_epsilon_states(
     start_pc: usize,
     at_end: bool,
     out: &mut Vec<usize>,
-    visited: &mut [bool],
+    visited: &mut [u32],
+    stamp: u32,
     stack: &mut Vec<usize>,
 ) -> bool {
     stack.clear();
     stack.push(start_pc);
     while let Some(cur) = stack.pop() {
-        if cur >= prog.len() || visited[cur] {
+        if cur >= prog.len() || visited[cur] == stamp {
             continue;
         }
-        visited[cur] = true;
+        visited[cur] = stamp;
         match prog[cur] {
             Inst::Match => return true,
             Inst::Split(a, b) => {
@@ -63,81 +68,81 @@ fn eval_step_inst(inst: &Inst, raw_cp: u32, eq_slice: &[u32]) -> bool {
     }
 }
 
-fn eval_rule(kind: &RuleKind, text: &[u32], ignore_case: bool, unicode_major: u8) -> bool {
+fn eval_nfa_prog(
+    prog: &[Inst],
+    text: &[u32],
+    ignore_case: bool,
+    unicode_major: u8,
+    scratch: &mut NfaScratch,
+) -> bool {
+    scratch.curr.clear();
+    let stamp0 = scratch.next_stamp(prog.len());
+    if add_epsilon_states(
+        prog,
+        0,
+        at_end_pos(text, 0),
+        &mut scratch.curr,
+        &mut scratch.visited,
+        stamp0,
+        &mut scratch.stack,
+    ) {
+        return true;
+    }
+    for (idx, &raw_cp) in text.iter().enumerate() {
+        if scratch.curr.is_empty() {
+            return false;
+        }
+        let next_at_end = at_end_pos(text, idx + 1);
+        let (equivs, eq_len) = if ignore_case {
+            re_ignorecase_equivalents(raw_cp, unicode_major)
+        } else {
+            ([raw_cp, 0, 0, 0], 1)
+        };
+        let eq_slice = &equivs[..eq_len];
+        scratch.next.clear();
+        let stamp = scratch.next_stamp(prog.len());
+        for i in 0..scratch.curr.len() {
+            let pc = scratch.curr[i];
+            if eval_step_inst(&prog[pc], raw_cp, eq_slice)
+                && add_epsilon_states(
+                    prog,
+                    pc + 1,
+                    next_at_end,
+                    &mut scratch.next,
+                    &mut scratch.visited,
+                    stamp,
+                    &mut scratch.stack,
+                )
+            {
+                return true;
+            }
+        }
+        std::mem::swap(&mut scratch.curr, &mut scratch.next);
+    }
+    false
+}
+
+fn eval_rule(
+    kind: &RuleKind,
+    text: &[u32],
+    ignore_case: bool,
+    unicode_major: u8,
+    scratch: &mut NfaScratch,
+) -> bool {
     match kind {
         RuleKind::AnyDot => text.iter().any(|&cp| cp != u32::from('\n')),
         RuleKind::ContainsSlash => text.contains(&u32::from('/')),
-        RuleKind::Nfa(prog) => {
-            let mut curr = Vec::with_capacity(prog.len());
-            let mut next = Vec::with_capacity(prog.len());
-            let mut visited = vec![false; prog.len()];
-            let mut stack = Vec::with_capacity(prog.len());
-
-            if add_epsilon_states(
-                prog,
-                0,
-                at_end_pos(text, 0),
-                &mut curr,
-                &mut visited,
-                &mut stack,
-            ) {
-                return true;
-            }
-            for (idx, &raw_cp) in text.iter().enumerate() {
-                if curr.is_empty() {
-                    return false;
-                }
-                let next_at_end = at_end_pos(text, idx + 1);
-                let (equivs, eq_len) = if ignore_case {
-                    re_ignorecase_equivalents(raw_cp, unicode_major)
-                } else {
-                    ([raw_cp, 0, 0, 0], 1)
-                };
-                let eq_slice = &equivs[..eq_len];
-                next.clear();
-                visited.fill(false);
-                for &pc in &curr {
-                    if eval_step_inst(&prog[pc], raw_cp, eq_slice)
-                        && add_epsilon_states(
-                            prog,
-                            pc + 1,
-                            next_at_end,
-                            &mut next,
-                            &mut visited,
-                            &mut stack,
-                        )
-                    {
-                        return true;
-                    }
-                }
-                std::mem::swap(&mut curr, &mut next);
-            }
-            false
+        RuleKind::LiteralSegment { lit, dir_only } => {
+            eval_literal_segment(lit, *dir_only, text, ignore_case, unicode_major)
         }
-    }
-}
-
-/// Build a `/`‑joined PEP 383 `u32` buffer from `segs`, appending `/` when `is_dir` is `true`.
-pub(crate) fn build_target_u32(segs: &[Vec<u32>], is_dir: bool) -> Vec<u32> {
-    if segs.is_empty() {
-        return if is_dir {
-            vec![u32::from('/')]
-        } else {
-            Vec::new()
-        };
-    }
-    let cap: usize = segs.iter().map(Vec::len).sum::<usize>() + segs.len();
-    let mut out = Vec::with_capacity(cap);
-    for (idx, seg) in segs.iter().enumerate() {
-        if idx > 0 {
-            out.push(u32::from('/'));
+        RuleKind::SuffixSegment { suffix, dir_only } => {
+            eval_suffix_segment(suffix, *dir_only, text, ignore_case, unicode_major)
         }
-        out.extend_from_slice(seg);
+        RuleKind::AnchoredLiteral { lit, dir_only } => {
+            eval_anchored_literal(lit, *dir_only, text, ignore_case, unicode_major)
+        }
+        RuleKind::Nfa(prog) => eval_nfa_prog(prog, text, ignore_case, unicode_major, scratch),
     }
-    if is_dir {
-        out.push(u32::from('/'));
-    }
-    out
 }
 
 /// Compiled sequence of `GitIgnoreBasicPattern` rules operating on PEP 383 `u32` codepoints.
@@ -205,62 +210,134 @@ impl GlobSpecU32 {
         )
     }
 
-    /// Evaluate `spec.check_file` tri-state semantics (`None`, `Some(true)`, `Some(false)`).
-    pub(crate) fn check_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> Option<bool> {
-        let target = build_target_u32(segs, is_dir);
+    fn check_slice_with_scratch(&self, target: &[u32], scratch: &mut NfaScratch) -> Option<bool> {
         if target.is_empty() {
             return None;
         }
-        let mut state: Option<bool> = None;
-        for rule in &self.rules {
-            if eval_rule(&rule.kind, &target, self.ignore_case, self.unicode_major) {
-                state = Some(!rule.negated);
+        for rule in self.rules.iter().rev() {
+            if eval_rule(
+                &rule.kind,
+                target,
+                self.ignore_case,
+                self.unicode_major,
+                scratch,
+            ) {
+                return Some(!rule.negated);
             }
         }
-        state
+        None
+    }
+
+    /// Evaluate `spec.check_file` tri-state semantics (`None`, `Some(true)`, `Some(false)`).
+    #[cfg(test)]
+    pub(crate) fn check_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> Option<bool> {
+        with_glob_scratch(|scratch| {
+            let mut local_target = std::mem::take(&mut scratch.target);
+            local_target.clear();
+            for (idx, seg) in segs.iter().enumerate() {
+                if idx > 0 {
+                    local_target.push(u32::from('/'));
+                }
+                local_target.extend_from_slice(seg);
+            }
+            if is_dir {
+                local_target.push(u32::from('/'));
+            }
+            let res = self.check_slice_with_scratch(&local_target, scratch);
+            scratch.target = local_target;
+            res
+        })
     }
 
     /// Evaluate `spec.match_file` boolean semantics on `segs` with `is_dir` trailing-slash parity.
+    #[cfg(test)]
     pub(crate) fn matches_segments(&self, segs: &[Vec<u32>], is_dir: bool) -> bool {
         self.check_segments(segs, is_dir) == Some(true)
     }
-}
 
-/// Extract lossless PEP 383 `(rel_segments, basename_opt)` preserving Unix `C:` directories.
-pub(crate) fn path_to_u32_segments(
-    path: &Path,
-    base_root: Option<&Path>,
-) -> (Vec<Vec<u32>>, Option<Vec<u32>>) {
-    let rel = match base_root {
-        Some(base) => path.strip_prefix(base).unwrap_or(path),
-        None => path,
-    };
-    let mut segs = Vec::new();
-    for comp in rel.components() {
-        match comp {
-            #[cfg(windows)]
-            Component::Prefix(pfx) => {
-                let raw = pfx.as_os_str().to_string_lossy();
-                segs.extend(
-                    raw.split(['\\', '/'])
-                        .filter(|part| !part.is_empty())
-                        .map(|part| part.chars().map(u32::from).collect()),
-                );
-            }
-            Component::Normal(part) if !part.is_empty() => {
-                segs.push(surrogateescape_codepoints(part, false));
-            }
-            Component::ParentDir => segs.push(vec![u32::from('.'), u32::from('.')]),
-            Component::CurDir if segs.is_empty() => segs.push(vec![u32::from('.')]),
-            _ => {}
-        }
+    /// Evaluate tri-state ignore semantics directly on a stripped relative path (zero allocs).
+    pub(crate) fn check_normalized_rel(&self, stripped: &Path, is_dir: bool) -> Option<bool> {
+        with_glob_scratch(|scratch| {
+            let mut target = std::mem::take(&mut scratch.target);
+            let res = if encode_normalized_rel_u32(stripped, is_dir, &mut target) {
+                self.check_slice_with_scratch(&target, scratch)
+            } else {
+                None
+            };
+            scratch.target = target;
+            res
+        })
     }
-    let name_cps = rel
-        .file_name()
-        .or_else(|| path.file_name())
-        .map(|n| surrogateescape_codepoints(n, false))
-        .filter(|v| !v.is_empty());
-    (segs, name_cps)
+
+    /// Evaluate `is_ignored` over a stripped relative path and its ancestor prefixes (zero allocs).
+    pub(crate) fn check_normalized_rel_with_ancestors(
+        &self,
+        stripped: &Path,
+        is_dir: bool,
+    ) -> bool {
+        with_glob_scratch(|scratch| {
+            let mut target = std::mem::take(&mut scratch.target);
+            let matched = if encode_normalized_rel_u32(stripped, is_dir, &mut target) {
+                if let Some(decision) = self.check_slice_with_scratch(&target, scratch) {
+                    decision
+                } else {
+                    let slash = u32::from('/');
+                    let mut end = if is_dir {
+                        target.len().saturating_sub(1)
+                    } else {
+                        target.len()
+                    };
+                    let mut anc_decision = false;
+                    while let Some(pos) = target[..end].iter().rposition(|&cp| cp == slash) {
+                        if let Some(decision) =
+                            self.check_slice_with_scratch(&target[..=pos], scratch)
+                        {
+                            anc_decision = decision;
+                            break;
+                        }
+                        end = pos;
+                    }
+                    anc_decision
+                }
+            } else {
+                false
+            };
+            scratch.target = target;
+            matched
+        })
+    }
+
+    /// Evaluate `-P`/`-I` pattern matching on `path` (relative path + basename) with zero allocs.
+    pub(crate) fn matches_path(&self, path: &Path, base_root: Option<&Path>, is_dir: bool) -> bool {
+        with_glob_scratch(|scratch| {
+            let mut target = std::mem::take(&mut scratch.target);
+            let mut name_buf = std::mem::take(&mut scratch.name_buf);
+            encode_pattern_path_u32(path, base_root, &mut target, &mut name_buf);
+            let distinct_name = !name_buf.is_empty() && name_buf != target;
+            let matched = if is_dir {
+                target.push(u32::from('/'));
+                let dir_hit = self.check_slice_with_scratch(&target, scratch) == Some(true)
+                    || (distinct_name && {
+                        name_buf.push(u32::from('/'));
+                        let hit = self.check_slice_with_scratch(&name_buf, scratch) == Some(true);
+                        name_buf.pop();
+                        hit
+                    });
+                target.pop();
+                dir_hit
+                    || self.check_slice_with_scratch(&target, scratch) == Some(true)
+                    || (distinct_name
+                        && self.check_slice_with_scratch(&name_buf, scratch) == Some(true))
+            } else {
+                self.check_slice_with_scratch(&target, scratch) == Some(true)
+                    || (distinct_name
+                        && self.check_slice_with_scratch(&name_buf, scratch) == Some(true))
+            };
+            scratch.target = target;
+            scratch.name_buf = name_buf;
+            matched
+        })
+    }
 }
 
 #[cfg(test)]

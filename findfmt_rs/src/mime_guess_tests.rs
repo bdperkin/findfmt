@@ -23,6 +23,19 @@ fn trailing_extension_and_static_mime_lookup() {
     assert_eq!(guess_static_mime_type("PHOTO.PNG"), Some("image/png"));
     assert_eq!(guess_static_mime_type("src/main.rs"), Some("text/x-rust"));
     assert_eq!(guess_static_mime_type("Makefile"), None);
+
+    // Multi-hop suffix map and suffix map without compression encoding.
+    let mut reg_multi = TagRegistry::sample_registry();
+    reg_multi
+        .mime_suffix_map
+        .insert(".hop1".into(), ".hop2".into());
+    reg_multi
+        .mime_suffix_map
+        .insert(".hop2".into(), ".py".into());
+    assert_eq!(
+        reg_multi.guess_mime_type("chained.hop1"),
+        Some("text/x-python".into())
+    );
 }
 
 #[test]

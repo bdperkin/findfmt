@@ -1,11 +1,13 @@
 //! Streaming GIL-released `#[pyclass]` iterator for `find_files_rs` and `find_files` (#582).
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
+use std::sync::Arc;
 
 use pyo3::gc::{PyTraverseError, PyVisit};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
+use crate::py_mime_cache::MaterializeCaches;
 use crate::py_paths::{deliver_walk_os_error, get_handles};
 use crate::py_walker_config::{WalkPrep, prepare_walk_from_py_config};
 use crate::py_walker_item::materialize_yield_item;
@@ -17,15 +19,14 @@ use crate::walker_types::{WalkConfig, WalkEvent};
 const WALK_BATCH_SIZE: usize = 256;
 
 struct NativeIterDriver {
-    walk_cfg: WalkConfig,
+    walk_cfg: Arc<WalkConfig>,
     relative_prefix: bool,
     registry: &'static TagRegistry,
     pending_roots: VecDeque<Py<PyAny>>,
     current_walker: Option<NativeWalker>,
     buffered_events: VecDeque<WalkEvent>,
     on_error: Option<Py<PyAny>>,
-    uid_cache: HashMap<u32, Py<PyAny>>,
-    gid_cache: HashMap<u32, Py<PyAny>>,
+    caches: MaterializeCaches,
 }
 
 enum IterState {
@@ -73,12 +74,7 @@ impl RustFileIterator {
                 for root_py in &driver.pending_roots {
                     visit.call(root_py)?;
                 }
-                for u in driver.uid_cache.values() {
-                    visit.call(u)?;
-                }
-                for g in driver.gid_cache.values() {
-                    visit.call(g)?;
-                }
+                driver.caches.visit_gc(&visit)?;
             }
             IterState::Exhausted => {}
         }
@@ -167,8 +163,7 @@ impl RustFileIterator {
             current_walker: None,
             buffered_events: VecDeque::new(),
             on_error,
-            uid_cache: HashMap::new(),
-            gid_cache: HashMap::new(),
+            caches: MaterializeCaches::new(),
         }));
         Ok(())
     }
@@ -195,8 +190,7 @@ fn step_native_driver<'py>(
                             handles,
                             &driver.walk_cfg,
                             driver.registry,
-                            &mut driver.uid_cache,
-                            &mut driver.gid_cache,
+                            &mut driver.caches,
                             *item,
                         )
                         .map(Some);
@@ -207,8 +201,7 @@ fn step_native_driver<'py>(
                         handles,
                         &driver.walk_cfg,
                         driver.registry,
-                        &mut driver.uid_cache,
-                        &mut driver.gid_cache,
+                        &mut driver.caches,
                         *item,
                     )? {
                         return Ok(Some(info));
@@ -235,6 +228,7 @@ fn step_native_driver<'py>(
             py,
             handles,
             raw_root_py.bind(py),
+            driver.walk_cfg.home_dir.as_deref(),
             driver.walk_cfg.scope.follow_symlinks,
             driver.relative_prefix,
             driver.walk_cfg.has_gitignore_source(),
@@ -244,7 +238,7 @@ fn step_native_driver<'py>(
         }
         if root_target.resolved_root.is_some() {
             driver.current_walker = Some(NativeWalker::new(
-                driver.walk_cfg.clone(),
+                Arc::clone(&driver.walk_cfg),
                 driver.registry,
                 vec![root_target],
             ));

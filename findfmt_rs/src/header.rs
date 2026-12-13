@@ -94,13 +94,45 @@ where
 {
     let (maybe_file, meta) = open_regular_with_hook(path, before_open)?;
     let buffer = match maybe_file {
-        Some(mut file) => read_bounded_nonblocking(&mut file, max_bytes)?,
+        Some(mut file) => read_bounded_sized(&mut file, meta.len(), max_bytes)?,
         None => Vec::new(),
     };
     Some(HeaderInspection {
         buffer,
         opened_meta: Some(meta),
     })
+}
+
+/// Fused Unix `open(O_NONBLOCK | O_NOFOLLOW)` + `fstat` + bounded read for known `DT_REG` entries.
+#[cfg(unix)]
+pub(crate) fn read_regular_nofollow_nonblocking(
+    path: &Path,
+    max_bytes: usize,
+) -> Result<(Option<Vec<u8>>, Metadata), io::Error> {
+    use std::os::unix::fs::OpenOptionsExt;
+
+    let mut file = OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NONBLOCK | libc::O_NOFOLLOW)
+        .open(path)?;
+    let meta = file.metadata()?;
+    if !meta.file_type().is_file() {
+        return Ok((None, meta));
+    }
+    let buf = read_bounded_sized(&mut file, meta.len(), max_bytes);
+    Ok((buf, meta))
+}
+
+pub(crate) fn read_bounded_sized<R: Read>(
+    reader: &mut R,
+    file_len: u64,
+    max_bytes: usize,
+) -> Option<Vec<u8>> {
+    let target = match usize::try_from(file_len) {
+        Ok(len) if len > 0 && len < max_bytes => len,
+        _ => max_bytes,
+    };
+    read_bounded_nonblocking(reader, target)
 }
 
 pub(crate) fn read_bounded_nonblocking<R: Read>(

@@ -8,7 +8,7 @@ use crate::classifier_batch::{build_eval_ctx, classify_batch_at_magika_stage};
 pub use crate::classifier_helpers::SymlinkState;
 use crate::classifier_helpers::{ChainEntryState, structural_tags_nogil};
 use crate::classifier_stages::{
-    StageOutcome, evaluate_stages_until_match, is_standalone_unavailable,
+    StageOutcome, evaluate_stages_until_match, first_stage_reads_header, is_standalone_unavailable,
     select_chain_and_header_limit,
 };
 use crate::magika_backend::is_magika_compiled;
@@ -196,8 +196,25 @@ pub fn classify_chain_nogil(
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> RawClassifiedFile {
-    let mut state = ChainEntryState::from_input(input, pathext_upper);
+    classify_chain_nogil_with_hint(input, chain, registry, pathext_upper, false)
+}
+
+pub(crate) fn classify_chain_nogil_with_hint(
+    input: &RawClassifyInput,
+    chain: &[ClassifierKind],
+    registry: &TagRegistry,
+    pathext_upper: Option<&[String]>,
+    known_regular_file: bool,
+) -> RawClassifiedFile {
     let (active_chain, header_limit, tree_magic_active) = select_chain_and_header_limit(chain);
+    let try_fused_open =
+        known_regular_file && first_stage_reads_header(active_chain, tree_magic_active);
+    let mut state = ChainEntryState::from_input_with_fused_open(
+        input,
+        try_fused_open,
+        header_limit,
+        pathext_upper,
+    );
     let ctx = build_eval_ctx(header_limit, tree_magic_active, registry, pathext_upper);
     let cached_py_mime = OnceCell::new();
     let matched_result =
@@ -224,20 +241,43 @@ pub fn classify_batch_nogil_with_chain(
     registry: &TagRegistry,
     pathext_upper: Option<&[String]>,
 ) -> Vec<(usize, RawClassifiedFile)> {
-    if is_magika_compiled() && inputs.len() > 1 {
-        let (active_chain, header_limit, tree_magic_active) = select_chain_and_header_limit(chain);
-        if let Some(magika_pos) = active_chain
+    classify_batch_nogil_with_hints(inputs, None, chain, filter, registry, pathext_upper)
+}
+
+pub(crate) fn classify_batch_nogil_with_hints(
+    inputs: &[RawClassifyInput],
+    known_regular_hints: Option<&[bool]>,
+    chain: &[ClassifierKind],
+    filter: Option<&FilterCriteria>,
+    registry: &TagRegistry,
+    pathext_upper: Option<&[String]>,
+) -> Vec<(usize, RawClassifiedFile)> {
+    let (active_chain, header_limit, tree_magic_active) = select_chain_and_header_limit(chain);
+    let ctx = build_eval_ctx(header_limit, tree_magic_active, registry, pathext_upper);
+    if is_magika_compiled()
+        && inputs.len() > 1
+        && let Some(magika_pos) = active_chain
             .iter()
             .position(|&k| k == ClassifierKind::Magika)
-        {
-            let ctx = build_eval_ctx(header_limit, tree_magic_active, registry, pathext_upper);
-            return classify_batch_at_magika_stage(inputs, active_chain, magika_pos, &ctx, filter);
-        }
+    {
+        return classify_batch_at_magika_stage(inputs, active_chain, magika_pos, &ctx, filter);
     }
 
+    let fused_stage_ok = first_stage_reads_header(active_chain, tree_magic_active);
     let mut results = Vec::with_capacity(inputs.len());
     for (idx, item) in inputs.iter().enumerate() {
-        let classified = classify_chain_nogil(item, chain, registry, pathext_upper);
+        let try_fused_open = fused_stage_ok
+            && known_regular_hints.is_some_and(|h| h.get(idx).copied().unwrap_or(false));
+        let mut state = ChainEntryState::from_input_with_fused_open(
+            item,
+            try_fused_open,
+            header_limit,
+            pathext_upper,
+        );
+        let cached_py_mime = OnceCell::new();
+        let matched_result =
+            evaluate_stages_until_match(active_chain, item, &mut state, &cached_py_mime, &ctx);
+        let classified = finalize_classified_outcome(item, state, matched_result, pathext_upper);
         if filter.is_some_and(|crit| {
             !crit.matches(
                 &classified.tags,

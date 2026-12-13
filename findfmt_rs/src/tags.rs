@@ -6,8 +6,8 @@ use std::sync::OnceLock;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use crate::mime::guess_mime_with_lookup;
 pub use crate::mime::{LiveMimeDb, py_splitext};
+use crate::mime::{guess_mime_with_lookup, lowercase_cow, py_splitext_slice};
 
 static PYTHON_TAG_REGISTRY: OnceLock<TagRegistry> = OnceLock::new();
 
@@ -191,12 +191,12 @@ impl TagRegistry {
             }
         }
 
-        let (_, ext) = py_splitext(base_name);
+        let (_, ext) = py_splitext_slice(base_name, false);
         if ext.len() > 1 {
-            let ext_key = ext[1..].to_lowercase();
-            if let Some(found) = self.extensions.get(&ext_key) {
+            let ext_key = lowercase_cow(&ext[1..]);
+            if let Some(found) = self.extensions.get(ext_key.as_ref()) {
                 ret.extend(found.iter().cloned());
-            } else if let Some(found) = self.extensions_need_binary_check.get(&ext_key) {
+            } else if let Some(found) = self.extensions_need_binary_check.get(ext_key.as_ref()) {
                 ret.extend(found.iter().cloned());
             }
         }

@@ -38,6 +38,7 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "_fallback.py": "py_core",
     "_i18n_numbers.py": "py_core",
     "_native_hooks.py": "py_core",
+    "_panic_replay.py": "py_core",
     "classifier.py": "py_classifier",
     "core.py": "py_core",
     "diagnostics.py": "py_cli",
@@ -69,7 +70,7 @@ _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
         ),
         "rs_classifier",
     ),
-    (("fuzz_entrypoints", "lib", "py_bridge", "py_classifiers", "py_paths"), "rs_core"),
+    (("fuzz_entrypoints", "lib", "py_bridge", "py_classifiers", "py_mime_cache", "py_paths"), "rs_core"),
     (("dockerignore", "gitignore", "glob_", "ignore_", "npm_", "patterns"), "rs_glob"),
     (("py_walker", "sorting", "walker"), "rs_walker"),
 )

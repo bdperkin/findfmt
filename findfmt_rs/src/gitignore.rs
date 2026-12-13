@@ -1,11 +1,11 @@
 //! Gitignore line normalization (`#354`) and panic-free `pathspec` / `globset` matching (#582, #585).
 
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 use globset::{GlobBuilder, GlobMatcher};
 
-use crate::glob_u32::{GlobSpecU32, path_to_u32_segments};
+use crate::glob_u32::GlobSpecU32;
 use crate::shebang::py_strip;
 
 /// Trim a `.gitignore` pattern line preserving significant leading and `\ `-escaped trailing spaces.
@@ -73,20 +73,6 @@ pub(crate) fn split_universal_lines(content: &str) -> Vec<&str> {
     }
     out.push(&content[start..]);
     out
-}
-
-fn normalize_relative_components(stripped: &Path) -> PathBuf {
-    let mut clean = PathBuf::new();
-    for comp in stripped.components() {
-        match comp {
-            Component::Normal(part) if !part.is_empty() => clean.push(part),
-            Component::ParentDir => {
-                let _ = clean.pop();
-            }
-            _ => {}
-        }
-    }
-    clean
 }
 
 /// Compiled `.gitignore` specification bound to a directory root (`pathspec` `"gitignore"` parity).
@@ -158,32 +144,15 @@ impl GitignoreMatcher {
     #[must_use]
     pub fn check_scoped(&self, candidate: &Path, is_dir: bool) -> Option<bool> {
         let stripped = candidate.strip_prefix(&self.root).ok()?;
-        let clean = normalize_relative_components(stripped);
-        if clean.as_os_str().is_empty() {
-            return None;
-        }
-        let (segs, _) = path_to_u32_segments(&clean, None);
-        self.spec.check_segments(&segs, is_dir)
+        self.spec.check_normalized_rel(stripped, is_dir)
     }
 
     /// Evaluate whether `candidate` (or any parent directory under `root`) is ignored.
     #[must_use]
     pub fn is_ignored(&self, candidate: &Path, is_dir: bool) -> bool {
         let stripped = candidate.strip_prefix(&self.root).unwrap_or(candidate);
-        let clean = normalize_relative_components(stripped);
-        if clean.as_os_str().is_empty() {
-            return false;
-        }
-        let (segs, _) = path_to_u32_segments(&clean, None);
-        if let Some(decision) = self.spec.check_segments(&segs, is_dir) {
-            return decision;
-        }
-        for prefix_len in (1..segs.len()).rev() {
-            if let Some(decision) = self.spec.check_segments(&segs[..prefix_len], true) {
-                return decision;
-            }
-        }
-        false
+        self.spec
+            .check_normalized_rel_with_ancestors(stripped, is_dir)
     }
 }
 

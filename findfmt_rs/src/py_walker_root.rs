@@ -4,6 +4,7 @@ use std::path::Path;
 
 use pyo3::prelude::*;
 
+use crate::ignore_git_config::{NativeGitConfigOutcome, resolve_global_gitignore_native};
 use crate::ignore_stack::find_git_repo_root;
 use crate::py_paths::{PyHandles, pathbuf_to_py_path, py_path_to_pathbuf};
 use crate::walker_types::{GlobalIgnoreResolution, RootTarget};
@@ -72,14 +73,35 @@ fn resolve_global_gitignore_py(
     py: Python<'_>,
     handles: &PyHandles,
     resolved_pb: Option<&Path>,
+    home_dir: Option<&Path>,
     respect_gitignore: bool,
 ) -> PyResult<GlobalIgnoreResolution> {
     let Some(rpb) = resolved_pb.filter(|_| respect_gitignore) else {
         return Ok(GlobalIgnoreResolution::Unresolved);
     };
-    let base_dir = find_git_repo_root(rpb).unwrap_or_else(|| rpb.to_path_buf());
+    let base_dir = py
+        .detach(|| find_git_repo_root(rpb))
+        .unwrap_or_else(|| rpb.to_path_buf());
+    let trav_mod = handles.trav_ignore_mod.bind(py);
+    let cur_find_global = trav_mod.getattr("find_global_gitignore_path")?;
+    let cur_find_git_cfg = trav_mod.getattr("_find_git_config_excludes_file")?;
+    let cur_shutil_which = trav_mod.getattr("shutil")?.getattr("which")?;
+    let use_native = cur_find_global.is(handles.orig_find_global_gitignore.bind(py))
+        && cur_find_git_cfg.is(handles.orig_find_git_config_excludes.bind(py))
+        && cur_shutil_which.is(handles.orig_shutil_which.bind(py));
+    if use_native {
+        match py.detach(|| resolve_global_gitignore_native(&base_dir, home_dir)) {
+            NativeGitConfigOutcome::Found(pb) => {
+                return Ok(GlobalIgnoreResolution::ResolvedPath(pb));
+            }
+            NativeGitConfigOutcome::NotConfigured => {
+                return Ok(GlobalIgnoreResolution::ResolvedNone);
+            }
+            NativeGitConfigOutcome::NeedsSubprocess => {}
+        }
+    }
     let bp = pathbuf_to_py_path(py, handles, &base_dir)?;
-    match handles.find_global_gitignore_path.bind(py).call1((bp,)) {
+    match cur_find_global.call1((bp,)) {
         Ok(res) if res.is_none() => Ok(GlobalIgnoreResolution::ResolvedNone),
         Ok(res) => match py_path_to_pathbuf(py, handles, &res) {
             Ok((pb, _, _, _)) => Ok(GlobalIgnoreResolution::ResolvedPath(pb)),
@@ -124,11 +146,14 @@ pub(crate) fn resolve_single_root_py<'py>(
     py: Python<'py>,
     handles: &PyHandles,
     root_obj: &Bound<'py, PyAny>,
+    home_dir: Option<&Path>,
     follow_symlinks: bool,
     relative_prefix: bool,
     respect_gitignore: bool,
 ) -> PyResult<(RootTarget, Option<Py<PyAny>>)> {
-    let _ = py_path_to_pathbuf(py, handles, root_obj)?;
+    if !root_obj.is_instance(handles.path_cls.bind(py))? {
+        let _ = py_path_to_pathbuf(py, handles, root_obj)?;
+    }
     let (resolved_bound, root_py_err) =
         match probe_root_candidate_py(py, handles, root_obj, follow_symlinks) {
             Ok(pair) => pair,
@@ -180,8 +205,13 @@ pub(crate) fn resolve_single_root_py<'py>(
         None => (None, None),
     };
 
-    let global_gitignore =
-        resolve_global_gitignore_py(py, handles, resolved_pb.as_deref(), respect_gitignore)?;
+    let global_gitignore = resolve_global_gitignore_py(
+        py,
+        handles,
+        resolved_pb.as_deref(),
+        home_dir,
+        respect_gitignore,
+    )?;
 
     Ok((
         RootTarget {

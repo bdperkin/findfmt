@@ -128,3 +128,91 @@ fn multi_source_presets_per_source_negation_and_explicit_ignore_files()
     let _ = fs::remove_dir_all(&tmp);
     Ok(())
 }
+
+#[test]
+fn git_config_edge_cases_and_case_insensitive_entry_lookup()
+-> Result<(), Box<dyn std::error::Error>> {
+    use std::ffi::{OsStr, OsString};
+
+    use crate::ignore_git_config::{collect_git_config_files, parse_ini_excludes_and_includes};
+
+    let tmp = std::env::temp_dir().join(format!("findfmt_rs_cfg_edges_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    let repo = tmp.join("repo");
+    fs::create_dir_all(repo.join(".git").join("info"))?;
+    fs::write(repo.join(".git").join("info").join("exclude"), "*.ex\n")?;
+    fs::write(repo.join(".gitignore"), "*.ign\n")?;
+
+    // Empty GIT_CONFIG_SYSTEM="" must NOT fall back to /etc/gitconfig
+    let cfg_empty_sys = collect_git_config_files(
+        &repo,
+        None,
+        None,
+        Some(OsStr::new("")),
+        false,
+        Some(OsStr::new("")),
+    );
+    assert!(
+        cfg_empty_sys
+            .iter()
+            .all(|p| p != Path::new("/etc/gitconfig"))
+    );
+
+    // Plain config parses natively (independent of host GIT_CONFIG_* env vars)
+    let cfg_path = repo.join(".git").join("config");
+    fs::write(&cfg_path, "[core]\n\texcludesFile = plain.ign\n")?;
+    assert_eq!(
+        parse_ini_excludes_and_includes(&cfg_path),
+        (Some("plain.ign".to_owned()), false),
+    );
+    // Explicit empty excludesFile = is preserved as Some("") to shadow lower-priority configs
+    fs::write(&cfg_path, "[core]\n\texcludesFile =\n")?;
+    assert_eq!(
+        parse_ini_excludes_and_includes(&cfg_path),
+        (Some(String::new()), false),
+    );
+
+    // Section comments, quoted escapes, inline/unclosed headers, value comments, and worktreeConfig
+    for cfg_body in [
+        "[include] # shared\n\tpath = extra\n",
+        "[includeIf \"gitdir:~/a\\\"b]/\"] ; comment\n\tpath = extra\n",
+        "[core] excludesFile = inline.ign\n",
+        "[core]\n\texcludesFile = rules.ign # trailing comment\n",
+        "[unclosed\n",
+        "[extensions]\n\tbareflag\n\tworktreeConfig = true\n",
+        "[extensions]\n\tworktreeConfig\n",
+    ] {
+        fs::write(&cfg_path, cfg_body)?;
+        assert!(
+            parse_ini_excludes_and_includes(&cfg_path).1,
+            "expected needs_subprocess for: {cfg_body:?}",
+        );
+    }
+
+    // Uppercase entry names still invoke load_source_spec / load_git_exclude_spec
+    let empty_arc: Arc<[ScopedIgnoreSpec]> = Arc::from([]);
+    let entries = [
+        ScannedEntry {
+            path: repo.join(".GIT"),
+            file_name: OsString::from(".GIT"),
+            file_type: None,
+            cached_stat: None,
+        },
+        ScannedEntry {
+            path: repo.join(".GITIGNORE"),
+            file_name: OsString::from(".GITIGNORE"),
+            file_type: None,
+            cached_stat: None,
+        },
+    ];
+    let loaded = load_child_specs_from_entries(
+        &repo,
+        &entries,
+        &empty_arc,
+        &[NativeIgnoreSource::Gitignore],
+    );
+    assert_eq!(loaded.len(), 2);
+
+    let _ = fs::remove_dir_all(&tmp);
+    Ok(())
+}

@@ -1,21 +1,22 @@
 //! Python `TraversalConfig` extraction and live `mimetypes` snapshotting (#582, #588).
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use pyo3::exceptions::PyOverflowError;
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyTuple};
 
-use crate::classifier::{ClassifierKind, chain_uses_python_mimetypes};
+use crate::classifier::ClassifierKind;
 use crate::ignore_sources::{NativeIgnoreSource, resolve_active_sources};
 use crate::patterns::PatternMatcher;
 use crate::py_bridge::extract_tag_set;
+use crate::py_mime_cache::optional_mime_snapshot;
 use crate::py_paths::{PyHandles, py_path_to_pathbuf, windows_pathext_upper};
 use crate::tags::FilterCriteria;
-use crate::walker_types::{MimeSnapshot, WalkBounds, WalkConfig, WalkScope, WalkSort, WalkSortKey};
+use crate::walker_types::{WalkBounds, WalkConfig, WalkScope, WalkSort, WalkSortKey};
 
-pub(crate) type PreparedWalk = (WalkConfig, VecDeque<Py<PyAny>>, bool);
+pub(crate) type PreparedWalk = (Arc<WalkConfig>, VecDeque<Py<PyAny>>, bool);
 
 pub(crate) enum WalkPrep {
     Native(Box<PreparedWalk>),
@@ -73,36 +74,6 @@ fn extract_sort_key(config_obj: &Bound<'_, PyAny>) -> PyResult<WalkSortKey> {
         "size" => WalkSortKey::Size,
         "none" | "unsorted" => WalkSortKey::None,
         _ => WalkSortKey::Name,
-    })
-}
-
-fn snapshot_live_mime_db(py: Python<'_>) -> PyResult<MimeSnapshot> {
-    let mime_mod = py.import("mimetypes")?;
-    if mime_mod.getattr("_db")?.is_none() {
-        mime_mod.call_method0("init")?;
-    }
-    let db = mime_mod.getattr("_db")?;
-    let types_map_tuple = db.getattr("types_map")?.cast_into::<PyTuple>()?;
-    let strict_py = types_map_tuple.get_item(1)?.cast_into::<PyDict>()?;
-    let suffix_py = db.getattr("suffix_map")?.cast_into::<PyDict>()?;
-    let enc_py = db.getattr("encodings_map")?.cast_into::<PyDict>()?;
-
-    let strict: HashMap<String, String> = strict_py
-        .iter()
-        .filter_map(|(k, v)| Some((k.extract().ok()?, v.extract().ok()?)))
-        .collect();
-    let suffixes: HashMap<String, String> = suffix_py
-        .iter()
-        .filter_map(|(k, v)| Some((k.extract().ok()?, v.extract().ok()?)))
-        .collect();
-    let encodings: HashSet<String> = enc_py
-        .iter()
-        .filter_map(|(k, _)| k.extract().ok())
-        .collect();
-    Ok(MimeSnapshot {
-        strict,
-        suffixes,
-        encodings,
     })
 }
 
@@ -299,15 +270,11 @@ pub(crate) fn prepare_walk_from_py_config<'py>(
         home_dir,
         pathext_upper: windows_pathext_upper(),
         unicode_major: handles.unicode_major,
-        mime_snapshot: if chain_uses_python_mimetypes(&classifiers) {
-            snapshot_live_mime_db(py)?
-        } else {
-            MimeSnapshot::default()
-        },
+        mime_snapshot: optional_mime_snapshot(py, &classifiers)?.unwrap_or_default(),
         classifiers,
     };
     Ok(WalkPrep::Native(Box::new((
-        walk_cfg,
+        Arc::new(walk_cfg),
         pending_roots,
         relative_prefix,
     ))))

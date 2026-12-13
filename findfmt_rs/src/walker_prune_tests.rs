@@ -14,8 +14,7 @@ use crate::walker::NativeWalker;
 use crate::walker_descent::advance_active_root;
 use crate::walker_step::{ActiveRootState, CandidateBatch, WalkFrame, drain_candidate_batch};
 use crate::walker_types::{
-    GlobalIgnoreResolution, MimeSnapshot, RootTarget, WalkBounds, WalkOsError, WalkScope, WalkSort,
-    WalkSortKey,
+    GlobalIgnoreResolution, RootTarget, WalkBounds, WalkOsError, WalkScope, WalkSort, WalkSortKey,
 };
 
 pub(crate) fn lock_unreadable_dir(path: &Path) -> io::Result<()> {
@@ -111,7 +110,7 @@ fn make_prune_cfg() -> WalkConfig {
         home_dir: None,
         pathext_upper: None,
         unicode_major: 16,
-        mime_snapshot: MimeSnapshot::default(),
+        mime_snapshot: std::sync::Arc::default(),
         classifiers: vec![crate::classifier::ClassifierKind::Identify],
     }
 }
@@ -187,7 +186,12 @@ fn prune_portable_memo_invalid_dirs_and_cycle_guards() -> Result<(), Box<dyn std
             deferred_batch: None,
         }],
         pending_batch: Some(CandidateBatch {
-            targets: VecDeque::from([(reg_file, false)]),
+            targets: VecDeque::from([crate::walker_step::BatchTarget {
+                path: reg_file,
+                is_symlink: false,
+                known_regular: false,
+                cached_stat: None,
+            }]),
             active_prune: None,
             specs: Arc::clone(&specs),
             depth: 0,
@@ -314,6 +318,20 @@ fn prune_portable_nested_incomplete_and_mutated_subdir() -> Result<(), Box<dyn s
     assert!(matches!(
         shallow2.poll(&tmp, None, &d1_cfg, reg, &mut memo, &mut evs),
         PrunePoll::Empty
+    ));
+
+    let mime_dir = tmp.join("mime_prune");
+    fs::create_dir_all(&mime_dir)?;
+    fs::write(mime_dir.join("hit.rs"), b"fn main() {}\n")?;
+    let mut mime_cfg = make_prune_cfg();
+    Arc::make_mut(&mut mime_cfg.mime_snapshot)
+        .strict
+        .insert(".rs".to_owned(), "text/x-rust".to_owned());
+    mime_cfg.filter.include_tags.insert("rust".to_owned());
+    let mut mime_search = PruneSearch::new(mime_dir, Arc::clone(&specs), 1, false);
+    assert!(matches!(
+        mime_search.poll(&tmp, None, &mime_cfg, reg, &mut HashMap::new(), &mut evs),
+        PrunePoll::Matched
     ));
 
     let _ = WalkOsError {

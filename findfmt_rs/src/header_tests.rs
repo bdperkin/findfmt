@@ -126,6 +126,60 @@ fn fifo_swap_never_blocks_and_reports_non_regular() -> Result<(), Box<dyn std::e
     let meta = res.opened_meta.ok_or("fstat metadata present")?;
     assert!(!meta.file_type().is_file());
     assert!(meta.file_type().is_fifo());
+
+    // Cover fused nofollow open on non-regular (directory) and chmod 000 PermissionDenied fallback.
+    let (dir_buf, dir_meta) = read_regular_nofollow_nonblocking(&dir, MAX_HEADER_BYTES)?;
+    assert!(dir_buf.is_none() && dir_meta.is_dir());
+
+    let locked = dir.join("locked.py");
+    fs::write(&locked, b"print(1)\n")?;
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
+    }
+    let reg = crate::tags::TagRegistry::sample_registry();
+    let locked_in = crate::classifier::RawClassifyInput {
+        path: locked.clone(),
+        str_path: locked.to_string_lossy().into_owned(),
+        filename: "locked.py".into(),
+        follow_symlinks: false,
+        accumulated_size: None,
+        pre_stat: None,
+        pre_guessed_mime: None,
+    };
+    let locked_res = crate::classifier::classify_chain_nogil_with_hint(
+        &locked_in,
+        &[crate::classifier::ClassifierKind::Identify],
+        &reg,
+        None,
+        true,
+    );
+    assert!(locked_res.tags.contains("python"));
+    let gone_in = crate::classifier::RawClassifyInput {
+        path: dir.join("missing_fused.py"),
+        str_path: "missing_fused.py".into(),
+        filename: "missing_fused.py".into(),
+        follow_symlinks: false,
+        accumulated_size: None,
+        pre_stat: None,
+        pre_guessed_mime: None,
+    };
+    let gone_res = crate::classifier::classify_chain_nogil_with_hint(
+        &gone_in,
+        &[crate::classifier::ClassifierKind::Identify],
+        &reg,
+        None,
+        true,
+    );
+    assert!(!gone_res.exists);
+    assert!(crate::classifier_stages::first_stage_reads_header(
+        &[crate::classifier::ClassifierKind::TreeMagic],
+        true
+    ));
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&locked, fs::Permissions::from_mode(0o644));
+    }
     let _ = fs::remove_dir_all(&dir);
     Ok(())
 }

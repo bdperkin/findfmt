@@ -1,5 +1,6 @@
 //! Linear-time Thompson NFA compiler for `pathspec` `GitIgnoreBasicPattern` (#582).
 
+use crate::glob_fast::try_compile_fast_kind;
 use crate::shebang::py_rstrip;
 
 #[derive(Clone, Debug)]
@@ -20,6 +21,9 @@ pub(crate) enum Inst {
 pub(crate) enum RuleKind {
     AnyDot,
     ContainsSlash,
+    LiteralSegment { lit: Vec<u32>, dir_only: bool },
+    SuffixSegment { suffix: Vec<u32>, dir_only: bool },
+    AnchoredLiteral { lit: Vec<u32>, dir_only: bool },
     Nfa(Vec<Inst>),
 }
 
@@ -253,6 +257,9 @@ pub(crate) fn compile_gitignore_rule(raw_line: &str) -> Result<Option<CompiledRu
             negated,
             kind: RuleKind::ContainsSlash,
         }));
+    }
+    if let Some(kind) = try_compile_fast_kind(&segs) {
+        return Ok(Some(CompiledRuleU32 { negated, kind }));
     }
 
     let mut prog = Vec::new();

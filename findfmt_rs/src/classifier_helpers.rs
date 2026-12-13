@@ -6,12 +6,13 @@ use std::path::Path;
 
 use crate::classifier::RawClassifyInput;
 pub use crate::classifier_stat::SymlinkState;
+#[cfg(unix)]
+use crate::classifier_stat::{FusedOpenOutcome, try_fused_unix_regular_open};
 pub(crate) use crate::classifier_stat::{
     check_executable, read_regular_header_bounded, resolve_entry_stat,
 };
 use crate::header::is_text_buffer;
 use crate::metadata::RawStat;
-use crate::shebang::{extract_shebang_from_buffer, parse_shebang_tokens};
 use crate::tags::TagRegistry;
 
 pub(crate) fn identify_tags_from_buffer(
@@ -106,6 +107,51 @@ pub(crate) struct ChainEntryState {
 
 impl ChainEntryState {
     pub(crate) fn from_input(input: &RawClassifyInput, pathext_upper: Option<&[String]>) -> Self {
+        Self::from_input_with_fused_open(input, false, 0, pathext_upper)
+    }
+
+    pub(crate) fn from_input_with_fused_open(
+        input: &RawClassifyInput,
+        try_fused_open: bool,
+        header_limit: usize,
+        pathext_upper: Option<&[String]>,
+    ) -> Self {
+        #[cfg(unix)]
+        if try_fused_open && input.pre_stat.is_none() {
+            match try_fused_unix_regular_open(&input.path, header_limit) {
+                FusedOpenOutcome::Opened {
+                    is_file,
+                    size_bytes,
+                    raw,
+                    header,
+                } => {
+                    let is_executable =
+                        check_executable(&input.filename, true, None, Some(&raw), pathext_upper);
+                    return Self {
+                        exists: true,
+                        is_file,
+                        is_executable,
+                        size_bytes,
+                        raw_stat: Some(raw),
+                        symlink: SymlinkState::NotSymlink,
+                        header_cache: header.map_or(HeaderCache::Skipped, HeaderCache::Loaded),
+                    };
+                }
+                FusedOpenOutcome::Fallback { perm_denied } => {
+                    let mut fallback = Self::from_stat_only(input, pathext_upper);
+                    if perm_denied {
+                        fallback.header_cache = HeaderCache::Skipped;
+                    }
+                    return fallback;
+                }
+            }
+        }
+        #[cfg(not(unix))]
+        let _ = (try_fused_open, header_limit);
+        Self::from_stat_only(input, pathext_upper)
+    }
+
+    fn from_stat_only(input: &RawClassifyInput, pathext_upper: Option<&[String]>) -> Self {
         let (_is_symlink, exists, is_file, size_bytes, raw_stat, symlink) =
             resolve_entry_stat(input);
         let follow_target = !symlink.is_symlink() || input.follow_symlinks;
@@ -124,6 +170,12 @@ impl ChainEntryState {
             raw_stat,
             symlink,
             header_cache: HeaderCache::Unloaded,
+        }
+    }
+
+    pub(crate) fn seed_header(&mut self, buf: Vec<u8>) {
+        if matches!(self.header_cache, HeaderCache::Unloaded) {
+            self.header_cache = HeaderCache::Loaded(buf);
         }
     }
 
@@ -171,21 +223,6 @@ impl ChainEntryState {
             HeaderCache::Unloaded | HeaderCache::Skipped => None,
         }
     }
-}
-
-pub(crate) fn extract_shebang_info(
-    buffer: &[u8],
-    registry: &TagRegistry,
-) -> (Option<String>, Vec<String>, BTreeSet<String>) {
-    let Some(raw_sb) = extract_shebang_from_buffer(buffer) else {
-        return (None, Vec::new(), BTreeSet::new());
-    };
-    let parts = parse_shebang_tokens(buffer);
-    let mut sb_tags = BTreeSet::new();
-    for part in &parts {
-        sb_tags.extend(registry.tags_from_interpreter(part));
-    }
-    (Some(raw_sb), parts, sb_tags)
 }
 
 pub(crate) fn augment_symlink_and_mime_tags(

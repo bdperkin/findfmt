@@ -4,7 +4,7 @@ use crate::classifier::RawClassifyInput;
 use crate::classifier_helpers::{ChainEntryState, check_executable, infer_stage_outcome};
 use crate::classifier_stages::StageOutcome;
 use crate::file_format_backend::{
-    FileFormatPathScan, is_file_format_compiled, scan_file_format_path,
+    FileFormatPathScan, is_file_format_compiled, scan_file_format_path_with_header,
 };
 use crate::header::MIMETYPE_DETECTOR_HEADER_BYTES;
 use crate::magika_backend::{
@@ -90,13 +90,15 @@ pub(crate) fn run_mimetype_detector_stage(
 pub(crate) fn run_file_format_stage(
     input: &RawClassifyInput,
     state: &mut ChainEntryState,
+    header_limit: usize,
     pathext_upper: Option<&[String]>,
 ) -> Option<StageOutcome> {
     if !is_file_format_compiled() || !state.exists || !state.is_file || !state.follow_target(input)
     {
         return None;
     }
-    match scan_file_format_path(&input.path) {
+    let (scan, maybe_header) = scan_file_format_path_with_header(&input.path, header_limit);
+    match scan {
         FileFormatPathScan::Matched(mt, ext) => Some(infer_stage_outcome(
             &mt,
             &ext,
@@ -109,7 +111,12 @@ pub(crate) fn run_file_format_stage(
             mark_non_regular_entry(input, state, &opened, pathext_upper);
             None
         }
-        FileFormatPathScan::Unmatched => None,
+        FileFormatPathScan::Unmatched => {
+            if let Some(buf) = maybe_header {
+                state.seed_header(buf);
+            }
+            None
+        }
     }
 }
 

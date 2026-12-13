@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import importlib
 import os
-from collections import Counter
 from functools import partial
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -14,14 +13,11 @@ from findfmt._native_hooks import (
     chain_needs_puremagic_fallback,
     invoke_with_scoped_hooks,
     is_rust_panic,
-    iter_fallback_with_hooks,
     read_feature_status,
     read_tree_magic_status,
-    replay_after_panic,
     resolve_native_hooks,
-    scoped_rust_hooks,
-    track_on_error,
 )
+from findfmt._panic_replay import iter_fallback_with_hooks, stream_rust_find
 from findfmt.classifiers.registry import (
     ensure_classifier_chain_available,
     has_python_only_classifiers,
@@ -30,11 +26,10 @@ from findfmt.classifiers.registry import (
 from findfmt.ignore_registry import has_python_only_ignore_sources
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator, Sequence
+    from collections.abc import Callable, Iterator, Sequence
     from pathlib import Path
     from types import ModuleType
 
-    from findfmt._native_hooks import ErrorKey
     from findfmt.classifiers.magic_rust_backends import RustFeatureStatusCode
     from findfmt.classifiers.protocol import CustomClassifier
     from findfmt.classifiers.tree_magic_backend import TreeMagicStatusCode
@@ -280,33 +275,18 @@ def find_files(
     ensure_classifier_chain_available(config.classifiers)
     rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
     needs_python_ignore = _needs_python_ignore(config)
-    rust_find: Callable[..., Iterable[FileInfo]] | None = (
+    rust_find: Callable[..., Iterator[FileInfo]] | None = (
         getattr(rust_ext, "find_files", None) if rust_ext is not None and not needs_python_ignore else None
     )
-    native_hooks = resolve_native_hooks(_get_rust_ext())
     if rust_find is not None:
-        remaining_skips: Counter[tuple[Path, Path]] = Counter()
-        seen_errors: Counter[ErrorKey] = Counter()
-        tracked_on_error = track_on_error(on_error, seen_errors)
-        try:
-            rust_iter = iter(rust_find(config, on_error=tracked_on_error))
-            while True:
-                try:
-                    with scoped_rust_hooks(native_hooks):
-                        file_info = next(rust_iter)
-                except StopIteration:
-                    break
+        yield from stream_rust_find(
+            rust_find,
+            config,
+            on_error,
+            lambda: resolve_native_hooks(_get_rust_ext()),
+        )
+        return
 
-                remaining_skips[(file_info.path, file_info.relative_path)] += 1
-                yield file_info
-        except BaseException as exc:
-            if not is_rust_panic(exc):
-                raise
-
-            yield from replay_after_panic(config, on_error, remaining_skips, seen_errors)
-            return
-        else:
-            return
-
+    native_hooks = resolve_native_hooks(_get_rust_ext())
     hooks = (classify_file, _classify_traversal_batch) if rust_ext is not None else None
     yield from iter_fallback_with_hooks(config, on_error, hooks, native_hooks)

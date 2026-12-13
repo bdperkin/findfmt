@@ -2,6 +2,20 @@
 
 use super::*;
 
+fn build_target_u32(segs: &[Vec<u32>], is_dir: bool) -> Vec<u32> {
+    let mut out = Vec::new();
+    for (idx, seg) in segs.iter().enumerate() {
+        if idx > 0 {
+            out.push(u32::from('/'));
+        }
+        out.extend_from_slice(seg);
+    }
+    if is_dir {
+        out.push(u32::from('/'));
+    }
+    out
+}
+
 fn segs(s: &str) -> Vec<Vec<u32>> {
     vec![s.chars().map(u32::from).collect()]
 }
@@ -51,7 +65,14 @@ fn glob_spec_defaults_and_comment_inputs() -> Result<(), String> {
     assert!(star.matches_segments(&segs("*esc"), false));
     assert!(star.matches_segments(&segs("\n"), false));
     assert!(star.matches_segments(&segs("]"), false));
-    assert!(eval_rule(&RuleKind::Nfa(vec![Inst::Match]), &[], false, 16));
+    let mut scratch = NfaScratch::default();
+    assert!(eval_rule(
+        &RuleKind::Nfa(vec![Inst::Match]),
+        &[],
+        false,
+        16,
+        &mut scratch
+    ));
     Ok(())
 }
 
@@ -63,7 +84,7 @@ fn glob_spec_epsilon_convergence_and_path_segments() {
         &[u32::from('a')]
     ));
     let mut out = Vec::new();
-    let mut visited = vec![false; 3];
+    let mut visited = vec![0_u32; 3];
     let mut stack = Vec::new();
     let diamond = [
         Inst::Split(1, 2),
@@ -76,6 +97,7 @@ fn glob_spec_epsilon_convergence_and_path_segments() {
         false,
         &mut out,
         &mut visited,
+        1,
         &mut stack
     ));
     assert_eq!(out, vec![2]);
@@ -120,4 +142,5 @@ fn star_and_doublestar_star_match_pathspec_embedded_newline_parity() {
     assert!(dstar_star.matches_segments(&nested_nl, false));
     assert!(anchored_star.matches_segments(&segs("\n"), false));
     assert!(!anchored_star.matches_segments(&nested_nl, false));
+    assert!(star_only.matches_segments(&segs("dir"), true));
 }

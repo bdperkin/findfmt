@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use crate::classifier::classify_chain_nogil;
 use crate::ignore_stack::resolve_root_specs;
@@ -10,12 +11,12 @@ use crate::tags::TagRegistry;
 use crate::walker_descent::advance_active_root;
 use crate::walker_filter::{build_raw_classify_input, resolve_device_id, resolve_relative_pathbuf};
 use crate::walker_sort::calculate_accumulated_sizes_nogil;
-use crate::walker_step::{ActiveRootState, enter_directory_state};
+use crate::walker_step::{ActiveRootState, DirEnterSpec, enter_directory_state};
 use crate::walker_types::{DirKey, RootTarget, WalkConfig, WalkEvent, WalkYieldItem};
 
 /// Streaming GIL-free directory traversal state machine.
 pub(crate) struct NativeWalker {
-    config: WalkConfig,
+    config: Arc<WalkConfig>,
     registry: &'static TagRegistry,
     roots: VecDeque<RootTarget>,
     active_root: Option<ActiveRootState>,
@@ -25,12 +26,12 @@ pub(crate) struct NativeWalker {
 impl NativeWalker {
     /// Construct a new `NativeWalker` over pre-resolved `RootTarget`s.
     pub(crate) fn new(
-        config: WalkConfig,
+        config: impl Into<Arc<WalkConfig>>,
         registry: &'static TagRegistry,
         roots: Vec<RootTarget>,
     ) -> Self {
         Self {
-            config,
+            config: config.into(),
             registry,
             roots: VecDeque::from(roots),
             active_root: None,
@@ -210,9 +211,12 @@ impl NativeWalker {
             &self.config,
             &mut root_state,
             &resolved_root,
-            root_specs,
-            1,
-            false,
+            DirEnterSpec {
+                specs: root_specs,
+                load_child_ignore: false,
+                depth: 1,
+                inherited_match: false,
+            },
             events,
         );
         self.active_root = Some(root_state);
