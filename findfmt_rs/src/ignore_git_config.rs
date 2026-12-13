@@ -126,7 +126,7 @@ fn parse_section_header(trimmed: &str) -> Option<SectionParse<'_>> {
     Some(SectionParse::Unparsable)
 }
 
-fn is_str_truthy(val: &str) -> bool {
+pub(crate) fn is_str_truthy(val: &str) -> bool {
     let lower = val.trim().trim_matches('"').to_ascii_lowercase();
     matches!(lower.as_str(), "1" | "true" | "yes" | "on")
         || lower.parse::<i64>().is_ok_and(|n| n != 0)

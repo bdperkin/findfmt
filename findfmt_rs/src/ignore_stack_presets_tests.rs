@@ -134,14 +134,25 @@ fn git_config_edge_cases_and_case_insensitive_entry_lookup()
 -> Result<(), Box<dyn std::error::Error>> {
     use std::ffi::{OsStr, OsString};
 
-    use crate::ignore_git_config::{collect_git_config_files, parse_ini_excludes_and_includes};
+    use crate::ignore_git_config::{
+        collect_git_config_files, is_str_truthy, load_git_exclude_spec,
+        parse_ini_excludes_and_includes,
+    };
 
     let tmp = std::env::temp_dir().join(format!("findfmt_rs_cfg_edges_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let repo = tmp.join("repo");
+    let plain_dir = tmp.join("plain");
     fs::create_dir_all(repo.join(".git").join("info"))?;
+    fs::create_dir_all(&plain_dir)?;
     fs::write(repo.join(".git").join("info").join("exclude"), "*.ex\n")?;
     fs::write(repo.join(".gitignore"), "*.ign\n")?;
+
+    assert!(load_git_exclude_spec(&plain_dir).is_none());
+    assert!(is_str_truthy("1"));
+    assert!(is_str_truthy("2"));
+    assert!(!is_str_truthy("0"));
+    assert!(!is_str_truthy("false"));
 
     // Empty GIT_CONFIG_SYSTEM="" must NOT fall back to /etc/gitconfig
     let cfg_empty_sys = collect_git_config_files(
@@ -159,7 +170,10 @@ fn git_config_edge_cases_and_case_insensitive_entry_lookup()
 
     // Plain config parses natively (independent of host GIT_CONFIG_* env vars)
     let cfg_path = repo.join(".git").join("config");
-    fs::write(&cfg_path, "[core]\n\texcludesFile = plain.ign\n")?;
+    fs::write(
+        &cfg_path,
+        "[core]\n\tbareflag\n\texcludesFile = plain.ign\n",
+    )?;
     assert_eq!(
         parse_ini_excludes_and_includes(&cfg_path),
         (Some("plain.ign".to_owned()), false),
