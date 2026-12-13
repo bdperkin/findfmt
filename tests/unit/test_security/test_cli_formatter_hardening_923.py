@@ -117,6 +117,14 @@ def test_safe_which_blocks_relative_and_windows_cwd_lookup() -> None:
         assert safe_which("less.exe", env={"PATH": r"C:\abs\only"}) == r"C:\abs\only\less.exe"
 
     with (
+        patch("findfmt.utils._safe_which.os.name", "posix"),
+        patch("findfmt.utils._safe_which.os.pathsep", ":"),
+        patch("shutil.which", return_value="/usr/bin/git") as mock_posix_which,
+    ):
+        assert safe_which("git", env={"PATH": ".:rel:/usr/bin"}) == "/usr/bin/git"
+        mock_posix_which.assert_called_once_with("git", path="/usr/bin")
+
+    with (
         patch("findfmt.utils._safe_which.os.name", "nt"),
         patch("findfmt.utils._safe_which.os.pathsep", ";"),
         patch("shutil.which", return_value=None),
