@@ -189,3 +189,36 @@ def test_unit_tests_organized_into_domain_packages() -> None:
     assert domain_dirs, "Expected `tests/unit/test_<domain>/` packages"
     missing_init = [d.name for d in domain_dirs if not (d / "__init__.py").is_file()]
     assert not missing_init, f"Unit test domain package(s) missing __init__.py: {missing_init}"
+
+
+def test_modularity_350_line_operational_ceiling() -> None:
+    """Enforce the <=350-line operational ceiling across Python and Rust sources (#792)."""
+    ceiling = 350
+    suffixes = {".py", ".pyi", ".rs"}
+    roots = ("src/findfmt", "findfmt_rs/src", "findfmt_rs/tests", "findfmt_rs/fuzz", "tools", "tests")
+    ignored_dirs = {".venv", "venv", "target", "__pycache__", ".pytest_cache", "build", "dist"}
+    offenders: list[str] = []
+
+    for rel_root in roots:
+        for path in sorted((REPO_ROOT / rel_root).rglob("*")):
+            rel = path.relative_to(REPO_ROOT)
+            if not path.is_file() or path.suffix not in suffixes or any(p in ignored_dirs for p in rel.parts):
+                continue
+
+            line_count = len(path.read_text(encoding="utf-8").splitlines())
+            if line_count > ceiling:
+                offenders.append(f"{rel.as_posix()}: {line_count} lines")
+
+    assert not offenders, (
+        f"Source/tool/test file(s) exceed the {ceiling}-line operational ceiling: {offenders}"
+    )
+
+
+def test_suppression_auditor_uses_inline_justifications_only() -> None:
+    """Verify `[tool.suppression-auditor]` stays strict with an empty legacy allowlist (#792)."""
+    with (REPO_ROOT / "pyproject.toml").open("rb") as f:
+        data = tomllib.load(f)
+
+    auditor_cfg = data["tool"]["suppression-auditor"]
+    assert auditor_cfg["strict"] is True
+    assert auditor_cfg["allowed"] == []

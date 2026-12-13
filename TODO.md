@@ -60,7 +60,7 @@
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
-> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, `#911`, epic `#781`, `#796`, and `#797` under
+> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
 > `#792` in v1.5.3)
 
 ______________________________________________________________________
@@ -1035,6 +1035,8 @@ Note: Ordered chronologically by completion date.
   and i18n unit test suites exceeding 350 lines (Closed: 2026-12-12)
 - [x] **[#797](https://github.com/bdperkin/findfmt/issues/797)** - test(refactor): split traversal,
   classifier, parser, formatter, security, and benchmark test suites >350 lines (Closed: 2026-12-12)
+- [x] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
+  \>350-Line Modules & Eliminate Unjustified Suppressions (Closed: 2026-12-12)
 
 ______________________________________________________________________
 
@@ -1583,8 +1585,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 0)*
 - [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
   Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 2)* -
   [#786](https://github.com/bdperkin/findfmt/issues/786),
@@ -1783,13 +1783,13 @@ Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and
 addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
 pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
-`v1.5.2` (5), `v1.5.3` (1), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
+`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
-their final child issues (`125` open issues total; `0` unassigned).
+their final child issues (`124` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 1           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 0           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
