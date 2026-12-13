@@ -38,7 +38,7 @@ def test_load_spec_file_exceptions(tmp_path: Path) -> None:
 
     err_file = tmp_path / "err.txt"
     err_file.write_text("*.tmp", encoding="utf-8")
-    with patch.object(Path, "open", side_effect=OSError("Read error")):
+    with patch("os.open", side_effect=OSError("Read error")):
         assert load_spec_file(err_file) is None
 
 
@@ -86,7 +86,7 @@ def test_load_git_exclude_spec_pointer_file(tmp_path: Path) -> None:
     assert load_git_exclude_spec(bad_git_file) is None
 
     # OSError on read
-    with patch.object(Path, "read_text", side_effect=OSError("Read failed")):
+    with patch("os.open", side_effect=OSError("Read failed")):
         assert load_git_exclude_spec(sub_worktree) is None
 
 

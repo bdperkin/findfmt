@@ -1,11 +1,11 @@
 //! Gitignore line normalization (`#354`) and panic-free `pathspec` / `globset` matching (#582, #585).
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use globset::{GlobBuilder, GlobMatcher};
 
 use crate::glob_u32::GlobSpecU32;
+use crate::header::{MAX_IGNORE_FILE_BYTES, read_regular_file_bounded};
 use crate::shebang::py_strip;
 
 /// Trim a `.gitignore` pattern line preserving significant leading and `\ `-escaped trailing spaces.
@@ -121,10 +121,7 @@ impl GitignoreMatcher {
     /// Load a specification file strictly mirroring `src/findfmt/traversal/ignore.py:load_spec_file`.
     #[must_use]
     pub fn from_spec_file(base_dir: &Path, spec_file: &Path) -> Option<Self> {
-        if !spec_file.is_file() {
-            return None;
-        }
-        let raw_bytes = fs::read(spec_file).ok()?;
+        let raw_bytes = read_regular_file_bounded(spec_file, MAX_IGNORE_FILE_BYTES)?;
         let decoded = String::from_utf8_lossy(&raw_bytes);
         let ((matcher, errors), active_lines) = Self::compile_internal(base_dir, &decoded);
         if active_lines == 0 || errors > 0 {

@@ -14,6 +14,11 @@ from findfmt.classifiers.mimetypes_backend import classify_virtual_entry
 from findfmt.exceptions import ParserError, _sanitize_diagnostic_text
 from findfmt.i18n import _
 from findfmt.models import FileInfo, SortKey, TraversalConfig
+from findfmt.parsers._input_reader import (
+    decode_input_bytes,
+    read_bounded_source_text,
+    stream_parsed_entries,
+)
 from findfmt.parsers._online_batch import (
     ONLINE_BATCH_SIZE,
     OnlineBatchContext,
@@ -201,10 +206,7 @@ def _resolve_and_classify(
 
 def _decode_bytes(data: bytes) -> str:
     """Decode raw bytes using os.fsdecode with UTF-8 surrogateescape fallback."""
-    try:
-        return os.fsdecode(data)
-    except UnicodeDecodeError:
-        return data.decode("utf-8", errors="surrogateescape")
+    return decode_input_bytes(data)
 
 
 def _split_input_lines(raw_text: str) -> list[str]:
@@ -216,28 +218,9 @@ def _split_input_lines(raw_text: str) -> list[str]:
 
 
 def _read_lines(from_file: str | None, stream: TextIO | None = None) -> list[str]:
-    """Read input lines or NUL-delimited records from standard input or external file."""
-    if from_file == "-":
-        target_stream = stream or sys.stdin
-        buffer = getattr(target_stream, "buffer", None)
-        try:
-            raw_text = _decode_bytes(buffer.read()) if buffer is not None else str(target_stream.read())
-        except (OSError, UnicodeDecodeError) as err:
-            msg = _("Cannot read input from standard input: {error}").format(error=err)
-            raise ParserError(msg) from err
-
-        return _split_input_lines(raw_text)
-
-    if from_file is not None:
-        try:
-            raw_bytes = Path(from_file).read_bytes()
-        except OSError as err:
-            msg = f"Cannot read input from '{from_file}': {err}"
-            raise ParserError(msg) from err
-
-        return _split_input_lines(_decode_bytes(raw_bytes))
-
-    return []
+    """Read bounded input lines or NUL-delimited records from stdin or regular file."""
+    raw_text = read_bounded_source_text(from_file, stream=stream)
+    return _split_input_lines(raw_text) if raw_text is not None else []
 
 
 def _iter_classified_entries(
@@ -310,10 +293,6 @@ def ingest_from_file(
     Yields:
         Classified and filtered FileInfo instances.
     """
-    lines = _read_lines(config.from_file, stream=input_stream)
-    fmt = detect_input_format(lines)
-    entries = parse_tab_outline(lines) if fmt == "outline" else parse_flat_listing(lines)
-
     root = config.root_paths[0] if config.root_paths else Path()
     try:
         resolved_root = root.resolve()
@@ -321,9 +300,13 @@ def ingest_from_file(
         msg = _("Cannot resolve traversal root '{path}': {error}").format(path=root, error=err)
         raise ParserError(msg) from err
 
-    classified = _iter_classified_entries(entries, root, resolved_root, config)
     if config.sort_by == SortKey.NONE:
-        yield from classified
+        entries = stream_parsed_entries(config.from_file, stream=input_stream)
+        yield from _iter_classified_entries(entries, root, resolved_root, config)
         return
 
+    lines = _read_lines(config.from_file, stream=input_stream)
+    fmt = detect_input_format(lines)
+    entries = parse_tab_outline(lines) if fmt == "outline" else parse_flat_listing(lines)
+    classified = _iter_classified_entries(entries, root, resolved_root, config)
     yield from _sort_file_infos(list(classified), config)

@@ -5,6 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::gitignore::GitignoreMatcher;
+use crate::header::{MAX_GIT_POINTER_BYTES, read_regular_file_bounded};
 use crate::shebang::py_strip;
 
 /// Normalize Windows `\\?\` verbatim prefixes so canonicalized paths match Python `Path.resolve()`.
@@ -47,10 +48,7 @@ fn trim_crlf_bytes(mut raw: &[u8]) -> &[u8] {
 pub(crate) fn resolve_common_git_dir(resolved_gitdir: &Path) -> PathBuf {
     let try_common = (|| -> Option<PathBuf> {
         let commondir_file = resolved_gitdir.join("commondir");
-        if !commondir_file.is_file() {
-            return None;
-        }
-        let raw = fs::read(&commondir_file).ok()?;
+        let raw = read_regular_file_bounded(&commondir_file, MAX_GIT_POINTER_BYTES)?;
         let trimmed = trim_crlf_bytes(&raw);
         if trimmed.is_empty() {
             return None;
@@ -76,14 +74,11 @@ fn resolve_repo_git_dir(repo_root: &Path) -> Option<PathBuf> {
     if git_path.is_dir() {
         return Some(git_path);
     }
-    if git_path.is_file() {
-        let raw = fs::read(&git_path).ok()?;
-        let text = String::from_utf8_lossy(&raw);
-        let rest = py_strip(&text).strip_prefix("gitdir:")?;
-        let joined = repo_root.join(py_strip(rest));
-        return Some(fs::canonicalize(&joined).map_or(joined, |p| align_path_form(p, repo_root)));
-    }
-    None
+    let raw = read_regular_file_bounded(&git_path, MAX_GIT_POINTER_BYTES)?;
+    let text = String::from_utf8_lossy(&raw);
+    let rest = py_strip(&text).strip_prefix("gitdir:")?;
+    let joined = repo_root.join(py_strip(rest));
+    Some(fs::canonicalize(&joined).map_or(joined, |p| align_path_form(p, repo_root)))
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]

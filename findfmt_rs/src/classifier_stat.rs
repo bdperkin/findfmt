@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::classifier::RawClassifyInput;
-use crate::header::read_header_nonblocking;
+use crate::header::read_header_nonblocking_opt;
 #[cfg(unix)]
 use crate::header::read_regular_nofollow_nonblocking;
 use crate::metadata::RawStat;
@@ -137,11 +137,12 @@ pub(crate) fn try_fused_unix_regular_open(path: &Path, max_bytes: usize) -> Fuse
 pub(crate) fn read_regular_header_bounded(
     path: &Path,
     max_bytes: usize,
+    follow_symlinks: bool,
     is_file: &mut bool,
     size_bytes: &mut u64,
     raw_stat: &mut Option<RawStat>,
 ) -> Option<Vec<u8>> {
-    let hdr = read_header_nonblocking(path, max_bytes)?;
+    let hdr = read_header_nonblocking_opt(path, max_bytes, follow_symlinks)?;
     if let Some(ref opened) = hdr.opened_meta
         && !opened.file_type().is_file()
     {

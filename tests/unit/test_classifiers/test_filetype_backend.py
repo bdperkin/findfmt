@@ -101,9 +101,14 @@ def test_filetype_priority_chains_and_single_open_header_reuse(tmp_path: Path) -
     open_calls: list[Path] = []
     real_read = _read_initial_buffer
 
-    def _spy_read(p: Path, max_bytes: int = 2048) -> tuple[bytes, os.stat_result | None]:
+    def _spy_read(
+        p: Path,
+        max_bytes: int = 2048,
+        *,
+        follow_symlinks: bool = False,
+    ) -> tuple[bytes, os.stat_result | None]:
         open_calls.append(p)
-        return real_read(p, max_bytes=max_bytes)
+        return real_read(p, max_bytes=max_bytes, follow_symlinks=follow_symlinks)
 
     with patch("findfmt.classifiers.identify_backend._read_initial_buffer", side_effect=_spy_read):
         chain_script = core.classify_file(noext_script, classifiers=("mimetypes", "filetype", "identify"))

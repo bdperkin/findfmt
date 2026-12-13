@@ -6,6 +6,7 @@ import functools
 import os
 import re
 import sys
+import unicodedata
 from typing import TYPE_CHECKING, Any
 
 if sys.version_info >= (3, 12):
@@ -49,19 +50,28 @@ _SORT_KEY_MAP: dict[str, SortKey] = {
 }
 
 
-class _SortChunk:
-    """Type-safe comparable token for natural sort keys."""
+def _normalize_digit_chunk(val: str) -> str:
+    """Normalize an ASCII or Unicode decimal digit run to a stripped ASCII decimal string."""
+    if val.isascii():
+        return val.lstrip("0") or "0"
 
-    __slots__ = ("is_digit", "val_int", "val_str")
+    return "".join(str(unicodedata.digit(ch)) for ch in val).lstrip("0") or "0"
+
+
+class _SortChunk:
+    """Type-safe comparable token for natural sort keys without arbitrary-precision int parsing."""
+
+    __slots__ = ("is_digit", "val_len", "val_str")
 
     def __init__(self, val: str) -> None:
         if val.isdecimal():
+            norm = _normalize_digit_chunk(val)
             self.is_digit = True
-            self.val_int = int(val)
-            self.val_str = ""
+            self.val_len = len(norm)
+            self.val_str = norm
         else:
             self.is_digit = False
-            self.val_int = 0
+            self.val_len = 0
             self.val_str = val
 
     def __lt__(self, other: object) -> bool:
@@ -71,8 +81,8 @@ class _SortChunk:
         if self.is_digit != other.is_digit:
             return self.is_digit
 
-        if self.is_digit:
-            return self.val_int < other.val_int
+        if self.is_digit and self.val_len != other.val_len:
+            return self.val_len < other.val_len
 
         return self.val_str < other.val_str
 
@@ -81,14 +91,15 @@ class _SortChunk:
         if not isinstance(other, _SortChunk):
             return False
 
-        if self.is_digit != other.is_digit:
-            return False
-
-        return self.val_int == other.val_int if self.is_digit else self.val_str == other.val_str
+        return (
+            self.is_digit == other.is_digit
+            and self.val_len == other.val_len
+            and self.val_str == other.val_str
+        )
 
     @override
     def __hash__(self) -> int:
-        return hash((self.is_digit, self.val_int, self.val_str))
+        return hash((self.is_digit, self.val_len, self.val_str))
 
 
 @functools.lru_cache(maxsize=4096)

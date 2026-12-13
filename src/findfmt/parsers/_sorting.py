@@ -13,11 +13,14 @@ if TYPE_CHECKING:
 __all__: list[str] = []
 
 
-def _file_timestamp(f: FileInfo, sort_by: SortKey) -> float:
+def _file_timestamp(f: FileInfo, sort_by: SortKey, *, offline: bool = False) -> float:
     """Return cached or freshly stat'd modification/status-change timestamp for sorting."""
     cached_ts = f.ctime if sort_by == SortKey.CTIME else f.mtime
     if cached_ts is not None:
         return cached_ts
+
+    if offline:
+        return 0.0
 
     try:
         stat_result = f.path.stat()
@@ -29,12 +32,16 @@ def _file_timestamp(f: FileInfo, sort_by: SortKey) -> float:
     return stat_result.st_ctime if sort_by == SortKey.CTIME else stat_result.st_mtime
 
 
-def _partition_dirs_and_regular(files: list[FileInfo]) -> tuple[list[FileInfo], list[FileInfo]]:
+def _partition_dirs_and_regular(
+    files: list[FileInfo],
+    *,
+    offline: bool = False,
+) -> tuple[list[FileInfo], list[FileInfo]]:
     """Partition FileInfo records into `(directories, regular_files)` in a single O(N) pass."""
     dirs: list[FileInfo] = []
     regular: list[FileInfo] = []
     for f in files:
-        if "directory" in f.tags or f.path.is_dir():
+        if "directory" in f.tags or (not offline and f.path.is_dir()):
             dirs.append(f)
         else:
             regular.append(f)
@@ -56,7 +63,7 @@ def _sort_file_infos(files: list[FileInfo], config: TraversalConfig) -> list[Fil
             return (natural_sort_key(name, ignore_case=config.ignore_case),)
 
         if config.sort_by in (SortKey.TIME, SortKey.MTIME, SortKey.CTIME):
-            return (_file_timestamp(f, config.sort_by), name)
+            return (_file_timestamp(f, config.sort_by, offline=config.offline), name)
 
         if config.sort_by == SortKey.SIZE:
             return (f.size_bytes, name)
@@ -64,7 +71,7 @@ def _sort_file_infos(files: list[FileInfo], config: TraversalConfig) -> list[Fil
         return (name.lower() if config.ignore_case else name,)
 
     if config.dirs_first or config.files_first:
-        dirs, regular = _partition_dirs_and_regular(files)
+        dirs, regular = _partition_dirs_and_regular(files, offline=config.offline)
         dirs.sort(key=_key_fn, reverse=sort_reverse)
         regular.sort(key=_key_fn, reverse=sort_reverse)
         return dirs + regular if config.dirs_first else regular + dirs

@@ -33,13 +33,19 @@ def extract_shebang_from_buffer(buffer: bytes) -> str | None:
 def _read_initial_buffer(
     path: Path,
     max_bytes: int = 2048,
+    *,
+    follow_symlinks: bool = False,
 ) -> tuple[bytes, os.stat_result | None]:
     """Read initial bytes once for shebang, encoding, and content checks.
 
     Opens target file non-blocking and verifies regular file status via fstat
-    to prevent hanging on unwritten FIFOs or swapped named pipes.
+    to prevent hanging on unwritten FIFOs or swapped named pipes. Adds
+    ``O_NOFOLLOW`` when ``follow_symlinks`` is False to prevent symlink swaps.
     """
     flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    if not follow_symlinks:
+        flags |= getattr(os, "O_NOFOLLOW", 0)
+
     try:
         fd = os.open(path, flags)
     except OSError:
@@ -66,7 +72,7 @@ def extract_shebang(path: Path) -> str | None:
     Returns:
         The raw shebang line string if present and readable, or None.
     """
-    buffer, _ = _read_initial_buffer(path, max_bytes=512)
+    buffer, _ = _read_initial_buffer(path, max_bytes=512, follow_symlinks=True)
     return extract_shebang_from_buffer(buffer)
 
 
@@ -159,7 +165,7 @@ def _inspect_entry_metadata(
         is_symlink = False
 
     try:
-        stat_result = entry.stat(follow_symlinks=follow_symlinks or not is_symlink)
+        stat_result = entry.stat(follow_symlinks=follow_symlinks)
         size_bytes = stat_result.st_size
         exists = True
         is_file = stat.S_ISREG(stat_result.st_mode)

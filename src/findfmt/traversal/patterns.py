@@ -7,12 +7,13 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import pathspec
-
 from findfmt.exceptions import make_invalid_pattern_error
+from findfmt.traversal._gitignore_nfa import LinearGitignoreSpec, compile_gitignore_rule
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    import pathspec
 
     from findfmt.models import FileInfo, TraversalConfig
 
@@ -54,19 +55,11 @@ def split_pattern_alternations(pattern: str) -> list[str]:
     return parts
 
 
-def _apply_ignore_case(spec: pathspec.PathSpec[Any]) -> None:
-    """Apply case-insensitivity flag to all compiled pattern regular expressions."""
-    for pat in spec.patterns:
-        reg = getattr(pat, "regex", None)
-        if reg is not None and hasattr(reg, "pattern"):
-            pat.regex = re.compile(reg.pattern, reg.flags | re.IGNORECASE)
-
-
 def _find_invalid_gitignore_line(lines: list[str]) -> str:
-    """Return the first line in ``lines`` rejected by ``pathspec``."""
+    """Return the first line in ``lines`` rejected by linear gitignore compilation."""
     for line in lines[:-1]:
         try:
-            pathspec.PathSpec.from_lines("gitignore", [line])
+            compile_gitignore_rule(line)
         except (ValueError, re.error):
             return line
 
@@ -78,7 +71,7 @@ def compile_pattern_spec(
     *,
     ignore_case: bool = False,
 ) -> pathspec.PathSpec[Any] | None:
-    """Compile wildcard/glob patterns into a PathSpec matcher with alternations."""
+    """Compile wildcard/glob patterns into a linear-time PathSpec matcher with alternations."""
     if not patterns:
         return None
 
@@ -90,14 +83,9 @@ def compile_pattern_spec(
         return None
 
     try:
-        spec = pathspec.PathSpec.from_lines("gitignore", lines)
+        return LinearGitignoreSpec.from_gitignore_lines(lines, ignore_case=ignore_case)
     except (ValueError, re.error) as err:
         raise make_invalid_pattern_error(_find_invalid_gitignore_line(lines)) from err
-
-    if ignore_case:
-        _apply_ignore_case(spec)
-
-    return spec
 
 
 class PatternMatcher:

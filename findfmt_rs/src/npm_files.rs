@@ -1,13 +1,13 @@
 //! Native npm `package.json` `files` allowlist matcher mirroring `_npm_files.py` (#111).
 
 use std::collections::VecDeque;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::dockerignore::{
     DockerignoreRule, clean_dockerignore_pattern, compile_cleaned_glob_rule,
 };
 use crate::glob_u32::path_to_u32_segments;
+use crate::header::{MAX_IGNORE_FILE_BYTES, read_regular_file_bounded};
 use crate::npm_json::extract_package_json_fields;
 use crate::shebang::py_strip;
 
@@ -183,10 +183,8 @@ impl PackageJsonFilesMatcher {
     /// Load and compile `package.json` from disk, returning `None` if absent, invalid, or without `files`.
     #[must_use]
     pub fn from_spec_file(base_dir: &Path, spec_file: &Path) -> Option<Self> {
-        if !spec_file.is_file() {
-            return None;
-        }
-        let raw_text = fs::read_to_string(spec_file).ok()?;
+        let raw_bytes = read_regular_file_bounded(spec_file, MAX_IGNORE_FILE_BYTES)?;
+        let raw_text = String::from_utf8(raw_bytes).ok()?;
         Self::from_text(base_dir, &raw_text)
     }
 

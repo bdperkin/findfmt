@@ -29,22 +29,27 @@ fn walker_sort_metrics_du_accumulation_and_read_errors() -> Result<(), Box<dyn s
         );
     }
 
-    let missing_du = calculate_accumulated_sizes_nogil(&tmp.join("nope"), false, false);
+    let missing_du = calculate_accumulated_sizes_nogil(&tmp.join("nope"), false, false, None, None);
     assert_eq!(missing_du.get(&tmp.join("nope")), Some(&0));
     assert!(
-        calculate_accumulated_sizes_nogil(&f1, false, false)
+        calculate_accumulated_sizes_nogil(&f1, false, false, None, None)
             .values()
             .all(|&v| v > 0)
     );
     assert!(
-        calculate_accumulated_sizes_nogil(&f1, true, false)
+        calculate_accumulated_sizes_nogil(&f1, true, false, None, None)
             .values()
             .all(|&v| v > 0)
     );
-    assert!(calculate_accumulated_sizes_nogil(&tmp, false, false).contains_key(&tmp));
+    assert!(calculate_accumulated_sizes_nogil(&tmp, false, false, None, None).contains_key(&tmp));
+    // Verify `-x` device confinement and `--filelimit` enforcement inside `--du` (#925)
+    let xdev_du = calculate_accumulated_sizes_nogil(&tmp, false, true, Some(u64::MAX), None);
+    assert_eq!(xdev_du.get(&tmp), Some(&0));
+    let limited_du = calculate_accumulated_sizes_nogil(&tmp, false, true, None, Some(1));
+    assert_eq!(limited_du.get(&tmp), Some(&0));
     let sub_dk = DirKey::from_dir(&sub_match).ok_or("sub_dk")?;
     assert!(
-        accumulate_sizes_with_visited(&tmp, true, false, HashSet::from([sub_dk]))
+        accumulate_sizes_with_visited(&tmp, true, false, None, None, HashSet::from([sub_dk]))
             .contains_key(&tmp)
     );
     assert_eq!(
@@ -98,7 +103,7 @@ fn walker_sort_unix_cycles_fifo_and_broken_symlink() -> Result<(), Box<dyn std::
     symlink(tmp.join("vanished_target"), tmp.join("broken_sort.py"))?;
     guard.lock_dir(&locked_dir)?;
 
-    let cycle_du = calculate_accumulated_sizes_nogil(&tmp, true, false);
+    let cycle_du = calculate_accumulated_sizes_nogil(&tmp, true, false, None, None);
     assert!(cycle_du.contains_key(&tmp));
 
     let mut cfg = base_walk_cfg();

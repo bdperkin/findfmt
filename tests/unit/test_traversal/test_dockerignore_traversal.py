@@ -140,7 +140,7 @@ def test_load_dockerignore_file_edge_cases_and_cli_integration(tmp_path: Path) -
     assert via_source.check_path("build.log", is_dir=False) is True
     assert via_source.check_path("sub/build.log", is_dir=False) is None
 
-    with patch.object(Path, "open", side_effect=OSError("permission denied")):
+    with patch("os.open", side_effect=OSError("permission denied")):
         assert load_dockerignore_file(dockerignore) is None
 
     (tmp_path / "root.log").write_text("drop\n", encoding="utf-8")

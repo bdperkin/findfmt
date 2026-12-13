@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     ErrorKey = tuple[int | None, str | None]
 
 __all__ = [
+    "MAX_UNSORTED_SKIP_ENTRIES",
     "dedup_on_error",
     "iter_fallback_with_hooks",
     "replay_after_panic",
@@ -30,22 +31,31 @@ __all__ = [
     "track_on_error",
 ]
 
+MAX_UNSORTED_SKIP_ENTRIES: int = 100_000
+
 
 class _SkipTracker:
-    """Mutable progress tracker for mid-stream panic replay (O(1) sorted, multiset unsorted)."""
+    """Mutable progress tracker for mid-stream panic replay (O(1) sorted, bounded unsorted)."""
 
-    __slots__ = ("count", "seen")
+    __slots__ = ("count", "max_seen_entries", "seen")
 
-    def __init__(self, *, sorted_walk: bool) -> None:
+    def __init__(
+        self,
+        *,
+        sorted_walk: bool,
+        max_seen_entries: int = MAX_UNSORTED_SKIP_ENTRIES,
+    ) -> None:
         self.count: int = 0
+        self.max_seen_entries: int = max_seen_entries
         self.seen: Counter[tuple[Path, Path]] | None = None if sorted_walk else Counter()
 
     def record(self, item: FileInfo) -> None:
         """Record a yielded item in-place prior to yielding to the caller."""
-        if self.seen is None:
-            self.count += 1
-        else:
+        self.count += 1
+        if self.seen is not None:
             self.seen[(item.path, item.relative_path)] += 1
+            if len(self.seen) > self.max_seen_entries:
+                self.seen = None
 
     def should_skip(self, item: FileInfo) -> bool:
         """Return True if ``item`` was already delivered pre-panic."""
@@ -167,9 +177,8 @@ def stream_rust_find(
                 tracker.count += 1
                 yield file_info
         else:
-            seen = tracker.seen
             for file_info in rust_iter:
-                seen[(file_info.path, file_info.relative_path)] += 1
+                tracker.record(file_info)
                 yield file_info
     except BaseException as exc:
         if not is_rust_panic(exc):

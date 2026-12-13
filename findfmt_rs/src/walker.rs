@@ -12,7 +12,7 @@ use crate::walker_descent::advance_active_root;
 use crate::walker_filter::{build_raw_classify_input, resolve_device_id, resolve_relative_pathbuf};
 use crate::walker_sort::calculate_accumulated_sizes_nogil;
 use crate::walker_step::{ActiveRootState, DirEnterSpec, enter_directory_state};
-use crate::walker_types::{DirKey, RootTarget, WalkConfig, WalkEvent, WalkYieldItem};
+use crate::walker_types::{DirKey, RootTarget, WalkConfig, WalkEvent, WalkOsError, WalkYieldItem};
 
 /// Streaming GIL-free directory traversal state machine.
 pub(crate) struct NativeWalker {
@@ -142,6 +142,17 @@ impl NativeWalker {
     }
 
     fn start_root(&mut self, target: RootTarget, events: &mut Vec<WalkEvent>) {
+        self.start_root_with_device_resolver(target, events, |p| resolve_device_id(p, false, true));
+    }
+
+    pub(crate) fn start_root_with_device_resolver<F>(
+        &mut self,
+        target: RootTarget,
+        events: &mut Vec<WalkEvent>,
+        device_resolver: F,
+    ) where
+        F: FnOnce(&Path) -> Option<u64>,
+    {
         if let Some(err) = target.initial_error {
             events.push(WalkEvent::Error(err));
         }
@@ -163,19 +174,28 @@ impl NativeWalker {
             return;
         }
 
+        let root_dev = if self.config.bounds.one_file_system {
+            let Some(dev) = device_resolver(&resolved_root) else {
+                let err = std::io::Error::other(
+                    "Unable to determine filesystem device ID for root directory",
+                );
+                events.push(WalkEvent::Error(WalkOsError::from_io(&err, &resolved_root)));
+                return;
+            };
+            Some(dev)
+        } else {
+            None
+        };
+
         let accumulated_sizes = self.config.bounds.accumulate_size.then(|| {
             calculate_accumulated_sizes_nogil(
                 &resolved_root,
                 self.config.scope.follow_symlinks,
                 self.config.scope.include_hidden,
+                root_dev,
+                self.config.bounds.file_limit,
             )
         });
-        let root_dev = self
-            .config
-            .bounds
-            .one_file_system
-            .then(|| resolve_device_id(&resolved_root, false, true))
-            .flatten();
 
         let mut visited_dirs = HashSet::new();
         if let Some(dk) = self

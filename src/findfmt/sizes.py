@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import stat
 from pathlib import Path
 
 from findfmt.i18n import _, format_number, get_locale_generation
+from findfmt.traversal.devices import check_device_boundary
 
 __all__ = [
     "BINARY_UNITS",
@@ -157,28 +159,67 @@ def _get_root_file_size(root: Path, *, follow_symlinks: bool) -> int:
         return st.st_size
 
 
+def _classify_size_entry(
+    entry: os.DirEntry[str],
+    *,
+    follow_symlinks: bool,
+    include_hidden: bool,
+    root_dev: int | None,
+) -> tuple[int, Path | None]:
+    """Return ``(file_bytes, subdir_or_none)`` for one directory entry."""
+    if not include_hidden and entry.name.startswith("."):
+        return 0, None
+
+    entry_path = Path(entry.path)
+    if root_dev is not None and not check_device_boundary(
+        entry_path,
+        root_dev,
+        entry=entry,
+        follow_symlinks=follow_symlinks,
+    ):
+        return 0, None
+
+    if entry.is_dir(follow_symlinks=follow_symlinks):
+        return 0, entry_path
+
+    if entry.is_file(follow_symlinks=follow_symlinks):
+        return entry.stat(follow_symlinks=follow_symlinks).st_size, None
+
+    return 0, None
+
+
 def _scan_dir_entries(
     root: Path,
     *,
     follow_symlinks: bool,
     include_hidden: bool,
+    root_dev: int | None = None,
+    file_limit: int | None = None,
 ) -> tuple[int, list[Path]]:
     """Scan immediate child entries, returning total file size and subdirectory paths."""
     files_size = 0
     subdirs: list[Path] = []
+    entry_count = 0
     try:
         with os.scandir(root) as it:
             for entry in it:
-                try:
-                    if not include_hidden and entry.name.startswith("."):
-                        continue
+                entry_count += 1
+                if file_limit is not None and entry_count > file_limit:
+                    return 0, []
 
-                    if entry.is_dir(follow_symlinks=follow_symlinks):
-                        subdirs.append(Path(entry.path))
-                    elif entry.is_file(follow_symlinks=follow_symlinks):
-                        files_size += entry.stat(follow_symlinks=follow_symlinks).st_size
+                try:
+                    added_size, subdir = _classify_size_entry(
+                        entry,
+                        follow_symlinks=follow_symlinks,
+                        include_hidden=include_hidden,
+                        root_dev=root_dev,
+                    )
                 except OSError:
                     continue
+
+                files_size += added_size
+                if subdir is not None:
+                    subdirs.append(subdir)
     except OSError:
         pass
 
@@ -194,30 +235,27 @@ def _resolve_size_node(
 ) -> tuple[Path, bool]:
     """Resolve node path and determine whether it is a directory."""
     if pre_resolved is not None:
-        resolved = curr_path.resolve() if follow_symlinks and curr_path.is_symlink() else pre_resolved
+        if not follow_symlinks:
+            st = curr_path.stat(follow_symlinks=False)
+            is_real_dir = not stat.S_ISLNK(st.st_mode) and stat.S_ISDIR(st.st_mode)
+            return pre_resolved, is_real_dir
+
+        resolved = curr_path.resolve() if curr_path.is_symlink() else pre_resolved
         return resolved, True
 
     return curr_path.resolve(), curr_path.is_dir()
 
 
-def calculate_accumulated_sizes(
+def _calculate_accumulated_sizes(  # noqa: PLR0913 - internal bounded accumulation helper
     root: Path,
     *,
     follow_symlinks: bool = False,
     include_hidden: bool = True,
     visited: set[Path] | None = None,
+    root_dev: int | None = None,
+    file_limit: int | None = None,
 ) -> dict[Path, int]:
-    """Calculate accumulated directory sizes iteratively using post-order traversal.
-
-    Args:
-        root: Target directory path to accumulate.
-        follow_symlinks: Whether to traverse directory symlinks.
-        include_hidden: Whether to include hidden files and directories.
-        visited: Set of visited resolved paths to detect and break symlink cycles.
-
-    Returns:
-        Dictionary mapping each directory path to its accumulated size in bytes.
-    """
+    """Calculate accumulated directory sizes honoring ``-x`` and ``--filelimit``."""
     active_visited = visited if visited is not None else set()
     sizes: dict[Path, int] = {}
     work_stack: list[tuple[Path, Path | None, bool, int, list[Path]]] = [
@@ -245,15 +283,47 @@ def calculate_accumulated_sizes(
 
         active_visited.add(resolved)
         if not is_directory:
-            sizes[curr_path] = _get_root_file_size(curr_path, follow_symlinks=follow_symlinks)
+            sizes[curr_path] = (
+                0
+                if pre_resolved is not None
+                else _get_root_file_size(curr_path, follow_symlinks=follow_symlinks)
+            )
             continue
 
         curr_files_size, curr_subdirs = _scan_dir_entries(
             curr_path,
             follow_symlinks=follow_symlinks,
             include_hidden=include_hidden,
+            root_dev=root_dev,
+            file_limit=file_limit,
         )
         work_stack.append((curr_path, None, True, curr_files_size, curr_subdirs))
         work_stack.extend((subdir, resolved / subdir.name, False, 0, []) for subdir in reversed(curr_subdirs))
 
     return sizes
+
+
+def calculate_accumulated_sizes(
+    root: Path,
+    *,
+    follow_symlinks: bool = False,
+    include_hidden: bool = True,
+    visited: set[Path] | None = None,
+) -> dict[Path, int]:
+    """Calculate accumulated directory sizes iteratively using post-order traversal.
+
+    Args:
+        root: Target directory path to accumulate.
+        follow_symlinks: Whether to traverse directory symlinks.
+        include_hidden: Whether to include hidden files and directories.
+        visited: Set of visited resolved paths to detect and break symlink cycles.
+
+    Returns:
+        Dictionary mapping each directory path to its accumulated size in bytes.
+    """
+    return _calculate_accumulated_sizes(
+        root,
+        follow_symlinks=follow_symlinks,
+        include_hidden=include_hidden,
+        visited=visited,
+    )

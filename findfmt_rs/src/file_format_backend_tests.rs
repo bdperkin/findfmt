@@ -81,7 +81,7 @@ fn uncompiled_file_format_stubs_and_fallbacks() -> Result<(), Box<dyn std::error
         FileFormatPathScan::Unmatched
     ));
     assert!(matches!(
-        super::scan_file_format_path_with_header(&sample, 2048),
+        super::scan_file_format_path_with_header(&sample, 2048, false),
         (FileFormatPathScan::Unmatched, None)
     ));
     assert!(chain_uses_python_mimetypes(&[ClassifierKind::FileFormat]));

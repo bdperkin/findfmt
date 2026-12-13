@@ -19,15 +19,12 @@ from findfmt.traversal._pruning import (
     check_depth_limit,
     check_file_limit,
     is_candidate_file_entry,
+    is_valid_descent_dir,
     should_skip_dir,
 )
 from findfmt.traversal.devices import check_device_boundary, resolve_device
 from findfmt.traversal.filters import matches_filter
-from findfmt.traversal.ignore import (
-    is_path_ignored,
-    load_child_specs,
-    resolve_active_specs,
-)
+from findfmt.traversal.ignore import is_path_ignored, load_child_specs, resolve_active_specs
 from findfmt.traversal.symlinks import init_visited_dirs, should_skip_symlink_dir
 from findfmt.traversal.tags import can_skip_file_by_tags
 
@@ -225,6 +222,9 @@ def _should_skip_dir_prune(  # noqa: PLR0913 - wide CLI/config signature
     on_error: Callable[[OSError], None] | None = None,
 ) -> bool:
     """Determine if a directory should be skipped due to empty pruning."""
+    if not is_valid_descent_dir(path, follow_symlinks=config.follow_symlinks):
+        return True
+
     child_specs = load_child_specs(path, specs, sources=active_sources) if active_sources else specs
     child_inherit = bool(
         matcher

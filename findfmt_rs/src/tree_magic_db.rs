@@ -203,19 +203,32 @@ fn read_db_two_columns(path: &Path) -> Option<Vec<(String, String)>> {
     }
 }
 
-fn visit_cycle_dfs(node: &str, db: &MimeHierarchyDb, states: &mut BTreeMap<String, u8>) -> bool {
-    match states.get(node).copied() {
-        Some(1) => return true,
-        Some(2) => return false,
-        _ => {}
+fn visit_cycle_dfs(start: &str, db: &MimeHierarchyDb, states: &mut BTreeMap<String, u8>) -> bool {
+    if states.get(start).copied() == Some(2) {
+        return false;
     }
-    states.insert(node.to_owned(), 1);
-    for parent in db.direct_parents_of(node) {
-        if visit_cycle_dfs(&parent, db, states) {
-            return true;
+    let mut stack: Vec<(String, Vec<String>, usize)> =
+        vec![(start.to_owned(), db.direct_parents_of(start), 0)];
+    states.insert(start.to_owned(), 1);
+    while let Some((node, parents, idx)) = stack.last_mut() {
+        if *idx >= parents.len() {
+            let finished = node.clone();
+            stack.pop();
+            states.insert(finished, 2);
+            continue;
+        }
+        let parent = parents[*idx].clone();
+        *idx += 1;
+        match states.get(&parent).copied() {
+            Some(1) => return true,
+            Some(2) => {}
+            _ => {
+                states.insert(parent.clone(), 1);
+                let next_parents = db.direct_parents_of(&parent);
+                stack.push((parent, next_parents, 0));
+            }
         }
     }
-    states.insert(node.to_owned(), 2);
     false
 }
 

@@ -158,9 +158,16 @@ def _predict_python_magika_bytes(data: bytes) -> MagikaTuple | None:
     return _normalize_python_magika_result(raw_res)
 
 
-def _open_regular_magika_fd(path: Path) -> tuple[int | None, os.stat_result | None]:
+def _open_regular_magika_fd(
+    path: Path,
+    *,
+    follow_symlinks: bool = False,
+) -> tuple[int | None, os.stat_result | None]:
     """Open ``path`` non-blocking and return ``(fd, stat_result)`` only for regular files."""
     flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    if not follow_symlinks:
+        flags |= getattr(os, "O_NOFOLLOW", 0)
+
     try:
         fd = os.open(path, flags)
     except OSError:
@@ -181,9 +188,11 @@ def _open_regular_magika_fd(path: Path) -> tuple[int | None, os.stat_result | No
 
 def _predict_python_magika_path(
     path: Path,
+    *,
+    follow_symlinks: bool = False,
 ) -> tuple[MagikaTuple | None, bytes, os.stat_result | None]:
     """Open ``path`` non-blocking, verify ``S_ISREG`` via ``fstat``, and classify via Python ``magika``."""
-    fd, st = _open_regular_magika_fd(path)
+    fd, st = _open_regular_magika_fd(path, follow_symlinks=follow_symlinks)
     if fd is None:
         return None, b"", st
 
@@ -246,7 +255,10 @@ def _classify_ctx_with_python_magika(
     base_tags: set[str],
 ) -> ClassificationOutcome:
     """Delegate ``ClassifierContext`` classification to Python ``magika`` when installed."""
-    pred, _probe, opened_st = _predict_python_magika_path(ctx.path)
+    pred, _probe, opened_st = _predict_python_magika_path(
+        ctx.path,
+        follow_symlinks=ctx.follow_symlinks,
+    )
     if opened_st is None:
         return _build_magika_outcome(
             base_tags,
@@ -320,7 +332,10 @@ def classify_state_with_magika(state: InspectionState) -> ClassificationOutcome:
     if not is_python_magika_installed():
         return ClassificationOutcome(matched=False, tags=frozenset(base_tags))
 
-    pred, probe, opened_st = _predict_python_magika_path(state.path)
+    pred, probe, opened_st = _predict_python_magika_path(
+        state.path,
+        follow_symlinks=state.follow_symlinks,
+    )
     state.record_opened_header(probe, opened_st, _PROBE_REFRESH_BYTES)
     fresh_tags = structural_file_tags(
         exists=state.exists,

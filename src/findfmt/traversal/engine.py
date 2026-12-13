@@ -12,7 +12,8 @@ from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.models import SortKey
 from findfmt.parsers import ingest_from_file
 from findfmt.parsers.engine import _use_online_classifier
-from findfmt.sizes import calculate_accumulated_sizes
+from findfmt.sizes import _calculate_accumulated_sizes
+from findfmt.traversal._pruning import is_valid_descent_dir
 from findfmt.traversal._walk_loop import (
     WalkContext,
     classify_root_kind,
@@ -28,9 +29,9 @@ from findfmt.traversal.boundaries import (
     init_visited_dirs,
     is_candidate_file_entry,
     matches_filter,
-    resolve_device,
     should_skip_dir,
 )
+from findfmt.traversal.devices import _resolve_device_strict
 from findfmt.traversal.ignore import (
     load_child_specs,
     load_custom_gitignore_spec,
@@ -46,7 +47,7 @@ if TYPE_CHECKING:
     import os
     from collections.abc import Callable, Iterator
 
-    from findfmt.ignore_sources import IgnoreSpecType
+    from findfmt.ignore_sources import IgnoreSource, IgnoreSpecType
     from findfmt.models import FileInfo, TraversalConfig
     from findfmt.traversal._pruning import _TraversalFrame
     from findfmt.traversal.patterns import PatternMatcher
@@ -105,6 +106,53 @@ def _scan_directory_entries(  # noqa: PLR0913 - wide CLI/config signature
     return subdirs, files
 
 
+def _drain_traversal_frames(
+    ctx: WalkContext,
+    active_sources: tuple[IgnoreSource, ...],
+) -> Iterator[FileInfo]:
+    """Iteratively descend queued traversal frames and yield post-order deferred items."""
+    config = ctx.config
+    frames = ctx.frames
+    while frames:
+        top = frames[-1]
+        if top.idx >= len(top.subdirs):
+            frames.pop()
+            if top.deferred_items is not None:
+                yield from top.deferred_items
+
+            continue
+
+        subdir = top.subdirs[top.idx]
+        top.idx += 1
+        if not is_valid_descent_dir(subdir, follow_symlinks=config.follow_symlinks):
+            continue
+
+        child_specs = (
+            load_child_specs(subdir, top.specs, sources=active_sources) if active_sources else top.specs
+        )
+        child_inherit = ctx.matcher.should_inherit_match(
+            subdir,
+            base_root=ctx.base_root,
+            parent_inherited=top.inherited_match,
+        )
+        if not should_enter_subdir(
+            subdir,
+            child_specs,
+            ctx,
+            child_depth=top.depth + 1,
+            child_inherit=child_inherit,
+        ):
+            continue
+
+        yield from enter_directory(
+            subdir,
+            child_specs,
+            ctx,
+            current_depth=top.depth + 1,
+            inherited_match=child_inherit,
+        )
+
+
 def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
     root: Path,
     config: TraversalConfig,
@@ -130,11 +178,15 @@ def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
 
     effective_base = base_root if base_root is not None else root
     active_matcher = matcher if matcher is not None else create_pattern_matcher(config)
-    effective_dev = resolve_device(
+    effective_dev, dev_ok = _resolve_device_strict(
         root,
         one_file_system=config.one_file_system,
         root_dev=root_dev,
+        on_error=on_error,
     )
+    if not dev_ok:
+        return
+
     frames: list[_TraversalFrame] = []
 
     def _scan_dir(
@@ -182,42 +234,7 @@ def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
         current_depth=current_depth,
         inherited_match=inherited_match,
     )
-
-    while frames:
-        top = frames[-1]
-        if top.idx >= len(top.subdirs):
-            frames.pop()
-            if top.deferred_items is not None:
-                yield from top.deferred_items
-
-            continue
-
-        subdir = top.subdirs[top.idx]
-        top.idx += 1
-        child_specs = (
-            load_child_specs(subdir, top.specs, sources=active_sources) if active_sources else top.specs
-        )
-        child_inherit = active_matcher.should_inherit_match(
-            subdir,
-            base_root=effective_base,
-            parent_inherited=top.inherited_match,
-        )
-        if not should_enter_subdir(
-            subdir,
-            child_specs,
-            ctx,
-            child_depth=top.depth + 1,
-            child_inherit=child_inherit,
-        ):
-            continue
-
-        yield from enter_directory(
-            subdir,
-            child_specs,
-            ctx,
-            current_depth=top.depth + 1,
-            inherited_match=child_inherit,
-        )
+    yield from _drain_traversal_frames(ctx, active_sources)
 
 
 def _traverse_single_root(
@@ -250,11 +267,22 @@ def _traverse_single_root(
     if not is_dir:
         return
 
+    effective_dev, dev_ok = _resolve_device_strict(
+        resolved_root,
+        one_file_system=config.one_file_system,
+        root_dev=None,
+        on_error=on_error,
+    )
+    if not dev_ok:
+        return
+
     accumulated_sizes = (
-        calculate_accumulated_sizes(
+        _calculate_accumulated_sizes(
             resolved_root,
             follow_symlinks=config.follow_symlinks,
             include_hidden=config.include_hidden,
+            root_dev=effective_dev,
+            file_limit=config.file_limit,
         )
         if config.accumulate_size
         else None
@@ -265,6 +293,7 @@ def _traverse_single_root(
         config,
         base_root=resolved_root,
         prefix=prefix,
+        root_dev=effective_dev,
         matcher=matcher,
         accumulated_sizes=accumulated_sizes,
         on_error=on_error,

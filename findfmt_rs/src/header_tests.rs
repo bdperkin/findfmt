@@ -183,3 +183,53 @@ fn fifo_swap_never_blocks_and_reports_non_regular() -> Result<(), Box<dyn std::e
     let _ = fs::remove_dir_all(&dir);
     Ok(())
 }
+
+#[test]
+fn bounded_regular_file_and_nofollow_guards() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = env::temp_dir().join(format!("findfmt_rs_hdr_bnd_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir)?;
+
+    let regular = dir.join("small.txt");
+    fs::write(&regular, b"hello world")?;
+    assert!(read_header_with_hook(&regular, 64, || {}).is_some_and(|h| h.buffer == b"hello world"));
+    assert!(open_regular_nonblocking(&regular).is_some_and(|(f, _)| f.is_some()));
+    assert_eq!(
+        read_regular_file_bounded(&regular, 64),
+        Some(b"hello world".to_vec())
+    );
+    assert_eq!(read_regular_file_bounded(&regular, 4), None);
+
+    let mut scripted = ScriptedReader {
+        steps: VecDeque::from([
+            Err(io::Error::new(io::ErrorKind::Interrupted, "retry")),
+            Ok(b"ab".to_vec()),
+            Err(io::Error::new(io::ErrorKind::WouldBlock, "eagain")),
+        ]),
+    };
+    assert_eq!(
+        read_bounded_chunked(&mut scripted, 16),
+        Some(b"ab".to_vec())
+    );
+    let mut broken = ScriptedReader {
+        steps: VecDeque::from([Err(io::Error::other("io fail"))]),
+    };
+    assert_eq!(read_bounded_chunked(&mut broken, 16), None);
+    let mut growing = io::Cursor::new(b"1234567890".as_slice());
+    assert_eq!(
+        read_bounded_chunked(&mut growing, 5).as_deref(),
+        Some(b"12345".as_slice())
+    );
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        let link = dir.join("link.txt");
+        symlink(&regular, &link)?;
+        assert!(open_regular_nonblocking_opt(&link, false).is_none());
+        assert!(open_regular_nonblocking_opt(&link, true).is_some_and(|(f, _)| f.is_some()));
+    }
+
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}
