@@ -192,6 +192,7 @@ fn bounded_regular_file_and_nofollow_guards() -> Result<(), Box<dyn std::error::
 
     let regular = dir.join("small.txt");
     fs::write(&regular, b"hello world")?;
+    assert!(read_header_with_hook(&regular, 64, || {}).is_some_and(|h| h.buffer == b"hello world"));
     assert!(open_regular_nonblocking(&regular).is_some_and(|(f, _)| f.is_some()));
     assert_eq!(
         read_regular_file_bounded(&regular, 64),

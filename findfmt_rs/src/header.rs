@@ -105,7 +105,7 @@ where
 /// FIFO/named-pipe swap hangs (#363, #583).
 #[must_use]
 pub fn read_header_nonblocking(path: &Path, max_bytes: usize) -> Option<HeaderInspection> {
-    read_header_with_hook_opt(path, max_bytes, true, || {})
+    read_header_with_hook(path, max_bytes, || {})
 }
 
 /// Read up to `max_bytes` from `path` honoring `follow_symlinks` (`O_NOFOLLOW` when `false`).
