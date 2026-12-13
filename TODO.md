@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 323 Closed Issues | 95 Actionable Open Tasks | 27 Active Umbrella Epics **Last audit:**
+> **Tracking:** 324 Closed Issues | 95 Actionable Open Tasks | 26 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -60,7 +60,7 @@
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
-> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, and `#911` under `#781` in v1.5.3)
+> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, `#911`, and epic `#781` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1028,6 +1028,8 @@ Note: Ordered chronologically by completion date.
   reconfigure flushes, optimize sanitizers/streaming, and fix --from-file O(N²) sorting (Closed: 2026-12-12)
 - [x] **[#911](https://github.com/bdperkin/findfmt/issues/911)** - perf(rust): eliminate NFA/FFI per-file
   allocations, reduce traversal/header syscalls, and bound panic-replay RSS (Closed: 2026-12-12)
+- [x] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
+  Performance Optimization Audit (Pre-v1.6) (Closed: 2026-12-12)
 
 ______________________________________________________________________
 
@@ -1586,8 +1588,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#781](https://github.com/bdperkin/findfmt/issues/781)** - [Epic] Core Architecture, Backend Parity &
-  Performance Optimization Audit (Pre-v1.6) *(Milestone: v1.5.3 | Open sub-issues: 0)*
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
   \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 2)* -
   [#796](https://github.com/bdperkin/findfmt/issues/796),
@@ -1784,19 +1784,19 @@ parity subtask `#843` under `#111` in `v1.5.1`, linked `#833` and `#834` as nati
 and promoted `#833` to Quick Wins in `v1.5.2`, deferred Web/PyScript demo `#299` (and Epic `#301`) to Future
 Features, created milestone `v2.0.0` separating SemVer-breaking cleanups (`#377`, `#378`, `#844`, `#845`, and
 Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504`), and wired missing
-`Blocked by` edges across `128` open issues (`0` unassigned).
+`Blocked by` edges across `127` open issues (`0` unassigned).
 
 Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and `#812` in `v1.5.0` and
 addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
 pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
-`v1.5.2` (5), `v1.5.3` (4), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
+`v1.5.2` (5), `v1.5.3` (3), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
-their final child issues (`128` open issues total; `0` unassigned).
+their final child issues (`127` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 4           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 3           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
