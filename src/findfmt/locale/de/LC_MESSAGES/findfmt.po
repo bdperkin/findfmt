@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.4\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-12 23:18-0500\n"
+"POT-Creation-Date: 2026-12-13 12:31-0500\n"
 "PO-Revision-Date: 2026-11-09 06:15-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: de\n"
@@ -152,45 +152,56 @@ msgstr "PB"
 msgid "EB"
 msgstr "EB"
 
-#: src/findfmt/cli/_config_converters.py:29
+#: src/findfmt/cli/_config_converters.py:33
 #, python-brace-format
 msgid "Error: Invalid value for '{key}' in '{path}': {error}"
 msgstr "Fehler: Ungültiger Wert für '{key}' in '{path}': {error}"
 
-#: src/findfmt/cli/_config_converters.py:42
+#: src/findfmt/cli/_config_converters.py:46
 #, python-brace-format
 msgid "expected string format name, got {type_name}"
 msgstr "Formatname als Zeichenkette erwartet, erhalten: {type_name}"
 
-#: src/findfmt/cli/_config_converters.py:53
+#: src/findfmt/cli/_config_converters.py:57
 #, python-brace-format
 msgid "unsupported format '{val}'. Valid options: {valid}"
 msgstr "nicht unterstütztes Format '{val}'. Gültige Optionen: {valid}"
 
-#: src/findfmt/cli/_config_converters.py:79
+#: src/findfmt/cli/_config_converters.py:83
 #, python-brace-format
 msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
 msgstr "'auto', 'always', 'never' oder boolescher Wert erwartet, erhalten: '{val}'"
 
-#: src/findfmt/cli/_config_converters.py:88
+#: src/findfmt/cli/_config_converters.py:92
 #, python-brace-format
 msgid "expected boolean (true/false), got {type_name}"
 msgstr "boolescher Wert (true/false) erwartet, erhalten: {type_name}"
 
-#: src/findfmt/cli/_config_converters.py:104
+#: src/findfmt/cli/_config_converters.py:108
 #, python-brace-format
 msgid "expected string or list of strings, got {type_name}"
 msgstr "Zeichenkette oder Liste von Zeichenketten erwartet, erhalten: {type_name}"
 
-#: src/findfmt/cli/_config_converters.py:113
+#: src/findfmt/cli/_config_converters.py:117
 #, python-brace-format
 msgid "expected non-negative integer, got {val}"
 msgstr "nicht-negative Ganzzahl erwartet, erhalten: {val}"
 
-#: src/findfmt/cli/_config_converters.py:122
+#: src/findfmt/cli/_config_converters.py:126
 #, python-brace-format
 msgid "expected string, got {type_name}"
 msgstr "Zeichenkette erwartet, erhalten: {type_name}"
+
+#: src/findfmt/cli/_config_trust.py:177
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered"
+" project configuration '{path}'. Use '--config', user config, or CLI "
+"flags instead."
+msgstr ""
+"Warnung: Eingeschränkter Konfigurationsschlüssel '{key}' in automatisch "
+"gefundener Projektkonfiguration '{path}' wird ignoriert. Verwenden Sie "
+"stattdessen '--config', die Benutzerkonfiguration oder CLI-Optionen."
 
 #: src/findfmt/cli/_help_text.py:10
 msgid ""
@@ -836,7 +847,7 @@ msgstr ""
 "Fehler: --dirsfirst und --filesfirst können nicht gleichzeitig angegeben "
 "werden."
 
-#: src/findfmt/cli/config_schema.py:170
+#: src/findfmt/cli/config_schema.py:171
 #, python-brace-format
 msgid ""
 "Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
@@ -845,7 +856,7 @@ msgstr ""
 "Warnung: Konfigurationsschlüssel '{key}' in '{path}' ist veraltet und "
 "wird in v2.0.0 entfernt; verwenden Sie stattdessen 'format = \"{fmt}\"'."
 
-#: src/findfmt/cli/config_schema.py:186
+#: src/findfmt/cli/config_schema.py:189
 #, python-brace-format
 msgid ""
 "Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
@@ -854,12 +865,12 @@ msgstr ""
 "Fehler: Unbekannter Konfigurationsschlüssel '{key}' in '{path}'. Meinten "
 "Sie '{suggestion}'?"
 
-#: src/findfmt/cli/config_schema.py:193
+#: src/findfmt/cli/config_schema.py:196
 #, python-brace-format
 msgid "Error: Unknown configuration key '{key}' in '{path}'."
 msgstr "Fehler: Unbekannter Konfigurationsschlüssel '{key}' in '{path}'."
 
-#: src/findfmt/cli/config_schema.py:288
+#: src/findfmt/cli/config_schema.py:291
 #, python-brace-format
 msgid ""
 "Error: Conflicting configuration keys '{first}' and '{second}' in "
@@ -868,18 +879,18 @@ msgstr ""
 "Fehler: Widersprüchliche Konfigurationsschlüssel '{first}' und '{second}'"
 " in '{path}'."
 
-#: src/findfmt/cli/config_template.py:54
+#: src/findfmt/cli/config_template.py:55
 msgid "(none)"
 msgstr "(keine)"
 
-#: src/findfmt/cli/config_template.py:56
+#: src/findfmt/cli/config_template.py:57
 #, python-brace-format
 msgid "Active configuration: {path} (using built-in defaults)\n"
 msgstr ""
 "Aktive Konfiguration: {path} (integrierte Standardwerte werden verwendet)"
 "\n"
 
-#: src/findfmt/cli/config_template.py:62
+#: src/findfmt/cli/config_template.py:63
 #, python-brace-format
 msgid "Active configuration: {path}"
 msgstr "Aktive Konfiguration: {path}"
@@ -902,20 +913,20 @@ msgstr "findfmt: '{path}' kann nicht geöffnet werden: {reason}"
 msgid "Error: {message}"
 msgstr "Fehler: {message}"
 
-#: src/findfmt/cli/diagnostics.py:129
+#: src/findfmt/cli/diagnostics.py:130
 msgid "not installed"
 msgstr "nicht installiert"
 
-#: src/findfmt/cli/diagnostics.py:136
+#: src/findfmt/cli/diagnostics.py:137
 #, python-brace-format
 msgid "requires Python >={min_python}"
 msgstr "erfordert Python >={min_python}"
 
-#: src/findfmt/cli/diagnostics.py:167
+#: src/findfmt/cli/diagnostics.py:168
 msgid "not found"
 msgstr "nicht gefunden"
 
-#: src/findfmt/cli/diagnostics.py:178
+#: src/findfmt/cli/diagnostics.py:179
 msgid "none"
 msgstr "keine"
 
@@ -978,7 +989,7 @@ msgstr ""
 "Dateien finden und Zusammenfassungsstatistiken auf stderr ausgeben, "
 "einschließlich versteckter Dateien unter Berücksichtigung von .gitignore."
 
-#: src/findfmt/cli/file_config.py:230
+#: src/findfmt/cli/file_config.py:232
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "Fehler: Konfigurationsdatei '{path}' nicht gefunden."
@@ -1005,7 +1016,7 @@ msgstr "Tag-Filterung"
 msgid "Traversal Controls"
 msgstr "Verzeichnisdurchlauf"
 
-#: src/findfmt/cli/output_sink.py:103 src/findfmt/cli/output_sink.py:254
+#: src/findfmt/cli/output_sink.py:111 src/findfmt/cli/output_sink.py:302
 #, python-brace-format
 msgid "Error opening output file '{path}': {error}"
 msgstr "Fehler beim Öffnen der Ausgabedatei '{path}': {error}"

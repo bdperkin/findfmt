@@ -126,9 +126,10 @@ fn parse_section_header(trimmed: &str) -> Option<SectionParse<'_>> {
     Some(SectionParse::Unparsable)
 }
 
-fn is_str_truthy(val: &str) -> bool {
+pub(crate) fn is_str_truthy(val: &str) -> bool {
     let lower = val.trim().trim_matches('"').to_ascii_lowercase();
     matches!(lower.as_str(), "1" | "true" | "yes" | "on")
+        || lower.parse::<i64>().is_ok_and(|n| n != 0)
 }
 
 pub(crate) fn parse_ini_excludes_and_includes(config_path: &Path) -> (Option<String>, bool) {
@@ -137,12 +138,15 @@ pub(crate) fn parse_ini_excludes_and_includes(config_path: &Path) -> (Option<Str
     };
     let content = String::from_utf8_lossy(&inspected.buffer);
     let mut in_core = false;
-    let mut in_extensions = false;
     let mut needs_subprocess = false;
     let mut found: Option<String> = None;
     for line in content.lines() {
         let trimmed = py_strip(line);
         if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with(';') {
+            continue;
+        }
+        if trimmed.ends_with('\\') {
+            needs_subprocess = true;
             continue;
         }
         if let Some(parsed) = parse_section_header(trimmed) {
@@ -155,7 +159,6 @@ pub(crate) fn parse_ini_excludes_and_includes(config_path: &Path) -> (Option<Str
                         needs_subprocess = true;
                     }
                     in_core = sec_trim.eq_ignore_ascii_case("core");
-                    in_extensions = sec_trim.eq_ignore_ascii_case("extensions");
                 }
                 SectionParse::Unparsable => {
                     needs_subprocess = true;
@@ -165,26 +168,13 @@ pub(crate) fn parse_ini_excludes_and_includes(config_path: &Path) -> (Option<Str
         }
         if let Some((key, val)) = trimmed.split_once('=') {
             let key_trim = py_strip(key);
-            let has_comment = val.contains('#') || val.contains(';');
             if in_core && key_trim.eq_ignore_ascii_case("excludesfile") {
-                if has_comment || val.ends_with('\\') {
+                if val.contains('#') || val.contains(';') {
                     needs_subprocess = true;
                 } else {
                     found = Some(py_strip(val).trim_matches('"').to_owned());
                 }
-            } else if in_extensions
-                && key_trim.eq_ignore_ascii_case("worktreeconfig")
-                && (has_comment || is_str_truthy(val))
-            {
-                needs_subprocess = true;
             }
-        } else if in_extensions
-            && trimmed
-                .split(['#', ';'])
-                .next()
-                .is_some_and(|k| py_strip(k).eq_ignore_ascii_case("worktreeconfig"))
-        {
-            needs_subprocess = true;
         }
     }
     (found, needs_subprocess)
@@ -195,7 +185,6 @@ fn is_env_truthy(val: &OsStr) -> bool {
 }
 
 pub(crate) fn collect_git_config_files(
-    base_dir: &Path,
     home_dir: Option<&Path>,
     xdg_override: Option<&OsStr>,
     global_override: Option<&OsStr>,
@@ -203,10 +192,6 @@ pub(crate) fn collect_git_config_files(
     system_override: Option<&OsStr>,
 ) -> Vec<PathBuf> {
     let mut files = Vec::new();
-    if let Some(git_dir) = resolve_repo_git_dir(base_dir) {
-        let common = resolve_common_git_dir(&git_dir);
-        files.push(common.join("config"));
-    }
     if let Some(global_cfg) = global_override {
         if !global_cfg.is_empty() {
             files.push(PathBuf::from(global_cfg));
@@ -249,24 +234,16 @@ fn resolve_configured_excludes_path(
     configured.is_file().then_some(configured)
 }
 
-/// Resolve global gitignore natively without spawning `git`, requesting subprocess only for `[include]`.
+/// Resolve global/system gitignore natively without reading repo `.git/config` or spawning `git`.
 pub(crate) fn resolve_global_gitignore_native(
     base_dir: &Path,
     home_dir: Option<&Path>,
 ) -> NativeGitConfigOutcome {
-    if std::env::var_os("GIT_DIR").is_some_and(|v| !v.is_empty())
-        || std::env::var_os("GIT_CONFIG").is_some_and(|v| !v.is_empty())
-        || std::env::var_os("GIT_CONFIG_PARAMETERS").is_some_and(|v| !v.is_empty())
-        || std::env::var_os("GIT_CONFIG_COUNT").is_some_and(|v| !v.is_empty())
-    {
-        return NativeGitConfigOutcome::NeedsSubprocess;
-    }
     let xdg = std::env::var_os("XDG_CONFIG_HOME");
     let global_cfg = std::env::var_os("GIT_CONFIG_GLOBAL");
     let nosystem = std::env::var_os("GIT_CONFIG_NOSYSTEM").is_some_and(|v| is_env_truthy(&v));
     let sys_cfg = std::env::var_os("GIT_CONFIG_SYSTEM");
     let files = collect_git_config_files(
-        base_dir,
         home_dir,
         xdg.as_deref(),
         global_cfg.as_deref(),
@@ -299,7 +276,7 @@ pub(crate) fn find_git_config_excludes_with_xdg(
     home_dir: Option<&Path>,
     xdg_override: Option<&OsStr>,
 ) -> Option<PathBuf> {
-    let files = collect_git_config_files(base_dir, home_dir, xdg_override, None, true, None);
+    let files = collect_git_config_files(home_dir, xdg_override, None, true, None);
     for path in &files {
         let (val, _) = parse_ini_excludes_and_includes(path);
         if let Some(raw) = val {

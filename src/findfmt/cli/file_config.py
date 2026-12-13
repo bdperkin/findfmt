@@ -10,6 +10,13 @@ from typing import Any
 
 import typer
 
+from findfmt.cli._config_trust import (
+    ConfigSizeLimitError,
+    filter_untrusted_project_config,
+    is_trusted_project_config_file,
+    read_bounded_toml_bytes,
+    safe_project_search_dirs,
+)
 from findfmt.cli._entrypoints_argv import extract_config_args
 from findfmt.cli.config_schema import (
     _extract_tool_section,
@@ -21,6 +28,7 @@ from findfmt.cli.config_template import (
     generate_sample_config,
 )
 from findfmt.cli.env_config import load_env_config, merge_raw_config_with_sources
+from findfmt.exceptions import _sanitize_diagnostic_text
 from findfmt.i18n import _
 
 __all__ = [
@@ -111,22 +119,16 @@ def _is_vcs_root(directory: Path) -> bool:
 
 
 def _project_search_dirs(start_dir: Path) -> list[Path]:
-    """Return directories from start_dir upward to the nearest VCS root (or [start_dir])."""
-    candidates: list[Path] = []
-    for directory in (start_dir, *start_dir.parents):
-        candidates.append(directory)
-        if _is_vcs_root(directory):
-            return candidates
-
-    return [start_dir]
+    """Return trusted directories from start_dir upward to the nearest VCS root."""
+    return safe_project_search_dirs(start_dir, is_vcs_root=_is_vcs_root)
 
 
 def _read_pyproject_section(path: Path) -> tuple[bool, dict[str, Any] | None]:
-    """Read pyproject.toml once, returning ``(has_section_or_error, extracted_section)``."""
+    """Read pyproject.toml once with size/depth guards, returning ``(has_section_or_error, section)``."""
     try:
-        with path.open("rb") as f:
-            data = tomllib.load(f)
-    except (OSError, tomllib.TOMLDecodeError):
+        raw_bytes = read_bounded_toml_bytes(path)
+        data = tomllib.loads(raw_bytes.decode("utf-8"))
+    except (OSError, ConfigSizeLimitError, UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError):
         return True, None
 
     section = _extract_tool_section(data, path)
@@ -134,15 +136,15 @@ def _read_pyproject_section(path: Path) -> tuple[bool, dict[str, Any] | None]:
 
 
 def _find_project_config_with_data(cwd: Path | None = None) -> tuple[Path | None, dict[str, Any] | None]:
-    """Discover a project .findfmt.toml or pyproject.toml up to the VCS root, reusing parsed data."""
+    """Discover a trusted project .findfmt.toml or pyproject.toml up to the VCS root."""
     start_dir = (cwd if cwd is not None else Path.cwd()).resolve()
     for directory in _project_search_dirs(start_dir):
         dot_findfmt = directory / ".findfmt.toml"
-        if dot_findfmt.is_file():
+        if dot_findfmt.is_file() and is_trusted_project_config_file(dot_findfmt):
             return dot_findfmt, None
 
         pyproject = directory / "pyproject.toml"
-        if pyproject.is_file():
+        if pyproject.is_file() and is_trusted_project_config_file(pyproject):
             has_section, section = _read_pyproject_section(pyproject)
             if has_section:
                 return pyproject, section
@@ -155,26 +157,26 @@ def _find_config_file_with_data(
     *,
     no_config: bool = False,
     cwd: Path | None = None,
-) -> tuple[Path | None, bool, dict[str, Any] | None]:
-    """Resolve configuration file path, explicit flag, and any pre-parsed pyproject.toml section."""
+) -> tuple[Path | None, bool, dict[str, Any] | None, bool]:
+    """Resolve config path, explicit flag, pre-parsed section, and project-config flag."""
     if no_config:
-        return None, False, None
+        return None, False, None, False
 
     if explicit_path is not None:
         path_str = str(explicit_path).strip()
-        return (Path(path_str), True, None) if path_str else (None, False, None)
+        return (Path(path_str), True, None, False) if path_str else (None, False, None, False)
 
     env_config = os.environ.get("FINDFMT_CONFIG")
     if env_config is not None:
         trimmed = env_config.strip()
-        return (Path(trimmed), True, None) if trimmed else (None, False, None)
+        return (Path(trimmed), True, None, False) if trimmed else (None, False, None, False)
 
     project_config, preloaded = _find_project_config_with_data(cwd)
     if project_config is not None:
-        return project_config, False, preloaded
+        return project_config, False, preloaded, True
 
     user_config = _get_standard_user_config_path()
-    return (user_config, False, None) if user_config.is_file() else (None, False, None)
+    return (user_config, False, None, False) if user_config.is_file() else (None, False, None, False)
 
 
 def find_config_file(
@@ -203,7 +205,7 @@ def find_config_file(
         Tuple of (resolved_file_path, is_explicit).
         is_explicit is True when path originates from --config or FINDFMT_CONFIG.
     """
-    path, is_explicit, _ = _find_config_file_with_data(
+    path, is_explicit, _, _ = _find_config_file_with_data(
         explicit_path=explicit_path,
         no_config=no_config,
         cwd=cwd,
@@ -224,24 +226,22 @@ def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
     Raises:
         typer.Exit: If an explicit file is missing or any file contains invalid syntax.
     """
+    safe_path = _sanitize_diagnostic_text(str(path))
     if not path.is_file():
         if is_explicit:
-            typer.echo(
-                _("Error: Configuration file '{path}' not found.").format(path=path),
-                err=True,
-            )
+            typer.echo(_("Error: Configuration file '{path}' not found.").format(path=safe_path), err=True)
             raise typer.Exit(code=2)
 
         return {}
 
     try:
-        with path.open("rb") as f:
-            data = tomllib.load(f)
-    except tomllib.TOMLDecodeError as exc:
+        raw_bytes = read_bounded_toml_bytes(path)
+        data = tomllib.loads(raw_bytes.decode("utf-8"))
+    except (ConfigSizeLimitError, tomllib.TOMLDecodeError, UnicodeDecodeError, RecursionError) as exc:
         typer.echo(
             _("Error: Invalid TOML in configuration file '{path}': {error}").format(
-                path=path,
-                error=exc,
+                path=safe_path,
+                error=_sanitize_diagnostic_text(str(exc)),
             ),
             err=True,
         )
@@ -249,8 +249,8 @@ def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
     except OSError as exc:
         typer.echo(
             _("Error reading configuration file '{path}': {error}").format(
-                path=path,
-                error=exc,
+                path=safe_path,
+                error=_sanitize_diagnostic_text(str(exc)),
             ),
             err=True,
         )
@@ -264,12 +264,16 @@ def _load_validated_layer(
     *,
     is_explicit: bool,
     preloaded_raw: dict[str, Any] | None = None,
+    is_untrusted_project: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Load and validate a single TOML configuration file layer."""
     raw = (
         preloaded_raw if preloaded_raw is not None else load_toml_config(layer_path, is_explicit=is_explicit)
     )
     converted = validate_and_convert_config(raw, layer_path) if raw else {}
+    if is_untrusted_project and converted:
+        return filter_untrusted_project_config(raw, converted, layer_path)
+
     return raw, converted
 
 
@@ -289,7 +293,7 @@ def resolve_and_load_config(
     Returns:
         Tuple of (active_config_path, defaults_dict).
     """
-    path, is_explicit, preloaded_raw = _find_config_file_with_data(
+    path, is_explicit, preloaded_raw, is_project_config = _find_config_file_with_data(
         explicit_path=explicit_path,
         no_config=no_config,
         cwd=cwd,
@@ -308,6 +312,7 @@ def resolve_and_load_config(
             path,
             is_explicit=is_explicit,
             preloaded_raw=preloaded_raw,
+            is_untrusted_project=is_project_config and path != user_config,
         )
         layer_source = "project config" if sources else "config"
         file_raw, sources = merge_raw_config_with_sources(

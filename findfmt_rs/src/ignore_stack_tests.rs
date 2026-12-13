@@ -21,10 +21,15 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
     fs::create_dir_all(&fake_home)?;
 
     fs::write(fake_home.join("glob.ign"), "*.cfg_ign\n")?;
+    fs::write(fake_home.join("repo_only.ign"), "*.repo_only\n")?;
     fs::write(fake_home.join("explicit.ign"), "*.exp_ign\n")?;
     fs::write(
-        common_git.join("config"),
+        fake_home.join(".gitconfig"),
         "# header\n; comment\n[other]\nkey = 1\n[core]\n\texcludesFile = \"~/glob.ign\"\n",
+    )?;
+    fs::write(
+        common_git.join("config"),
+        "[core]\n\texcludesFile = \"~/repo_only.ign\"\n",
     )?;
     fs::write(common_git.join("info").join("exclude"), "*.excl\n")?;
     fs::write(private_wt.join("info").join("exclude"), "*.stale\n")?;
@@ -68,41 +73,18 @@ fn linked_worktree_commondir_ini_config_and_child_negation_behave_cleanly()
     );
     let sub_specs = load_child_specs(&canon_sub, &root_specs, &gi_only);
 
-    assert!(is_path_ignored(
-        &canon_repo.join("secret.excl"),
-        false,
-        &sub_specs
-    ));
-    assert!(!is_path_ignored(
-        &canon_repo.join("secret.stale"),
-        false,
-        &sub_specs
-    ));
-    assert!(is_path_ignored(
-        &canon_repo.join("item.cfg_ign"),
-        false,
-        &sub_specs
-    ));
-    assert!(is_path_ignored(
-        &canon_repo.join("item.exp_ign"),
-        false,
-        &tilde_specs
-    ));
-    assert!(!is_path_ignored(
-        &canon_repo.join("item.cfg_ign"),
-        false,
-        &no_glob
-    ));
-    assert!(is_path_ignored(
-        &canon_sub.join("drop.log"),
-        false,
-        &sub_specs
-    ));
-    assert!(!is_path_ignored(
-        &canon_sub.join("keep.log"),
-        false,
-        &sub_specs
-    ));
+    for (path, specs, expected) in [
+        (canon_repo.join("secret.excl"), &sub_specs, true),
+        (canon_repo.join("secret.stale"), &sub_specs, false),
+        (canon_repo.join("item.cfg_ign"), &sub_specs, true),
+        (canon_repo.join("item.repo_only"), &sub_specs, false),
+        (canon_repo.join("item.exp_ign"), &tilde_specs, true),
+        (canon_repo.join("item.cfg_ign"), &no_glob, false),
+        (canon_sub.join("drop.log"), &sub_specs, true),
+        (canon_sub.join("keep.log"), &sub_specs, false),
+    ] {
+        assert_eq!(is_path_ignored(&path, false, specs), expected);
+    }
 
     let _ = fs::remove_dir_all(&tmp);
     Ok(())
@@ -246,7 +228,6 @@ fn load_child_specs_from_entries_and_git_config_file_overrides()
     assert_eq!(from_entries.len(), 1);
 
     let cfg_files_sys = crate::ignore_git_config::collect_git_config_files(
-        &nested,
         Some(&home),
         None,
         Some(OsStr::new("/tmp/custom_global_cfg")),
@@ -263,8 +244,12 @@ fn load_child_specs_from_entries_and_git_config_file_overrides()
             .iter()
             .any(|p| p == Path::new("/tmp/custom_sys_cfg"))
     );
+    assert!(
+        cfg_files_sys
+            .iter()
+            .all(|p| p != &nested.join(".git").join("config"))
+    );
     let cfg_files_default_sys = crate::ignore_git_config::collect_git_config_files(
-        &nested,
         None,
         None,
         Some(OsStr::new("")),

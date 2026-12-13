@@ -39,6 +39,7 @@ RESERVED_ENV_VARS: frozenset[str] = frozenset(
     },
 )
 _ENV_SOURCE = Path("environment")
+_MAX_ENV_LIST_BYTES = 1_048_576
 _TRUE_STRINGS: frozenset[str] = frozenset({"1", "true", "yes", "on"})
 _FALSE_STRINGS: frozenset[str] = frozenset({"0", "false", "no", "off"})
 
@@ -66,9 +67,12 @@ def _parse_env_int(raw_val: str) -> object:
 def _parse_env_list(stripped: str) -> object:
     """Parse a comma-separated string or TOML/JSON array literal into a list."""
     if stripped.startswith("["):
+        if len(stripped) > _MAX_ENV_LIST_BYTES:
+            return [None]
+
         try:
             return tomllib.loads(f"v = {stripped}")["v"]
-        except tomllib.TOMLDecodeError:
+        except (tomllib.TOMLDecodeError, RecursionError):
             return [None]
 
     return [item.strip() for item in stripped.split(",") if item.strip()]
