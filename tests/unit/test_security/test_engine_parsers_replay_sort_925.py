@@ -209,12 +209,16 @@ def test_from_file_fifo_nonregular_bounded_reads_and_streaming_edges(tmp_path: P
         with pytest.raises(ParserError, match="not a regular file"):
             open_regular_input_file(str(fifo))
 
-    # Directory is non-regular -> ParserError
-    with pytest.raises(ParserError, match="not a regular file"):
-        open_regular_input_file(str(tmp_path))
-
     sample = tmp_path / "list.txt"
     sample.write_text("a.py\nb.py\n", encoding="utf-8")
+
+    # Non-regular fstat (portable across POSIX and Windows where os.open(dir) raises EACCES)
+    fifo_stat = os.stat_result((stat.S_IFIFO | 0o600, 0, 0, 1, 0, 0, 0, 0, 0, 0))
+    with (
+        patch("os.fstat", return_value=fifo_stat),
+        pytest.raises(ParserError, match="not a regular file"),
+    ):
+        open_regular_input_file(str(sample))
 
     # fstat and fdopen OSError branches
     with (

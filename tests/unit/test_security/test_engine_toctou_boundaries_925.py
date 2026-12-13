@@ -14,7 +14,6 @@ from findfmt.classifiers.identify_backend import (
     _identify_tags_with_shebang,
     _identify_tags_without_buffer,
     _shebang_info,
-    classify_with_identify,
 )
 from findfmt.classifiers.magika_backend import _open_regular_magika_fd
 from findfmt.classifiers.puremagic_backend import _open_regular_stream_and_probe
@@ -74,7 +73,11 @@ def test_nofollow_on_regular_file_opens_and_no_blocking_identify_fallback(tmp_pa
         assert st_pm is not None
         assert probe_yes.startswith(b"#!/usr/bin/env")
 
-    # _identify_tags_without_buffer handles dir, symlink, socket, and regular file without opening
+
+def test_identify_without_buffer_and_no_blocking_fallback(tmp_path: Path) -> None:
+    """Verify identify never calls blocking tags_from_path/parse_shebang_from_file fallbacks."""
+    target = tmp_path / "real.py"
+    target.write_text("#!/usr/bin/env python3\nprint(1)\n", encoding="utf-8")
     sub = tmp_path / "dir_entry"
     sub.mkdir()
     assert _identify_tags_without_buffer(sub, is_executable=False) == {"directory"}
@@ -86,7 +89,10 @@ def test_nofollow_on_regular_file_opens_and_no_blocking_identify_fallback(tmp_pa
     with patch.object(Path, "stat", return_value=sock_stat):
         assert _identify_tags_without_buffer(tmp_path / "ipc.sock", is_executable=False) == {"socket"}
 
-    # _shebang_info returns empty when buffer is None (never invokes parse_shebang_from_file)
+    noext = tmp_path / "noext_regular"
+    noext.write_text("plain", encoding="utf-8")
+    assert _identify_tags_without_buffer(noext, is_executable=False) == set()
+
     with (
         patch("identify.identify.tags_from_path", side_effect=AssertionError("must not call")),
         patch("identify.identify.parse_shebang_from_file", side_effect=AssertionError("must not call")),
@@ -106,7 +112,6 @@ def test_nofollow_on_regular_file_opens_and_no_blocking_identify_fallback(tmp_pa
         )
         assert {"python", "file", "executable"} <= tags_no_buf
 
-    # Exception fallback inside _identify_tags_with_shebang
     with patch(
         "findfmt.classifiers.identify_backend._identify_tags_without_buffer",
         side_effect=ValueError("boom"),
@@ -119,9 +124,6 @@ def test_nofollow_on_regular_file_opens_and_no_blocking_identify_fallback(tmp_pa
             buffer=None,
         )
         assert "python" in fallback_tags
-
-    # Ensure classify_with_identify stays referenced & works cleanly
-    assert callable(classify_with_identify)
 
 
 def test_du_honors_one_file_system_file_limit_and_toctou_revalidation(
