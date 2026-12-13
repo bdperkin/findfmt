@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 325 Closed Issues | 94 Actionable Open Tasks | 26 Active Umbrella Epics **Last audit:**
+> **Tracking:** 326 Closed Issues | 93 Actionable Open Tasks | 26 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -60,8 +60,8 @@
 > and closed `#833`, `#795`, `#834`, and `#793` under `#792` in v1.5.2; 2026-12-11 closed `#794` under `#792`
 > in v1.5.2, released v1.5.2 and closed its milestone, closed `#782`, added `#898`-`#900`, closed `#900`,
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
-> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, `#911`, epic `#781`, and `#796` under `#792`
-> in v1.5.3)
+> closed `#784`, added `#910`-`#912`, and closed `#910`, `#912`, `#911`, epic `#781`, `#796`, and `#797` under
+> `#792` in v1.5.3)
 
 ______________________________________________________________________
 
@@ -1033,6 +1033,8 @@ Note: Ordered chronologically by completion date.
   Performance Optimization Audit (Pre-v1.6) (Closed: 2026-12-12)
 - [x] **[#796](https://github.com/bdperkin/findfmt/issues/796)** - test(refactor): split CLI, config, signals,
   and i18n unit test suites exceeding 350 lines (Closed: 2026-12-12)
+- [x] **[#797](https://github.com/bdperkin/findfmt/issues/797)** - test(refactor): split traversal,
+  classifier, parser, formatter, security, and benchmark test suites >350 lines (Closed: 2026-12-12)
 
 ______________________________________________________________________
 
@@ -1347,11 +1349,6 @@ when picking up work.
 
 ### 2.3. Future / Low-Priority / Backlog
 
-- [ ] **[#797](https://github.com/bdperkin/findfmt/issues/797)** - test(refactor): split traversal,
-  classifier, parser, formatter, security, and benchmark test suites >350 lines *(Epic:
-  [[Epic] Codebase Modularity: Decompose >350-Line Modules & Eliminate Unjustified Suppressions](https://github.com/bdperkin/findfmt/issues/792)
-  | Milestone: v1.5.3)* - **Value:** Low | **Effort:** M - **Rationale:** Completes the 350-line operational
-  ceiling cleanup across the remaining 13 core engine, formatter, security, and benchmark unit test files.
 - [ ] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
   English - United Kingdom (en_GB) (~60 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
@@ -1587,8 +1584,7 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#792](https://github.com/bdperkin/findfmt/issues/792)** - [Epic] Codebase Modularity: Decompose
-  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 1)* -
-  [#797](https://github.com/bdperkin/findfmt/issues/797)
+  \>350-Line Modules & Eliminate Unjustified Suppressions *(Milestone: v1.5.3 | Open sub-issues: 0)*
 - [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
   Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 2)* -
   [#786](https://github.com/bdperkin/findfmt/issues/786),
@@ -1781,19 +1777,19 @@ parity subtask `#843` under `#111` in `v1.5.1`, linked `#833` and `#834` as nati
 and promoted `#833` to Quick Wins in `v1.5.2`, deferred Web/PyScript demo `#299` (and Epic `#301`) to Future
 Features, created milestone `v2.0.0` separating SemVer-breaking cleanups (`#377`, `#378`, `#844`, `#845`, and
 Epic `#350`) from `v1.8.1` `1.x` deprecation prep (`#374`, `#375`, `#376`, `#504`), and wired missing
-`Blocked by` edges across `126` open issues (`0` unassigned).
+`Blocked by` edges across `125` open issues (`0` unassigned).
 
 Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and `#812` in `v1.5.0` and
 addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
 pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
-`v1.5.2` (5), `v1.5.3` (2), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
+`v1.5.2` (5), `v1.5.3` (1), `v1.5.4` (7), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
-their final child issues (`126` open issues total; `0` unassigned).
+their final child issues (`125` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 2           |
+| v1.5.3          | Pre-v1.6 Quality: Unit Test Suite Decomposition & Hybrid Architecture, Parity & Performance Audit  | 1           |
 | v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 7           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
