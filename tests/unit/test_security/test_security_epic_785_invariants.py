@@ -108,14 +108,14 @@ def _assert_format_structure(fmt: str, out: str) -> None:
         assert isinstance(parsed_yaml, list)
         assert len(parsed_yaml) == 1
     elif fmt == "rst":
-        assert r"include\:\: /etc/passwd" in out
+        assert r"include\:\: secret.txt" in out
         rst_directive = CliRunner().invoke(
             app,
             ["--no-config", "--from-file", "-", "--offline", "--format", "rst"],
-            input=".. include:: /etc/passwd\n",
+            input=".. include:: secret.txt\n",
         )
         assert rst_directive.exit_code == 0
-        assert r"| \.. include\:\: /etc/passwd |" in rst_directive.stdout
+        assert r"| \.. include\:\: secret.txt |" in rst_directive.stdout
 
 
 @pytest.mark.parametrize(
@@ -137,7 +137,7 @@ def _assert_format_structure(fmt: str, out: str) -> None:
 )
 def test_epic_785_end_to_end_cli_sanitization_all_formats(fmt: str) -> None:
     """Hostile filenames remain sanitized and structurally valid across all CLI formats (#785, #923)."""
-    hostile_name = "=cmd|\x1b[31m\u202e.. include:: /etc/passwd <script>&.py"
+    hostile_name = "=cmd|\x1b[31m\u202e.. include:: secret.txt <script>&.py"
     extra_args = {"text": ["-q"], "csv": ["--csv-safe"]}.get(fmt, [])
 
     runner = CliRunner()
@@ -150,7 +150,7 @@ def test_epic_785_end_to_end_cli_sanitization_all_formats(fmt: str) -> None:
     out = result.stdout
 
     if fmt in {"text", "table", "tree", "csv-table", "markdown", "rst", "html"}:
-        assert "passwd" in out
+        assert "secret.txt" in out
         assert "\x1b" not in out
         assert "\u202e" not in out
     elif fmt in {"xml", "json", "jsonl", "yaml"}:
