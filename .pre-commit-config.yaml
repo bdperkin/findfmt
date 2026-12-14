@@ -123,7 +123,7 @@ repos:
 
   # Verify uv.lock consistency and export hashed ClusterFuzzLite requirements
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.13
+    rev: 0.13.15
     hooks:
       - id: uv-lock
         name: uv-lock (sync uv.lock)
@@ -140,7 +140,7 @@ repos:
 
   # Audit Python package metadata completeness and PyPI compliance score
   - repo: https://github.com/regebro/pyroma
-    rev: 5.0.1
+    rev: 5.1b1
     hooks:
       - id: pyroma
         args:
@@ -170,7 +170,7 @@ repos:
 
   # Ruff Python linter pass with safe AST auto-fixes (runs before blank-line-after-blocks)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         name: ruff-check (Python lint & auto-fix)
@@ -186,14 +186,14 @@ repos:
 
   # Ruff Python code formatter (final Stage 3 pass normalizing prior AST edits)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-format
         name: ruff-format (Python code formatter)
 
   # Astral ty static Python type checker across src/, tools/, and tests/
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.2.0
+    rev: v1.4.0
     hooks:
       - id: ty
         name: ty (Python static type check)
@@ -248,7 +248,7 @@ repos:
 
   # Detect cross-file duplicate Python code blocks (Pylint R0801 similarities only)
   - repo: https://github.com/pylint-dev/pylint
-    rev: v4.1.5
+    rev: v4.2.0
     hooks:
       - id: pylint
         name: pylint (duplicate code)
@@ -367,7 +367,7 @@ repos:
 
   # Format and lint Sphinx HTML/Jinja2 sidebar templates under docs/source/_templates/
   - repo: https://github.com/djlint/djLint
-    rev: v1.54.5
+    rev: v1.54.8
     hooks:
       - id: djlint-reformat-jinja
         files: ^docs/source/_templates/  # Restrict to Sphinx Jinja2 templates (not test fixtures)
@@ -411,7 +411,7 @@ repos:
 
   # Lint formatted Markdown structure and CommonMark/GFM rules (after Stage 6 mutators)
   - repo: https://github.com/jackdewinter/pymarkdown
-    rev: v0.9.42  # zizmor: ignore[ref-confusion] -- upstream publishes matching branch and tag names
+    rev: v0.9.43  # zizmor: ignore[ref-confusion] -- upstream publishes matching branch and tag names
     hooks:
       - id: pymarkdown
         name: pymarkdown (Markdown linter)
@@ -431,14 +431,14 @@ repos:
 
   # Static analysis linter for POSIX/Bash shell scripts (prebuilt Python wheel)
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
         name: shellcheck (shell static analysis)
 
   # Lint Dockerfile instructions and best practices (prebuilt Python wheel)
   - repo: https://github.com/AleksaC/hadolint-py
-    rev: v2.15.1
+    rev: v2.16.1
     hooks:
       - id: hadolint
         name: hadolint (Dockerfile linter)
@@ -522,7 +522,7 @@ repos:
 
   # Vale prose, code-comment, and commit-message style linter (after Stage 1-7 formatters)
   - repo: https://github.com/vale-cli/vale
-    rev: v3.30.0
+    rev: v3.31.0
     hooks:
       - id: vale
         alias: vale-sync
