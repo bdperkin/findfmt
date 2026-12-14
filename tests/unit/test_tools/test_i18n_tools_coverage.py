@@ -24,7 +24,7 @@ from tools import (
 from tools.hatch_build import _compile_po_pure_python, _PoEntryBuilder, _unescape_po_str
 from tools.i18n import _run_sync
 from tools.i18n_benchmark import _count_translated_entries, _evaluate_sample_pass_rates
-from tools.i18n_catalog import _get_working_dir, _to_rel_path_str
+from tools.i18n_catalog import _get_working_dir, _sanitize_po_locations, _to_rel_path_str
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -201,6 +201,14 @@ def test_i18n_catalog_resolve_errors_and_nonzero_subprocesses(tmp_path: Path) ->
     with patch.object(Path, "resolve", side_effect=OSError("bad path")):
         assert _to_rel_path_str(sample, tmp_path) == str(sample)
         assert _get_working_dir(sample, base=tmp_path) is None
+
+    loc_po = tmp_path / "loc.po"
+    loc_po.write_text(
+        f"#: {str(tmp_path.resolve()).rstrip('/')}/src/findfmt/cli.py:1\n",
+        encoding="utf-8",
+    )
+    _sanitize_po_locations(loc_po, root=tmp_path)
+    assert loc_po.read_text(encoding="utf-8") == "#: src/findfmt/cli.py:1\n"
 
     with (
         patch("tools.i18n_catalog.shutil.which", side_effect=lambda name: f"/bin/{name}"),
