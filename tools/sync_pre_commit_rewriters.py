@@ -23,6 +23,8 @@ _REPO_LINE_RE = re.compile(r"^\s*-\s*repo:\s*(\S+)")
 _REV_LINE_RE = re.compile(r"^(\s*rev:\s*)(\S+)(.*)$")
 _ADD_DEP_LINE_RE = re.compile(r"^(\s*-\s*)([A-Za-z0-9_.-]+)==(\S+)(.*)$")
 _UVX_SPEC_RE = re.compile(r'"([A-Za-z0-9_.-]+)==([^"]+)"')
+_HOOK_RETAG_SUFFIX_RE = re.compile(r"-\d+$")
+_HOOK_RETAG_PACKAGES: frozenset[str] = frozenset({"shellcheck-py"})
 _PEP440_VER_RE = re.compile(
     r"^(?:[0-9]+!)?"
     r"[0-9]+(?:\.[0-9]+)+"
@@ -117,6 +119,9 @@ def _expected_uvx_versions(
 
         candidate = raw_rev[1:] if raw_rev[:1] in {"v", "V"} else raw_rev
         norm_pkg = _normalize_pkg_name(pkg)
+        if norm_pkg in _HOOK_RETAG_PACKAGES:
+            candidate = _HOOK_RETAG_SUFFIX_RE.sub("", candidate)
+
         if _PEP440_VER_RE.match(candidate) is not None:
             valid[norm_pkg] = candidate
         else:
