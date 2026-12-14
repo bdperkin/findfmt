@@ -63,7 +63,8 @@
 > closed `#784`, added `#910`-`#912`, closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
 > `#792` in v1.5.3, and released v1.5.3 and closed its milestone; 2026-12-13 closed `#786`, added
 > `#923`-`#926`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789` under
-> `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4)
+> `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4, and released v1.5.4 and
+> closed its milestone)
 
 ______________________________________________________________________
 
@@ -1717,8 +1718,8 @@ v1.1.0 was released on 2026-10-24, v1.1.1 on 2026-11-05, v1.1.2 on 2026-11-06, v
 2026-11-08, v1.1.5 on 2026-11-09, v1.2.0 on 2026-11-10, v1.2.1 on 2026-11-11, v1.2.2 on 2026-11-13, v1.3.0 and
 v1.3.1 on 2026-11-15, v1.3.2 on 2026-11-17, v1.3.3 on 2026-11-18, v1.4.0 on 2026-11-20, v1.4.1 on 2026-11-24,
 v1.4.2 on 2026-11-30, v1.4.3 on 2026-12-02, v1.4.4 on 2026-12-04, v1.5.0 on 2026-12-08, v1.5.1 on 2026-12-10,
-v1.5.2 on 2026-12-11, and v1.5.3 on 2026-12-12 (PyPI, GHCR, and immutable GitHub Releases with SLSA
-provenance), and their milestones are closed.
+v1.5.2 on 2026-12-11, v1.5.3 on 2026-12-12, and v1.5.4 on 2026-12-14 (PyPI, GHCR, and immutable GitHub
+Releases with SLSA provenance), and their milestones are closed.
 
 Realigned on 2026-11-09 ahead of v1.2.0: pulled #366 into v1.2.0, closed #311 and #474 as not planned,
 promoted the Hybrid Python-Rust engine track (#576-#598) from v1.8.0-v1.8.4 to v1.4.0-v1.4.4 so native Rust
@@ -1773,7 +1774,6 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 0           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
