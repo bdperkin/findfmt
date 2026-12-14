@@ -62,7 +62,7 @@
 > `#783`, `#898`, `#899`, `#903`, and `#904`, and added `#903`-`#904` under `#781` in v1.5.3; 2026-12-12
 > closed `#784`, added `#910`-`#912`, closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
 > `#792` in v1.5.3, and released v1.5.3 and closed its milestone; 2026-12-13 closed `#786`, added
-> `#923`-`#926`, closed `#923`, `#924`, `#925`, `#926`, and `#787` under `#785`, and closed `#789` under
+> `#923`-`#926`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789` under
 > `#788` in v1.5.4)
 
 ______________________________________________________________________
@@ -1053,6 +1053,8 @@ Note: Ordered chronologically by completion date.
   and differential Python-Rust proptest suites in findfmt_rs (Closed: 2026-12-13)
 - [x] **[#787](https://github.com/bdperkin/findfmt/issues/787)** - test(coverage): audit and close Python/Rust
   statement, branch, and dead-code coverage gaps (Closed: 2026-12-13)
+- [x] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
+  Python/Rust Coverage Assurance (Pre-v1.6) (Closed: 2026-12-13)
 
 ______________________________________________________________________
 
@@ -1580,9 +1582,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#785](https://github.com/bdperkin/findfmt/issues/785)** - [Epic] Security Hardening & 100%
-  Python/Rust Coverage Assurance (Pre-v1.6) *(Milestone: v1.5.4 | Open sub-issues: 0)* - all sub-issues
-  closed; ready for epic verification and closure
 - [ ] **[#788](https://github.com/bdperkin/findfmt/issues/788)** - [Epic] Adversarial Fuzzing & Property-Based
   Testing Hardening (Rust & Python) *(Milestone: v1.5.4 | Open sub-issues: 2)* -
   [#790](https://github.com/bdperkin/findfmt/issues/790),
@@ -1776,17 +1775,17 @@ Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and
 addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
 pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
-`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (4), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
+`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (3), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
 their final child issues.
 
 Updated on 2026-12-13 after completing security audit `#786`: added remediation sub-issues `#923`-`#926` under
-Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, and `#787` under `#785`, and closed `#789`
-under `#788` (`4` open in `v1.5.4`; `121` open issues total; `0` unassigned).
+Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789`
+under `#788` (`3` open in `v1.5.4`; `120` open issues total; `0` unassigned).
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 4           |
+| v1.5.4          | Pre-v1.6 Hardening: Application Security Audit, 100% Coverage Assurance & Adversarial Fuzzing      | 3           |
 | v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
