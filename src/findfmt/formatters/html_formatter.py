@@ -31,7 +31,7 @@ from findfmt.formatters.base import (
     _write_text_safe,
 )
 from findfmt.sizes import format_size
-from findfmt.utils.strings import format_display_path
+from findfmt.utils.strings import format_display_path, mask_control_characters, strip_ansi_escapes
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -44,10 +44,15 @@ __all__ = ["HtmlFormatter"]
 _HTML_HEAD_TEMPLATE, _HTML_TAIL_TEMPLATE = HTML_TEMPLATE.split("{listing}", 1)
 
 
+def _escape_html_text(text: str) -> str:
+    """Strip ANSI escapes, mask control/BiDi chars, and HTML-escape untrusted metadata text."""
+    return html.escape(mask_control_characters(strip_ansi_escapes(text)))
+
+
 @functools.lru_cache(maxsize=512)
 def _format_html_tag_badge(tag: str) -> str:
     """Render an escaped HTML badge span for a classification tag."""
-    escaped = html.escape(tag)
+    escaped = _escape_html_text(tag)
     return f' <span class="badge badge-{escaped}">{escaped}</span>'
 
 
@@ -149,7 +154,7 @@ class HtmlFormatter(_MetadataFormatterBase):
         if not parts:
             return ""
 
-        escaped_parts = html.escape(" ".join(parts))
+        escaped_parts = _escape_html_text(" ".join(parts))
         return f'<span class="meta">[{escaped_parts}]</span> '
 
     def _format_link_or_text(
@@ -199,7 +204,7 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         mime_part = ""
         if file_info.mime_type is not None and file_info.mime_type:
-            mime_part = f' <span class="mime">{html.escape(file_info.mime_type)}</span>'
+            mime_part = f' <span class="mime">{_escape_html_text(file_info.mime_type)}</span>'
 
         return f"{tags_part}{mime_part}"
 
@@ -272,7 +277,7 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         return HTML_TEMPLATE.format(
             csp=csp_part,
-            title=html.escape(self.title),
+            title=_escape_html_text(self.title),
             intro=intro_part,
             listing=listing,
             outro=outro_part,
@@ -293,7 +298,7 @@ class HtmlFormatter(_MetadataFormatterBase):
         csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
         _write_text_safe(
             stream,
-            _HTML_HEAD_TEMPLATE.format(csp=csp_part, title=html.escape(self.title), intro=intro_part),
+            _HTML_HEAD_TEMPLATE.format(csp=csp_part, title=_escape_html_text(self.title), intro=intro_part),
         )
         if root_node.children:
             dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}
