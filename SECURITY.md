@@ -210,7 +210,7 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   the pushed image digest, and signs provenance and CycloneDX SBOM attestations (`actions/attest`), which
   `gh attestation verify` checks:
   ```bash
-  gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.5.3 --owner bdperkin
+  gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.5.4 --owner bdperkin
   ```
 
 #### 3.5.4. Multi-Tier Secret Scanning & Static Analysis

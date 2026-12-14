@@ -7,6 +7,51 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-14
+
+### Security
+
+- *(cli,format)* Harden terminal/ANSI sanitization with fixed-point multi-pass CSI/OSC/DCS/SOS/PM/APC and C1
+  stripping, sanitize Rich Table/Tree/CSV-Table/Summary and HTML title/badge/MIME/metadata fields against
+  ANSI/BiDi injection, eliminate shell invocation in Rich paging and CWD binary hijacking on Windows, escape
+  reStructuredText directives (`.. include::`) and tables, restrict HTML `base_href` schemes and add a default
+  Content-Security-Policy header, and harden CSV formula neutralization, OSC-8 hyperlinks, and `--output`
+  symlink/permission handling (`#923`, `#928`, `#791`, `#940`).
+- *(config)* Enforce trust boundaries on auto-discovered repository-local configs (blocking restricted
+  security-sensitive keys and security downgrades), add POSIX ownership/world-writable/mount/`$HOME` guards to
+  ancestor config discovery, cap TOML reads at 1 MiB with `RecursionError` handling and sanitized diagnostics,
+  and restrict global `.gitignore` discovery to user/system git configuration rather than untrusted repository
+  `.git/config` (`#924`, `#929`).
+- *(engine)* Bound ignore-file and `.git`/`commondir` reads via non-blocking `O_NONBLOCK` + `fstat` regular
+  file checks, replace quadratic/ReDoS glob matching with linear-time Thompson NFA simulation and pattern
+  caps, enforce `O_NOFOLLOW` on regular-file reads and remove blocking `identify` fallbacks, honor `-x` and
+  `--filelimit` in `--du` and `--prune` (with `saturating_add` in Rust), and harden `--from-file` stream
+  record caps, symlink-escape confinement, and OS-independent NUL-byte path rejection (`#925`, `#930`, `#790`,
+  `#939`).
+- *(tooling)* Enforce HTTPS for remote i18n translation endpoints, loopback-only HTTP for local Ollama,
+  redirect blocking, and bounded response reads; reject unexpected control/ANSI/Rich sequences in translated
+  `.po` catalogs; switch `tools/container_install_wheel.sh` to `mktemp -d`; enforce `yaml.SafeLoader`,
+  `hatch-vcs` lower bounds, narrower Ruff security rules, `cargo-deny` `unmaintained = "all"`, and flag-prefix
+  validation in `tools/sync_labels.py` (`#926`, `#931`).
+
+### Testing
+
+- *(coverage)* Complete repository-wide Python and Rust statement/branch coverage and dead-code audit, prune
+  seven unreachable compatibility shims, and permanently enforce 100% statement and branch coverage across
+  both `src/findfmt/` and all 56 `tools/` modules (`--cov=findfmt --cov=tools --cov-fail-under=100`), closing
+  Epic `#785` (`#786`, `#787`, `#785`, `#927`, `#933`, `#936`).
+- *(fuzz)* Expand Rust `cargo-fuzz` targets (`fuzz_patterns_and_ignore` + seed corpus), `proptest` suites, and
+  Python↔Rust differential property harnesses; add deterministic CI-fast adversarial fuzz suites under
+  `tests/fuzz/` for `--from-file`/stdin parsers, layered TOML/env config and glob/shebang patterns, all 14
+  output formatters on hostile filenames, and end-to-end fuzz governance invariants closing Epic `#788`
+  (`#789`, `#790`, `#791`, `#788`, `#932`, `#939`, `#940`, `#941`).
+
+### Dependencies
+
+- *(deps)* Refresh Rust lockfiles (`memchr` `2.8.4`, `cc` `1.13.0`, `find-msvc-tools` `0.1.17`) and
+  `THIRD_PARTY_LICENSES.md`, update `types-pyyaml` (`6.0.12.20261206`), and update SHA-pinned GitHub Actions
+  (`astral-sh/setup-uv` `v10.4.2`, `taiki-e/install-action` `v2.90.16`) (`#860`, `#935`, `#937`).
+
 ## [1.5.3] - 2026-12-12
 
 ### Performance
@@ -1193,4 +1238,5 @@ future 1.x releases.
 [1.5.1]: https://github.com/bdperkin/findfmt/compare/v1.5.0...v1.5.1
 [1.5.2]: https://github.com/bdperkin/findfmt/compare/v1.5.1...v1.5.2
 [1.5.3]: https://github.com/bdperkin/findfmt/compare/v1.5.2...v1.5.3
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.3...HEAD
+[1.5.4]: https://github.com/bdperkin/findfmt/compare/v1.5.3...v1.5.4
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.4...HEAD

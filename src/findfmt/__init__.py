@@ -89,7 +89,7 @@ if TYPE_CHECKING:
 
     __version__: str
 
-_FALLBACK_VERSION: str = "1.5.3.dev0"
+_FALLBACK_VERSION: str = "1.5.4.dev0"
 
 
 def _pkg_version(distribution_name: str) -> str:
