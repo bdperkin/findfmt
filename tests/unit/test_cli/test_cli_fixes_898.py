@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import tomllib
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -37,7 +38,8 @@ from findfmt.exceptions import FindFmtError, ParserError, TraversalError, make_o
 from findfmt.formatters import OutputFormat
 from findfmt.formatters._tree_helpers import format_file_label
 from findfmt.models import FileInfo, TraversalConfig
-from findfmt.parsers.engine import _is_within_root, _read_lines, _resolve_and_classify, ingest_from_file
+from findfmt.parsers._online_batch import OnlineBatchContext, prepare_entry_target
+from findfmt.parsers.engine import _read_lines, ingest_from_file
 from findfmt.parsers.flat_parser import ParsedEntry
 
 
@@ -210,24 +212,39 @@ def test_is_verbose_requested_does_not_leak_sys_argv_when_ctx_passed() -> None:
 def test_parser_error_boundaries_for_resolve_and_stdin(tmp_path: Path) -> None:
     """Parser resolve() and stdin I/O/decode failures map to ParserError or confinement skip ([A-15])."""
     entry = ParsedEntry(path_str="sub/file.py")
+    ctx_confined = OnlineBatchContext(
+        root=tmp_path,
+        abspath_root=tmp_path.absolute(),
+        resolved_root=tmp_path,
+        config=TraversalConfig(root_paths=(tmp_path,), offline=False, allow_outside_root=False),
+        active_classify=lambda *_a, **_k: FileInfo(path=tmp_path, relative_path=Path("sub/file.py")),
+        allow_rust_batch=False,
+    )
 
     with patch.object(Path, "resolve", side_effect=RuntimeError("symlink loop")):
-        assert _is_within_root(entry, tmp_path, tmp_path, offline=False) is False
+        assert prepare_entry_target(entry, ctx_confined, allow_outside_root=False)[0] is False
 
     with patch.object(Path, "resolve", side_effect=OSError("EACCES")):
-        assert _is_within_root(entry, tmp_path, tmp_path, offline=False) is False
+        assert prepare_entry_target(entry, ctx_confined, allow_outside_root=False)[0] is False
 
-    cfg_online = TraversalConfig(root_paths=(tmp_path,), offline=False)
     with (
         patch.object(Path, "exists", return_value=True),
         patch.object(Path, "resolve", side_effect=RuntimeError("loop")),
     ):
-        info = _resolve_and_classify(entry, tmp_path, cfg_online, resolved_root=tmp_path)
-        assert info.relative_path == Path("sub/file.py")
+        within, _target, rel, exists = prepare_entry_target(entry, ctx_confined, allow_outside_root=True)
+        assert within is True
+        assert rel == Path("sub/file.py")
+        assert exists is True
 
     with patch.object(Path, "exists", side_effect=OSError("ENAMETOOLONG")):
-        info_err = _resolve_and_classify(entry, tmp_path, cfg_online, resolved_root=tmp_path)
-        assert info_err.relative_path == Path("sub/file.py")
+        within_err, _target_err, rel_err, exists_err = prepare_entry_target(
+            entry,
+            ctx_confined,
+            allow_outside_root=True,
+        )
+        assert within_err is True
+        assert rel_err == Path("sub/file.py")
+        assert exists_err is False
 
     failing_stream = MagicMock(spec=io.StringIO)
     failing_stream.read.side_effect = OSError("broken pipe")
@@ -275,37 +292,7 @@ def test_overflow_bound_and_build_config_and_tree_markup_error_boundaries(tmp_pa
         assert "Error:" in res_limit.stderr
         assert "Traceback" not in res_limit.stderr
 
-    for err_to_raise in (make_overflow_bound_error("max_depth"), OverflowError("bound overflow")):
-
-        def _raising_finder(
-            _cfg: TraversalConfig,
-            _err: BaseException = err_to_raise,
-        ) -> list[FileInfo]:
-            raise _err
-
-        with pytest.raises(typer.Exit) as overflow_exc:
-            execute_findfmt(
-                paths=[tmp_path],
-                tags=None,
-                exclude_tags=None,
-                all_tags=False,
-                shebang=None,
-                no_ignore=False,
-                hidden=False,
-                follow_symlinks=False,
-                output_format=OutputFormat.TEXT,
-                print0=False,
-                list_tags=False,
-                summary=False,
-                find_files_func=_raising_finder,
-            )
-
-        assert overflow_exc.value.exit_code == 2
-
-    with (
-        patch("findfmt.cli.runner.build_traversal_config", side_effect=FindFmtError("bad config state")),
-        pytest.raises(typer.Exit) as exc_info,
-    ):
+    def _invoke(finder: Callable[[TraversalConfig], Iterable[FileInfo]] | None = None) -> None:
         execute_findfmt(
             paths=[tmp_path],
             tags=None,
@@ -319,7 +306,24 @@ def test_overflow_bound_and_build_config_and_tree_markup_error_boundaries(tmp_pa
             print0=False,
             list_tags=False,
             summary=False,
+            find_files_func=finder,
         )
+
+    for err_to_raise in (make_overflow_bound_error("max_depth"), OverflowError("bound overflow")):
+
+        def _raising_finder(_cfg: TraversalConfig, _err: BaseException = err_to_raise) -> list[FileInfo]:
+            raise _err
+
+        with pytest.raises(typer.Exit) as overflow_exc:
+            _invoke(_raising_finder)
+
+        assert overflow_exc.value.exit_code == 2
+
+    with (
+        patch("findfmt.cli.runner.build_traversal_config", side_effect=FindFmtError("bad config state")),
+        pytest.raises(typer.Exit) as exc_info,
+    ):
+        _invoke()
 
     assert exc_info.value.exit_code == 2
 

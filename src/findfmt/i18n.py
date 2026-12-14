@@ -17,7 +17,6 @@ from findfmt._i18n_numbers import (
 from findfmt._i18n_numbers import (
     format_integer_for_locale,
     format_number_for_locale,
-    get_numeric_conventions,
 )
 
 if TYPE_CHECKING:
@@ -288,11 +287,6 @@ def _(message: str) -> str:
 def ngettext(singular: str, plural: str, n: int) -> str:
     """Translate singular or plural message string according to count n."""
     return _STATE.translation.ngettext(singular, plural, n)
-
-
-def _get_numeric_conventions() -> tuple[str, str, list[int]]:
-    """Resolve (decimal_point, thousands_sep, grouping) for current locale."""
-    return get_numeric_conventions(_STATE.locale, generation=_STATE.generation)
 
 
 def format_number(value: float, decimals: int = 1, *, grouping: bool = False) -> str:

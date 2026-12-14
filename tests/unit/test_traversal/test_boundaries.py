@@ -9,9 +9,10 @@ from unittest.mock import MagicMock, patch
 
 import pathspec
 
+from findfmt.classifier import classify_file
 from findfmt.models import TraversalConfig
+from findfmt.traversal._descendants import DescendantSearchState, inspect_entries_for_match
 from findfmt.traversal.boundaries import (
-    _inspect_entries,
     check_depth_limit,
     check_device_boundary,
     check_file_limit,
@@ -184,7 +185,24 @@ def test_has_matching_descendants_and_inspect_entries(tmp_path: Path) -> None:
 
     # Immediate file inspect with skipped directory and non-file entry
     entries = list(os.scandir(empty_sub))
-    subdirs, found = _inspect_entries(entries, config, (), None)
+    state = DescendantSearchState(
+        config=config,
+        root_dev=None,
+        matcher=None,
+        filter_entry_fn=filter_directory_entry,
+        classify_fn=classify_file,
+        active_visited=set(),
+        active_memo={},
+        frames=[],
+        on_error=None,
+    )
+    subdirs, found = inspect_entries_for_match(
+        entries,
+        (),
+        inherited_match=False,
+        base_root=None,
+        state=state,
+    )
     assert found is True
     assert subdirs == []
 
@@ -208,7 +226,24 @@ def test_has_matching_descendants_and_inspect_entries(tmp_path: Path) -> None:
 
     mock_entries: list[Any] = [mock_git_dir, mock_other, mock_entry_err]
     config_hidden = TraversalConfig(include_hidden=True)
-    subdirs_mock, found_mock = _inspect_entries(mock_entries, config_hidden, (), None)
+    state_hidden = DescendantSearchState(
+        config=config_hidden,
+        root_dev=None,
+        matcher=None,
+        filter_entry_fn=filter_directory_entry,
+        classify_fn=classify_file,
+        active_visited=set(),
+        active_memo={},
+        frames=[],
+        on_error=None,
+    )
+    subdirs_mock, found_mock = inspect_entries_for_match(
+        mock_entries,
+        (),
+        inherited_match=False,
+        base_root=None,
+        state=state_hidden,
+    )
     assert found_mock is False
     assert subdirs_mock == []
 

@@ -15,7 +15,6 @@ from findfmt.exceptions import ParserError, _sanitize_diagnostic_text
 from findfmt.i18n import _
 from findfmt.models import FileInfo, SortKey, TraversalConfig
 from findfmt.parsers._input_reader import (
-    decode_input_bytes,
     read_bounded_source_text,
     stream_parsed_entries,
 )
@@ -23,7 +22,6 @@ from findfmt.parsers._online_batch import (
     ONLINE_BATCH_SIZE,
     OnlineBatchContext,
     classify_online_chunk,
-    finalize_online_info,
     prepare_entry_target,
 )
 from findfmt.parsers._sorting import _sort_file_infos
@@ -144,69 +142,6 @@ def classify_file_offline(  # noqa: PLR0913 - wide CLI/config signature
         size_bytes=0,
         indicator=indicator,
     )
-
-
-def _is_within_root(
-    entry: ParsedEntry,
-    root: Path,
-    resolved_root: Path,
-    *,
-    offline: bool = False,
-) -> bool:
-    """Return True if entry stays within the traversal root directory."""
-    ctx = OnlineBatchContext(
-        root=root,
-        abspath_root=Path(os.path.normpath(root.absolute())),
-        resolved_root=resolved_root,
-        config=TraversalConfig(offline=offline, allow_outside_root=False),
-        active_classify=_resolve_online_classifier(),
-        allow_rust_batch=False,
-    )
-    within_root, _target, _rel, _exists = prepare_entry_target(entry, ctx, allow_outside_root=False)
-    return within_root
-
-
-def _resolve_and_classify(
-    entry: ParsedEntry,
-    root: Path,
-    config: TraversalConfig,
-    *,
-    resolved_root: Path | None = None,
-) -> FileInfo:
-    """Resolve target path and classify entry via online or offline mechanisms."""
-    effective_root = resolved_root if resolved_root is not None else root.resolve()
-    active_classify = _resolve_online_classifier()
-    ctx = OnlineBatchContext(
-        root=root,
-        abspath_root=Path(os.path.normpath(root.absolute())),
-        resolved_root=effective_root,
-        config=config,
-        active_classify=active_classify,
-        allow_rust_batch=False,
-    )
-    _within_root, target_path, rel_path, exists = prepare_entry_target(entry, ctx, allow_outside_root=True)
-    if config.offline or not exists:
-        return classify_file_offline(
-            target_path,
-            relative_path=rel_path,
-            is_symlink=entry.is_symlink,
-            symlink_target=entry.symlink_target,
-            classifiers=config.classifiers,
-            custom_classifier=config.custom_classifier,
-        )
-
-    info = active_classify(
-        target_path,
-        root_path=root,
-        classifiers=config.classifiers,
-        custom_classifier=config.custom_classifier,
-    )
-    return finalize_online_info(info, entry, rel_path, effective_root)
-
-
-def _decode_bytes(data: bytes) -> str:
-    """Decode raw bytes using os.fsdecode with UTF-8 surrogateescape fallback."""
-    return decode_input_bytes(data)
 
 
 def _split_input_lines(raw_text: str) -> list[str]:

@@ -19,7 +19,8 @@ from findfmt.cli.config import (
     _validate_ordering,
     build_traversal_config,
 )
-from findfmt.cli.runner import _open_output_sink, execute_findfmt
+from findfmt.cli.output_sink import open_output_sink
+from findfmt.cli.runner import execute_findfmt
 from findfmt.formatters import OutputFormat
 from findfmt.formatters.base import UnsupportedFormatError
 from findfmt.formatters.markup import UnsupportedTableStyleError
@@ -178,13 +179,13 @@ def test_runner_open_output_sink_error_translated(
     tmp_path: Path,
     mock_locale_catalog: Path,
 ) -> None:
-    """Verify runner _open_output_sink error message is wrapped and localized."""
+    """Verify open_output_sink error message is wrapped and localized."""
     # Attempting to open a directory as a file produces OSError
     bad_output = tmp_path / "a_directory"
     bad_output.mkdir()
 
     with override_locale("es", localedir=mock_locale_catalog), pytest.raises(typer.Exit):
-        _open_output_sink(bad_output, None)
+        open_output_sink(bad_output, None)
 
 
 def test_build_traversal_config_locale_argument() -> None:

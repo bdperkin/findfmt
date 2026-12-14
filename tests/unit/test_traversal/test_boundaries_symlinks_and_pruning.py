@@ -12,10 +12,12 @@ from unittest.mock import MagicMock
 import pytest
 from typer.testing import CliRunner
 
+from findfmt.classifier import classify_file
 from findfmt.cli.main import app
 from findfmt.models import TraversalConfig
+from findfmt.traversal._descendants import DescendantSearchState, inspect_entries_for_match
 from findfmt.traversal.boundaries import (
-    _inspect_entries,
+    filter_directory_entry,
     has_matching_descendants,
     yield_matching_items,
 )
@@ -36,13 +38,47 @@ def test_inspect_entries_stat_os_error_and_tag_skip(tmp_path: Path) -> None:
 
     # When include_tags contains interpreter tag, stat is attempted
     config = TraversalConfig(include_tags=frozenset({"bash"}))
-    subdirs, found = _inspect_entries([mock_entry], config, (), None)
+    state = DescendantSearchState(
+        config=config,
+        root_dev=None,
+        matcher=None,
+        filter_entry_fn=filter_directory_entry,
+        classify_fn=classify_file,
+        active_visited=set(),
+        active_memo={},
+        frames=[],
+        on_error=None,
+    )
+    subdirs, found = inspect_entries_for_match(
+        [mock_entry],
+        (),
+        inherited_match=False,
+        base_root=None,
+        state=state,
+    )
     assert subdirs == []
     assert not found
 
     # Entry skipped by tags
     cfg_skip = TraversalConfig(include_tags=frozenset({"ruby"}))
-    subdirs_skip, found_skip = _inspect_entries([mock_entry], cfg_skip, (), None)
+    state_skip = DescendantSearchState(
+        config=cfg_skip,
+        root_dev=None,
+        matcher=None,
+        filter_entry_fn=filter_directory_entry,
+        classify_fn=classify_file,
+        active_visited=set(),
+        active_memo={},
+        frames=[],
+        on_error=None,
+    )
+    subdirs_skip, found_skip = inspect_entries_for_match(
+        [mock_entry],
+        (),
+        inherited_match=False,
+        base_root=None,
+        state=state_skip,
+    )
     assert subdirs_skip == []
     assert found_skip is False
 

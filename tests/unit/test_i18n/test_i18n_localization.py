@@ -7,13 +7,14 @@ from collections import Counter
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
+from findfmt._i18n_numbers import get_numeric_conventions
 from findfmt.formatters.visual import format_summary_panel
 from findfmt.i18n import (
     _format_grouped_digits,
-    _get_numeric_conventions,
     _sync_system_locale,
     format_integer,
     format_number,
+    get_current_locale,
     override_locale,
 )
 from findfmt.sizes import format_size, format_size_binary, format_size_si
@@ -174,7 +175,7 @@ def test_format_number_and_integer_mock_fallbacks(monkeypatch: pytest.MonkeyPatc
         "localeconv",
         lambda: {"decimal_point": "#", "thousands_sep": "_", "grouping": [3, 3, 0]},
     )
-    assert _get_numeric_conventions() == ("#", "_", [3, 3, 0])
+    assert get_numeric_conventions(get_current_locale()) == ("#", "_", [3, 3, 0])
 
     # Mock format_string failure in format_integer and format_number
     monkeypatch.setattr(locale, "format_string", MagicMock(side_effect=locale.Error("mock err")))
@@ -219,16 +220,16 @@ def test_get_numeric_conventions_fallbacks(monkeypatch: pytest.MonkeyPatch) -> N
     """Verify numeric convention fallbacks for languages without host system locales."""
     monkeypatch.setattr(locale, "localeconv", dict)
     with override_locale("it"):
-        assert _get_numeric_conventions() == (",", ".", [3, 3, 0])
+        assert get_numeric_conventions("it") == (",", ".", [3, 3, 0])
 
     with override_locale("fr"):
-        assert _get_numeric_conventions() == (",", "\u202f", [3, 3, 0])
+        assert get_numeric_conventions("fr") == (",", "\u202f", [3, 3, 0])
 
     with override_locale("zh"):
-        assert _get_numeric_conventions() == (".", ",", [3, 3, 0])
+        assert get_numeric_conventions("zh") == (".", ",", [3, 3, 0])
 
     with override_locale("unknown"):
-        assert _get_numeric_conventions() == (".", "", [])
+        assert get_numeric_conventions("unknown") == (".", "", [])
 
     # Tail remaining in _format_grouped_digits via CHAR_MAX
     char_max = getattr(locale, "CHAR_MAX", 127)
