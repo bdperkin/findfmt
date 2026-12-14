@@ -229,9 +229,16 @@ def ingest_from_file(
         Classified and filtered FileInfo instances.
     """
     root = config.root_paths[0] if config.root_paths else Path()
+    if "\0" in str(root):
+        msg = _("Cannot resolve traversal root '{path}': {error}").format(
+            path=_sanitize_diagnostic_text(str(root)),
+            error="embedded null character",
+        )
+        raise ParserError(msg)
+
     try:
         resolved_root = root.resolve()
-    except (OSError, RuntimeError) as err:
+    except (OSError, RuntimeError, ValueError) as err:
         msg = _("Cannot resolve traversal root '{path}': {error}").format(path=root, error=err)
         raise ParserError(msg) from err
 

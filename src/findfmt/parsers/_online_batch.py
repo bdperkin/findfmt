@@ -41,10 +41,10 @@ class OnlineBatchContext:
 
 
 def _safe_exists(path: Path) -> bool:
-    """Return True if path exists, treating OS or resolution errors as non-existent."""
+    """Return True if path exists, treating OS or path-value errors as non-existent."""
     try:
         return path.exists()
-    except OSError:
+    except (OSError, ValueError):
         return False
 
 
@@ -55,6 +55,9 @@ def _lexical_candidate(
     resolved_root: Path,
 ) -> Path | None:
     """Return candidate path if lexically within root, or None if it escapes."""
+    if "\0" in normalized:
+        return None
+
     if raw_path.is_absolute() or normalized.startswith("/"):
         lexical = Path(os.path.normpath(raw_path.absolute()))
         if not (lexical.is_relative_to(resolved_root) or lexical.is_relative_to(abspath_root)):
@@ -84,7 +87,7 @@ def _check_confinement(
     original_target = raw_path if is_abs else (ctx.root / raw_path)
     try:
         resolved_orig = original_target.resolve()
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
         return False, None
 
     if not resolved_orig.is_relative_to(ctx.resolved_root):
@@ -116,7 +119,7 @@ def _is_direct_symlink(path: Path) -> bool:
     """Return True when ``path`` itself is a symbolic link (without following it)."""
     try:
         return path.is_symlink()
-    except OSError:
+    except (OSError, ValueError):
         return False
 
 
