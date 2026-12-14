@@ -3777,7 +3777,7 @@ Used by:
 - [`aho-corasick` `1.1.5`](https://github.com/BurntSushi/aho-corasick)
 - [`byteorder` `1.5.1`](https://github.com/BurntSushi/byteorder)
 - [`globset` `0.4.22`](https://github.com/BurntSushi/ripgrep/tree/master/crates/globset)
-- [`memchr` `2.8.3`](https://github.com/BurntSushi/memchr)
+- [`memchr` `2.8.4`](https://github.com/BurntSushi/memchr)
 - [`walkdir` `2.5.1`](https://github.com/BurntSushi/walkdir)
 
 ```text
