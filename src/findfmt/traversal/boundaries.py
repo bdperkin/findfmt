@@ -8,11 +8,7 @@ from typing import TYPE_CHECKING, Any
 from findfmt.classifier import classify_file as _py_classify_file
 from findfmt.ignore_registry import resolve_configured_ignore_sources
 from findfmt.traversal._batch_dispatch import BatchEmitContext, stream_classified_candidates
-from findfmt.traversal._descendants import (
-    DescendantSearchState,
-    inspect_entries_for_match,
-    run_descendant_search,
-)
+from findfmt.traversal._descendants import run_descendant_search
 from findfmt.traversal._pruning import (
     ACTIVE_RUST_BATCH_HOOKS,
     _can_skip_candidate_file,
@@ -137,37 +133,6 @@ def filter_directory_entry(  # noqa: PLR0913 - wide CLI/config signature
         return None
 
     return entry_path, is_dir
-
-
-def _inspect_entries(  # noqa: PLR0913 - wide CLI/config signature
-    entries: Sequence[os.DirEntry[str]],
-    config: TraversalConfig,
-    specs: tuple[tuple[Path, IgnoreSpecType], ...],
-    root_dev: int | None,
-    *,
-    matcher: PatternMatcher | None = None,
-    inherited_match: bool = False,
-    base_root: Path | None = None,
-) -> tuple[list[Path], bool]:
-    """Inspect directory entries and return discovered subdirs or match flag."""
-    state = DescendantSearchState(
-        config=config,
-        root_dev=root_dev,
-        matcher=matcher,
-        filter_entry_fn=filter_directory_entry,
-        classify_fn=classify_file,
-        active_visited=set(),
-        active_memo={},
-        frames=[],
-        on_error=None,
-    )
-    return inspect_entries_for_match(
-        entries,
-        specs,
-        inherited_match=inherited_match,
-        base_root=base_root,
-        state=state,
-    )
 
 
 def has_matching_descendants(  # noqa: PLR0913 - wide CLI/config signature

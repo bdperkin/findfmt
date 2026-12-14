@@ -19,7 +19,7 @@ import pytest
 from typer.testing import CliRunner
 
 from findfmt.cli import app
-from findfmt.cli.runner import _reconfigure_surrogateescape
+from findfmt.cli.output_sink import reconfigure_surrogateescape
 from findfmt.formatters import OutputFormat
 from findfmt.formatters._xml_sanitize import (
     is_valid_xml_char as _is_valid_xml_char,
@@ -197,11 +197,11 @@ def test_file_info_to_dict_with_surrogate_path() -> None:
 
 
 def test_reconfigure_surrogateescape() -> None:
-    """Verify _reconfigure_surrogateescape safely configures streams."""
+    """Verify reconfigure_surrogateescape safely configures streams."""
     buf = io.StringIO()
-    _reconfigure_surrogateescape(buf)
+    reconfigure_surrogateescape(buf)
 
     bio = io.BytesIO()
     wrapper = io.TextIOWrapper(bio, encoding="utf-8")
-    _reconfigure_surrogateescape(wrapper)
+    reconfigure_surrogateescape(wrapper)
     assert wrapper.errors == "surrogateescape"

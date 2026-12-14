@@ -18,7 +18,6 @@ from findfmt.cli._runner_formatting import (
 from findfmt.cli._tree_magic_diagnostics import emit_optional_backend_warnings
 from findfmt.cli.config import build_traversal_config
 from findfmt.cli.diagnostics import emit_cli_error
-from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
 from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers
 from findfmt.cli.summary import write_summary
 from findfmt.cli.terminal import (
@@ -91,20 +90,6 @@ def _deliver_output(  # noqa: PLR0913 - wide CLI/config signature
     except (FindFmtError, OverflowError) as err:
         emit_cli_error(err)
         raise typer.Exit(code=2) from err
-
-
-def _reconfigure_surrogateescape(stream: TextIO) -> None:
-    """Ensure text stream uses surrogateescape to avoid UnicodeEncodeError on raw POSIX paths."""
-    reconfigure_surrogateescape(stream)
-
-
-def _open_output_sink(
-    output: Path | None,
-    fallback: TextIO | None,
-) -> tuple[TextIO, OutputSink | None]:
-    """Open destination output sink or return fallback stream."""
-    sink = open_output_sink(output, fallback)
-    return sink.stream, sink if output is not None else None
 
 
 def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature

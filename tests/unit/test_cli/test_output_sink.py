@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import os
 import stat
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -19,7 +18,6 @@ from findfmt.cli.output_sink import (
     open_output_sink,
     reconfigure_surrogateescape,
 )
-from findfmt.cli.runner import _open_output_sink
 
 
 def test_reconfigure_surrogateescape_with_callable() -> None:
@@ -215,22 +213,6 @@ def test_open_output_sink_is_dir_error(tmp_path: Path) -> None:
         open_output_sink(dir_target)
 
     assert exc.value.exit_code == 2
-
-
-def test_runner_open_output_sink_backward_compatibility(tmp_path: Path) -> None:
-    """Verify _open_output_sink wrapper behaves as expected for both None and Path."""
-    stream, sink = _open_output_sink(None, None)
-    assert stream is sys.stdout
-    assert sink is None
-
-    target = tmp_path / "compat.txt"
-    stream2, sink2 = _open_output_sink(target, None)
-    assert sink2 is not None
-    assert stream2 is sink2.stream
-    sink2.stream.write("content")
-    sink2.commit()
-    sink2.close()
-    assert target.read_text() == "content"
 
 
 def test_resolve_output_target_symlink_guards_cross_platform(tmp_path: Path) -> None:

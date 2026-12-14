@@ -9,15 +9,14 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 from findfmt.models import FileInfo, SortKey, TraversalConfig
+from findfmt.parsers._input_reader import decode_input_bytes
 from findfmt.parsers.engine import (
-    _decode_bytes,
     _read_lines,
-    _resolve_and_classify,
     _sort_file_infos,
     classify_file_offline,
     detect_input_format,
+    ingest_from_file,
 )
-from findfmt.parsers.flat_parser import ParsedEntry
 
 if TYPE_CHECKING:
     import pytest
@@ -97,32 +96,30 @@ def test_resolve_and_classify_online_vs_offline(tmp_path: Path) -> None:
     real_file = tmp_path / "actual.py"
     real_file.write_text("#!/usr/bin/env python3\nprint('hello')\n")
 
-    cfg_online = TraversalConfig(root_paths=(tmp_path,))
-    cfg_offline = TraversalConfig(root_paths=(tmp_path,), offline=True)
+    cfg_online = TraversalConfig(root_paths=(tmp_path,), from_file="-")
+    cfg_offline = TraversalConfig(root_paths=(tmp_path,), from_file="-", offline=True)
 
-    entry_relative = ParsedEntry(path_str="actual.py")
-    info_online = _resolve_and_classify(entry_relative, tmp_path, cfg_online)
+    info_online = next(iter(ingest_from_file(cfg_online, input_stream=io.StringIO("actual.py\n"))))
     assert info_online.size_bytes > 0
     assert "python" in info_online.tags
 
-    info_offline = _resolve_and_classify(entry_relative, tmp_path, cfg_offline)
+    info_offline = next(iter(ingest_from_file(cfg_offline, input_stream=io.StringIO("actual.py\n"))))
     assert info_offline.size_bytes == 0
     assert info_offline.shebang is None
 
     # Absolute path handling
-    entry_abs = ParsedEntry(path_str=str(real_file))
-    info_abs = _resolve_and_classify(entry_abs, tmp_path, cfg_online)
+    info_abs = next(iter(ingest_from_file(cfg_online, input_stream=io.StringIO(f"{real_file}\n"))))
     assert info_abs.path == real_file
 
     # Nonexistent path in online mode falls back gracefully
-    entry_nonexistent = ParsedEntry(path_str="missing.rs")
-    info_missing = _resolve_and_classify(entry_nonexistent, tmp_path, cfg_online)
+    info_missing = next(iter(ingest_from_file(cfg_online, input_stream=io.StringIO("missing.rs\n"))))
     assert "rust" in info_missing.tags or "text" in info_missing.tags
     assert info_missing.size_bytes == 0
 
     # Symlink override on existing file
-    entry_symlink = ParsedEntry(path_str="actual.py", is_symlink=True, symlink_target="dest.py")
-    info_sym = _resolve_and_classify(entry_symlink, tmp_path, cfg_online)
+    info_sym = next(
+        iter(ingest_from_file(cfg_online, input_stream=io.StringIO("actual.py -> dest.py\n"))),
+    )
     assert info_sym.is_symlink is True
     assert info_sym.symlink_target == "dest.py"
 
@@ -156,7 +153,7 @@ def test_read_lines(tmp_path: Path) -> None:
         "os.fsdecode",
         side_effect=UnicodeDecodeError("utf-8", raw_non_utf8, 3, 4, "invalid start byte"),
     ):
-        assert _decode_bytes(raw_non_utf8) == "bad\udcff.txt\nraw\udce9.py\n"
+        assert decode_input_bytes(raw_non_utf8) == "bad\udcff.txt\nraw\udce9.py\n"
 
 
 def test_sort_file_infos(tmp_path: Path) -> None:
