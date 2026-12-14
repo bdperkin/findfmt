@@ -140,7 +140,7 @@ repos:
 
   # Audit Python package metadata completeness and PyPI compliance score
   - repo: https://github.com/regebro/pyroma
-    rev: 5.1b1
+    rev: 5.0.1
     hooks:
       - id: pyroma
         args:
@@ -170,7 +170,7 @@ repos:
 
   # Ruff Python linter pass with safe AST auto-fixes (runs before blank-line-after-blocks)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.6
     hooks:
       - id: ruff-check
         name: ruff-check (Python lint & auto-fix)
@@ -186,14 +186,14 @@ repos:
 
   # Ruff Python code formatter (final Stage 3 pass normalizing prior AST edits)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.6
     hooks:
       - id: ruff-format
         name: ruff-format (Python code formatter)
 
   # Astral ty static Python type checker across src/, tools/, and tests/
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.4.0
+    rev: v1.2.0
     hooks:
       - id: ty
         name: ty (Python static type check)
@@ -248,7 +248,7 @@ repos:
 
   # Detect cross-file duplicate Python code blocks (Pylint R0801 similarities only)
   - repo: https://github.com/pylint-dev/pylint
-    rev: v4.2.0
+    rev: v4.1.5
     hooks:
       - id: pylint
         name: pylint (duplicate code)
@@ -411,7 +411,7 @@ repos:
 
   # Lint formatted Markdown structure and CommonMark/GFM rules (after Stage 6 mutators)
   - repo: https://github.com/jackdewinter/pymarkdown
-    rev: v0.9.43  # zizmor: ignore[ref-confusion] -- upstream publishes matching branch and tag names
+    rev: v0.9.42  # zizmor: ignore[ref-confusion] -- upstream publishes matching branch and tag names
     hooks:
       - id: pymarkdown
         name: pymarkdown (Markdown linter)
@@ -527,7 +527,7 @@ repos:
       - id: vale
         alias: vale-sync
         name: vale-sync (download prose styles & grammars)
-        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.30.0 vale "$@"' --
+        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.31.0 vale "$@"' --
         args:
           - sync
         stages:  # Manual bootstrap for gitignored .github/styles/Google & grammar assets

@@ -20,8 +20,8 @@ from tools.quality_parity import (
     hook_registry_key,
 )
 from tools.quality_steps import QUALITY_STEPS
+from tools.sync_pre_commit_deps import _expected_uvx_versions, sync_deps
 from tools.sync_pre_commit_deps import main as sync_main
-from tools.sync_pre_commit_deps import sync_deps
 
 from tests.unit.conftest import REPO_ROOT
 
@@ -172,7 +172,8 @@ def test_uvx_pinned_versions_match_pre_commit_revs_and_sync_round_trip(tmp_path:
     """Verify uvx --from <pkg>==<ver> pins match .pre-commit-config.yaml revs and sync cleanly (#749)."""
     root = _repo_root()
     config = _load_pre_commit_config()
-    revs_by_repo = {str(entry["repo"]): str(entry["rev"]) for entry in config["repos"] if "rev" in entry}
+    expected_uvx, invalid_uvx = _expected_uvx_versions(config)
+    assert invalid_uvx == []
 
     seen_uvx_pkgs: set[str] = set()
     for step_name, cmd in QUALITY_STEPS:
@@ -190,8 +191,8 @@ def test_uvx_pinned_versions_match_pre_commit_revs_and_sync_round_trip(tmp_path:
             f"uvx package {pkg_name!r} in {step_name} missing from UVX_PACKAGE_TO_PRE_COMMIT_REPO"
         )
         repo_url = UVX_PACKAGE_TO_PRE_COMMIT_REPO[pkg_name]
-        assert repo_url in revs_by_repo, f"Unknown pre-commit repo {repo_url} for uvx package {pkg_name}"
-        expected_ver = revs_by_repo[repo_url].lstrip("v")
+        assert pkg_name in expected_uvx, f"Unknown pre-commit repo {repo_url} for uvx package {pkg_name}"
+        expected_ver = expected_uvx[pkg_name]
         assert pinned_ver == expected_ver, (
             f"{step_name} pins {pkg_name}=={pinned_ver}, expected {expected_ver} from {repo_url}"
         )
