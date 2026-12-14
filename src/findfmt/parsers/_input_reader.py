@@ -41,7 +41,7 @@ def open_regular_input_file(from_file: str) -> BinaryIO:
     flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
     try:
         fd = os.open(Path(from_file), flags)
-    except OSError as err:
+    except (OSError, ValueError) as err:
         msg = f"Cannot read input from '{from_file}': {err}"
         raise ParserError(msg) from err
 
