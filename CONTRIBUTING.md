@@ -328,9 +328,9 @@ git commit -s -m "feat: add support for MIME categories"
 
 ## 6. Pull Request & Review Process
 
-1. **Branch Protection**: Direct pushes to `main` are strictly disabled and blocked for all collaborators
-   (including administrators via `enforce_admins: true`). All modifications must be submitted via a Pull
-   Request.
+1. **Branch Protection**: Direct pushes, force pushes, and branch deletions on `main` are blocked by a GitHub
+   Repository Ruleset enforced for all collaborators and administrators (empty bypass list), requiring pull
+   requests, resolved review threads, linear history (squash merges), and a passing `CI Gate` check.
 2. **Feature Branches**: Create a dedicated feature branch off the latest `main` (e.g.,
    `feature/issue-number-short-description`).
 3. **Local Verification**: Ensure all tests, typing, and quality gates pass locally before opening a PR:
