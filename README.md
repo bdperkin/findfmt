@@ -412,6 +412,7 @@ ______________________________________________________________________
 
 ## 7. Governance & Community
 
+- [Governance & Succession Policy](https://github.com/bdperkin/findfmt/blob/main/GOVERNANCE.md)
 - [Contributing Guidelines](https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md)
 - [Developer & AI Agent Guidelines](https://github.com/bdperkin/findfmt/blob/main/AGENTS.md)
 - [Code of Conduct](https://github.com/bdperkin/findfmt/blob/main/CODE_OF_CONDUCT.md)

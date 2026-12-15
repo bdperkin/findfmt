@@ -28,6 +28,29 @@ We will acknowledge receipt within 48 hours, provide an initial triage and sever
 and work with you to coordinate a patch release (targeting 14 days for Critical/High findings and 30–60 days
 for Medium/Low findings) under a standard 90-day coordinated disclosure window.
 
+### 2.1. Vulnerability Response Process
+
+When a vulnerability report is received through GitHub Private Vulnerability Reporting or email, maintainers
+follow a structured response workflow:
+
+1. **Intake & Acknowledgement (within 48 hours)**: Confirm receipt privately and open or link a draft GitHub
+   Security Advisory (GHSA) so technical discussion remains confidential.
+2. **Triage & Severity Assessment (within 7 days)**: Reproduce the issue, determine affected versions and
+   engines (`src/findfmt/` and/or `findfmt_rs/`), assign a CVSS severity rating, and communicate the target
+   remediation timeline to the reporter.
+3. **Private Remediation & Verification**: Develop the fix and regression tests in a temporary private GHSA
+   fork, verifying 100% statement and branch coverage plus fuzzing and static-analysis gates without exposing
+   exploit details publicly.
+4. **CVE Assignment & Coordinated Release**: Request a CVE identifier through GitHub's CVE Numbering Authority
+   for qualifying vulnerabilities, publish a patched release with SLSA provenance attestations, and disclose
+   the advisory and `CHANGELOG.md` notes on the agreed date (or at the 90-day disclosure window).
+
+### 2.2. Reporter Credit & Recognition
+
+Unless a reporter explicitly requests anonymity, `findfmt` credits every security researcher who reports a
+resolved vulnerability by name or handle in the published GitHub Security Advisory and in the corresponding
+`CHANGELOG.md` release notes.
+
 ______________________________________________________________________
 
 ## 3. Security Threat Model & Audit Report
@@ -278,11 +301,13 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 
 #### 3.6.2. OpenSSF Best Practices Program (CIIBestPracticesID)
 
-- **Threat Vector**: Inconsistent open-source development and security practices.
+- **Threat Vector**: Inconsistent open-source development, governance, and security engineering practices.
 - **Mitigation**: The `findfmt` project is enrolled in the OpenSSF Best Practices Program
-  ([Project 15282](https://www.bestpractices.dev/projects/15282)). The project adheres to OpenSSF criteria
-  including open-source licensing, cryptographic release tags, automated static analysis, vulnerability
-  reporting procedures, and strict test coverage.
+  ([Project 15282](https://www.bestpractices.dev/projects/15282)), holding the Passing badge and maintaining
+  Silver-tier governance ([GOVERNANCE.md](https://github.com/bdperkin/findfmt/blob/main/GOVERNANCE.md)), DCO
+  1.1 contribution provenance, threat modeling and assurance documentation, signed/attested releases,
+  automated static and dynamic analysis, 100% Python statement and branch coverage, and 100% Rust line
+  coverage.
 
 #### 3.6.3. Continuous Fuzz Testing Architecture & ClusterFuzzLite (FuzzingID)
 
@@ -348,3 +373,63 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
     --custom-trusted-root trusted_root.jsonl
   sha256sum --ignore-missing -c SHA256SUMS
   ```
+
+### 3.7. Security Requirements, Trust Boundaries & Assurance Case
+
+This section summarizes what users can and cannot expect from `findfmt` in terms of security and provides a
+structured assurance case demonstrating how the threat model, trust boundaries, secure design principles, and
+defensive controls satisfy those requirements.
+
+#### 3.7.1. Security Requirements & Non-Goals
+
+- **What Users Can Expect**:
+  - Safe execution against untrusted directory trees, hostile filenames, crafted file contents, untrusted
+    `--from-file` / `stdin` path lists, and untrusted repository-local configuration files (`.findfmt.toml`,
+    `pyproject.toml`) without shell injection, catastrophic regex backtracking (ReDoS), FIFO hangs, silent
+    symlink/path escapes, interactive TTY terminal injection, HTML/RST injection, CSV/TSV spreadsheet formula
+    injection (when `--csv-safe` is enabled), or repo-local security downgrades. Note that non-TTY piped
+    output and literal modes (`-N` / `--literal`, `-0` / `--print0`) preserve raw control characters for
+    downstream pipeline interoperability unless `-q` / `--hide-control-chars` is passed, and CSV/TSV formula
+    neutralization is opt-in via `--csv-safe` (`csv_safe` defaults to `false`).
+  - Zero network egress during core CLI and library execution (`findfmt` operates strictly offline on local
+    filesystems; no credentials or secrets are stored or transmitted by the CLI).
+  - Memory-safe execution across both Python (`src/findfmt/`) and Rust (`findfmt_rs/` with
+    `#![forbid(unsafe_code)]`), backed by signed SLSA v1.0 release provenance attestations.
+- **What Users Cannot Expect (Out of Scope / Non-Goals)**:
+  - `findfmt` is a local user-space utility and does not defend against a compromised operating system, root
+    attacker, or malicious locally installed Python/Rust packages in the user's environment.
+  - Optional third-party deep content inspectors (such as `puremagic` when `PUREMAGIC_DEEPSCAN` is enabled or
+    optional `magika` native models) execute outside an OS sandbox; `findfmt` bounds reads and isolates errors
+    where supported, but cannot guarantee zero vulnerabilities inside optional third-party libraries.
+  - `findfmt` does not provide file encryption, access control enforcement beyond standard OS file
+    permissions, or remote authentication.
+
+#### 3.7.2. Trust Boundaries
+
+| Untrusted Input Boundary                                               | Trust Boundary & Enforced Controls                                                                                                                                                                                                                                                                                                                                           |
+| :--------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Untrusted directory trees, symlinks & special files                    | Symlink cycle tracking (`DirKey`/canonical paths), `O_NONBLOCK` + `O_NOFOLLOW` + `fstat(S_ISREG)` regular-file validation, `-x` filesystem confinement, `--filelimit` & `-L` bounds (§3.1, §3.2.2)                                                                                                                                                                           |
+| Crafted file contents, ignore files & `.git` pointers                  | Strict byte read caps (`2–8 KiB` headers, `4 MiB` ignore files, `64 KiB` `.git` pointers, `1 MiB` TOML configs), linear-time Thompson NFA matchers, FFI panic containment (§3.1.3, §3.2.1, §3.2.3)                                                                                                                                                                           |
+| Untrusted `--from-file` / `stdin` path streams                         | `64 KiB` record bounds, NUL-byte rejection, lexical + canonical root confinement by default (`--allow-outside-root` opt-in) (§3.1.2, §3.2.1)                                                                                                                                                                                                                                 |
+| Auto-discovered repo-local configs (`.findfmt.toml`, `pyproject.toml`) | POSIX UID/world-writable/mount/`$HOME` traversal stops, allowlisted safe keys, blocked security-sensitive overrides and downgrades (§3.3.3)                                                                                                                                                                                                                                  |
+| Terminal, pager, `--output`, & markup/spreadsheet sinks                | Fixed-point ANSI/C1/BiDi sanitization in interactive TTY and Rich visual formatters (piped/literal streams preserve raw bytes unless `-q` is set), `safe_which()` + `shell=False` + `LESSSECURE=1` paging, `0600` atomic `--output` with symlink validation, HTML URI allowlist + CSP, RST escaping, and opt-in `--csv-safe` formula neutralization (§3.3.1, §3.3.2, §3.4.2) |
+
+#### 3.7.3. Secure Design Principles & Countered Weaknesses
+
+`findfmt`'s architecture systematically applies foundational secure design principles and counters common
+implementation weaknesses:
+
+- **Fail-Safe Defaults & Least Privilege**: Root confinement (`--from-file`), symlink non-traversal, TTY BiDi
+  and control masking, `LESSSECURE=1` paging, `0600` atomic staging, read-only CI `contents: read` workflows,
+  and non-root release containers deny dangerous behaviors unless explicitly opted into.
+- **Complete Mediation & Input Allowlisting**: Every untrusted input boundary—CLI flags, TOML keys, `sort`
+  criteria, HTML `base_href` schemes (`http`, `https`, `file`, or relative), `path` confinement, and
+  executable lookup (`safe_which()`)—validates against explicit allowlists rather than fragile exclusion
+  lists.
+- **Defense in Depth & Memory Safety**: Combining memory-safe Rust (`#![forbid(unsafe_code)]`, no `unwrap`/
+  `expect`) with automatic Python fallback on `PanicException`, linear-time Thompson NFAs, bounded descriptor
+  reads, and multi-tier CI verification (100% statement and branch coverage, CodeQL, Trivy, `semgrep`,
+  `zizmor`, `cargo-audit`, `cargo-deny`, ClusterFuzzLite Atheris AddressSanitizer, `cargo-fuzz`, and
+  `proptest`) directly counters `CWE-22` (Path Traversal), `CWE-78` (OS Command Injection), `CWE-79` (XSS),
+  `CWE-150` (Control Sequence Injection), `CWE-367` (TOCTOU), `CWE-400` / `CWE-1333` (Resource Exhaustion /
+  ReDoS), and `CWE-1236` (Spreadsheet Formula Injection).

@@ -134,8 +134,23 @@ and `maturin` (`hatch-maturin-build`) to compile the `findfmt_rs/` PyO3 native e
 
 ## 4. Quality and Testing Standards
 
-All pull requests must satisfy our quality gate before merging:
+All pull requests must satisfy our coding standards, testing policy, and automated quality gate before
+merging:
 
+- **Coding Standards**:
+  - **Python**: Contributions must follow [PEP 8](https://peps.python.org/pep-0008/),
+    [PEP 257](https://peps.python.org/pep-0257/) (Google-style docstrings verified by `interrogate` and `ruff`
+    `D` rules), and [PEP 484](https://peps.python.org/pep-0484/) strict type annotations
+    (`from __future__ import annotations`, verified by `ty`), adhering to the `ruff` rules in `pyproject.toml`
+    and the 350-line per-file ceiling documented in [AGENTS.md](AGENTS.md).
+  - **Rust**: Contributions to `findfmt_rs/` must follow the official
+    [Rust Style Guide](https://doc.rust-lang.org/style-guide/) enforced by `rustfmt`
+    (`findfmt_rs/rustfmt.toml`) and `clippy` (`clippy::pedantic`, `#![forbid(unsafe_code)]`, and denied
+    `unwrap_used`, `expect_used`, and `dbg_macro` lints in `findfmt_rs/Cargo.toml`).
+- **New Functionality & Regression Testing Policy**: Every new feature, CLI option, output formatter,
+  classifier rule, and bug fix **must** include automated unit and/or integration tests (including targeted
+  regression tests for every fixed defect) maintaining **100% Python statement and branch coverage**
+  (`pytest --cov-fail-under=100`) and **100% Rust line coverage** (`tools/rust_coverage.py`).
 - **Full Verification Suite**:
   ```bash
   uv run python tools/verify_quality.py
@@ -324,7 +339,12 @@ Pull request titles must also follow Conventional Commits (validated in CI by
 `.github/workflows/pr-title.yml`) because squash-merged pull request titles become commit subjects on `main`
 and populate automated draft release notes.
 
-Please sign off on your commits:
+### 5.1. Developer Certificate of Origin (DCO)
+
+All contributions to `findfmt` are subject to the
+[Developer Certificate of Origin (DCO) version 1.1](https://developercertificate.org/). By adding a
+`Signed-off-by:` trailer to your commits, you certify that you authored the contribution or otherwise have the
+legal right to submit it under the project's [MIT License](LICENSE):
 
 ```bash
 git commit -s -m "feat: add support for MIME categories"
