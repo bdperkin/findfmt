@@ -291,13 +291,16 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Mitigation**: Direct pushes, force pushes, and branch deletions on `main` are blocked by an active GitHub
   Repository Ruleset (`Protect main`, targeting `~DEFAULT_BRANCH`) with an empty bypass list so rules apply
   equally to repository administrators. Every change requires a pull request with resolved review threads,
-  stale-review dismissal on new pushes, linear commit history (squash-only merges), and a passing `CI Gate`
-  status check covering the full multi-platform matrix (Python 3.11–3.15 on Linux, macOS, and Windows, 100%
-  statement and branch coverage, strict static typing, and linters). Using a Repository Ruleset rather than
-  legacy classic branch protection rules allows OpenSSF Scorecard to inspect branch rules natively with the
-  default `GITHUB_TOKEN` without a long-lived Personal Access Token. For solo maintainer development,
-  changesets are audited and verified via isolated feature branches and squash-merged to preserve linear
-  history; external contributions require mandatory maintainer code review and approval.
+  stale-review dismissal on new pushes, linear commit history (squash-only merges), up-to-date branches
+  (`strict_required_status_checks_policy: true`), and a passing `CI Gate` status check covering the full
+  multi-platform matrix (Python 3.11–3.15 on Linux, macOS, and Windows, 100% Python statement and branch
+  coverage, 100% Rust line coverage, strict static typing, and linters). Using a Repository Ruleset rather
+  than legacy classic branch protection rules allows OpenSSF Scorecard to inspect branch rules natively with
+  the default `GITHUB_TOKEN` without a long-lived Personal Access Token, achieving `4/10` (`Branch-Protection`
+  solo-maintainer ceiling without admin bypass; Tiers 2–5 require `>=1` peer approver once a co-maintainer
+  joins). For solo maintainer development, changesets are audited and verified via isolated feature branches
+  and squash-merged to preserve linear history; external contributions require mandatory maintainer code
+  review and approval.
 
 #### 3.6.2. OpenSSF Best Practices Program (CIIBestPracticesID)
 
