@@ -33,6 +33,7 @@ RESTRICTED_PROJECT_CONFIG_KEYS: frozenset[str] = frozenset(
 NO_DOWNGRADE_PROJECT_CONFIG_KEYS: frozenset[str] = frozenset(
     {
         "csv_safe",
+        "hide_control_chars",
         "one_file_system",
     },
 )
@@ -43,7 +44,7 @@ class ConfigSizeLimitError(ValueError):
 
     def __init__(self, limit_bytes: int) -> None:
         self.limit_bytes = limit_bytes
-        super().__init__(f"exceeds maximum size of {limit_bytes} bytes")
+        super().__init__(_("exceeds maximum size of {limit} bytes").format(limit=limit_bytes))
 
 
 def read_bounded_toml_bytes(path: Path, *, max_bytes: int = MAX_CONFIG_BYTES) -> bytes:

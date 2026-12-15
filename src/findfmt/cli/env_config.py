@@ -7,14 +7,25 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from findfmt.cli._config_converters import _emit_invalid_value
+from findfmt.cli._format_provenance import (
+    NON_CONFIG_CLI_PARAMS as _NON_CONFIG_CLI_PARAMS,
+)
+from findfmt.cli._format_provenance import (
+    cli_param_to_config_item as _cli_param_to_config_item,
+)
+from findfmt.cli._format_provenance import (
+    strip_overridden_format_keys as _strip_overridden_format_keys,
+)
 from findfmt.cli.config_schema import (
     _BOOL_KEYS,
     _INT_KEYS,
     _PATH_LIST_KEYS,
     _STR_LIST_KEYS,
     ACCEPTED_CONFIG_KEYS,
-    validate_and_convert_config,
+    _validate_and_convert_mapping,
 )
+from findfmt.i18n import _
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -41,6 +52,13 @@ _ENV_SOURCE = Path("environment")
 _MAX_ENV_LIST_BYTES = 1_048_576
 _TRUE_STRINGS: frozenset[str] = frozenset({"1", "true", "yes", "on"})
 _FALSE_STRINGS: frozenset[str] = frozenset({"0", "false", "no", "off"})
+_GLOB_PATTERN_LIST_KEYS: frozenset[str] = frozenset(
+    {"pattern", "patterns", "include_pattern", "exclude_pattern", "exclude_patterns"},
+)
+
+
+class _EnvListParseError(ValueError):
+    """Raised when a FINDFMT_* list environment value has invalid syntax or exceeds size bounds."""
 
 
 def _parse_env_bool(raw_val: str) -> object:
@@ -63,16 +81,24 @@ def _parse_env_int(raw_val: str) -> object:
         return raw_val
 
 
-def _parse_env_list(stripped: str) -> object:
+def _parse_env_list(stripped: str, *, allow_glob_brackets: bool = False) -> object:
     """Parse a comma-separated string or TOML/JSON array literal into a list."""
-    if stripped.startswith("["):
-        if len(stripped) > _MAX_ENV_LIST_BYTES:
-            return [None]
+    if len(stripped) > _MAX_ENV_LIST_BYTES:
+        raise _EnvListParseError(
+            _("exceeds maximum size of {limit} bytes").format(limit=_MAX_ENV_LIST_BYTES),
+        )
 
-        try:
-            return tomllib.loads(f"v = {stripped}")["v"]
-        except (tomllib.TOMLDecodeError, RecursionError):
-            return [None]
+    if stripped.startswith("["):
+        if stripped.endswith("]"):
+            try:
+                return tomllib.loads(f"v = {stripped}")["v"]
+            except RecursionError as exc:
+                raise _EnvListParseError(_("invalid TOML list syntax")) from exc
+            except tomllib.TOMLDecodeError as exc:
+                if not allow_glob_brackets:
+                    raise _EnvListParseError(str(exc)) from exc
+        elif not allow_glob_brackets:
+            raise _EnvListParseError(_("invalid TOML list syntax"))
 
     return [item.strip() for item in stripped.split(",") if item.strip()]
 
@@ -86,7 +112,10 @@ def _coerce_env_value(key: str, raw_val: str) -> object:
         return _parse_env_int(raw_val)
 
     if key in _STR_LIST_KEYS or key in _PATH_LIST_KEYS:
-        return _parse_env_list(raw_val.strip())
+        return _parse_env_list(
+            raw_val.strip(),
+            allow_glob_brackets=key in _GLOB_PATTERN_LIST_KEYS,
+        )
 
     if key in ("format", "output_format", "color", "pager"):
         return raw_val.strip()
@@ -159,31 +188,23 @@ def load_env_config(
         if key in ACCEPTED_CONFIG_KEYS and not raw_val.strip():
             continue
 
-        coerced = _coerce_env_value(key, raw_val)
+        try:
+            coerced = _coerce_env_value(key, raw_val)
+        except _EnvListParseError as err:
+            _emit_invalid_value(env_name, _ENV_SOURCE, err)
+
         env_for_validation[env_name] = coerced
         raw_env_data[key] = coerced
 
     if not env_for_validation:
         return {}, {}
 
-    converted = validate_and_convert_config(env_for_validation, _ENV_SOURCE)
+    converted = _validate_and_convert_mapping(
+        env_for_validation,
+        _ENV_SOURCE,
+        strip_env_prefix=True,
+    )
     return raw_env_data, converted
-
-
-_NON_CONFIG_CLI_PARAMS: frozenset[str] = frozenset(
-    {
-        "paths",
-        "known_tags",
-        "verbose",
-        "diagnostics",
-        "version",
-        "help_all",
-        "config",
-        "no_config",
-        "show_config",
-        "generate_config",
-    },
-)
 
 
 def merge_raw_config_with_sources(
@@ -209,26 +230,6 @@ def merge_raw_config_with_sources(
         merged_sources[k] = override_source
 
     return merged_raw, merged_sources
-
-
-def _cli_param_to_config_item(param_name: str, param_val: object) -> tuple[str, Any]:
-    """Convert a Click CLI parameter name and value into a TOML config key and value."""
-    if param_name == "output_format":
-        return "format", str(param_val)
-
-    if param_name in ("tree", "json", "xml") and param_val:
-        return "format", param_name
-
-    if param_name == "no_ignore":
-        return "ignore", not bool(param_val)
-
-    if param_name in ("color", "pager") and isinstance(param_val, bool):
-        return param_name, "always" if param_val else "never"
-
-    if isinstance(param_val, (list, tuple)):
-        return param_name, list(param_val)
-
-    return param_name, param_val
 
 
 def collect_context_config_overrides(
@@ -266,6 +267,7 @@ def collect_context_config_overrides(
 
         param_source = ctx.get_parameter_source(param_name)
         if param_source is not None and param_source.name == "COMMANDLINE":
+            data, sources = _strip_overridden_format_keys(data, sources, param_name, param_val)
             raw_k, raw_v = _cli_param_to_config_item(param_name, param_val)
             data, sources = merge_raw_config_with_sources(
                 data,

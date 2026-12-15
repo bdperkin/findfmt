@@ -134,8 +134,12 @@ def test_s12_bounded_toml_reads_and_recursion_error(
 
     assert exc_rec.value.exit_code == 2
     _assert_no_raw_terminal_escapes(capsys.readouterr().err)
-    assert _parse_env_list("[" * 2000 + "]" * 2000) == [None]
-    assert _parse_env_list("[" + ("a," * 600_000) + "]") == [None]
+    with pytest.raises(ValueError, match="invalid TOML list syntax"):
+        _parse_env_list("[" * 2000 + "]" * 2000)
+
+    with pytest.raises(ValueError, match="exceeds maximum size"):
+        _parse_env_list("[" + ("a," * 600_000) + "]")
+
     with pytest.raises(typer.Exit) as exc_env:
         load_env_config({"FINDFMT_TAGS": "[" * 2000 + "]" * 2000})
 

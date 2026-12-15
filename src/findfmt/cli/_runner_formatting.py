@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, TextIO
 
 import typer
 
+from findfmt.cli._format_provenance import get_cli_format_flags
 from findfmt.cli.diagnostics import emit_cli_error, emit_traversal_error
 from findfmt.cli.output_sink import (
     OutputSink,
@@ -30,6 +31,7 @@ __all__ = [
     "FormatterRenderOptions",
     "build_formatter_kwargs",
     "create_formatter",
+    "get_cli_format_flags",
     "prepare_formatter",
     "prepare_output_sink",
     "resolve_effective_format",
@@ -54,6 +56,28 @@ class FormatterRenderOptions:
     no_links: bool
 
 
+def _first_active_shortcut(
+    *,
+    xml: bool,
+    html: str | None,
+    json: bool,
+    tree: bool,
+    allowed: frozenset[str] | None = None,
+) -> OutputFormat | None:
+    """Return the highest-precedence active format shortcut filtered by ``allowed``."""
+    candidates: tuple[tuple[str, bool, OutputFormat], ...] = (
+        ("xml", xml, OutputFormat.XML),
+        ("html", html is not None, OutputFormat.HTML),
+        ("json", json, OutputFormat.JSON),
+        ("tree", tree, OutputFormat.TREE),
+    )
+    for key, active, fmt in candidates:
+        if active and (allowed is None or key in allowed):
+            return fmt
+
+    return None
+
+
 def resolve_effective_format(
     output_format: OutputFormat,
     *,
@@ -62,20 +86,24 @@ def resolve_effective_format(
     tree: bool,
     json: bool = False,
 ) -> OutputFormat:
-    """Resolve effective serialization format taking precedence rules into account."""
-    if xml:
-        return OutputFormat.XML
+    """Resolve effective serialization format taking CLI provenance and precedence into account."""
+    cli_format_flags = get_cli_format_flags()
+    if cli_format_flags:
+        cli_shortcut = _first_active_shortcut(
+            xml=xml,
+            html=html,
+            json=json,
+            tree=tree,
+            allowed=cli_format_flags,
+        )
+        if cli_shortcut is not None:
+            return cli_shortcut
 
-    if html is not None:
-        return OutputFormat.HTML
+        if "output_format" in cli_format_flags:
+            return output_format
 
-    if json:
-        return OutputFormat.JSON
-
-    if tree:
-        return OutputFormat.TREE
-
-    return output_format
+    fallback = _first_active_shortcut(xml=xml, html=html, json=json, tree=tree)
+    return fallback if fallback is not None else output_format
 
 
 def _append_html_kwargs(

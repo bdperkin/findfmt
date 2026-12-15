@@ -82,7 +82,7 @@ def mock_locale_catalog(tmp_path: Path) -> Path:
             "Error: Cannot specify both --dirsfirst and --filesfirst.": (
                 "Error: No se puede especificar ambos --dirsfirst y --filesfirst."
             ),
-            "Error opening output file '{path}': {error}": (
+            "Error: Opening output file '{path}': {error}": (
                 "Error al abrir archivo de salida '{path}': {error}"
             ),
             "not installed": "no instalado",

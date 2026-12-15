@@ -15,6 +15,11 @@ import typer
 import typer.core
 
 from findfmt.cli._entrypoints_argv import _has_option
+from findfmt.cli._format_provenance import (
+    FORMAT_PARAM_NAMES,
+    reset_cli_format_flags,
+    set_cli_format_flags,
+)
 from findfmt.cli._pager_helpers import (
     _capture_help_output,
     _ensure_utf8_output,
@@ -211,6 +216,12 @@ class FindfmtCommand(typer.core.TyperCommand):
         ctx.meta["findfmt_config_data"] = file_config.get_active_config_data()
         ctx.meta["findfmt_config_sources"] = active_sources
         ctx.meta["findfmt_wrapper_defaults"] = wrapper_defaults
+        cli_format_flags = frozenset(
+            name
+            for name in FORMAT_PARAM_NAMES
+            if (src := ctx.get_parameter_source(name)) is not None and src.name == "COMMANDLINE"
+        )
+        set_cli_format_flags(cli_format_flags)
         if ctx.params.get("show_config"):
             importlib.import_module("findfmt.cli.diagnostics").show_config_callback(
                 ctx=ctx,
@@ -244,6 +255,7 @@ class FindfmtCommand(typer.core.TyperCommand):
         """Execute command with graceful Unix signal and broken pipe handling."""
         _ensure_utf8_output()
         install_signal_handlers()
+        token = set_cli_format_flags(frozenset())
         try:
             with trap_cli_signals(standalone_mode=standalone_mode):
                 return super().main(
@@ -262,3 +274,5 @@ class FindfmtCommand(typer.core.TyperCommand):
                 return 0
 
             raise
+        finally:
+            reset_cli_format_flags(token)

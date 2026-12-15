@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
+import typer
 
 from findfmt.cli import find_config_file
 from findfmt.cli.file_config import extract_config_args, reset_active_config
@@ -77,9 +78,10 @@ def test_find_config_file_explicit_path() -> None:
 
 
 def test_find_config_file_explicit_empty_string() -> None:
-    path, is_explicit = find_config_file(explicit_path="")
-    assert path is None
-    assert is_explicit is False
+    with pytest.raises(typer.Exit) as exc_info:
+        find_config_file(explicit_path="")
+
+    assert exc_info.value.exit_code == 2
 
 
 def test_find_config_file_env_var(tmp_path: Path) -> None:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NoReturn
 
 import typer
 
@@ -12,13 +12,16 @@ from findfmt.classifiers.registry import (
     ensure_classifier_chain_available,
     normalize_classifier_chain,
 )
+from findfmt.cli._format_provenance import get_cli_format_flags
 from findfmt.cli.diagnostics import emit_cli_error
 from findfmt.exceptions import (
     MissingClassifierDependencyError,
     UnsupportedClassifierError,
     UnsupportedClassifierRuntimeError,
     UnsupportedIgnoreSourceError,
+    _sanitize_diagnostic_text,
 )
+from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
 from findfmt.ignore_registry import normalize_ignore_types
 from findfmt.traversal.sorting import resolve_sort_key
@@ -34,7 +37,7 @@ def _validate_file_exists(file_path: Path | None, label: str) -> None:
     if file_path is not None and not file_path.is_file():
         msg = _("Error: {label} '{path}' not found.").format(
             label=_(label),
-            path=file_path,
+            path=_sanitize_diagnostic_text(str(file_path)),
         )
         typer.echo(msg, err=True)
         raise typer.Exit(code=2)
@@ -58,36 +61,92 @@ def _validate_utf8_file(file_path: Path | None, label: str) -> None:
     try:
         file_path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as err:
-        typer.echo(f"Error: Cannot read '{file_path}' as UTF-8: {err}", err=True)
+        typer.echo(
+            _("Error: Cannot read '{path}' as UTF-8: {error}").format(
+                path=_sanitize_diagnostic_text(str(file_path)),
+                error=_sanitize_diagnostic_text(str(err)),
+            ),
+            err=True,
+        )
         raise typer.Exit(code=2) from err
 
 
-def _validate_format_conflicts(
+def _emit_format_conflict(options: list[str]) -> NoReturn:
+    """Emit a localized conflicting format options error and exit with code 2."""
+    typer.echo(
+        _("Error: Conflicting format options: {options}.").format(
+            options=", ".join(options),
+        ),
+        err=True,
+    )
+    raise typer.Exit(code=2)
+
+
+def _has_cli_format_mismatch(
+    active_shortcuts: list[tuple[str, OutputFormat]],
+    output_format: OutputFormat | str | None,
+) -> bool:
+    """Return True when active CLI format shortcuts conflict with explicit ``--format``."""
+    if len(active_shortcuts) > 1:
+        return True
+
+    if output_format is None or not active_shortcuts:
+        return False
+
+    fmt_str = (
+        output_format.value if isinstance(output_format, OutputFormat) else str(output_format).strip().lower()
+    )
+    return any(fmt.value != fmt_str for _, fmt in active_shortcuts)
+
+
+def _validate_cli_format_shortcuts(
+    active_shortcuts: list[tuple[str, OutputFormat]],
+    *,
+    has_cli_format: bool,
+    output_format: OutputFormat | str | None,
+) -> None:
+    """Validate conflicts among explicitly supplied CLI format options."""
+    if has_cli_format:
+        if _has_cli_format_mismatch(active_shortcuts, output_format):
+            _emit_format_conflict(["--format", *(opt for opt, _ in active_shortcuts)])
+
+        return
+
+    if len(active_shortcuts) > 1:
+        _emit_format_conflict([opt for opt, _ in active_shortcuts])
+
+
+def _validate_format_conflicts(  # noqa: PLR0913 - wide CLI/config signature
     *,
     tree: bool,
     xml: bool,
     html: str | None,
     json: bool = False,
+    output_format: OutputFormat | str | None = None,
+    cli_format_flags: frozenset[str] = frozenset(),
 ) -> None:
-    """Ensure mutually exclusive output format flags are not combined."""
-    active = [
-        opt
-        for opt, flag in (
-            ("--tree", tree),
-            ("-J/--json", json),
-            ("-X/--xml", xml),
-            ("-H/--html", html is not None),
-        )
-        if flag
-    ]
+    """Ensure mutually exclusive output format flags are not combined at the same precedence layer."""
+    shortcuts: tuple[tuple[str, str, bool, OutputFormat], ...] = (
+        ("tree", "--tree", tree, OutputFormat.TREE),
+        ("json", "-J/--json", json, OutputFormat.JSON),
+        ("xml", "-X/--xml", xml, OutputFormat.XML),
+        ("html", "-H/--html", html is not None, OutputFormat.HTML),
+    )
+    if cli_format_flags:
+        active_shortcuts = [
+            (opt, fmt) for key, opt, flag, fmt in shortcuts if key in cli_format_flags and flag
+        ]
+        if "output_format" in cli_format_flags or active_shortcuts:
+            _validate_cli_format_shortcuts(
+                active_shortcuts,
+                has_cli_format="output_format" in cli_format_flags,
+                output_format=output_format,
+            )
+            return
+
+    active = [opt for _key, opt, flag, _fmt in shortcuts if flag]
     if len(active) > 1:
-        typer.echo(
-            _("Error: Conflicting format options: {options}.").format(
-                options=", ".join(active),
-            ),
-            err=True,
-        )
-        raise typer.Exit(code=2)
+        _emit_format_conflict(active)
 
 
 def _validate_from_file(from_file: str | None) -> None:
@@ -96,7 +155,9 @@ def _validate_from_file(from_file: str | None) -> None:
         from_file_path = Path(from_file)
         if not from_file_path.is_file():
             typer.echo(
-                _("Error: Input file '{path}' not found.").format(path=from_file),
+                _("Error: Input file '{path}' not found.").format(
+                    path=_sanitize_diagnostic_text(from_file),
+                ),
                 err=True,
             )
             raise typer.Exit(code=2)
@@ -186,11 +247,17 @@ def validate_cli_options(  # noqa: PLR0913 - wide CLI/config signature
     _validate_ignore_files(ignore_files)
     _validate_utf8_file(intro, "Intro file")
     _validate_utf8_file(outro, "Outro file")
-    _validate_format_conflicts(tree=tree, xml=xml, html=html, json=json)
+    _validate_format_conflicts(
+        tree=tree,
+        xml=xml,
+        html=html,
+        json=json,
+        cli_format_flags=get_cli_format_flags(),
+    )
     _validate_from_file(from_file)
     _validate_ordering(dirs_first=dirs_first, files_first=files_first)
     try:
         return resolve_sort_key(sort, unsorted=unsorted)
     except ValueError as e:
-        typer.echo(f"Error: {e}", err=True)
+        emit_cli_error(e)
         raise typer.Exit(code=2) from e

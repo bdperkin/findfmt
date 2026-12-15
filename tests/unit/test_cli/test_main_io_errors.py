@@ -77,13 +77,13 @@ def test_output_file_open_failure_exit_code(tmp_path: Path) -> None:
     invalid_path = tmp_path / "nonexistent_dir" / "out.txt"
     result = runner.invoke(app, [str(sample_file), "-o", str(invalid_path)])
     assert result.exit_code == 2
-    assert "Error opening output file" in result.stderr
+    assert "Error: Opening output file" in result.stderr
     # Target path is an existing directory
     dir_target = tmp_path / "existing_dir"
     dir_target.mkdir()
     result_dir = runner.invoke(app, [str(sample_file), "-o", str(dir_target)])
     assert result_dir.exit_code == 2
-    assert "Error opening output file" in result_dir.stderr
+    assert "Error: Opening output file" in result_dir.stderr
 
 
 def test_exit_status_flag_no_matches_returns_1(sample_repo: Path) -> None:
