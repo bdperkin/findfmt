@@ -57,7 +57,7 @@ def test_s01_untrusted_project_config_blocks_sensitive_keys_and_downgrades(
     proj_cfg.write_text(
         'format = "json"\n'
         "max_depth = 2\n"
-        '"FINDFMT_ALLOW-OUTSIDE-ROOT" = true\n'
+        '"allow-outside-root" = true\n'
         "follow_symlinks = true\n"
         "literal = true\n"
         'gitignore_file = "/etc/passwd"\n'

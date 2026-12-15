@@ -26,6 +26,7 @@ _OPTIONS_WITH_VALUE: frozenset[str] = frozenset(
         "--exclude",
         "--exclude-pattern",
         "--exclude-tag",
+        "--file-limit",
         "--filelimit",
         "--format",
         "--from-file",

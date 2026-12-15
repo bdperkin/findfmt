@@ -110,7 +110,7 @@ class OutputSink:
             except OSError as e:
                 self._cleanup_temp()
                 typer.echo(
-                    _("Error opening output file '{path}': {error}").format(
+                    _("Error: Opening output file '{path}': {error}").format(
                         path=_sanitize_diagnostic_text(str(self.target_path)),
                         error=_sanitize_diagnostic_text(str(e)),
                     ),
@@ -305,7 +305,7 @@ def open_output_sink(
         )
     except (OSError, RuntimeError) as e:
         typer.echo(
-            _("Error opening output file '{path}': {error}").format(
+            _("Error: Opening output file '{path}': {error}").format(
                 path=_sanitize_diagnostic_text(str(target_path)),
                 error=_sanitize_diagnostic_text(str(e)),
             ),

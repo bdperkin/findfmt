@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import os
 import platform
+import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from findfmt.cli._config_trust import (
+    ConfigSizeLimitError,
     is_trusted_project_config_file,
+    read_bounded_toml_bytes,
     safe_project_search_dirs,
 )
+from findfmt.cli.config_schema import _extract_tool_section
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -45,10 +49,41 @@ def project_search_dirs(start_dir: Path) -> list[Path]:
     return safe_project_search_dirs(start_dir, is_vcs_root=is_vcs_root)
 
 
+def resolve_path_safe(path: Path) -> Path:
+    """Expand '~' and resolve symlinks for stable path comparison, falling back on OSError."""
+    expanded = path.expanduser()
+    try:
+        return expanded.resolve()
+    except OSError:
+        return expanded
+
+
+def read_pyproject_section(
+    path: Path,
+    *,
+    read_bytes: Callable[[Path], bytes] = read_bounded_toml_bytes,
+) -> tuple[bool, dict[str, Any] | None]:
+    """Read pyproject.toml once with size/depth guards, returning ``(has_section_or_error, section)``."""
+    try:
+        raw_bytes = read_bytes(path)
+        data = tomllib.loads(raw_bytes.decode("utf-8"))
+    except (
+        OSError,
+        ConfigSizeLimitError,
+        UnicodeDecodeError,
+        tomllib.TOMLDecodeError,
+        RecursionError,
+    ):
+        return True, None
+
+    section = _extract_tool_section(data, path)
+    return bool(section), section or None
+
+
 def find_project_config_with_data(
     cwd: Path | None,
     *,
-    read_pyproject_section: Callable[[Path], tuple[bool, dict[str, Any] | None]],
+    read_pyproject_section: Callable[[Path], tuple[bool, dict[str, Any] | None]] = read_pyproject_section,
 ) -> tuple[Path | None, dict[str, Any] | None]:
     """Discover a trusted project .findfmt.toml or pyproject.toml up to the VCS root."""
     start_dir = (cwd if cwd is not None else Path.cwd()).resolve()

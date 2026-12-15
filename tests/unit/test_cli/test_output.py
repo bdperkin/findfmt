@@ -75,7 +75,7 @@ def test_cli_output_redirection_error(tmp_path: Path) -> None:
     invalid_out = tmp_path / "nonexistent_dir" / "out.txt"
     result = runner.invoke(app, [str(tmp_path), "-o", str(invalid_out)])
     assert result.exit_code == 2
-    assert "Error opening output file" in result.stderr
+    assert "Error: Opening output file" in result.stderr
 
 
 def test_is_stream_tty() -> None:

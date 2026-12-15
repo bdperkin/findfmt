@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import difflib
-import warnings
-from pathlib import Path
-from typing import Any, NoReturn
+from typing import TYPE_CHECKING, Any
 
 import typer
 
@@ -13,14 +10,22 @@ from findfmt.cli._config_converters import (
     _convert_bool_val,
     _convert_format_val,
     _convert_int_val,
+    _convert_path_list,
+    _convert_path_val,
+    _convert_sort_val,
     _convert_str_list,
     _convert_str_val,
     _convert_tri_state,
+    _report_unknown_key,
     _validate_classifier_list,
     _validate_ignore_type_list,
+    _warn_deprecated_format_bool,
 )
 from findfmt.exceptions import _sanitize_diagnostic_text
 from findfmt.i18n import _
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = [
     "ACCEPTED_CONFIG_KEYS",
@@ -133,70 +138,45 @@ ACCEPTED_CONFIG_KEYS: frozenset[str] = frozenset(
 )
 
 
+def _check_extra_section_keys(
+    mapping: dict[str, Any],
+    allowed: str,
+    path: Path,
+    *,
+    prefix: str = "",
+) -> None:
+    """Reject unexpected sibling keys alongside a scoped TOML config table."""
+    for extra_key in mapping:
+        if extra_key != allowed:
+            raw_key = f"{prefix}{extra_key}"
+            _report_unknown_key(
+                raw_key,
+                raw_key.lower().replace("-", "_"),
+                path,
+                ACCEPTED_CONFIG_KEYS,
+            )
+
+
 def _extract_tool_section(data: dict[str, Any], path: Path) -> dict[str, Any]:
     """Extract settings from [tool.findfmt] in pyproject.toml or root of config.toml."""
+    tool_section = data.get("tool")
     if path.name == "pyproject.toml":
-        tool_section = data.get("tool")
-        if isinstance(tool_section, dict):
-            findfmt_section = tool_section.get("findfmt")
-            if isinstance(findfmt_section, dict):
-                return findfmt_section
+        if isinstance(tool_section, dict) and isinstance(tool_section.get("findfmt"), dict):
+            return tool_section["findfmt"]
 
         return {}
 
-    tool_section = data.get("tool")
-    if isinstance(tool_section, dict):
-        findfmt_section = tool_section.get("findfmt")
-        if isinstance(findfmt_section, dict):
-            return findfmt_section
+    if isinstance(tool_section, dict) and isinstance(tool_section.get("findfmt"), dict):
+        _check_extra_section_keys(data, "tool", path)
+        _check_extra_section_keys(tool_section, "findfmt", path, prefix="tool.")
+        return tool_section["findfmt"]
 
     findfmt_section = data.get("findfmt")
     if isinstance(findfmt_section, dict):
+        _check_extra_section_keys(data, "findfmt", path)
         return findfmt_section
 
     return data
-
-
-def _warn_deprecated_format_bool(raw_key: str, canonical_key: str, path: Path) -> None:
-    """Emit a deprecation warning for deprecated format boolean config keys (#457)."""
-    msg = _(
-        "Warning: Configuration key '{key}' in '{path}' is deprecated and will be removed "
-        "in v2.0.0; use 'format = \"{fmt}\"' instead.",
-    ).format(
-        key=_sanitize_diagnostic_text(raw_key),
-        path=_sanitize_diagnostic_text(str(path)),
-        fmt=canonical_key,
-    )
-    typer.echo(msg, err=True)
-    warnings.warn(msg, DeprecationWarning, stacklevel=3)
-
-
-def _report_unknown_key(raw_key: str, key: str, path: Path) -> NoReturn:
-    """Emit an unknown configuration key error with an optional close-match suggestion."""
-    safe_key = _sanitize_diagnostic_text(raw_key)
-    safe_path = _sanitize_diagnostic_text(str(path))
-    matches = difflib.get_close_matches(
-        key,
-        sorted(ACCEPTED_CONFIG_KEYS),
-        n=1,
-        cutoff=0.6,
-    )
-    if matches:
-        msg = _(
-            "Error: Unknown configuration key '{key}' in '{path}'. Did you mean '{suggestion}'?",
-        ).format(
-            key=safe_key,
-            path=safe_path,
-            suggestion=matches[0],
-        )
-    else:
-        msg = _("Error: Unknown configuration key '{key}' in '{path}'.").format(
-            key=safe_key,
-            path=safe_path,
-        )
-
-    typer.echo(msg, err=True)
-    raise typer.Exit(code=2)
 
 
 def _convert_str_list_key(
@@ -238,6 +218,9 @@ def _convert_scalar_key(
     path: Path,
 ) -> tuple[str, Any]:
     """Validate and convert a scalar string, integer, or single-path configuration key."""
+    if key == "sort":
+        return "sort", _convert_sort_val(raw_key, val, path)
+
     if key in _STR_KEYS:
         return _STR_KEYS[key], _convert_str_val(raw_key, val, path)
 
@@ -245,9 +228,9 @@ def _convert_scalar_key(
         return _INT_KEYS[key], _convert_int_val(raw_key, val, path)
 
     if key == "gitignore_file":
-        return "gitignore_file", Path(_convert_str_val(raw_key, val, path))
+        return "gitignore_file", _convert_path_val(raw_key, val, path)
 
-    _report_unknown_key(raw_key, key, path)
+    return _report_unknown_key(raw_key, key, path, ACCEPTED_CONFIG_KEYS)
 
 
 def _convert_single_key(
@@ -272,29 +255,24 @@ def _convert_single_key(
 
     if key in _PATH_LIST_KEYS:
         target_name = _PATH_LIST_KEYS[key]
-        return target_name, [Path(item) for item in _convert_str_list(raw_key, val, path)]
+        return target_name, _convert_path_list(raw_key, val, path)
 
     return _convert_scalar_key(raw_key, key, val, path)
 
 
-def validate_and_convert_config(raw_data: dict[str, Any], path: Path) -> dict[str, Any]:
-    """Validate configuration dictionary schema and map to CLI parameter defaults.
-
-    Args:
-        raw_data: Unvalidated settings dictionary from TOML file.
-        path: Path to configuration file for diagnostic error reporting.
-
-    Returns:
-        Dictionary of validated option defaults ready for Click default_map.
-
-    Raises:
-        typer.Exit: On encountering unrecognized keys, alias collisions, or type mismatches.
-    """
+def _validate_and_convert_mapping(
+    raw_data: dict[str, Any],
+    path: Path,
+    *,
+    strip_env_prefix: bool,
+) -> dict[str, Any]:
+    """Validate raw configuration mapping, stripping ``FINDFMT_`` only for env layers."""
     converted: dict[str, Any] = {}
     seen_targets: dict[str, str] = {}
     had_error = False
     for raw_key, val in raw_data.items():
-        key = raw_key.removeprefix("FINDFMT_").lower().replace("-", "_")
+        base_key = raw_key.removeprefix("FINDFMT_") if strip_env_prefix else raw_key
+        key = base_key.lower().replace("-", "_")
         try:
             target_name, converted_val = _convert_single_key(raw_key, key, val, path)
         except typer.Exit:
@@ -322,3 +300,19 @@ def validate_and_convert_config(raw_data: dict[str, Any], path: Path) -> dict[st
         raise typer.Exit(code=2)
 
     return converted
+
+
+def validate_and_convert_config(raw_data: dict[str, Any], path: Path) -> dict[str, Any]:
+    """Validate configuration dictionary schema and map to CLI parameter defaults.
+
+    Args:
+        raw_data: Unvalidated settings dictionary from TOML file.
+        path: Path to configuration file for diagnostic error reporting.
+
+    Returns:
+        Dictionary of validated option defaults ready for Click default_map.
+
+    Raises:
+        typer.Exit: On encountering unrecognized keys, alias collisions, or type mismatches.
+    """
+    return _validate_and_convert_mapping(raw_data, path, strip_env_prefix=False)

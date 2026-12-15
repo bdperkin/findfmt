@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, NoReturn
+import difflib
+import warnings
+from pathlib import Path
+from typing import NoReturn
 
 import typer
 
@@ -15,9 +18,7 @@ from findfmt.exceptions import (
 from findfmt.formatters.base import OutputFormat
 from findfmt.i18n import _
 from findfmt.ignore_registry import normalize_ignore_types
-
-if TYPE_CHECKING:
-    from pathlib import Path
+from findfmt.traversal.sorting import resolve_sort_key
 
 __all__: list[str] = []
 
@@ -40,6 +41,53 @@ def _emit_invalid_value(key: str, path: Path, error: object) -> NoReturn:
     raise typer.Exit(code=2)
 
 
+def _warn_deprecated_format_bool(raw_key: str, canonical_key: str, path: Path) -> None:
+    """Emit a deprecation warning for deprecated format boolean config keys (#457)."""
+    msg = _(
+        "Warning: Configuration key '{key}' in '{path}' is deprecated and will be removed "
+        "in v2.0.0; use 'format = \"{fmt}\"' instead.",
+    ).format(
+        key=_sanitize_diagnostic_text(raw_key),
+        path=_sanitize_diagnostic_text(str(path)),
+        fmt=canonical_key,
+    )
+    typer.echo(msg, err=True)
+    warnings.warn(msg, DeprecationWarning, stacklevel=3)
+
+
+def _report_unknown_key(
+    raw_key: str,
+    key: str,
+    path: Path,
+    accepted_keys: frozenset[str],
+) -> NoReturn:
+    """Emit an unknown configuration key error with an optional close-match suggestion."""
+    safe_key = _sanitize_diagnostic_text(raw_key)
+    safe_path = _sanitize_diagnostic_text(str(path))
+    matches = difflib.get_close_matches(
+        key,
+        sorted(accepted_keys),
+        n=1,
+        cutoff=0.6,
+    )
+    if matches:
+        msg = _(
+            "Error: Unknown configuration key '{key}' in '{path}'. Did you mean '{suggestion}'?",
+        ).format(
+            key=safe_key,
+            path=safe_path,
+            suggestion=matches[0],
+        )
+    else:
+        msg = _("Error: Unknown configuration key '{key}' in '{path}'.").format(
+            key=safe_key,
+            path=safe_path,
+        )
+
+    typer.echo(msg, err=True)
+    raise typer.Exit(code=2)
+
+
 def _convert_format_val(key: str, val: object, path: Path) -> OutputFormat:
     """Validate and convert format setting string into canonical OutputFormat enum."""
     if not isinstance(val, str):
@@ -55,7 +103,7 @@ def _convert_format_val(key: str, val: object, path: Path) -> OutputFormat:
 
     valid = ", ".join(m.value for m in OutputFormat)
     msg = _("unsupported format '{val}'. Valid options: {valid}").format(
-        val=f"{val} ({type(val).__name__})",
+        val=val,
         valid=valid,
     )
     _emit_invalid_value(key, path, msg)
@@ -135,6 +183,38 @@ def _convert_str_val(key: str, val: object, path: Path) -> str:
         _emit_invalid_value(key, path, msg)
 
     return val
+
+
+def _convert_sort_val(key: str, val: object, path: Path) -> str:
+    """Validate and normalize a sort criterion configuration string."""
+    raw_sort = _convert_str_val(key, val, path)
+    try:
+        return resolve_sort_key(raw_sort).value
+    except ValueError as err:
+        _emit_invalid_value(key, path, err)
+
+
+def _convert_path_val(key: str, val: object, path: Path) -> Path:
+    """Validate a non-empty path string and expand user home prefixes."""
+    raw_str = _convert_str_val(key, val, path).strip()
+    if not raw_str:
+        _emit_invalid_value(key, path, _("expected non-empty path"))
+
+    return Path(raw_str).expanduser()
+
+
+def _convert_path_list(key: str, val: object, path: Path) -> list[Path]:
+    """Validate a path list (or single path string), rejecting empty items and expanding '~'."""
+    items = _convert_str_list(key, val, path)
+    resolved: list[Path] = []
+    for item in items:
+        trimmed = item.strip()
+        if not trimmed:
+            _emit_invalid_value(key, path, _("expected non-empty path"))
+
+        resolved.append(Path(trimmed).expanduser())
+
+    return resolved
 
 
 def _validate_classifier_list(key: str, val: list[str], path: Path) -> list[str]:

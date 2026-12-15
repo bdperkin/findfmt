@@ -10,12 +10,14 @@ import typer
 
 from findfmt.cli._runner_formatting import (
     FormatterRenderOptions,
+    get_cli_format_flags,
     prepare_formatter,
     prepare_output_sink,
     resolve_effective_format,
     run_delivery_stage,
 )
 from findfmt.cli._tree_magic_diagnostics import emit_optional_backend_warnings
+from findfmt.cli._validation import _validate_format_conflicts
 from findfmt.cli.config import build_traversal_config
 from findfmt.cli.diagnostics import _extract_os_error_reason, emit_cli_error
 from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers
@@ -200,6 +202,15 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     if locale is not None:
         set_locale(locale)
 
+    cli_format_flags = get_cli_format_flags()
+    _validate_format_conflicts(
+        tree=tree,
+        xml=xml,
+        html=html,
+        json=json,
+        output_format=output_format,
+        cli_format_flags=cli_format_flags,
+    )
     effective_format = resolve_effective_format(
         output_format,
         xml=xml,

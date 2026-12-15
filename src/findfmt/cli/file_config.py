@@ -12,6 +12,8 @@ import typer
 from findfmt.cli._config_paths import (
     find_project_config_with_data,
     get_standard_user_config_path,
+    read_pyproject_section,
+    resolve_path_safe,
 )
 from findfmt.cli._config_trust import (
     ConfigSizeLimitError,
@@ -104,31 +106,16 @@ def _get_standard_user_config_path() -> Path:
     return get_standard_user_config_path()
 
 
-def _read_pyproject_section(path: Path) -> tuple[bool, dict[str, Any] | None]:
-    """Read pyproject.toml once with size/depth guards, returning ``(has_section_or_error, section)``."""
-    try:
-        raw_bytes = read_bounded_toml_bytes(path)
-        data = tomllib.loads(raw_bytes.decode("utf-8"))
-    except (
-        OSError,
-        ConfigSizeLimitError,
-        UnicodeDecodeError,
-        tomllib.TOMLDecodeError,
-        RecursionError,
-    ):
-        return True, None
-
-    section = _extract_tool_section(data, path)
-    return bool(section), section or None
-
-
 def _find_project_config_with_data(
     cwd: Path | None = None,
 ) -> tuple[Path | None, dict[str, Any] | None]:
     """Discover a trusted project .findfmt.toml or pyproject.toml up to the VCS root."""
     return find_project_config_with_data(
         cwd,
-        read_pyproject_section=_read_pyproject_section,
+        read_pyproject_section=lambda p: read_pyproject_section(
+            p,
+            read_bytes=read_bounded_toml_bytes,
+        ),
     )
 
 
@@ -144,12 +131,19 @@ def _find_config_file_with_data(
 
     if explicit_path is not None:
         path_str = str(explicit_path).strip()
-        return (Path(path_str), True, None, False) if path_str else (None, False, None, False)
+        if not path_str:
+            typer.echo(
+                _("Error: Configuration file path cannot be empty."),
+                err=True,
+            )
+            raise typer.Exit(code=2)
+
+        return Path(path_str).expanduser(), True, None, False
 
     env_config = os.environ.get("FINDFMT_CONFIG")
     if env_config is not None:
         trimmed = env_config.strip()
-        return (Path(trimmed), True, None, False) if trimmed else (None, False, None, False)
+        return (Path(trimmed).expanduser(), True, None, False) if trimmed else (None, False, None, False)
 
     project_config, preloaded = _find_project_config_with_data(cwd)
     if project_config is not None:
@@ -238,7 +232,7 @@ def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
         raise typer.Exit(code=2) from exc
     except OSError as exc:
         typer.echo(
-            _("Error reading configuration file '{path}': {error}").format(
+            _("Error: Reading configuration file '{path}': {error}").format(
                 path=safe_path,
                 error=_sanitize_diagnostic_text(str(exc)),
             ),
@@ -301,7 +295,8 @@ def resolve_and_load_config(
     sources: dict[str, str] = {}
     if path is not None:
         user_config = _get_standard_user_config_path()
-        if not is_explicit and user_config != path and user_config.is_file():
+        same_as_user = resolve_path_safe(user_config) == resolve_path_safe(path)
+        if not is_explicit and not same_as_user and user_config.is_file():
             file_raw, file_converted = _load_validated_layer(
                 user_config,
                 is_explicit=False,
@@ -312,9 +307,15 @@ def resolve_and_load_config(
             path,
             is_explicit=is_explicit,
             preloaded_raw=preloaded_raw,
-            is_untrusted_project=is_project_config and path != user_config,
+            is_untrusted_project=is_project_config and not same_as_user,
         )
-        layer_source = "project config" if sources else "config"
+        if is_explicit:
+            layer_source = "config"
+        elif is_project_config:
+            layer_source = "project config"
+        else:
+            layer_source = "user config"
+
         file_raw, sources = merge_raw_config_with_sources(
             file_raw,
             sources,
