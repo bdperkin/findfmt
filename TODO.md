@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 330 Closed Issues | 91 Actionable Open Tasks | 25 Active Umbrella Epics **Last audit:**
+> **Tracking:** 331 Closed Issues | 95 Actionable Open Tasks | 25 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -64,7 +64,8 @@
 > `#792` in v1.5.3, and released v1.5.3 and closed its milestone; 2026-12-13 closed `#786`, added
 > `#923`-`#926`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789` under
 > `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4, released v1.5.4 and closed
-> its milestone, and closed `#945` and `#865` under `#862` in v1.5.5)
+> its milestone, closed `#945` and `#865` under `#862` in v1.5.5, and closed `#802` spawning `#948`-`#950`
+> under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0)
 
 ______________________________________________________________________
 
@@ -1066,6 +1067,8 @@ Note: Ordered chronologically by completion date.
   decompose modules exceeding the 350-line operational ceiling (Closed: 2026-12-14)
 - [x] **[#865](https://github.com/bdperkin/findfmt/issues/865)** - sec(scorecard): migrate main classic branch
   protection to GitHub Repository Rulesets (Branch-Protection) (Closed: 2026-12-14)
+- [x] **[#802](https://github.com/bdperkin/findfmt/issues/802)** - refactor(api): conduct pre-localization
+  public Python API, CLI flag, config schema, and exit-code contract review (Closed: 2026-12-14)
 
 ______________________________________________________________________
 
@@ -1090,10 +1093,12 @@ when picking up work.
   [#788](https://github.com/bdperkin/findfmt/issues/788),
   [#792](https://github.com/bdperkin/findfmt/issues/792),
   [#798](https://github.com/bdperkin/findfmt/issues/798),
-  [#802](https://github.com/bdperkin/findfmt/issues/802),
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
-  [#862](https://github.com/bdperkin/findfmt/issues/862).
+  [#862](https://github.com/bdperkin/findfmt/issues/862),
+  [#948](https://github.com/bdperkin/findfmt/issues/948),
+  [#949](https://github.com/bdperkin/findfmt/issues/949),
+  [#950](https://github.com/bdperkin/findfmt/issues/950).
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
   rendering strategy (implicit terminal vs python-bidi vs none) *(Epic:
@@ -1109,19 +1114,38 @@ when picking up work.
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
-- [ ] **[#802](https://github.com/bdperkin/findfmt/issues/802)** - refactor(api): conduct pre-localization
-  public Python API, CLI flag, config schema, and exit-code contract review *(Epic:
+- [ ] **[#948](https://github.com/bdperkin/findfmt/issues/948)** - refactor(api): harden TraversalConfig
+  validation, FindFmtError hierarchy, PyO3 stubs, and api_surface.py *(Epic:
   [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.5)* - **Value:** High | **Effort:** M - **Rationale:** Stabilizes public API signatures,
-  CLI flags, config keys, and output schemas in `v1.5.5` before translating CLI help/diagnostics in v1.6.x and
-  routes v2.0 breaking items to Epic #350.
+  | Milestone: v1.5.5)* - **Value:** High | **Effort:** M - **Rationale:** Spawned from `#802`
+  (`C-01`-`C-07`); fixes `TraversalConfig(sort_by=str)` crash, tuple coercion, unified `FindFmtError`
+  hierarchy, diagnostic sanitization, `accumulated_size=-1` parity, `_rust_ext.pyi` precision, and
+  `tools/api_surface.py` blind spots.
+
+- [ ] **[#949](https://github.com/bdperkin/findfmt/issues/949)** - refactor(cli): fix entry-point
+  SIGPIPE/SIGINT handling, output OSError containment, and YAML/XML/CP437 schema bugs *(Epic:
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.5)* - **Value:** High | **Effort:** M - **Rationale:** Spawned from `#802`
+  (`C-08`-`C-13`); fixes uncaught `typer.Exit(0)` on `--version` broken pipe, output `OSError` containment,
+  `SIGINT` flush, wrapper `--help-all` / `--diagnostics`, `YamlFormatter` surrogates, CP437/pager corruption,
+  and `XmlFormatter` `show_*` flag gating.
+
+- [ ] **[#950](https://github.com/bdperkin/findfmt/issues/950)** - refactor(config): add boolean --no-\*
+  overrides, fix format precedence, FINDFMT\_\* list globs, and config validation *(Epic:
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.5)* - **Value:** High | **Effort:** M - **Rationale:** Spawned from `#802`
+  (`C-14`-`C-19`); adds `--no-*` negation pairs for 7 boolean flags, fixes CLI `--format` vs config
+  `html`/`tree` precedence, strips non-config CLI params from `--show-config`, fixes glob `[a-z]*.py` env
+  lists, and hardens TOML extraction, `sort` validation, and `hide_control_chars` trust guards.
 
 - [ ] **[#803](https://github.com/bdperkin/findfmt/issues/803)** - feat(i18n): audit gettext string wrapping,
   placeholder/pluralization safety, catalog integrity, and CLI help prose *(Epic:
   [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
   | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
   localization milestones by ensuring every user-facing CLI/diagnostic string is safely wrapped, pluralized,
-  and extracted first. Blocked by [#802](https://github.com/bdperkin/findfmt/issues/802).
+  and extracted first. Blocked by [#948](https://github.com/bdperkin/findfmt/issues/948),
+  [#949](https://github.com/bdperkin/findfmt/issues/949),
+  [#950](https://github.com/bdperkin/findfmt/issues/950).
 
 ### 2.2. Medium Priority / Core Deliverables
 
@@ -1130,14 +1154,16 @@ when picking up work.
   [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Eliminates external guide and CLI
   reference drift right before Sphinx documentation and CLI catalogs enter v1.6.x multilingual translation.
-  Blocked by [#802](https://github.com/bdperkin/findfmt/issues/802).
+  Blocked by [#948](https://github.com/bdperkin/findfmt/issues/948),
+  [#949](https://github.com/bdperkin/findfmt/issues/949),
+  [#950](https://github.com/bdperkin/findfmt/issues/950).
 
 - [ ] **[#800](https://github.com/bdperkin/findfmt/issues/800)** - docs(api): audit and align Python
   docstrings, findfmt_rs rustdoc comments, and \_rust_ext.pyi type stubs *(Epic:
   [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Aligns Python PEP 257/Google
   docstrings, Rust /// doc comments, and \_rust_ext.pyi stubs with actual runtime contracts and Sphinx
-  autodoc. Blocked by [#802](https://github.com/bdperkin/findfmt/issues/802).
+  autodoc. Blocked by [#948](https://github.com/bdperkin/findfmt/issues/948).
 
 - [ ] **[#866](https://github.com/bdperkin/findfmt/issues/866)** - sec(scorecard): achieve OpenSSF Best
   Practices Silver badge for Project 15282 (CII-Best-Practices) *(Epic:
@@ -1337,6 +1363,19 @@ when picking up work.
 
 ### 2.3. Future / Low-Priority / Backlog
 
+- [ ] **[#951](https://github.com/bdperkin/findfmt/issues/951)** - refactor(api)!: remove leaked internal
+  `__all__` hooks, private return types, mutable global dicts, and traverse_directory root export in v2.0
+  *(Epic:
+  [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
+  | Milestone: v2.0.0)* - **Value:** Low | **Effort:** M - **Rationale:** Spawned from `#802` (`B-01`);
+  removes internal `ACTIVE_RUST_*` / `InspectionState` exports, private return annotations, mutable global
+  dicts, and top-level `traverse_directory` in `v2.0.0`.
+- [ ] **[#952](https://github.com/bdperkin/findfmt/issues/952)** - refactor(cli)!: align html/relative flags,
+  canonical list config keys, runtime exit codes, and XML schema in v2.0 *(Epic:
+  [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
+  | Milestone: v2.0.0)* - **Value:** Low | **Effort:** M - **Rationale:** Spawned from `#802` (`B-02`); splits
+  `base_href` from `format = "html"`, disambiguates `--relative`, standardizes list-key plurality, aligns
+  runtime `--output`/`ParserError` exit code (`2 -> 1`), and harmonizes XML schema in `v2.0.0`.
 - [ ] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
   English - United Kingdom (en_GB) (~60 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
@@ -1579,11 +1618,13 @@ natively on GitHub.
   Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 1)* -
   [#866](https://github.com/bdperkin/findfmt/issues/866)
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
-  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 4)* -
-  [#802](https://github.com/bdperkin/findfmt/issues/802),
+  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 6)* -
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
-  [#805](https://github.com/bdperkin/findfmt/issues/805)
+  [#805](https://github.com/bdperkin/findfmt/issues/805),
+  [#948](https://github.com/bdperkin/findfmt/issues/948),
+  [#949](https://github.com/bdperkin/findfmt/issues/949),
+  [#950](https://github.com/bdperkin/findfmt/issues/950)
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
   RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
   [#229](https://github.com/bdperkin/findfmt/issues/229)
@@ -1591,7 +1632,7 @@ natively on GitHub.
   Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 1)* -
   [#258](https://github.com/bdperkin/findfmt/issues/258)
 - [ ] **[#350](https://github.com/bdperkin/findfmt/issues/350)** - [Epic] v2.0 Breaking CLI Cleanups (-h,
-  --nolinks, -v/-V, top-level re-exports, wrapper parsing) *(Milestone: v2.0.0 | Open sub-issues: 8)* -
+  --nolinks, -v/-V, top-level re-exports, wrapper parsing) *(Milestone: v2.0.0 | Open sub-issues: 10)* -
   [#374](https://github.com/bdperkin/findfmt/issues/374),
   [#375](https://github.com/bdperkin/findfmt/issues/375),
   [#376](https://github.com/bdperkin/findfmt/issues/376),
@@ -1599,7 +1640,9 @@ natively on GitHub.
   [#378](https://github.com/bdperkin/findfmt/issues/378),
   [#504](https://github.com/bdperkin/findfmt/issues/504),
   [#844](https://github.com/bdperkin/findfmt/issues/844),
-  [#845](https://github.com/bdperkin/findfmt/issues/845)
+  [#845](https://github.com/bdperkin/findfmt/issues/845),
+  [#951](https://github.com/bdperkin/findfmt/issues/951),
+  [#952](https://github.com/bdperkin/findfmt/issues/952)
 - [ ] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
   (~1.83 Billion) *(Milestone: Future Features | Open sub-issues: 3)* -
   [#234](https://github.com/bdperkin/findfmt/issues/234),
@@ -1769,7 +1812,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 6           |
+| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 8           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                       | 7           |
@@ -1777,5 +1820,5 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                   | 7           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision      | 4           |
 | v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                    | 4           |
-| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups              | 5           |
+| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups              | 7           |
 | Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.      | 58          |
