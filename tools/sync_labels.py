@@ -48,6 +48,11 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
     Args:
         labels_file: Path to YAML file defining labels.
         dry_run: When True, logs planned changes without applying them.
+
+    Raises:
+        LabelFileNotFoundError: If ``labels_file`` does not exist.
+        InvalidSchemaError: If the YAML payload is not a list of label entries.
+        InvalidLabelNameError: If any label name starts with ``'-'``.
     """
     if not labels_file.exists():
         raise LabelFileNotFoundError(labels_file)

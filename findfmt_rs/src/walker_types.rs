@@ -108,9 +108,9 @@ pub(crate) enum GlobalIgnoreResolution {
     /// No Python lookup was performed; fall back to native INI/XDG discovery.
     #[default]
     Unresolved,
-    /// Python lookup completed (or suppressed a `PyException`) and found no active file.
+    /// Native or Python global-ignore lookup completed and found no active file.
     ResolvedNone,
-    /// Python lookup resolved a concrete global gitignore path.
+    /// Native or Python global-ignore lookup resolved a concrete global gitignore path.
     ResolvedPath(PathBuf),
 }
 
@@ -248,7 +248,7 @@ pub(crate) fn resolve_relative_pathbuf(
     }
 }
 
-/// Zero-allocation exact Python `str` ordering (`PEP 383` `surrogateescape`) for two `OsStr`s.
+/// Exact Python `str` ordering (`PEP 383` `surrogateescape`) for two `OsStr`s (zero-allocation for valid UTF-8 on Unix).
 pub(crate) fn cmp_surrogateescape_osstr(a: &OsStr, b: &OsStr) -> Ordering {
     #[cfg(unix)]
     {

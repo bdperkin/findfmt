@@ -144,7 +144,29 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
     classifiers: Iterable[str] | str | None = None,
     custom_classifier: CustomClassifier | None = None,
 ) -> FileInfo:
-    """Classify a file via findfmt._rust_ext when available, falling back to pure Python."""
+    """Classify a file via findfmt._rust_ext when available, falling back to pure Python.
+
+    Args:
+        path: Target filesystem path to inspect.
+        root_path: Optional traversal root used to compute ``relative_path``.
+        prefix: Optional display prefix prepended to ``relative_path``.
+        accumulated_size: Optional precomputed directory subtree byte total.
+        entry: Optional ``os.DirEntry`` supplying cached directory entry metadata.
+        follow_symlinks: Whether to dereference symbolic links during stat and header reads.
+        classifiers: Optional classifier backend name or ordered priority chain.
+        custom_classifier: Optional Tier 4 Python classifier hook evaluated first.
+
+    Returns:
+        Populated ``FileInfo`` record for ``path``.
+
+    Raises:
+        NegativeBoundError: If ``accumulated_size`` is negative.
+        TypeError: If ``custom_classifier`` is neither ``None`` nor callable.
+        UnsupportedClassifierError: If ``classifiers`` names an unknown backend.
+        MissingClassifierDependencyError: If a requested optional backend is not installed.
+        UnsupportedClassifierRuntimeError: If a requested optional backend is unsupported on
+            the active Python runtime.
+    """
     if accumulated_size is not None and accumulated_size < 0:
         err = make_negative_bound_error("accumulated_size", accumulated_size)
         raise err
@@ -276,7 +298,24 @@ def find_files(
     *,
     on_error: Callable[[OSError], None] | None = None,
 ) -> Iterator[FileInfo]:
-    """Discover and classify files via findfmt._rust_ext when available, falling back to pure Python."""
+    """Discover and classify files via findfmt._rust_ext when available, falling back to pure Python.
+
+    Args:
+        config: Immutable traversal, ignore, pattern, tag, depth, and sorting configuration.
+        on_error: Optional callback invoked with an ``OSError`` when directory access fails.
+
+    Yields:
+        Classified ``FileInfo`` records matching all active filters.
+
+    Raises:
+        MissingClassifierDependencyError: If a requested optional backend is not installed.
+        UnsupportedClassifierRuntimeError: If a requested optional backend is unsupported on
+            the active Python runtime.
+        InvalidPatternError: If any ``-P`` / ``-I`` pattern is invalid.
+        NegativeBoundError: If ``max_depth`` or ``file_limit`` is negative.
+        OverflowBoundError: If bounds exceed native integer limits.
+        ParserError: If ``config.from_file`` input cannot be read or parsed.
+    """
     ensure_classifier_chain_available(config.classifiers)
     rust_ext = _get_rust_ext_for_chain(config.classifiers, config.custom_classifier)
     needs_python_ignore = _needs_python_ignore(config)

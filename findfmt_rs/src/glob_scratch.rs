@@ -1,4 +1,4 @@
-//! Reusable thread-local NFA scratch buffers and zero-allocation literal/suffix glob matchers.
+//! Reusable thread-local NFA scratch buffers and PEP 383 `surrogateescape` path/segment encoders.
 
 use std::cell::RefCell;
 use std::ffi::OsStr;
@@ -96,7 +96,7 @@ pub(crate) fn push_surrogateescape_u32(os: &OsStr, out: &mut Vec<u32>) {
     }
 }
 
-/// Encode `stripped` into `out` mirroring `normalize_relative_components` + `build_target_u32`.
+/// Encode normalized relative path components of `stripped` into `out` as PEP 383 `u32` codepoints.
 ///
 /// Returns `false` when the normalized relative path is empty.
 pub(crate) fn encode_normalized_rel_u32(stripped: &Path, is_dir: bool, out: &mut Vec<u32>) -> bool {

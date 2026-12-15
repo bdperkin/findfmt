@@ -65,7 +65,8 @@ def register_classifier(
 
     Raises:
         TypeError: If ``classifier`` is not callable.
-        ValueError: If ``name`` is empty, collides with a built-in backend, or is already registered.
+        ConfigurationError: If ``name`` is empty, contains a comma, collides with a built-in
+            backend, or is already registered without ``replace=True``.
     """
     if not callable(classifier):
         msg = "classifier must be callable"

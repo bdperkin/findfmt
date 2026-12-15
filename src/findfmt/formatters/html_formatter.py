@@ -95,12 +95,15 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         Args:
             absolute: Whether to emit absolute paths.
-            base_href: Base URL or path prefix for clickable hyperlinks.
+            base_href: Base URL or path prefix for clickable hyperlinks (relative paths or
+                ``http``, ``https``, and ``file`` URI schemes only).
             title: Document title and heading text.
-            intro: Custom HTML fragment string to prepend before directory listing.
-            intro_file: Path to HTML file fragment to prepend.
-            outro: Custom HTML fragment string to append after directory listing.
-            outro_file: Path to HTML file fragment to append.
+            intro: Custom HTML fragment string to prepend before directory listing (takes
+                precedence over ``intro_file``; providing custom fragments omits default CSP).
+            intro_file: Path to UTF-8 HTML fragment file to prepend when ``intro`` is ``None``.
+            outro: Custom HTML fragment string to append after directory listing (takes
+                precedence over ``outro_file``; providing custom fragments omits default CSP).
+            outro_file: Path to UTF-8 HTML fragment file to append when ``outro`` is ``None``.
             no_links: Whether to suppress hyperlinks and render plain text paths.
             no_indent: Whether to suppress indentation lines in tree listing.
             show_permissions: Whether to include permissions string.
@@ -119,6 +122,10 @@ class HtmlFormatter(_MetadataFormatterBase):
             hide_control_chars: Whether to mask non-printable characters.
             literal: Whether to emit non-printable characters verbatim.
             quote_name: Whether to enclose filenames in double quotes.
+
+        Raises:
+            FindFmtError: If ``base_href`` uses a disallowed URI scheme or control characters,
+                or if ``intro_file`` / ``outro_file`` cannot be read as UTF-8.
         """
         super().__init__(absolute=absolute)
         self.base_href = validate_base_href(base_href)

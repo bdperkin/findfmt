@@ -59,7 +59,8 @@ pub fn tree_magic_status() -> TreeMagicStatus {
 ///
 /// Returns `None` when the `classifier-tree-magic` feature is disabled, no valid host
 /// `FreeDesktop` `shared-mime-info` database is available, `buffer` is empty, or detection
-/// resolves only to a generic base fallback (`text/plain` or `application/octet-stream`).
+/// resolves only to a generic base fallback (`text/plain`, `application/octet-stream`,
+/// `all/all`, or `all/allfiles`).
 #[must_use]
 pub fn classify_tree_magic_buffer(buffer: &[u8]) -> Option<(String, Vec<String>)> {
     #[cfg(feature = "classifier-tree-magic")]

@@ -1,4 +1,4 @@
-//! Optional `mimetype-detector` bounded 3 KB header-tree magic backend (#812).
+//! Optional `mimetype-detector` bounded `3 KiB` (`3072`-byte) header-tree magic backend (#812).
 //!
 //! Uses zero-dependency `mimetype-detector` (`MIT OR Apache-2.0`, zero `unsafe`) against the
 //! already-read `O_NONBLOCK` + `fstat` header slice (`3072` bytes), extracting clean IANA
@@ -90,8 +90,9 @@ mod imp {
 /// Classify up to `3072` header bytes via `mimetype-detector`, returning
 /// `(mime_type, extension, ancestor_mimes)` (#812).
 ///
-/// Strips `; charset=...` parameters, excludes generic `application/octet-stream` and
-/// `text/plain` catch-alls, and collects parent MIME types from `MimeType::parent()`.
+/// Strips `; charset=...` parameters, excludes generic `application/octet-stream`, `text/plain`,
+/// `inode/x-empty`, and `application/x-empty` catch-alls, and collects parent MIME types from
+/// `MimeType::parent()`.
 #[must_use]
 pub fn classify_mimetype_detector_buffer(buffer: &[u8]) -> Option<(String, String, Vec<String>)> {
     imp::classify_buffer(buffer)

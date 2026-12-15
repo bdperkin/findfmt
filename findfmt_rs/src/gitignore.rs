@@ -1,4 +1,4 @@
-//! Gitignore line normalization (`#354`) and panic-free `pathspec` / `globset` matching (#582, #585).
+//! Gitignore line normalization (`#354`), linear-time `GlobSpecU32` matching, and standalone `globset` helper (#582, #585).
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ use crate::shebang::py_strip;
 
 /// Trim a `.gitignore` pattern line preserving significant leading and `\ `-escaped trailing spaces.
 ///
-/// Mirrors `src/findfmt/traversal/ignore.py:_trim_gitignore_line` (#354):
+/// Mirrors `src/findfmt/traversal/_ignore_loader.py:_trim_gitignore_line` (#354):
 /// - Strips trailing `\r` and `\n`.
 /// - Strips unescaped trailing ASCII spaces (`' '`), stopping when an odd number of backslashes
 ///   immediately precedes the trailing space.
@@ -40,7 +40,7 @@ pub fn trim_gitignore_line(raw_line: &str) -> &str {
 
 /// Return `true` when `trimmed_line` represents an active gitignore rule (non-blank and non-comment).
 ///
-/// Mirrors `if line.strip() and not line.startswith("#"):` in `src/findfmt/traversal/ignore.py`.
+/// Mirrors `if line.strip() and not line.startswith("#"):` in `src/findfmt/traversal/_ignore_loader.py`.
 #[must_use]
 pub fn is_active_gitignore_line(trimmed_line: &str) -> bool {
     !py_strip(trimmed_line).is_empty() && !trimmed_line.starts_with('#')
@@ -118,7 +118,7 @@ impl GitignoreMatcher {
         Self::from_text(root, &decoded)
     }
 
-    /// Load a specification file strictly mirroring `src/findfmt/traversal/ignore.py:load_spec_file`.
+    /// Load a specification file strictly mirroring `src/findfmt/traversal/_ignore_loader.py:load_spec_file`.
     #[must_use]
     pub fn from_spec_file(base_dir: &Path, spec_file: &Path) -> Option<Self> {
         let raw_bytes = read_regular_file_bounded(spec_file, MAX_IGNORE_FILE_BYTES)?;
@@ -153,7 +153,7 @@ impl GitignoreMatcher {
     }
 }
 
-/// Compile a standalone glob pattern via `globset` (`-P` / `-I` foundation for `#582`).
+/// Compile a standalone glob pattern via `globset` (used by fuzzing and property tests; `-P`/`-I` uses `GlobSpecU32`).
 ///
 /// # Errors
 ///

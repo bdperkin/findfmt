@@ -159,7 +159,7 @@ def _verify_rust_backend() -> None:
 
 
 def _is_rust_ext_present() -> bool:
-    """Return True when ``findfmt._rust_ext`` exists on disk or in ``sys.modules`` without loading it."""
+    """Return True when ``findfmt._rust_ext`` is discoverable via ``find_spec`` or direct import."""
     if importlib.util.find_spec("findfmt._rust_ext") is not None:
         return True
 

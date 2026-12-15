@@ -73,7 +73,8 @@ class XmlFormatter(_MetadataFormatterBase):
             time_format: Optional strftime syntax format string for dates.
             classify: Whether to append file type classification indicator.
             hide_control_chars: Whether to mask non-printable characters.
-            literal: Whether to emit non-printable characters verbatim.
+            literal: Whether to skip ANSI escape-sequence stripping (illegal XML 1.0 control
+                characters are still replaced with '?' to preserve well-formed XML).
             quote_name: Whether to enclose filenames in double quotes.
         """
         super().__init__(absolute=absolute)
@@ -99,7 +100,7 @@ class XmlFormatter(_MetadataFormatterBase):
         return str(size_bytes)
 
     def _clean_val(self, val: str | None) -> str | None:
-        """Sanitize text for XML compatibility unless literal output is active."""
+        """Sanitize text for XML 1.0 compatibility (skipping ANSI stripping when literal=True)."""
         return clean_xml_text(val, literal=self.literal)
 
     def _format_optional_timestamp(self, ts: float | None, *, enabled: bool) -> str | None:

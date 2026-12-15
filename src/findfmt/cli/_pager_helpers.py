@@ -117,7 +117,7 @@ def resolve_pager_flag(
     *,
     args: Sequence[str] | None = None,
 ) -> bool | None:
-    """Resolve explicit pager request from context, arguments, or environment.
+    """Resolve explicit pager request from Click/Typer context or CLI arguments.
 
     Args:
         ctx: Click/Typer context, if available.
@@ -147,7 +147,7 @@ def resolve_color_flag(
     *,
     args: Sequence[str] | None = None,
 ) -> bool | None:
-    """Resolve explicit color output request from context, arguments, or environment.
+    """Resolve explicit color output request from Click/Typer context or CLI arguments.
 
     Args:
         ctx: Click/Typer context, if available.

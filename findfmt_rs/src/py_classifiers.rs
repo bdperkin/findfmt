@@ -30,11 +30,11 @@ pub(crate) fn guess_mime_rs(path: &Bound<'_, PyString>) -> Option<&'static str> 
     mime::guess_static_mime_type(&path.to_string_lossy())
 }
 
-/// Match leading magic-number bytes via `infer` with the GIL released, returning
-/// `(mime_type, extension)` (#811).
+/// Match leading magic-number bytes via `infer` with the GIL released (#811).
 ///
-/// Excludes `infer`'s two-byte `#!` (`text/x-shellscript`) and 8-byte `OLE2`
-/// (`\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1`) catch-alls, returning `None` for both.
+/// Excludes `infer`'s two-byte `#!` (`text/x-shellscript`), 8-byte `OLE2`
+/// (`\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1`), and truncated Zstandard skippable-frame catch-alls,
+/// returning `None` for each.
 ///
 /// Args:
 ///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
@@ -55,29 +55,32 @@ pub(crate) fn file_format_status_rs() -> &'static str {
     file_format_status_code()
 }
 
-/// Match an in-memory byte slice via `file-format` with the GIL released, returning
-/// `(mime_type, extension)` (#812).
+/// Match an in-memory byte slice via `file-format` with the GIL released (#812).
 ///
 /// Args:
 ///     `data`: Raw byte slice (`bytes`) inspected in memory without disk I/O.
 ///
 /// Returns:
 ///     `(mime_type, extension)` tuple when a specific format matches, or `None` when empty,
-///     uncompiled, or resolved only to `text/plain` / `application/octet-stream`.
+///     uncompiled, or resolved only to `text/plain`, `application/octet-stream`, or `inode/x-empty`.
 #[pyfunction]
 pub(crate) fn file_format_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(String, String)> {
     py.detach(|| classify_file_format_buffer(data))
 }
 
-/// Inspect a filesystem path via `file-format` with `O_NONBLOCK` + `fstat` regular-file safety
-/// and the GIL released, returning `(mime_type, extension)` (#812).
+/// Inspect a filesystem path via `file-format` with `O_NONBLOCK` + `fstat` safety (#812).
+///
+/// Releases the GIL during inspection and follows symbolic links (`follow_symlinks=True`).
 ///
 /// Args:
-///     `path`: Target `pathlib.Path` or string filesystem path to inspect.
+///     `path`: Target `os.PathLike` or string filesystem path to inspect.
 ///
 /// Returns:
 ///     `(mime_type, extension)` tuple when a specific format matches on a regular file, or `None`
 ///     for non-regular files (FIFOs, directories), missing paths, or generic catch-alls.
+///
+/// Raises:
+///     `TypeError`: If `path` is not a `str` or `os.PathLike` object.
 #[pyfunction]
 pub(crate) fn file_format_path_rs(
     py: Python<'_>,
@@ -97,15 +100,15 @@ pub(crate) fn mimetype_detector_status_rs() -> &'static str {
     mimetype_detector_status_code()
 }
 
-/// Match up to `3072` header bytes via `mimetype-detector` with the GIL released, returning
-/// `(mime_type, extension, ancestor_mimes)` (#812).
+/// Match up to `3072` header bytes via `mimetype-detector` with the GIL released (#812).
 ///
 /// Args:
 ///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
 ///
 /// Returns:
 ///     `(mime_type, extension, ancestor_mimes)` tuple when a specific format matches, or `None`
-///     when empty, uncompiled, or resolved only to `text/plain` / `application/octet-stream`.
+///     when empty, uncompiled, or resolved only to `text/plain`, `application/octet-stream`,
+///     `inode/x-empty`, or `application/x-empty`.
 #[pyfunction]
 pub(crate) fn mimetype_detector_buffer_rs(
     py: Python<'_>,
@@ -124,15 +127,15 @@ pub(crate) fn tree_magic_status_rs() -> (&'static str, Option<String>) {
     tree_magic::tree_magic_status().as_code_and_path()
 }
 
-/// Match `data` via `tree_magic_mini` with the GIL released, returning
-/// `(mime_type, ancestor_mimes)` (#813).
+/// Match `data` via `tree_magic_mini` with the GIL released (#813).
 ///
 /// Args:
 ///     `data`: Raw header byte slice (`bytes`) inspected in memory without disk I/O.
 ///
 /// Returns:
 ///     `(mime_type, ancestor_mimes)` tuple when a specific MIME type matches, or `None`
-///     when unavailable, empty, or resolved only to `text/plain` / `application/octet-stream`.
+///     when unavailable, empty, or resolved only to `text/plain`, `application/octet-stream`,
+///     `all/all`, or `all/allfiles`.
 #[pyfunction]
 pub(crate) fn tree_magic_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<(String, Vec<String>)> {
     py.detach(|| tree_magic::classify_tree_magic_buffer(data))
@@ -147,29 +150,34 @@ pub(crate) fn magika_status_rs() -> &'static str {
     magika_status_code()
 }
 
-/// Classify an in-memory byte slice via `magika` with the GIL released, returning
-/// `(mime_type, label, extensions, is_text)` (#814).
+/// Classify an in-memory byte slice via `magika` with the GIL released (#814).
 ///
 /// Args:
 ///     `data`: Raw byte slice (`bytes`) inspected in memory without disk I/O.
 ///
 /// Returns:
 ///     `(mime_type, label, extensions, is_text)` tuple when a specific content type matches, or
-///     `None` when empty, uncompiled, or resolved only to generic `txt` / `unknown` / `empty`.
+///     `None` when empty, uncompiled, or resolved only to generic catch-all labels (`txt`,
+///     `unknown`, `empty`, `undefined`, `unsupported`, `directory`, `symlink`) or generic MIME
+///     types.
 #[pyfunction]
 pub(crate) fn magika_buffer_rs(py: Python<'_>, data: &[u8]) -> Option<MagikaPyTuple> {
     py.detach(|| classify_magika_buffer(data).map(MagikaMatch::into_tuple))
 }
 
-/// Inspect a filesystem path via `magika` with `O_NONBLOCK` + `fstat` regular-file safety and
-/// the GIL released, returning `(mime_type, label, extensions, is_text)` (#814).
+/// Inspect a filesystem path via `magika` with `O_NONBLOCK` + `fstat` safety (#814).
+///
+/// Releases the GIL during inference and follows symbolic links (`follow_symlinks=True`).
 ///
 /// Args:
-///     `path`: Target `pathlib.Path` or string filesystem path to inspect.
+///     `path`: Target `os.PathLike` or string filesystem path to inspect.
 ///
 /// Returns:
 ///     `(mime_type, label, extensions, is_text)` tuple when a specific content type matches on a
 ///     regular file, or `None` for non-regular files, missing paths, or generic catch-alls.
+///
+/// Raises:
+///     `TypeError`: If `path` is not a `str` or `os.PathLike` object.
 #[pyfunction]
 pub(crate) fn magika_path_rs(
     py: Python<'_>,
@@ -180,14 +188,18 @@ pub(crate) fn magika_path_rs(
     Ok(py.detach(|| classify_magika_path(&target).map(MagikaMatch::into_tuple)))
 }
 
-/// Inspect an iterable of filesystem paths via `magika` in one batched GIL-released inference
-/// pass, returning `[Option<(mime_type, label, extensions, is_text)>, ...]` (#814).
+/// Inspect an iterable of filesystem paths via `magika` in one batched GIL-released pass (#814).
+///
+/// Follows symbolic links (`follow_symlinks=True`) with `O_NONBLOCK` + `fstat` regular-file safety.
 ///
 /// Args:
-///     `paths`: Iterable of `pathlib.Path` or string filesystem paths to inspect.
+///     `paths`: Iterable of `os.PathLike` or string filesystem paths to inspect.
 ///
 /// Returns:
-///     List of `(mime_type, label, extensions, is_text)` tuples (or `None` per unmatched path).
+///     List of `(mime_type, label, extensions, is_text)` tuples or `None` per unmatched path.
+///
+/// Raises:
+///     `TypeError`: If `paths` is not iterable or contains an invalid path object.
 #[pyfunction]
 pub(crate) fn magika_batch_paths_rs(
     py: Python<'_>,

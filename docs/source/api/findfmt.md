@@ -60,6 +60,7 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: ParserError
 ```
 
 ## 7. Output Formatters (`findfmt.formatters`)
@@ -69,6 +70,7 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: UnsupportedFormatError
 ```
 
 ## 8. Command-Line Interface (`findfmt.cli`)
