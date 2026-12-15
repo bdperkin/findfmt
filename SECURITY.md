@@ -303,11 +303,11 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 
 - **Threat Vector**: Inconsistent open-source development, governance, and security engineering practices.
 - **Mitigation**: The `findfmt` project is enrolled in the OpenSSF Best Practices Program
-  ([Project 15282](https://www.bestpractices.dev/projects/15282)), holding the Passing badge and maintaining
-  Silver-tier governance ([GOVERNANCE.md](https://github.com/bdperkin/findfmt/blob/main/GOVERNANCE.md)), DCO
-  1.1 contribution provenance, threat modeling and assurance documentation, signed/attested releases,
-  automated static and dynamic analysis, 100% Python statement and branch coverage, and 100% Rust line
-  coverage.
+  ([Project 15282](https://www.bestpractices.dev/projects/15282)), holding the **Silver** badge
+  (`CII-Best-Practices: 7/10`) with documented governance
+  ([GOVERNANCE.md](https://github.com/bdperkin/findfmt/blob/main/GOVERNANCE.md)), DCO 1.1 contribution
+  provenance, threat modeling and assurance documentation, signed/attested releases, automated static and
+  dynamic analysis, 100% Python statement and branch coverage, and 100% Rust line coverage.
 
 #### 3.6.3. Continuous Fuzz Testing Architecture & ClusterFuzzLite (FuzzingID)
 
