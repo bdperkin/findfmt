@@ -159,6 +159,7 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: IgnoreSpecType, PathSpecType
 ```
 
 ## 18. Ignore Source Registry (`findfmt.ignore_registry`)
