@@ -53,7 +53,7 @@ _INTERNAL_REEXPORTS = (
     _is_utf8,
 )
 _HELP_BYPASS_FLAGS: frozenset[str] = frozenset(
-    {"--help", "--help-all", "--generate-config"},
+    {"--diagnostics", "--generate-config", "--help", "--help-all", "--known-tags"},
 )
 _PLAIN_VERSION_FLAGS: frozenset[str] = frozenset({"--version", "-v", "-V"})
 _PLAIN_VERSION_DISQUALIFIERS: frozenset[str] = frozenset(
@@ -115,24 +115,28 @@ def display_with_pager(  # noqa: PLR0913 - wide CLI/config signature
         handle_broken_pipe(target_stream)
 
 
-def _load_context_config(args: list[str]) -> tuple[Path | None, dict[str, Any]]:
+def _load_context_config(args: list[str]) -> tuple[Path | None, dict[str, Any], bool]:
     """Resolve configuration defaults for ``FindfmtCommand.make_context``."""
     file_config = importlib.import_module("findfmt.cli.file_config")
     config_path, no_config, _ = file_config.extract_config_args(args)
     if not _has_option(args, _HELP_BYPASS_FLAGS):
-        return file_config.resolve_and_load_config(
+        path, defaults = file_config.resolve_and_load_config(
             explicit_path=config_path,
             no_config=no_config,
         )
+        return path, defaults, False
 
     try:
-        return file_config.resolve_and_load_config(
+        path, defaults = file_config.resolve_and_load_config(
             explicit_path=config_path,
             no_config=no_config,
         )
     except typer.Exit:
+        failed_path = file_config.get_failed_config_path()
         file_config.reset_active_config()
-        return None, {}
+        return failed_path, {}, True
+    else:
+        return path, defaults, False
 
 
 def _merge_wrapper_defaults(
@@ -182,7 +186,7 @@ class FindfmtCommand(typer.core.TyperCommand):
             return super().make_context(info_name, args, parent=parent, **extra)
 
         importlib.import_module("findfmt.i18n").set_locale()
-        path, defaults = _load_context_config(args)
+        path, defaults, config_error = _load_context_config(args)
         file_config = importlib.import_module("findfmt.cli.file_config")
         active_sources = file_config.get_active_config_sources()
         merged_defaults, wrapper_defaults, effective_wrapper_defaults = _merge_wrapper_defaults(
@@ -190,7 +194,11 @@ class FindfmtCommand(typer.core.TyperCommand):
             extra.get("default_map"),
             active_sources,
         )
-        extra["obj"] = {"argv": list(args)}
+        extra["obj"] = {
+            "argv": list(args),
+            "findfmt_config_path": path,
+            "findfmt_config_error": config_error,
+        }
         extra["default_map"] = merged_defaults
         ctx = super().make_context(info_name, args, parent=parent, **extra)
         for key in effective_wrapper_defaults:
@@ -199,6 +207,7 @@ class FindfmtCommand(typer.core.TyperCommand):
                 ctx.set_parameter_source(key, type(source)["DEFAULT"])
 
         ctx.meta["findfmt_config_path"] = path
+        ctx.meta["findfmt_config_error"] = config_error
         ctx.meta["findfmt_config_data"] = file_config.get_active_config_data()
         ctx.meta["findfmt_config_sources"] = active_sources
         ctx.meta["findfmt_wrapper_defaults"] = wrapper_defaults

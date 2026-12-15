@@ -1161,7 +1161,7 @@
   },
   "get_help_all": {
    "kind": "function",
-   "signature": "() -> 'str'"
+   "signature": "(prog_name: 'str' = 'findfmt') -> 'str'"
   },
   "get_version": {
    "kind": "function",
@@ -1793,7 +1793,7 @@
   },
   "get_help_all": {
    "kind": "function",
-   "signature": "() -> 'str'"
+   "signature": "(prog_name: 'str' = 'findfmt') -> 'str'"
   },
   "help_all_callback": {
    "kind": "function",
@@ -1853,7 +1853,7 @@
   },
   "get_help_all": {
    "kind": "function",
-   "signature": "() -> 'str'"
+   "signature": "(prog_name: 'str' = 'findfmt') -> 'str'"
   },
   "get_version": {
    "kind": "function",
