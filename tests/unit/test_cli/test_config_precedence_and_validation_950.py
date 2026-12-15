@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 import json
+import sys
 import tomllib
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override
 
 import pytest
 import typer
@@ -19,6 +26,29 @@ from findfmt.cli.config_schema import validate_and_convert_config
 from findfmt.cli.config_template import generate_sample_config
 from findfmt.cli.main import app
 from findfmt.formatters.base import OutputFormat
+
+
+class _HrefCollector(HTMLParser):
+    """Minimal HTMLParser collecting all <a href=...> targets."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Record href attribute values from anchor tags."""
+        if tag == "a":
+            for name, val in attrs:
+                if name == "href" and val is not None:
+                    self.hrefs.append(val)
+
+
+def _extract_hrefs(html_text: str) -> list[str]:
+    """Return all anchor href attributes parsed from an HTML document."""
+    parser = _HrefCollector()
+    parser.feed(html_text)
+    return parser.hrefs
 
 
 def _extract_show_config_table(stdout: str) -> dict[str, Any]:
@@ -115,7 +145,7 @@ def test_cli_format_overrides_config_html_and_tree_and_rejects_cli_conflicts(
 
     res_html = runner.invoke(app, ["--config", str(cfg), "--format", "html", str(target)])
     assert res_html.exit_code == 0, res_html.stderr
-    assert "https://example.com" in res_html.stdout
+    assert "https://example.com/app.py" in _extract_hrefs(res_html.stdout)
 
     cfg_tree = tmp_path / "tree.toml"
     cfg_tree.write_text("tree = true\n", encoding="utf-8")
@@ -138,7 +168,7 @@ def test_cli_format_overrides_config_html_and_tree_and_rejects_cli_conflicts(
         ["--no-config", "--format", "html", "-H", "https://example.com", str(target)],
     )
     assert res_same.exit_code == 0, res_same.stderr
-    assert "https://example.com" in res_same.stdout
+    assert "https://example.com/app.py" in _extract_hrefs(res_same.stdout)
 
 
 def test_resolve_effective_format_and_validate_conflicts_provenance_branches() -> None:

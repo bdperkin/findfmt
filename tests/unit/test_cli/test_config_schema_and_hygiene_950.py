@@ -218,14 +218,25 @@ def test_sanitized_localized_config_and_validation_diagnostics(
 
     assert "\x1b" not in capsys.readouterr().err
 
-    bad_utf8 = tmp_path / "bad_\x1b[31m.html"
+    bad_utf8 = tmp_path / "bad_intro.html"
     bad_utf8.write_bytes(b"\xff\xfe")
     with pytest.raises(typer.Exit):
         _validate_utf8_file(bad_utf8, "Intro file")
 
     err_utf8 = capsys.readouterr().err
     assert err_utf8.startswith("Error: Cannot read ")
-    assert "\x1b" not in err_utf8
+
+    ansi_probe = tmp_path / "bad_\x1b[31m.html"
+    with (
+        patch.object(Path, "is_file", return_value=True),
+        patch.object(Path, "read_text", side_effect=OSError("\x1b[31mboom")),
+        pytest.raises(typer.Exit),
+    ):
+        _validate_utf8_file(ansi_probe, "Intro file")
+
+    err_ansi = capsys.readouterr().err
+    assert err_ansi.startswith("Error: Cannot read ")
+    assert "\x1b" not in err_ansi
 
     with pytest.raises(typer.Exit):
         _validate_from_file(str(tmp_path / "\x1b[31mmissing_list.txt"))
