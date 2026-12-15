@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 328 Closed Issues | 92 Actionable Open Tasks | 25 Active Umbrella Epics **Last audit:**
+> **Tracking:** 330 Closed Issues | 91 Actionable Open Tasks | 25 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -63,8 +63,8 @@
 > closed `#784`, added `#910`-`#912`, closed `#910`, `#912`, `#911`, epic `#781`, `#796`, `#797`, and epic
 > `#792` in v1.5.3, and released v1.5.3 and closed its milestone; 2026-12-13 closed `#786`, added
 > `#923`-`#926`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789` under
-> `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4, and released v1.5.4 and
-> closed its milestone)
+> `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4, released v1.5.4 and closed
+> its milestone, and closed `#945` and `#865` under `#862` in v1.5.5)
 
 ______________________________________________________________________
 
@@ -1062,6 +1062,10 @@ Note: Ordered chronologically by completion date.
   harnesses for output formatters on hostile filenames (Closed: 2026-12-14)
 - [x] **[#788](https://github.com/bdperkin/findfmt/issues/788)** - [Epic] Adversarial Fuzzing & Property-Based
   Testing Hardening (Rust & Python) (Closed: 2026-12-14)
+- [x] **[#945](https://github.com/bdperkin/findfmt/issues/945)** - style(python): reformat Python codebase and
+  decompose modules exceeding the 350-line operational ceiling (Closed: 2026-12-14)
+- [x] **[#865](https://github.com/bdperkin/findfmt/issues/865)** - sec(scorecard): migrate main classic branch
+  protection to GitHub Repository Rulesets (Branch-Protection) (Closed: 2026-12-14)
 
 ______________________________________________________________________
 
@@ -1090,13 +1094,6 @@ when picking up work.
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
   [#862](https://github.com/bdperkin/findfmt/issues/862).
-
-- [ ] **[#865](https://github.com/bdperkin/findfmt/issues/865)** - sec(scorecard): migrate main classic branch
-  protection to GitHub Repository Rulesets (Branch-Protection) *(Epic:
-  [[Epic] OpenSSF Scorecard Hardening: Signed Releases, Repository Rulesets & Best Practices Silver](https://github.com/bdperkin/findfmt/issues/862)
-  | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** S - **Rationale:** Migrates `main` from classic
-  branch protection to GitHub Repository Rulesets so OpenSSF Scorecard's default `GITHUB_TOKEN` can evaluate
-  `Branch-Protection` without `-1` internal errors.
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
   rendering strategy (implicit terminal vs python-bidi vs none) *(Epic:
@@ -1322,8 +1319,7 @@ when picking up work.
   [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Advances
   `Branch-Protection` from Tier 1 (`3/10`) to Tiers 2-5 (`10/10`) once co-maintainers join to satisfy
-  non-author review gates. Blocked by [#865](https://github.com/bdperkin/findfmt/issues/865),
-  [#870](https://github.com/bdperkin/findfmt/issues/870).
+  non-author review gates. Blocked by [#870](https://github.com/bdperkin/findfmt/issues/870).
 
 - [ ] **[#869](https://github.com/bdperkin/findfmt/issues/869)** - sec(scorecard): achieve 10/10 human code
   review coverage across merged changesets (Code-Review) *(Epic:
@@ -1580,8 +1576,7 @@ natively on GitHub.
   [#799](https://github.com/bdperkin/findfmt/issues/799),
   [#800](https://github.com/bdperkin/findfmt/issues/800)
 - [ ] **[#862](https://github.com/bdperkin/findfmt/issues/862)** - [Epic] OpenSSF Scorecard Hardening: Signed
-  Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 2)* -
-  [#865](https://github.com/bdperkin/findfmt/issues/865),
+  Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 1)* -
   [#866](https://github.com/bdperkin/findfmt/issues/866)
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
   Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 4)* -
@@ -1774,7 +1769,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
+| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 6           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                       | 7           |
