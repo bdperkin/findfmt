@@ -70,7 +70,19 @@ def compile_pattern_spec(
     *,
     ignore_case: bool = False,
 ) -> pathspec.PathSpec[Any] | None:
-    """Compile wildcard/glob patterns into a linear-time PathSpec matcher with alternations."""
+    """Compile wildcard/glob patterns into a linear-time Thompson NFA PathSpec-compatible matcher.
+
+    Args:
+        patterns: Sequence of wildcard/glob pattern strings (supporting ``|`` alternation).
+        ignore_case: Whether matching is case-insensitive.
+
+    Returns:
+        Compiled ``LinearGitignoreSpec`` matcher, or ``None`` for empty inputs or empty
+        alternations (comment-only input still produces an empty matcher).
+
+    Raises:
+        InvalidPatternError: If any pattern fails compilation.
+    """
     if not patterns:
         return None
 

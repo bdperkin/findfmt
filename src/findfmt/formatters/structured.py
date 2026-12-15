@@ -199,7 +199,7 @@ def _get_compact_yaml_dumper() -> type[object]:
 
 
 class YamlFormatter(Formatter):
-    """Block-style YAML document serializer using PyYAML."""
+    """YAML document serializer (block style by default, compact flow style when ``no_indent=True``)."""
 
     def __init__(
         self,

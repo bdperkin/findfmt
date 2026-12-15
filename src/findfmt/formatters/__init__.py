@@ -140,7 +140,7 @@ def get_formatter(
         format_type: Requested output format enum or string name.
         absolute: Whether to emit absolute paths.
         show_tags: Whether to display tags (for text format).
-        delimiter: Optional delimiter string (for text/csv format).
+        delimiter: Optional delimiter string (for text, csv, and tsv formats).
         **kwargs: Extra formatter configuration arguments.
 
     Returns:
@@ -148,6 +148,10 @@ def get_formatter(
 
     Raises:
         UnsupportedFormatError: If format_type is not a recognized output format.
+        UnsupportedBoxStyleError: If table/csv-table box_style or table_style is invalid.
+        UnsupportedTableStyleError: If rst table_style is invalid.
+        FindFmtError: If html base_href or intro_file/outro_file validation fails.
+        TypeError: If intro_file/outro_file is neither a Path nor str.
     """
     fmt_str = normalize_format_name(format_type)
     if delimiter is not None:

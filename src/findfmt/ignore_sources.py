@@ -166,8 +166,9 @@ class IgnoreSource:
         nested: Whether files are discovered in child directories during descent
             (``True`` for gitignore-style nesting, ``False`` for root-only sources).
         loader: Optional custom file loader ``(path) -> IgnoreMatcher | None``.
-            When ``None``, ``dockerignore`` uses the built-in Go ``filepath.Match`` + ``**``
-            loader and other dialects are compiled with ``pathspec``.
+            When ``None``, ``gitignore`` / ``gitwildmatch`` dialects use the built-in linear-time
+            Thompson NFA loader, ``dockerignore`` uses ``DockerignoreMatcher``, and other custom
+            dialects fall back to ``pathspec``.
     """
 
     name: str
@@ -177,7 +178,12 @@ class IgnoreSource:
     loader: IgnoreFileLoader | None = None
 
     def __post_init__(self) -> None:
-        """Validate and normalize source metadata fields."""
+        """Validate and normalize source metadata fields.
+
+        Raises:
+            TypeError: If ``loader`` is neither ``None`` nor callable.
+            ConfigurationError: If ``name``, ``filename``, or ``dialect`` is invalid.
+        """
         if self.loader is not None and not callable(self.loader):
             msg = "IgnoreSource loader must be callable or None"
             raise TypeError(msg)

@@ -1,4 +1,4 @@
-//! Python `TraversalConfig` extraction and live `mimetypes` snapshotting (#582, #588).
+//! Python `TraversalConfig` extraction, bound/pattern validation, and delegation detection (#582, #588).
 
 use std::collections::VecDeque;
 use std::path::PathBuf;

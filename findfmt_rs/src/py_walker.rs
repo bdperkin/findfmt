@@ -43,8 +43,9 @@ enum IterState {
 
 /// Lazy, streaming `Iterator[FileInfo]` backed by the GIL-free Rust directory walker.
 ///
-/// Advances native filesystem traversal in GIL-released batches of `256` entries and
-/// materializes `FileInfo` objects on demand as the caller iterates.
+/// Initializes lazily on the first `next()` call, advances native filesystem traversal in
+/// GIL-released batches of `256` entries, and delegates unsupported configurations (such as
+/// `from_file`, custom classifiers, or custom ignore sources) to the pure-Python walker.
 #[pyclass(module = "findfmt._rust_ext")]
 pub struct RustFileIterator {
     state: IterState,

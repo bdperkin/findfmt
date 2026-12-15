@@ -33,8 +33,10 @@ pub struct HeaderInspection {
     pub opened_meta: Option<Metadata>,
 }
 
-/// Open `path` without blocking on FIFOs/pipes and verify descriptor regular-file metadata.
+/// Open `path` without blocking on FIFOs/pipes (following symlinks) and verify regular-file metadata.
 ///
+/// Follows symbolic links (`follow_symlinks = true`); internal callers that must avoid following
+/// symlinks use `open_regular_nonblocking_opt(path, false)` (`O_NOFOLLOW` on Unix).
 /// Returns `Some((Some(file), meta))` when `path` is a regular file (`is_file()`),
 /// `Some((None, meta))` when `path` exists as a non-regular entry (directory, FIFO, device),
 /// or `None` when opening or stating `path` fails.
@@ -100,9 +102,10 @@ where
 
 /// Read up to `max_bytes` from `path` without blocking on FIFOs, sockets, or devices.
 ///
-/// Opens with `O_NONBLOCK` on Unix and verifies `meta.file_type().is_file()` via
-/// `fstat` on the open descriptor before reading any bytes, preventing TOCTOU
-/// FIFO/named-pipe swap hangs (#363, #583).
+/// Follows symbolic links (`follow_symlinks = true`); opens with `O_NONBLOCK` on Unix and
+/// verifies `meta.file_type().is_file()` via `fstat` on the open descriptor before reading any
+/// bytes, preventing TOCTOU FIFO/named-pipe swap hangs (#363, #583). Internal callers needing
+/// `O_NOFOLLOW` use `read_header_nonblocking_opt(path, max_bytes, false)`.
 #[must_use]
 pub fn read_header_nonblocking(path: &Path, max_bytes: usize) -> Option<HeaderInspection> {
     read_header_with_hook(path, max_bytes, || {})
@@ -146,7 +149,9 @@ pub(crate) fn read_bounded_chunked<R: Read>(reader: &mut R, max_bytes: usize) ->
     Some(out)
 }
 
-/// Internal testable variant allowing a pre-open hook to simulate TOCTOU swaps.
+/// Testable variant of [`read_header_nonblocking`] allowing a pre-open hook to simulate TOCTOU swaps.
+///
+/// Follows symbolic links (`follow_symlinks = true`) just like [`read_header_nonblocking`].
 pub fn read_header_with_hook<F>(
     path: &Path,
     max_bytes: usize,
@@ -260,10 +265,11 @@ fn has_truncated_zstd_skippable_frame(buffer: &[u8]) -> bool {
 
 /// Match leading magic-number bytes via `infer`, returning `(mime_type, extension)` (#811).
 ///
-/// Excludes `infer`'s naive two-byte `#!` -> `text/x-shellscript` (`sh`) rule and `no_std`
-/// 8-byte `OLE2` -> `application/msword` (`doc`) catch-all so non-shell `#!` scripts and
-/// `.xls`/`.ppt`/`.msi` compound documents are never mislabeled and fall through cleanly to
-/// downstream stages (`infer,identify` / `puremagic`).
+/// Excludes `infer`'s naive two-byte `#!` -> `text/x-shellscript` (`sh`) rule, `no_std`
+/// 8-byte `OLE2` -> `application/msword` (`doc`) catch-all, and truncated Zstandard skippable
+/// frames so non-shell `#!` scripts, `.xls`/`.ppt`/`.msi` compound documents, and malformed
+/// frames are never mislabeled or overflow-prone and fall through cleanly to downstream stages
+/// (`infer,identify` / `puremagic`).
 #[must_use]
 pub fn infer_magic_signature(buffer: &[u8]) -> Option<(&'static str, &'static str)> {
     if buffer.starts_with(OLE2_MAGIC) || has_truncated_zstd_skippable_frame(buffer) {

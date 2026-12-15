@@ -26,7 +26,7 @@ pub enum ClassifierKind {
     Infer,
     /// Optional deep seekable container & magic-signature backend via `file-format` (#812).
     FileFormat,
-    /// Optional bounded 3 KB header-tree & parent-MIME backend via `mimetype-detector` (#812).
+    /// Optional bounded `3 KiB` (`3072`-byte) header-tree & parent-MIME backend via `mimetype-detector` (#812).
     MimetypeDetector,
     /// Optional subclass-aware `FreeDesktop` MIME hierarchy backend via `tree_magic_mini` (#813).
     TreeMagic,
@@ -58,7 +58,8 @@ impl ClassifierKind {
     }
 }
 
-/// Return `true` when `chain` requires Python `mimetypes._db` lookup (`identify` or `mimetypes`).
+/// Return `true` when `chain` requires Python `mimetypes._db` lookup (including `identify`,
+/// `mimetypes`, empty chains, or standalone unavailable optional backends falling back to `Identify`).
 #[must_use]
 pub fn chain_uses_python_mimetypes(chain: &[ClassifierKind]) -> bool {
     let tree_magic_active = matches!(tree_magic_status(), TreeMagicStatus::Active(_));
@@ -75,13 +76,13 @@ pub struct RawClassifyInput {
     pub path: PathBuf,
     /// String form of `path` (`str(path)`) for filename and MIME evaluation.
     pub str_path: String,
-    /// Basename of `path` (`path.name`) with `surrogateescape` preserved.
+    /// Lossy UTF-8 basename of `path` (`to_string_lossy()`; invalid bytes become `U+FFFD`).
     pub filename: String,
     /// Whether symbolic links should be dereferenced during metadata and header inspection.
     pub follow_symlinks: bool,
     /// Optional pre-accumulated `--du` directory or file byte size.
     pub accumulated_size: Option<u64>,
-    /// Pre-fetched `RawStat` on platforms where stat metadata comes from OS handle/Python.
+    /// Optional cached stat tuple `(is_symlink, exists, is_file, size_bytes, raw_stat)` reused by `NativeWalker` / Python.
     pub pre_stat: Option<(bool, bool, bool, u64, Option<RawStat>)>,
     /// Optional MIME type resolved from Python's live `mimetypes._db` before releasing the GIL.
     pub pre_guessed_mime: Option<Option<String>>,

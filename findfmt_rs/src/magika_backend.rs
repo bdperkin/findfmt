@@ -37,7 +37,7 @@ pub enum MagikaPathScan {
     NonRegular(Metadata),
     /// Regular file matched a specific Magika content type.
     Matched(MagikaMatch),
-    /// Missing/unreadable path or generic/low-confidence catch-all (`txt`, `unknown`, `empty`).
+    /// Missing/unreadable path or generic catch-all (`txt`, `unknown`, `empty`, `undefined`, `unsupported`, `directory`, `symlink`, or generic MIME).
     Unmatched,
 }
 
@@ -309,12 +309,13 @@ pub(crate) fn scan_magika_paths_batch_opt(paths: &[(&Path, bool)]) -> Vec<Magika
     imp::scan_paths_batch(paths)
 }
 
-/// Scan a single filesystem path via `magika` with `O_NONBLOCK` + `fstat` regular-file reporting.
+/// Scan a single path via `magika` (following symlinks) with `O_NONBLOCK` + `fstat` reporting.
 #[must_use]
 pub fn scan_magika_path(path: &Path) -> MagikaPathScan {
     scan_magika_path_opt(path, true)
 }
 
+/// Scan a single path via `magika` honoring `follow_symlinks` (`O_NOFOLLOW` on Unix when `false`).
 pub(crate) fn scan_magika_path_opt(path: &Path, follow_symlinks: bool) -> MagikaPathScan {
     imp::scan_paths_batch(&[(path, follow_symlinks)])
         .into_iter()
@@ -322,7 +323,7 @@ pub(crate) fn scan_magika_path_opt(path: &Path, follow_symlinks: bool) -> Magika
         .unwrap_or(MagikaPathScan::Unmatched)
 }
 
-/// Classify a single filesystem path via `magika`, returning [`MagikaMatch`] on a specific match.
+/// Classify a single path via `magika` (following symlinks), returning [`MagikaMatch`] on match.
 #[must_use]
 pub fn classify_magika_path(path: &Path) -> Option<MagikaMatch> {
     match scan_magika_path(path) {
@@ -331,7 +332,7 @@ pub fn classify_magika_path(path: &Path) -> Option<MagikaMatch> {
     }
 }
 
-/// Classify a batch of filesystem paths via `magika`, returning optional `(mime, label, exts, is_text)` tuples.
+/// Classify a batch of paths via `magika` (following symlinks), returning optional `(mime, label, exts, is_text)` tuples.
 #[must_use]
 pub fn classify_magika_paths_batch(paths: &[&Path]) -> Vec<Option<MagikaPyTuple>> {
     scan_magika_paths_batch(paths)

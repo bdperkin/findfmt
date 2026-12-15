@@ -108,6 +108,9 @@ class FileInfo:
         inode: Filesystem inode number (st_ino).
         device: Filesystem device number (st_dev).
         accumulated_size: Accumulated directory disk usage in bytes if --du is active.
+        mtime: Last modification timestamp (epoch seconds) if collected, otherwise None.
+        ctime: Last status change timestamp (epoch seconds) if collected, otherwise None.
+        indicator: File classification indicator suffix ('*', '/', '@', '=', '|', '>') if active.
     """
 
     path: Path
@@ -213,8 +216,9 @@ class TraversalConfig:
         show_ctime: Whether to display inode status change date/time.
         time_format: Optional strftime format string for timestamps.
         classify: Whether to append file classification indicators.
-        hide_control_chars: Whether to mask non-printable characters as '?'.
-        literal: Whether to print non-printable characters verbatim.
+        hide_control_chars: Whether to mask control/BiDi characters as '?' (effective when literal=True;
+            default literal=False already strips ANSI escapes and masks control/BiDi characters).
+        literal: Whether to emit filenames without ANSI escape stripping or default control masking.
         quote_name: Whether to enclose filenames in double quotes with backslash escaping.
         base_href: Optional base URL prefix for HTML hyperlinks.
         intro_file: Optional path to HTML fragment file prepended to directory listing.
@@ -295,7 +299,17 @@ class TraversalConfig:
     custom_classifier: CustomClassifier | None = None
 
     def __post_init__(self) -> None:
-        """Validate configuration bounds, conflicting flags, format, sort key, and normalize fields."""
+        """Validate bounds, conflicting flags, format, sort key, and normalize fields.
+
+        Raises:
+            NegativeBoundError: If ``max_depth`` or ``file_limit`` is negative.
+            ConfigurationError: If both ``dirs_first`` and ``files_first`` are set.
+            TypeError: If ``custom_classifier`` is neither ``None`` nor callable.
+            UnsupportedFormatError: If ``output_format`` is unrecognized.
+            InvalidSortCriteriaError: If ``sort_by`` is unrecognized.
+            UnsupportedClassifierError: If ``classifiers`` contains an unknown backend.
+            UnsupportedIgnoreSourceError: If ``ignore_types`` contains an unknown source.
+        """
         validate_non_negative("max_depth", self.max_depth)
         validate_non_negative("file_limit", self.file_limit)
         if self.dirs_first and self.files_first:

@@ -197,6 +197,12 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
 
     Returns:
         Configured TraversalConfig instance.
+
+    Raises:
+        typer.Exit: If CLI option, classifier, or ignore-source validation fails (exit code 2).
+        NegativeBoundError: If ``max_depth`` or ``file_limit`` is negative.
+        ConfigurationError: If conflicting traversal flags are supplied.
+        UnsupportedFormatError: If ``output_format`` is unrecognized.
     """
     resolved_sort = validate_cli_options(
         gitignore_file=gitignore_file,

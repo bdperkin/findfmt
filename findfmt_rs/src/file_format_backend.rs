@@ -141,9 +141,10 @@ pub fn classify_file_format_buffer(buffer: &[u8]) -> Option<(String, String)> {
 
 /// Classify a filesystem path via `file-format` after `O_NONBLOCK` + `fstat` regular-file checks (#812).
 ///
-/// Never blocks on FIFOs, named pipes, sockets, or character devices, and returns `None` when
-/// `classifier-file-format` is disabled, `path` is not a regular file, or detection resolves only
-/// to generic `application/octet-stream`, `text/plain`, or `inode/x-empty`.
+/// Follows symbolic links (`follow_symlinks = true`), never blocks on FIFOs, named pipes, sockets,
+/// or character devices, and returns `None` when `classifier-file-format` is disabled, `path` is
+/// not a regular file, or detection resolves only to generic `application/octet-stream`,
+/// `text/plain`, or `inode/x-empty`.
 #[must_use]
 pub fn classify_file_format_path(path: &Path) -> Option<(String, String)> {
     match imp::scan_path(path) {
@@ -152,13 +153,14 @@ pub fn classify_file_format_path(path: &Path) -> Option<(String, String)> {
     }
 }
 
-/// Scan `path` via `file-format` with `O_NONBLOCK` + `fstat` regular-file metadata reporting.
+/// Scan `path` via `file-format` (following symlinks) with `O_NONBLOCK` + `fstat` metadata reporting.
 #[must_use]
 pub fn scan_file_format_path(path: &Path) -> FileFormatPathScan {
     imp::scan_path(path)
 }
 
-/// Scan `path` via `file-format`, capturing up to `header_limit` leading bytes when unmatched.
+/// Scan `path` via `file-format`, honoring `follow_symlinks` (`O_NOFOLLOW` on Unix when `false`)
+/// and capturing up to `header_limit` leading bytes when unmatched.
 pub(crate) fn scan_file_format_path_with_header(
     path: &Path,
     header_limit: usize,

@@ -92,6 +92,10 @@ def render_svg_to_png(
         width: Desired pixel width.
         height: Desired pixel height (optional, defaults to width).
         converter: Conversion tool to use ('inkscape' or 'magick').
+
+    Raises:
+        ConverterNotFoundError: If no SVG converter is specified or found on ``PATH``.
+        RenderError: If the converter exits with a non-zero status code.
     """
     selected_tool = converter or find_converter()
     h = height if height is not None else width
@@ -126,6 +130,10 @@ def build_favicon_ico(png_layers: list[Path], output_ico: Path) -> None:
     Args:
         png_layers: List of square PNG paths in ascending resolution.
         output_ico: Destination path for favicon.ico.
+
+    Raises:
+        MagickNotFoundError: If ImageMagick (``magick``) is not found on ``PATH``.
+        FaviconAssemblyError: If ImageMagick fails to assemble ``favicon.ico``.
     """
     magick = shutil.which("magick")
     if magick is None:
@@ -154,7 +162,7 @@ def optimize_png(png_path: Path, max_colors: int = 1024) -> None:
 
 
 def sync_file(source: Path, target: Path) -> None:
-    """Copy a generated asset file to a destination directory if modified.
+    """Copy a generated asset file to a destination path, preserving metadata.
 
     Args:
         source: Source file path.

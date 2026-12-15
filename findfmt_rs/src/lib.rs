@@ -82,12 +82,21 @@ fn rust_ext_version() -> &'static str {
 
 /// Discover and classify files via the GIL-released native Rust directory walker (#582).
 ///
+/// Validates configuration lazily on the first `next()` call and delegates `from_file`,
+/// custom classifiers, Python-only classifiers, and custom ignore sources to pure Python.
+///
 /// Args:
 ///     `config`: Immutable traversal, ignore, pattern, tag, depth, and sorting configuration.
 ///     `on_error`: Optional callback invoked with an `OSError` when directory access fails.
 ///
 /// Returns:
 ///     A streaming `RustFileIterator` yielding classified `FileInfo` records.
+///
+/// Raises:
+///     `NegativeBoundError`: On negative `max_depth` or `file_limit` during lazy initialization.
+///     `OverflowBoundError`: On bounds exceeding native integer limits during lazy initialization.
+///     `InvalidPatternError`: On invalid `-P` / `-I` glob patterns during lazy initialization.
+///     `UnsupportedClassifierError`: On unknown or unsupported classifier specifications.
 #[pyfunction]
 #[pyo3(signature = (config, *, on_error=None))]
 fn find_files_rs(
@@ -105,6 +114,12 @@ fn find_files_rs(
 ///
 /// Returns:
 ///     A streaming `RustFileIterator` yielding classified `FileInfo` records.
+///
+/// Raises:
+///     `NegativeBoundError`: On negative `max_depth` or `file_limit` during lazy initialization.
+///     `OverflowBoundError`: On bounds exceeding native integer limits during lazy initialization.
+///     `InvalidPatternError`: On invalid `-P` / `-I` glob patterns during lazy initialization.
+///     `UnsupportedClassifierError`: On unknown or unsupported classifier specifications.
 #[pyfunction]
 #[pyo3(signature = (config, *, on_error=None))]
 fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) -> RustFileIterator {
@@ -126,6 +141,12 @@ fn find_files(config: &Bound<'_, PyAny>, on_error: Option<&Bound<'_, PyAny>>) ->
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
+///
+/// Raises:
+///     `NegativeBoundError`: If `accumulated_size` is negative.
+///     `OverflowBoundError`: If `accumulated_size` exceeds `u64::MAX`.
+///     `UnsupportedClassifierError`: If `classifiers` names an unknown or non-native backend.
+///     `TypeError`: If `accumulated_size` or `classifiers` has an invalid type.
 #[pyfunction]
 #[allow(
     clippy::too_many_arguments,
@@ -182,6 +203,12 @@ fn classify_file_rs<'py>(
 ///
 /// Returns:
 ///     Populated `FileInfo` model with tags, MIME type, shebang, and POSIX metadata.
+///
+/// Raises:
+///     `NegativeBoundError`: If `accumulated_size` is negative.
+///     `OverflowBoundError`: If `accumulated_size` exceeds `u64::MAX`.
+///     `UnsupportedClassifierError`: If `classifiers` names an unknown or non-native backend.
+///     `TypeError`: If `accumulated_size` or `classifiers` has an invalid type.
 #[pyfunction]
 #[allow(
     clippy::too_many_arguments,
@@ -233,13 +260,19 @@ fn classify_file<'py>(
 ///     `include_tags`: Optional iterable of required format or MIME tags.
 ///     `exclude_tags`: Optional iterable of excluded format or MIME tags.
 ///     `all_tags`: When `True`, require every tag in `include_tags` rather than any tag.
-///     `shebang_filter`: Optional substring or glob expression matched against detected shebangs.
+///     `shebang_filter`: Optional case-sensitive substring matched against detected shebangs.
 ///     `classifiers`: Optional classifier backend name or priority chain (`"identify"`, `"infer"`,
 ///         `"file_format"`, `"mimetype_detector"`, `"tree_magic"`, `"magika"`, `"mimetypes"`,
 ///         `"mime_guess"`).
 ///
 /// Returns:
 ///     List of `FileInfo` records that satisfied all active tag and shebang filters.
+///
+/// Raises:
+///     `NegativeBoundError`: If any candidate's `accumulated_size` is negative.
+///     `OverflowBoundError`: If any candidate's `accumulated_size` exceeds `u64::MAX`.
+///     `UnsupportedClassifierError`: If `classifiers` names an unknown or non-native backend.
+///     `TypeError`: If `candidates` or tag iterables have invalid types.
 #[pyfunction]
 #[allow(
     clippy::too_many_arguments,

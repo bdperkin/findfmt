@@ -68,7 +68,8 @@ def register_ignore_source(
 
     Raises:
         TypeError: If ``source`` is not an ``IgnoreSource`` instance.
-        ValueError: If ``source.name`` collides with a built-in source or is already registered.
+        ConfigurationError: If ``source.name`` collides with a built-in source or is already
+            registered without ``replace=True``.
     """
     if not isinstance(source, IgnoreSource):
         msg = "source must be an IgnoreSource instance"

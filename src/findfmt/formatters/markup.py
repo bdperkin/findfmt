@@ -265,7 +265,15 @@ class RstFormatter(Formatter):
         absolute: bool = False,
         table_style: str = "grid",
     ) -> None:
-        """Initialize RstFormatter."""
+        """Initialize RstFormatter.
+
+        Args:
+            absolute: Whether to emit absolute paths.
+            table_style: reStructuredText table border style (``'grid'`` or ``'simple'``).
+
+        Raises:
+            UnsupportedTableStyleError: If ``table_style`` is not ``'grid'`` or ``'simple'``.
+        """
         super().__init__(absolute=absolute)
         norm = table_style.lower().strip()
         if norm not in {"grid", "simple"}:

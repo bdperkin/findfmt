@@ -225,9 +225,10 @@ def format_display_path(  # noqa: PLR0913 - wide CLI/config signature
     Args:
         path_str: Raw path or filename string.
         quote_name: Whether to enclose in double quotes with backslash escaping.
-        hide_control_chars: Whether to mask non-printable and bidirectional control
-            characters as '?'.
-        literal: Whether to output characters verbatim without masking.
+        hide_control_chars: Whether to mask control and BiDi characters as '?' when
+            ``literal=True`` (when ``literal=False``, ANSI escapes are always stripped and
+            control/BiDi characters are always masked regardless of this flag).
+        literal: Whether to skip ANSI escape stripping and default control-character masking.
         indicator: Optional classification indicator character to append.
         hyperlink: Whether to wrap formatted path in an OSC 8 terminal hyperlink.
         uri: Target destination URI for terminal hyperlink.

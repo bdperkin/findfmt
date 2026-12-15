@@ -264,7 +264,7 @@ def resolve_sort_key(value: str | SortKey | None, *, unsorted: bool = False) -> 
         Canonical SortKey enum value.
 
     Raises:
-        ValueError: If input string does not match any recognized criteria.
+        InvalidSortCriteriaError: If input string does not match any recognized criteria.
     """
     if unsorted:
         return SortKey.NONE

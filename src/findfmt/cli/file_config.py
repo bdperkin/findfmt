@@ -166,7 +166,8 @@ def find_config_file(
     1. ``--no-config`` suppresses all configuration files.
     2. Explicit path passed via ``--config``.
     3. ``FINDFMT_CONFIG`` environment variable (empty string suppresses loading).
-    4. Project ``.findfmt.toml`` or ``pyproject.toml`` (with ``[tool.findfmt]``) up to VCS root.
+    4. Project ``.findfmt.toml`` or ``pyproject.toml`` (with ``[tool.findfmt]``) up to VCS root,
+       subject to repository trust-boundary checks.
     5. User config file (``$XDG_CONFIG_HOME`` or ``%APPDATA%``).
     6. Built-in defaults.
 
@@ -178,6 +179,9 @@ def find_config_file(
     Returns:
         Tuple of (resolved_file_path, is_explicit).
         is_explicit is True when path originates from --config or FINDFMT_CONFIG.
+
+    Raises:
+        typer.Exit: If ``explicit_path`` is empty or whitespace-only (exit code 2).
     """
     path, is_explicit, _, _ = _find_config_file_with_data(
         explicit_path=explicit_path,
@@ -198,7 +202,8 @@ def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
         Dictionary of extracted configuration settings.
 
     Raises:
-        typer.Exit: If an explicit file is missing or any file contains invalid syntax.
+        typer.Exit: If an explicit file is missing, exceeds ``MAX_CONFIG_BYTES``, cannot be
+            read/decoded as UTF-8, triggers ``RecursionError``, or contains invalid TOML syntax.
     """
     safe_path = _sanitize_diagnostic_text(str(path))
     if not path.is_file():
@@ -283,6 +288,9 @@ def resolve_and_load_config(
 
     Returns:
         Tuple of (active_config_path, defaults_dict).
+
+    Raises:
+        typer.Exit: If config discovery, TOML/schema validation, or ``FINDFMT_*`` parsing fails.
     """
     _state.failed_path = None
     path, is_explicit, preloaded_raw, is_project_config = _find_config_file_with_data(

@@ -1,4 +1,4 @@
-"""Hatchling custom build hook for findfmt message catalog compilation."""
+"""Hatchling custom build hook for findfmt message catalog compilation and Maturin opt-out."""
 
 from __future__ import annotations
 

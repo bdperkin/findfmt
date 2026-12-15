@@ -230,6 +230,10 @@ def ingest_from_file(
 
     Yields:
         Classified and filtered FileInfo instances.
+
+    Raises:
+        ParserError: If the root path is invalid or the input stream/file is unreadable,
+            non-regular, or exceeds bounded I/O safety limits.
     """
     root = config.root_paths[0] if config.root_paths else Path()
     if "\0" in str(root):

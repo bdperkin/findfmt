@@ -255,7 +255,7 @@ class PagerController:
             term_height: Terminal height override for testing.
             console: Optional pre-configured Rich Console.
             pager_impl: Optional custom Rich Pager instance.
-            env: Optional environment mapping for color resolution.
+            env: Optional environment mapping for color and pager command resolution.
             force_color: Explicit color enable override flag.
         """
         self.pager = pager
