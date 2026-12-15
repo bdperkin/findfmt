@@ -144,7 +144,7 @@ To model realistic disk structures, the benchmark harness supports representativ
   recursion depth limits, call-stack efficiency, and path concatenation overhead.
 - **Real-World Monorepo (`real-world`)**: A realistic monorepo topology featuring multiple sub-projects
   alongside massive ignored directories (`node_modules/`, `.venv/`, `dist/`, `build/`) containing thousands of
-  excluded files, verifying early `.gitignore` directory pruning efficiency in $O(1)$ time.
+  excluded files, verifying early `.gitignore` directory pruning efficiency in `O(1)` time.
 
 ### 4.3. Output Formatters & Classification Modes
 
@@ -152,7 +152,7 @@ The harness benchmarks output formatting throughput, streaming efficiency, and T
 latency via `--format` (`-F`) and `--list-tags`:
 
 - **Streaming Formats (`text`, `jsonl`, `tsv`, `csv`)**: Streams entries lazily directly to the sink without
-  buffering matching inventories into RAM, maintaining bounded $O(1)$ heap overhead.
+  buffering matching inventories into RAM, maintaining bounded `O(1)` heap overhead.
 - **Buffered Formats (`json`, `tree`, `table`)**: Ingests all matching records before building structured
   trees or serialized tabular representations.
 - **Tag & MIME Inspection (`--list-tags`)**: Measures content inspection overhead when resolving MIME
