@@ -105,6 +105,8 @@ def test_broken_config_does_not_block_known_tags_or_diagnostics(
     bad_cfg = repo / ".findfmt.toml"
     bad_cfg.write_text("hidden = [unclosed\n", encoding="utf-8")
     monkeypatch.chdir(repo)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
 
     runner = CliRunner()
@@ -136,6 +138,8 @@ def test_diagnostics_reports_failed_user_config_and_invalid_env_accurately(
     user_cfg.parent.mkdir(parents=True)
     user_cfg.write_text("hidden = [broken\n", encoding="utf-8")
     monkeypatch.chdir(repo)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
 
     runner = CliRunner()
