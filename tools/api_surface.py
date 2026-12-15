@@ -75,7 +75,7 @@ def _qualified_name(cls: type) -> str:
     """
     module = _public_module(cls.__module__)
     name = _PATH_FLAVOURS.get(cls.__qualname__, cls.__qualname__) if module == "pathlib" else cls.__qualname__
-    return name if module == "builtins" else f"{module}.{name}"
+    return name if not module or module == "builtins" else f"{module}.{name}"
 
 
 def _type_name(tp: object) -> str:
@@ -104,8 +104,37 @@ def _alias(obj: object) -> str:
     return _type_name(obj)
 
 
+def _describe_member(cls: type, name: str, value: object) -> str:
+    """Describe a class or protocol member, unwrapping classmethod/staticmethod descriptors."""
+    if isinstance(value, (classmethod, staticmethod)):
+        return _signature(getattr(cls, name))
+
+    return _signature(value) if callable(value) else "attribute"
+
+
+def _describe_exception(cls: type[BaseException]) -> dict[str, Any]:
+    """Describe an exported exception class, pinning its constructor signature when owned."""
+    info: dict[str, Any] = {"kind": "exception", "bases": [b.__name__ for b in cls.__mro__[1:-1]]}
+    owner = next(c for c in cls.__mro__ if "__init__" in vars(c) or "__new__" in vars(c))
+    if _is_own(owner):
+        sig = _signature(cls)
+        if sig:
+            info["signature"] = sig
+
+    return info
+
+
+def _describe_members(cls: type, *, include_dunder: str) -> dict[str, str]:
+    """Describe public members of ``cls`` plus one selected dunder method."""
+    return {
+        name: _describe_member(cls, name, value)
+        for name, value in sorted(vars(cls).items())
+        if not name.startswith("_") or name == include_dunder
+    }
+
+
 def _describe_type(cls: type) -> dict[str, Any]:
-    """Describe an exported enum, exception, or class."""
+    """Describe an exported enum, exception, protocol, or class."""
     if issubclass(cls, enum.Enum):
         return {
             "kind": "enum",
@@ -114,20 +143,30 @@ def _describe_type(cls: type) -> dict[str, Any]:
         }
 
     if issubclass(cls, BaseException):
-        return {"kind": "exception", "bases": [b.__name__ for b in cls.__mro__[1:-1]]}
+        return _describe_exception(cls)
 
-    members = {
-        name: _signature(value) if callable(value) else "attribute"
-        for name, value in sorted(vars(cls).items())
-        if not name.startswith("_") or name == "__init__"
+    if getattr(cls, "_is_protocol", False):
+        return {"kind": "protocol", "members": _describe_members(cls, include_dunder="__call__")}
+
+    return {
+        "kind": "class",
+        "signature": _class_signature(cls),
+        "members": _describe_members(cls, include_dunder="__init__"),
     }
-    return {"kind": "class", "signature": _class_signature(cls), "members": members}
+
+
+def _is_type_alias(obj: object) -> bool:
+    """Return True when ``obj`` is a typing/GenericAlias alias (excluding own Protocol classes)."""
+    if isinstance(obj, type) and getattr(obj, "_is_protocol", False) and _is_own(obj):
+        return False
+
+    return isinstance(obj, types.GenericAlias) or type(obj).__module__ == "typing"
 
 
 def _describe(obj: object) -> dict[str, Any]:
     """Describe one exported object."""
-    if type(obj).__module__ == "typing":
-        # Type aliases (``PathSpecType``, ``Annotated`` CLI option types) are typing objects.
+    if _is_type_alias(obj):
+        # Type aliases (``PathSpecType``, ``MagikaTuple``, ``Annotated`` CLI option types).
         return {"kind": "type alias", "value": _alias(obj)}
 
     if (inspect.isroutine(obj) or isinstance(obj, type)) and not _is_own(obj):

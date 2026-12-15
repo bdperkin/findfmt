@@ -207,3 +207,60 @@ def test_type_expressions_are_built_from_their_parts() -> None:
     assert type_name(type(None)) == "None"
     assert type_name(_T) == "~_T"
     assert _describe(json.dumps) == {"kind": "re-export", "origin": "json.dumps"}
+
+
+class _OwnProtocol(typing.Protocol):
+    """Protocol defined in tests for api_surface protocol introspection."""
+
+    def check(self, *, strict: bool = False) -> int:
+        """Check item."""
+
+    def __call__(self, item: str, /) -> bool:
+        """Evaluate item."""
+
+
+class _OwnCustomError(ValueError):
+    """Exception with custom constructor for api_surface exception signature coverage."""
+
+    def __init__(self, detail: str) -> None:
+        super().__init__(detail)
+
+
+class _OwnDescriptors:
+    """Class exercising classmethod and staticmethod signature unwrapping."""
+
+    @classmethod
+    def from_text(cls, raw: str) -> _OwnDescriptors:
+        _ = raw
+        return cls()
+
+    @staticmethod
+    def normalize(raw: str) -> str:
+        return raw.strip()
+
+
+def test_describe_protocols_descriptors_exceptions_and_generics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Protocols, exceptions, descriptors, private-module types, and GenericAlias pin cleanly (#948)."""
+    monkeypatch.setattr(api_surface, "_is_own", lambda obj: obj.__module__ == __name__)
+    proto = _describe(_OwnProtocol)
+    assert proto == {
+        "kind": "protocol",
+        "members": {
+            "__call__": "(self, item: 'str', /) -> 'bool'",
+            "check": "(self, *, strict: 'bool' = False) -> 'int'",
+        },
+    }
+    exc = _describe(_OwnCustomError)
+    assert exc == {
+        "kind": "exception",
+        "bases": ["ValueError", "Exception", "BaseException"],
+        "signature": "(detail: 'str') -> 'None'",
+    }
+    desc = _describe(_OwnDescriptors)
+    assert desc["members"]["from_text"] == "(raw: 'str') -> '_OwnDescriptors'"
+    assert desc["members"]["normalize"] == "(raw: 'str') -> 'str'"
+    assert _describe(tuple[str, int]) == {"kind": "type alias", "value": "tuple[str, int]"}
+    priv_cls = type("ContextVar", (), {"__module__": "_contextvars", "__qualname__": "ContextVar"})
+    assert api_surface._qualified_name(priv_cls) == "ContextVar"  # noqa: SLF001 - white-box internal unit test

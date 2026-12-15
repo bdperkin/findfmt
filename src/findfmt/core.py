@@ -23,10 +23,11 @@ from findfmt.classifiers.registry import (
     has_python_only_classifiers,
     normalize_classifier_chain,
 )
+from findfmt.exceptions import make_negative_bound_error
 from findfmt.ignore_registry import has_python_only_ignore_sources
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Sequence
     from pathlib import Path
     from types import ModuleType
 
@@ -140,10 +141,14 @@ def classify_file(  # noqa: PLR0913 - public API signature parity
     *,
     entry: os.DirEntry[str] | None = None,
     follow_symlinks: bool = False,
-    classifiers: Sequence[str] | str | None = None,
+    classifiers: Iterable[str] | str | None = None,
     custom_classifier: CustomClassifier | None = None,
 ) -> FileInfo:
     """Classify a file via findfmt._rust_ext when available, falling back to pure Python."""
+    if accumulated_size is not None and accumulated_size < 0:
+        err = make_negative_bound_error("accumulated_size", accumulated_size)
+        raise err
+
     if custom_classifier is not None and not callable(custom_classifier):
         msg = "custom_classifier must be callable or None"
         raise TypeError(msg)

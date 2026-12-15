@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 __all__: list[str] = []
 
 
-def _file_timestamp(f: FileInfo, sort_by: SortKey, *, offline: bool = False) -> float:
+def _file_timestamp(f: FileInfo, sort_by: SortKey | str, *, offline: bool = False) -> float:
     """Return cached or freshly stat'd modification/status-change timestamp for sorting."""
     cached_ts = f.ctime if sort_by == SortKey.CTIME else f.mtime
     if cached_ts is not None:

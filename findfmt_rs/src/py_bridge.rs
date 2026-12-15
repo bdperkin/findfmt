@@ -17,6 +17,7 @@ use crate::py_paths::{
     PyHandles, compute_relative_py, get_handles, pathbuf_to_py_str, py_path_to_pathbuf,
     windows_pathext_upper,
 };
+use crate::py_walker_config::extract_optional_u64;
 use crate::tags::{FilterCriteria, TagRegistry};
 
 pub(crate) struct FileInfoBuildCtx<'a, 'py> {
@@ -33,7 +34,7 @@ pub(crate) struct SingleClassifyArgs<'a, 'py> {
     pub path: &'a Bound<'py, PyAny>,
     pub root_path: Option<&'a Bound<'py, PyAny>>,
     pub prefix: Option<&'a Bound<'py, PyAny>>,
-    pub accumulated_size: Option<u64>,
+    pub accumulated_size: Option<&'a Bound<'py, PyAny>>,
     pub entry: Option<&'a Bound<'py, PyAny>>,
     pub follow_symlinks: bool,
     pub classifiers: Option<&'a Bound<'py, PyAny>>,
@@ -174,6 +175,8 @@ pub(crate) fn classify_single_py<'py>(
     args: &SingleClassifyArgs<'_, 'py>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let handles = get_handles(py)?;
+    let accumulated_size =
+        extract_optional_u64(py, handles, args.accumulated_size, "accumulated_size")?;
     let chain = extract_classifier_chain(py, handles, args.classifiers)?;
     let registry = TagRegistry::global_from_python(py)?;
     let mime_snap = optional_mime_snapshot(py, &chain)?;
@@ -201,7 +204,7 @@ pub(crate) fn classify_single_py<'py>(
         str_path,
         filename,
         follow_symlinks: args.follow_symlinks,
-        accumulated_size: args.accumulated_size,
+        accumulated_size,
         pre_stat,
         pre_guessed_mime: None,
     };
@@ -260,7 +263,8 @@ pub(crate) fn classify_batch_py<'py>(
         let path_obj = tup.get_item(0)?;
         let entry_obj = tup.get_item(1)?;
         let has_entry = !entry_obj.is_none();
-        let accum_opt: Option<u64> = tup.get_item(2)?.extract()?;
+        let accum_obj = tup.get_item(2)?;
+        let accum_opt = extract_optional_u64(py, handles, Some(&accum_obj), "accumulated_size")?;
         let (pb, str_path, filename, is_abs) = py_path_to_pathbuf(py, handles, &path_obj)?;
         #[cfg(not(unix))]
         let pre_stat = Some(fetch_windows_pre_stat(

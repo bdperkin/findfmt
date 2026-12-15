@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from findfmt.exceptions import UnsupportedIgnoreSourceError
+from findfmt.exceptions import ConfigurationError, UnsupportedIgnoreSourceError
 from findfmt.ignore_sources import (
     CFIGNORE_SOURCE,
     DOCKERIGNORE_SOURCE,
@@ -76,11 +76,11 @@ def register_ignore_source(
 
     if source.name in BUILTIN_IGNORE_SOURCES:
         msg = f"Cannot override built-in ignore source: {source.name!r}"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     if source.name in _CUSTOM_IGNORE_SOURCES and not replace:
         msg = f"Ignore source {source.name!r} is already registered; pass replace=True to overwrite"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     _CUSTOM_IGNORE_SOURCES[source.name] = source
     return source.name

@@ -19,9 +19,13 @@ def _sanitize_diagnostic_text(text: str) -> str:
 
 
 __all__ = [
+    "ConfigurationError",
     "FindFmtError",
+    "InvalidPatternError",
     "InvalidSortCriteriaError",
     "MissingClassifierDependencyError",
+    "NegativeBoundError",
+    "OverflowBoundError",
     "ParserError",
     "TraversalError",
     "UnsupportedBoxStyleError",
@@ -41,6 +45,10 @@ class FindFmtError(Exception):
     """
 
 
+class ConfigurationError(FindFmtError, ValueError):
+    """Raised when configuration values, model bounds, or registry inputs are invalid."""
+
+
 class UnsupportedFormatError(FindFmtError, ValueError):
     """Raised when an unsupported output format is requested."""
 
@@ -51,14 +59,16 @@ class UnsupportedFormatError(FindFmtError, ValueError):
             format_type: The invalid format requested.
             valid_formats: Comma-separated list of valid formats.
         """
-        self.format_type = format_type
-        self.valid_formats = valid_formats
+        safe_format = _sanitize_diagnostic_text(format_type)
+        safe_valid = _sanitize_diagnostic_text(valid_formats)
+        self.format_type = safe_format
+        self.valid_formats = safe_valid
         super().__init__(
             _(
                 "Unsupported output format: '{format}'. Expected one of: {valid_formats}",
             ).format(
-                format=format_type,
-                valid_formats=valid_formats,
+                format=safe_format,
+                valid_formats=safe_valid,
             ),
         )
 
@@ -184,12 +194,13 @@ class UnsupportedTableStyleError(FindFmtError, ValueError):
         Args:
             table_style: The invalid table style requested.
         """
-        self.table_style = table_style
+        safe_style = _sanitize_diagnostic_text(table_style)
+        self.table_style = safe_style
         super().__init__(
             _(
                 "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'.",
             ).format(
-                style=table_style,
+                style=safe_style,
             ),
         )
 
@@ -204,14 +215,16 @@ class UnsupportedBoxStyleError(FindFmtError, ValueError):
             table_style: The invalid table style requested.
             valid_styles: Comma-separated list of valid box styles.
         """
-        self.table_style = table_style
-        self.valid_styles = valid_styles
+        safe_style = _sanitize_diagnostic_text(table_style)
+        safe_valid = _sanitize_diagnostic_text(valid_styles)
+        self.table_style = safe_style
+        self.valid_styles = safe_valid
         super().__init__(
             _(
                 "Unsupported table style: '{style}'. Expected one of: {valid_styles}",
             ).format(
-                style=table_style,
-                valid_styles=valid_styles,
+                style=safe_style,
+                valid_styles=safe_valid,
             ),
         )
 
@@ -225,12 +238,13 @@ class InvalidSortCriteriaError(FindFmtError, ValueError):
         Args:
             criteria: The invalid sort criteria value.
         """
-        self.criteria = criteria
+        safe_criteria = _sanitize_diagnostic_text(criteria)
+        self.criteria = safe_criteria
         super().__init__(
             _(
                 "Invalid sort criteria '{criteria}'. "
                 "Choose from: name, version, time, mtime, ctime, size, none.",
-            ).format(criteria=criteria),
+            ).format(criteria=safe_criteria),
         )
 
 
@@ -238,35 +252,39 @@ class TraversalError(FindFmtError):
     """Base exception for directory traversal errors."""
 
 
-class _InvalidPatternError(TraversalError, ValueError):
-    """Internal traversal and value error raised for malformed glob patterns."""
+class NegativeBoundError(TraversalError, ValueError):
+    """Raised when a non-negative traversal or classification bound receives a negative integer."""
 
 
-class _OverflowBoundError(TraversalError, OverflowError):
-    """Internal traversal and overflow error raised when a bound exceeds platform usize."""
+class InvalidPatternError(TraversalError, ValueError):
+    """Raised for malformed glob patterns during traversal."""
+
+
+class OverflowBoundError(TraversalError, OverflowError):
+    """Raised when an integer bound exceeds platform limits."""
 
 
 class ParserError(FindFmtError, ValueError):
     """Base exception for external input parsing and outline ingestion errors."""
 
 
-def make_negative_bound_error(field: str, value: int) -> TraversalError:
-    """Construct a localized TraversalError for a negative traversal bound."""
-    return TraversalError(
+def make_negative_bound_error(field: str, value: int) -> NegativeBoundError:
+    """Construct a localized NegativeBoundError (TraversalError + ValueError) for a negative bound."""
+    return NegativeBoundError(
         _("{field} must be non-negative, got {value}").format(field=field, value=value),
     )
 
 
-def make_overflow_bound_error(field: str) -> OverflowError:
-    """Construct a localized OverflowError when a bound exceeds platform usize."""
-    return _OverflowBoundError(
+def make_overflow_bound_error(field: str) -> OverflowBoundError:
+    """Construct a localized OverflowBoundError (TraversalError + OverflowError) for an overflow."""
+    return OverflowBoundError(
         _("{field} exceeds platform limit").format(field=field),
     )
 
 
-def make_invalid_pattern_error(pattern: str) -> TraversalError:
-    """Construct a localized, sanitized TraversalError/ValueError for an invalid glob pattern."""
+def make_invalid_pattern_error(pattern: str) -> InvalidPatternError:
+    """Construct a localized, sanitized InvalidPatternError for a malformed glob pattern."""
     safe_pattern = _sanitize_diagnostic_text(pattern)
-    return _InvalidPatternError(
+    return InvalidPatternError(
         _("Invalid glob pattern: '{pattern}'").format(pattern=safe_pattern),
     )

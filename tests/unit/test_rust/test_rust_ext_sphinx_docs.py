@@ -149,7 +149,7 @@ def test_rust_autodoc_signature_and_markdown_conversion(
     assert sigs["RustFileIterator"] == ("", None)
     find_sig, find_ret = sigs["find_files_rs"]
     assert "config: findfmt.models.TraversalConfig" in find_sig
-    assert find_ret == "Iterator[findfmt.models.FileInfo]"
+    assert find_ret == "RustFileIterator"
     # Custom .pyi with __init__, *args, and **kwargs
     custom_pyi = tmp_path / "custom.pyi"
     custom_pyi.write_text(
@@ -209,7 +209,7 @@ def test_rust_autodoc_signature_and_markdown_conversion(
         "()",
         None,
     )
-    assert overridden == ("()", "str")
+    assert overridden == ("()", "Literal['rust']")
     passthrough = mod.process_rust_ext_signature(
         None,
         "function",

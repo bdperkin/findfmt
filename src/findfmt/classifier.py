@@ -47,12 +47,13 @@ from findfmt.classifiers.registry import (
     normalize_classifier_chain,
 )
 from findfmt.classifiers.tree_magic_backend import classify_with_tree_magic
+from findfmt.exceptions import make_negative_bound_error
 from findfmt.metadata import extract_metadata
 from findfmt.models import FileInfo
 
 if TYPE_CHECKING:
     import os
-    from collections.abc import Sequence
+    from collections.abc import Iterable
     from pathlib import Path
 
 __all__ = [
@@ -192,6 +193,20 @@ def _run_classifier_chain(
     return ClassificationOutcome(matched=False, tags=frozenset(unmatched_tags))
 
 
+def _validate_classify_inputs(
+    accumulated_size: int | None,
+    custom_classifier: CustomClassifier | None,
+) -> None:
+    """Validate optional ``accumulated_size`` and ``custom_classifier`` arguments."""
+    if accumulated_size is not None and accumulated_size < 0:
+        err = make_negative_bound_error("accumulated_size", accumulated_size)
+        raise err
+
+    if custom_classifier is not None and not callable(custom_classifier):
+        msg = "custom_classifier must be callable or None"
+        raise TypeError(msg)
+
+
 def classify_file(  # noqa: PLR0913 - wide CLI/config signature
     path: Path,
     root_path: Path | None = None,
@@ -200,13 +215,11 @@ def classify_file(  # noqa: PLR0913 - wide CLI/config signature
     *,
     entry: os.DirEntry[str] | None = None,
     follow_symlinks: bool = False,
-    classifiers: Sequence[str] | str | None = None,
+    classifiers: Iterable[str] | str | None = None,
     custom_classifier: CustomClassifier | None = None,
 ) -> FileInfo:
     """Classify a file path via the configured backend priority chain and optional Tier 4 hook."""
-    if custom_classifier is not None and not callable(custom_classifier):
-        msg = "custom_classifier must be callable or None"
-        raise TypeError(msg)
+    _validate_classify_inputs(accumulated_size, custom_classifier)
 
     if classifiers is None or classifiers == DEFAULT_CLASSIFIERS:
         chain = DEFAULT_CLASSIFIERS

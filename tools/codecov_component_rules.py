@@ -39,6 +39,7 @@ _TOP_LEVEL_PY_TO_COMPONENT: dict[str, str] = {
     "__main__.py": "py_cli",
     "_fallback.py": "py_core",
     "_i18n_numbers.py": "py_core",
+    "_models_validation.py": "py_models",
     "_native_hooks.py": "py_core",
     "_panic_replay.py": "py_core",
     "classifier.py": "py_classifier",
