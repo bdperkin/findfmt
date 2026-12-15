@@ -102,7 +102,7 @@ Defined under `[project.scripts]` in `pyproject.toml`:
 
 | Command        | Entry Point                     | Default Behavior                                  |
 | -------------- | ------------------------------- | ------------------------------------------------- |
-| `findfmt`      | `findfmt.cli:app`               | Primary CLI with full flag and format control     |
+| `findfmt`      | `findfmt.cli:main`              | Primary CLI with full flag and format control     |
 | `findfiles`    | `findfmt.cli:main_findfiles`    | Equivalent to `findfmt --hidden`                  |
 | `findfilemime` | `findfmt.cli:main_findfilemime` | Equivalent to `findfmt --hidden --list-tags`      |
 | `findfilefmt`  | `findfmt.cli:main_findfilefmt`  | Equivalent to `findfmt --hidden --tag <TAG>`      |

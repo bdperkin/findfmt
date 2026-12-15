@@ -230,8 +230,11 @@ def _format_option_description(param: _click.Parameter) -> str:
     return description
 
 
-def get_help_all() -> str:
+def get_help_all(prog_name: str = "findfmt") -> str:
     """Compile comprehensive help reference manual from Click command introspection.
+
+    Args:
+        prog_name: Invoked command name to display in the Usage line.
 
     Returns:
         Formatted multi-line manual text string ending in a newline.
@@ -252,7 +255,7 @@ def get_help_all() -> str:
 
     sections = [f"{_(panel)}:\n{''.join(lines)}" for panel, lines in groups.items()]
     header = f"findfmt {get_version()} - {_('Comprehensive CLI Reference')}\n\n"
-    usage = "Usage: findfmt [OPTIONS] [paths]...\n\n"
+    usage = f"Usage: {prog_name} [OPTIONS] [paths]...\n\n"
     return f"{header}{usage}" + "\n".join(sections) + f"\n{_MANUAL_FOOTER}"
 
 
@@ -277,7 +280,8 @@ def help_all_callback(
         display_with_pager = importlib.import_module(
             "findfmt.cli.pager",
         ).display_with_pager
-        display_with_pager(get_help_all(), ctx=ctx)
+        prog_name = (ctx.info_name or "findfmt") if ctx is not None else "findfmt"
+        display_with_pager(get_help_all(prog_name=prog_name), ctx=ctx)
         raise typer.Exit(code=0)
 
 

@@ -102,30 +102,32 @@ class XmlFormatter(_MetadataFormatterBase):
         """Sanitize text for XML compatibility unless literal output is active."""
         return clean_xml_text(val, literal=self.literal)
 
+    def _format_optional_timestamp(self, ts: float | None, *, enabled: bool) -> str | None:
+        """Format an optional timestamp attribute when its display flag is enabled."""
+        return format_timestamp(ts, self.time_format) if enabled and ts is not None else None
+
     def _apply_metadata_attrs(self, file_info: FileInfo, elem: ET.Element) -> None:
-        """Populate optional metadata attributes on target XML element."""
-        mt = format_timestamp(file_info.mtime, self.time_format) if file_info.mtime is not None else None
-        ct = format_timestamp(file_info.ctime, self.time_format) if file_info.ctime is not None else None
+        """Populate enabled optional metadata attributes on target XML element."""
         du = (
             self._format_size_val(file_info.accumulated_size)
-            if file_info.accumulated_size is not None
+            if self.accumulate_size and file_info.accumulated_size is not None
             else None
         )
-        ino = str(file_info.inode) if file_info.inode is not None else None
-        dev = str(file_info.device) if file_info.device is not None else None
-        pairs: tuple[tuple[str, object | None], ...] = (
-            ("permissions", file_info.permissions_str),
-            ("user", file_info.owner_user),
-            ("group", file_info.owner_group),
-            ("inode", ino),
-            ("device", dev),
-            ("mtime", mt),
-            ("ctime", ct),
-            ("accumulated_size", du),
-            ("indicator", file_info.indicator),
+        mt = self._format_optional_timestamp(file_info.mtime, enabled=self.show_mtime)
+        ct = self._format_optional_timestamp(file_info.ctime, enabled=self.show_ctime)
+        pairs: tuple[tuple[str, bool, object | None], ...] = (
+            ("permissions", self.show_permissions, file_info.permissions_str),
+            ("user", self.show_user, file_info.owner_user),
+            ("group", self.show_group, file_info.owner_group),
+            ("inode", self.show_inodes, file_info.inode),
+            ("device", self.show_device, file_info.device),
+            ("mtime", self.show_mtime, mt),
+            ("ctime", self.show_ctime, ct),
+            ("accumulated_size", self.accumulate_size, du),
+            ("indicator", self.classify, file_info.indicator),
         )
-        for attr, val in pairs:
-            if val is not None:
+        for attr, enabled, val in pairs:
+            if enabled and val is not None:
                 elem.set(attr, str(self._clean_val(str(val))))
 
     def _apply_file_info(self, file_info: FileInfo, elem: ET.Element) -> None:

@@ -17,7 +17,7 @@ from findfmt.cli._runner_formatting import (
 )
 from findfmt.cli._tree_magic_diagnostics import emit_optional_backend_warnings
 from findfmt.cli.config import build_traversal_config
-from findfmt.cli.diagnostics import emit_cli_error
+from findfmt.cli.diagnostics import _extract_os_error_reason, emit_cli_error
 from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers
 from findfmt.cli.summary import write_summary
 from findfmt.cli.terminal import PagerController, _StreamingPagerStream
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from findfmt.models import FileInfo, TraversalConfig
 
 __all__ = ["execute_findfmt"]
+_SIGINT_EXIT_CODE = 130
 
 
 def _is_stream_tty(stream: TextIO) -> bool:
@@ -41,6 +42,39 @@ def _is_stream_tty(stream: TextIO) -> bool:
         return bool(stream.isatty())
     except (AttributeError, ValueError):
         return False
+
+
+def _format_output_os_error(err: OSError) -> str:
+    """Format a localized reason string for a stream-delivery OSError."""
+    reason = _extract_os_error_reason(err)
+    filename = err.filename
+    if filename is not None and str(filename) != "":
+        return f"{filename}: {reason}"
+
+    return reason
+
+
+def _stream_via_pager(
+    formatter: Formatter,
+    files: Iterable[FileInfo],
+    pager_ctrl: PagerController,
+    *,
+    preserve_raw: bool,
+) -> None:
+    """Stream formatted output through ``_StreamingPagerStream`` with SIGINT flush support."""
+    buf = _StreamingPagerStream(pager_ctrl, preserve_raw=preserve_raw)
+    try:
+        formatter.stream(files, buf)
+        buf.finish()
+    except KeyboardInterrupt:
+        buf.close(flush_unpaged=True)
+        raise
+    except SystemExit as exc:
+        buf.close(flush_unpaged=(exc.code == _SIGINT_EXIT_CODE))
+        raise
+    except BaseException:
+        buf.close()
+        raise
 
 
 def _deliver_output(  # noqa: PLR0913 - wide CLI/config signature
@@ -70,20 +104,14 @@ def _deliver_output(  # noqa: PLR0913 - wide CLI/config signature
         is_tty = _is_stream_tty(target_stream)
         allow_auto_page = not null_delimited or pager is True
         if (custom_controller or (is_tty and pager is not False)) and allow_auto_page:
-            buf = _StreamingPagerStream(pager_ctrl, preserve_raw=preserve_raw)
-            try:
-                formatter.stream(files, buf)
-                buf.finish()
-            except KeyboardInterrupt:
-                buf.close(flush_unpaged=True)
-                raise
-            except BaseException:
-                buf.close()
-                raise
+            _stream_via_pager(formatter, files, pager_ctrl, preserve_raw=preserve_raw)
         else:
             formatter.stream(files, target_stream)
     except BrokenPipeError:
         handle_broken_pipe(target_stream)
+    except OSError as err:
+        emit_cli_error(_format_output_os_error(err))
+        raise typer.Exit(code=1) from err
     except (FindFmtError, OverflowError) as err:
         emit_cli_error(err)
         raise typer.Exit(code=2) from err
@@ -253,19 +281,6 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     if not offline:
         emit_optional_backend_warnings(config.classifiers)
 
-    sink = prepare_output_sink(
-        sys.stdout,
-        output,
-        stream,
-        cp437=cp437,
-        table_style=table_style,
-    )
-    target_stream = sink.stream
-    pager_ctrl = pager_controller or PagerController(
-        pager=pager,
-        stream=target_stream,
-        force_color=color,
-    )
     render_opts = FormatterRenderOptions(
         effective_format=effective_format,
         no_indent=no_indent,
@@ -278,6 +293,18 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         intro=intro,
         outro=outro,
         no_links=no_links,
+    )
+    sink = prepare_output_sink(
+        sys.stdout,
+        output,
+        stream,
+        opts=render_opts,
+    )
+    target_stream = sink.stream
+    pager_ctrl = pager_controller or PagerController(
+        pager=pager,
+        stream=target_stream,
+        force_color=color,
     )
     formatter = prepare_formatter(
         config,

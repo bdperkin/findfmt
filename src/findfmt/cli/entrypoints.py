@@ -61,9 +61,12 @@ def _invoke_with_defaults(
             sys.stdout.write(f"findfmt {get_version()}\n")
             sys.stdout.flush()
         except BrokenPipeError:
-            importlib.import_module("findfmt.cli.signals").handle_broken_pipe(
-                sys.stdout,
-            )
+            signals_mod = importlib.import_module("findfmt.cli.signals")
+            typer_mod = importlib.import_module("typer")
+            try:
+                signals_mod.handle_broken_pipe(sys.stdout)
+            except typer_mod.Exit as exc:
+                return int(exc.exit_code)
 
         return 0
 

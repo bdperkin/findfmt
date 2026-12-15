@@ -53,6 +53,7 @@ class _ActiveConfigState:
         self.path: Path | None = None
         self.data: dict[str, object] = {}
         self.sources: dict[str, str] = {}
+        self.failed_path: Path | None = None
 
 
 _state = _ActiveConfigState()
@@ -85,11 +86,17 @@ def get_active_config_sources() -> dict[str, str]:
     return dict(_state.sources)
 
 
+def get_failed_config_path() -> Path | None:
+    """Return the path of the configuration layer that last failed to load, if any."""
+    return _state.failed_path
+
+
 def reset_active_config() -> None:
     """Reset active configuration state back to uninitialized defaults."""
     _state.path = None
     _state.data = {}
     _state.sources = {}
+    _state.failed_path = None
 
 
 def _get_standard_user_config_path() -> Path:
@@ -250,10 +257,17 @@ def _load_validated_layer(
     is_untrusted_project: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Load and validate a single TOML configuration file layer."""
-    raw = (
-        preloaded_raw if preloaded_raw is not None else load_toml_config(layer_path, is_explicit=is_explicit)
-    )
-    converted = validate_and_convert_config(raw, layer_path) if raw else {}
+    try:
+        raw = (
+            preloaded_raw
+            if preloaded_raw is not None
+            else load_toml_config(layer_path, is_explicit=is_explicit)
+        )
+        converted = validate_and_convert_config(raw, layer_path) if raw else {}
+    except typer.Exit:
+        _state.failed_path = layer_path
+        raise
+
     if is_untrusted_project and converted:
         return filter_untrusted_project_config(raw, converted, layer_path)
 
@@ -276,6 +290,7 @@ def resolve_and_load_config(
     Returns:
         Tuple of (active_config_path, defaults_dict).
     """
+    _state.failed_path = None
     path, is_explicit, preloaded_raw, is_project_config = _find_config_file_with_data(
         explicit_path=explicit_path,
         no_config=no_config,

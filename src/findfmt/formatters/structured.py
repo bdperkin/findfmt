@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
 import json
 import re
@@ -21,7 +22,9 @@ from findfmt.formatters.base import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable
+
+    import yaml
 
     from findfmt.models import FileInfo
 
@@ -173,6 +176,28 @@ class JsonlFormatter(Formatter):
         stream.flush()
 
 
+_YAML_LINEBREAK_CHARS: tuple[str, ...] = ("\n", "\r", "\x85", "\u2028", "\u2029")
+
+
+@functools.lru_cache(maxsize=1)
+def _get_compact_yaml_dumper() -> type[object]:
+    """Build a SafeDumper subclass that double-quotes multiline scalars onto one line."""
+    yaml_mod = importlib.import_module("yaml")
+
+    class _CompactFlowDumper(yaml_mod.SafeDumper):
+        """Flow-style YAML SafeDumper keeping multiline strings single-line."""
+
+    def _represent_str(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
+        """Double-quote multiline scalars so compact YAML stays single-line."""
+        if any(ch in value for ch in _YAML_LINEBREAK_CHARS):
+            return dumper.represent_scalar("tag:yaml.org,2002:str", value, style='"')
+
+        return dumper.represent_scalar("tag:yaml.org,2002:str", value)
+
+    _CompactFlowDumper.add_representer(str, _represent_str)
+    return _CompactFlowDumper
+
+
 class YamlFormatter(Formatter):
     """Block-style YAML document serializer using PyYAML."""
 
@@ -194,6 +219,38 @@ class YamlFormatter(Formatter):
         self.indent = 0 if no_indent else indent
         self.no_indent = no_indent
 
+    def _dump_flow_record(self, file_info: FileInfo) -> str:
+        """Serialize a single record as compact single-line flow-style YAML."""
+        yaml_mod = importlib.import_module("yaml")
+        dumped = str(
+            yaml_mod.dump(
+                file_info.to_dict(absolute=self.absolute),
+                Dumper=_get_compact_yaml_dumper(),
+                sort_keys=False,
+                allow_unicode=True,
+                default_flow_style=True,
+                width=sys.maxsize,
+            ),
+        )
+        return escape_surrogates(dumped).rstrip("\n")
+
+    def _dump_block_records(
+        self,
+        safe_dump: Callable[..., object],
+        records: list[dict[str, object]],
+    ) -> str:
+        """Serialize records as indented block-style YAML with escaped surrogates."""
+        dumped = str(
+            safe_dump(
+                records,
+                sort_keys=False,
+                indent=self.indent,
+                allow_unicode=True,
+                default_flow_style=False,
+            ),
+        )
+        return escape_surrogates(dumped)
+
     @override
     def format(self, files: Iterable[FileInfo]) -> str:
         """Format FileInfo objects into a clean YAML document string.
@@ -204,39 +261,37 @@ class YamlFormatter(Formatter):
         Returns:
             YAML document string ending with a newline.
         """
-        yaml_mod = importlib.import_module("yaml")
+        if self.no_indent:
+            items = [self._dump_flow_record(f) for f in files]
+            return "[]\n" if not items else f"[{', '.join(items)}]\n"
+
+        safe_dump = importlib.import_module("yaml").safe_dump
         records = [f.to_dict(absolute=self.absolute) for f in files]
-        return str(
-            yaml_mod.safe_dump(
-                records,
-                sort_keys=False,
-                indent=self.indent,
-                allow_unicode=True,
-                default_flow_style=False,
-            ),
-        )
+        return self._dump_block_records(safe_dump, records)
 
     @override
     def stream(self, files: Iterable[FileInfo], stream: TextIO) -> None:
-        """Stream FileInfo records as block-style YAML entries with bounded memory."""
+        """Stream FileInfo records as YAML entries with bounded memory."""
         _configure_stream_surrogateescape(stream)
-        yaml_mod = importlib.import_module("yaml")
+        safe_dump = importlib.import_module("yaml").safe_dump
         wrote_any = False
         for file_info in files:
-            wrote_any = True
-            chunk = str(
-                yaml_mod.safe_dump(
+            if self.no_indent:
+                _write_text_safe(stream, ", " if wrote_any else "[")
+                _write_text_safe(stream, self._dump_flow_record(file_info))
+            else:
+                chunk = self._dump_block_records(
+                    safe_dump,
                     [file_info.to_dict(absolute=self.absolute)],
-                    sort_keys=False,
-                    indent=self.indent,
-                    allow_unicode=True,
-                    default_flow_style=False,
-                ),
-            )
-            _write_text_safe(stream, chunk)
+                )
+                _write_text_safe(stream, chunk)
+
+            wrote_any = True
 
         if not wrote_any:
             _write_text_safe(stream, "[]\n")
+        elif self.no_indent:
+            _write_text_safe(stream, "]\n")
 
         stream.flush()
 

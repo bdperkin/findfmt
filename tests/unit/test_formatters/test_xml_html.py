@@ -86,7 +86,12 @@ def test_xml_formatter_empty() -> None:
 
 def test_xml_formatter_hierarchy(sample_files: list[FileInfo]) -> None:
     """Verify XmlFormatter builds nested directories, files, tags, and MIME elements."""
-    fmt = XmlFormatter(absolute=False)
+    fmt = XmlFormatter(
+        absolute=False,
+        show_permissions=True,
+        show_user=True,
+        show_group=True,
+    )
     out = fmt.format(sample_files)
     parsed = ET.fromstring(out)
     assert parsed.tag == "tree"
@@ -165,16 +170,17 @@ def test_xml_formatter_directory_file_info() -> None:
         owner_group="root",
         indicator="/",
     )
-    fmt = XmlFormatter()
+    fmt = XmlFormatter(show_permissions=True, show_user=True, show_group=True, classify=True)
     out = fmt.format([dir_info])
     parsed = ET.fromstring(out)
     root_dir = parsed.find("directory")
     assert root_dir is not None
     pkg_dir = root_dir.find("directory")
     assert pkg_dir is not None
-    assert pkg_dir.attrib["name"] == "pkg"
+    assert pkg_dir.attrib["name"] == "pkg/"
     assert pkg_dir.attrib["permissions"] == "drwxr-xr-x"
     assert pkg_dir.attrib["user"] == "root"
+    assert pkg_dir.attrib["group"] == "root"
     assert pkg_dir.attrib["indicator"] == "/"
 
 
@@ -187,7 +193,7 @@ def test_xml_formatter_epoch_timestamps() -> None:
         mtime=0.0,
         ctime=0.0,
     )
-    fmt = XmlFormatter()
+    fmt = XmlFormatter(show_mtime=True, show_ctime=True)
     parsed = ET.fromstring(fmt.format([file_info]))
     file_elem = parsed.find(".//file")
     assert file_elem is not None

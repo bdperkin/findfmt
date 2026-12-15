@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 332 Closed Issues | 94 Actionable Open Tasks | 25 Active Umbrella Epics **Last audit:**
+> **Tracking:** 333 Closed Issues | 93 Actionable Open Tasks | 25 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -65,8 +65,8 @@
 > `#923`-`#926`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789` under
 > `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4, released v1.5.4 and closed
 > its milestone, closed `#945` and `#865` under `#862` in v1.5.5, and closed `#802` spawning `#948`-`#950`
-> under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0; 2026-12-15 closed `#948` under `#801` in
-> v1.5.5)
+> under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0; 2026-12-15 closed `#948` and `#949` under
+> `#801` in v1.5.5)
 
 ______________________________________________________________________
 
@@ -1072,6 +1072,8 @@ Note: Ordered chronologically by completion date.
   public Python API, CLI flag, config schema, and exit-code contract review (Closed: 2026-12-14)
 - [x] **[#948](https://github.com/bdperkin/findfmt/issues/948)** - refactor(api): harden TraversalConfig
   validation, FindFmtError hierarchy, PyO3 stubs, and api_surface.py (Closed: 2026-12-15)
+- [x] **[#949](https://github.com/bdperkin/findfmt/issues/949)** - refactor(cli): fix entry-point
+  SIGPIPE/SIGINT handling, output OSError containment, and YAML/XML/CP437 schema bugs (Closed: 2026-12-15)
 
 ______________________________________________________________________
 
@@ -1099,7 +1101,6 @@ when picking up work.
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
   [#862](https://github.com/bdperkin/findfmt/issues/862),
-  [#949](https://github.com/bdperkin/findfmt/issues/949),
   [#950](https://github.com/bdperkin/findfmt/issues/950).
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
@@ -1116,14 +1117,6 @@ when picking up work.
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
-- [ ] **[#949](https://github.com/bdperkin/findfmt/issues/949)** - refactor(cli): fix entry-point
-  SIGPIPE/SIGINT handling, output OSError containment, and YAML/XML/CP437 schema bugs *(Epic:
-  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.5)* - **Value:** High | **Effort:** M - **Rationale:** Spawned from `#802`
-  (`C-08`-`C-13`); fixes uncaught `typer.Exit(0)` on `--version` broken pipe, output `OSError` containment,
-  `SIGINT` flush, wrapper `--help-all` / `--diagnostics`, `YamlFormatter` surrogates, CP437/pager corruption,
-  and `XmlFormatter` `show_*` flag gating.
-
 - [ ] **[#950](https://github.com/bdperkin/findfmt/issues/950)** - refactor(config): add boolean --no-\*
   overrides, fix format precedence, FINDFMT\_\* list globs, and config validation *(Epic:
   [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
@@ -1137,8 +1130,7 @@ when picking up work.
   [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
   | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
   localization milestones by ensuring every user-facing CLI/diagnostic string is safely wrapped, pluralized,
-  and extracted first. Blocked by [#949](https://github.com/bdperkin/findfmt/issues/949),
-  [#950](https://github.com/bdperkin/findfmt/issues/950).
+  and extracted first. Blocked by [#950](https://github.com/bdperkin/findfmt/issues/950).
 
 ### 2.2. Medium Priority / Core Deliverables
 
@@ -1147,8 +1139,7 @@ when picking up work.
   [[Epic] Comprehensive External & Internal Documentation Synchronization (Pre-v1.6)](https://github.com/bdperkin/findfmt/issues/798)
   | Milestone: v1.5.5)* - **Value:** Medium | **Effort:** M - **Rationale:** Eliminates external guide and CLI
   reference drift right before Sphinx documentation and CLI catalogs enter v1.6.x multilingual translation.
-  Blocked by [#949](https://github.com/bdperkin/findfmt/issues/949),
-  [#950](https://github.com/bdperkin/findfmt/issues/950).
+  Blocked by [#950](https://github.com/bdperkin/findfmt/issues/950).
 
 - [ ] **[#800](https://github.com/bdperkin/findfmt/issues/800)** - docs(api): audit and align Python
   docstrings, findfmt_rs rustdoc comments, and \_rust_ext.pyi type stubs *(Epic:
@@ -1610,11 +1601,10 @@ natively on GitHub.
   Releases, Repository Rulesets & Best Practices Silver *(Milestone: v1.5.5 | Open sub-issues: 1)* -
   [#866](https://github.com/bdperkin/findfmt/issues/866)
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
-  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 5)* -
+  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 4)* -
   [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
   [#805](https://github.com/bdperkin/findfmt/issues/805),
-  [#949](https://github.com/bdperkin/findfmt/issues/949),
   [#950](https://github.com/bdperkin/findfmt/issues/950)
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
   RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
@@ -1793,7 +1783,7 @@ Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and
 addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
 pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
-`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (0), `v1.5.5` (7), and `v1.5.6` (4) so every release stays within 4-8
+`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (0), `v1.5.5` (6), and `v1.5.6` (4) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
 their final child issues.
 
@@ -1803,7 +1793,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                              | Open Issues |
 | --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 7           |
+| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 6           |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                       | 7           |

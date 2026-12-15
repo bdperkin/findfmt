@@ -154,18 +154,39 @@ def build_formatter_kwargs(
     return kwargs
 
 
+_CP437_TEXT_FORMATS: frozenset[OutputFormat] = frozenset(
+    {
+        OutputFormat.TEXT,
+        OutputFormat.TABLE,
+        OutputFormat.TREE,
+        OutputFormat.CSV_TABLE,
+    },
+)
+_MACHINE_READABLE_FORMATS: frozenset[OutputFormat] = frozenset(
+    {
+        OutputFormat.JSON,
+        OutputFormat.JSONL,
+        OutputFormat.NDJSON,
+        OutputFormat.YAML,
+        OutputFormat.CSV,
+        OutputFormat.TSV,
+        OutputFormat.XML,
+        OutputFormat.IPYNB,
+    },
+)
+
+
 def prepare_output_sink(
     stdout_stream: TextIO,
     output: Path | None,
     stream: TextIO | None,
     *,
-    cp437: bool,
-    table_style: str | None,
+    opts: FormatterRenderOptions,
 ) -> OutputSink:
-    """Configure stdout encoding, open the output sink, and apply CP437 when requested."""
+    """Configure stdout encoding, open the output sink, and apply CP437 for text/visual formats."""
     reconfigure_surrogateescape(stdout_stream)
     sink = open_output_sink(output, stream)
-    if cp437 or table_style == "cp437":
+    if (opts.cp437 or opts.table_style == "cp437") and opts.effective_format in _CP437_TEXT_FORMATS:
         _reconfigure_cp437(sink.stream)
 
     return sink
@@ -265,7 +286,11 @@ def run_delivery_stage(  # noqa: PLR0913 - wide CLI/config signature
                 pager=pager,
                 custom_controller=custom_controller,
                 null_delimited=config.null_delimited,
-                preserve_raw=config.literal or config.null_delimited,
+                preserve_raw=(
+                    config.literal
+                    or config.null_delimited
+                    or config.output_format in _MACHINE_READABLE_FORMATS
+                ),
             )
             sink.commit()
         finally:
