@@ -300,21 +300,21 @@ The canonical v1.0.0 baselines were recorded on an x86_64 Linux environment (CPy
 | **findfmt Repository**            | 233           | 1,933                 | 0.1575 s     | 1,480.3 f/s          | 9.24 ms           | 0.13 MB        |
 
 *Note: In the Real-World Monorepo benchmark, 5,000+ files located in `node_modules/` and `.venv/` were pruned
-in $O(1)$ time at the directory root level, completing in 0.37 seconds.*
+in `O(1)` time at the directory root level, completing in 0.37 seconds.*
 
 ### 6.2. Output Formatter & Classification Performance (Medium Tier, 7,901 Files)
 
 | Formatter / Mode    | Category   | Duration (s) | Throughput (files/s) | TTFR Latency (ms) | Peak Heap (MB) | Memory Scaling |
 | :------------------ | :--------- | :----------- | :------------------- | :---------------- | :------------- | :------------- |
-| **Raw Traversal**   | Engine     | 2.5437 s     | 3,106.1 f/s          | 24.75 ms          | 2.89 MB        | $O(1)$ Bounded |
-| **Text (`text`)**   | Streaming  | 2.6332 s     | 3,000.6 f/s          | 11.07 ms          | 0.72 MB        | $O(1)$ Bounded |
-| **JSONL (`jsonl`)** | Streaming  | 3.1472 s     | 2,510.4 f/s          | 10.43 ms          | 0.72 MB        | $O(1)$ Bounded |
-| **TSV (`tsv`)**     | Streaming  | 2.5570 s     | 3,089.9 f/s          | 0.02 ms           | 0.72 MB        | $O(1)$ Bounded |
-| **CSV (`csv`)**     | Streaming  | 2.5785 s     | 3,064.2 f/s          | 0.04 ms           | 0.84 MB        | $O(1)$ Bounded |
-| **JSON (`json`)**   | Buffered   | 2.9981 s     | 2,635.3 f/s          | 2,997.77 ms       | 15.25 MB       | $O(N)$ Linear  |
-| **Tree (`tree`)**   | Buffered   | 16.3280 s    | 483.9 f/s            | 16,265.90 ms      | 36.30 MB       | $O(N)$ Linear  |
-| **Table (`table`)** | Buffered   | 57.7142 s    | 136.9 f/s            | 57,581.79 ms      | 64.80 MB       | $O(N)$ Linear  |
-| **Text + Tags**     | Classified | 3.5339 s     | 2,235.8 f/s          | 14.60 ms          | 0.72 MB        | $O(1)$ Bounded |
+| **Raw Traversal**   | Engine     | 2.5437 s     | 3,106.1 f/s          | 24.75 ms          | 2.89 MB        | `O(1)` Bounded |
+| **Text (`text`)**   | Streaming  | 2.6332 s     | 3,000.6 f/s          | 11.07 ms          | 0.72 MB        | `O(1)` Bounded |
+| **JSONL (`jsonl`)** | Streaming  | 3.1472 s     | 2,510.4 f/s          | 10.43 ms          | 0.72 MB        | `O(1)` Bounded |
+| **TSV (`tsv`)**     | Streaming  | 2.5570 s     | 3,089.9 f/s          | 0.02 ms           | 0.72 MB        | `O(1)` Bounded |
+| **CSV (`csv`)**     | Streaming  | 2.5785 s     | 3,064.2 f/s          | 0.04 ms           | 0.84 MB        | `O(1)` Bounded |
+| **JSON (`json`)**   | Buffered   | 2.9981 s     | 2,635.3 f/s          | 2,997.77 ms       | 15.25 MB       | `O(N)` Linear  |
+| **Tree (`tree`)**   | Buffered   | 16.3280 s    | 483.9 f/s            | 16,265.90 ms      | 36.30 MB       | `O(N)` Linear  |
+| **Table (`table`)** | Buffered   | 57.7142 s    | 136.9 f/s            | 57,581.79 ms      | 64.80 MB       | `O(N)` Linear  |
+| **Text + Tags**     | Classified | 3.5339 s     | 2,235.8 f/s          | 14.60 ms          | 0.72 MB        | `O(1)` Bounded |
 
 ### 6.3. Native Rust vs. Pure-Python Backend Comparison (v1.4.1)
 
@@ -376,7 +376,7 @@ The benchmarking harness and automated test suite ensure continuous regression p
 
 1. Canonical v1.0.0 baselines are committed and versioned at `tests/fixtures/v1_baseline.json`.
 2. Automated integration tests in `tests/integration/test_performance_baselines.py` continuously assert that:
-   - Streaming formatters (`text`, `jsonl`, `tsv`, `csv`) maintain bounded $O(1)$ heap memory.
+   - Streaming formatters (`text`, `jsonl`, `tsv`, `csv`) maintain bounded `O(1)` heap memory.
    - Early `.gitignore` pruning bounds traversal time and memory when skipping massive directory trees.
    - Continuous multi-run traversals exhibit zero unbounded memory leaks.
 3. Pull requests can execute regression checks via:

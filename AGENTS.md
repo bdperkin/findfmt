@@ -15,43 +15,55 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
 
 ### 1.1. Core Module Layout
 
-- `src/findfmt/__init__.py` & `src/findfmt/__main__.py`: Package root exporting the public Python API
-  (`FileInfo`, `TraversalConfig`, `find_files`, `classify_file`, `get_formatter`, `is_rust_extension_loaded`,
-  `is_rust_backend_active`, `get_active_backend`) and `python -m findfmt` execution entry point.
+- `src/findfmt/__init__.py` & `src/findfmt/__main__.py`: Package root exporting the public Python API (for
+  example, `FileInfo`, `TraversalConfig`, `find_files`, `classify_file`, `get_formatter`,
+  `ConfigurationError`, `FindFmtError`, classifier and ignore-source registries, and backend status helpers
+  `is_rust_extension_loaded`, `is_rust_backend_active`, `get_active_backend`; `InvalidPatternError`,
+  `NegativeBoundError`, and `OverflowBoundError` are exported from `src/findfmt/exceptions.py`) and
+  `python -m findfmt` execution entry point.
 - `findfmt_rs/`, `rust-toolchain.toml`, & `src/findfmt/_rust_ext.pyi`: Rust 2024 edition (`>=1.93`) PyO3 crate
   (`abi3-py311`, `cdylib` + `rlib`) compiled to `findfmt._rust_ext` via `hatch-maturin-build`, paired with
   strict PEP 484 type stubs, `proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets
   (`findfmt_rs/fuzz/`), formatting and complexity configurations (`rustfmt.toml`, `clippy.toml`), and Cargo
   license and supply chain configuration files (`deny.toml`, `about.toml`, `osv-scanner.toml`).
-- `src/findfmt/core.py`, `src/findfmt/_native_hooks.py`, & `src/findfmt/_fallback.py`: Unified runtime
-  dispatch gateway, native classifier hook lifetime management, and pure-Python fallback module. Honors
-  `FINDFMT_NO_EXTENSIONS=1` and routes `ImportError` or `pyo3_runtime.PanicException` cleanly to the
-  pure-Python traversal and classification engines.
+- `src/findfmt/core.py`, `src/findfmt/_native_hooks.py`, `src/findfmt/_panic_replay.py`, &
+  `src/findfmt/_fallback.py`: Unified runtime dispatch gateway, native classifier hook lifetime management,
+  panic-fallback replay helpers, and pure-Python fallback module. Honors `FINDFMT_NO_EXTENSIONS=1` and routes
+  `ImportError` or `pyo3_runtime.PanicException` cleanly to the pure-Python traversal and classification
+  engines.
 - `src/findfmt/cli/`: Command-line interface powered by `Typer` and `Rich`:
   - `main.py`: Primary `Typer` application (`app`) and CLI invocation entry point.
-  - `options.py`, `_options_meta.py`, `_options_output.py`: CLI option declarations (`--hidden`, `--tag`,
-    `--list-tags`, `--format`, etc.).
-  - `runner.py`, `_runner_formatting.py`: Execution pipeline coordinating traversal, classification,
-    formatting, and paging.
-  - `config.py`, `config_schema.py`, `_config_converters.py`, `config_template.py`,
-    `_config_reference_sections.py`, `file_config.py`, `env_config.py`: Layered configuration resolution,
-    schema validation, and reference template generation (`pyproject.toml`, `.findfmt.toml`, XDG user
-    configuration, `FINDFMT_*` environment variables, and CLI overrides).
+  - `options.py`, `_options_meta.py`, `_options_output.py`, `_options_traversal.py`: CLI option declarations
+    (`--hidden`, `--tag`, `--list-tags`, `--format`, boolean negation pairs, etc.).
+  - `runner.py`, `_runner_formatting.py`, `_format_provenance.py`: Execution pipeline coordinating traversal,
+    format-precedence provenance, classification, formatting, and paging.
+  - `config.py`, `_validation.py`, `config_schema.py`, `_config_converters.py`, `_config_paths.py`,
+    `_config_trust.py`, `config_template.py`, `_config_reference_sections.py`, `file_config.py`,
+    `env_config.py`: Layered configuration resolution, project trust boundaries, schema validation, and
+    reference template generation (`pyproject.toml`, `.findfmt.toml`, XDG user configuration, `FINDFMT_*`
+    environment variables, and CLI overrides).
   - `help.py`, `_help_text.py`: Categorized `--help`, `--help-all`, and man-page help rendering.
   - `output_sink.py`, `pager.py`, `_pager_helpers.py`, `_pager_stream.py`, `signals.py`: Atomic `--output`
     file writing, TTY auto-paging, and POSIX signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean
     teardown).
   - `entrypoints.py`, `_entrypoints_argv.py`: Specialized CLI wrapper commands (`findfiles`, `findfilefmt`,
     `findfilemime`, `findfmt0`, `findshebang`, `findsummary`).
-  - `diagnostics.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`: Structured error diagnostics,
-    optional backend availability/fallback warnings, summary frequency tables, and terminal sanitization.
+  - `diagnostics.py`, `_diagnostics_runtime.py`, `_tree_magic_diagnostics.py`, `summary.py`, `terminal.py`:
+    Structured error diagnostics, runtime environment inspection, optional backend availability/fallback
+    warnings, summary frequency tables, and terminal sanitization.
 - `src/findfmt/traversal/`: Directory walking and filtering engine:
-  - `engine.py`, `_walk_loop.py`: Core traversal loop yielding matched `FileInfo` records.
-  - `ignore.py`: Hierarchical `.gitignore`, `.git/info/exclude`, and global ignore evaluation via `pathspec`.
-  - `patterns.py`, `filters.py`, `tags.py`: Glob pattern matching (`-P`, `-I`), tag/shebang filters, and
+  - `engine.py`, `_walk_loop.py`, `_batch_dispatch.py`: Core traversal loop and batch classification dispatch
+    yielding matched `FileInfo` records.
+  - `ignore.py`, `_ignore_loader.py`, `_bounded_read.py`, `_git_dir.py`, `_dockerignore.py`, `_npm_files.py`,
+    `_gitignore_nfa.py`, `_gitignore_nfa_eval.py`, `_gitignore_nfa_segments.py`: Hierarchical `.gitignore`,
+    `.git/info/exclude`, global ignore, `.dockerignore`, and `package.json` `files` evaluation via linear-time
+    Thompson NFAs (with `pathspec` retained for custom dialects).
+  - `patterns.py`, `_glob_nfa.py`, `_glob_nfa_sparse.py`, `_glob_rules.py`, `filters.py`, `tags.py`,
+    `_pruning.py`, `_descendants.py`: Linear-time glob pattern matching (`-P`, `-I`), tag/shebang filters, and
     directory pruning (`--prune`).
-  - `boundaries.py`, `devices.py`, `symlinks.py`, `sorting.py`: Depth limits (`-L`), `--filelimit`,
-    single-filesystem confinement (`-x`), symlink loop detection (`-l`), and deterministic sorting.
+  - `boundaries.py`, `devices.py`, `symlinks.py`, `sorting.py`: Depth limits (`-L`), `--filelimit` /
+    `--file-limit`, single-filesystem confinement (`-x`), symlink loop detection (`-l`), and deterministic
+    sorting.
 - `src/findfmt/classifier.py` & `src/findfmt/classifiers/`: File content inspection, extension/filename
   lookup, magic-byte sniffing, shebang interpreter extraction, `identify`, `mime_guess`, `infer`,
   `mimetype_detector` (`mimetype-detector`), `file_format` (`file-format`), `tree_magic` (`tree_magic_mini`),
@@ -59,17 +71,21 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   custom classifier registration (`protocol.py`, `registry.py`, `identify_backend.py`, `infer_backend.py`,
   `magic_rust_backends.py`, `magika_backend.py`, `tree_magic_backend.py`, `mimetypes_backend.py`,
   `filetype_backend.py`, `puremagic_backend.py`, `_puremagic_scan.py`, `_inspection.py`).
-- `src/findfmt/formatters/`: Pluggable output serializers (`_factory.py`, `_factory_kwargs.py`, `base.py`,
-  `text.py`, `delimited.py`, `structured.py`, `tree.py`, `visual.py`, `markup.py`, `html_formatter.py`,
-  `xml_formatter.py`, `badges.py`, `glyphs.py`) supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`,
-  `ipynb`, `csv`, `csv-table`, `tsv`, `markdown`, `rst`, `xml`, and `html`.
-- `src/findfmt/parsers/`: `--from-file` and `stdin` path-list parsers (`engine.py`, `_sorting.py`,
-  `flat_parser.py`, `tab_parser.py`, `symlink_parser.py`) supporting `--offline` virtual classification,
-  NUL-delimited input, and root-boundary confinement (`--allow-outside-root`).
-- `src/findfmt/models.py`, `ignore_sources.py`, `ignore_registry.py`, `metadata.py`, `sizes.py`,
-  `exceptions.py`, `i18n.py`, `_i18n_numbers.py`, `utils/`: Core data models, pluggable `IgnoreSource`
-  contract and registry, POSIX metadata formatting, IEC/SI size formatting, domain exceptions, and GNU
-  `gettext` internationalization (`src/findfmt/locale/`).
+- `src/findfmt/formatters/`: Pluggable output serializers (`_factory.py`, `_factory_kwargs.py`,
+  `_hierarchy.py`, `base.py`, `text.py`, `delimited.py`, `_delimited_helpers.py`, `_csv_table_helpers.py`,
+  `structured.py`, `_ipynb_helpers.py`, `tree.py`, `_tree_helpers.py`, `visual.py`, `markup.py`,
+  `html_formatter.py`, `_html_template.py`, `xml_formatter.py`, `_xml_sanitize.py`, `badges.py`, `glyphs.py`)
+  supporting `text`, `table`, `tree`, `json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`, `tsv`, `markdown`,
+  `rst`, `xml`, and `html`.
+- `src/findfmt/parsers/`: `--from-file` and `stdin` path-list parsers (`engine.py`, `_bounded_io.py`,
+  `_input_reader.py`, `_online_batch.py`, `_sorting.py`, `flat_parser.py`, `tab_parser.py`,
+  `symlink_parser.py`) supporting `--offline` virtual classification, NUL-delimited input, and root-boundary
+  confinement (`--allow-outside-root`).
+- `src/findfmt/models.py`, `_models_validation.py`, `ignore_sources.py`, `ignore_registry.py`, `metadata.py`,
+  `sizes.py`, `exceptions.py`, `i18n.py`, `_i18n_numbers.py`, `utils/` (`hyperlinks.py`, `strings.py`,
+  `_safe_which.py`, `_strings_internal.py`, `_time_format.py`): Core data models and validation, pluggable
+  `IgnoreSource` contract and registry, POSIX metadata formatting, IEC/SI size formatting, domain exceptions,
+  and GNU `gettext` internationalization (`src/findfmt/locale/`).
 - `tools/`: Maintainer and CI automation scripts (`verify_quality.py`, `quality_cli.py`, `quality_steps.py`,
   `quality_steps_groups.py`, `quality_targets.py`, `quality_parity.py`, `dep_matrix.py`, `rust_coverage.py`,
   `rust_coverage_lcov.py`, `check_public_identity.py`, `line_linter.py`, `line_linter_config.py`,
@@ -79,11 +95,11 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   `i18n_benchmark.py`, `i18n_benchmark_models.py`, `hatch_build.py`, `container_install_wheel.sh`,
   `build_localized_docs.sh`, `vale_commit_msg.sh`, `smoke_wheel.py`, `smoke_wheel_archive.py`,
   `release_notes.py`, `verify_release_version.py`, `verify_release_repo.py`, `sync_cli_docs.py`,
-  `sync_codecov_components.py`, `codecov_component_rules.py`, `codecov_yaml_updater.py`, `sync_labels.py`,
-  `sync_pre_commit_deps.py`, `sync_pre_commit_rewriters.py`, `generate_assets.py`, `benchmark.py`,
-  `benchmark_cli.py`, `benchmark_backends.py`, `benchmark_scenarios.py`, `benchmark_models.py`,
-  `benchmark_render.py`, `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub Actions workflow helpers
-  under `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`,
+  `sync_cli_docs_checks.py`, `sync_codecov_components.py`, `codecov_component_rules.py`,
+  `codecov_yaml_updater.py`, `sync_labels.py`, `sync_pre_commit_deps.py`, `sync_pre_commit_rewriters.py`,
+  `generate_assets.py`, `benchmark.py`, `benchmark_cli.py`, `benchmark_backends.py`, `benchmark_scenarios.py`,
+  `benchmark_models.py`, `benchmark_render.py`, `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub
+  Actions workflow helpers under `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`,
   `workflows/auto_retry_classify.py`, `workflows/auto_retry_quota.py`, `workflows/validate_pr_title.py`,
   `workflows/docs_preview.py`, `workflows/welcome_contributor.py`, `workflows/celebrate_merge.py`,
   `workflows/verify_cyclonedx_sbom.py`, `workflows/verify_wheel_contents.py`,
@@ -204,16 +220,18 @@ uv run python -m tools.i18n compile
   `src/findfmt/cli/diagnostics.py` rather than unhandled tracebacks, honoring the formal exit-code contract
   (`0` success, `1` runtime error or `--exit-status` no-match, `2` usage/configuration error, `130` `SIGINT`).
 - **Zero Unjustified Suppressions:** `tools/suppression_auditor.py` runs in strict mode. Never add blanket or
-  unapproved `# noqa`, `# type: ignore`, or `# pragma: no cover` comments; resolve root causes directly in
-  code and types.
+  unapproved `# noqa`, `# type: ignore`, `# ty: ignore[...]`, or `# pragma: no cover` comments; resolve root
+  causes directly in code and types.
 - **Internationalization & Prose:** Wrap user-facing CLI strings in `_()` or `ngettext()` from `findfmt.i18n`,
   keep `.po`/`.pot` location comments relative (`tools/i18n.py`), and ensure Markdown files pass `mdformat`,
   `pymarkdown`, `codespell`, and `vale`.
 
 ## 4. Refactoring & File Decomposition Policy
 
-- **Hard Ceiling vs. Target:** While the hard system limit is 500 lines per file (`tools/line_linter.py`),
-  treat **350 lines** as your operational ceiling.
+- **350-Line Ceiling:** `tests/unit/test_configs/test_package_invariants.py` hard-enforces a **350-line**
+  maximum on every `.py`, `.pyi`, and `.rs` file under `src/findfmt/`, `findfmt_rs/{src,tests,fuzz}/`,
+  `tools/`, and `tests/` (while `tools/line_linter.py` enforces 500 lines for Python/Rust and 600 lines for
+  Markdown/YAML).
 - **No Obfuscation:** If a file grows too large, **do not** resort to one-liners, nested inline helper
   functions, or dense compression to stay under the limit.
 - **Mandatory File Splitting:** Proactively create new files (for example, splitting utilities out of

@@ -93,8 +93,8 @@ ______________________________________________________________________
     (`3.1. Tag Filtering`, `3.2. Traversal Controls`, `3.3. Output Controls`,
     `3.4. Information & Diagnostics`), and `8. Examples`.
   - **API Reference (`api/findfmt.md`):** Expands `Package Modules` into module sections
-    (`1. Core Data Models (findfmt.models)`, `2. File Classifier (findfmt.classifier)`, etc.) and individual
-    class and function anchors (`FileInfo`, `TraversalConfig`, `classify_file()`).
+    (`1. Core Data Models (findfmt.models)`, `2. File Classifier (findfmt.classifier & findfmt.classifiers)`,
+    etc.) and individual class and function anchors (`FileInfo`, `TraversalConfig`, `classify_file()`).
 
 ### 3.2. Accessibility & Mobile Responsiveness (`navigation.html` & `custom.css`)
 

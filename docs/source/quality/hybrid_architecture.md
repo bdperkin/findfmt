@@ -95,13 +95,13 @@ entries from overlapping search roots.
 
 Binary wheels bundle compiled code from `findfmt_rs` and its transitive Cargo dependencies. Every crate in
 `findfmt_rs/Cargo.lock` is audited by `cargo-deny` (`findfmt_rs/deny.toml`, with `all-features = true`) to
-permit only OSI-approved permissive licenses (`MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`,
-`Unicode-3.0`, `Zlib`), and full third-party attribution notices are generated into `THIRD_PARTY_LICENSES.md`
-via `cargo-about` and packaged under `.dist-info/licenses/`. For example, the optional `classifier-tree-magic`
-Cargo feature (`#813`) depends strictly on the `MIT`-licensed `tree_magic_mini` engine with
-`default-features = false` and never enables `tree_magic_mini/with-gpl-data` (`tree_magic_db`,
-`GPL-2.0-or-later`), loading host `FreeDesktop` `shared-mime-info` files at runtime instead so all official
-`findfmt` artifacts remain 100% `MIT`-compliant.
+permit only OSI-approved permissive licenses (`MIT`, `Apache-2.0`, `Apache-2.0 WITH LLVM-exception`,
+`BSD-2-Clause`, `BSD-3-Clause`, `Unicode-3.0`, `Zlib`), and full third-party attribution notices are generated
+into `THIRD_PARTY_LICENSES.md` via `cargo-about` and packaged under `.dist-info/licenses/`. For example, the
+optional `classifier-tree-magic` Cargo feature (`#813`) depends strictly on the `MIT`-licensed
+`tree_magic_mini` engine with `default-features = false` and never enables `tree_magic_mini/with-gpl-data`
+(`tree_magic_db`, `GPL-2.0-or-later`), loading host `FreeDesktop` `shared-mime-info` files at runtime instead
+so all official `findfmt` artifacts remain 100% `MIT`-compliant.
 
 ______________________________________________________________________
 
@@ -112,7 +112,7 @@ Install `uv` alongside a stable Rust `>=1.93` toolchain via [`rustup`](https://r
 ```bash
 # Install Rust stable toolchain and static analysis components
 rustup toolchain install stable
-rustup component add rustfmt clippy
+rustup component add rustfmt clippy llvm-tools-preview
 
 # Sync Python dependency groups and compile the editable findfmt._rust_ext module
 uv sync --all-groups
@@ -150,20 +150,20 @@ Milestone `v1.4.1` delivers the complete native execution pipeline in `findfmt_r
   resumable `--prune` discovery, `--du` disk-usage accumulation, and deterministic natural version sorting.
 - **File Classification (`classify_file_rs` / `classify_file` / `classify_batch_rs`)**: Supports configurable
   classifier priority chains (`identify`, `mime_guess`, `infer`, `mimetype_detector`, `file_format`,
-  `tree_magic`, `mimetypes`, `mime_guess,infer,identify`, `mimetype_detector,file_format,identify`,
-  `tree_magic,infer,identify`, `infer,identify`). In `identify` mode, opens regular files in `O_NONBLOCK` mode
-  with `fstat` regular-file verification to prevent hangs on swapped `FIFO` pipes, extracts `#!` shebang
-  tokens (including `env -S` and multiline `nix-shell -i` headers), sniffs text vs. binary magic bytes, and
-  resolves `identify` format and `MIME` tags without holding the `GIL`. In `mime_guess` mode
-  (`--classifier mime_guess` / `mime-guess`), resolves trailing extensions directly against the compile-time
-  `mime_guess` table inside `GIL`-released Rust with zero file-content `I/O` and zero `FFI` calls to Python's
-  `mimetypes._db`, falling back cleanly to Python stdlib `mimetypes` when `findfmt._rust_ext` is unavailable
-  or disabled via `FINDFMT_NO_EXTENSIONS=1`. In native built-in `infer` chains (`--classifier infer`,
-  `infer,identify`, or `mime_guess,infer,identify`), matches leading magic-byte signatures across a single
-  bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released Rust with zero `C` dependencies
-  and zero `FFI` calls to `mimetypes._db` (reusing that single cached header read when falling through to
-  `identify`, and falling back to optional `filetype` or `identify` / pass-through when
-  `FINDFMT_NO_EXTENSIONS=1` is set). In native `mimetype_detector` (`--classifier mimetype_detector` /
+  `tree_magic`, `magika`, `mimetypes`, `mime_guess,infer,identify`, `mimetype_detector,file_format,identify`,
+  `tree_magic,infer,identify`, `mime_guess,infer,magika,identify`, `infer,identify`). In `identify` mode,
+  opens regular files in `O_NONBLOCK` mode with `fstat` regular-file verification to prevent hangs on swapped
+  `FIFO` pipes, extracts `#!` shebang tokens (including `env -S` and multiline `nix-shell -i` headers), sniffs
+  text vs. binary magic bytes, and resolves `identify` format and `MIME` tags without holding the `GIL`. In
+  `mime_guess` mode (`--classifier mime_guess` / `mime-guess`), resolves trailing extensions directly against
+  the compile-time `mime_guess` table inside `GIL`-released Rust with zero file-content `I/O` and zero `FFI`
+  calls to Python's `mimetypes._db`, falling back cleanly to Python stdlib `mimetypes` when
+  `findfmt._rust_ext` is unavailable or disabled via `FINDFMT_NO_EXTENSIONS=1`. In native built-in `infer`
+  chains (`--classifier infer`, `infer,identify`, or `mime_guess,infer,identify`), matches leading magic-byte
+  signatures across a single bounded `8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released Rust
+  with zero `C` dependencies and zero `FFI` calls to `mimetypes._db` (reusing that single cached header read
+  when falling through to `identify`, and falling back to optional `filetype` or `identify` / pass-through
+  when `FINDFMT_NO_EXTENSIONS=1` is set). In native `mimetype_detector` (`--classifier mimetype_detector` /
   `mimetype-detector`, default Cargo feature `classifier-mimetype-detector`) and `file_format`
   (`--classifier file_format` / `file-format`, default Cargo feature `classifier-file-format`) modes (`#812`),
   pairs `3072`-byte bounded ~570-format `MIME`-tree inspection (`mimetype_detector_buffer_rs`) with

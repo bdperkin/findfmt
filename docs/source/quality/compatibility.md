@@ -57,7 +57,7 @@ A critical factor in determining the minimum supported runtime is the upstream d
 
 1. **`@dataclass(slots=True)` (PEP 557 / PEP 654)**:
 
-   - `src/findfmt/models.py` defines core data structures (`FileInfo`, `TraversalStats`) using
+   - `src/findfmt/models.py` defines core data structures (`FileInfo`, `TraversalConfig`) using
      `@dataclass(frozen=True, slots=True)` for high performance and reduced memory footprint.
    - The `slots` argument was introduced in Python 3.10. On Python 3.9 and earlier, invoking
      `@dataclass(slots=True)` raises `TypeError: dataclass() got an unexpected keyword argument 'slots'`.
@@ -120,9 +120,10 @@ Python 3.15 is the maximum supported version and a certified tier-1 runtime:
   minimum (3.11) and maximum (3.15) versions.
 - **CI Test Matrix**: Runs as a gating `python-version: '3.15'` job on `ubuntu-latest`, `macos-latest`, and
   `windows-latest`, and uploads coverage like the other supported versions.
-- **Local Testing**: Verified under Fedora 44 with `CPython 3.15.0`: all 904 unit and integration tests pass
-  with 100.00% statement and branch coverage, including with `DeprecationWarning` treated as an error. The
-  full quality gate (`tools/verify_quality.py`) and the strict Sphinx build also pass.
+- **Local Testing**: Initial v1.1 certification verified under Fedora 44 with `CPython 3.15.0` (all 904 unit
+  and integration tests at the time passed with 100.00% statement and branch coverage, including with
+  `DeprecationWarning` treated as an error), and the expanded suite continues to pass 100.00% coverage, the
+  full quality gate (`tools/verify_quality.py`), and the strict Sphinx build.
 - **Trove Classifier**: Officially published on PyPI as `Programming Language :: Python :: 3.15`, and
   `pyproject-fmt --max-supported-python` is set to `3.15`.
 

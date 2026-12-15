@@ -268,8 +268,11 @@ findfmt --tree
 # Display directory tree with accumulated disk usage per folder
 findfmt --tree --du -h
 
-# Customize border style
-findfmt --tree --table-style rounded
+# Use CP437 box-drawing graphics for tree branches (or --ansi-lines for VT100)
+findfmt --tree --cp437
+
+# Customize table border style (table, csv-table, and rst formats)
+findfmt -f table --table-style rounded
 ```
 
 ## 8. Multi-Format Serialization Suite

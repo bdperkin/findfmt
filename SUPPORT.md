@@ -54,7 +54,7 @@ Please **do not** report security vulnerabilities via public GitHub issues. Inst
 
 - Submit a private report via
   [GitHub Security Advisories](https://github.com/bdperkin/findfmt/security/advisories/new).
-- For additional disclosure details, email contacts, and encryption guidance, refer to our
+- For additional disclosure details, email contacts, and response timelines, refer to our
   [Security Policy](SECURITY.md).
 
 ## 5. Triage Expectations & SLA

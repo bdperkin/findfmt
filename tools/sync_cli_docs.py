@@ -8,30 +8,46 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 import tomllib
 from pathlib import Path
 
 from typer.main import get_command
 
-from findfmt import _FALLBACK_VERSION
 from findfmt.cli import app, config_schema
 from findfmt.cli.help import get_help_all
 
+try:
+    from tools.sync_cli_docs_checks import (
+        CODE_SPAN_PATTERN,
+        DEPRECATED_ROOT_SHIMS,
+        FINDFMT_INVOCATION_PATTERN,
+        FLAG_PATTERN,
+        REPO_PATH_PATTERN,
+        check_cli_ref_unknown_flags,
+        check_documented_output_formats,
+        check_module_paths_and_tools_inventory,
+        check_referenced_repo_paths,
+        check_security_supported_version_sync,
+        strip_after_posix_terminator,
+    )
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from tools.sync_cli_docs_checks import (
+        CODE_SPAN_PATTERN,
+        DEPRECATED_ROOT_SHIMS,
+        FINDFMT_INVOCATION_PATTERN,
+        FLAG_PATTERN,
+        REPO_PATH_PATTERN,
+        check_cli_ref_unknown_flags,
+        check_documented_output_formats,
+        check_module_paths_and_tools_inventory,
+        check_referenced_repo_paths,
+        check_security_supported_version_sync,
+        strip_after_posix_terminator,
+    )
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
-FLAG_PATTERN = re.compile(r"(?<![\w/-])--?[A-Za-z0-9][\w-]*")
-CODE_SPAN_PATTERN = re.compile(r"`([^`\n]+)`")
-FINDFMT_INVOCATION_PATTERN = re.compile(r"\bfindfmt\s+([^\n`|;&>#]+)")
-REPO_PATH_PATTERN = re.compile(r"^(?:src/findfmt|tools|tests)(?:/[\w.*-]+)+/?$")
-DEPRECATED_ROOT_SHIMS = frozenset(
-    {
-        "src/findfmt/diagnostics.py",
-        "src/findfmt/entrypoints.py",
-        "src/findfmt/summary.py",
-        "src/findfmt/terminal.py",
-    },
-)
 TOP_LEVEL_CLI_DOCS = (
     "ACCESSIBILITY.md",
     "AGENTS.md",
@@ -40,6 +56,8 @@ TOP_LEVEL_CLI_DOCS = (
     "SECURITY.md",
     "SUPPORT.md",
 )
+MIN_CONFIG_TABLE_CELLS = 5
+_REEXPORTS = (DEPRECATED_ROOT_SHIMS, REPO_PATH_PATTERN, check_referenced_repo_paths)
 
 
 def get_registered_cli_options() -> dict[str, set[str]]:
@@ -61,9 +79,6 @@ def get_canonical_config_keys() -> set[str]:
 def get_all_accepted_config_keys() -> set[str]:
     """Return all primary and alias configuration keys accepted by ``config_schema``."""
     return set(config_schema.ACCEPTED_CONFIG_KEYS)
-
-
-MIN_CONFIG_TABLE_CELLS = 5
 
 
 def extract_documented_config_table(repo: Path = REPO_ROOT) -> dict[str, str]:
@@ -114,20 +129,27 @@ def _check_cli_options_parity(repo: Path, options: dict[str, set[str]]) -> list[
         "README.md (## 4. CLI Options)": readme_table,
         "docs/source/cli/index.md": cli_ref_text,
     }
-    registered_flags = set().union(*options.values()) | {"--"}
+    all_option_flags = set().union(*options.values())
+    registered_flags = all_option_flags | {"--"}
     errors: list[str] = []
     for doc_name, content in documents.items():
         mentioned = set(FLAG_PATTERN.findall(content))
-        missing = sorted(name for name, flags in options.items() if not flags & mentioned)
-        if missing:
-            errors.append(f"{doc_name}: missing registered CLI options {missing}")
+        if doc_name in ("--help-all", "docs/source/cli/index.md"):
+            missing_flags = sorted(all_option_flags - mentioned)
+            if missing_flags:
+                errors.append(f"{doc_name}: missing registered CLI flags/aliases {missing_flags}")
+        else:
+            missing = sorted(name for name, flags in options.items() if not flags & mentioned)
+            if missing:
+                errors.append(f"{doc_name}: missing registered CLI options {missing}")
 
     for doc_name in ("--help-all", "README.md (## 4. CLI Options)"):
-        lines = [line.split(" -- ", 1)[0] for line in documents[doc_name].splitlines()]
+        lines = [strip_after_posix_terminator(line) for line in documents[doc_name].splitlines()]
         unknown = sorted(set(FLAG_PATTERN.findall("\n".join(lines))) - registered_flags)
         if unknown:
             errors.append(f"{doc_name}: names unregistered flags {unknown}")
 
+    errors.extend(check_cli_ref_unknown_flags(cli_ref_text, registered_flags))
     errors.extend(
         _check_wrapper_scripts_parity(repo, help_all_text, readme_text, cli_ref_text),
     )
@@ -161,6 +183,7 @@ def _check_config_docs_parity(repo: Path, options: dict[str, set[str]]) -> list[
                 f"docs/source/guides/configuration.md ({key}): unknown CLI flags {unknown_flags}",
             )
 
+    errors.extend(check_documented_output_formats(repo))
     return errors
 
 
@@ -176,7 +199,7 @@ def _check_top_level_markdown_flags(
         text = path.read_text(encoding="utf-8")
         # 1. Check flags in `findfmt ...` command invocations.
         for match in FINDFMT_INVOCATION_PATTERN.finditer(text):
-            head = match.group(1).split(" -- ", 1)[0]
+            head = strip_after_posix_terminator(match.group(1))
             unknown = sorted(set(FLAG_PATTERN.findall(head)) - registered_flags)
             if unknown:
                 errors.append(
@@ -189,83 +212,13 @@ def _check_top_level_markdown_flags(
                 if stripped.startswith("-") and not stripped.startswith(
                     ("-rw", "->", "-s,"),
                 ):
-                    head = stripped.split(" -- ", 1)[0]
+                    head = strip_after_posix_terminator(stripped)
                     flags = FLAG_PATTERN.findall(head)
                     unknown = sorted(set(flags) - registered_flags)
                     if unknown:
                         errors.append(
                             f"{filename}: unknown flag in `{span}`: {unknown}",
                         )
-
-    return errors
-
-
-def _check_referenced_repo_paths(repo: Path) -> list[str]:
-    """Verify code-span repository paths in AGENTS.md and SECURITY.md exist on disk."""
-    errors: list[str] = []
-    for filename in ("AGENTS.md", "SECURITY.md"):
-        text = (repo / filename).read_text(encoding="utf-8")
-        for span in CODE_SPAN_PATTERN.findall(text):
-            candidate = span.strip()
-            if not REPO_PATH_PATTERN.match(candidate) or "*" in candidate:
-                continue
-
-            normalized = candidate.rstrip("/")
-            if normalized in DEPRECATED_ROOT_SHIMS:
-                errors.append(
-                    f"{filename}: references deprecated root shim `{candidate}`",
-                )
-            elif not (repo / normalized).exists():
-                errors.append(
-                    f"{filename}: referenced path `{candidate}` does not exist",
-                )
-
-    return errors
-
-
-def _check_module_paths_and_tools_inventory(repo: Path) -> list[str]:
-    """Verify referenced module paths exist on disk and ``tools/*.py`` is cataloged in AGENTS.md."""
-    errors = _check_referenced_repo_paths(repo)
-    agents_text = (repo / "AGENTS.md").read_text(encoding="utf-8")
-    tools_section = agents_text.split("- `tools/`:", 1)[1].split("\n- `tests/`:", 1)[0]
-    documented_tools = {
-        span.removeprefix("tools/")
-        for span in CODE_SPAN_PATTERN.findall(tools_section)
-        if span.endswith(".py")
-    }
-    actual_tools = {
-        p.relative_to(repo / "tools").as_posix()
-        for p in (repo / "tools").rglob("*.py")
-        if "__pycache__" not in p.parts and p.name != "__init__.py"
-    }
-    missing_tools = sorted(actual_tools - documented_tools)
-    extra_tools = sorted(documented_tools - actual_tools)
-    if missing_tools:
-        errors.append(f"AGENTS.md: missing tools/*.py scripts {missing_tools}")
-
-    if extra_tools:
-        errors.append(f"AGENTS.md: lists non-existent tools/*.py scripts {extra_tools}")
-
-    return errors
-
-
-def _check_security_supported_version_sync(repo: Path) -> list[str]:
-    """Verify ``SECURITY.md`` Supported Versions table matches ``_FALLBACK_VERSION`` series."""
-    base_version = _FALLBACK_VERSION.removesuffix(".dev0")
-    major, minor, _ = base_version.split(".")
-    expected_series = f"{major}.{minor}.x"
-    expected_floor = f"{major}.{minor}.0"
-    security_text = (repo / "SECURITY.md").read_text(encoding="utf-8")
-    errors: list[str] = []
-    if f"| {expected_series}" not in security_text:
-        errors.append(
-            f"SECURITY.md: Supported Versions table missing series {expected_series}",
-        )
-
-    if f"| < {expected_floor}" not in security_text:
-        errors.append(
-            f"SECURITY.md: Supported Versions table missing floor < {expected_floor}",
-        )
 
     return errors
 
@@ -277,8 +230,8 @@ def check_docs_sync(repo: Path = REPO_ROOT) -> list[str]:
         *_check_cli_options_parity(repo, options),
         *_check_config_docs_parity(repo, options),
         *_check_top_level_markdown_flags(repo, options),
-        *_check_module_paths_and_tools_inventory(repo),
-        *_check_security_supported_version_sync(repo),
+        *check_module_paths_and_tools_inventory(repo),
+        *check_security_supported_version_sync(repo),
     ]
 
 

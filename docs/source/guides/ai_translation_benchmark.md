@@ -88,14 +88,15 @@ ______________________________________________________________________
 
 ## 3. Baseline Locale Quality and Placeholder Benchmark (`de`, `es`, `fr`, `ja`)
 
-The benchmark evaluates `src/findfmt/locale/findfmt.pot` and the four non-English Tier 0 baseline catalogs
-(`de`, `es`, `fr`, `ja`).
+The historical Issue [#303](https://github.com/bdperkin/findfmt/issues/303) baseline snapshot below evaluated
+`src/findfmt/locale/findfmt.pot` and the four non-English Tier 0 baseline catalogs (`de`, `es`, `fr`, `ja`) at
+the time of pipeline selection.
 
-### 3.1. Source Catalog Profile (`src/findfmt/locale/findfmt.pot`)
+### 3.1. Historical Baseline Catalog Profile (`src/findfmt/locale/findfmt.pot`, Issue `#303`)
 
 | Metric                                   |  Value | Notes                                                                  |
 | ---------------------------------------- | -----: | ---------------------------------------------------------------------- |
-| **Total Non-Header `msgid` Entries**     |    147 | Extracted from `src/findfmt/cli.py` and formatter modules              |
+| **Total Non-Header `msgid` Entries**     |    147 | Extracted from `src/findfmt/cli/` and formatter modules                |
 | **Total Source Words / Characters**      |  2,083 | 16,533 UTF-8 characters                                                |
 | **Estimated Source Tokens**              | ~5,233 | Includes JSON batch framing overhead                                   |
 | **Python `{brace}` Placeholder Entries** |     23 | Includes `{format}`, `{valid_formats}`, `{path}`, `{error}`, `{count}` |

@@ -54,8 +54,9 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   sequences `../../`, or symlinks resolving outside the root).
 - **Mitigation**: All path comparisons and exclude rules verify boundary alignment using
   `entry_path.is_relative_to(base_dir)` and `_resolve_relative`. For `--from-file` ingestion, `findfmt`
-  enforces lexical and canonical (`Path.resolve()`) root confinement by default via `_is_within_root()`,
-  skipping out-of-root entries with a warning to `stderr` before opening or inspecting file contents unless
+  enforces lexical and canonical (`Path.resolve()`) root confinement by default via `_check_confinement()` and
+  `_lexical_candidate()` in `src/findfmt/parsers/_online_batch.py`, rejecting NUL bytes and skipping
+  out-of-root entries with a warning to `stderr` before opening or inspecting file contents unless
   `--allow-outside-root` is explicitly enabled.
 
 #### 3.1.3. TOCTOU (Time-of-Check to Time-of-Use) Resiliency & Native Boundary Safety
@@ -66,7 +67,7 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Mitigation**: All stat, scan, and read operations in `src/findfmt/traversal/`,
   `src/findfmt/classifier.py`, and `findfmt_rs/` gracefully handle `OSError` / `std::io::Error` conditions.
   `findfmt_rs` enforces `#![forbid(unsafe_code)]` and
-  `deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)`, and `src/findfmt/core.py` catches
+  `deny(clippy::unwrap_used, clippy::expect_used, clippy::dbg_macro)`, and `src/findfmt/core.py` catches
   `pyo3_runtime.PanicException` with automatic fallback to `src/findfmt/_fallback.py`.
 
 ### 3.2. File Inspection & Content Engine Security
@@ -75,30 +76,35 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 
 - **Threat Vector**: Reading untrusted, multi-gigabyte or stream-backed files into memory to inspect shebangs
   or content signatures can trigger out-of-memory (OOM) denial-of-service conditions.
-- **Mitigation**: Built-in header classifiers never read entire unbounded files into memory: default
-  `identify` header inspection in `src/findfmt/classifiers/_inspection.py` (`_read_initial_buffer`) and
-  `findfmt_rs/src/header.rs` (`MAX_HEADER_BYTES`) caps regular-file reads at `2,048` bytes (`512` bytes for
-  standalone `extract_shebang` calls), and `infer` (`INFER_HEADER_BYTES`), `tree_magic`
-  (`TREE_MAGIC_HEADER_BYTES`), and `filetype` (`FILETYPE_HEADER_BYTES`) cap magic-signature header reads at
-  `8,192` bytes. Optional `puremagic` bounds initial header/footer probes, caps temporary file-copy staging at
-  `32 MiB` when direct `/proc/self/fd` descriptor paths are unavailable (note that `puremagic` deep scanners
-  may still read full target payloads such as `JSON` unless `PUREMAGIC_DEEPSCAN=0` is set), and enforces a
-  `65,536`-entry archive directory cap plus a `16 MiB` uncompressed-size limit on inspected `ZIP` metadata
-  (`_ZIP_INSPECTED_MEMBERS`) and `.fb2` members.
+- **Mitigation**: Built-in header classifiers and metadata readers never read unbounded files into memory:
+  default `identify` header inspection in `src/findfmt/classifiers/_inspection.py` (`_read_initial_buffer`)
+  and `findfmt_rs/src/header.rs` (`MAX_HEADER_BYTES`) caps regular-file reads at `2,048` bytes (`512` bytes
+  for standalone `extract_shebang` calls), `mimetype_detector` (`MIMETYPE_DETECTOR_HEADER_BYTES`) caps header
+  reads at `3,072` bytes, and `infer` (`INFER_HEADER_BYTES`), `tree_magic` (`TREE_MAGIC_HEADER_BYTES`), and
+  `filetype` (`FILETYPE_HEADER_BYTES`) cap magic-signature header reads at `8,192` bytes. Ignore-file readers
+  cap `.gitignore`/`.dockerignore`/`package.json` reads at `4 MiB` (`MAX_IGNORE_FILE_BYTES`), `.git` /
+  `commondir` pointers at `64 KiB` (`MAX_GIT_POINTER_BYTES`), `--from-file` / `stdin` records at `64 KiB`
+  (`MAX_STREAM_RECORD_BYTES`), and TOML configuration files at `1 MiB` (`MAX_CONFIG_BYTES`). Optional
+  `puremagic` bounds initial header/footer probes, caps temporary file-copy staging at `32 MiB` when direct
+  `/proc/self/fd` descriptor paths are unavailable (note that `puremagic` deep scanners may still read full
+  target payloads such as `JSON` unless `PUREMAGIC_DEEPSCAN=0` is set), and enforces a `65,536`-entry archive
+  directory cap plus a `16 MiB` uncompressed-size limit on inspected `ZIP` metadata (`_ZIP_INSPECTED_MEMBERS`)
+  and `.fb2` members.
 
 #### 3.2.2. Special Files, Named Pipes (FIFOs), & TOCTOU FIFO Swapping
 
 - **Threat Vector**: Encountering named pipes (FIFOs), character devices (`/dev/random`, `/dev/zero`), UNIX
   domain sockets, or block devices could block execution indefinitely on read calls without an active writer.
-  Furthermore, a TOCTOU race where a regular file is replaced with a named pipe between directory discovery
-  and file inspection could cause the process to hang indefinitely waiting for a pipe writer.
+  Furthermore, a TOCTOU race where a regular file is replaced with a named pipe or symlink between directory
+  discovery and file inspection could hang the process or leak files outside the target tree.
 - **Mitigation**: Directory scanning inspects directory entries using `os.DirEntry.is_file()` and
   `os.DirEntry.is_dir()` (and `FileType::is_file()` / `is_dir()` in `findfmt_rs`), which evaluate to `False`
   for FIFOs, device nodes, and sockets. On POSIX platforms where `O_NONBLOCK` is supported, `extract_shebang`,
-  `classify_file`, and `findfmt_rs` open descriptors with `O_NONBLOCK | O_RDONLY` and verify regular-file mode
-  (`S_ISREG`) via `fstat(fd)` before reading; on Windows (where `O_NONBLOCK` is unavailable), Python opens
-  with `O_RDONLY | O_BINARY` followed by `os.fstat(fd)` `S_ISREG` checks, and `findfmt_rs` verifies
-  regular-file metadata (`is_file()`) before reading any header bytes.
+  `classify_file`, bounded ignore readers, and `findfmt_rs` open descriptors with `O_NONBLOCK | O_RDONLY`
+  (adding `O_NOFOLLOW` when `follow_symlinks=False`) and verify regular-file mode (`S_ISREG`) via `fstat(fd)`
+  before reading; on Windows (where `O_NONBLOCK` is unavailable), Python opens with `O_RDONLY | O_BINARY`
+  followed by `os.fstat(fd)` `S_ISREG` checks, and `findfmt_rs` verifies regular-file metadata (`is_file()`)
+  before reading any header bytes.
 
 #### 3.2.3. Regular Expression & Pattern Safety (ReDoS Prevention)
 
@@ -106,24 +112,32 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   sequences in filenames could induce exponential or quadratic backtracking in regular expression engines,
   causing Denial of Service (ReDoS).
 - **Mitigation**: `findfmt` mitigates catastrophic backtracking through multi-layered defensive measures:
-  1. Compiles `.gitignore` and CLI glob rules via `pathspec` in Python and a linear-time Thompson `NFA`
-     automaton (`glob_nfa.rs` / `glob_u32.rs`) in `findfmt_rs`, eliminating exponential backtracking.
-  2. Bounded linear-time regular expressions for ANSI CSI, OSC, and C1-OSC terminal escape sequences
-     (`_ANSI_ESCAPE_RE` unified across `utils.strings`, `cli.terminal`, and `utils.hyperlinks`). The C1-OSC
-     pattern eliminates nested quantified character classes, guaranteeing $O(N)$ linear-time sanitization even
-     on repetitive control sequences (e.g., 50,000+ repetitive `\x9d` bytes).
+  1. Compiles `.gitignore`, `.dockerignore`, `package.json` `files`, and CLI `-P` / `-I` glob rules to
+     linear-time Thompson `NFA` automatons in both Python (`src/findfmt/traversal/_gitignore_nfa.py`,
+     `src/findfmt/traversal/_glob_nfa.py`) and Rust (`findfmt_rs/src/glob_nfa.rs`, `glob_u32.rs`), eliminating
+     exponential backtracking (`pathspec` is retained only for custom non-gitignore dialects).
+  2. Strips CSI, OSC, DCS/SOS/PM/APC, Fe/Fs/Fp, and 8-bit C1 terminal escape sequences via fixed-point
+     multi-pass sanitization and stray-introducer removal (`_ANSI_ESCAPE_RE` in
+     `src/findfmt/utils/_strings_internal.py` and `strip_ansi_escapes()` in `src/findfmt/utils/strings.py`),
+     eliminating catastrophic regex backtracking on repetitive unterminated control sequences (e.g., 50,000+
+     repetitive `\x9d` bytes) while preventing nested escape reconstruction.
 
-### 3.3. Terminal Presentation & Injection Attacks (CWE-150)
+### 3.3. Terminal Presentation, Output Formatters, & Configuration Trust (CWE-150)
 
-#### 3.3.1. ANSI Escape Sequence Injection
+#### 3.3.1. ANSI Escape Sequence Injection, Output Escaping, & `--output` Safety
 
-- **Threat Vector**: Files named with terminal control characters or ANSI escape sequences (e.g., `\033[2J`,
-  carriage returns, bell codes) can manipulate terminal state, clear history, or spoof command output when
-  rendered to an interactive terminal emulator.
-- **Mitigation**: `findfmt` provides `-0` / `--print0` to delimit paths with NUL (`\0`) bytes, ensuring safe
-  ingestion by downstream tools such as `xargs -0` without word splitting or shell expansion. In addition,
-  `-q` / `--hide-control-chars` masks control characters with `?` and `-Q` / `--quote-name` safely wraps paths
-  in double quotes with backslash escaping to protect terminal emulators against control injection.
+- **Threat Vector**: Files named with terminal control characters, markup directives, spreadsheet formula
+  prefixes, or hostile URIs can manipulate terminal state, inject directives/scripts into rendered documents,
+  or overwrite unintended targets through `--output` symlinks.
+- **Mitigation**: `findfmt` provides `-0` / `--print0` to delimit paths with NUL (`\0`) bytes for `xargs -0`,
+  `-q` / `--hide-control-chars` to mask control characters with `?`, and `-Q` / `--quote-name` to quote paths.
+  Visual Rich formatters (`table`, `tree`, `csv-table`, `--summary`) strip ANSI/BiDi controls before escaping
+  Rich markup; `HtmlFormatter` (`src/findfmt/formatters/_html_template.py`) restricts `base_href` to `http`,
+  `https`, `file`, or relative paths and emits a restrictive `Content-Security-Policy` `<meta>` header when
+  `--intro` / `--outro` are not provided; `RstFormatter` escapes reStructuredText directives and table breaks;
+  `--csv-safe` neutralizes spreadsheet formula prefixes; and `src/findfmt/cli/output_sink.py` validates
+  `--output` symlinks (rejecting dangling, cross-directory, or foreign-owned links) and stages atomic writes
+  with `0600` permissions before `os.replace()`.
 
 #### 3.3.2. Unicode Bidirectional (BiDi) Override Masking & Trojan Source Defense
 
@@ -136,6 +150,26 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   spoofing while preserving legitimate non-`Cf` right-to-left scripts (such as Arabic and Hebrew). When output
   is piped, or when literal modes (`-N` / `--literal` or `-0` / `--print0`) are explicitly requested, raw byte
   preservation is maintained for downstream pipeline interoperability.
+
+#### 3.3.3. Untrusted Repository Configuration Trust Boundaries
+
+- **Threat Vector**: Running `findfmt` inside an untrusted repository containing `.findfmt.toml` or
+  `pyproject.toml` could silently weaken security defaults, redirect ignore-file reads, inject ANSI escapes
+  via invalid settings, or traverse shared parent directories (such as `/tmp`).
+- **Mitigation**: `src/findfmt/cli/_config_trust.py`, `src/findfmt/cli/config_schema.py`, and
+  `src/findfmt/cli/file_config.py` enforce layered trust controls on auto-discovered project configurations:
+  1. Upward VCS config discovery halts at `$HOME` and, on POSIX platforms where `os.geteuid()` is available,
+     at UID ownership mismatches, world-writable directories (`0o002`), and filesystem mount boundaries
+     (`st_dev`), skipping non-user-owned or world-writable files. On Windows, those POSIX ownership, mode, and
+     device checks are skipped while the `$HOME` boundary, bounded-read cap, and restricted-key filters below
+     still apply.
+  2. Security-sensitive keys (`allow_outside_root`, `follow_symlinks`, `literal`, `gitignore_file`,
+     `ignore_files`, `html`, `hyperlink_schema`, `hyperlink_authority`) are stripped with a sanitized warning
+     from auto-discovered project configs, and `csv_safe`, `hide_control_chars`, and `one_file_system` cannot
+     be downgraded to `false`.
+  3. TOML loading caps file reads at `1 MiB` (`MAX_CONFIG_BYTES`), catches `RecursionError`, rejects
+     unexpected sibling keys in non-`pyproject.toml` files, validates `sort` eagerly, and restricts `FINDFMT_`
+     prefix stripping exclusively to environment variables.
 
 ### 3.4. Supply Chain & Dependency Hygiene
 
@@ -165,10 +199,16 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   command injection.
 - **Mitigation**: Both `src/findfmt/` and `findfmt_rs/` contain zero invocations of `os.system` or
   shell-evaluated subprocesses. Filesystem operations use Python `os`/`pathlib` and memory-safe Rust `std::fs`
-  primitives; the sole external process lookup (`git config --global --includes --get core.excludesFile`,
-  falling back to `git config --system --includes --get core.excludesFile` unless `GIT_CONFIG_NOSYSTEM` is
-  set, never reading repository-local `.git/config` or passing `-C <root>`) executes an explicit argument
-  vector (`shell=False`) with `GIT_TERMINAL_PROMPT=0` and a bounded 2-second timeout.
+  primitives; the only vetted subprocess call sites resolve executables through `safe_which()` (scanning
+  absolute `PATH` directories without CWD lookup) and execute explicit argument vectors (`shell=False`):
+  1. Global/system gitignore lookup (`git config --global --includes --get core.excludesFile` and
+     `git config --system`, never reading repository-local `.git/config` or passing `-C <root>`, with
+     `GIT_TERMINAL_PROMPT=0` and a 2-second timeout; `findfmt_rs` parses git config files directly unless an
+     `include`/`includeIf` directive requires `git`).
+  2. Diagnostics version reporting (`git --version` in `src/findfmt/cli/_diagnostics_runtime.py`, 2-second
+     timeout).
+  3. Interactive TTY paging (`src/findfmt/cli/_pager_stream.py`), which spawns the vetted pager binary
+     (`PAGER`, `less -R`, or `more`) directly with `LESSSECURE=1` default behavior and no shell evaluation.
 
 ### 3.5. GitHub Actions & CI/CD Hardening
 
@@ -298,13 +338,13 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   `findfmt-<version>.intoto.jsonl` for atomic attachment to the GitHub Release alongside `dist/*`:
   ```bash
   # Verify any downloaded wheel, sdist, or SHA256SUMS online against GitHub Attestations
-  gh attestation verify findfmt-1.5.1-py3-none-any.whl --owner bdperkin
-  gh attestation verify findfmt-1.5.1.tar.gz --owner bdperkin
+  gh attestation verify findfmt-1.5.4-py3-none-any.whl --owner bdperkin
+  gh attestation verify findfmt-1.5.4.tar.gz --owner bdperkin
 
   # Verify offline using exported trust roots, the attached Sigstore or in-toto bundle, and SHA256SUMS
   gh attestation trusted-root > trusted_root.jsonl  # Export once while online before disconnecting
   gh attestation verify SHA256SUMS --owner bdperkin \
-    --bundle findfmt-1.5.1-provenance.sigstore.json \
+    --bundle findfmt-1.5.4-provenance.sigstore.json \
     --custom-trusted-root trusted_root.jsonl
   sha256sum --ignore-missing -c SHA256SUMS
   ```
