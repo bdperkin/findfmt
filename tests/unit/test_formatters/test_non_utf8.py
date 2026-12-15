@@ -21,12 +21,8 @@ from typer.testing import CliRunner
 from findfmt.cli import app
 from findfmt.cli.output_sink import reconfigure_surrogateescape
 from findfmt.formatters import OutputFormat
-from findfmt.formatters._xml_sanitize import (
-    is_valid_xml_char as _is_valid_xml_char,
-)
-from findfmt.formatters._xml_sanitize import (
-    sanitize_xml_text as _sanitize_xml_text,
-)
+from findfmt.formatters._xml_sanitize import is_valid_xml_char as _is_valid_xml_char
+from findfmt.formatters._xml_sanitize import sanitize_xml_text as _sanitize_xml_text
 from findfmt.formatters.base import write_stream_safe
 from findfmt.formatters.structured import escape_surrogates
 from findfmt.formatters.xml_formatter import XmlFormatter
@@ -40,7 +36,10 @@ _SURROGATE_MAX = 0xDFFF
 
 
 @pytest.mark.parametrize("output_format", [fmt.value for fmt in OutputFormat])
-def test_formatter_handles_surrogate_paths(non_utf8_tree: Path, output_format: str) -> None:
+def test_formatter_handles_surrogate_paths(
+    non_utf8_tree: Path,
+    output_format: str,
+) -> None:
     """Verify all registered formatters handle non-UTF-8 filenames without UnicodeEncodeError."""
     runner = CliRunner()
     result = runner.invoke(app, [str(non_utf8_tree), "-f", output_format])
@@ -200,7 +199,6 @@ def test_reconfigure_surrogateescape() -> None:
     """Verify reconfigure_surrogateescape safely configures streams."""
     buf = io.StringIO()
     reconfigure_surrogateescape(buf)
-
     bio = io.BytesIO()
     wrapper = io.TextIOWrapper(bio, encoding="utf-8")
     reconfigure_surrogateescape(wrapper)

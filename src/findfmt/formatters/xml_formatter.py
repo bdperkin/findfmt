@@ -78,11 +78,13 @@ class XmlFormatter(_MetadataFormatterBase):
         """
         super().__init__(absolute=absolute)
         self.no_indent = no_indent
-        self._set_ownership_options(permissions=show_permissions, user=show_user, group=show_group)
-        self._set_stat_options(inodes=show_inodes, device=show_device, mtime=show_mtime, ctime=show_ctime)
-        self.time_format = time_format
-        self._set_size_options(exact=show_size, human=human_readable, si=show_si, accum=accumulate_size)
-        self._set_path_options(classify=classify, ctrl=hide_control_chars, literal=literal, quote=quote_name)
+        self._set_ownership(perm=show_permissions, user=show_user, group=show_group)
+        self._set_ids(inodes=show_inodes, device=show_device)
+        self._set_times(mtime=show_mtime, ctime=show_ctime, fmt=time_format)
+        self._set_size(exact=show_size, human=human_readable, si=show_si)
+        self.accumulate_size = accumulate_size
+        self._set_path(classify=classify, ctrl=hide_control_chars, literal=literal)
+        self.quote_name = quote_name
 
     def _format_size_val(self, size_bytes: int) -> str:
         """Format size value according to unit preferences."""
@@ -135,7 +137,6 @@ class XmlFormatter(_MetadataFormatterBase):
             elem.set("symlink_target", str(self._clean_val(file_info.symlink_target)))
 
         self._apply_metadata_attrs(file_info, elem)
-
         for tag in sorted(file_info.tags):
             tag_elem = ET.SubElement(elem, "tag")
             tag_elem.text = self._clean_val(tag)
@@ -207,7 +208,6 @@ class XmlFormatter(_MetadataFormatterBase):
             literal=self.literal,
             indicator=indicator,
         )
-
         if node.is_dir:
             self._convert_dir_node(node, parent, dir_sizes, display_name)
         else:

@@ -9,7 +9,11 @@ from rich.console import Console
 from rich.table import Table
 
 if TYPE_CHECKING:
-    from tools.benchmark_models import BackendComparisonRow, BenchmarkMetric, ComparisonRow
+    from tools.benchmark_models import (
+        BackendComparisonRow,
+        BenchmarkMetric,
+        ComparisonRow,
+    )
 
 __all__ = [
     "render_backend_comparison_table",
@@ -18,7 +22,10 @@ __all__ = [
 ]
 
 
-def render_metrics_table(metrics: list[BenchmarkMetric], console: Console | None = None) -> None:
+def render_metrics_table(
+    metrics: list[BenchmarkMetric],
+    console: Console | None = None,
+) -> None:
     """Display benchmark metrics in a formatted terminal table."""
     con = console or Console()
     table = Table(
@@ -36,7 +43,6 @@ def render_metrics_table(metrics: list[BenchmarkMetric], console: Console | None
     table.add_column("TTFR Latency", style="yellow", justify="right")
     table.add_column("Peak Heap", style="blue", justify="right")
     table.add_column("Peak RSS", style="cyan", justify="right")
-
     for m in metrics:
         table.add_row(
             m.tier,
@@ -100,7 +106,12 @@ def _format_speedup(multiplier: float) -> str:
     return f"[{color}]{multiplier:.2f}x[/{color}]"
 
 
-def _format_rss_delta(py_rss: float, rust_rss: float, delta_mb: float, delta_pct: float) -> str:
+def _format_rss_delta(
+    py_rss: float,
+    rust_rss: float,
+    delta_mb: float,
+    delta_pct: float,
+) -> str:
     """Format peak RSS delta in MiB and percentage with Rich color markup."""
     if py_rss <= 0.0 and rust_rss <= 0.0:
         return "N/A"

@@ -11,7 +11,12 @@ from tools import sync_labels
 
 
 def _proc(returncode: int = 0, stderr: str = "") -> subprocess.CompletedProcess[str]:
-    return subprocess.CompletedProcess(args=["gh"], returncode=returncode, stdout="", stderr=stderr)
+    return subprocess.CompletedProcess(
+        args=["gh"],
+        returncode=returncode,
+        stdout="",
+        stderr=stderr,
+    )
 
 
 def test_sync_labels_missing_file_and_invalid_schema(tmp_path: Path) -> None:
@@ -45,7 +50,6 @@ def test_sync_labels_skips_empty_names_handles_dry_run_and_gh_results(
         ),
         encoding="utf-8",
     )
-
     with patch("tools.sync_labels.subprocess.run") as mock_dry:
         assert sync_labels.main(["--file", str(labels_file), "--dry-run"]) == 0
 
@@ -53,7 +57,6 @@ def test_sync_labels_skips_empty_names_handles_dry_run_and_gh_results(
     dry_out = capsys.readouterr().out
     assert "[DRY-RUN] Would create/update label: bug (d73a4a)" in dry_out
     assert "[DRY-RUN] Would create/update label: docs (0075ca)" in dry_out
-
     with patch(
         "tools.sync_labels.subprocess.run",
         side_effect=[_proc(0), _proc(1, stderr="API rate limit\n")],

@@ -27,7 +27,9 @@ class InvalidSchemaError(LabelSyncError):
 
     def __init__(self) -> None:
         """Initialize error with explanation."""
-        super().__init__("Invalid labels.yml schema: Expected a list of label definitions.")
+        super().__init__(
+            "Invalid labels.yml schema: Expected a list of label definitions.",
+        )
 
 
 class InvalidLabelNameError(LabelSyncError):
@@ -35,7 +37,9 @@ class InvalidLabelNameError(LabelSyncError):
 
     def __init__(self, name: str) -> None:
         """Initialize error with offending label name."""
-        super().__init__(f"Invalid label name {name!r}: label names must not start with '-'.")
+        super().__init__(
+            f"Invalid label name {name!r}: label names must not start with '-'.",
+        )
 
 
 def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
@@ -55,12 +59,10 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
         raise InvalidSchemaError
 
     sys.stdout.write(f"Syncing {len(labels_data)} labels from {labels_file}...\n")
-
     for item in labels_data:
         name = item.get("name")
         color = str(item.get("color", "cccccc")).lstrip("#")
         desc = item.get("description", "")
-
         if not name:
             continue
 
@@ -69,9 +71,10 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
             raise InvalidLabelNameError(name_str)
 
         if dry_run:
-            sys.stdout.write(f"[DRY-RUN] Would create/update label: {name_str} ({color})\n")
+            sys.stdout.write(
+                f"[DRY-RUN] Would create/update label: {name_str} ({color})\n",
+            )
             continue
-
         # Use gh label create with --force to create or update existing label
         cmd = [
             "gh",
@@ -88,7 +91,9 @@ def sync_labels(labels_file: Path, *, dry_run: bool = False) -> None:
         if proc.returncode == 0:
             sys.stdout.write(f"[✓] Synced label: {name_str}\n")
         else:
-            sys.stderr.write(f"[-] Failed to sync label {name_str}: {proc.stderr.strip()}\n")
+            sys.stderr.write(
+                f"[-] Failed to sync label {name_str}: {proc.stderr.strip()}\n",
+            )
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
@@ -100,7 +105,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     Returns:
         Parsed arguments namespace.
     """
-    parser = argparse.ArgumentParser(description="Synchronize repository labels from labels.yml.")
+    parser = argparse.ArgumentParser(
+        description="Synchronize repository labels from labels.yml.",
+    )
     parser.add_argument(
         "--file",
         type=Path,

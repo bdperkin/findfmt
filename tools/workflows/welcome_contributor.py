@@ -86,7 +86,9 @@ def _greet_item(repo: str, item_num: int, author: str, *, is_issue_event: bool) 
         raise _InvalidAuthorError(author)
 
     encoded_author = quote(author, safe="")
-    items = slurp_dict_items(f"repos/{repo}/issues?creator={encoded_author}&state=all&per_page=100")
+    items = slurp_dict_items(
+        f"repos/{repo}/issues?creator={encoded_author}&state=all&per_page=100",
+    )
     if _has_prior_contribution(items, item_num, is_issue_event=is_issue_event):
         return
 
@@ -98,13 +100,20 @@ def _greet_item(repo: str, item_num: int, author: str, *, is_issue_event: bool) 
     post_issue_comment(repo, item_num, body)
 
 
-def _greet_matching_prs(repo: str, head_owner: str, head_branch: str, head_sha: str) -> None:
+def _greet_matching_prs(
+    repo: str,
+    head_owner: str,
+    head_branch: str,
+    head_sha: str,
+) -> None:
     """Resolve non-bot open pull requests matching `head_sha` and greet first-time PR authors."""
     if not (head_owner and head_branch and head_sha):
         return
 
     head_ref = quote(f"{head_owner}:{head_branch}", safe=":")
-    pulls = slurp_dict_items(f"repos/{repo}/pulls?state=open&base=main&head={head_ref}&per_page=100")
+    pulls = slurp_dict_items(
+        f"repos/{repo}/pulls?state=open&base=main&head={head_ref}&per_page=100",
+    )
     for pr in pulls:
         if (
             str((pr.get("head") or {}).get("sha", "")) == head_sha

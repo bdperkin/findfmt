@@ -26,7 +26,6 @@ _LAZY_ATTRS: dict[str, str] = {
     "parse_symlink_target": "findfmt.parsers.symlink_parser",
     "parse_tab_outline": "findfmt.parsers.tab_parser",
 }
-
 __all__ = [
     "ParsedEntry",
     "ParserError",

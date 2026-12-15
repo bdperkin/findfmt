@@ -94,20 +94,20 @@ def test_localized_size_formatting() -> None:
         assert format_size(int(1.5 * 1024)) == "1,5 Kio"
         assert format_size(int(2.5 * 1024 * 1024 * 1024)) == "2,5 Gio"
         assert format_size_bytes(1048576) == "1048576 o"
-        assert format_integer(1048576, grouping=True) in ("1\u202f048\u202f576", "1 048 576")
-
+        assert format_integer(1048576, grouping=True) in (
+            "1\u202f048\u202f576",
+            "1 048 576",
+        )
     # German: comma decimal separator, MiB/KiB unit names, 'B'
     with override_locale("de"):
         assert format_size(int(12.4 * 1024 * 1024)) == "12,4 MiB"
         assert format_size_bytes(1048576) == "1048576 B"
         assert format_integer(1048576, grouping=True) == "1.048.576"
-
     # Spanish: period-separated thousands, comma decimal
     with override_locale("es"):
         assert format_size(int(12.4 * 1024 * 1024)) == "12,4 MiB"
         assert format_size_bytes(1048576) == "1048576 B"
         assert format_integer(1048576, grouping=True) == "1.048.576"
-
     # Hindi / South Asian: lakh/crore grouping
     with override_locale("hi"):
         assert format_size_bytes(1048576) == "1048576 B"
@@ -148,7 +148,6 @@ def test_calculate_accumulated_sizes_tree(tmp_path: Path) -> None:
     hidden_dir = tmp_path / ".hidden_dir"
     hidden_dir.mkdir()
     (hidden_dir / "hidden_child.txt").write_bytes(b"x" * 200)
-
     # With hidden files included
     sizes = calculate_accumulated_sizes(tmp_path, include_hidden=True)
     assert sizes[nested] == 30
@@ -156,7 +155,6 @@ def test_calculate_accumulated_sizes_tree(tmp_path: Path) -> None:
     assert sizes[sub2] == 0
     assert sizes[hidden_dir] == 200
     assert sizes[tmp_path] == 360
-
     # With hidden files excluded
     sizes_no_hidden = calculate_accumulated_sizes(tmp_path, include_hidden=False)
     assert sizes_no_hidden[nested] == 30
@@ -171,22 +169,18 @@ def test_calculate_accumulated_sizes_symlinks(tmp_path: Path) -> None:
     ext_dir = tmp_path / "external"
     ext_dir.mkdir()
     (ext_dir / "data.bin").write_bytes(b"y" * 50)
-
     search_root = tmp_path / "search"
     search_root.mkdir()
     link_dir = search_root / "link_to_ext"
     link_dir.symlink_to(ext_dir, target_is_directory=True)
-
     # With follow_symlinks=False
     sizes_no_follow = calculate_accumulated_sizes(search_root, follow_symlinks=False)
     assert link_dir not in sizes_no_follow
     assert sizes_no_follow[search_root] == 0
-
     # With follow_symlinks=True
     sizes_follow = calculate_accumulated_sizes(search_root, follow_symlinks=True)
     assert sizes_follow[link_dir] == 50
     assert sizes_follow[search_root] == 50
-
     # Cycle test
     cycle_dir = tmp_path / "cycle_dir"
     cycle_dir.mkdir()
@@ -211,12 +205,10 @@ def test_calculate_accumulated_sizes_os_errors(tmp_path: Path) -> None:
     with patch.object(Path, "resolve", side_effect=OSError("Resolve error")):
         sizes = calculate_accumulated_sizes(tmp_path)
         assert sizes[tmp_path] == 0
-
     # Test root.is_dir() OSError
     with patch.object(Path, "is_dir", side_effect=OSError("is_dir error")):
         sizes = calculate_accumulated_sizes(tmp_path)
         assert sizes[tmp_path] == 0
-
     # Test not root.is_dir() with stat() OSError
     with (
         patch.object(Path, "is_dir", return_value=False),
@@ -224,12 +216,10 @@ def test_calculate_accumulated_sizes_os_errors(tmp_path: Path) -> None:
     ):
         sizes = calculate_accumulated_sizes(tmp_path)
         assert sizes[tmp_path] == 0
-
     # Test os.scandir error
     with patch("os.scandir", side_effect=PermissionError("Permission denied")):
         sizes = calculate_accumulated_sizes(tmp_path)
         assert sizes[tmp_path] == 0
-
     # Test error inside scandir entry loop
     mock_entry = MagicMock()
     mock_entry.name = "error_child"
@@ -237,7 +227,6 @@ def test_calculate_accumulated_sizes_os_errors(tmp_path: Path) -> None:
     mock_ctx = MagicMock()
     mock_ctx.__enter__.return_value = [mock_entry]
     mock_ctx.__exit__.return_value = None
-
     with patch("os.scandir", return_value=mock_ctx):
         sizes = calculate_accumulated_sizes(tmp_path)
         assert sizes[tmp_path] == 0

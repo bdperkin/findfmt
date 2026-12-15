@@ -13,7 +13,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 import yaml
 from tools import i18n_transport
-from tools.codecov_yaml_updater import safe_load_unique, update_individual_components_yaml
+from tools.codecov_yaml_updater import (
+    safe_load_unique,
+    update_individual_components_yaml,
+)
 from tools.i18n_transport import (
     TranslationConfig,
     _default_transport,
@@ -25,7 +28,10 @@ from tools.sync_labels import InvalidLabelNameError, sync_labels
 from tools.sync_labels import main as sync_labels_main
 
 from tests.unit.conftest import REPO_ROOT
-from tests.unit.test_tools.test_i18n_translate import _DummyHTTPConnection, _DummyHTTPResponse
+from tests.unit.test_tools.test_i18n_translate import (
+    _DummyHTTPConnection,
+    _DummyHTTPResponse,
+)
 
 
 def test_sync_labels_rejects_leading_hyphen_before_subprocess(tmp_path: Path) -> None:
@@ -35,7 +41,6 @@ def test_sync_labels_rejects_leading_hyphen_before_subprocess(tmp_path: Path) ->
         '- name: "--repo=attacker/repo"\n  color: "ff0000"\n  description: "bad"\n',
         encoding="utf-8",
     )
-
     with (
         patch.object(subprocess, "run") as mock_run,
         pytest.raises(InvalidLabelNameError, match="must not start with '-'"),
@@ -43,7 +48,6 @@ def test_sync_labels_rejects_leading_hyphen_before_subprocess(tmp_path: Path) ->
         sync_labels(labels_file, dry_run=False)
 
     mock_run.assert_not_called()
-
     with pytest.raises(InvalidLabelNameError, match="must not start with '-'"):
         sync_labels(labels_file, dry_run=True)
 
@@ -136,14 +140,23 @@ def test_i18n_transport_security_guardrails(monkeypatch: pytest.MonkeyPatch) -> 
         _post_json("http://192.0.2.10:11434/api/chat", {}, {}, allow_loopback_http=True)
 
     with pytest.raises(ValueError, match="loopback hosts"):
-        _post_json("http://localhost.evil.example/api/chat", {}, {}, allow_loopback_http=True)
+        _post_json(
+            "http://localhost.evil.example/api/chat",
+            {},
+            {},
+            allow_loopback_http=True,
+        )
 
     dummy_bearer = "placeholder"
     with pytest.raises(ValueError, match="HTTPS is required"):
         _default_transport(
             "sys",
             "usr",
-            TranslationConfig(backend="openai", api_key=dummy_bearer, api_url="http://api.openai.com/v1"),
+            TranslationConfig(
+                backend="openai",
+                api_key=dummy_bearer,
+                api_url="http://api.openai.com/v1",
+            ),
         )
 
     with pytest.raises(ValueError, match="HTTPS is required"):
@@ -160,14 +173,21 @@ def test_i18n_transport_security_guardrails(monkeypatch: pytest.MonkeyPatch) -> 
     def _patch_conn(conn: _DummyHTTPConnection) -> None:
         monkeypatch.setattr(i18n_transport, "_open_connection", lambda *_a, **_k: conn)
 
-    redir_conn = _DummyHTTPConnection(_DummyHTTPResponse({}, status=302, reason="Found"))
+    redir_conn = _DummyHTTPConnection(
+        _DummyHTTPResponse({}, status=302, reason="Found"),
+    )
     _patch_conn(redir_conn)
     with pytest.raises(ValueError, match="redirects are not permitted"):
-        _post_json("https://api.openai.com/v1/chat/completions", {}, {"Authorization": "Bearer secret"})
+        _post_json(
+            "https://api.openai.com/v1/chat/completions",
+            {},
+            {"Authorization": "Bearer secret"},
+        )
 
     assert redir_conn.closed
-
-    err_conn = _DummyHTTPConnection(_DummyHTTPResponse({}, status=429, reason="Too Many Requests"))
+    err_conn = _DummyHTTPConnection(
+        _DummyHTTPResponse({}, status=429, reason="Too Many Requests"),
+    )
     _patch_conn(err_conn)
     with pytest.raises(urllib.error.HTTPError) as http_exc:
         _post_json("https://api.openai.com/v1/chat/completions", {}, {})
@@ -178,7 +198,12 @@ def test_i18n_transport_security_guardrails(monkeypatch: pytest.MonkeyPatch) -> 
     oversize_conn = _DummyHTTPConnection(_DummyHTTPResponse(None, raw_bytes=b"x" * 65))
     _patch_conn(oversize_conn)
     with pytest.raises(ValueError, match="exceeded maximum size"):
-        _post_json("https://api.openai.com/v1/chat/completions", {}, {}, max_response_bytes=64)
+        _post_json(
+            "https://api.openai.com/v1/chat/completions",
+            {},
+            {},
+            max_response_bytes=64,
+        )
 
     _patch_conn(_DummyHTTPConnection(exc=TimeoutError("timed out")))
     with pytest.raises(TimeoutError):

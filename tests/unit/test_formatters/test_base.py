@@ -81,10 +81,8 @@ def test_get_formatter_supported_types() -> None:
     assert isinstance(get_formatter(OutputFormat.RST), RstFormatter)
     assert isinstance(get_formatter(OutputFormat.CSV_TABLE), CsvTableFormatter)
     assert isinstance(get_formatter(OutputFormat.NDJSON), JsonlFormatter)
-
     assert isinstance(get_formatter(OutputFormat.XML), XmlFormatter)
     assert isinstance(get_formatter(OutputFormat.HTML), HtmlFormatter)
-
     assert isinstance(get_formatter("text"), TextFormatter)
     assert isinstance(get_formatter("JSON"), JsonFormatter)
     assert isinstance(get_formatter("jsonl"), JsonlFormatter)
@@ -115,27 +113,22 @@ def test_get_formatter_with_options() -> None:
     assert isinstance(table_fmt, RichTableFormatter)
     assert table_fmt.absolute is True
     assert table_fmt.table_style == "minimal"
-
     fmt = get_formatter("json", absolute=True, indent=4)
     assert isinstance(fmt, JsonFormatter)
     assert fmt.absolute is True
     assert fmt.indent == 4
-
     yaml_fmt = get_formatter("yaml", absolute=True, indent=4)
     assert isinstance(yaml_fmt, YamlFormatter)
     assert yaml_fmt.absolute is True
     assert yaml_fmt.indent == 4
-
     text_fmt = get_formatter("text", absolute=True, show_tags=True, delimiter="\0")
     assert isinstance(text_fmt, TextFormatter)
     assert text_fmt.absolute is True
     assert text_fmt.show_tags is True
     assert text_fmt.delimiter == "\0"
-
     csv_fmt = get_formatter("csv", csv_safe=True)
     assert isinstance(csv_fmt, CsvFormatter)
     assert csv_fmt.csv_safe is True
-
     tsv_fmt = get_formatter("tsv", csv_safe=True)
     assert isinstance(tsv_fmt, TsvFormatter)
     assert tsv_fmt.csv_safe is True
@@ -143,7 +136,10 @@ def test_get_formatter_with_options() -> None:
 
 def test_get_formatter_invalid() -> None:
     """Verify get_formatter raises UnsupportedFormatError on unsupported format."""
-    with pytest.raises(UnsupportedFormatError, match="Unsupported output format: 'unknown'"):
+    with pytest.raises(
+        UnsupportedFormatError,
+        match="Unsupported output format: 'unknown'",
+    ):
         get_formatter("unknown")
 
 
@@ -165,7 +161,6 @@ def test_text_formatter_empty() -> None:
     """Verify TextFormatter behavior on empty file sequence."""
     fmt = TextFormatter()
     assert fmt.format([]) == ""
-
     buf = io.StringIO()
     fmt.stream([], buf)
     assert buf.getvalue() == ""
@@ -181,7 +176,6 @@ def test_text_formatter_with_tags_and_absolute(sample_files: list[FileInfo]) -> 
     data_p = str(sample_files[1].path)
     assert lines[0] == f"{main_p} [python, text]"
     assert lines[1] == f"{data_p} [json, text]"
-
     stream_buf = io.StringIO()
     fmt.stream(sample_files, stream_buf)
     assert stream_buf.getvalue() == output
@@ -218,7 +212,6 @@ def test_text_formatter_with_metadata() -> None:
             device=None,
         ),
     ]
-
     fmt = TextFormatter(
         show_inodes=True,
         show_device=True,
@@ -231,7 +224,6 @@ def test_text_formatter_with_metadata() -> None:
     lines = output.strip().split("\n")
     assert lines[0] == "[12345 42 -rwxr-xr-x alice developers] main.py [python]"
     assert lines[1] == "[- - - - -] data.json [json]"
-
     fmt_no_tags = TextFormatter(
         show_permissions=True,
         show_user=True,
@@ -253,7 +245,6 @@ def test_stat_parts_excludes_all_size_formats_when_include_size_false(
         size_bytes=2048,
         permissions_str="-rw-r--r--",
     )
-
     html_out = HtmlFormatter(
         show_permissions=True,
         human_readable=True,
@@ -261,17 +252,19 @@ def test_stat_parts_excludes_all_size_formats_when_include_size_false(
     ).format([file_with_perms])
     assert '<span class="meta">[-rw-r--r--]</span>' in html_out
     assert '<span class="size">2.0 kB</span>' in html_out
-
     table_fmt = RichTableFormatter(
         show_permissions=True,
         human_readable=True,
         show_si=True,
     )
-    row = table_fmt._format_row(file_with_perms)  # noqa: SLF001 - white-box row column alignment check
+    row = table_fmt._format_row(  # noqa: SLF001 - white-box row column alignment check
+        file_with_perms,
+    )
     assert len(row) == 8
     assert row[0] == "-rw-r--r--"
     assert row[1] == "main.py"
     assert row[4] == "2.0 kB"
-
-    text_out = TextFormatter(show_permissions=True, human_readable=True).format([file_with_perms])
+    text_out = TextFormatter(show_permissions=True, human_readable=True).format(
+        [file_with_perms],
+    )
     assert text_out == "[-rw-r--r-- 2.0 KiB] main.py\n"

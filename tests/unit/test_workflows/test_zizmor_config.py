@@ -27,9 +27,10 @@ def test_dependabot_cooldown_configured() -> None:
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     for entry in config["updates"]:
         cooldown = entry.get("cooldown")
-        assert isinstance(cooldown, dict), (
-            f"Ecosystem {entry.get('package-ecosystem')} must configure cooldown"
-        )
+        assert isinstance(
+            cooldown,
+            dict,
+        ), f"Ecosystem {entry.get('package-ecosystem')} must configure cooldown"
         assert cooldown.get("default-days", 0) >= 7
 
 
@@ -56,7 +57,6 @@ def test_zizmor_workflow_configuration() -> None:
     assert wf_path.is_file(), f"Missing zizmor workflow at {wf_path}"
     data = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
     assert isinstance(data, dict)
-
     assert data.get("permissions") == {}, "Top-level permissions must be empty ({})"
     triggers = data.get("on", data.get(True, {}))
     assert "push" in triggers
@@ -77,15 +77,14 @@ def test_zizmor_workflow_configuration() -> None:
         "contents": "read",
         "actions": "read",
     }
-
     checkout = _step(job, "actions/checkout")
     assert checkout.get("with", {}).get("persist-credentials") is False
-
     zizmor_step = _step(job, "zizmorcore/zizmor-action")
     uses = str(zizmor_step.get("uses", ""))
-    assert re.fullmatch(r"zizmorcore/zizmor-action@[0-9a-f]{40}", uses), (
-        f"zizmor-action must be pinned to a 40-char commit SHA, got {uses}"
-    )
+    assert re.fullmatch(
+        r"zizmorcore/zizmor-action@[0-9a-f]{40}",
+        uses,
+    ), f"zizmor-action must be pinned to a 40-char commit SHA, got {uses}"
 
 
 def test_all_workflow_checkouts_disable_persist_credentials() -> None:
@@ -93,7 +92,6 @@ def test_all_workflow_checkouts_disable_persist_credentials() -> None:
     workflows_dir = _repo_root() / ".github" / "workflows"
     workflow_files = sorted(workflows_dir.glob("*.yml"))
     assert workflow_files, "Expected workflow files in .github/workflows"
-
     checkout_count = 0
     for wf_path in workflow_files:
         data = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
@@ -119,14 +117,17 @@ def test_zizmor_suppressions_include_justification() -> None:
     ignore_pattern = re.compile(r"#\s*zizmor:\s*ignore\[[^\]]+\](.*)$")
     found_ignores = 0
     for path in targets:
-        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        for lineno, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(),
+            start=1,
+        ):
             match = ignore_pattern.search(line)
             if match is not None:
                 found_ignores += 1
                 suffix = match.group(1).strip()
-                assert suffix.startswith("--"), (
-                    f"{path.name}:{lineno} zizmor suppression missing '-- <reason>' comment"
-                )
+                assert suffix.startswith(
+                    "--",
+                ), f"{path.name}:{lineno} zizmor suppression missing '-- <reason>' comment"
                 assert len(suffix[2:].strip()) > 0, (
                     f"{path.name}:{lineno} zizmor suppression reason must not be empty"
                 )

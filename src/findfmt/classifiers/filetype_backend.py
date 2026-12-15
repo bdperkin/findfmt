@@ -22,7 +22,6 @@ __all__ = [
     "classify_with_filetype",
     "ensure_filetype_available",
 ]
-
 FILETYPE_HEADER_BYTES = 8192
 
 

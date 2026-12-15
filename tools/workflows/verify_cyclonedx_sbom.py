@@ -84,14 +84,20 @@ def _is_valid_component_node(node: dict[str, Any]) -> bool:
     )
 
 
-def _register_bom_ref(node: dict[str, Any], seen_refs: set[str], sbom_path: Path) -> bool:
+def _register_bom_ref(
+    node: dict[str, Any],
+    seen_refs: set[str],
+    sbom_path: Path,
+) -> bool:
     """Validate optional `bom-ref` on `node` and reject null, blank, non-string, or duplicate refs."""
     if "bom-ref" not in node:
         return True
 
     raw_ref = node["bom-ref"]
     if not isinstance(raw_ref, str) or not raw_ref.strip() or raw_ref in seen_refs:
-        sys.stderr.write(f"::error::Invalid or duplicate CycloneDX bom-ref {raw_ref!r} in {sbom_path}\n")
+        sys.stderr.write(
+            f"::error::Invalid or duplicate CycloneDX bom-ref {raw_ref!r} in {sbom_path}\n",
+        )
         return False
 
     seen_refs.add(raw_ref)
@@ -119,7 +125,9 @@ def _walk_component_entry(
         return True
 
     if not isinstance(nested, list):
-        sys.stderr.write(f"::error::Nested component.components must be a list in {sbom_path}\n")
+        sys.stderr.write(
+            f"::error::Nested component.components must be a list in {sbom_path}\n",
+        )
         return False
 
     return all(_walk_component_entry(child, seen_refs, names, sbom_path) for child in nested)
@@ -133,18 +141,29 @@ def _extract_components_list(
     """Validate the CycloneDX root envelope and return the non-empty `components` list."""
     spec_version = data.get("specVersion")
     if data.get("bomFormat") != "CycloneDX" or not isinstance(spec_version, str) or not spec_version.strip():
-        sys.stderr.write(f"::error::Expected CycloneDX bomFormat/specVersion in {sbom_path}\n")
+        sys.stderr.write(
+            f"::error::Expected CycloneDX bomFormat/specVersion in {sbom_path}\n",
+        )
         return None
 
     metadata = _as_json_object(data.get("metadata"))
     root_comp = _as_json_object(metadata.get("component")) if metadata is not None else None
-    if root_comp is None or not _walk_component_entry(root_comp, seen_refs, set(), sbom_path):
-        sys.stderr.write(f"::error::Missing or invalid CycloneDX metadata.component in {sbom_path}\n")
+    if root_comp is None or not _walk_component_entry(
+        root_comp,
+        seen_refs,
+        set(),
+        sbom_path,
+    ):
+        sys.stderr.write(
+            f"::error::Missing or invalid CycloneDX metadata.component in {sbom_path}\n",
+        )
         return None
 
     components = data.get("components")
     if not isinstance(components, list) or not components:
-        sys.stderr.write(f"::error::CycloneDX components list is empty in {sbom_path}\n")
+        sys.stderr.write(
+            f"::error::CycloneDX components list is empty in {sbom_path}\n",
+        )
         return None
 
     return components
@@ -162,7 +181,9 @@ def _walk_services(services: object, seen_refs: set[str], sbom_path: Path) -> bo
     for svc in services:
         svc_node = _as_json_object(svc)
         if svc_node is None or not _register_bom_ref(svc_node, seen_refs, sbom_path):
-            sys.stderr.write(f"::error::Invalid CycloneDX service entry in {sbom_path}\n")
+            sys.stderr.write(
+                f"::error::Invalid CycloneDX service entry in {sbom_path}\n",
+            )
             return False
 
         if not _walk_services(svc_node.get("services"), seen_refs, sbom_path):
@@ -193,11 +214,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     missing = [pkg for pkg in args.required_packages if pkg.strip().lower() not in names]
     if missing:
-        sys.stderr.write(f"::error::Required SBOM component(s) missing in {sbom_path}: {missing}\n")
+        sys.stderr.write(
+            f"::error::Required SBOM component(s) missing in {sbom_path}: {missing}\n",
+        )
         return 1
 
     spec_version = str(data["specVersion"]).strip()
-    print(f"Verified CycloneDX {spec_version} SBOM at {sbom_path} ({len(components)} components).")
+    print(
+        f"Verified CycloneDX {spec_version} SBOM at {sbom_path} ({len(components)} components).",
+    )
     return 0
 
 

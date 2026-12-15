@@ -44,7 +44,6 @@ def _ci_gate_step() -> dict[str, Any]:
     steps = gate.get("steps")
     assert isinstance(steps, list)
     assert len(steps) == 2
-
     checkout = steps[0]
     assert isinstance(checkout, dict)
     assert CHECKOUT_SHA_RE.fullmatch(str(checkout.get("uses", ""))) is not None
@@ -53,7 +52,6 @@ def _ci_gate_step() -> dict[str, Any]:
         "persist-credentials": False,
         "sparse-checkout": "tools/workflows",
     }
-
     step = steps[1]
     assert isinstance(step, dict)
     assert step.get("run") == "./tools/workflows/verify_ci_gate.sh"
@@ -66,7 +64,6 @@ def test_ci_gate_job_structure_and_upstream_coverage() -> None:
     assert "ci-gate" in ci_jobs
     upstream_jobs = {job_id for job_id in ci_jobs if job_id != "ci-gate"}
     assert upstream_jobs == set(EXPECTED_UPSTREAM_ENV_MAP)
-
     gate = ci_jobs["ci-gate"]
     assert gate.get("name") == "CI Gate"
     assert gate.get("if") == "always()"
@@ -75,7 +72,6 @@ def test_ci_gate_job_structure_and_upstream_coverage() -> None:
     assert set(gate.get("needs", [])) == upstream_jobs
     suite_jobs = load_ci_suite_jobs()
     assert suite_jobs["test-matrix"].get("continue-on-error") == "${{ matrix.experimental || false }}"
-
     step = _ci_gate_step()
     env_map = step.get("env")
     assert isinstance(env_map, dict)
@@ -83,7 +79,6 @@ def test_ci_gate_job_structure_and_upstream_coverage() -> None:
         env_var: f"${{{{ needs.{job_id}.result }}}}" for job_id, env_var in EXPECTED_UPSTREAM_ENV_MAP.items()
     }
     assert env_map == expected_exprs
-
     run_script = str(step.get("run", ""))
     assert "${{" not in run_script, "ci-gate shell script must read env vars, never raw ${{ }} expressions"
 
@@ -166,7 +161,6 @@ def test_mergify_consolidates_ci_checks_behind_ci_gate() -> None:
     mergify = _load_yaml_mapping(".github/mergify.yml")
     perf_jobs = _load_yaml_mapping(".github/workflows/perf-and-fuzz.yml")["jobs"]
     expected_perf_checks = {f"check-success = {job['name']}" for job in perf_jobs.values()}
-
     retired_prefixes = (
         "check-success = Code Quality & Gatekeeping",
         "check-success = Package Metadata & Wheel Contents",

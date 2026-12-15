@@ -34,7 +34,6 @@ __all__ = [
     "_mock_transport",
     "_post_json",
 ]
-
 SUPPORTED_BACKENDS: tuple[str, ...] = ("openai", "anthropic", "ollama", "mock")
 DEFAULT_MODELS: dict[str, str] = {
     "openai": "gpt-4o-mini",
@@ -100,7 +99,11 @@ def _is_loopback_host(hostname: str) -> bool:
         return False
 
 
-def _validate_endpoint_url(url: str, *, allow_loopback_http: bool) -> urllib.parse.SplitResult:
+def _validate_endpoint_url(
+    url: str,
+    *,
+    allow_loopback_http: bool,
+) -> urllib.parse.SplitResult:
     """Validate translation endpoint scheme, host, and loopback-only HTTP policy."""
     parsed = urllib.parse.urlsplit(url)
     scheme = parsed.scheme.lower()
@@ -197,7 +200,11 @@ def _post_json(
     return data
 
 
-def _mock_transport(system_prompt: str, user_prompt: str, _config: TranslationConfig) -> str:
+def _mock_transport(
+    system_prompt: str,
+    user_prompt: str,
+    _config: TranslationConfig,
+) -> str:
     """Deterministic offline transport for unit tests and local dry verification."""
     loc_match = re.search(r"locale '([^']+)'", system_prompt)
     locale = loc_match.group(1) if loc_match is not None else "xx"
@@ -213,15 +220,25 @@ def _mock_transport(system_prompt: str, user_prompt: str, _config: TranslationCo
             "",
         )
         src = raw_src.strip("'\"").replace("\\n", "\n")
-        return json.dumps([f"[{locale}:{i}] {src}" for i in range(count)], ensure_ascii=False)
+        return json.dumps(
+            [f"[{locale}:{i}] {src}" for i in range(count)],
+            ensure_ascii=False,
+        )
 
     start = user_prompt.find("[")
     end = user_prompt.rfind("]")
     items = json.loads(user_prompt[start : end + 1]) if 0 <= start < end else []
-    return json.dumps([f"[{locale}] {item['source']}" for item in items], ensure_ascii=False)
+    return json.dumps(
+        [f"[{locale}] {item['source']}" for item in items],
+        ensure_ascii=False,
+    )
 
 
-def _call_openai(model: str, chat_msgs: list[dict[str, str]], config: TranslationConfig) -> str:
+def _call_openai(
+    model: str,
+    chat_msgs: list[dict[str, str]],
+    config: TranslationConfig,
+) -> str:
     """Execute an OpenAI-compatible chat completion call."""
     api_key = config.api_key or os.environ.get("OPENAI_API_KEY", "")
     if not api_key:
@@ -258,15 +275,25 @@ def _call_anthropic(
     return str(_post_json(url, body, headers)["content"][0]["text"])
 
 
-def _call_ollama(model: str, chat_msgs: list[dict[str, str]], config: TranslationConfig) -> str:
+def _call_ollama(
+    model: str,
+    chat_msgs: list[dict[str, str]],
+    config: TranslationConfig,
+) -> str:
     """Execute an Ollama local chat completion call."""
     url = config.api_url or os.environ.get("OLLAMA_HOST") or DEFAULT_API_URLS["ollama"]
     opts = {"temperature": config.temperature}
     body = {"model": model, "stream": False, "options": opts, "messages": chat_msgs}
-    return str(_post_json(url, body, {}, allow_loopback_http=True)["message"]["content"])
+    return str(
+        _post_json(url, body, {}, allow_loopback_http=True)["message"]["content"],
+    )
 
 
-def _default_transport(system_prompt: str, user_prompt: str, config: TranslationConfig) -> str:
+def _default_transport(
+    system_prompt: str,
+    user_prompt: str,
+    config: TranslationConfig,
+) -> str:
     """Execute a chat completion request against the configured LLM backend."""
     if config.backend == "mock":
         return _mock_transport(system_prompt, user_prompt, config)

@@ -5,22 +5,20 @@ from __future__ import annotations
 import csv
 import io
 import sys
-from typing import TYPE_CHECKING, Literal, TextIO, cast
+from typing import TYPE_CHECKING, TextIO
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override
 
-from findfmt.exceptions import UnsupportedBoxStyleError
+from findfmt.formatters._delimited_helpers import CsvStreamDialect, stream_csv_records
 from findfmt.formatters.base import (
     TABLE_FIELD_NAMES,
     Formatter,
     _configure_stream_surrogateescape,
     _write_text_safe,
 )
-
-_QuotingType = Literal[0, 1, 2, 3]
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -38,7 +36,6 @@ __all__ = [
     "file_to_record",
     "sanitize_csv_cell",
 ]
-
 FORMULA_TRIGGER_CHARS: tuple[str, ...] = ("=", "+", "-", "@", "\t", "\r", "\n")
 _FORMULA_LEADING_TRIGGERS: tuple[str, ...] = ("=", "+", "-", "@")
 _FORMULA_WHITESPACE = " \t\r\n\v\f"
@@ -58,7 +55,9 @@ def sanitize_csv_cell(cell: str) -> str:
     Returns:
         Sanitized cell string prefixed with "'" if beginning with a formula trigger, else unchanged.
     """
-    if cell.startswith(FORMULA_TRIGGER_CHARS) or cell.lstrip(_FORMULA_WHITESPACE).startswith(
+    if cell.startswith(FORMULA_TRIGGER_CHARS) or cell.lstrip(
+        _FORMULA_WHITESPACE,
+    ).startswith(
         _FORMULA_LEADING_TRIGGERS,
     ):
         return f"'{cell}"
@@ -178,39 +177,20 @@ class CsvFormatter(Formatter):
             files: Iterable of classified file objects.
             stream: Target text stream.
         """
-        _configure_stream_surrogateescape(stream, skip_cp437=False)
-
-        if self.lineterminator == "\r\n":
-            writer = csv.writer(
-                stream,
+        stream_csv_records(
+            files,
+            stream,
+            dialect=CsvStreamDialect(
                 delimiter=self.delimiter,
-                quoting=cast("_QuotingType", self.quoting),
+                quoting=self.quoting,
                 lineterminator=self.lineterminator,
-            )
-            writer.writerow(TABLE_FIELD_NAMES)
-            for file_info in files:
-                writer.writerow(
-                    file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe),
-                )
-        else:
-            row_buf = io.StringIO()
-            writer = csv.writer(
-                row_buf,
-                delimiter=self.delimiter,
-                quoting=cast("_QuotingType", self.quoting),
-                lineterminator="\r\n",
-            )
-            writer.writerow(TABLE_FIELD_NAMES)
-            _write_text_safe(stream, row_buf.getvalue()[:-2] + self.lineterminator)
-            for file_info in files:
-                row_buf.seek(0)
-                row_buf.truncate(0)
-                writer.writerow(
-                    file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe),
-                )
-                _write_text_safe(stream, row_buf.getvalue()[:-2] + self.lineterminator)
-
-        stream.flush()
+            ),
+            record_builder=lambda file_info: file_to_record(
+                file_info,
+                absolute=self.absolute,
+                csv_safe=self.csv_safe,
+            ),
+        )
 
 
 class TsvFormatter(Formatter):
@@ -259,7 +239,11 @@ class TsvFormatter(Formatter):
         _configure_stream_surrogateescape(stream, skip_cp437=False)
         _write_text_safe(stream, "\t".join(TABLE_FIELD_NAMES) + self.lineterminator)
         for file_info in files:
-            record = file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe)
+            record = file_to_record(
+                file_info,
+                absolute=self.absolute,
+                csv_safe=self.csv_safe,
+            )
             escaped_cells = [c.translate(_TSV_ESCAPE_TABLE) for c in record]
             _write_text_safe(stream, "\t".join(escaped_cells) + self.lineterminator)
 
@@ -291,59 +275,46 @@ class CsvTableFormatter(Formatter):
             UnsupportedBoxStyleError: If table_style is not recognized.
         """
         super().__init__(absolute=absolute)
-        from findfmt.formatters.visual import RICH_BOX_STYLES
+        from findfmt.formatters._csv_table_helpers import resolve_csv_table_box_style
 
-        normalized = table_style.lower().strip()
-        if normalized not in RICH_BOX_STYLES:
-            valid_styles = ", ".join(sorted(RICH_BOX_STYLES.keys()))
-            raise UnsupportedBoxStyleError(table_style, valid_styles)
-
-        self.table_style = normalized
-        self.box_style = RICH_BOX_STYLES[normalized]
+        self.table_style, self.box_style = resolve_csv_table_box_style(table_style)
         self.console_width = console_width
         self.force_color = force_color
         self.csv_safe = csv_safe
 
     def _build_table(self, files: Iterable[FileInfo]) -> Table:
         """Construct a Rich Table populated with CSV record rows."""
-        from rich.table import Table
+        from findfmt.formatters._csv_table_helpers import build_csv_rich_table
 
-        from findfmt.utils.strings import _sanitize_rich_text
-
-        table = Table(
-            box=self.box_style,
-            show_header=True,
-            header_style="bold cyan",
-            title="findfmt CSV Table",
+        return build_csv_rich_table(
+            files,
+            box_style=self.box_style,
+            record_builder=lambda file_info: file_to_record(
+                file_info,
+                absolute=self.absolute,
+                csv_safe=self.csv_safe,
+            ),
         )
-        for field_name in TABLE_FIELD_NAMES:
-            table.add_column(field_name, no_wrap=field_name in {"path", "relative_path"})
-
-        for file_info in files:
-            rec = file_to_record(file_info, absolute=self.absolute, csv_safe=self.csv_safe)
-            table.add_row(*(_sanitize_rich_text(c) for c in rec))
-
-        return table
 
     @override
     def format(self, files: Iterable[FileInfo]) -> str:
         """Render CSV records into an aligned table string."""
-        from findfmt.cli.terminal import get_console
+        from findfmt.formatters._csv_table_helpers import render_csv_table_str
 
-        table = self._build_table(files)
-        buf = io.StringIO()
-        width = self.console_width if self.console_width is not None else 120
-        get_console(buf, width=width, force_color=self.force_color).print(table)
-        return buf.getvalue()
+        return render_csv_table_str(
+            self._build_table(files),
+            console_width=self.console_width,
+            force_color=self.force_color,
+        )
 
     @override
     def stream(self, files: Iterable[FileInfo], stream: TextIO) -> None:
         """Stream aligned CSV table directly to a text stream."""
-        from findfmt.cli.terminal import get_console
+        from findfmt.formatters._csv_table_helpers import stream_csv_table
 
-        reconfigure = getattr(stream, "reconfigure", None)
-        if callable(reconfigure):
-            reconfigure(errors="surrogateescape")
-
-        table = self._build_table(files)
-        get_console(stream, width=self.console_width, force_color=self.force_color).print(table)
+        stream_csv_table(
+            self._build_table(files),
+            stream,
+            console_width=self.console_width,
+            force_color=self.force_color,
+        )

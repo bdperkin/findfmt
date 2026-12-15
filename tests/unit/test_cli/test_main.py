@@ -39,7 +39,6 @@ def test_cli_tag_filter(sample_repo: Path) -> None:
     assert result.exit_code == 0
     assert "src/app.py" in result.stdout.replace("\\", "/")
     assert "README.md" not in result.stdout
-
     # Case insensitivity
     result_upper = runner.invoke(app, [str(sample_repo), "-t", "PYTHON"])
     assert result_upper.exit_code == 0
@@ -57,7 +56,10 @@ def test_cli_exclude_tags(sample_repo: Path) -> None:
 
 def test_cli_all_tags(sample_repo: Path) -> None:
     runner = CliRunner()
-    result = runner.invoke(app, [str(sample_repo), "-t", "python,executable", "--all-tags"])
+    result = runner.invoke(
+        app,
+        [str(sample_repo), "-t", "python,executable", "--all-tags"],
+    )
     assert result.exit_code == 0
     lines = result.stdout.strip().split("\n")
     assert any("mytool" in line for line in lines)
@@ -85,15 +87,12 @@ def test_cli_hidden(sample_repo: Path) -> None:
     result = runner.invoke(app, [str(sample_repo), "--hidden"])
     assert result.exit_code == 0
     assert "settings.yaml" in result.stdout
-
     result_a = runner.invoke(app, [str(sample_repo), "-a"])
     assert result_a.exit_code == 0
     assert "settings.yaml" in result_a.stdout
-
     result_all = runner.invoke(app, [str(sample_repo), "--all"])
     assert result_all.exit_code == 0
     assert "settings.yaml" in result_all.stdout
-
     result_no_all = runner.invoke(app, [str(sample_repo), "--no-all"])
     assert result_no_all.exit_code == 0
     assert "settings.yaml" not in result_no_all.stdout
@@ -103,7 +102,6 @@ def test_cli_follow_symlinks(sample_repo: Path) -> None:
     runner = CliRunner()
     result = runner.invoke(app, [str(sample_repo), "-l"])
     assert result.exit_code == 0
-
     result_long = runner.invoke(app, [str(sample_repo), "--follow-links"])
     assert result_long.exit_code == 0
 
@@ -181,21 +179,20 @@ def test_cli_flag_negations(sample_repo: Path) -> None:
     assert runner.invoke(app, [str(sample_repo), "--no-exit-status"]).exit_code == 0
 
 
-def test_posix_double_dash_hyphenated_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_posix_double_dash_hyphenated_dir(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.chdir(tmp_path)
     hyphen_dir = tmp_path / "-weird-dir"
     hyphen_dir.mkdir()
     (hyphen_dir / "script.py").write_text("#!/usr/bin/env python\nprint('posix')\n")
-
     runner = CliRunner()
-
     res_no_dash = runner.invoke(app, ["-weird-dir"])
     assert res_no_dash.exit_code != 0
-
     res_dash = runner.invoke(app, ["--", "-weird-dir"])
     assert res_dash.exit_code == 0
     assert "script.py" in res_dash.stdout
-
     assert main_findfiles(["--", "-weird-dir"]) == 0
     assert main_findfilemime(["--", "-weird-dir"]) == 0
     assert main_findfilefmt(["python", "--", "-weird-dir"]) == 0

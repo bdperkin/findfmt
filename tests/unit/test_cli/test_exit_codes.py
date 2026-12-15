@@ -72,7 +72,11 @@ def sample_tree(tmp_path: Path) -> Path:
             patch_target="findfmt.cli.runner._deliver_output",
             side_effect=BrokenPipeError("broken pipe"),
         ),
-        _ExitCase("no-match-exit-status", ["{tree}", "-t", "nonexistent-tag", "--exit-status"], 1),
+        _ExitCase(
+            "no-match-exit-status",
+            ["{tree}", "-t", "nonexistent-tag", "--exit-status"],
+            1,
+        ),
         _ExitCase(
             "runtime-traversal-error",
             ["{tree}"],
@@ -80,9 +84,19 @@ def sample_tree(tmp_path: Path) -> Path:
             patch_target="findfmt.cli.runner._deliver_output",
             side_effect=typer.Exit(code=1),
         ),
-        _ExitCase("invalid-output-path-is-dir", ["{tree}", "-o", "{tree}"], 2, expect_err=True),
+        _ExitCase(
+            "invalid-output-path-is-dir",
+            ["{tree}", "-o", "{tree}"],
+            2,
+            expect_err=True,
+        ),
         _ExitCase("invalid-option", ["--no-such-flag"], 2, expect_err=True),
-        _ExitCase("invalid-sort-key", ["{tree}", "--sort", "not-a-sort-key"], 2, expect_err=True),
+        _ExitCase(
+            "invalid-sort-key",
+            ["{tree}", "--sort", "not-a-sort-key"],
+            2,
+            expect_err=True,
+        ),
         _ExitCase(
             "conflicting-dir-order-flags",
             ["{tree}", "--dirsfirst", "--filesfirst"],
@@ -141,7 +155,6 @@ def test_wrapper_entrypoints_exit_code_contract(
     """Verify console wrapper entry points obey the 0 / 1 / 2 / 130 exit-code contract."""
     assert entry_fn([*base_args, str(sample_tree), "--no-pager"]) == 0
     capsys.readouterr()
-
     assert entry_fn([*base_args, str(sample_tree), "-P", "no_match_*", "--exit-status"]) == 1
     captured_1 = capsys.readouterr()
     assert captured_1.out == ""
@@ -156,7 +169,6 @@ def test_wrapper_entrypoints_exit_code_contract(
     assert captured_2.out == ""
     assert captured_2.err != ""
     assert "Traceback" not in captured_2.err
-
     with patch("findfmt.cli.runner.find_files", side_effect=KeyboardInterrupt):
         assert entry_fn([*base_args, str(sample_tree)]) == 130
 

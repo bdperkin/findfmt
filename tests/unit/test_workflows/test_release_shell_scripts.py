@@ -26,7 +26,9 @@ def _write_executable(path: Path, content: str) -> Path:
 
 def _load_release_workflow() -> dict[str, Any]:
     """Parse .github/workflows/release.yml."""
-    with (REPO_ROOT / ".github" / "workflows" / "release.yml").open(encoding="utf-8") as handle:
+    with (REPO_ROOT / ".github" / "workflows" / "release.yml").open(
+        encoding="utf-8",
+    ) as handle:
         data = yaml.safe_load(handle)
 
     assert isinstance(data, dict)
@@ -41,7 +43,11 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
     script_path = REPO_ROOT / "tools" / "workflows" / "verify_release_tag.sh"
     fake_repo = tmp_path / "repo"
     (fake_repo / "tools").mkdir(parents=True)
-    for helper in ("verify_release_version.py", "release_notes.py"):
+    for helper in (
+        "verify_release_version.py",
+        "verify_release_repo.py",
+        "release_notes.py",
+    ):
         shutil.copy2(REPO_ROOT / "tools" / helper, fake_repo / "tools" / helper)
 
     (fake_repo / "pyproject.toml").write_text(
@@ -57,7 +63,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
         "# Changelog\n\n## [1.4.3] - 2026-12-01\n\n### Fixed\n\n- Polished CI helpers.\n",
         encoding="utf-8",
     )
-
     git_stub = _write_executable(
         tmp_path / "git_stub",
         "#!/bin/sh\n"
@@ -82,7 +87,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
         tmp_path / "jq_stub",
         '#!/bin/sh\nprintf "%s" "${MOCK_OPEN_ISSUES-0}"\n',
     )
-
     base_env = {
         **os.environ,
         "FINDFMT_REPO_ROOT": str(fake_repo),
@@ -93,7 +97,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
         "GITHUB_REF": "refs/tags/v1.4.3",
         "GITHUB_REPOSITORY": "bdperkin/findfmt",
     }
-
     ok = subprocess.run(
         ["sh", str(script_path), "v1.4.3"],
         env={**base_env, "MOCK_OPEN_ISSUES": "0"},
@@ -102,7 +105,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
         check=False,
     )
     assert ok.returncode == 0, ok.stderr
-
     ok_absent = subprocess.run(
         ["sh", str(script_path), "v1.4.3"],
         env={**base_env, "MOCK_OPEN_ISSUES": ""},
@@ -111,7 +113,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
         check=False,
     )
     assert ok_absent.returncode == 0, ok_absent.stderr
-
     bad_ref = subprocess.run(
         ["sh", str(script_path), "v1.4.3"],
         env={**base_env, "GITHUB_REF": "refs/heads/main"},
@@ -121,7 +122,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
     )
     assert bad_ref.returncode == 1
     assert "does not match 'refs/tags/v1.4.3'" in bad_ref.stderr
-
     bad_sha = subprocess.run(
         ["sh", str(script_path), "v1.4.3"],
         env={**base_env, "MOCK_HEAD_SHA": "aaa111", "MOCK_TAG_SHA": "bbb222"},
@@ -131,7 +131,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
     )
     assert bad_sha.returncode == 1
     assert "HEAD (aaa111) does not match" in bad_sha.stderr
-
     open_ms = subprocess.run(
         ["sh", str(script_path), "v1.4.3"],
         env={**base_env, "MOCK_OPEN_ISSUES": "2"},
@@ -141,7 +140,6 @@ def test_verify_release_tag_script_validates_version_ref_commit_changelog_and_mi
     )
     assert open_ms.returncode == 1
     assert "still has 2 open issue(s)" in open_ms.stderr
-
     gh_err = subprocess.run(
         ["sh", str(script_path), "v1.4.3"],
         env={**base_env, "MOCK_GH_FAIL": "1", "MOCK_OPEN_ISSUES": ""},
@@ -176,7 +174,6 @@ def test_verify_container_image_script_checks_version_toolchains_and_rust_backen
         "fi\n"
         'printf "%s\\n" "${MOCK_CONTAINER_VERSION:-findfmt 1.4.3}"\n',
     )
-
     ok = subprocess.run(
         ["sh", str(script_path), "findfmt:verify", "v1.4.3"],
         env={**os.environ, "CONTAINER_ENGINE": str(engine_stub)},
@@ -186,17 +183,19 @@ def test_verify_container_image_script_checks_version_toolchains_and_rust_backen
     )
     assert ok.returncode == 0, ok.stderr
     assert ok.stdout.strip() == "findfmt 1.4.3"
-
     bad_ver = subprocess.run(
         ["sh", str(script_path), "findfmt:verify", "v1.4.3"],
-        env={**os.environ, "CONTAINER_ENGINE": str(engine_stub), "MOCK_CONTAINER_VERSION": "findfmt 1.4.2"},
+        env={
+            **os.environ,
+            "CONTAINER_ENGINE": str(engine_stub),
+            "MOCK_CONTAINER_VERSION": "findfmt 1.4.2",
+        },
         capture_output=True,
         text=True,
         check=False,
     )
     assert bad_ver.returncode == 1
     assert "expected 'findfmt 1.4.3'" in bad_ver.stderr
-
     leaked = subprocess.run(
         ["sh", str(script_path), "findfmt:verify", "1.4.3"],
         env={**os.environ, "CONTAINER_ENGINE": str(engine_stub), "MOCK_LEAK_TOOL": "1"},
@@ -205,7 +204,6 @@ def test_verify_container_image_script_checks_version_toolchains_and_rust_backen
         check=False,
     )
     assert leaked.returncode == 1
-
     usage_err = subprocess.run(
         ["sh", str(script_path), "findfmt:verify"],
         env={k: v for k, v in os.environ.items() if k != "RELEASE_TAG"},
@@ -241,7 +239,6 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
         './tools/workflows/finalize_github_release.sh close-milestone "$RELEASE_TAG"'
     )
     script_path = REPO_ROOT / "tools" / "workflows" / "finalize_github_release.sh"
-
     api_log = tmp_path / "gh_api.log"
     gh_stub = _write_executable(
         tmp_path / "gh_stub",
@@ -260,7 +257,6 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
         "GITHUB_REPOSITORY": "bdperkin/findfmt",
         "RELEASE_TAG": "v1.4.3",
     }
-
     releases_payload = (
         '[{"id": 101, "draft": true, "tag_name": "v1.4.3", "name": "v1.4.3"},'
         ' {"id": 102, "draft": false, "tag_name": "v1.4.3", "name": "v1.4.3"},'
@@ -278,12 +274,23 @@ def test_create_github_release_inline_steps_preserve_no_checkout_and_behave_idem
     assert "api -X DELETE repos/bdperkin/findfmt/releases/101" in calls
     assert "releases/102" not in calls
     assert "releases/103" not in calls
-
     for payload, expected_rc, expected_patch in (
         ("[]", 0, False),
-        ('[{"number": 40, "title": "v1.4.3", "state": "closed", "open_issues": 0}]', 0, False),
-        ('[{"number": 40, "title": "v1.4.3", "state": "open", "open_issues": 1}]', 1, False),
-        ('[{"number": 40, "title": "v1.4.3", "state": "open", "open_issues": 0}]', 0, True),
+        (
+            '[{"number": 40, "title": "v1.4.3", "state": "closed", "open_issues": 0}]',
+            0,
+            False,
+        ),
+        (
+            '[{"number": 40, "title": "v1.4.3", "state": "open", "open_issues": 1}]',
+            1,
+            False,
+        ),
+        (
+            '[{"number": 40, "title": "v1.4.3", "state": "open", "open_issues": 0}]',
+            0,
+            True,
+        ),
     ):
         api_log.write_text("", encoding="utf-8")
         ms_proc = subprocess.run(

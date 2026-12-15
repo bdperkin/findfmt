@@ -15,7 +15,6 @@ from tools.rust_lexer import (
 )
 
 MIN_JUSTIFICATION_WORDS = 2
-
 _ATTR_OPEN_RE = re.compile(r"#\s*!?\s*\[")
 _DIRECTIVE_HEAD_RE = re.compile(r"\s*(allow|expect)\s*\(", re.DOTALL)
 _CFG_ATTR_HEAD_RE = re.compile(r"\s*cfg_attr\s*\(", re.DOTALL)
@@ -78,7 +77,10 @@ def _find_matching_bracket(masked: str, open_bracket_idx: int) -> int | None:
     return None
 
 
-def _split_top_level_commas(masked_slice: str, base_offset: int) -> list[tuple[int, int]]:
+def _split_top_level_commas(
+    masked_slice: str,
+    base_offset: int,
+) -> list[tuple[int, int]]:
     """Split `masked_slice` on top-level commas outside `()`, `[]`, and `{}`."""
     spans: list[tuple[int, int]] = []
     depth = 0
@@ -100,7 +102,11 @@ def _split_top_level_commas(masked_slice: str, base_offset: int) -> list[tuple[i
     return spans
 
 
-def _inner_paren_bounds(masked: str, head_end: int, span_end: int) -> tuple[int, int] | None:
+def _inner_paren_bounds(
+    masked: str,
+    head_end: int,
+    span_end: int,
+) -> tuple[int, int] | None:
     """Return `(inner_start, close_paren)` when `masked[:span_end]` ends with `)`."""
     close_paren = masked.rfind(")", head_end, span_end)
     if close_paren == -1 or masked[close_paren + 1 : span_end].strip():
@@ -143,11 +149,17 @@ def _parse_lint_item(
 
     lints: list[str] = []
     reason_words = 0
-    for arg_s, arg_e in _split_top_level_commas(masked[bounds[0] : bounds[1]], bounds[0]):
+    for arg_s, arg_e in _split_top_level_commas(
+        masked[bounds[0] : bounds[1]],
+        bounds[0],
+    ):
         if _MASKED_REASON_ARG_RE.match(masked[arg_s:arg_e]) is not None:
             eq_pos = masked.find("=", arg_s, arg_e)
             raw_val = _extract_reason_literal(content, eq_pos + 1, arg_e)
-            reason_words = max(reason_words, word_count_justification(decode_rust_string_literal(raw_val)))
+            reason_words = max(
+                reason_words,
+                word_count_justification(decode_rust_string_literal(raw_val)),
+            )
         else:
             lint_ident = "".join(masked[arg_s:arg_e].split())
             lints.append(lint_ident)
@@ -207,12 +219,18 @@ def _candidates_from_attr_block(
         ctx.masked_lines,
         ctx.comments_by_line,
     )
-    top_items = _split_top_level_commas(ctx.masked[open_bracket + 1 : close_bracket], open_bracket + 1)
+    top_items = _split_top_level_commas(
+        ctx.masked[open_bracket + 1 : close_bracket],
+        open_bracket + 1,
+    )
     is_direct = (
         len(top_items) == 1
         and _DIRECTIVE_HEAD_RE.match(ctx.masked, top_items[0][0], top_items[0][1]) is not None
     )
-    full_attr_text = _WHITESPACE_RUN_RE.sub(" ", ctx.content[attr_start : close_bracket + 1]).strip()
+    full_attr_text = _WHITESPACE_RUN_RE.sub(
+        " ",
+        ctx.content[attr_start : close_bracket + 1],
+    ).strip()
     found: list[RustSuppressionCandidate] = []
     for item_span in top_items:
         meta_items = _collect_meta_directives(ctx.content, ctx.masked, item_span)
@@ -254,7 +272,12 @@ def _find_unsafe_candidates(ctx: _RustScanContext) -> list[RustSuppressionCandid
     results: list[RustSuppressionCandidate] = []
     for match in _UNSAFE_TOKEN_RE.finditer(ctx.masked):
         line_no = bisect_right(ctx.line_starts, match.start())
-        justified = _has_comment_justification(line_no, line_no, ctx.masked_lines, ctx.comments_by_line)
+        justified = _has_comment_justification(
+            line_no,
+            line_no,
+            ctx.masked_lines,
+            ctx.comments_by_line,
+        )
         results.append(RustSuppressionCandidate(line_no, "unsafe", justified))
 
     return results

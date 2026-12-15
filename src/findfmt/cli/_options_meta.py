@@ -18,7 +18,6 @@ from findfmt.i18n import locale_callback
 
 help_all_callback = h.help_all_callback
 known_tags_callback = h.known_tags_callback
-
 __all__ = [
     "OptConfig",
     "OptDiagnostics",
@@ -35,7 +34,6 @@ __all__ = [
     "known_tags_callback",
     "show_config_callback",
 ]
-
 OptKnownTags = Annotated[
     bool,
     typer.Option(
@@ -68,7 +66,12 @@ OptVersion = Annotated[
 ]
 OptHelpAll = Annotated[
     bool,
-    typer.Option("--help-all", is_eager=True, callback=help_all_callback, help=h.HELP_HELP_ALL),
+    typer.Option(
+        "--help-all",
+        is_eager=True,
+        callback=help_all_callback,
+        help=h.HELP_HELP_ALL,
+    ),
 ]
 OptLocale = Annotated[
     str | None,
@@ -82,7 +85,6 @@ OptLocale = Annotated[
 ]
 OptConfig = Annotated[Path | None, typer.Option("--config", help=h.HELP_CONFIG)]
 OptNoConfig = Annotated[bool, typer.Option("--no-config", help=h.HELP_NO_CONFIG)]
-
 OptShowConfig = Annotated[
     bool,
     typer.Option(

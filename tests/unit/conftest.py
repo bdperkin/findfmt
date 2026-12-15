@@ -45,11 +45,13 @@ def load_ci_suite_jobs() -> dict[str, Any]:
     return merged
 
 
-def assert_sparse_workflow_scripts_checkout(job: dict[str, Any], expected_module: str) -> dict[str, Any]:
+def assert_sparse_workflow_scripts_checkout(
+    job: dict[str, Any],
+    expected_module: str,
+) -> dict[str, Any]:
     """Verify `job` sparse-checks out `tools/workflows` and runs `python3 -m <expected_module>`."""
     steps = job.get("steps", [])
     assert len(steps) == 2, f"Expected [checkout, script] steps, got {len(steps)}"
-
     checkout = steps[0]
     assert "if" not in checkout, "Workflow helper checkout must not be conditionally skipped"
     assert "continue-on-error" not in checkout, "Workflow helper checkout must fail the job on error"
@@ -61,7 +63,6 @@ def assert_sparse_workflow_scripts_checkout(job: dict[str, Any], expected_module
     assert checkout_with.get("sparse-checkout") == "tools/workflows"
     assert "ref" not in checkout_with, "Workflow helper checkout must never override default ref"
     assert "repository" not in checkout_with, "Workflow helper checkout must never target untrusted repos"
-
     script_step = steps[1]
     assert "uses" not in script_step
     run_cmd = str(script_step.get("run", "")).strip()

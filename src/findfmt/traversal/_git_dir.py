@@ -7,7 +7,10 @@ import os
 import subprocess
 from pathlib import Path
 
-from findfmt.traversal._bounded_read import MAX_GIT_POINTER_BYTES, read_regular_file_bounded
+from findfmt.traversal._bounded_read import (
+    MAX_GIT_POINTER_BYTES,
+    read_regular_file_bounded,
+)
 
 __all__ = [
     "collect_ancestor_dirs",
@@ -21,7 +24,10 @@ def _resolve_commondir(resolved_gitdir: Path) -> Path | None:
     """Resolve linked-worktree commondir preserving spaces and raw POSIX pathname bytes."""
     commondir_file = resolved_gitdir / "commondir"
     with contextlib.suppress(OSError, RuntimeError):
-        raw_bytes = read_regular_file_bounded(commondir_file, max_bytes=MAX_GIT_POINTER_BYTES)
+        raw_bytes = read_regular_file_bounded(
+            commondir_file,
+            max_bytes=MAX_GIT_POINTER_BYTES,
+        )
         if raw_bytes is None:
             return None
 
@@ -122,7 +128,11 @@ def _find_xdg_git_file(filename: str) -> Path | None:
     return None
 
 
-def _query_git_config_excludes(git_path: str, scope_args: tuple[str, ...], env: dict[str, str]) -> str | None:
+def _query_git_config_excludes(
+    git_path: str,
+    scope_args: tuple[str, ...],
+    env: dict[str, str],
+) -> str | None:
     """Query core.excludesFile for a single trusted git config scope."""
     proc = subprocess.run(  # noqa: S603 - vetted executable args list
         [git_path, "config", *scope_args, "--includes", "--get", "core.excludesFile"],

@@ -63,7 +63,11 @@ class _Own:
 def test_describe_kinds(monkeypatch: pytest.MonkeyPatch) -> None:
     """Each kind of exported object is described with stable, address-free data."""
     monkeypatch.setattr(api_surface, "_is_own", lambda _obj: True)
-    assert _describe(_Color) == {"kind": "enum", "bases": ["StrEnum"], "members": {"RED": "red"}}
+    assert _describe(_Color) == {
+        "kind": "enum",
+        "bases": ["StrEnum"],
+        "members": {"RED": "red"},
+    }
     assert _describe(_FailureError) == {
         "kind": "exception",
         "bases": ["ValueError", "Exception", "BaseException"],
@@ -124,13 +128,19 @@ def test_main_prints_and_writes(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """``main`` prints the surface, and ``--write`` writes the snapshot file."""
-    monkeypatch.setattr(api_surface, "surface", lambda: {"findfmt": {"x": {"kind": "data"}}})
+    monkeypatch.setattr(
+        api_surface,
+        "surface",
+        lambda: {"findfmt": {"x": {"kind": "data"}}},
+    )
     assert main([]) == 0
     assert json.loads(capsys.readouterr().out) == {"findfmt": {"x": {"kind": "data"}}}
     target = tmp_path / "api_surface.json"
     monkeypatch.setattr(api_surface, "SNAPSHOT", target)
     assert main(["--write"]) == 0
-    assert json.loads(target.read_text(encoding="utf-8")) == {"findfmt": {"x": {"kind": "data"}}}
+    assert json.loads(target.read_text(encoding="utf-8")) == {
+        "findfmt": {"x": {"kind": "data"}},
+    }
     assert str(target) in capsys.readouterr().out
 
 
@@ -143,7 +153,11 @@ def test_surface_skips_modules_without_all(monkeypatch: pytest.MonkeyPatch) -> N
         types.SimpleNamespace(name="findfmt.fake"),
         types.SimpleNamespace(name="findfmt._private"),
     ]
-    monkeypatch.setattr(api_surface.pkgutil, "walk_packages", lambda *_args, **_kwargs: infos)
+    monkeypatch.setattr(
+        api_surface.pkgutil,
+        "walk_packages",
+        lambda *_args, **_kwargs: infos,
+    )
     monkeypatch.setattr(
         api_surface.importlib,
         "import_module",
@@ -166,7 +180,8 @@ def test_stability_policy_is_in_the_api_docs() -> None:
     ("module", "qualname", "expected"),
     [
         ("pathlib._local", "WindowsPath", "pathlib.Path"),  # Windows on Python 3.13
-        ("pathlib", "PosixPath", "pathlib.Path"),  # Linux/macOS on 3.12 and 3.14+
+        # Linux/macOS on 3.12 and 3.14+
+        ("pathlib", "PosixPath", "pathlib.Path"),
         ("pathlib._local", "Path", "pathlib.Path"),  # Python 3.13 module layout
         ("rich.box", "Box", "rich.box.Box"),
         ("builtins", "str", "str"),

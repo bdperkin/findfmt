@@ -29,7 +29,9 @@ def check_file(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8", errors="replace")
     for line_no, line in enumerate(text.splitlines(), start=1):
         if _PERSONAL_HOME_PATH_RE.search(line):
-            violations.append(f"{path}:{line_no}: personal home directory path detected")
+            violations.append(
+                f"{path}:{line_no}: personal home directory path detected",
+            )
 
         if _NON_PUBLIC_AUTHOR_EMAIL_RE.search(line):
             violations.append(

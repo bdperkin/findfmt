@@ -9,12 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 import findfmt
-from findfmt import (
-    ClassificationOutcome,
-    clear_classifiers,
-    core,
-    register_classifier,
-)
+from findfmt import ClassificationOutcome, clear_classifiers, core, register_classifier
 from findfmt.cli import _tree_magic_diagnostics as tm_diag
 from findfmt.cli._tree_magic_diagnostics import (
     emit_tree_magic_fallback_warning,
@@ -44,9 +39,12 @@ def test_tree_magic_diagnostics_labels_and_fallback_warnings(
     assert format_tree_magic_fallback_warning(("identify",)) is None
     emit_tree_magic_fallback_warning(("identify",))
     assert capsys.readouterr().err == ""
-
     with monkeypatch.context() as mp:
-        mp.setattr(tm_diag, "get_tree_magic_status", lambda: ("active", "/usr/share/mime/magic"))
+        mp.setattr(
+            tm_diag,
+            "get_tree_magic_status",
+            lambda: ("active", "/usr/share/mime/magic"),
+        )
         diag_active = get_diagnostics()
         assert "tree_magic: active (/usr/share/mime/magic)" in diag_active
         assert format_tree_magic_fallback_warning(("tree_magic",)) is None
@@ -91,7 +89,6 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
     py_script.write_bytes(b"#!/usr/bin/env python3\nx = 1\n")
     manifest = tmp_path / "files.txt"
     manifest.write_bytes(b"icon.unknown\ntool.py\nbanner.svg\n")
-
     # Simulate active `tree_magic` in CLI with ancestor MIME tag filtering (`-t mime:application/xml`)
     fake_active_ext = SimpleNamespace(
         tree_magic_status_rs=lambda: ("active", "/usr/share/mime/magic"),
@@ -102,7 +99,6 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
     with monkeypatch.context() as mp:
         mp.setattr(core, "_get_rust_ext", lambda: fake_active_ext)
         mp.setattr(core, "_get_rust_ext_for_chain", lambda _c, _cc=None: None)
-
         res_active = RUNNER.invoke(
             app,
             [
@@ -120,7 +116,6 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
         assert "icon.unknown" in res_active.stdout
         assert "mime:image/svg+xml" in res_active.stdout
         assert "mime:application/xml" in res_active.stdout
-
     # `--from-file --offline` emits no host-DB warning and falls back cleanly
     res_offline = RUNNER.invoke(
         app,
@@ -139,7 +134,6 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
     assert res_offline.exit_code == 0
     assert res_offline.stderr == ""
     assert res_offline.stdout.strip() == "banner.svg"
-
     # Pure-Python fallback (`FINDFMT_NO_EXTENSIONS=1`) emits localized stderr warning & falls back
     monkeypatch.setenv("FINDFMT_NO_EXTENSIONS", "1")
     res_fb_cli = RUNNER.invoke(
@@ -149,7 +143,6 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
     assert res_fb_cli.exit_code == 0
     assert "Warning: classifier 'tree_magic' unavailable" in res_fb_cli.stderr
     assert "tool.py" in res_fb_cli.stdout
-
     fb_sole = findfmt.classify_file(py_script, classifiers="tree_magic")
     assert "python" in fb_sole.tags
     assert fb_sole.shebang == "#!/usr/bin/env python3"
@@ -159,11 +152,18 @@ def test_tree_magic_cli_traversal_offline_and_pure_python_fallback(
         classifiers="tree_magic",
     )
     assert "python" in fb_sole_offline.tags
-
-    fb_chained = findfmt.classify_file(tmp_path / "photo.png", classifiers=("tree_magic", "mimetypes"))
+    fb_chained = findfmt.classify_file(
+        tmp_path / "photo.png",
+        classifiers=("tree_magic", "mimetypes"),
+    )
     assert fb_chained.mime_type == "image/png"
-
-    register_classifier("miss_always", lambda _ctx: ClassificationOutcome(matched=False))
-    fb_miss = findfmt.classify_file(py_script, classifiers=("tree_magic", "miss_always"))
+    register_classifier(
+        "miss_always",
+        lambda _ctx: ClassificationOutcome(matched=False),
+    )
+    fb_miss = findfmt.classify_file(
+        py_script,
+        classifiers=("tree_magic", "miss_always"),
+    )
     assert fb_miss.mime_type is None
     assert "file" in fb_miss.tags

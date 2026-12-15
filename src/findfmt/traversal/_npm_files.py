@@ -7,7 +7,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from findfmt.ignore_sources import NPMIGNORE_SOURCE
-from findfmt.traversal._bounded_read import MAX_IGNORE_FILE_BYTES, read_regular_file_bounded
+from findfmt.traversal._bounded_read import (
+    MAX_IGNORE_FILE_BYTES,
+    read_regular_file_bounded,
+)
 from findfmt.traversal._glob_rules import (
     GlobRule,
     clean_posix_pattern,
@@ -24,7 +27,6 @@ __all__ = [
     "compile_package_json_files",
     "load_package_json_files_spec",
 ]
-
 _MAX_BRACE_EXPANSIONS = 64
 _MAX_JSON_DEPTH = 64
 

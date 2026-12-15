@@ -34,7 +34,6 @@ __all__ = [
     "sync_pending_locales",
     "validate_and_check_catalogs",
 ]
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DOMAIN = "findfmt"
 DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
@@ -118,7 +117,10 @@ def check_relative_po_locations(catalog_path: Path) -> list[str]:
 
     return [
         f"{catalog_path}:{line_no}: absolute location path in comment: {raw_line.strip()}"
-        for line_no, raw_line in enumerate(catalog_path.read_text(encoding="utf-8").splitlines(), start=1)
+        for line_no, raw_line in enumerate(
+            catalog_path.read_text(encoding="utf-8").splitlines(),
+            start=1,
+        )
         if _has_absolute_po_location(raw_line)
     ]
 
@@ -126,7 +128,9 @@ def check_relative_po_locations(catalog_path: Path) -> list[str]:
 def _collect_location_errors(locale_dir: Path) -> list[str]:
     """Collect absolute-path location errors across all POT and PO files under `locale_dir`."""
     errors: list[str] = []
-    for cat_path in sorted(locale_dir.rglob("*.pot")) + sorted(locale_dir.rglob("*.po")):
+    for cat_path in sorted(locale_dir.rglob("*.pot")) + sorted(
+        locale_dir.rglob("*.po"),
+    ):
         errors.extend(check_relative_po_locations(cat_path))
 
     return errors
@@ -249,12 +253,36 @@ def populate_english_identity(
 
 def add_translation_cli_args(parser: argparse.ArgumentParser) -> None:
     """Attach shared AI translation flags (`--all`, `--backend`, `--model`, etc.) to `parser`."""
-    parser.add_argument("--all", dest="all_locales", action="store_true", help="All locales.")
-    parser.add_argument("--backend", choices=SUPPORTED_BACKENDS, default="openai", help="Backend.")
+    parser.add_argument(
+        "--all",
+        dest="all_locales",
+        action="store_true",
+        help="All locales.",
+    )
+    parser.add_argument(
+        "--backend",
+        choices=SUPPORTED_BACKENDS,
+        default="openai",
+        help="Backend.",
+    )
     parser.add_argument("--model", default=None, help="Optional LLM model override.")
-    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE, help="Batch size.")
-    parser.add_argument("--temperature", type=float, default=DEFAULT_TEMPERATURE, help="Temp.")
-    parser.add_argument("--dry-run", action="store_true", help="Preview without modifying files.")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=DEFAULT_BATCH_SIZE,
+        help="Batch size.",
+    )
+    parser.add_argument(
+        "--temperature",
+        type=float,
+        default=DEFAULT_TEMPERATURE,
+        help="Temp.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview without modifying files.",
+    )
 
 
 def _resolve_sync_locales(
@@ -307,7 +335,12 @@ def sync_pending_locales(
     for loc in target_locales:
         po_path = locale_dir / loc / "LC_MESSAGES" / f"{domain}.po"
         if po_path.is_file() and _catalog_has_untranslated(po_path):
-            tr_code = translate_catalogs(loc, locale_dir=locale_dir, domain=domain, config=cfg)
+            tr_code = translate_catalogs(
+                loc,
+                locale_dir=locale_dir,
+                domain=domain,
+                config=cfg,
+            )
             if tr_code != 0:
                 return tr_code
 

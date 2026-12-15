@@ -58,7 +58,10 @@ def _ensure_utf8_output(
     for stream in (sys.stdout, sys.stderr) if streams is None else streams:
         reconfigure = getattr(stream, "reconfigure", None)
         if callable(reconfigure) and not _is_utf8(stream):
-            reconfigure(encoding="utf-8", errors=getattr(stream, "errors", None) or "strict")
+            reconfigure(
+                encoding="utf-8",
+                errors=getattr(stream, "errors", None) or "strict",
+            )
 
 
 def _extract_from_context(ctx: object | None) -> list[str] | None:
@@ -177,7 +180,11 @@ def _help_color_env(*, color_on: bool) -> Generator[None]:
     os.environ["TTY_COMPATIBLE"] = "1" if color_on else "0"
     os.environ["FORCE_COLOR"] = "1" if color_on else ""
     os.environ["NO_COLOR"] = "" if color_on else "1"
-    if color_on and os.environ.get("TERM", "").strip().lower() in ("", "dumb", "unknown"):
+    if color_on and os.environ.get("TERM", "").strip().lower() in (
+        "",
+        "dumb",
+        "unknown",
+    ):
         os.environ["TERM"] = "ansi"
 
     try:

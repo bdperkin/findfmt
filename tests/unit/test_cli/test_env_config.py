@@ -74,7 +74,6 @@ def test_load_env_config_all_types() -> None:
     assert raw["file_limit"] == 0
     assert raw["tags"] == ["python", "shell"]
     assert raw["exclude_tags"] == ["markdown", "json"]
-
     assert converted["output_format"] == OutputFormat.TABLE
     assert converted["color"] is True
     assert converted["pager"] is False
@@ -91,14 +90,38 @@ def test_load_env_config_all_types() -> None:
 @pytest.mark.parametrize(
     ("bad_env", "expected_fragment"),
     [
-        ({"FINDFMT_UNKNOWN_KEY": "1"}, "Unknown configuration key 'FINDFMT_UNKNOWN_KEY'"),
-        ({"FINDFMT_HIDDEN": "maybe"}, "Invalid value for 'FINDFMT_HIDDEN' in 'environment'"),
-        ({"FINDFMT_MAX_DEPTH": "abc"}, "Invalid value for 'FINDFMT_MAX_DEPTH' in 'environment'"),
-        ({"FINDFMT_MAX_DEPTH": "-2"}, "Invalid value for 'FINDFMT_MAX_DEPTH' in 'environment'"),
-        ({"FINDFMT_TAGS": "[unclosed"}, "Invalid value for 'FINDFMT_TAGS' in 'environment'"),
-        ({"FINDFMT_TAGS": "[1, 2]"}, "Invalid value for 'FINDFMT_TAGS' in 'environment'"),
-        ({"FINDFMT_FORMAT": "bogus"}, "Invalid value for 'FINDFMT_FORMAT' in 'environment'"),
-        ({"FINDFMT_COLOR": "bogus"}, "Invalid value for 'FINDFMT_COLOR' in 'environment'"),
+        (
+            {"FINDFMT_UNKNOWN_KEY": "1"},
+            "Unknown configuration key 'FINDFMT_UNKNOWN_KEY'",
+        ),
+        (
+            {"FINDFMT_HIDDEN": "maybe"},
+            "Invalid value for 'FINDFMT_HIDDEN' in 'environment'",
+        ),
+        (
+            {"FINDFMT_MAX_DEPTH": "abc"},
+            "Invalid value for 'FINDFMT_MAX_DEPTH' in 'environment'",
+        ),
+        (
+            {"FINDFMT_MAX_DEPTH": "-2"},
+            "Invalid value for 'FINDFMT_MAX_DEPTH' in 'environment'",
+        ),
+        (
+            {"FINDFMT_TAGS": "[unclosed"},
+            "Invalid value for 'FINDFMT_TAGS' in 'environment'",
+        ),
+        (
+            {"FINDFMT_TAGS": "[1, 2]"},
+            "Invalid value for 'FINDFMT_TAGS' in 'environment'",
+        ),
+        (
+            {"FINDFMT_FORMAT": "bogus"},
+            "Invalid value for 'FINDFMT_FORMAT' in 'environment'",
+        ),
+        (
+            {"FINDFMT_COLOR": "bogus"},
+            "Invalid value for 'FINDFMT_COLOR' in 'environment'",
+        ),
     ],
 )
 def test_load_env_config_validation_errors(
@@ -123,7 +146,6 @@ def test_merge_raw_config_replaces_aliases() -> None:
         "max_depth": 5,
     }
     assert merge_raw_config(base, {}) == base
-
     override = {
         "output_format": "json",
         "no_ignore": True,
@@ -148,11 +170,12 @@ def test_resolve_and_load_config_merges_file_and_env(
 ) -> None:
     """Verify FINDFMT_* environment variables override file settings while preserving others."""
     cfg = tmp_path / "config.toml"
-    cfg.write_text("format = 'table'\nhidden = false\nmax_depth = 5\n", encoding="utf-8")
-
+    cfg.write_text(
+        "format = 'table'\nhidden = false\nmax_depth = 5\n",
+        encoding="utf-8",
+    )
     monkeypatch.setenv("FINDFMT_HIDDEN", "true")
     monkeypatch.setenv("FINDFMT_MAX_DEPTH", "1")
-
     path, defaults = resolve_and_load_config(explicit_path=cfg)
     assert path == cfg
     assert defaults["output_format"] == OutputFormat.TABLE
@@ -175,7 +198,6 @@ def test_cli_no_config_still_applies_env_vars_and_shows_in_show_config(
     monkeypatch.setenv("FINDFMT_CONFIG", str(cfg))
     monkeypatch.setenv("FINDFMT_FORMAT", "json")
     monkeypatch.setenv("FINDFMT_MAX_DEPTH", "2")
-
     runner = CliRunner()
     res = runner.invoke(app, ["--no-config", "--show-config"])
     assert res.exit_code == 0
@@ -196,11 +218,9 @@ def test_deprecated_format_boolean_in_env_and_cli_config(
     assert raw == {"tree": True}
     assert converted == {"tree": True}
     assert "use 'format = \"tree\"' instead." in capsys.readouterr().err
-
     cfg = tmp_path / "config.toml"
     cfg.write_text("json = true\n", encoding="utf-8")
     (tmp_path / "sample.py").write_text("x = 1\n", encoding="utf-8")
-
     runner = CliRunner()
     with pytest.warns(DeprecationWarning, match="Configuration key 'json'"):
         res = runner.invoke(app, ["--config", str(cfg), str(tmp_path)])
@@ -219,20 +239,17 @@ def test_show_config_provenance_all_layers(
     user_cfg = xdg_dir / "findfmt" / "config.toml"
     user_cfg.parent.mkdir(parents=True)
     user_cfg.write_text('format = "table"\ntable_style = "rounded"\n', encoding="utf-8")
-
     proj_dir = tmp_path / "repo"
     (proj_dir / ".git").mkdir(parents=True)
     (proj_dir / ".findfmt.toml").write_text(
         'format = "tree"\nmax_depth = 5\ndirs_first = true\n',
         encoding="utf-8",
     )
-
     monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg_dir))
     monkeypatch.setenv("APPDATA", str(xdg_dir))
     monkeypatch.setenv("FINDFMT_MAX_DEPTH", "2")
     monkeypatch.setenv("FINDFMT_SUMMARY", "true")
     monkeypatch.chdir(proj_dir)
-
     runner = CliRunner()
     res = runner.invoke(
         app,
@@ -268,13 +285,10 @@ def test_show_config_provenance_default_and_cli_shorthands(
 ) -> None:
     """Verify --show-config provenance for default, single config, and CLI format flags (#458)."""
     assert "hidden = false  # default" in format_config_dump(None, {"hidden": False})
-
     assert main_findfiles(["--no-config", "--show-config"]) == 0
     assert "hidden = true  # default" in capsys.readouterr().out
-
     assert main_findfiles(["--no-config", "--no-hidden", "--show-config"]) == 0
     assert "hidden = false  # cli" in capsys.readouterr().out
-
     cfg = tmp_path / "single.toml"
     cfg.write_text("prune = true\n", encoding="utf-8")
     runner = CliRunner()
@@ -282,7 +296,6 @@ def test_show_config_provenance_default_and_cli_shorthands(
     assert res_tree.exit_code == 0
     assert "prune = true  # config" in res_tree.stdout
     assert 'format = "tree"  # cli' in res_tree.stdout
-
     res_fmt = runner.invoke(app, ["--no-config", "-f", "json", "--show-config"])
     assert res_fmt.exit_code == 0
     assert 'format = "json"  # cli' in res_fmt.stdout

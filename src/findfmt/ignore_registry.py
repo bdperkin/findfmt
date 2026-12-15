@@ -37,7 +37,6 @@ __all__ = [
     "resolve_configured_ignore_sources",
     "unregister_ignore_source",
 ]
-
 BUILTIN_IGNORE_SOURCES: dict[str, IgnoreSource] = {
     GITIGNORE_SOURCE.name: GITIGNORE_SOURCE,
     DOCKERIGNORE_SOURCE.name: DOCKERIGNORE_SOURCE,
@@ -49,9 +48,7 @@ BUILTIN_IGNORE_SOURCES: dict[str, IgnoreSource] = {
     TERRAFORMIGNORE_SOURCE.name: TERRAFORMIGNORE_SOURCE,
     CFIGNORE_SOURCE.name: CFIGNORE_SOURCE,
 }
-
 NATIVE_IGNORE_SOURCES: frozenset[str] = frozenset(BUILTIN_IGNORE_SOURCES)
-
 _CUSTOM_IGNORE_SOURCES: dict[str, IgnoreSource] = {}
 
 
@@ -124,7 +121,9 @@ def get_available_ignore_source_names() -> tuple[str, ...]:
     return tuple(sorted(set(BUILTIN_IGNORE_SOURCES) | set(_CUSTOM_IGNORE_SOURCES)))
 
 
-def _iter_raw_source_tokens(ignore_types: Iterable[str] | str) -> tuple[list[str], bool]:
+def _iter_raw_source_tokens(
+    ignore_types: Iterable[str] | str,
+) -> tuple[list[str], bool]:
     """Expand a string or iterable of comma-separated ignore source names into tokens."""
     if isinstance(ignore_types, str):
         raw_items = [ignore_types]

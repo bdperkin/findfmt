@@ -39,7 +39,6 @@ def test_compile_pattern_spec_case_sensitivity() -> None:
     assert spec_sens is not None
     assert spec_sens.match_file("foo.py")
     assert not spec_sens.match_file("FOO.PY")
-
     spec_insens = compile_pattern_spec(["*.py"], ignore_case=True)
     assert spec_insens is not None
     assert spec_insens.match_file("foo.py")
@@ -68,11 +67,9 @@ def test_pattern_matcher_relative_to_base_root() -> None:
     base = Path("/repo")
     path_inside = Path("/repo/src/app.py")
     path_outside = Path("/other/app.py")
-
     rel_in, name_in = matcher.to_posix(path_inside, base)
     assert rel_in == "src/app.py"
     assert name_in == "app.py"
-
     rel_out, name_out = matcher.to_posix(path_outside, base)
     assert rel_out == "other/app.py"
     assert name_out == "app.py"
@@ -83,19 +80,15 @@ def test_pattern_matcher_should_exclude() -> None:
     matcher_none = PatternMatcher()
     assert not matcher_none.should_exclude("foo.tmp", is_dir=False)
     assert not matcher_none.should_exclude("build", is_dir=True)
-
     matcher = PatternMatcher(exclude_patterns=("*.tmp", "build/", "dist", "sub/temp/"))
     assert matcher.should_exclude("foo.tmp", is_dir=False)
     assert not matcher.should_exclude("foo.py", is_dir=False)
-
     # Trailing slash pattern matches directory only
     assert matcher.should_exclude("build", is_dir=True)
     assert not matcher.should_exclude("build", is_dir=False)
-
     # Without trailing slash matches both dir and file
     assert matcher.should_exclude("dist", is_dir=True)
     assert matcher.should_exclude("dist", is_dir=False)
-
     # Nested directory path exclusion
     assert matcher.should_exclude("sub/temp", is_dir=True)
     assert not matcher.should_exclude("other/temp", is_dir=True)
@@ -104,12 +97,17 @@ def test_pattern_matcher_should_exclude() -> None:
 def test_pattern_matcher_matches_file() -> None:
     """Verify matches_file evaluates exclusions, inclusions, inherited matches, and operators."""
     matcher = PatternMatcher(
-        include_patterns=("*.py", "docs/*.rst", "src/**/*.ts", "[0-9].txt", "[!a-z].dat"),
+        include_patterns=(
+            "*.py",
+            "docs/*.rst",
+            "src/**/*.ts",
+            "[0-9].txt",
+            "[!a-z].dat",
+        ),
         exclude_patterns=("test_*.py",),
     )
     # File matching exclusion
     assert not matcher.matches_file("test_main.py")
-
     # Regular inclusion matches
     assert matcher.matches_file("main.py")
     assert matcher.matches_file("docs/guide.rst")
@@ -118,11 +116,9 @@ def test_pattern_matcher_matches_file() -> None:
     assert matcher.matches_file("9.dat")
     assert not matcher.matches_file("a.dat")
     assert not matcher.matches_file("styles.css")
-
     # Inherited match bypasses include_patterns but still respects exclude_patterns
     assert matcher.matches_file("styles.css", inherited_match=True)
     assert not matcher.matches_file("test_main.py", inherited_match=True)
-
     # When no include patterns are configured
     matcher_no_inc = PatternMatcher(exclude_patterns=("*.bak",))
     assert matcher_no_inc.matches_file("random.txt")
@@ -133,7 +129,6 @@ def test_pattern_matcher_matches_dir() -> None:
     """Verify matches_dir evaluates include patterns against directory paths and names."""
     matcher_empty = PatternMatcher()
     assert matcher_empty.matches_dir("any_dir")
-
     matcher = PatternMatcher(include_patterns=("tests*", "src/", "docs/**/*.md"))
     assert matcher.matches_dir("tests")
     assert matcher.matches_dir("tests/")
@@ -147,7 +142,6 @@ def test_pattern_matcher_should_inherit_match() -> None:
     matcher_off = PatternMatcher(include_patterns=("tests*",), match_dirs=False)
     assert not matcher_off.should_inherit_match("tests")
     assert not matcher_off.should_inherit_match("tests", parent_inherited=True)
-
     matcher_on = PatternMatcher(include_patterns=("tests*",), match_dirs=True)
     assert matcher_on.should_inherit_match("other", parent_inherited=True)
     assert matcher_on.should_inherit_match("tests")
@@ -168,24 +162,31 @@ def test_matches_pattern_criteria_dirs_only(tmp_path: Path) -> None:
         is_symlink=False,
         size_bytes=4096,
     )
-
     # No patterns configured
     cfg_empty = TraversalConfig(dirs_only=True)
     assert matches_pattern_criteria(info, cfg_empty)
-
     # Excluded directory
     cfg_ex = TraversalConfig(dirs_only=True, exclude_patterns=("test_*",))
     assert not matches_pattern_criteria(info, cfg_ex)
-
     # Included directory with match_dirs=True
-    cfg_inc = TraversalConfig(dirs_only=True, include_patterns=("test_*",), match_dirs=True)
+    cfg_inc = TraversalConfig(
+        dirs_only=True,
+        include_patterns=("test_*",),
+        match_dirs=True,
+    )
     assert matches_pattern_criteria(info, cfg_inc)
-
     # Directory with match_dirs=False allows directory descent
-    cfg_no_md = TraversalConfig(dirs_only=True, include_patterns=("other_*",), match_dirs=False)
+    cfg_no_md = TraversalConfig(
+        dirs_only=True,
+        include_patterns=("other_*",),
+        match_dirs=False,
+    )
     assert matches_pattern_criteria(info, cfg_no_md)
-
     # Missed directory with match_dirs=True
-    cfg_miss = TraversalConfig(dirs_only=True, include_patterns=("other_*",), match_dirs=True)
+    cfg_miss = TraversalConfig(
+        dirs_only=True,
+        include_patterns=("other_*",),
+        match_dirs=True,
+    )
     assert not matches_pattern_criteria(info, cfg_miss)
     assert matches_pattern_criteria(info, cfg_miss, inherited_match=True)

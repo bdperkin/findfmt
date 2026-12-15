@@ -53,16 +53,32 @@ def test_filetype_magic_signature_detection(
     assert FILETYPE_HEADER_BYTES == 8192
     target = tmp_path / filename
     target.write_bytes(payload)
-
-    core_info = core.classify_file(target, root_path=tmp_path, classifiers=("filetype",))
-    fallback_info = _fallback.classify_file(target, root_path=tmp_path, classifiers="FILETYPE")
+    core_info = core.classify_file(
+        target,
+        root_path=tmp_path,
+        classifiers=("filetype",),
+    )
+    fallback_info = _fallback.classify_file(
+        target,
+        root_path=tmp_path,
+        classifiers="FILETYPE",
+    )
     monkeypatch.setenv("FINDFMT_NO_EXTENSIONS", "1")
-    no_ext_info = core.classify_file(target, root_path=tmp_path, classifiers=[ClassifierBackend.FILETYPE])
-
+    no_ext_info = core.classify_file(
+        target,
+        root_path=tmp_path,
+        classifiers=[ClassifierBackend.FILETYPE],
+    )
     assert core_info == fallback_info == no_ext_info
     assert core_info.mime_type == expected_mime
     assert core_info.shebang is None
-    assert {"file", "binary", expected_ext, expected_media, f"mime:{expected_mime}"} <= set(core_info.tags)
+    assert {
+        "file",
+        "binary",
+        expected_ext,
+        expected_media,
+        f"mime:{expected_mime}",
+    } <= set(core_info.tags)
 
 
 def test_filetype_priority_chains_and_single_open_header_reuse(tmp_path: Path) -> None:
@@ -76,27 +92,38 @@ def test_filetype_priority_chains_and_single_open_header_reuse(tmp_path: Path) -
     noext_script.chmod(noext_script.stat().st_mode | stat.S_IXUSR)
     empty_file = tmp_path / "empty.bin"
     empty_file.write_bytes(b"")
-
     # Standalone filetype misses plain text and 0-byte files cleanly
     miss_script = core.classify_file(noext_script, classifiers=("filetype",))
     assert miss_script.mime_type is None
     assert miss_script.shebang is None
     assert "python" not in miss_script.tags
     assert core.classify_file(empty_file, classifiers=("filetype",)).mime_type is None
-    assert core.classify_file(tmp_path / "missing.png", classifiers=("filetype",)).mime_type is None
+    assert (
+        core.classify_file(
+            tmp_path / "missing.png",
+            classifiers=("filetype",),
+        ).mime_type
+        is None
+    )
     assert core.classify_file(tmp_path, classifiers=("filetype",)).mime_type is None
-
     # mimetypes -> filetype -> identify: known extension short-circuits before opening file
-    with patch("os.open", side_effect=AssertionError("mimetypes stage must short-circuit")):
-        short_txt = core.classify_file(known_txt, classifiers=("mimetypes", "filetype", "identify"))
+    with patch(
+        "os.open",
+        side_effect=AssertionError("mimetypes stage must short-circuit"),
+    ):
+        short_txt = core.classify_file(
+            known_txt,
+            classifiers=("mimetypes", "filetype", "identify"),
+        )
 
     assert short_txt.mime_type == "text/plain"
-
     # Extensionless PNG misses mimetypes and matches filetype without invoking identify
-    chain_png = core.classify_file(noext_png, classifiers=("mimetypes", "filetype", "identify"))
+    chain_png = core.classify_file(
+        noext_png,
+        classifiers=("mimetypes", "filetype", "identify"),
+    )
     assert chain_png.mime_type == "image/png"
     assert {"png", "binary", "image", "mime:image/png"} <= set(chain_png.tags)
-
     # Extensionless Python script misses mimetypes + filetype and falls through to identify in 1 open()
     open_calls: list[Path] = []
     real_read = _read_initial_buffer
@@ -110,8 +137,14 @@ def test_filetype_priority_chains_and_single_open_header_reuse(tmp_path: Path) -
         open_calls.append(p)
         return real_read(p, max_bytes=max_bytes, follow_symlinks=follow_symlinks)
 
-    with patch("findfmt.classifiers.identify_backend._read_initial_buffer", side_effect=_spy_read):
-        chain_script = core.classify_file(noext_script, classifiers=("mimetypes", "filetype", "identify"))
+    with patch(
+        "findfmt.classifiers.identify_backend._read_initial_buffer",
+        side_effect=_spy_read,
+    ):
+        chain_script = core.classify_file(
+            noext_script,
+            classifiers=("mimetypes", "filetype", "identify"),
+        )
 
     assert open_calls == [noext_script]
     assert chain_script.shebang == "#!/usr/bin/env python3"
@@ -126,7 +159,6 @@ def test_filetype_fifo_safety_stat_refresh_and_blank_extension(tmp_path: Path) -
         fifo_info = core.classify_file(fifo_path, classifiers=("filetype",))
         assert fifo_info.mime_type is None
         assert "file" not in fifo_info.tags
-
     # Simulate TOCTOU swap from regular file during initial stat to FIFO on open() across all OSes
     swapped = tmp_path / "swapped_target.bin"
     swapped.write_bytes(PNG_BYTES)
@@ -140,7 +172,6 @@ def test_filetype_fifo_safety_stat_refresh_and_blank_extension(tmp_path: Path) -
 
     assert swapped_info.mime_type is None
     assert "file" not in swapped_info.tags
-
     # Simulate replacement race: non-executable stat replaced by executable PDF on open()
     replaced_pdf = tmp_path / "replaced_exec.exe"
     replaced_pdf.write_bytes(PDF_BYTES)
@@ -158,7 +189,6 @@ def test_filetype_fifo_safety_stat_refresh_and_blank_extension(tmp_path: Path) -
     assert replaced_info.is_executable is True
     assert "executable" in replaced_info.tags
     assert "non-executable" not in replaced_info.tags
-
     # Cover synthetic filetype match with blank extension string
     ctx = ClassifierContext(
         path=swapped,
@@ -175,10 +205,15 @@ def test_filetype_fifo_safety_stat_refresh_and_blank_extension(tmp_path: Path) -
     )
     blank_match = SimpleNamespace(extension="   ", mime="application/x-custom")
     fake_mod = SimpleNamespace(guess=lambda _buf: blank_match)
-    with patch("findfmt.classifiers.filetype_backend.ensure_filetype_available", return_value=fake_mod):
+    with patch(
+        "findfmt.classifiers.filetype_backend.ensure_filetype_available",
+        return_value=fake_mod,
+    ):
         outcome = classify_with_filetype(ctx)
 
     assert outcome.matched is True
     assert outcome.mime_type == "application/x-custom"
-    assert {"file", "binary", "application", "mime:application/x-custom"} <= set(outcome.tags)
+    assert {"file", "binary", "application", "mime:application/x-custom"} <= set(
+        outcome.tags,
+    )
     assert "" not in outcome.tags

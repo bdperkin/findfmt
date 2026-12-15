@@ -18,16 +18,11 @@ __all__ = [
     "format_size_bytes",
     "format_size_si",
 ]
-
 BINARY_UNITS: tuple[str, ...] = ("B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB")
 SI_UNITS: tuple[str, ...] = ("B", "kB", "MB", "GB", "TB", "PB", "EB")
-
 _IEC_BASE = 1024
 _SI_BASE = 1000
-
 _KIB, _MIB, _GIB = 1024, 1024 * 1024, 1024 * 1024 * 1024
-
-
 _TRANSLATABLE_UNITS: tuple[str, ...] = (
     _("B"),
     _("KiB"),
@@ -43,8 +38,6 @@ _TRANSLATABLE_UNITS: tuple[str, ...] = (
     _("PB"),
     _("EB"),
 )
-
-
 _UNIT_CACHE: list[tuple[tuple[int, object], tuple[tuple[str, ...], tuple[str, ...]]]] = []
 
 
@@ -261,7 +254,6 @@ def _calculate_accumulated_sizes(  # noqa: PLR0913 - internal bounded accumulati
     work_stack: list[tuple[Path, Path | None, bool, int, list[Path]]] = [
         (root, None, False, 0, []),
     ]
-
     while work_stack:
         curr_path, pre_resolved, expanded, files_size, subdirs = work_stack.pop()
         if expanded:

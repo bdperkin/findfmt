@@ -29,7 +29,6 @@ _SORT_KEYS: tuple[SortKey, ...] = (
     SortKey.CTIME,
     SortKey.NONE,
 )
-
 _CLASSIFIER_CHAINS: tuple[tuple[str, ...], ...] = (
     ("identify",),
     ("mime_guess",),
@@ -39,8 +38,17 @@ _CLASSIFIER_CHAINS: tuple[tuple[str, ...], ...] = (
     ("mimetype_detector",),
     ("file_format", "identify"),
 )
-
-_EXT_POOL: tuple[str, ...] = ("", ".py", ".sh", ".json", ".txt", ".bin", ".zip", ".png", ".pdf")
+_EXT_POOL: tuple[str, ...] = (
+    "",
+    ".py",
+    ".sh",
+    ".json",
+    ".txt",
+    ".bin",
+    ".zip",
+    ".png",
+    ".pdf",
+)
 
 
 def _crafted_zip_bytes(declared_len: int) -> bytes:
@@ -108,7 +116,6 @@ def test_differential_classifier_adversarial_buffers(tmp_path: Path) -> None:
     rng = random.Random(789_001)
     payloads = _generate_adversarial_payloads(rng)
     created_paths: list[Path] = []
-
     for idx, payload in enumerate(payloads):
         ext = _EXT_POOL[idx % len(_EXT_POOL)]
         fpath = tmp_path / f"sample_{idx:02d}{ext}"
@@ -125,14 +132,25 @@ def test_differential_classifier_adversarial_buffers(tmp_path: Path) -> None:
         has_identify = "identify" in chain
         with scoped_rust_hooks(hooks):
             for fpath in created_paths:
-                py_info = _fallback.classify_file(fpath, root_path=tmp_path, classifiers=chain)
-                core_info = core.classify_file(fpath, root_path=tmp_path, classifiers=chain)
+                py_info = _fallback.classify_file(
+                    fpath,
+                    root_path=tmp_path,
+                    classifiers=chain,
+                )
+                core_info = core.classify_file(
+                    fpath,
+                    root_path=tmp_path,
+                    classifiers=chain,
+                )
                 assert core_info == py_info, f"core/fallback mismatch for {fpath.name} chain={chain}"
                 _assert_fileinfo_invariants(py_info, has_identify=has_identify)
                 expected_batch.append(py_info)
-
                 if active_rust is not None:
-                    rs_info = active_rust.classify_file_rs(fpath, root_path=tmp_path, classifiers=chain)
+                    rs_info = active_rust.classify_file_rs(
+                        fpath,
+                        root_path=tmp_path,
+                        classifiers=chain,
+                    )
                     assert rs_info == py_info, f"rust/fallback mismatch for {fpath.name} chain={chain}"
 
         if active_rust is not None:
@@ -170,7 +188,6 @@ def _build_generated_topology(root: Path, rng: random.Random, seed_idx: int) -> 
         directory.mkdir(parents=True, exist_ok=True)
 
     (sub / ".gitignore").write_text("*.skip\n!keep.skip\n", encoding="utf-8")
-
     files: list[tuple[Path, bytes, bool]] = [
         (root / "anchored.log", b"log\n", False),
         (root / "keep.tmp", b"kept\n", False),
@@ -203,7 +220,9 @@ def _build_generated_topology(root: Path, rng: random.Random, seed_idx: int) -> 
         if not link_file.exists():
             link_file.symlink_to(sub / "keep.py")
 
-    for offset, directory in enumerate((nested, sub, build, hidden_dir, empty_dir, root)):
+    for offset, directory in enumerate(
+        (nested, sub, build, hidden_dir, empty_dir, root),
+    ):
         ts = base_ts + 500 + offset * 10
         os.utime(directory, (ts, ts))
 
@@ -213,7 +232,11 @@ def _canonical_key(item: FileInfo) -> tuple[str, str]:
     return (str(item.relative_path), str(item.path))
 
 
-def _random_traversal_config(root: Path, rng: random.Random, case_idx: int) -> TraversalConfig:
+def _random_traversal_config(
+    root: Path,
+    rng: random.Random,
+    case_idx: int,
+) -> TraversalConfig:
     """Build a deterministic randomized `TraversalConfig` exercising ignore, pattern, and sort flags."""
     ignore_choices: tuple[tuple[str, ...], ...] = (
         ("gitignore",),
@@ -233,7 +256,6 @@ def _random_traversal_config(root: Path, rng: random.Random, case_idx: int) -> T
         frozenset({"python"}),
         frozenset({"text"}),
     )
-
     sort_by = _SORT_KEYS[case_idx % len(_SORT_KEYS)]
     dirs_first = rng.choice((False, True))
     files_first = False if dirs_first else rng.choice((False, True))
@@ -264,23 +286,27 @@ def _random_traversal_config(root: Path, rng: random.Random, case_idx: int) -> T
 def test_differential_traversal_generated_topologies(tmp_path: Path) -> None:
     """Assert Rust and pure-Python traversal match across generated directory trees and configs."""
     rng = random.Random(789_002)
-
     for case_idx in range(18):
         tree_root = tmp_path / f"topo_{case_idx:02d}"
         tree_root.mkdir()
         _build_generated_topology(tree_root, rng, case_idx)
         cfg = _random_traversal_config(tree_root, rng, case_idx)
-
         py_items = list(_fallback.find_files(cfg))
         core_items = list(core.find_files(cfg))
         if cfg.sort_by == SortKey.NONE:
-            assert sorted(core_items, key=_canonical_key) == sorted(py_items, key=_canonical_key)
+            assert sorted(core_items, key=_canonical_key) == sorted(
+                py_items,
+                key=_canonical_key,
+            )
         else:
             assert core_items == py_items, f"core/fallback mismatch on case={case_idx} cfg={cfg}"
 
         if _rust_ext is not None:
             rs_items = list(_rust_ext.find_files_rs(cfg))
             if cfg.sort_by == SortKey.NONE:
-                assert sorted(rs_items, key=_canonical_key) == sorted(py_items, key=_canonical_key)
+                assert sorted(rs_items, key=_canonical_key) == sorted(
+                    py_items,
+                    key=_canonical_key,
+                )
             else:
                 assert rs_items == py_items, f"rust/fallback mismatch on case={case_idx} cfg={cfg}"

@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 def test_cli_include_pattern_single_and_multiple(sample_repo: Path) -> None:
     """Verify -P and multiple -P flags include only matching files."""
     runner = CliRunner()
-
     # Single pattern
     res_py = runner.invoke(app, [str(sample_repo), "-P", "*.py"])
     assert res_py.exit_code == 0
@@ -25,7 +24,6 @@ def test_cli_include_pattern_single_and_multiple(sample_repo: Path) -> None:
     assert "src/app.py" in stdout_py
     assert "README.md" not in stdout_py
     assert "src/config.json" not in stdout_py
-
     # Multiple -P patterns
     res_multi = runner.invoke(app, [str(sample_repo), "-P", "*.py", "-P", "*.md"])
     assert res_multi.exit_code == 0
@@ -49,7 +47,6 @@ def test_cli_include_pattern_pipe_alternation(sample_repo: Path) -> None:
 def test_cli_exclude_pattern_single_and_multiple(sample_repo: Path) -> None:
     """Verify -I and multiple -I flags exclude matching files."""
     runner = CliRunner()
-
     # Single exclusion
     res = runner.invoke(app, [str(sample_repo), "-I", "*.py"])
     assert res.exit_code == 0
@@ -57,7 +54,6 @@ def test_cli_exclude_pattern_single_and_multiple(sample_repo: Path) -> None:
     assert "src/app.py" not in stdout
     assert "README.md" in stdout
     assert "src/config.json" in stdout
-
     # Multiple exclusions
     res_multi = runner.invoke(app, [str(sample_repo), "-I", "*.py", "-I", "*.md"])
     assert res_multi.exit_code == 0
@@ -72,22 +68,18 @@ def test_cli_pattern_case_insensitivity(tmp_path: Path) -> None:
     (tmp_path / "foo.PY").write_text("print('hello')\n")
     (tmp_path / "bar.py").write_text("print('world')\n")
     (tmp_path / "baz.txt").write_text("text\n")
-
     runner = CliRunner()
-
     # Case-sensitive without flag: *.py matches bar.py, not foo.PY
     res_sens = runner.invoke(app, [str(tmp_path), "-P", "*.py"])
     assert res_sens.exit_code == 0
     assert "bar.py" in res_sens.stdout
     assert "foo.PY" not in res_sens.stdout
-
     # Case-insensitive with flag: *.py matches both bar.py and foo.PY
     res_insens = runner.invoke(app, [str(tmp_path), "-P", "*.py", "--ignore-case"])
     assert res_insens.exit_code == 0
     assert "bar.py" in res_insens.stdout
     assert "foo.PY" in res_insens.stdout
     assert "baz.txt" not in res_insens.stdout
-
     # Case-insensitive exclusion
     res_ex = runner.invoke(app, [str(tmp_path), "-I", "*.PY", "--ignore-case"])
     assert res_ex.exit_code == 0
@@ -102,14 +94,11 @@ def test_cli_match_dirs_inheritance(tmp_path: Path) -> None:
     src_dir.mkdir()
     (src_dir / "code.py").write_text("pass\n")
     (src_dir / "asset.png").write_text("binary\n")
-
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir()
     (docs_dir / "manual.txt").write_text("manual\n")
     (docs_dir / "extra.png").write_text("binary\n")
-
     runner = CliRunner()
-
     # Without --match-dirs: -P src* only matches items whose name or path starts with src*
     # asset.png in src matches because path is src/asset.png, but extra.png in docs does not
     res_no_match = runner.invoke(app, [str(tmp_path), "-P", "src*"])
@@ -117,7 +106,6 @@ def test_cli_match_dirs_inheritance(tmp_path: Path) -> None:
     assert "code.py" in res_no_match.stdout
     assert "asset.png" in res_no_match.stdout
     assert "manual.txt" not in res_no_match.stdout
-
     # With --match-dirs: pattern matching directory 'src' inherits to its children
     res_match = runner.invoke(app, [str(tmp_path), "-P", "src", "--match-dirs"])
     assert res_match.exit_code == 0
@@ -132,11 +120,9 @@ def test_cli_pattern_with_prune(tmp_path: Path) -> None:
     sub_matched = tmp_path / "matched_dir"
     sub_matched.mkdir()
     (sub_matched / "file.py").write_text("code\n")
-
     sub_unmatched = tmp_path / "unmatched_dir"
     sub_unmatched.mkdir()
     (sub_unmatched / "file.txt").write_text("text\n")
-
     runner = CliRunner()
     res = runner.invoke(app, [str(tmp_path), "-P", "*.py", "-d", "--prune"])
     assert res.exit_code == 0
@@ -149,15 +135,12 @@ def test_cli_pattern_dirs_only(tmp_path: Path) -> None:
     (tmp_path / "src_dir").mkdir()
     (tmp_path / "test_dir").mkdir()
     (tmp_path / "doc_dir").mkdir()
-
     runner = CliRunner()
-
     # -d with -P and --match-dirs
     res_inc = runner.invoke(app, [str(tmp_path), "-d", "-P", "src*", "--match-dirs"])
     assert res_inc.exit_code == 0
     assert "src_dir" in res_inc.stdout
     assert "test_dir" not in res_inc.stdout
-
     # -d with -I
     res_exc = runner.invoke(app, [str(tmp_path), "-d", "-I", "test*"])
     assert res_exc.exit_code == 0
@@ -170,18 +153,15 @@ def test_find_files_single_file_with_patterns(tmp_path: Path) -> None:
     """Verify find_files evaluates pattern matching on direct file root targets."""
     py_file = tmp_path / "main.py"
     py_file.write_text("print('hello')\n")
-
     # Matched pattern
     cfg_inc = TraversalConfig(root_paths=(py_file,), include_patterns=("*.py",))
     res_inc = list(find_files(cfg_inc))
     assert len(res_inc) == 1
     assert res_inc[0].path == py_file.resolve()
-
     # Unmatched pattern
     cfg_miss = TraversalConfig(root_paths=(py_file,), include_patterns=("*.md",))
     res_miss = list(find_files(cfg_miss))
     assert len(res_miss) == 0
-
     # Excluded pattern
     cfg_ex = TraversalConfig(root_paths=(py_file,), exclude_patterns=("*.py",))
     res_ex = list(find_files(cfg_ex))

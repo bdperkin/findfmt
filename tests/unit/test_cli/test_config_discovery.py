@@ -10,10 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from findfmt.cli import find_config_file
-from findfmt.cli.file_config import (
-    extract_config_args,
-    reset_active_config,
-)
+from findfmt.cli.file_config import extract_config_args, reset_active_config
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -37,8 +34,14 @@ def _cleanup_config_state() -> Iterator[None]:
     [
         ([], (None, False, False)),
         (["--no-config", "--show-config", "src"], (None, True, True)),
-        (["--config", "/path/to/cfg.toml", "-t", "python"], ("/path/to/cfg.toml", False, False)),
-        (["--config=/path/to/cfg.toml", "-t", "python"], ("/path/to/cfg.toml", False, False)),
+        (
+            ["--config", "/path/to/cfg.toml", "-t", "python"],
+            ("/path/to/cfg.toml", False, False),
+        ),
+        (
+            ["--config=/path/to/cfg.toml", "-t", "python"],
+            ("/path/to/cfg.toml", False, False),
+        ),
         (["--config"], (None, False, False)),
         (
             ["--", "--config", "/path/to/cfg.toml", "--no-config", "--show-config"],
@@ -46,7 +49,10 @@ def _cleanup_config_state() -> Iterator[None]:
         ),
     ],
 )
-def test_extract_config_args(args: list[str], expected: tuple[str | None, bool, bool]) -> None:
+def test_extract_config_args(
+    args: list[str],
+    expected: tuple[str | None, bool, bool],
+) -> None:
     assert extract_config_args(args) == expected
 
 
@@ -56,7 +62,10 @@ def test_extract_config_args(args: list[str], expected: tuple[str | None, bool, 
 
 
 def test_find_config_file_no_config_flag() -> None:
-    path, is_explicit = find_config_file(explicit_path="/some/path.toml", no_config=True)
+    path, is_explicit = find_config_file(
+        explicit_path="/some/path.toml",
+        no_config=True,
+    )
     assert path is None
     assert is_explicit is False
 
@@ -76,7 +85,6 @@ def test_find_config_file_explicit_empty_string() -> None:
 def test_find_config_file_env_var(tmp_path: Path) -> None:
     cfg_file = tmp_path / "env_config.toml"
     cfg_file.write_text("format = 'json'\n")
-
     with patch.dict(os.environ, {"FINDFMT_CONFIG": str(cfg_file)}):
         path, is_explicit = find_config_file()
         assert path == cfg_file
@@ -104,7 +112,6 @@ def test_find_config_file_xdg_env_var(tmp_path: Path) -> None:
     cfg_file = xdg_dir / "findfmt" / "config.toml"
     cfg_file.parent.mkdir(parents=True)
     cfg_file.write_text("format = 'table'\n")
-
     with (
         patch("platform.system", return_value="Linux"),
         patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg_dir), "FINDFMT_CONFIG": ""}),
@@ -128,7 +135,6 @@ def test_find_config_file_windows_appdata(tmp_path: Path) -> None:
     cfg_file = appdata_dir / "findfmt" / "config.toml"
     cfg_file.parent.mkdir(parents=True)
     cfg_file.write_text("format = 'json'\n")
-
     with (
         patch("platform.system", return_value="Windows"),
         patch.dict(os.environ, {"APPDATA": str(appdata_dir)}, clear=False),
@@ -144,7 +150,6 @@ def test_find_config_file_windows_appdata_fallback(tmp_path: Path) -> None:
     cfg_file = home_dir / "AppData" / "Roaming" / "findfmt" / "config.toml"
     cfg_file.parent.mkdir(parents=True)
     cfg_file.write_text("format = 'json'\n")
-
     with (
         patch("platform.system", return_value="Windows"),
         patch("pathlib.Path.home", return_value=home_dir),
@@ -162,7 +167,6 @@ def test_find_config_file_posix_home_fallback(tmp_path: Path) -> None:
     cfg_file = home_dir / ".config" / "findfmt" / "config.toml"
     cfg_file.parent.mkdir(parents=True)
     cfg_file.write_text("format = 'json'\n")
-
     with (
         patch("platform.system", return_value="Linux"),
         patch("pathlib.Path.home", return_value=home_dir),
@@ -180,10 +184,13 @@ def test_find_config_file_pyproject_fallback(tmp_path: Path) -> None:
     work_dir.mkdir()
     pyproject = work_dir / "pyproject.toml"
     pyproject.write_text("[tool.findfmt]\nformat = 'json'\n")
-
     with (
         patch("platform.system", return_value="Linux"),
-        patch.dict(os.environ, {"XDG_CONFIG_HOME": str(tmp_path / "nonexistent")}, clear=False),
+        patch.dict(
+            os.environ,
+            {"XDG_CONFIG_HOME": str(tmp_path / "nonexistent")},
+            clear=False,
+        ),
     ):
         os.environ.pop("FINDFMT_CONFIG", None)
         path, is_explicit = find_config_file(cwd=work_dir)
@@ -196,7 +203,11 @@ def test_find_config_file_not_found(tmp_path: Path) -> None:
     empty_dir.mkdir()
     with (
         patch("platform.system", return_value="Linux"),
-        patch.dict(os.environ, {"XDG_CONFIG_HOME": str(tmp_path / "nonexistent")}, clear=False),
+        patch.dict(
+            os.environ,
+            {"XDG_CONFIG_HOME": str(tmp_path / "nonexistent")},
+            clear=False,
+        ),
     ):
         os.environ.pop("FINDFMT_CONFIG", None)
         path, is_explicit = find_config_file(cwd=empty_dir)

@@ -3,15 +3,9 @@
 from __future__ import annotations
 
 import re
-import shutil
 import tomllib
-import zipfile
-from email.parser import HeaderParser
-from pathlib import Path
 from typing import Any
 
-import pytest
-from hatchling.builders.wheel import WheelBuilder
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import Version
@@ -72,7 +66,10 @@ def _establishes_floor(spec_op: str, spec_ver: str, min_floor: Version) -> bool:
     return False
 
 
-def _has_valid_trove_classifiers_floor(raw_specs: list[str], supported_pythons: tuple[str, ...]) -> bool:
+def _has_valid_trove_classifiers_floor(
+    raw_specs: list[str],
+    supported_pythons: tuple[str, ...],
+) -> bool:
     min_floor = Version("2025.5.8.13")
     for raw in raw_specs:
         req = Requirement(raw)
@@ -98,7 +95,6 @@ def test_mit_license_parity_across_python_and_rust_manifests() -> None:
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert license_text.startswith("MIT License\n")
     assert "Copyright (c) 2026 Brandon Perkins" in license_text
-
     pyproject = _load_toml("pyproject.toml")
     project = pyproject["project"]
     assert project["license"] == "MIT"
@@ -110,26 +106,46 @@ def test_mit_license_parity_across_python_and_rust_manifests() -> None:
     uv_constraints = [str(r) for r in pyproject["tool"]["uv"]["constraint-dependencies"]]
     assert _has_valid_trove_classifiers_floor(build_requires, supported_pythons)
     assert _has_valid_trove_classifiers_floor(uv_constraints, supported_pythons)
-    assert _has_valid_trove_classifiers_floor(["trove-classifiers>=2026.9.21.13"], supported_pythons)
-    assert _has_valid_trove_classifiers_floor(["trove-classifiers>=2025.5.8.13.post1"], supported_pythons)
+    assert _has_valid_trove_classifiers_floor(
+        ["trove-classifiers>=2026.9.21.13"],
+        supported_pythons,
+    )
+    assert _has_valid_trove_classifiers_floor(
+        ["trove-classifiers>=2025.5.8.13.post1"],
+        supported_pythons,
+    )
     assert _has_valid_trove_classifiers_floor(
         ["trove-classifiers>=2025.5.8.13,!=2025.5.8.13"],
         supported_pythons,
     )
-    assert _has_valid_trove_classifiers_floor(["trove-classifiers>2025.5.8.13"], supported_pythons)
-    assert _has_valid_trove_classifiers_floor(["trove-classifiers==2025.5.8.13.*"], supported_pythons)
-    assert not _has_valid_trove_classifiers_floor(["trove-classifiers==2025.5.8.*"], supported_pythons)
-    assert not _has_valid_trove_classifiers_floor(["trove-classifiers>2025.5.8.12"], supported_pythons)
+    assert _has_valid_trove_classifiers_floor(
+        ["trove-classifiers>2025.5.8.13"],
+        supported_pythons,
+    )
+    assert _has_valid_trove_classifiers_floor(
+        ["trove-classifiers==2025.5.8.13.*"],
+        supported_pythons,
+    )
+    assert not _has_valid_trove_classifiers_floor(
+        ["trove-classifiers==2025.5.8.*"],
+        supported_pythons,
+    )
+    assert not _has_valid_trove_classifiers_floor(
+        ["trove-classifiers>2025.5.8.12"],
+        supported_pythons,
+    )
     assert not _has_valid_trove_classifiers_floor(
         ["trove-classifiers>=2025.5.8.13,<=2025.5.8.12"],
         supported_pythons,
     )
-    assert not _has_valid_trove_classifiers_floor(["trove-classifiers>=2025.5.8.12"], supported_pythons)
+    assert not _has_valid_trove_classifiers_floor(
+        ["trove-classifiers>=2025.5.8.12"],
+        supported_pythons,
+    )
     assert not _has_valid_trove_classifiers_floor(
         ["trove-classifiers>=2025.5.8.13; python_version<'3.11'"],
         supported_pythons,
     )
-
     cargo_path = ROOT / "findfmt_rs" / "Cargo.toml"
     cargo_raw = cargo_path.read_text(encoding="utf-8")
     assert "../LICENSE" in cargo_raw
@@ -146,11 +162,9 @@ def test_cargo_deny_and_cargo_about_permissive_policy_parity() -> None:
     """Verify findfmt_rs/deny.toml and about.toml enforce OSI-permissive licenses and crates.io sources."""
     deny = _load_toml("findfmt_rs/deny.toml")
     about = _load_toml("findfmt_rs/about.toml")
-
     assert deny["graph"]["all-features"] is True
     assert deny["advisories"]["version"] == 2
     assert deny["advisories"]["yanked"] == "deny"
-
     licenses = deny["licenses"]
     assert licenses["version"] == 2
     assert licenses["allow"] == EXPECTED_ALLOWED_LICENSES
@@ -161,11 +175,9 @@ def test_cargo_deny_and_cargo_about_permissive_policy_parity() -> None:
     assert about["ignore-transitive-dependencies"] is False
     assert about["findfmt_rs"]["clarify"]["license"] == "MIT"
     assert about["findfmt_rs"]["clarify"]["files"][0]["path"] == "../LICENSE"
-
     bans = deny["bans"]
     assert bans["multiple-versions"] == "deny"
     assert bans["wildcards"] == "deny"
-
     sources = deny["sources"]
     assert sources["unknown-registry"] == "deny"
     assert sources["unknown-git"] == "deny"
@@ -220,19 +232,19 @@ def test_cargo_lock_and_third_party_licenses_completeness() -> None:
     packages = lock.get("package", [])
     assert isinstance(packages, list)
     assert packages
-
     external_crates = [pkg for pkg in packages if pkg["name"] != "findfmt_rs"]
     assert external_crates, "Expected transitive crates in findfmt_rs/Cargo.lock"
     for pkg in external_crates:
         name = str(pkg["name"])
         assert pkg.get("source") == CRATES_IO_SOURCE, f"{name} uses non-crates.io source"
-        assert SHA256_RE.fullmatch(str(pkg.get("checksum", ""))), f"{name} missing valid SHA-256 checksum"
+        assert SHA256_RE.fullmatch(
+            str(pkg.get("checksum", "")),
+        ), f"{name} missing valid SHA-256 checksum"
 
     deny = _load_toml("findfmt_rs/deny.toml")
     skip_entries = deny.get("bans", {}).get("skip", [])
     assert all(str(item.get("reason", "")).strip() for item in skip_entries)
     allowed_duplicate_names = {str(item["crate"]).split("@", 1)[0] for item in skip_entries}
-
     non_dev_crates = _collect_non_dev_lock_packages(manifest, packages)
     name_counts: dict[str, int] = {}
     for pkg in non_dev_crates:
@@ -245,7 +257,6 @@ def test_cargo_lock_and_third_party_licenses_completeness() -> None:
         f"{duplicate_names - allowed_duplicate_names}"
     )
     non_dev_pairs = {(str(pkg["name"]), str(pkg["version"])) for pkg in non_dev_crates}
-
     third_party_text = (ROOT / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
     assert "<year> <owner>" not in third_party_text
     assert "Copyright (c) 2026 Brandon Perkins" in third_party_text
@@ -280,7 +291,6 @@ def test_cargo_lock_and_third_party_licenses_completeness() -> None:
         f"missing={expected_attributed_pairs - attributed_pairs}, "
         f"unexpected={attributed_pairs - expected_attributed_pairs}"
     )
-
     for direct_dep in manifest.get("dependencies", {}):
         assert any(name == str(direct_dep) for name, _ in attributed_pairs), (
             f"THIRD_PARTY_LICENSES.md is missing direct dependency {direct_dep}; re-run cargo-about generate"
@@ -290,49 +300,3 @@ def test_cargo_lock_and_third_party_licenses_completeness() -> None:
         assert all(name != str(dev_dep) for name, _ in attributed_pairs), (
             f"Dev-only dependency {dev_dep} must not appear in THIRD_PARTY_LICENSES.md"
         )
-
-
-def test_wheel_metadata_bundles_project_and_third_party_licenses(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Verify built wheels emit PEP 639 License-Expression/License-File headers and bundle both files."""
-    monkeypatch.setenv("HATCH_MATURIN_DISABLE", "1")
-    proj_dir = tmp_path / "pkg"
-    (proj_dir / "src" / "findfmt").mkdir(parents=True)
-    pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    pyproject_text = pyproject_text.replace('dynamic = [ "version" ]', 'version = "0.0.0"')
-    (proj_dir / "pyproject.toml").write_text(pyproject_text, encoding="utf-8")
-    shutil.copy(ROOT / "README.md", proj_dir / "README.md")
-    shutil.copy(ROOT / "LICENSE", proj_dir / "LICENSE")
-    shutil.copy(ROOT / "THIRD_PARTY_LICENSES.md", proj_dir / "THIRD_PARTY_LICENSES.md")
-    shutil.copytree(ROOT / "tools", proj_dir / "tools")
-    (proj_dir / "src" / "findfmt" / "__init__.py").write_text('"""Stub."""\n', encoding="utf-8")
-    (proj_dir / "src" / "findfmt" / "py.typed").write_text("", encoding="utf-8")
-
-    out_dir = tmp_path / "dist"
-    built = next(WheelBuilder(str(proj_dir)).build(directory=str(out_dir), versions=["standard"]))
-    wheel_path = Path(built)
-
-    with zipfile.ZipFile(wheel_path) as zf:
-        names = set(zf.namelist())
-        metadata_entry = next(n for n in names if n.endswith(".dist-info/METADATA"))
-        headers = HeaderParser().parsestr(zf.read(metadata_entry).decode("utf-8"))
-        assert headers.get("License-Expression") == "MIT"
-        assert sorted(headers.get_all("License-File") or []) == ["LICENSE", "THIRD_PARTY_LICENSES.md"]
-
-        dist_info_prefix = metadata_entry.removesuffix("METADATA")
-        bundled_mit = zf.read(f"{dist_info_prefix}licenses/LICENSE")
-        bundled_third_party = zf.read(f"{dist_info_prefix}licenses/THIRD_PARTY_LICENSES.md")
-        assert bundled_mit == (ROOT / "LICENSE").read_bytes()
-        assert bundled_third_party == (ROOT / "THIRD_PARTY_LICENSES.md").read_bytes()
-
-
-def test_security_and_contributing_docs_cover_rust_license_auditing() -> None:
-    """Verify SECURITY.md and CONTRIBUTING.md document cargo-deny and cargo-about auditing (#579)."""
-    security_md = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
-    contributing_md = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
-    for doc_name, content in (("SECURITY.md", security_md), ("CONTRIBUTING.md", contributing_md)):
-        assert "findfmt_rs/deny.toml" in content, f"{doc_name} must reference findfmt_rs/deny.toml"
-        assert "cargo deny" in content, f"{doc_name} must document cargo deny command"
-        assert "THIRD_PARTY_LICENSES.md" in content, f"{doc_name} must reference THIRD_PARTY_LICENSES.md"

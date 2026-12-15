@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
 import io
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
 
 import pytest
+from tools import verify_release_version
 from tools.verify_release_version import (
     check,
     main,
@@ -48,7 +51,10 @@ def dist(tmp_path: Path) -> Path:
     return path
 
 
-@pytest.mark.parametrize(("tag", "version"), [("v1.1.0", "1.1.0"), ("v10.20.30", "10.20.30")])
+@pytest.mark.parametrize(
+    ("tag", "version"),
+    [("v1.1.0", "1.1.0"), ("v10.20.30", "10.20.30")],
+)
 def test_version_from_tag_accepts_release_tags(tag: str, version: str) -> None:
     """Release tags are vMAJOR.MINOR.PATCH."""
     assert version_from_tag(tag) == version
@@ -121,14 +127,11 @@ def test_check_multi_wheel_matrix_wheels_only_and_expect_wheels(dist: Path) -> N
     assert check("v1.4.4", dist, wheels_only=True) == []
     assert main(["--tag", "v1.4.4", "--dist", str(dist), "--wheels-only"]) == 0
     assert check("v1.4.4", dist, wheels_only=True, expect_wheels=3) == []
-
     count_err = check("v1.4.4", dist, wheels_only=True, expect_wheels=9)
     assert count_err == [f"expected 9 *.whl in {dist}, found 3"]
-
     _sdist(dist, "1.4.4", "1.4.4")
     assert check("v1.4.4", dist, expect_wheels=3) == []
     assert main(["--tag", "v1.4.4", "--dist", str(dist), "--expect-wheels", "3"]) == 0
-
     bad_whl = dist / "findfmt-1.4.4-cp311-abi3-win_arm64.whl"
     with zipfile.ZipFile(bad_whl, "w") as zf:
         zf.writestr(
@@ -137,7 +140,9 @@ def test_check_multi_wheel_matrix_wheels_only_and_expect_wheels(dist: Path) -> N
         )
 
     skew = check("v1.4.4", dist, expect_wheels=4)
-    assert skew == ["findfmt-1.4.4-cp311-abi3-win_arm64.whl: built version 1.4.3 != tag version 1.4.4"]
+    assert skew == [
+        "findfmt-1.4.4-cp311-abi3-win_arm64.whl: built version 1.4.3 != tag version 1.4.4",
+    ]
 
 
 def test_check_reports_unreadable_metadata(dist: Path) -> None:
@@ -190,12 +195,10 @@ def test_check_repo_fallbacks_detects_skew_and_missing(tmp_path: Path) -> None:
     """Verify repo fallback checks pass when aligned and report skew or missing declarations."""
     repo_ok = _mock_repo(tmp_path / "ok", "1.2.0.dev0", "1.2.0.dev0")
     assert check("v1.2.0", repo=repo_ok) == []
-
     repo_skew = _mock_repo(tmp_path / "skew", "1.2.0.dev0", "1.1.3.dev0")
     skew_errors = check("v1.2.0", repo=repo_skew)
     assert len(skew_errors) == 1
     assert "src/findfmt/__init__.py: fallback version 1.1.3.dev0 != expected 1.2.0.dev0" in (skew_errors[0])
-
     repo_missing = _mock_repo(tmp_path / "missing", None, None)
     missing_errors = check("v1.2.0", repo=repo_missing)
     assert len(missing_errors) == 2
@@ -217,10 +220,8 @@ def test_sync_fallback_versions_and_cli_write(
     assert '_FALLBACK_VERSION: str = "1.2.0.dev0"' in (repo / "src" / "findfmt" / "__init__.py").read_text(
         encoding="utf-8",
     )
-
     sync_fallback_versions("v1.3.0", repo)
     assert check("v1.3.0", repo=repo) == []
-
     assert main(["--tag", "invalid-tag", "--repo", str(repo), "--write"]) == 1
     assert "vMAJOR.MINOR.PATCH" in capsys.readouterr().err
 
@@ -242,19 +243,22 @@ def test_security_md_supported_versions_check_and_write(tmp_path: Path) -> None:
     assert len(errors) == 2
     assert any("supported version series 0.8.x != expected 1.2.x" in e for e in errors)
     assert any("unsupported version floor 0.8.0 != expected 1.2.0" in e for e in errors)
-
     sync_fallback_versions("v1.2.0", repo)
     assert check("v1.2.0", repo=repo) == []
     updated = security_path.read_text(encoding="utf-8")
     assert "| 1.2.x" in updated
     assert "| < 1.2.0" in updated
     assert "ghcr.io/bdperkin/findfmt:1.2.0" in updated
-
     security_path.write_text("# Security Policy without table\n", encoding="utf-8")
-    assert check("v1.2.0", repo=repo) == ["SECURITY.md: missing Supported Versions table"]
+    assert check("v1.2.0", repo=repo) == [
+        "SECURITY.md: missing Supported Versions table",
+    ]
 
 
-def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path) -> None:
+def test_cargo_toml_and_lock_version_check_and_write(
+    tmp_path: Path,
+    dist: Path,
+) -> None:
     """Verify Cargo.toml, Cargo.lock, and fuzz/Cargo.lock versions sync via --write (#598, #841)."""
     repo = _mock_repo(tmp_path, "1.4.4.dev0", "1.4.4.dev0")
     cargo_dir = repo / "findfmt_rs"
@@ -263,7 +267,10 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
     cargo_toml = cargo_dir / "Cargo.toml"
     cargo_lock = cargo_dir / "Cargo.lock"
     fuzz_lock = fuzz_dir / "Cargo.lock"
-    cargo_toml.write_text('[package]\nname = "findfmt_rs"\n\nversion = "1.4.3"\n', encoding="utf-8")
+    cargo_toml.write_text(
+        '[package]\nname = "findfmt_rs"\n\nversion = "1.4.3"\n',
+        encoding="utf-8",
+    )
     cargo_lock.write_text(
         'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n',
         encoding="utf-8",
@@ -273,14 +280,12 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
         '[[package]]\nname = "findfmt_rs-fuzz"\nversion = "0.0.0"\n',
         encoding="utf-8",
     )
-
     errors = check("v1.4.4", repo=repo)
     assert errors == [
         "findfmt_rs/Cargo.toml: package version 1.4.3 != expected 1.4.4",
         "findfmt_rs/Cargo.lock: package version 1.4.3 != expected 1.4.4",
         "findfmt_rs/fuzz/Cargo.lock: package version 1.4.3 != expected 1.4.4",
     ]
-
     sync_fallback_versions("v1.4.4", repo)
     assert check("v1.4.4", repo=repo) == []
     assert cargo_toml.read_text(encoding="utf-8") == '[package]\nname = "findfmt_rs"\n\nversion = "1.4.4"\n'
@@ -288,7 +293,6 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
     fuzz_lock_text = fuzz_lock.read_text(encoding="utf-8")
     assert 'name = "findfmt_rs"\nversion = "1.4.4"' in fuzz_lock_text
     assert 'name = "findfmt_rs-fuzz"\nversion = "0.0.0"' in fuzz_lock_text
-
     fuzz_lock.write_text(
         'version = 4\n\n[[package]]\nname = "findfmt_rs"\nversion = "1.4.3"\n',
         encoding="utf-8",
@@ -298,22 +302,24 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
     ]
     sync_fallback_versions("v1.4.4", repo)
     assert check("v1.4.4", repo=repo) == []
-
-    cargo_toml.write_text('[package]\nname = "findfmt_rs"\nversion = "1.4.4"\n', encoding="utf-8")
+    cargo_toml.write_text(
+        '[package]\nname = "findfmt_rs"\nversion = "1.4.4"\n',
+        encoding="utf-8",
+    )
     assert check("v1.4.4", repo=repo) == []
-
     cargo_toml.write_text(
         '[package]\nname = "findfmt_rs"\n\n[dependencies]\nversion = "0.30"\n',
         encoding="utf-8",
     )
     cargo_lock.write_text("version = 4\n", encoding="utf-8")
-    fuzz_lock.write_text('version = 4\n\n[[package]]\nname = "findfmt_rs-fuzz"\nversion = "0.0.0"\n')
+    fuzz_lock.write_text(
+        'version = 4\n\n[[package]]\nname = "findfmt_rs-fuzz"\nversion = "0.0.0"\n',
+    )
     assert check("v1.4.4", repo=repo) == [
         "findfmt_rs/Cargo.toml: missing package version declaration",
         "findfmt_rs/Cargo.lock: missing package version declaration",
         "findfmt_rs/fuzz/Cargo.lock: missing package version declaration",
     ]
-
     _wheel(dist, "1.4.4", "1.4.4")
     sdist_no_ver = dist / "findfmt-1.4.4.tar.gz"
     raw = b"Name: findfmt\n"
@@ -322,4 +328,17 @@ def test_cargo_toml_and_lock_version_check_and_write(tmp_path: Path, dist: Path)
         info.size = len(raw)
         tf.addfile(info, io.BytesIO(raw))
 
-    assert check("v1.4.4", dist) == ["findfmt-1.4.4.tar.gz: metadata has no Version header"]
+    assert check("v1.4.4", dist) == [
+        "findfmt-1.4.4.tar.gz: metadata has no Version header",
+    ]
+
+
+def test_verify_release_version_bootstrap_adds_repo_root(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify standalone import of tools/verify_release_version.py adds REPO_ROOT to sys.path."""
+    root = verify_release_version.REPO_ROOT
+    trimmed = [p for p in sys.path if Path(p or ".").resolve() != root.resolve()]
+    monkeypatch.setattr(sys, "path", trimmed)
+    importlib.reload(verify_release_version)
+    assert str(root) in sys.path

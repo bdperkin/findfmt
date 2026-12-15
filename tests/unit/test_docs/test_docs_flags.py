@@ -60,7 +60,11 @@ def test_documented_flags_exist(cli_options, document):
         flags = _flags(declaration)
         assert flags, (document, declaration)
         assert len(flags) == len(set(flags)), (document, "duplicate flags", flags)
-        assert set(flags) <= registered, (document, "unknown flags", set(flags) - registered)
+        assert set(flags) <= registered, (
+            document,
+            "unknown flags",
+            set(flags) - registered,
+        )
 
 
 def test_follow_symlinks_documented_flags(cli_options):
@@ -89,14 +93,12 @@ def test_sphinx_sidebar_uses_square_icon_logo() -> None:
     conf_text = (DOCS / "conf.py").read_text(encoding="utf-8")
     assert 'html_logo = "_static/icon.svg"' in conf_text
     assert 'html_logo = "_static/logo.svg"' not in conf_text
-
     static_icon = DOCS / "_static" / "icon.svg"
     assets_icon = repo / "assets" / "icon.svg"
     assert static_icon.is_file()
     assert assets_icon.is_file()
     assert static_icon.read_bytes() == assets_icon.read_bytes()
     assert 'viewBox="0 0 200 200"' in static_icon.read_text(encoding="utf-8")
-
     css_text = (DOCS / "_static" / "custom.css").read_text(encoding="utf-8")
     assert ".sidebar-brand img" in css_text
     assert "width: 100%;" in css_text

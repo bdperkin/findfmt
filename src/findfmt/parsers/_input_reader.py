@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import itertools
-import os
-import stat
 import sys
-from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO
 
 from findfmt.exceptions import ParserError
 from findfmt.i18n import _
+from findfmt.parsers._bounded_io import (
+    _IO_CHUNK_BYTES,
+    MAX_BUFFERED_INPUT_BYTES,
+    decode_input_bytes,
+    open_regular_input_file,
+    read_bounded_bytes,
+    read_bounded_text,
+)
 from findfmt.parsers.flat_parser import parse_flat_listing
 from findfmt.parsers.tab_parser import parse_tab_outline
 
@@ -21,96 +26,8 @@ if TYPE_CHECKING:
     from findfmt.parsers.flat_parser import ParsedEntry
 
 __all__: list[str] = []
-
-MAX_BUFFERED_INPUT_BYTES = 64 * 1024 * 1024
 MAX_STREAM_RECORD_BYTES = 64 * 1024
-_IO_CHUNK_BYTES = 65_536
 _OUTLINE_PREFIXES = ("├──", "└──", "|--", "`--", "+--", "\\--")
-
-
-def decode_input_bytes(data: bytes) -> str:
-    """Decode raw bytes using os.fsdecode with UTF-8 surrogateescape fallback."""
-    try:
-        return os.fsdecode(data)
-    except UnicodeDecodeError:
-        return data.decode("utf-8", errors="surrogateescape")
-
-
-def open_regular_input_file(from_file: str) -> BinaryIO:
-    """Open ``from_file`` non-blocking and verify ``S_ISREG`` via ``fstat``."""
-    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
-    try:
-        fd = os.open(Path(from_file), flags)
-    except (OSError, ValueError) as err:
-        msg = f"Cannot read input from '{from_file}': {err}"
-        raise ParserError(msg) from err
-
-    try:
-        st = os.fstat(fd)
-    except OSError as err:
-        os.close(fd)
-        msg = f"Cannot read input from '{from_file}': {err}"
-        raise ParserError(msg) from err
-
-    if not stat.S_ISREG(st.st_mode):
-        os.close(fd)
-        msg = f"Cannot read input from '{from_file}': not a regular file"
-        raise ParserError(msg)
-
-    try:
-        return os.fdopen(fd, "rb")
-    except OSError as err:
-        os.close(fd)
-        msg = f"Cannot read input from '{from_file}': {err}"
-        raise ParserError(msg) from err
-
-
-def read_bounded_bytes(
-    binary_stream: BinaryIO,
-    *,
-    max_bytes: int,
-    source_desc: str,
-) -> bytes:
-    """Read at most ``max_bytes`` from ``binary_stream``, raising ``ParserError`` if exceeded."""
-    chunks: list[bytes] = []
-    remaining = max_bytes
-    while True:
-        chunk = binary_stream.read(min(_IO_CHUNK_BYTES, remaining + 1))
-        if not chunk:
-            break
-
-        if len(chunk) > remaining:
-            msg = f"Input from {source_desc} exceeds maximum size of {max_bytes} bytes"
-            raise ParserError(msg)
-
-        chunks.append(chunk)
-        remaining -= len(chunk)
-
-    return b"".join(chunks)
-
-
-def read_bounded_text(
-    text_stream: TextIO,
-    *,
-    max_chars: int,
-    source_desc: str,
-) -> str:
-    """Read at most ``max_chars`` characters from a text-only stream."""
-    chunks: list[str] = []
-    remaining = max_chars
-    while True:
-        chunk = text_stream.read(min(_IO_CHUNK_BYTES, remaining + 1))
-        if not chunk:
-            break
-
-        if len(chunk) > remaining:
-            msg = f"Input from {source_desc} exceeds maximum size of {max_chars} bytes"
-            raise ParserError(msg)
-
-        chunks.append(chunk)
-        remaining -= len(chunk)
-
-    return "".join(chunks)
 
 
 def read_bounded_source_text(
@@ -125,10 +42,18 @@ def read_bounded_source_text(
         buffer = getattr(target_stream, "buffer", None)
         try:
             if buffer is not None:
-                raw = read_bounded_bytes(buffer, max_bytes=max_bytes, source_desc="standard input")
+                raw = read_bounded_bytes(
+                    buffer,
+                    max_bytes=max_bytes,
+                    source_desc="standard input",
+                )
                 return decode_input_bytes(raw)
 
-            return read_bounded_text(target_stream, max_chars=max_bytes, source_desc="standard input")
+            return read_bounded_text(
+                target_stream,
+                max_chars=max_bytes,
+                source_desc="standard input",
+            )
         except (OSError, UnicodeDecodeError) as err:
             msg = _("Cannot read input from standard input: {error}").format(error=err)
             raise ParserError(msg) from err
@@ -136,7 +61,11 @@ def read_bounded_source_text(
     if from_file is not None:
         with open_regular_input_file(from_file) as fh:
             try:
-                raw = read_bounded_bytes(fh, max_bytes=max_bytes, source_desc=f"'{from_file}'")
+                raw = read_bounded_bytes(
+                    fh,
+                    max_bytes=max_bytes,
+                    source_desc=f"'{from_file}'",
+                )
             except OSError as err:
                 msg = f"Cannot read input from '{from_file}': {err}"
                 raise ParserError(msg) from err
@@ -295,18 +224,30 @@ def _stream_stdin_entries(
 
         return
 
-    raw_text = read_bounded_source_text("-", stream=target_stream, max_bytes=max_buffered_bytes)
+    raw_text = read_bounded_source_text(
+        "-",
+        stream=target_stream,
+        max_bytes=max_buffered_bytes,
+    )
     if raw_text is None or not raw_text:
         return
 
     if "\0" in raw_text:
         parts = [x for x in raw_text.split("\0") if x]
-        _check_text_record_limit(parts, max_record_bytes=max_record_bytes, source_desc="standard input")
+        _check_text_record_limit(
+            parts,
+            max_record_bytes=max_record_bytes,
+            source_desc="standard input",
+        )
         yield from parse_flat_listing(_NulStreamIter(iter(parts)))
         return
 
     lines = raw_text.splitlines()
-    _check_text_record_limit(lines, max_record_bytes=max_record_bytes, source_desc="standard input")
+    _check_text_record_limit(
+        lines,
+        max_record_bytes=max_record_bytes,
+        source_desc="standard input",
+    )
     yield from _stream_newline_entries(iter(lines))
 
 

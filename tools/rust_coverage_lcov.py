@@ -53,7 +53,6 @@ def _normalize_lcov_records(
     total_lines = 0
     covered_lines = 0
     uncovered_by_file: dict[str, list[int]] = {}
-
     for raw in raw_text.splitlines():
         if raw.startswith("SF:"):
             current_sf = _normalize_sf_path(raw[3:], repo_root=repo_root)
@@ -75,7 +74,12 @@ def _normalize_lcov_records(
         elif not raw.startswith(("LF:", "LH:")):
             normalized_lines.append(raw)
 
-    return "\n".join(normalized_lines) + "\n", total_lines, covered_lines, uncovered_by_file
+    return (
+        "\n".join(normalized_lines) + "\n",
+        total_lines,
+        covered_lines,
+        uncovered_by_file,
+    )
 
 
 def verify_lcov_line_coverage(lcov_path: Path, fail_under_lines: float) -> int:

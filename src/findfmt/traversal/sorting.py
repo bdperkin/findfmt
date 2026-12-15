@@ -35,7 +35,6 @@ __all__ = [
     "resolve_sort_key",
     "sort_directory_entries",
 ]
-
 _RE_DIGITS = re.compile(r"(\d+)")
 _DESCENDING_KEYS = {SortKey.TIME, SortKey.MTIME, SortKey.CTIME, SortKey.SIZE}
 _SORT_KEY_MAP: dict[str, SortKey] = {
@@ -174,7 +173,6 @@ def get_sort_key_fn(config: TraversalConfig) -> Callable[[os.DirEntry[str]], Any
     """
     follow = config.follow_symlinks
     ic = config.ignore_case
-
     match config.sort_by:
         case SortKey.VERSION:
             return lambda e: natural_sort_key(e.name, ignore_case=ic)

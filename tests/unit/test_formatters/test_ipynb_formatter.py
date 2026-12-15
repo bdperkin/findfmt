@@ -30,7 +30,6 @@ def test_ipynb_formatter_empty() -> None:
     assert nb["nbformat"] == 4
     assert nb["nbformat_minor"] == 5
     assert len(nb["cells"]) == 3
-
     code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
     for cell in code_cells:
         code_text = "".join(cell["source"])
@@ -48,24 +47,20 @@ def test_ipynb_formatter_records(sample_files: list[FileInfo]) -> None:
     nb = json.loads(output)
     assert nb["nbformat"] == 4
     assert nb["metadata"]["language_info"]["name"] == "python"
-
     intro_cell = nb["cells"][0]
     assert intro_cell["cell_type"] == "markdown"
     assert "# findfmt File Discovery Report" in "".join(intro_cell["source"])
-
     data_cell = nb["cells"][1]
     assert data_cell["cell_type"] == "code"
     data_source = "".join(data_cell["source"])
     assert "import pandas as pd" in data_source
     assert "main.py" in data_source
     ast.parse(data_source)
-
     analysis_cell = nb["cells"][2]
     assert analysis_cell["cell_type"] == "code"
     analysis_source = "".join(analysis_cell["source"])
     assert "value_counts" in analysis_source
     ast.parse(analysis_source)
-
     buf = io.StringIO()
     fmt.stream(sample_files, buf)
     assert buf.getvalue() == output
@@ -106,7 +101,11 @@ def _exec_manifest_cell(
     """
     notebook = json.loads(IpynbFormatter().format(files))
     source = "".join(notebook["cells"][1]["source"])
-    monkeypatch.setitem(sys.modules, "pandas", types.SimpleNamespace(DataFrame=_FakeFrame))
+    monkeypatch.setitem(
+        sys.modules,
+        "pandas",
+        types.SimpleNamespace(DataFrame=_FakeFrame),
+    )
     namespace: dict[str, object] = {}
     exec(compile(source, "<ipynb-manifest-cell>", "exec"), namespace)
     return namespace
@@ -138,16 +137,13 @@ def test_ipynb_code_cell_executes(monkeypatch: pytest.MonkeyPatch) -> None:
             size_bytes=64,
         ),
     ]
-
     namespace = _exec_manifest_cell(monkeypatch, files)
-
     assert namespace["FILES"] == [f.to_dict() for f in files]
 
 
 def test_ipynb_is_valid_nbformat() -> None:
     """Verify the generated notebook passes nbformat validation when installed."""
     nbformat = pytest.importorskip("nbformat")
-
     files = [
         FileInfo(
             path=Path("/workspace/project/main.py"),
@@ -157,7 +153,6 @@ def test_ipynb_is_valid_nbformat() -> None:
             size_bytes=1024,
         ),
     ]
-
     nbformat.validate(json.loads(IpynbFormatter().format(files)))
 
 
@@ -170,7 +165,10 @@ def test_ipynb_is_valid_nbformat() -> None:
         "back\\slash.py",
     ],
 )
-def test_ipynb_manifest_quoting_fallbacks(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+def test_ipynb_manifest_quoting_fallbacks(
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+) -> None:
     """Verify awkward file names still yield parseable, executable manifest cells."""
     files = [
         FileInfo(
@@ -181,11 +179,8 @@ def test_ipynb_manifest_quoting_fallbacks(monkeypatch: pytest.MonkeyPatch, name:
             size_bytes=1,
         ),
     ]
-
     notebook = json.loads(IpynbFormatter().format(files))
     source = "".join(notebook["cells"][1]["source"])
     ast.parse(source)
-
     namespace = _exec_manifest_cell(monkeypatch, files)
-
     assert namespace["FILES"] == [f.to_dict() for f in files]

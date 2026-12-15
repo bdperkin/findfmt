@@ -38,7 +38,10 @@ def release_notes(changelog: str, tag: str) -> str:
         raise ValueError(msg)
 
     version = match.group(1)
-    heading = re.compile(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", re.MULTILINE)
+    heading = re.compile(
+        rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$",
+        re.MULTILINE,
+    )
     found = heading.search(changelog)
     if found is None:
         msg = f"CHANGELOG.md has no '## [{version}] - YYYY-MM-DD' section"
@@ -63,7 +66,12 @@ def main(argv: list[str] | None = None) -> int:
     """Print the release notes for ``--tag``; return 1 if they are missing."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tag", required=True, help="release tag, for example v1.1.0")
-    parser.add_argument("--changelog", type=Path, default=CHANGELOG, help="path to CHANGELOG.md")
+    parser.add_argument(
+        "--changelog",
+        type=Path,
+        default=CHANGELOG,
+        help="path to CHANGELOG.md",
+    )
     args = parser.parse_args(argv)
     try:
         notes = release_notes(args.changelog.read_text(encoding="utf-8"), args.tag)

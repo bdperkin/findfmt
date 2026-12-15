@@ -11,13 +11,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 QuotaProbe = tuple[int, int] | Literal["rate_limited"] | None
-
 RATE_LIMIT_MARKERS: tuple[str, ...] = (
     "api rate limit exceeded for ",
     "secondary rate limit",
     'level=info msg="rate limit exceeded.',
 )
-
 _PREFLIGHT_REMAINING_FLOOR = 10
 _LOW_QUOTA_THRESHOLD = 100
 _RESET_BUFFER_SECONDS = 5
@@ -121,10 +119,14 @@ def execute_quota_wait(clock: RetryClock, *, had_rate_limit: bool) -> tuple[bool
     if delay == 0:
         return True, 0
 
-    print(f"Waiting {delay}s for GitHub API rate-limit recovery (rate_limited={had_rate_limit}).")
+    print(
+        f"Waiting {delay}s for GitHub API rate-limit recovery (rate_limited={had_rate_limit}).",
+    )
     clock.sleep_fn(delay)
     clock.remaining_budget -= delay
-    if _needs_post_sleep_verify(quota) and _needs_post_sleep_verify(_parse_core_rate_limit()):
+    if _needs_post_sleep_verify(quota) and _needs_post_sleep_verify(
+        _parse_core_rate_limit(),
+    ):
         return False, delay
 
     return True, delay

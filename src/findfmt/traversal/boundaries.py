@@ -7,7 +7,10 @@ from typing import TYPE_CHECKING, Any
 
 from findfmt.classifier import classify_file as _py_classify_file
 from findfmt.ignore_registry import resolve_configured_ignore_sources
-from findfmt.traversal._batch_dispatch import BatchEmitContext, stream_classified_candidates
+from findfmt.traversal._batch_dispatch import (
+    BatchEmitContext,
+    stream_classified_candidates,
+)
 from findfmt.traversal._descendants import run_descendant_search
 from findfmt.traversal._pruning import (
     ACTIVE_RUST_BATCH_HOOKS,
@@ -20,7 +23,11 @@ from findfmt.traversal._pruning import (
 )
 from findfmt.traversal.devices import check_device_boundary, resolve_device
 from findfmt.traversal.filters import matches_filter
-from findfmt.traversal.ignore import is_path_ignored, load_child_specs, resolve_active_specs
+from findfmt.traversal.ignore import (
+    is_path_ignored,
+    load_child_specs,
+    resolve_active_specs,
+)
 from findfmt.traversal.symlinks import init_visited_dirs, should_skip_symlink_dir
 from findfmt.traversal.tags import can_skip_file_by_tags
 
@@ -56,7 +63,6 @@ def classify_file(
 
 
 _DEFAULT_CLASSIFY: Callable[..., FileInfo] = classify_file
-
 __all__ = [
     "can_skip_file_by_tags",
     "check_depth_limit",
@@ -92,7 +98,9 @@ def _is_entry_excluded(  # noqa: PLR0913 - wide CLI/config signature
     ):
         return True
 
-    return bool(matcher and matcher.should_exclude(entry_path, is_dir=is_dir, base_root=base_root))
+    return bool(
+        matcher and matcher.should_exclude(entry_path, is_dir=is_dir, base_root=base_root),
+    )
 
 
 def filter_directory_entry(  # noqa: PLR0913 - wide CLI/config signature

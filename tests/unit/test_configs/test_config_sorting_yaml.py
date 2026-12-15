@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import copy
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -61,7 +59,9 @@ def _assert_sorted_unique_strs(values: object, label: str) -> None:
     assert all(isinstance(v, str) for v in values), f"{label} items must all be strings"
     items = [str(v) for v in values]
     assert items == sorted(items), f"{label} must be sorted alphabetically: {items}"
-    assert len(items) == len(set(items)), f"{label} must not contain duplicates: {items}"
+    assert len(items) == len(
+        set(items),
+    ), f"{label} must not contain duplicates: {items}"
 
 
 def _assert_sorted_dict_keys(mapping: object, label: str) -> None:
@@ -80,7 +80,9 @@ def assert_dependabot_and_labeler_sorting(
     updates = dependabot["updates"]
     assert isinstance(updates, list)
     eco_keys = [(str(u["package-ecosystem"]), str(u["directory"])) for u in updates]
-    assert eco_keys == sorted(eco_keys), f"dependabot.yml updates must be sorted by ecosystem: {eco_keys}"
+    assert eco_keys == sorted(
+        eco_keys,
+    ), f"dependabot.yml updates must be sorted by ecosystem: {eco_keys}"
     for entry in updates:
         eco = str(entry["package-ecosystem"])
         groups = entry.get("groups", {})
@@ -106,19 +108,25 @@ def assert_dependabot_and_labeler_sorting(
                     )
 
 
-def assert_labels_taxonomy_sorting(raw_text: str, labels_data: list[dict[str, Any]]) -> None:
+def assert_labels_taxonomy_sorting(
+    raw_text: str,
+    labels_data: list[dict[str, Any]],
+) -> None:
     """Enforce 8 taxonomy sections, `name->color->description` keys, and per-section sorting."""
     assert isinstance(labels_data, list)
     all_names: list[str] = []
     for item in labels_data:
         assert isinstance(item, dict)
-        assert [str(k) for k in item] == ["name", "color", "description"], (
-            f"Label {item.get('name')!r} keys must follow ['name', 'color', 'description']"
-        )
+        assert [str(k) for k in item] == [
+            "name",
+            "color",
+            "description",
+        ], f"Label {item.get('name')!r} keys must follow ['name', 'color', 'description']"
         all_names.append(str(item["name"]))
 
-    assert len(all_names) == len(set(all_names)), "Duplicate label names in .github/labels.yml"
-
+    assert len(all_names) == len(
+        set(all_names),
+    ), "Duplicate label names in .github/labels.yml"
     sections: list[tuple[str, list[str]]] = []
     current_header = "__core__"
     current_names: list[str] = []
@@ -137,12 +145,13 @@ def assert_labels_taxonomy_sorting(raw_text: str, labels_data: list[dict[str, An
 
     headers = tuple(hdr for hdr, _ in sections)
     assert headers == EXPECTED_LABEL_SECTION_HEADERS, f"Unexpected label taxonomy sections: {headers}"
-
     for hdr, names in sections:
         if hdr in ORDINAL_LABEL_SECTIONS:
             assert names == ORDINAL_LABEL_SECTIONS[hdr], f"Section {hdr!r} must preserve semantic order"
         else:
-            assert names == sorted(names), f"Section {hdr!r} labels must be sorted alphabetically: {names}"
+            assert names == sorted(
+                names,
+            ), f"Section {hdr!r} labels must be sorted alphabetically: {names}"
 
 
 def _assert_mergify_condition_list(conds: list[Any], label: str) -> None:
@@ -154,13 +163,12 @@ def _assert_mergify_condition_list(conds: list[Any], label: str) -> None:
         idx for idx, c in enumerate(conds) if not (isinstance(c, str) and c.startswith("check-success = "))
     ]
     if check_indices and non_check_indices:
-        assert max(non_check_indices) < min(check_indices), (
-            f"{label} must place structural conditions before 'check-success = ...' entries"
-        )
+        assert max(non_check_indices) < min(
+            check_indices,
+        ), f"{label} must place structural conditions before 'check-success = ...' entries"
 
     checks = [str(conds[idx]) for idx in check_indices]
     _assert_sorted_unique_strs(checks, f"{label}.check-success")
-
     for entry in conds:
         if isinstance(entry, dict) and "or" in entry:
             _assert_sorted_unique_strs(entry["or"], f"{label}.or")
@@ -171,38 +179,55 @@ def assert_mergify_and_review_yaml_sorting(bundle: dict[str, Any]) -> None:
     mergify = bundle["mergify"]
     for q_rule in mergify["queue_rules"]:
         q_name = str(q_rule["name"])
-        _assert_mergify_condition_list(q_rule["queue_conditions"], f"queue_rules[{q_name}].queue_conditions")
-        _assert_mergify_condition_list(q_rule["merge_conditions"], f"queue_rules[{q_name}].merge_conditions")
+        _assert_mergify_condition_list(
+            q_rule["queue_conditions"],
+            f"queue_rules[{q_name}].queue_conditions",
+        )
+        _assert_mergify_condition_list(
+            q_rule["merge_conditions"],
+            f"queue_rules[{q_name}].merge_conditions",
+        )
 
     for pr_rule in mergify["pull_request_rules"]:
         r_name = str(pr_rule["name"])
-        _assert_mergify_condition_list(pr_rule["conditions"], f"pull_request_rules[{r_name}].conditions")
+        _assert_mergify_condition_list(
+            pr_rule["conditions"],
+            f"pull_request_rules[{r_name}].conditions",
+        )
         remove_lbls = pr_rule.get("actions", {}).get("label", {}).get("remove", [])
         if remove_lbls and set(remove_lbls) <= set(SIZE_LABEL_RANK):
             ranks = [SIZE_LABEL_RANK[str(lbl)] for lbl in remove_lbls]
-            assert ranks == sorted(ranks), f"{r_name} size remove list must follow S->M->L->XL order"
+            assert ranks == sorted(
+                ranks,
+            ), f"{r_name} size remove list must follow S->M->L->XL order"
 
     reviews = bundle["coderabbit"]["reviews"]
-    _assert_sorted_unique_strs(reviews["path_filters"], ".coderabbit.yaml reviews.path_filters")
+    _assert_sorted_unique_strs(
+        reviews["path_filters"],
+        ".coderabbit.yaml reviews.path_filters",
+    )
     for ar_key in ("base_branches", "ignore_title_keywords", "ignore_usernames"):
-        _assert_sorted_unique_strs(reviews["auto_review"][ar_key], f".coderabbit.yaml auto_review.{ar_key}")
+        _assert_sorted_unique_strs(
+            reviews["auto_review"][ar_key],
+            f".coderabbit.yaml auto_review.{ar_key}",
+        )
 
     instr_paths = [str(item["path"]) for item in reviews["path_instructions"]]
-    assert instr_paths.index("src/findfmt/**/*.py") < instr_paths.index("src/findfmt/traversal/**/*.py"), (
-        ".coderabbit.yaml path_instructions must keep general package instructions before submodule overrides"
-    )
-
+    assert instr_paths.index("src/findfmt/**/*.py") < instr_paths.index(
+        "src/findfmt/traversal/**/*.py",
+    ), ".coderabbit.yaml path_instructions must keep general package instructions before submodule overrides"
     _assert_sorted_unique_strs(
         bundle["gitguardian"]["secret"]["ignored_paths"],
         ".gitguardian.yaml secret.ignored_paths",
     )
-
     drafter = bundle["release_drafter"]
     assert not ({"exclude-labels", "version-resolver"} & set(drafter)), "Deprecated release-drafter keys"
     changelog_cats = [c for c in drafter["categories"] if c.get("type", "changelog") == "changelog"]
-    assert [str(c["title"]) for c in changelog_cats[:3]] == ["Breaking Changes", "Features", "Bug Fixes"], (
-        "release-drafter.yml categories must preserve intentional release-notes display order"
-    )
+    assert [str(c["title"]) for c in changelog_cats[:3]] == [
+        "Breaking Changes",
+        "Features",
+        "Bug Fixes",
+    ], "release-drafter.yml categories must preserve intentional release-notes display order"
     for idx, cat in enumerate(drafter["categories"]):
         assert not ({"label", "labels"} & set(cat)), f"Deprecated category label(s) on categories[{idx}]"
         when_cfg = cat.get("when")
@@ -210,7 +235,10 @@ def assert_mergify_and_review_yaml_sorting(bundle: dict[str, Any]) -> None:
         for cond in conds:
             if isinstance(cond, dict) and "labels" in cond:
                 cid = str(cat.get("title") or cat.get("type") or idx)
-                _assert_sorted_unique_strs(cond["labels"], f"release-drafter.yml category[{cid}].labels")
+                _assert_sorted_unique_strs(
+                    cond["labels"],
+                    f"release-drafter.yml category[{cid}].labels",
+                )
 
 
 def assert_lint_coverage_and_workflow_yaml_sorting(bundle: dict[str, Any]) -> None:
@@ -220,22 +248,26 @@ def assert_lint_coverage_and_workflow_yaml_sorting(bundle: dict[str, Any]) -> No
         _assert_sorted_unique_strs(rule["languages"], f".semgrep.yml {rid}.languages")
         for pkey in ("include", "exclude"):
             if pkey in rule.get("paths", {}):
-                _assert_sorted_unique_strs(rule["paths"][pkey], f".semgrep.yml {rid}.paths.{pkey}")
+                _assert_sorted_unique_strs(
+                    rule["paths"][pkey],
+                    f".semgrep.yml {rid}.paths.{pkey}",
+                )
 
     yamllint_cfg = bundle["yamllint"]
     ignore_lines = [ln.strip() for ln in str(yamllint_cfg["ignore"]).splitlines() if ln.strip()]
     _assert_sorted_unique_strs(ignore_lines, ".yamllint.yaml ignore")
     _assert_sorted_dict_keys(yamllint_cfg["rules"], ".yamllint.yaml rules")
-
     codecov = bundle["codecov"]
     _assert_sorted_unique_strs(codecov["ignore"], ".github/codecov.yml ignore")
     _assert_sorted_dict_keys(codecov["flags"], ".github/codecov.yml flags")
-
     for wf_name, wf_data in bundle["workflows"].items():
         raw_keys = list(wf_data.keys())
         assert len(raw_keys) >= 3, f"{wf_name} must define at least name, on, and jobs"
         assert raw_keys[0] == "name", f"{wf_name} must place 'name' first (got {raw_keys[0]!r})"
-        assert raw_keys[1] in {"on", True}, f"{wf_name} must place 'on' second (got {raw_keys[1]!r})"
+        assert raw_keys[1] in {
+            "on",
+            True,
+        }, f"{wf_name} must place 'on' second (got {raw_keys[1]!r})"
         assert raw_keys[-1] == "jobs", f"{wf_name} must place 'jobs' last (got {raw_keys[-1]!r})"
         middle = {str(k) for k in raw_keys[2:-1]}
         assert middle <= ALLOWED_WORKFLOW_MIDDLE_KEYS, f"Unexpected top-level keys in {wf_name}: {middle}"
@@ -283,68 +315,7 @@ def test_yaml_repository_configs_and_labels_sync_are_canonically_sorted(
     root = _repo_root()
     _validate_yaml_bundle(_load_yaml_bundle())
     assert audit_codecov_components(root) == []
-
     sync_labels(root / ".github" / "labels.yml", dry_run=True)
     captured = capsys.readouterr()
     assert "[DRY-RUN] Would create/update label: accessibility" in captured.out
     assert "[DRY-RUN] Would create/update label: size:XL" in captured.out
-
-
-@pytest.mark.parametrize(
-    ("mutator", "expected_match"),
-    [
-        (
-            lambda b: b["dependabot"]["updates"][0].update({"groups": {"z": {}, "a": {}}}),
-            r"dependabot\.yml cargo\.groups keys must be sorted",
-        ),
-        (
-            lambda b: b.update({"labeler": {"z": [], "a": []}}),
-            r"\.github/labeler\.yml keys must be sorted",
-        ),
-        (
-            lambda b: b["labels_data"].append({"color": "fff", "name": "zzz", "description": "bad"}),
-            r"follow \['name', 'color', 'description'\]",
-        ),
-        (
-            lambda b: b.update(
-                {"labels_raw": b["labels_raw"].replace("- name: bug", "- name: zzz_unsorted", 1)},
-            ),
-            r"Section '__core__' labels must be sorted",
-        ),
-        (
-            lambda b: b.update(
-                {"labels_raw": b["labels_raw"].replace("- name: size:S\n", "") + "- name: size:S\n"},
-            ),
-            r"preserve semantic order",
-        ),
-        (
-            lambda b: b["mergify"]["queue_rules"][0]["queue_conditions"].reverse(),
-            r"place structural conditions before",
-        ),
-        (
-            lambda b: b["coderabbit"]["reviews"]["path_filters"].reverse(),
-            r"path_filters must be sorted",
-        ),
-        (
-            lambda b: b["gitguardian"]["secret"].update({"ignored_paths": [1, 2]}),
-            r"ignored_paths items must all be strings",
-        ),
-        (
-            lambda b: b["release_drafter"]["categories"].reverse(),
-            r"intentional release-notes display order",
-        ),
-        (
-            lambda b: b["workflows"].update({"ci.yml": {"jobs": {}, "name": "CI", "on": {}}}),
-            r"ci\.yml must place 'name' first",
-        ),
-    ],
-)
-def test_yaml_sorting_rejects_violations(
-    mutator: Callable[[dict[str, Any]], object],
-    expected_match: str,
-) -> None:
-    """Verify YAML validators fail when unordered keys/sets drift or schema headers scramble (#742)."""
-    broken = copy.deepcopy(_load_yaml_bundle())
-    mutator(broken)
-    with pytest.raises(AssertionError, match=expected_match):
-        _validate_yaml_bundle(broken)

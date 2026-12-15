@@ -16,13 +16,11 @@ if importlib.util.find_spec("findfmt") is None:
     sys.path.insert(0, str(_DOCS_SOURCE_DIR.parents[1] / "src"))
 
 _pkg_version = str(importlib.import_module("findfmt").__version__)
-
 project = "findfmt"
 copyright = "Brandon Perkins"
 author = "Brandon Perkins"
 version = _pkg_version
 release = _pkg_version
-
 extensions = [
     "myst_parser",
     "sphinx.ext.autodoc",
@@ -32,13 +30,10 @@ extensions = [
     "sphinxcontrib.typer",
     "rust_autodoc",
 ]
-
 source_suffix = {
     ".md": "markdown",
 }
-
 root_doc = "index"
-
 # MyST parser configuration
 myst_enable_extensions = [
     "colon_fence",
@@ -47,7 +42,6 @@ myst_enable_extensions = [
     "tasklist",
 ]
 myst_heading_anchors = 3
-
 # HTML Theme Settings
 html_theme = "furo"
 html_title = "findfmt Documentation"
@@ -71,7 +65,6 @@ html_context = {
         ("ja", "日本語", "🇯🇵"),
     ],
 }
-
 # Man page output
 man_pages = [
     (
@@ -124,7 +117,6 @@ man_pages = [
         1,
     ),
 ]
-
 # EPUB output
 epub_title = project
 epub_author = author
@@ -134,7 +126,6 @@ epub_show_urls = "footnote"
 epub_use_index = True
 epub_exclude_files = ["_static/favicon.ico"]
 suppress_warnings = ["epub.unknown_project_files"]
-
 # LaTeX / PDF output
 latex_elements: dict[str, str] = {
     "papersize": "letterpaper",
@@ -156,7 +147,6 @@ latex_documents = [
         "manual",
     ),
 ]
-
 # GNU Texinfo output
 texinfo_documents = [
     (
@@ -169,12 +159,10 @@ texinfo_documents = [
         "Utilities",
     ),
 ]
-
 # Help system output
 htmlhelp_basename = "findfmtdoc"
 qthelp_basename = "findfmt"
 devhelp_basename = "findfmt"
-
 # Napoleon settings for Google-style docstrings
 napoleon_google_docstring = True
 napoleon_numpy_docstring = False
@@ -183,32 +171,37 @@ napoleon_include_private_with_doc = False
 napoleon_use_param = True
 napoleon_use_rtype = True
 napoleon_use_ivar = True
-
 # Nitpicky (-n) ignore patterns for offline stdlib/third-party autodoc annotations
 nitpick_ignore_regex = [
-    (r"py:class", r"^(?:abc|collections\.abc|enum|gettext|nt|os|pathlib|posix|types|typer|_click)\..*"),
-    (r"py:class", r"^(?:Callable|Console|Iterable|Iterator|ModuleType|Pager|Path|PathSpecType|PurePath)$"),
+    (
+        r"py:class",
+        r"^(?:abc|collections\.abc|enum|gettext|nt|os|pathlib|posix|types|typer|_click)\..*",
+    ),
+    (
+        r"py:class",
+        r"^(?:Callable|Console|Iterable|Iterator|ModuleType|Pager|Path|PathSpecType|PurePath)$",
+    ),
     (r"py:class", r"^tuple\[.*"),
     (r"py:class", r"^findfmt\.formatters\.base\._MetadataFormatterBase$"),
     (r"py:class", r"^findfmt\.traversal\.sorting\._SortChunk$"),
     (r"py:exc", r"^typer\..*"),
 ]
-
 # Linkcheck options
 linkcheck_timeout = 15
 linkcheck_retries = 3
 linkcheck_workers = 5
 linkcheck_anchors = True
 linkcheck_anchors_ignore_for_url = [
-    r"https://pypi\.org/project/.*",  # PyPI Warehouse resolves #files/#history tabs client-side
+    # PyPI Warehouse resolves #files/#history tabs client-side
+    r"https://pypi\.org/project/.*",
 ]
 linkcheck_ignore = [
     r"https://github\.com/.*/security/.*",
     r"https://github\.com/.*/advisories/.*",
-    r"https://github\.com/.*/stargazers",  # GitHub returns 404 to unauthenticated clients
+    # GitHub returns 404 to unauthenticated clients
+    r"https://github\.com/.*/stargazers",
     r"https://github\.com/bdperkin/findfmt/pull/\d+",  # Skip dynamic PRs
 ]
-
 # Gettext localization configuration
 locale_dirs = ["locale/"]
 gettext_compact = False
@@ -258,14 +251,19 @@ def _configure_hierarchical_sidebar(
     raw_toctree = context.get("toctree")
     if callable(raw_toctree):
         toctree_callable = cast("_TocTreeCallable", raw_toctree)
-        furo_nav = cast("_FuroNavigationModule", importlib.import_module("furo.navigation"))
+        furo_nav = cast(
+            "_FuroNavigationModule",
+            importlib.import_module("furo.navigation"),
+        )
         toctree_html = toctree_callable(
             collapse=False,
             titles_only=False,
             maxdepth=SIDEBAR_NAVIGATION_MAXDEPTH,
             includehidden=True,
         )
-        context["furo_navigation_tree"] = furo_nav.get_navigation_tree(str(toctree_html or ""))
+        context["furo_navigation_tree"] = furo_nav.get_navigation_tree(
+            str(toctree_html or ""),
+        )
 
 
 def setup(app: _SphinxApp) -> dict[str, object]:

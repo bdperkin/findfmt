@@ -10,12 +10,7 @@ import pytest
 from typer.testing import CliRunner
 
 from findfmt.cli import app
-from findfmt.formatters import (
-    HtmlFormatter,
-    OutputFormat,
-    XmlFormatter,
-    get_formatter,
-)
+from findfmt.formatters import HtmlFormatter, OutputFormat, XmlFormatter, get_formatter
 from findfmt.models import FileInfo
 
 
@@ -84,7 +79,6 @@ def test_xml_formatter_empty() -> None:
     parsed = ET.fromstring(out)
     assert parsed.tag == "tree"
     assert len(parsed) == 0
-
     buf = io.StringIO()
     fmt.stream([], buf)
     assert buf.getvalue() == out
@@ -94,15 +88,12 @@ def test_xml_formatter_hierarchy(sample_files: list[FileInfo]) -> None:
     """Verify XmlFormatter builds nested directories, files, tags, and MIME elements."""
     fmt = XmlFormatter(absolute=False)
     out = fmt.format(sample_files)
-
     parsed = ET.fromstring(out)
     assert parsed.tag == "tree"
-
     # Root directory '.'
     root_dir = parsed.find("directory")
     assert root_dir is not None
     assert root_dir.attrib["name"] == "."
-
     # main.py file under root directory
     main_file = root_dir.find("file")
     assert main_file is not None
@@ -114,7 +105,6 @@ def test_xml_formatter_hierarchy(sample_files: list[FileInfo]) -> None:
     assert main_file.attrib["permissions"] == "-rwxr-xr-x"
     assert main_file.attrib["user"] == "alice"
     assert main_file.attrib["group"] == "developers"
-
     tags = [t.text for t in main_file.findall("tag")]
     assert tags == ["python", "text"]
     mime_node = main_file.find("mime")
@@ -123,12 +113,10 @@ def test_xml_formatter_hierarchy(sample_files: list[FileInfo]) -> None:
     shebang_node = main_file.find("shebang")
     assert shebang_node is not None
     assert shebang_node.text == "#!/usr/bin/env python3"
-
     # pkg subdirectory
     pkg_dir = root_dir.find("directory")
     assert pkg_dir is not None
     assert pkg_dir.attrib["name"] == "pkg"
-
     pkg_files = pkg_dir.findall("file")
     assert len(pkg_files) == 2
     symlink_file = next(f for f in pkg_files if f.attrib["name"] == "link.txt")
@@ -140,7 +128,6 @@ def test_xml_formatter_absolute(sample_files: list[FileInfo]) -> None:
     """Verify XmlFormatter handles absolute path hierarchies."""
     fmt = XmlFormatter(absolute=True)
     out = fmt.format(sample_files)
-
     parsed = ET.fromstring(out)
     root_dir = parsed.find("directory")
     assert root_dir is not None
@@ -151,10 +138,8 @@ def test_xml_formatter_no_indent(sample_files: list[FileInfo]) -> None:
     """Verify XmlFormatter suppresses indentation when no_indent=True."""
     fmt_pretty = XmlFormatter(no_indent=False)
     fmt_compact = XmlFormatter(no_indent=True)
-
     out_pretty = fmt_pretty.format(sample_files)
     out_compact = fmt_compact.format(sample_files)
-
     assert "  <directory" in out_pretty
     assert "  <directory" not in out_compact
 
@@ -163,7 +148,6 @@ def test_xml_formatter_sizes_and_du(sample_files: list[FileInfo]) -> None:
     """Verify XmlFormatter human-readable size formatting and accumulated sizes."""
     fmt = XmlFormatter(human_readable=True, accumulate_size=True)
     out = fmt.format(sample_files)
-
     parsed = ET.fromstring(out)
     root_dir = parsed.find("directory")
     assert root_dir is not None
@@ -236,7 +220,6 @@ def test_get_formatter_options_forwarding() -> None:
     assert isinstance(xml_fmt, XmlFormatter)
     assert xml_fmt.no_indent is True
     assert xml_fmt.show_permissions is True
-
     html_fmt = get_formatter(
         OutputFormat.HTML,
         base_href="http://example.com",
@@ -261,12 +244,14 @@ def test_duplicate_directory_entries() -> None:
     )
     xml_out = XmlFormatter().format([dir_info, dir_info])
     assert '<directory name="subdir"' in xml_out
-
     html_out = HtmlFormatter().format([dir_info, dir_info])
     assert 'class="dir">subdir</a>' in html_out
 
 
-@pytest.mark.parametrize("cli_flags", [["--sort", "size"], ["--reverse"], ["--dirsfirst"]])
+@pytest.mark.parametrize(
+    "cli_flags",
+    [["--sort", "size"], ["--reverse"], ["--dirsfirst"]],
+)
 @pytest.mark.parametrize("fmt", ["xml", "html"])
 def test_html_xml_respect_sort(tmp_path: Path, cli_flags: list[str], fmt: str) -> None:
     """Verify HTML and XML formats preserve --sort, --reverse, and --dirsfirst order."""

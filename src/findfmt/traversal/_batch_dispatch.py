@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from findfmt.traversal.patterns import PatternMatcher
 
 RUST_BATCH_CHUNK_SIZE = 256
-
 __all__ = [
     "RUST_BATCH_CHUNK_SIZE",
     "BatchEmitContext",

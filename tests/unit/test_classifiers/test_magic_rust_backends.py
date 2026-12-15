@@ -86,19 +86,20 @@ def _write_container_suite(base: Path) -> dict[str, Path]:
 
     mkv_clip = base / "movie.bin"
     mkv_clip.write_bytes(_build_matroska_bytes())
-
     pdf_doc = base / "paper.bin"
     pdf_doc.write_bytes(PDF_BYTES)
-
     cfb_doc = base / "legacy_word.bin"
     cfb_doc.write_bytes(
-        _build_cfb_bytes(b"\x06\x09\x02\x00\x00\x00\x00\x00\xc0\x00\x00\x00\x00\x00\x00\x46"),
+        _build_cfb_bytes(
+            b"\x06\x09\x02\x00\x00\x00\x00\x00\xc0\x00\x00\x00\x00\x00\x00\x46",
+        ),
     )
     cfb_xls = base / "legacy_sheet.bin"
     cfb_xls.write_bytes(
-        _build_cfb_bytes(b"\x20\x08\x02\x00\x00\x00\x00\x00\xc0\x00\x00\x00\x00\x00\x00\x46"),
+        _build_cfb_bytes(
+            b"\x20\x08\x02\x00\x00\x00\x00\x00\xc0\x00\x00\x00\x00\x00\x00\x46",
+        ),
     )
-
     return {
         "docx_padded": docx_padded,
         "docx_compact": docx_compact,
@@ -129,14 +130,20 @@ def test_magic_rust_normalization_aliases_and_rust_ext_helpers(
     assert MIMETYPE_DETECTOR_HEADER_BYTES == 3072
     assert {"file_format", "mimetype_detector"} <= BUILTIN_CLASSIFIERS
     assert {"file_format", "mimetype_detector"} <= NATIVE_CLASSIFIERS
-    assert normalize_classifier_chain("file-format, MIMETYPE-DETECTOR, file_format, identify") == (
+    assert normalize_classifier_chain(
+        "file-format, MIMETYPE-DETECTOR, file_format, identify",
+    ) == (
         "file_format",
         "mimetype_detector",
         "identify",
     )
     assert has_python_only_classifiers(("file_format", "mimetype_detector")) is False
-
-    for alias in ("file_format", "file-format", "mimetype_detector", "mimetype-detector"):
+    for alias in (
+        "file_format",
+        "file-format",
+        "mimetype_detector",
+        "mimetype-detector",
+    ):
         with pytest.raises(ValueError, match="built-in"):
             register_classifier(alias, lambda _ctx: None)
 
@@ -154,7 +161,11 @@ def test_magic_rust_normalization_aliases_and_rust_ext_helpers(
             assert rust_ext.file_format_buffer_rs(b"") is None
 
         if rust_ext.mimetype_detector_status_rs() == "active":
-            assert rust_ext.mimetype_detector_buffer_rs(PNG_BYTES) == ("image/png", "png", [])
+            assert rust_ext.mimetype_detector_buffer_rs(PNG_BYTES) == (
+                "image/png",
+                "png",
+                [],
+            )
             html_hit = rust_ext.mimetype_detector_buffer_rs(HTML_BYTES)
             assert html_hit is not None
             assert html_hit[0] == "text/html"
@@ -177,11 +188,22 @@ def test_container_accuracy_matrix_zero_ffi_and_fifo_safety(
     script = tmp_path / "deploy_job"
     script.write_bytes(b"#!/usr/bin/env python3\nprint('ok')\n")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-
     expected_ff = (
-        ("docx_padded", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"),
-        ("docx_compact", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"),
-        ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx"),
+        (
+            "docx_padded",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "docx",
+        ),
+        (
+            "docx_compact",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "docx",
+        ),
+        (
+            "xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "xlsx",
+        ),
         ("epub", "application/epub+zip", "epub"),
         ("zip", "application/zip", "zip"),
         ("mkv", "video/matroska", "mkv"),
@@ -189,42 +211,45 @@ def test_container_accuracy_matrix_zero_ffi_and_fifo_safety(
         ("doc", "application/msword", "doc"),
         ("xls", "application/vnd.ms-excel", "xls"),
     )
-
     # Zero FFI calls to Python `mimetypes` or `puremagic` across single, batch, and walk
     rust_ext = importlib.import_module("findfmt._rust_ext")
     with monkeypatch.context() as mp:
         mp.setitem(sys.modules, "mimetypes", None)
         mp.setitem(sys.modules, "puremagic", None)
-
         for key, exp_mime, exp_ext in expected_ff:
             info = findfmt.classify_file(fixtures[key], classifiers="file-format")
             assert info.mime_type == exp_mime
             assert {"file", "binary", exp_ext, f"mime:{exp_mime}"} <= info.tags
             assert rust_ext.file_format_path_rs(fixtures[key]) == (exp_mime, exp_ext)
-
         # Bounded 3 KB `mimetype_detector` sees padded >4 KB `.docx` as `application/zip`,
         # whereas compact `.docx`, `.epub`, `.mkv`, `.pdf`, and generic `.zip` match within 3 KB!
-        padded_md = findfmt.classify_file(fixtures["docx_padded"], classifiers="mimetype-detector")
+        padded_md = findfmt.classify_file(
+            fixtures["docx_padded"],
+            classifiers="mimetype-detector",
+        )
         assert padded_md.mime_type == "application/zip"
-        compact_md = findfmt.classify_file(fixtures["docx_compact"], classifiers="mimetype_detector")
+        compact_md = findfmt.classify_file(
+            fixtures["docx_compact"],
+            classifiers="mimetype_detector",
+        )
         assert compact_md.mime_type == (
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
         assert {"docx", "mime:application/zip"} <= compact_md.tags
-        assert findfmt.classify_file(fixtures["epub"], classifiers="mimetype_detector").mime_type == (
-            "application/epub+zip"
-        )
-        assert findfmt.classify_file(fixtures["pdf"], classifiers="mimetype_detector").mime_type == (
-            "application/pdf"
-        )
-
+        assert findfmt.classify_file(
+            fixtures["epub"],
+            classifiers="mimetype_detector",
+        ).mime_type == ("application/epub+zip")
+        assert findfmt.classify_file(
+            fixtures["pdf"],
+            classifiers="mimetype_detector",
+        ).mime_type == ("application/pdf")
         batch_hits = rust_ext.classify_batch_rs(
             [(fixtures["docx_padded"], None, None), (script, None, None)],
             include_tags=["docx"],
             classifiers=("file_format",),
         )
         assert [item.path.name for item in batch_hits] == ["padded_word.bin"]
-
         walk_hits = list(
             rust_ext.find_files_rs(
                 TraversalConfig(
@@ -238,7 +263,6 @@ def test_container_accuracy_matrix_zero_ffi_and_fifo_safety(
             "legacy_sheet.bin",
             "movie.bin",
         ]
-
     # Both `file_format` and `mimetype_detector` recognize `#!/usr/bin/env python3` as
     # `text/x-python` (`py`), while plain `.py` files without `#!` fall through to `identify`!
     plain_py = tmp_path / "helper.py"
@@ -247,8 +271,10 @@ def test_container_accuracy_matrix_zero_ffi_and_fifo_safety(
         sb_hit = findfmt.classify_file(script, classifiers=magic_stage)
         assert sb_hit.mime_type == "text/x-python"
         assert {"py", "text", "mime:text/x-python"} <= sb_hit.tags
-
-        fallthrough = findfmt.classify_file(plain_py, classifiers=(magic_stage, "identify"))
+        fallthrough = findfmt.classify_file(
+            plain_py,
+            classifiers=(magic_stage, "identify"),
+        )
         assert "python" in fallthrough.tags
 
     if hasattr(os, "mkfifo"):

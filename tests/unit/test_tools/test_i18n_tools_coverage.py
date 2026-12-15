@@ -24,13 +24,22 @@ from tools import (
 from tools.hatch_build import _compile_po_pure_python, _PoEntryBuilder, _unescape_po_str
 from tools.i18n import _run_sync
 from tools.i18n_benchmark import _count_translated_entries, _evaluate_sample_pass_rates
-from tools.i18n_catalog import _get_working_dir, _sanitize_po_locations, _to_rel_path_str
+from tools.i18n_catalog import (
+    _get_working_dir,
+    _sanitize_po_locations,
+    _to_rel_path_str,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _proc(returncode: int) -> subprocess.CompletedProcess[str]:
-    return subprocess.CompletedProcess(args=["tool"], returncode=returncode, stdout="", stderr="")
+    return subprocess.CompletedProcess(
+        args=["tool"],
+        returncode=returncode,
+        stdout="",
+        stderr="",
+    )
 
 
 def test_hatch_build_import_fallbacks_and_po_edge_cases(
@@ -39,19 +48,26 @@ def test_hatch_build_import_fallbacks_and_po_edge_cases(
 ) -> None:
     """hatch_build handles missing/present optional build deps, malformed PO tokens, and fallback compile."""
     script_path = str(REPO_ROOT / "tools" / "hatch_build.py")
-
-    for mod in ("babel", "babel.messages", "hatch_maturin_build", "hatch_maturin_build.builder_hook"):
+    for mod in (
+        "babel",
+        "babel.messages",
+        "hatch_maturin_build",
+        "hatch_maturin_build.builder_hook",
+    ):
         monkeypatch.setitem(sys.modules, mod, None)
 
     ns_missing = runpy.run_path(script_path, run_name="_hb_missing")
     assert ns_missing["pofile"] is None
     assert ns_missing["mofile"] is None
     assert ns_missing["_maturin_hook_mod"] is None
-
     fake_babel = types.ModuleType("babel")
     fake_messages = types.ModuleType("babel.messages")
-    fake_messages.__dict__["pofile"] = types.SimpleNamespace(read_po=lambda _f: "catalog")
-    fake_messages.__dict__["mofile"] = types.SimpleNamespace(write_mo=lambda _f, _c: None)
+    fake_messages.__dict__["pofile"] = types.SimpleNamespace(
+        read_po=lambda _f: "catalog",
+    )
+    fake_messages.__dict__["mofile"] = types.SimpleNamespace(
+        write_mo=lambda _f, _c: None,
+    )
     fake_hmb = types.ModuleType("hatch_maturin_build")
     fake_hook_mod = types.ModuleType("hatch_maturin_build.builder_hook")
     monkeypatch.setitem(sys.modules, "babel", fake_babel)
@@ -61,14 +77,11 @@ def test_hatch_build_import_fallbacks_and_po_edge_cases(
     ns_present = runpy.run_path(script_path, run_name="_hb_present")
     assert ns_present["pofile"] is not None
     assert ns_present["_maturin_hook_mod"] is fake_hook_mod
-
     assert _unescape_po_str('"\\xZZ"') == "\\xZZ"
-
     builder = _PoEntryBuilder()
     builder.feed_line('"orphan"')
     builder.feed_line("unrecognized_directive value")
     assert builder.entries == {}
-
     po_path = tmp_path / "sample.po"
     mo_path = tmp_path / "out" / "sample.mo"
     po_path.write_text(
@@ -77,7 +90,6 @@ def test_hatch_build_import_fallbacks_and_po_edge_cases(
     )
     _compile_po_pure_python(po_path, mo_path)
     assert mo_path.is_file()
-
     fake_pofile = types.SimpleNamespace(read_po=lambda _f: "cat")
     fake_mofile_ok = types.SimpleNamespace(write_mo=lambda f, _c: f.write(b"OK"))
     with (
@@ -120,13 +132,17 @@ def test_i18n_import_shims_compile_none_and_sync_abort(
     fake_hb = types.ModuleType("hatch_build")
     fake_hb.__dict__["compile_po_to_mo"] = lambda _p, _m: None
     monkeypatch.setitem(sys.modules, "hatch_build", fake_hb)
-    ns_local = runpy.run_path(str(REPO_ROOT / "tools" / "i18n.py"), run_name="_i18n_local")
+    ns_local = runpy.run_path(
+        str(REPO_ROOT / "tools" / "i18n.py"),
+        run_name="_i18n_local",
+    )
     assert ns_local["compile_po_to_mo"] is fake_hb.__dict__["compile_po_to_mo"]
-
     monkeypatch.setitem(sys.modules, "hatch_build", None)
-    ns_none = runpy.run_path(str(REPO_ROOT / "tools" / "i18n.py"), run_name="_i18n_none")
+    ns_none = runpy.run_path(
+        str(REPO_ROOT / "tools" / "i18n.py"),
+        run_name="_i18n_none",
+    )
     assert ns_none["compile_po_to_mo"] is None
-
     monkeypatch.setitem(sys.modules, "tools.i18n_benchmark_models", None)
     monkeypatch.setitem(sys.modules, "tools.i18n_prompt_data", None)
     monkeypatch.setitem(sys.modules, "i18n_benchmark_models", i18n_benchmark_models)
@@ -140,7 +156,6 @@ def test_i18n_import_shims_compile_none_and_sync_abort(
         str(REPO_ROOT / "tools" / "i18n_prompts.py"),
         run_name="_i18n_prompts_local",
     )
-
     with (
         patch("tools.i18n.validate_and_check_catalogs", return_value=0),
         patch("tools.i18n.shutil.which", return_value=None),
@@ -149,7 +164,6 @@ def test_i18n_import_shims_compile_none_and_sync_abort(
         assert i18n.compile_catalogs(tmp_path) == 1
 
     assert "No suitable compiler found" in capsys.readouterr().err
-
     args = argparse.Namespace(localedir=tmp_path, domain="findfmt", source=tmp_path)
     with patch("tools.i18n._run_all_extract_and_update", return_value=2):
         assert _run_sync(args) == 2
@@ -158,9 +172,11 @@ def test_i18n_import_shims_compile_none_and_sync_abort(
 def test_i18n_benchmark_po_parser_sync_and_validation_edges(tmp_path: Path) -> None:
     """Cover untranslated entries, sample pass/fail branches, multiline plurals, sync fail, format fail."""
     po = tmp_path / "de.po"
-    po.write_text('msgid "Hello"\nmsgstr ""\n\nmsgid "Bye"\nmsgstr "Tschuess"\n', encoding="utf-8")
+    po.write_text(
+        'msgid "Hello"\nmsgstr ""\n\nmsgid "Bye"\nmsgstr "Tschuess"\n',
+        encoding="utf-8",
+    )
     assert _count_translated_entries(po) == (2, 1)
-
     samples = (
         ("Count {n}", "Count __PH_0__ {extra}", "Count {n}"),
         ("Count {n}", "Count __PH_0__", "Bad missing placeholder"),
@@ -168,7 +184,6 @@ def test_i18n_benchmark_po_parser_sync_and_validation_edges(tmp_path: Path) -> N
     masked_rate, unmasked_rate = _evaluate_sample_pass_rates(samples)
     assert masked_rate == 50.0
     assert unmasked_rate == 50.0
-
     parsed = i18n_po_parser.parse_po_catalog(
         '"orphan"\n'
         "unknown_token bar\n"
@@ -180,7 +195,6 @@ def test_i18n_benchmark_po_parser_sync_and_validation_edges(tmp_path: Path) -> N
     )
     assert len(parsed) == 1
     assert parsed[0].msgid_plural == "many items"
-
     de_po = tmp_path / "de" / "LC_MESSAGES" / "findfmt.po"
     de_po.parent.mkdir(parents=True)
     de_po.write_text('msgid "Hello"\nmsgstr ""\n', encoding="utf-8")
@@ -197,7 +211,6 @@ def test_i18n_catalog_resolve_errors_and_nonzero_subprocesses(tmp_path: Path) ->
     sample.write_text("x = 1\n", encoding="utf-8")
     pot = tmp_path / "findfmt.pot"
     pot.write_text('msgid ""\nmsgstr ""\n', encoding="utf-8")
-
     with patch.object(Path, "resolve", side_effect=OSError("bad path")):
         assert _to_rel_path_str(sample, tmp_path) == str(sample)
         assert _get_working_dir(sample, base=tmp_path) is None
@@ -209,9 +222,11 @@ def test_i18n_catalog_resolve_errors_and_nonzero_subprocesses(tmp_path: Path) ->
     )
     _sanitize_po_locations(loc_po, root=tmp_path)
     assert loc_po.read_text(encoding="utf-8") == "#: src/findfmt/cli.py:1\n"
-
     with (
-        patch("tools.i18n_catalog.shutil.which", side_effect=lambda name: f"/bin/{name}"),
+        patch(
+            "tools.i18n_catalog.shutil.which",
+            side_effect=lambda name: f"/bin/{name}",
+        ),
         patch("tools.i18n_catalog.subprocess.run", return_value=_proc(2)),
     ):
         assert i18n_catalog.extract_messages(tmp_path, pot) == 2

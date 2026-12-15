@@ -40,9 +40,7 @@ __all__ = [
     "is_filetype_installed",
     "resolve_effective_chain",
 ]
-
 INFER_HEADER_BYTES: int = FILETYPE_HEADER_BYTES
-
 ACTIVE_RUST_INFER: ContextVar[Callable[[bytes], tuple[str, str] | None] | None] = ContextVar(
     "ACTIVE_RUST_INFER",
     default=None,

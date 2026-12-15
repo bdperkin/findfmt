@@ -46,7 +46,6 @@ __all__ = [
     "parse_llvm_cov_env",
     "verify_lcov_line_coverage",
 ]
-
 DEFAULT_LCOV_OUTPUT = "rust-lcov.info"
 DEFAULT_MIN_LINES = 100.0
 DEFAULT_IGNORE_REGEX = r"findfmt_rs[\\/](fuzz|tests)[\\/]|_tests\.rs$"
@@ -109,7 +108,6 @@ def build_base_env(
     source_env = dict(raw_env) if raw_env is not None else dict(os.environ)
     source_env.pop("FINDFMT_NO_EXTENSIONS", None)
     source_env.setdefault("PYO3_PYTHON", sys.executable)
-
     libdir = sysconfig.get_config_var("LIBDIR") or ""
     base_prefix = sys.base_prefix
     if sys.platform == "win32":
@@ -119,7 +117,11 @@ def build_base_env(
     else:
         _prepend_search_path(source_env, "LD_LIBRARY_PATH", libdir)
 
-    _, cargo_env = prepare_step_execution(("cargo",), home_dir=home_dir, base_env=source_env)
+    _, cargo_env = prepare_step_execution(
+        ("cargo",),
+        home_dir=home_dir,
+        base_env=source_env,
+    )
     return cargo_env if cargo_env is not None else source_env
 
 
@@ -130,7 +132,9 @@ def _run_step(label: str, cmd: Sequence[str], env: Mapping[str, str]) -> int:
     sys.stdout.flush()
     result = subprocess.run(resolved_cmd, env=dict(env), check=False)
     if result.returncode != 0:
-        sys.stderr.write(f"[-] Step '{label}' failed with exit code {result.returncode}\n")
+        sys.stderr.write(
+            f"[-] Step '{label}' failed with exit code {result.returncode}\n",
+        )
 
     return result.returncode
 
@@ -148,24 +152,51 @@ def collect_rust_coverage(
     target_dir = Path(manifest_path).resolve().parent / "target" / "llvm-cov-target"
     base_env.setdefault("CARGO_TARGET_DIR", str(target_dir))
     show_env_cmd, _ = prepare_step_execution(
-        ("cargo", "llvm-cov", "show-env", "--sh", "--no-cfg-coverage", "--manifest-path", manifest_path),
+        (
+            "cargo",
+            "llvm-cov",
+            "show-env",
+            "--sh",
+            "--no-cfg-coverage",
+            "--manifest-path",
+            manifest_path,
+        ),
         base_env=base_env,
     )
-    proc = subprocess.run(show_env_cmd, env=base_env, capture_output=True, text=True, check=False)
+    proc = subprocess.run(
+        show_env_cmd,
+        env=base_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if proc.returncode != 0:
         sys.stderr.write(proc.stderr or "Failed to query cargo llvm-cov show-env\n")
         return proc.returncode
 
     cov_env = {**base_env, **parse_llvm_cov_env(proc.stdout)}
-
     steps: list[tuple[str, tuple[str, ...]]] = [
         (
             "Clean Stale LLVM Coverage Profiles",
-            ("cargo", "llvm-cov", "clean", "--workspace", "--manifest-path", manifest_path),
+            (
+                "cargo",
+                "llvm-cov",
+                "clean",
+                "--workspace",
+                "--manifest-path",
+                manifest_path,
+            ),
         ),
         (
             "Run Instrumented Rust Unit & Proptest Suites",
-            ("cargo", "test", "--manifest-path", manifest_path, "--locked", "--no-default-features"),
+            (
+                "cargo",
+                "test",
+                "--manifest-path",
+                manifest_path,
+                "--locked",
+                "--no-default-features",
+            ),
         ),
         (
             "Run Instrumented Rust Optional-Feature Suites",
@@ -191,7 +222,15 @@ def collect_rust_coverage(
             [
                 (
                     "Build Instrumented PyO3 Extension (findfmt._rust_ext)",
-                    ("uv", "run", "--no-sync", "maturin", "develop", "--manifest-path", manifest_path),
+                    (
+                        "uv",
+                        "run",
+                        "--no-sync",
+                        "maturin",
+                        "develop",
+                        "--manifest-path",
+                        manifest_path,
+                    ),
                 ),
                 (
                     "Run Pytest Against Instrumented findfmt._rust_ext",
@@ -232,7 +271,6 @@ def collect_rust_coverage(
             ),
         ],
     )
-
     for label, cmd in steps:
         rc = _run_step(label, cmd, cov_env)
         if rc != 0:

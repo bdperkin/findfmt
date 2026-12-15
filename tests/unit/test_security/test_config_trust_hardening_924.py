@@ -22,7 +22,13 @@ from findfmt.cli.file_config import (
 )
 
 
-def _make_stat(base: os.stat_result, *, mode: int, uid: int, dev: int) -> os.stat_result:
+def _make_stat(
+    base: os.stat_result,
+    *,
+    mode: int,
+    uid: int,
+    dev: int,
+) -> os.stat_result:
     """Build a synthetic os.stat_result with custom mode, uid, and dev."""
     vals = list(base)
     vals[stat.ST_MODE] = mode
@@ -66,7 +72,6 @@ def test_s01_untrusted_project_config_blocks_sensitive_keys_and_downgrades(
     monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg))
     monkeypatch.setenv("APPDATA", str(xdg))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
-
     path, defaults = resolve_and_load_config(cwd=repo)
     stderr = capsys.readouterr().err
     assert path == proj_cfg.resolve()
@@ -87,16 +92,17 @@ def test_s01_untrusted_project_config_blocks_sensitive_keys_and_downgrades(
         assert blocked not in defaults
 
     assert "Warning: Ignoring restricted configuration key" in stderr
-
     # Tightening csv_safe/one_file_system to True in project config is allowed without warning
     proj_cfg.write_text("csv_safe = true\none_file_system = true\n", encoding="utf-8")
     _, tightened = resolve_and_load_config(cwd=repo)
     assert capsys.readouterr().err == ""
     assert tightened["csv_safe"] is True
     assert tightened["one_file_system"] is True
-
     # Explicit --config trusts all keys without warning
-    proj_cfg.write_text("follow_symlinks = true\ncsv_safe = false\nliteral = true\n", encoding="utf-8")
+    proj_cfg.write_text(
+        "follow_symlinks = true\ncsv_safe = false\nliteral = true\n",
+        encoding="utf-8",
+    )
     _, explicit = resolve_and_load_config(explicit_path=proj_cfg)
     assert capsys.readouterr().err == ""
     assert explicit["follow_symlinks"] is True
@@ -121,35 +127,47 @@ def test_s11_safe_ancestor_discovery_enforces_home_uid_world_writable_and_dev(
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "no_xdg"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "no_xdg"))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
-
     # Subdir must not climb into $HOME; $HOME itself must not load ~/.findfmt.toml
     with patch.object(Path, "home", return_value=base_home):
         assert find_config_file(cwd=sub) == (None, False)
         assert find_config_file(cwd=base_home) == (None, False)
-
     # Path.home() error falls back cleanly
     with patch.object(Path, "home", side_effect=RuntimeError("no home")):
         assert _resolve_home_dir() is None
-
     # Mocked POSIX stat checks cover world-writable, foreign UID, mount change, and OSError on all OSes
     real_st = sub.stat()
     my_uid = real_st.st_uid
     my_dev = real_st.st_dev
     ok_st = _make_stat(real_st, mode=stat.S_IFDIR | 0o755, uid=my_uid, dev=my_dev)
     world_st = _make_stat(real_st, mode=stat.S_IFDIR | 0o777, uid=my_uid, dev=my_dev)
-    foreign_st = _make_stat(real_st, mode=stat.S_IFDIR | 0o755, uid=my_uid + 1, dev=my_dev)
-    other_dev_st = _make_stat(real_st, mode=stat.S_IFDIR | 0o755, uid=my_uid, dev=my_dev + 1)
-
+    foreign_st = _make_stat(
+        real_st,
+        mode=stat.S_IFDIR | 0o755,
+        uid=my_uid + 1,
+        dev=my_dev,
+    )
+    other_dev_st = _make_stat(
+        real_st,
+        mode=stat.S_IFDIR | 0o755,
+        uid=my_uid,
+        dev=my_dev + 1,
+    )
     parent = sub.parent
     for bad_parent_st in (world_st, foreign_st, other_dev_st):
         stat_map = {sub: ok_st, parent: bad_parent_st}
         with (
             patch("findfmt.cli._config_trust._get_effective_uid", return_value=my_uid),
             patch("findfmt.cli._config_trust._resolve_home_dir", return_value=None),
-            patch.object(Path, "stat", autospec=True, side_effect=lambda p, m=stat_map: m[p]),
+            patch.object(
+                Path,
+                "stat",
+                autospec=True,
+                side_effect=lambda p, m=stat_map: m[p],
+            ),
         ):
-            assert safe_project_search_dirs(sub, is_vcs_root=lambda p: p == parent) == [sub]
-
+            assert safe_project_search_dirs(sub, is_vcs_root=lambda p: p == parent) == [
+                sub,
+            ]
     # Untrusted start_dir or OSError on stat returns []
     with (
         patch("findfmt.cli._config_trust._get_effective_uid", return_value=my_uid),
@@ -157,13 +175,18 @@ def test_s11_safe_ancestor_discovery_enforces_home_uid_world_writable_and_dev(
         patch.object(Path, "stat", side_effect=OSError("denied")),
     ):
         assert safe_project_search_dirs(sub, is_vcs_root=lambda _p: False) == []
-
     # Windows (euid is None) skips POSIX UID/mode checks while honoring $HOME and root exhaustion
     with (
         patch("findfmt.cli._config_trust._get_effective_uid", return_value=None),
-        patch("findfmt.cli._config_trust._resolve_home_dir", return_value=base_home.resolve()),
+        patch(
+            "findfmt.cli._config_trust._resolve_home_dir",
+            return_value=base_home.resolve(),
+        ),
     ):
-        assert safe_project_search_dirs(sub.resolve(), is_vcs_root=lambda p: p == parent.resolve()) == [
+        assert safe_project_search_dirs(
+            sub.resolve(),
+            is_vcs_root=lambda p: p == parent.resolve(),
+        ) == [
             sub.resolve(),
             parent.resolve(),
         ]
@@ -173,8 +196,10 @@ def test_s11_safe_ancestor_discovery_enforces_home_uid_world_writable_and_dev(
         patch("findfmt.cli._config_trust._get_effective_uid", return_value=None),
         patch("findfmt.cli._config_trust._resolve_home_dir", return_value=None),
     ):
-        assert safe_project_search_dirs(sub.resolve(), is_vcs_root=lambda _p: False) == [sub.resolve()]
-
+        assert safe_project_search_dirs(
+            sub.resolve(),
+            is_vcs_root=lambda _p: False,
+        ) == [sub.resolve()]
     # Trusted vs foreign/world-writable/unreadable config file checks
     cfg_file = sub / ".findfmt.toml"
     cfg_file.write_text('format = "json"\n', encoding="utf-8")

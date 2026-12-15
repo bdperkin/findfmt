@@ -18,7 +18,6 @@ __all__ = [
     "read_utf8_fragment",
     "validate_base_href",
 ]
-
 DEFAULT_TITLE = "Directory Tree"
 DEFAULT_CSP_META = (
     '  <meta http-equiv="Content-Security-Policy" '
@@ -27,7 +26,6 @@ DEFAULT_CSP_META = (
 _ALLOWED_BASE_HREF_SCHEMES: frozenset[str] = frozenset({"", "http", "https", "file"})
 _MIN_PRINTABLE_ASCII = 32
 _DEL_ASCII = 127
-
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,7 +143,6 @@ def build_href(base_href: str | None, target_path: Path) -> str:
         if seg
     ]
     quoted_path = "/".join(quoted_segments)
-
     if safe_base is None or not safe_base:
         return quoted_path
 

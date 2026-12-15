@@ -40,7 +40,6 @@ __all__ = [
     "is_path_ignored",
     "wrap_source_matcher",
 ]
-
 EXPLICIT_IGNORE_FILE_SOURCE_NAME = ""
 
 
@@ -192,56 +191,48 @@ GITIGNORE_SOURCE = IgnoreSource(
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=True,
 )
-
 ESLINTIGNORE_SOURCE = IgnoreSource(
     name="eslint",
     filename=".eslintignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=False,
 )
-
 PRETTIERIGNORE_SOURCE = IgnoreSource(
     name="prettier",
     filename=".prettierignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=False,
 )
-
 NPMIGNORE_SOURCE = IgnoreSource(
     name="npm",
     filename=".npmignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=True,
 )
-
 STYLELINTIGNORE_SOURCE = IgnoreSource(
     name="stylelint",
     filename=".stylelintignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=False,
 )
-
 DOCKERIGNORE_SOURCE = IgnoreSource(
     name="docker",
     filename=".dockerignore",
     dialect=IgnoreDialect.DOCKERIGNORE.value,
     nested=False,
 )
-
 HELMIGNORE_SOURCE = IgnoreSource(
     name="helm",
     filename=".helmignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=False,
 )
-
 TERRAFORMIGNORE_SOURCE = IgnoreSource(
     name="terraform",
     filename=".terraformignore",
     dialect=IgnoreDialect.GITIGNORE.value,
     nested=False,
 )
-
 CFIGNORE_SOURCE = IgnoreSource(
     name="cf",
     filename=".cfignore",
@@ -278,7 +269,12 @@ def _base_dir_prefix(base_dir: Path) -> tuple[str, str]:
     return base_str, prefix
 
 
-def evaluate_ignore_spec(spec: IgnoreSpecType, rel_path: str, *, is_dir: bool) -> bool | None:
+def evaluate_ignore_spec(
+    spec: IgnoreSpecType,
+    rel_path: str,
+    *,
+    is_dir: bool,
+) -> bool | None:
     """Evaluate a compiled ``IgnoreMatcher`` or raw ``pathspec.PathSpec`` against ``rel_path``."""
     if isinstance(spec, (PathSpecMatcher, _ScopedIgnoreMatcher)):
         result = spec.check_path(rel_path, is_dir=is_dir)

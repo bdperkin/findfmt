@@ -74,7 +74,6 @@ def test_cli_html_intro_outro(sample_repo: Path, tmp_path: Path) -> None:
     intro_file.write_text("<header>Project Header</header>\n", encoding="utf-8")
     outro_file = tmp_path / "outro.html"
     outro_file.write_text("<footer>Project Footer</footer>\n", encoding="utf-8")
-
     runner = CliRunner()
     res = runner.invoke(
         app,
@@ -99,7 +98,13 @@ def test_cli_html_intro_missing_file(sample_repo: Path, tmp_path: Path) -> None:
     runner = CliRunner()
     res = runner.invoke(
         app,
-        ["-H", "http://localhost:8000", "--intro", str(missing_intro), str(sample_repo)],
+        [
+            "-H",
+            "http://localhost:8000",
+            "--intro",
+            str(missing_intro),
+            str(sample_repo),
+        ],
     )
     assert res.exit_code == 2
     assert "Error: Intro file" in res.stderr
@@ -112,7 +117,13 @@ def test_cli_html_outro_missing_file(sample_repo: Path, tmp_path: Path) -> None:
     runner = CliRunner()
     res = runner.invoke(
         app,
-        ["-H", "http://localhost:8000", "--outro", str(missing_outro), str(sample_repo)],
+        [
+            "-H",
+            "http://localhost:8000",
+            "--outro",
+            str(missing_outro),
+            str(sample_repo),
+        ],
     )
     assert res.exit_code == 2
     assert "Error: Outro file" in res.stderr
@@ -140,14 +151,12 @@ def test_cli_conflicting_formats(sample_repo: Path) -> None:
     )
     assert res_xh.exit_code == 2
     assert "Error: Conflicting format options" in res_xh.stderr
-
     res_tree_xml = runner.invoke(
         app,
         ["--tree", "-X", str(sample_repo)],
     )
     assert res_tree_xml.exit_code == 2
     assert "Error: Conflicting format options" in res_tree_xml.stderr
-
     res_tree_html = runner.invoke(
         app,
         ["--tree", "-H", "http://localhost:8000", str(sample_repo)],
@@ -160,13 +169,11 @@ def test_cli_xml_html_output_redirect(sample_repo: Path, tmp_path: Path) -> None
     """Verify -o redirects XML and HTML output directly to files."""
     xml_out = tmp_path / "out.xml"
     html_out = tmp_path / "out.html"
-
     runner = CliRunner()
     res_x = runner.invoke(app, ["-X", "-o", str(xml_out), str(sample_repo)])
     assert res_x.exit_code == 0
     assert xml_out.is_file()
     assert "<tree" in xml_out.read_text(encoding="utf-8")
-
     res_h = runner.invoke(
         app,
         ["-H", "http://example.com", "-o", str(html_out), str(sample_repo)],

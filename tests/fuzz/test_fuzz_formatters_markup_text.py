@@ -39,7 +39,6 @@ _HOSTILE_MARKUP_NAMES: tuple[str, ...] = (
     "[link=https://evil.example]trap[/link]",
     "quote\"single'tab\tcr\rlf\n.txt",
 )
-
 _FUZZ_TOKENS: tuple[str, ...] = (
     "a",
     "doc",
@@ -93,7 +92,7 @@ def _build_markup_corpus(seed: int, random_count: int = 24) -> list[FileInfo]:
                 relative_path=rel,
                 tags=frozenset({f"\x1b[32m\u202e<script>t{idx}</script>", "text"}),
                 mime_type=f"text/html; \x1b[31m\u202e<script>{idx}</script>",
-                shebang=f"#!/usr/bin/env \x1b[33m\u202e<script>{idx}</script>" if idx % 2 == 0 else None,
+                shebang=(f"#!/usr/bin/env \x1b[33m\u202e<script>{idx}</script>" if idx % 2 == 0 else None),
                 is_executable=(idx % 2 == 0),
                 is_symlink=(idx % 4 == 0),
                 size_bytes=idx * 31,
@@ -155,7 +154,6 @@ def test_fuzz_xml_well_formed_and_stream_parity(*, literal: bool) -> None:
     assert rendered.encode("utf-8")
     root = ET.fromstring(rendered)
     assert root.tag == "tree"
-
     buf = io.StringIO()
     fmt.stream(infos, buf)
     assert buf.getvalue() == rendered
@@ -165,7 +163,10 @@ def test_fuzz_xml_well_formed_and_stream_parity(*, literal: bool) -> None:
 
 
 @pytest.mark.parametrize("no_links", [False, True])
-def test_fuzz_html_escapes_xss_ansi_and_bidi_in_paths_and_metadata(*, no_links: bool) -> None:
+def test_fuzz_html_escapes_xss_ansi_and_bidi_in_paths_and_metadata(
+    *,
+    no_links: bool,
+) -> None:
     """HtmlFormatter neutralizes XSS, ANSI, and BiDi across filenames, titles, badges, and metadata."""
     infos = _build_markup_corpus(seed=791_102)
     fmt = HtmlFormatter(
@@ -184,7 +185,6 @@ def test_fuzz_html_escapes_xss_ansi_and_bidi_in_paths_and_metadata(*, no_links: 
     assert "\x1b" not in rendered
     assert "\u202e" not in rendered
     assert "\u2066" not in rendered
-
     buf = io.StringIO()
     fmt.stream(infos, buf)
     assert buf.getvalue() == rendered
@@ -203,7 +203,6 @@ def test_fuzz_markdown_escapes_html_ansi_and_streams_safely(*, no_indent: bool) 
     assert "\x1b" not in rendered
     assert "\u202e" not in rendered
     assert "\u2066" not in rendered
-
     buf = io.StringIO()
     fmt.stream(infos, buf)
     assert buf.getvalue() == rendered
@@ -213,7 +212,10 @@ def test_fuzz_markdown_escapes_html_ansi_and_streams_safely(*, no_indent: bool) 
 
 
 @pytest.mark.parametrize("table_style", ["grid", "simple"])
-def test_fuzz_rst_neutralizes_directives_and_parses_cleanly_in_docutils(*, table_style: str) -> None:
+def test_fuzz_rst_neutralizes_directives_and_parses_cleanly_in_docutils(
+    *,
+    table_style: str,
+) -> None:
     """RstFormatter escapes directives/markup and parses cleanly with docutils halt_level=2."""
     infos = _build_markup_corpus(seed=791_104)
     fmt = RstFormatter(table_style=table_style)
@@ -222,7 +224,6 @@ def test_fuzz_rst_neutralizes_directives_and_parses_cleanly_in_docutils(*, table
     assert "\u202e" not in rendered
     assert "\u2066" not in rendered
     assert r"\.. include\:\: secret.txt" in rendered
-
     parts = docutils.core.publish_parts(
         source=rendered,
         writer=docutils.writers.html5_polyglot.Writer(),
@@ -242,7 +243,6 @@ def test_fuzz_rst_neutralizes_directives_and_parses_cleanly_in_docutils(*, table
 def test_fuzz_text_table_and_tree_sanitization_and_stream_roundtrip() -> None:
     """Text, Table, and Tree formatters avoid MarkupError, strip ANSI/BiDi, and round-trip stream bytes."""
     infos = _build_markup_corpus(seed=791_105)
-
     text_safe = TextFormatter(
         hide_control_chars=True,
         quote_name=True,
@@ -257,14 +257,12 @@ def test_fuzz_text_table_and_tree_sanitization_and_stream_roundtrip() -> None:
     assert "\u202e" not in text_out
     assert "\u2066" not in text_out
     assert _stream_raw_bytes(text_safe, infos).decode("utf-8", errors="surrogateescape") == text_out
-
     text_print0 = TextFormatter(delimiter="\x00")
     print0_out = text_print0.format(infos)
     assert print0_out.endswith("\x00")
     print0_bytes = _stream_raw_bytes(text_print0, infos)
     assert b"\x80\xff" in print0_bytes
     assert print0_bytes.decode("utf-8", errors="surrogateescape") == print0_out
-
     text_links = TextFormatter(hyperlink=True, hide_control_chars=True)
     links_out = text_links.format(infos)
     assert "\x1b]8;;" in links_out
@@ -272,7 +270,6 @@ def test_fuzz_text_table_and_tree_sanitization_and_stream_roundtrip() -> None:
     assert "\u202e" not in links_out
     assert "\u2066" not in links_out
     assert _stream_raw_bytes(text_links, infos).decode("utf-8", errors="surrogateescape") == links_out
-
     table_fmt = RichTableFormatter(force_color=False, console_width=120)
     table_out = table_fmt.format(infos)
     assert len(table_out) > 0
@@ -282,7 +279,6 @@ def test_fuzz_text_table_and_tree_sanitization_and_stream_roundtrip() -> None:
     table_bytes = _stream_raw_bytes(table_fmt, infos)
     assert b"\x80\xff" in table_bytes
     assert table_bytes.decode("utf-8", errors="surrogateescape") == table_out
-
     tree_fmt = RichTreeFormatter(
         force_color=False,
         console_width=120,

@@ -7,10 +7,7 @@ import warnings
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from findfmt.cli.summary import (
-        parse_tag_arguments,
-        write_summary,
-    )
+    from findfmt.cli.summary import parse_tag_arguments, write_summary
 
 __all__ = [
     "parse_tag_arguments",

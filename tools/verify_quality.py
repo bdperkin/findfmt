@@ -72,7 +72,9 @@ def run_matrix_cell(
     resolved_root = repo_root.resolve()
     sys.stdout.write(f"\n[+] Matrix Cell {cell.label}\n")
     sys.stdout.flush()
-    with tempfile.TemporaryDirectory(prefix=f"findfmt-matrix-{cell.cell_id.lower()}-") as tmp_dir:
+    with tempfile.TemporaryDirectory(
+        prefix=f"findfmt-matrix-{cell.cell_id.lower()}-",
+    ) as tmp_dir:
         env_dir = Path(tmp_dir) / "venv"
         venv_proc = subprocess.run(
             ["uv", "venv", "--python", python_spec, str(env_dir)],
@@ -111,8 +113,12 @@ def run_matrix_cell(
         )
         if install_proc.returncode != 0:
             err_text = f"{install_proc.stdout or ''}\n{install_proc.stderr or ''}"
-            sys.stderr.write(f"[-] Dependency resolution failed for {cell.cell_id}:\n{err_text}")
-            sys.stderr.write(capture_diagnostics(cell, env_dir, resolved_root, err_text))
+            sys.stderr.write(
+                f"[-] Dependency resolution failed for {cell.cell_id}:\n{err_text}",
+            )
+            sys.stderr.write(
+                capture_diagnostics(cell, env_dir, resolved_root, err_text),
+            )
             return False
 
         test_cmd = [str(resolve_venv_python(env_dir)), "-m", "pytest", *pytest_args]
@@ -126,7 +132,9 @@ def run_matrix_cell(
         if test_proc.returncode != 0:
             err_text = f"{test_proc.stdout or ''}\n{test_proc.stderr or ''}"
             sys.stderr.write(f"[-] Pytest failed for {cell.cell_id}:\n{err_text}")
-            sys.stderr.write(capture_diagnostics(cell, env_dir, resolved_root, err_text))
+            sys.stderr.write(
+                capture_diagnostics(cell, env_dir, resolved_root, err_text),
+            )
             return False
 
         sys.stdout.write(f"[✓] Cell {cell.cell_id} passed.\n")
@@ -144,7 +152,9 @@ def run_matrix(
         cell.cell_id for cell in cells if not run_matrix_cell(cell, python_spec, repo_root, pytest_args)
     ]
     if failed:
-        sys.stderr.write(f"\n[-] Dependency matrix failed in cell(s): {', '.join(failed)}\n")
+        sys.stderr.write(
+            f"\n[-] Dependency matrix failed in cell(s): {', '.join(failed)}\n",
+        )
         return 1
 
     sys.stdout.write(f"\n[✓] All {len(cells)} dependency matrix cell(s) passed!\n")
@@ -243,7 +253,9 @@ def main(argv: Sequence[str] | None = None, repo_root: Path | None = None) -> in
     if args.all_pythons or args.pythons:
         return run_multi_python(_resolve_python_versions(args.pythons, root), root)
 
-    if not any((args.smoke, args.full, args.resolution, args.prerelease, args.fork_strategy)):
+    if not any(
+        (args.smoke, args.full, args.resolution, args.prerelease, args.fork_strategy),
+    ):
         return run_quality_suite()
 
     cells = select_cells(

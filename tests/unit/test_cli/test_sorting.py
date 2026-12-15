@@ -21,14 +21,15 @@ def test_cli_sort_version_and_reverse(tmp_path: Path) -> None:
     (tmp_path / "item1.txt").write_text("1")
     (tmp_path / "item2.txt").write_text("2")
     (tmp_path / "item10.txt").write_text("10")
-
     result = runner.invoke(app, [str(tmp_path), "--sort", "version", "--no-pager"])
     assert result.exit_code == 0
     lines = [line.strip() for line in result.output.strip().splitlines() if line.strip()]
     assert lines == ["item1.txt", "item2.txt", "item10.txt"]
-
     # Reverse version
-    res_rev = runner.invoke(app, [str(tmp_path), "--sort", "version", "-r", "--no-pager"])
+    res_rev = runner.invoke(
+        app,
+        [str(tmp_path), "--sort", "version", "-r", "--no-pager"],
+    )
     assert res_rev.exit_code == 0
     lines_rev = [line.strip() for line in res_rev.output.strip().splitlines() if line.strip()]
     assert lines_rev == ["item10.txt", "item2.txt", "item1.txt"]
@@ -38,10 +39,8 @@ def test_cli_unsorted_and_sort_none(tmp_path: Path) -> None:
     """Verify -U and --sort=none CLI execution."""
     (tmp_path / "alpha.txt").write_text("a")
     (tmp_path / "beta.txt").write_text("b")
-
     res_u = runner.invoke(app, [str(tmp_path), "-U", "--no-pager"])
     assert res_u.exit_code == 0
-
     res_none = runner.invoke(app, [str(tmp_path), "--sort", "none", "--no-pager"])
     assert res_none.exit_code == 0
 
@@ -56,17 +55,17 @@ def test_cli_dirsfirst_and_filesfirst(tmp_path: Path) -> None:
     sub_dir.mkdir()
     (sub_dir / "child.txt").write_text("c")
     (tmp_path / "root.txt").write_text("r")
-
     # --dirsfirst
     res_df = runner.invoke(app, [str(tmp_path), "--dirsfirst", "--no-pager"])
     assert res_df.exit_code == 0
     assert _normalize_lines(res_df.output) == ["subdir/child.txt", "root.txt"]
-
     # --group-directories-first alias
-    res_gdf = runner.invoke(app, [str(tmp_path), "--group-directories-first", "--no-pager"])
+    res_gdf = runner.invoke(
+        app,
+        [str(tmp_path), "--group-directories-first", "--no-pager"],
+    )
     assert res_gdf.exit_code == 0
     assert _normalize_lines(res_gdf.output) == ["subdir/child.txt", "root.txt"]
-
     # --filesfirst
     res_ff = runner.invoke(app, [str(tmp_path), "--filesfirst", "--no-pager"])
     assert res_ff.exit_code == 0

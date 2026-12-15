@@ -50,7 +50,9 @@ def _reset_registry() -> object:
     clear_classifiers()
 
 
-def test_infer_normalization_registry_and_rust_ext_helper(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_infer_normalization_registry_and_rust_ext_helper(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify `infer` registry membership, zero-extra availability, and `_rust_ext.infer_buffer_rs`."""
     assert ClassifierBackend.INFER.value == "infer"
     assert INFER_HEADER_BYTES == 8192
@@ -63,10 +65,8 @@ def test_infer_normalization_registry_and_rust_ext_helper(monkeypatch: pytest.Mo
     )
     assert has_python_only_classifiers(("infer",)) is False
     assert has_python_only_classifiers(("mime_guess", "infer", "identify")) is False
-
     with pytest.raises(ValueError, match="built-in"):
         register_classifier("infer", lambda _ctx: None)
-
     # `ensure_classifier_chain_available` never requires optional `filetype` for `infer`
     with monkeypatch.context() as mp:
         mp.setitem(sys.modules, "filetype", None)
@@ -107,7 +107,6 @@ def test_infer_magic_fixtures_zero_mimetypes_ffi_and_fifo_safety(
     script = tmp_path / "deploy_job"
     script.write_bytes(b"#!/usr/bin/env python3\nprint('ok')\n")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-
     for target, expected_mime, expected_ext, media_tag in (
         (spoofed_png, "image/png", "png", "image"),
         (pdf_doc, "application/pdf", "pdf", "application"),
@@ -118,14 +117,18 @@ def test_infer_magic_fixtures_zero_mimetypes_ffi_and_fifo_safety(
     ):
         info = findfmt.classify_file(target, classifiers="infer")
         assert info.mime_type == expected_mime
-        assert {"file", "binary", expected_ext, media_tag, f"mime:{expected_mime}"} <= info.tags
+        assert {
+            "file",
+            "binary",
+            expected_ext,
+            media_tag,
+            f"mime:{expected_mime}",
+        } <= info.tags
         assert info.shebang is None
-
     # Chained `infer,identify` shares the single header read and resolves `#!`
     chained_script = findfmt.classify_file(script, classifiers=("infer", "identify"))
     assert "python" in chained_script.tags
     assert chained_script.shebang == "#!/usr/bin/env python3"
-
     if core.is_rust_extension_loaded():
         rust_ext = importlib.import_module("findfmt._rust_ext")
         html_page = tmp_path / "page.dat"
@@ -134,7 +137,6 @@ def test_infer_magic_fixtures_zero_mimetypes_ffi_and_fifo_safety(
         assert html_info.mime_type == "text/html"
         assert {"file", "text", "html", "mime:text/html"} <= html_info.tags
         assert "binary" not in html_info.tags
-
         # Zero FFI calls to Python `mimetypes` across single-file, batch, and walker entrypoints
         with monkeypatch.context() as mp:
             mp.setitem(sys.modules, "mimetypes", None)
@@ -155,11 +157,18 @@ def test_infer_magic_fixtures_zero_mimetypes_ffi_and_fifo_safety(
                 ),
             )
             assert [item.relative_path.name for item in walk_hits] == ["spoofed.txt"]
-
         # Parity between native Rust `infer` and pure-Python `filetype` on binary signatures
         for sample in (spoofed_png, pdf_doc, wasm_mod, mp3_clip, zip_arch, gz_arch):
-            rs_info = rust_ext.classify_file(sample, root_path=tmp_path, classifiers=("infer",))
-            py_info = _fallback.classify_file(sample, root_path=tmp_path, classifiers=("filetype",))
+            rs_info = rust_ext.classify_file(
+                sample,
+                root_path=tmp_path,
+                classifiers=("infer",),
+            )
+            py_info = _fallback.classify_file(
+                sample,
+                root_path=tmp_path,
+                classifiers=("filetype",),
+            )
             assert rs_info == py_info
 
     if hasattr(os, "mkfifo"):
@@ -178,12 +187,10 @@ def test_infer_ole2_compound_documents_fall_through(tmp_path: Path) -> None:
     ppt_file.write_bytes(OLE2_BYTES)
     msi_file = tmp_path / "installer.msi"
     msi_file.write_bytes(OLE2_BYTES)
-
     for ole_doc in (xls_file, ppt_file, msi_file):
         sole_ole = findfmt.classify_file(ole_doc, classifiers="infer")
         assert sole_ole.mime_type is None
         assert "doc" not in sole_ole.tags
-
         chained_ole = findfmt.classify_file(ole_doc, classifiers=("infer", "identify"))
         assert "doc" not in chained_ole.tags
         assert chained_ole.mime_type != "application/msword"
@@ -198,15 +205,17 @@ def test_infer_mixed_chains_and_direct_context_branches(
     png_file.write_bytes(PNG_BYTES)
     txt_file = tmp_path / "plain.note"
     txt_file.write_bytes(b"just notes\n")
-
     seen_paths: list[str] = []
 
     def _custom_tail(ctx: ClassifierContext) -> ClassificationOutcome:
         seen_paths.append(ctx.path.name)
-        return ClassificationOutcome(matched=True, tags=frozenset({"note_custom"}), mime_type="text/x-note")
+        return ClassificationOutcome(
+            matched=True,
+            tags=frozenset({"note_custom"}),
+            mime_type="text/x-note",
+        )
 
     register_classifier("custom_tail", _custom_tail)
-
     if core.is_rust_extension_loaded():
         with monkeypatch.context() as mp:
             mp.setitem(sys.modules, "filetype", None)
@@ -217,15 +226,18 @@ def test_infer_mixed_chains_and_direct_context_branches(
             )
             assert noop_custom.mime_type == "image/png"
             assert "png" in noop_custom.tags
-
-            png_res = findfmt.classify_file(png_file, classifiers=("infer", "custom_tail"))
+            png_res = findfmt.classify_file(
+                png_file,
+                classifiers=("infer", "custom_tail"),
+            )
             assert png_res.mime_type == "image/png"
             assert seen_paths == []
-
-            txt_res = findfmt.classify_file(txt_file, classifiers=("infer", "custom_tail"))
+            txt_res = findfmt.classify_file(
+                txt_file,
+                classifiers=("infer", "custom_tail"),
+            )
             assert txt_res.mime_type == "text/x-note"
             assert seen_paths == ["plain.note"]
-
             found = list(
                 findfmt.find_files(
                     TraversalConfig(
@@ -235,8 +247,10 @@ def test_infer_mixed_chains_and_direct_context_branches(
                     ),
                 ),
             )
-            assert sorted(f.relative_path.name for f in found) == ["icon.bin", "plain.note"]
-
+            assert sorted(f.relative_path.name for f in found) == [
+                "icon.bin",
+                "plain.note",
+            ]
     # Direct `classify_with_infer` coverage: non-existent context, `text/*` hit, and empty extension
     missing_ctx = ClassifierContext(
         path=tmp_path / "absent.bin",
@@ -270,7 +284,13 @@ def test_infer_mixed_chains_and_direct_context_branches(
         out_no_ext = classify_with_infer(file_ctx)
         assert out_no_ext.matched is True
         assert out_no_ext.tags == frozenset(
-            {"file", "non-executable", "binary", "application", "mime:application/octet-stream"},
+            {
+                "file",
+                "non-executable",
+                "binary",
+                "application",
+                "mime:application/octet-stream",
+            },
         )
     finally:
         ACTIVE_RUST_INFER.reset(tok_empty_ext)
@@ -279,6 +299,12 @@ def test_infer_mixed_chains_and_direct_context_branches(
     try:
         out_xml = classify_with_infer(file_ctx)
         assert out_xml.matched is True
-        assert {"file", "non-executable", "text", "xml", "mime:text/xml"} == out_xml.tags
+        assert {
+            "file",
+            "non-executable",
+            "text",
+            "xml",
+            "mime:text/xml",
+        } == out_xml.tags
     finally:
         ACTIVE_RUST_INFER.reset(tok_text)

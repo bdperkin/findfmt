@@ -20,19 +20,22 @@ def build_gitignore_and_exclude_tree(tmp_path: Path) -> tuple[Path, Path]:
     xdg_ignore = tmp_path / "git" / "ignore"
     xdg_ignore.parent.mkdir(parents=True, exist_ok=True)
     xdg_ignore.write_text("*.globalign\n", encoding="utf-8")
-
     repo = tmp_path / "ignore_repo"
     (repo / ".git" / "info").mkdir(parents=True)
     (repo / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
-    (repo / ".git" / "info" / "exclude").write_text("*.gitexcl\n!keep.gitexcl\n", encoding="utf-8")
-
+    (repo / ".git" / "info" / "exclude").write_text(
+        "*.gitexcl\n!keep.gitexcl\n",
+        encoding="utf-8",
+    )
     (repo / "empty_top").mkdir()
     (repo / "sub" / "empty_nested").mkdir(parents=True)
     (repo / "sub" / "only_ignored").mkdir(parents=True)
-    (repo / "sub" / "only_ignored" / "drop.log").write_text("ignored\n", encoding="utf-8")
+    (repo / "sub" / "only_ignored" / "drop.log").write_text(
+        "ignored\n",
+        encoding="utf-8",
+    )
     (repo / "ignored_dir").mkdir()
     (repo / "ignored_dir" / "inside.py").write_text("x = 0\n", encoding="utf-8")
-
     gitignore_lines = [
         "# Root comment",
         r"\#literal_hash.txt",
@@ -48,7 +51,10 @@ def build_gitignore_and_exclude_tree(tmp_path: Path) -> tuple[Path, Path]:
         (repo / "trailing ").write_text("ignored trailing\n", encoding="utf-8")
         (repo / "trailing").write_text("kept no trailing space\n", encoding="utf-8")
 
-    (repo / ".gitignore").write_text("\n".join(gitignore_lines) + "\n", encoding="utf-8")
+    (repo / ".gitignore").write_text(
+        "\n".join(gitignore_lines) + "\n",
+        encoding="utf-8",
+    )
     (repo / "#literal_hash.txt").write_text("hash\n", encoding="utf-8")
     (repo / "drop.log").write_text("log\n", encoding="utf-8")
     (repo / "root_keep.log").write_text("kept\n", encoding="utf-8")
@@ -62,16 +68,16 @@ def build_gitignore_and_exclude_tree(tmp_path: Path) -> tuple[Path, Path]:
     (repo / "keep.gitexcl").write_text("kept excl\n", encoding="utf-8")
     (repo / "skip.globalign").write_text("global\n", encoding="utf-8")
     (repo / "SkipCase.TXT").write_text("upper\n", encoding="utf-8")
-
-    (repo / "sub" / ".gitignore").write_text("!nested_keep.log\n*.localtmp\n", encoding="utf-8")
+    (repo / "sub" / ".gitignore").write_text(
+        "!nested_keep.log\n*.localtmp\n",
+        encoding="utf-8",
+    )
     (repo / "sub" / "nested_keep.log").write_text("override\n", encoding="utf-8")
     (repo / "sub" / "nested_drop.log").write_text("still ignored\n", encoding="utf-8")
     (repo / "sub" / "scratch.localtmp").write_text("tmp\n", encoding="utf-8")
-
     (repo / ".dotdir").mkdir()
     (repo / ".dotdir" / "secret.yaml").write_text("k: v\n", encoding="utf-8")
     (repo / ".dotfile.toml").write_text("a = 1\n", encoding="utf-8")
-
     custom_ignore = tmp_path / "custom.gitignore"
     custom_ignore.write_text("*.md\n!kept\\ file.md\n", encoding="utf-8")
     (repo / "extra.customign").write_text("c\n", encoding="utf-8")
@@ -87,7 +93,6 @@ def build_symlink_and_boundary_tree(tmp_path: Path) -> tuple[Path, bool]:
     (root / "d1" / "lvl1.py").write_text("l1 = 1\n", encoding="utf-8")
     (root / "d1" / "d2" / "lvl2.rs").write_text("pub fn f() {}\n", encoding="utf-8")
     (deep / "lvl3.py").write_text("l3 = 1\n", encoding="utf-8")
-
     crowded = root / "crowded"
     crowded.mkdir()
     for idx in range(5):
@@ -99,7 +104,6 @@ def build_symlink_and_boundary_tree(tmp_path: Path) -> tuple[Path, bool]:
     sh_script.write_text("#!/usr/bin/env bash\necho ok\n", encoding="utf-8")
     _make_executable(sh_script)
     (sparse / "readme.md").write_text("# sparse\n", encoding="utf-8")
-
     cycle_a = root / "cycle_a"
     cycle_b = root / "cycle_b"
     links = root / "links"
@@ -109,7 +113,6 @@ def build_symlink_and_boundary_tree(tmp_path: Path) -> tuple[Path, bool]:
 
     (cycle_a / "alpha.py").write_text("a = 1\n", encoding="utf-8")
     (cycle_b / "beta.rs").write_text("fn b() {}\n", encoding="utf-8")
-
     symlinks_ok = True
     try:
         (cycle_a / "to_b").symlink_to(cycle_b, target_is_directory=True)
@@ -163,7 +166,11 @@ def build_sorting_tree(tmp_path: Path) -> Path:
     return root
 
 
-def _add_posix_special_and_non_utf8(root: Path, probe_paths: list[Path], cwd_save: Path) -> None:
+def _add_posix_special_and_non_utf8(
+    root: Path,
+    probe_paths: list[Path],
+    cwd_save: Path,
+) -> None:
     """Populate POSIX-only control chars, non-UTF-8 surrogateescape names, FIFO, and socket."""
     for ctrl_name in ("ctrl_\x07_bell.txt", "ctrl_\x1b_esc.py", "data:,hello"):
         with contextlib.suppress(OSError):
@@ -204,7 +211,6 @@ def build_classification_and_encoding_tree(tmp_path: Path) -> tuple[Path, list[P
     root = tmp_path / "cls_repo"
     root.mkdir()
     probe_paths: list[Path] = []
-
     payloads: list[tuple[str, bytes, bool]] = [
         ("img_extless", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", False),
         ("elf_extless", b"\x7fELF\x02\x01\x01\x00\x00\x00", True),
@@ -225,7 +231,11 @@ def build_classification_and_encoding_tree(tmp_path: Path) -> tuple[Path, list[P
         ("sb_bad_utf8", b"#!/usr/bin/python3 \xff\nprint(3)\n", True),
         ("sb_ctrl", b"#!/usr/bin/python3 \x01\nprint(4)\n", True),
         ("sb_nonexec", b"#!/usr/bin/env node\nconsole.log(1)\n", False),
-        ("sb_nix", b"#! /usr/bin/env nix-shell\n#! nix-shell -i bash -p bash\necho nix\n", True),
+        (
+            "sb_nix",
+            b"#! /usr/bin/env nix-shell\n#! nix-shell -i bash -p bash\necho nix\n",
+            True,
+        ),
         ("bidi_\u202eevil\u202c.py", b"x = 1\n", False),
         ("rlm_\u200fnote.txt", b"rtl mark\n", False),
         ("zwsp_\u200bscript.sh", b"#!/bin/sh\necho zwsp\n", True),

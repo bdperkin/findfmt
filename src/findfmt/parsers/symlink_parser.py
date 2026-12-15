@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 __all__ = ["parse_symlink_target"]
-
 _SYMLINK_ARROW = " -> "
 _QUOTE_CHARS = ('"', "'")
 

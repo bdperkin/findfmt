@@ -31,16 +31,32 @@ if TYPE_CHECKING:
 
 def test_data_model_conversions():
     """Verify serialization methods for BenchmarkMetric, BenchmarkReport, and ComparisonRow."""
-    metric = BenchmarkMetric("small", "/tmp/test", 10, 2, 0.05, 200.0, 40.0, 1.5, 1048576, 1.0)
+    metric = BenchmarkMetric(
+        "small",
+        "/tmp/test",
+        10,
+        2,
+        0.05,
+        200.0,
+        40.0,
+        1.5,
+        1048576,
+        1.0,
+    )
     metric_dict = metric.to_dict()
     assert metric_dict["tier"] == "small"
     assert metric_dict["files_count"] == 10
-
-    report = BenchmarkReport("2026-10-14T00:00:00Z", "0.5.1", "3.13.0", "Linux", 42, [metric])
+    report = BenchmarkReport(
+        "2026-10-14T00:00:00Z",
+        "0.5.1",
+        "3.13.0",
+        "Linux",
+        42,
+        [metric],
+    )
     report_dict = report.to_dict()
     assert report_dict["findfmt_version"] == "0.5.1"
     assert len(report_dict["metrics"]) == 1
-
     row = ComparisonRow(
         "small",
         180.0,
@@ -65,10 +81,14 @@ def test_run_single_traversal_empty_and_populated(tmp_path: Path):
     metric_empty = _run_single_traversal(tmp_path, "empty", total_dirs=0)
     assert metric_empty.files_count == 0
     assert metric_empty.first_file_latency_ms == 0.0
-
     # Populated dir
     (tmp_path / "test.py").write_text("print('hi')\n")
-    metric_pop = _run_single_traversal(tmp_path, "pop", tag_filter="python", total_dirs=1)
+    metric_pop = _run_single_traversal(
+        tmp_path,
+        "pop",
+        tag_filter="python",
+        total_dirs=1,
+    )
     assert metric_pop.files_count == 1
     assert metric_pop.first_file_latency_ms >= 0.0
     assert metric_pop.files_per_sec > 0.0
@@ -94,7 +114,6 @@ def test_compute_comparisons():
         BenchmarkMetric("zeros", "/p2", 0, 0, 0.0, 0.0, 0.0, 0.0, 0, 0.0),
         BenchmarkMetric("unknown", "/p3", 10, 1, 0.01, 100.0, 10.0, 1.0, 100, 0.1),
     ]
-
     # Without threshold
     rows = compute_comparisons(base, curr, threshold_pct=None)
     assert len(rows) == 2
@@ -102,16 +121,13 @@ def test_compute_comparisons():
     assert r_small.tier == "small"
     assert r_small.throughput_delta_pct == -20.0
     assert r_small.regressed is False
-
     r_zeros = rows[1]
     assert r_zeros.throughput_delta_pct == 0.0
     assert r_zeros.latency_delta_pct == 0.0
     assert r_zeros.memory_delta_pct == 0.0
-
     # With threshold 15% (small regressed by 20%, so regressed=True)
     rows_thresh = compute_comparisons(base, curr, threshold_pct=15.0)
     assert rows_thresh[0].regressed is True
-
     # With threshold 25% (20% is within 25%, so regressed=False)
     rows_thresh2 = compute_comparisons(base, curr, threshold_pct=25.0)
     assert rows_thresh2[0].regressed is False
@@ -131,7 +147,6 @@ def test_baseline_save_and_load(tmp_path: Path):
     baseline_file = tmp_path / "baseline.json"
     save_baseline_report(report, baseline_file)
     assert baseline_file.exists()
-
     loaded_metrics = load_baseline_report(baseline_file)
     assert len(loaded_metrics) == 1
     assert loaded_metrics[0].tier == "small"
@@ -167,12 +182,10 @@ def test_render_tables():
         40.0,
         regressed=True,
     )
-
     str_io = io.StringIO()
     console = Console(file=str_io, force_terminal=False)
     render_metrics_table([metric], console=console)
     render_comparison_table([row_pos, row_neg], console=console)
-
     output = str_io.getvalue()
     assert "findfmt Traversal Performance Benchmarks" in output
     assert "findfmt Performance Baseline Comparison" in output
@@ -192,12 +205,10 @@ def test_build_parser():
 def test_collect_metrics_target_dir(tmp_path: Path):
     """Test metric collection against an existing and nonexistent target directory."""
     parser = build_parser()
-
     # Nonexistent
     args_bad = parser.parse_args(["--target-dir", str(tmp_path / "nonexistent")])
     m_bad, _ = _collect_metrics(args_bad)
     assert len(m_bad) == 0
-
     # Exists
     (tmp_path / "file.py").write_text("print(1)\n")
     args_good = parser.parse_args(["--target-dir", str(tmp_path)])
@@ -220,17 +231,33 @@ def test_collect_metrics_all_tiers():
 def test_handle_output_json_and_file(tmp_path: Path):
     """Test JSON output formatting to stdout and output file."""
     metric = BenchmarkMetric("small", "/p", 5, 1, 0.01, 500.0, 100.0, 1.0, 1024, 0.1)
-    report = BenchmarkReport("2026-10-14T00:00:00Z", "0.5.1", "3.13.0", "Linux", 42, [metric])
-    row = ComparisonRow("small", 500.0, 500.0, 0.0, 1.0, 1.0, 0.0, 0.1, 0.1, 0.0, regressed=False)
-
+    report = BenchmarkReport(
+        "2026-10-14T00:00:00Z",
+        "0.5.1",
+        "3.13.0",
+        "Linux",
+        42,
+        [metric],
+    )
+    row = ComparisonRow(
+        "small",
+        500.0,
+        500.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.1,
+        0.1,
+        0.0,
+        regressed=False,
+    )
     out_file = tmp_path / "out.json"
     parser = build_parser()
-
     # 1. Output file only (no --json)
     args_file_only = parser.parse_args(["--output", str(out_file)])
     _handle_output(report, [row], args_file_only)
     assert out_file.exists()
-
     # 2. JSON stdout only (no --output, no comparisons)
     args_json_only = parser.parse_args(["--json"])
     cap_json = io.StringIO()
@@ -240,7 +267,6 @@ def test_handle_output_json_and_file(tmp_path: Path):
     stdout_content = json.loads(cap_json.getvalue())
     assert stdout_content["findfmt_version"] == "0.5.1"
     assert "comparisons" not in stdout_content
-
     # 3. Terminal rendering without comparisons
     args_default = parser.parse_args([])
     cap_table = io.StringIO()

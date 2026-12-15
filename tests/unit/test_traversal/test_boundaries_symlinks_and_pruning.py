@@ -15,7 +15,10 @@ from typer.testing import CliRunner
 from findfmt.classifier import classify_file
 from findfmt.cli.main import app
 from findfmt.models import TraversalConfig
-from findfmt.traversal._descendants import DescendantSearchState, inspect_entries_for_match
+from findfmt.traversal._descendants import (
+    DescendantSearchState,
+    inspect_entries_for_match,
+)
 from findfmt.traversal.boundaries import (
     filter_directory_entry,
     has_matching_descendants,
@@ -35,7 +38,6 @@ def test_inspect_entries_stat_os_error_and_tag_skip(tmp_path: Path) -> None:
     mock_entry.is_dir.return_value = False
     mock_entry.is_file.return_value = True
     mock_entry.stat.side_effect = OSError("stat error")
-
     # When include_tags contains interpreter tag, stat is attempted
     config = TraversalConfig(include_tags=frozenset({"bash"}))
     state = DescendantSearchState(
@@ -58,7 +60,6 @@ def test_inspect_entries_stat_os_error_and_tag_skip(tmp_path: Path) -> None:
     )
     assert subdirs == []
     assert not found
-
     # Entry skipped by tags
     cfg_skip = TraversalConfig(include_tags=frozenset({"ruby"}))
     state_skip = DescendantSearchState(
@@ -92,7 +93,6 @@ def test_yield_matching_items_files_and_tuples(tmp_path: Path) -> None:
     mock_entry.is_dir.return_value = False
     mock_entry.is_file.return_value = True
     mock_entry.stat.side_effect = OSError("stat error")
-
     config = TraversalConfig(include_tags=frozenset({"python"}))
     assert (
         len(
@@ -110,7 +110,6 @@ def test_yield_matching_items_files_and_tuples(tmp_path: Path) -> None:
         )
         == 1
     )
-
     # Matcher rejection before classification
     mock_matcher = MagicMock(spec=PatternMatcher)
     mock_matcher.matches_file.return_value = False
@@ -131,7 +130,6 @@ def test_yield_matching_items_files_and_tuples(tmp_path: Path) -> None:
         )
         == 0
     )
-
     # Tag rejection before classification
     cfg_skip = TraversalConfig(include_tags=frozenset({"ruby"}))
     assert (
@@ -162,10 +160,8 @@ def test_follow_links_self_loop_does_not_crash(tmp_path: Path) -> None:
 
     config = TraversalConfig(root_paths=(tmp_path,), follow_symlinks=True)
     assert list(find_files(config)) == []
-
     config_direct = TraversalConfig(root_paths=(self_loop,), follow_symlinks=True)
     assert list(find_files(config_direct)) == []
-
     runner = CliRunner()
     cli_result = runner.invoke(app, ["-l", str(tmp_path)])
     assert cli_result.exit_code == 0
@@ -265,7 +261,6 @@ def test_has_matching_descendants_visits_each_inode_once(
     config = TraversalConfig(include_tags=frozenset({"python"}), follow_symlinks=True)
     memo: dict[tuple[int, int], bool] = {}
     assert has_matching_descendants(tmp_path, config, (), memo=memo) is True
-
     scanned_inodes: list[tuple[int, int]] = []
     for call in spy.call_args_list:
         arg = call[0][0]

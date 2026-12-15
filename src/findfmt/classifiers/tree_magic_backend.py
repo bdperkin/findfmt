@@ -22,11 +22,8 @@ __all__ = [
     "TreeMagicStatusCode",
     "classify_with_tree_magic",
 ]
-
 TreeMagicStatusCode = Literal["active", "missing_db", "not_compiled", "disabled"]
-
 TREE_MAGIC_HEADER_BYTES: int = FILETYPE_HEADER_BYTES
-
 ACTIVE_RUST_TREE_MAGIC: ContextVar[Callable[[bytes], tuple[str, list[str]] | None] | None] = ContextVar(
     "ACTIVE_RUST_TREE_MAGIC",
     default=None,

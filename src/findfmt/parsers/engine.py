@@ -42,7 +42,6 @@ __all__ = [
     "detect_input_format",
     "ingest_from_file",
 ]
-
 _ONLINE_CLASSIFY_OVERRIDE: ContextVar[Callable[..., FileInfo] | None] = ContextVar(
     "FINDFMT_ONLINE_CLASSIFY_OVERRIDE",
     default=None,
@@ -50,7 +49,9 @@ _ONLINE_CLASSIFY_OVERRIDE: ContextVar[Callable[..., FileInfo] | None] = ContextV
 
 
 @contextlib.contextmanager
-def _use_online_classifier(classify_fn: Callable[..., FileInfo]) -> Generator[None, None, None]:
+def _use_online_classifier(
+    classify_fn: Callable[..., FileInfo],
+) -> Generator[None, None, None]:
     """Scope an explicit online classifier override (used by pure-Python fallback)."""
     token = _ONLINE_CLASSIFY_OVERRIDE.set(classify_fn)
     try:
@@ -193,7 +194,9 @@ def _iter_classified_entries(
     for entry in entries:
         within_root, target_path, rel_path, exists = prepare_entry_target(entry, ctx)
         if not within_root:
-            msg = _("findfmt: warning: skipping path outside traversal root: '{path}'\n").format(
+            msg = _(
+                "findfmt: warning: skipping path outside traversal root: '{path}'\n",
+            ).format(
                 path=_sanitize_diagnostic_text(entry.path_str),
             )
             sys.stderr.write(msg)
@@ -239,7 +242,10 @@ def ingest_from_file(
     try:
         resolved_root = root.resolve()
     except (OSError, RuntimeError, ValueError) as err:
-        msg = _("Cannot resolve traversal root '{path}': {error}").format(path=root, error=err)
+        msg = _("Cannot resolve traversal root '{path}': {error}").format(
+            path=root,
+            error=err,
+        )
         raise ParserError(msg) from err
 
     if config.sort_by == SortKey.NONE:

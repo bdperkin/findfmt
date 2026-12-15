@@ -37,13 +37,11 @@ _EXPECTED_CARGO_FUZZ_BINS: frozenset[str] = frozenset(
         "fuzz_sort_gitignore",
     },
 )
-
 _EXPECTED_PROPTEST_FILES: tuple[str, ...] = (
     "proptest_classifier.rs",
     "proptest_patterns_and_parity.rs",
     "proptest_traversal.rs",
 )
-
 _EXPECTED_PYTHON_FUZZ_FILES: tuple[str, ...] = (
     "fuzz_classifier.py",
     "fuzz_traversal.py",
@@ -54,7 +52,6 @@ _EXPECTED_PYTHON_FUZZ_FILES: tuple[str, ...] = (
     "test_fuzz_formatters_structured.py",
     "test_fuzz_parsers.py",
 )
-
 _OPERATIONAL_LINE_CEILING = 350
 
 
@@ -73,7 +70,6 @@ def test_epic_788_rust_fuzz_targets_seed_corpus_and_clusterfuzzlite_wiring() -> 
     seed_files = sorted((fuzz_dir / "seed_corpus").glob("*.txt"))
     assert len(seed_files) >= 8
     assert all(seed.stat().st_size > 0 for seed in seed_files)
-
     build_sh = (REPO_ROOT / ".clusterfuzzlite" / "build.sh").read_text(encoding="utf-8")
     compile_lines = [
         line.strip() for line in build_sh.splitlines() if line.strip().startswith("compile_python_fuzzer ")
@@ -107,18 +103,15 @@ def _assert_all_serializers_safe_and_parseable(infos: list[FileInfo]) -> None:
     json_out = JsonFormatter(indent=2).format(infos)
     parsed_json = json.loads(json_out)
     assert len(parsed_json) == len(infos)
-
     jsonl_out = JsonlFormatter().format(infos)
     jsonl_lines = [line for line in jsonl_out.split("\n") if line]
     assert len(jsonl_lines) == len(infos)
     assert [json.loads(line) for line in jsonl_lines] == parsed_json
-
     yaml_out = YamlFormatter().format(infos)
     parsed_yaml = yaml.safe_load(yaml_out)
     assert isinstance(parsed_yaml, list)
     assert len(parsed_yaml) == len(infos)
     assert all(isinstance(rec["path"], str) for rec in parsed_yaml)
-
     csv_out = CsvFormatter(csv_safe=True).format(infos)
     rows = list(csv.reader(io.StringIO(csv_out)))
     assert len(rows) == len(infos) + 1
@@ -128,7 +121,6 @@ def _assert_all_serializers_safe_and_parseable(infos: list[FileInfo]) -> None:
 
     xml_out = XmlFormatter().format(infos)
     assert ET.fromstring(xml_out).tag == "tree"
-
     html_out = HtmlFormatter(
         title="<script>alert(1)</script>\x1b[31m\u202eReport",
         hide_control_chars=True,
@@ -137,12 +129,10 @@ def _assert_all_serializers_safe_and_parseable(infos: list[FileInfo]) -> None:
     assert "<script>" not in html_out
     assert "\x1b" not in html_out
     assert "\u202e" not in html_out
-
     md_out = MarkdownFormatter().format(infos)
     assert "<script>" not in md_out
     assert "\x1b" not in md_out
     assert "\u202e" not in md_out
-
     rst_out = RstFormatter(table_style="grid").format(infos)
     assert "\x1b" not in rst_out
     assert "\u202e" not in rst_out
@@ -187,7 +177,6 @@ def test_epic_788_chained_from_file_confinement_to_all_formatters(
     )
     infos = list(ingest_from_file(config, input_stream=io.StringIO(listing)))
     err = capsys.readouterr().err
-
     # Both outside-root escapes must be rejected while the exact 7 in-root hostile entries survive.
     assert "skipping path outside traversal root" in err
     assert "\x1b" not in err
@@ -216,16 +205,20 @@ def test_epic_788_dual_backend_traversal_parity_into_formatters(tmp_path: Path) 
     (tmp_path / ".gitignore").write_text("*.ignored\n!keep.ignored\n", encoding="utf-8")
     (tmp_path / "drop.ignored").write_text("ignored\n", encoding="utf-8")
     (tmp_path / "keep.ignored").write_text("kept\n", encoding="utf-8")
-    (tmp_path / "=formula.py").write_text("#!/usr/bin/env python3\nprint('ok')\n", encoding="utf-8")
+    (tmp_path / "=formula.py").write_text(
+        "#!/usr/bin/env python3\nprint('ok')\n",
+        encoding="utf-8",
+    )
     (tmp_path / "+cmd.sh").write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
     (tmp_path / "true").write_text("plain text\n", encoding="utf-8")
-
     assert core.get_active_backend() == "rust"
     config = TraversalConfig(root_paths=(tmp_path,), sort_by=SortKey.NAME)
     active_results = list(core.find_files(config))
     fallback_results = list(_fallback.find_files(config))
 
-    def _signature(items: list[FileInfo]) -> list[tuple[str, frozenset[str], str | None, str | None]]:
+    def _signature(
+        items: list[FileInfo],
+    ) -> list[tuple[str, frozenset[str], str | None, str | None]]:
         return [(item.relative_path.as_posix(), item.tags, item.mime_type, item.shebang) for item in items]
 
     assert _signature(active_results) == _signature(fallback_results)

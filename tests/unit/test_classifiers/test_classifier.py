@@ -7,11 +7,7 @@ import stat
 from pathlib import Path
 from unittest.mock import patch
 
-from findfmt.classifier import (
-    classify_file,
-    extract_shebang,
-    get_known_tags,
-)
+from findfmt.classifier import classify_file, extract_shebang, get_known_tags
 
 
 def test_get_known_tags():
@@ -63,7 +59,6 @@ def test_classify_file_with_shebang(tmp_path: Path):
     script = tmp_path / "runner"
     script.write_text("#!/usr/bin/env python3\nprint(1)\n", encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-
     info = classify_file(script, root_path=tmp_path)
     assert "python" in info.tags
     assert info.shebang == "#!/usr/bin/env python3"
@@ -75,13 +70,11 @@ def test_classify_file_symlink(tmp_path: Path):
     target.write_text("content", encoding="utf-8")
     link = tmp_path / "link.txt"
     link.symlink_to(target)
-
     info = classify_file(link, root_path=tmp_path)
     assert info.is_symlink
     assert info.symlink_target == str(target)
     assert info.path == link
     assert "symlink" in info.tags
-
     info_follow = classify_file(link, root_path=tmp_path, follow_symlinks=True)
     assert info_follow.is_symlink
     assert info_follow.symlink_target == str(target)
@@ -89,7 +82,6 @@ def test_classify_file_symlink(tmp_path: Path):
     assert "symlink" in info_follow.tags
     assert "text" in info_follow.tags
     assert "file" in info_follow.tags
-
     with patch("os.readlink", side_effect=OSError("readlink error")):
         info_no_target = classify_file(link, root_path=tmp_path, follow_symlinks=True)
         assert info_no_target.is_symlink
@@ -116,7 +108,6 @@ def test_classify_file_no_root_path(tmp_path: Path):
     info = classify_file(file_path)
     assert info.relative_path == file_path
     assert "json" in info.tags
-
     rel_info = classify_file(Path("pyproject.toml"))
     assert rel_info.path.is_absolute()
     assert "toml" in rel_info.tags
@@ -141,7 +132,10 @@ def test_classify_file_stat_os_error(tmp_path: Path):
 def test_classify_file_identify_raises_value_error(tmp_path: Path):
     target = tmp_path / "weird_file.py"
     target.write_text("code", encoding="utf-8")
-    with patch("identify.identify.tags_from_path", side_effect=ValueError("identify error")):
+    with patch(
+        "identify.identify.tags_from_path",
+        side_effect=ValueError("identify error"),
+    ):
         info = classify_file(target, root_path=tmp_path)
         assert "python" in info.tags
 

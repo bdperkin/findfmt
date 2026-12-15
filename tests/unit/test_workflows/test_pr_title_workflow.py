@@ -36,22 +36,24 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
     wf = load_repo_yaml(".github/workflows/pr-title.yml")
     assert wf.get("name") == "PR Title Lint"
     assert wf.get("permissions") == {}
-
     triggers = wf.get("on", wf.get(True, {}))
     assert isinstance(triggers, dict)
     pr_trigger = triggers.get("pull_request")
     assert isinstance(pr_trigger, dict)
     assert pr_trigger.get("branches") == ["main"]
     assert pr_trigger.get("types") == ["opened", "edited", "synchronize", "reopened"]
-
     job = wf["jobs"]["validate-pr-title"]
     assert job.get("name") == "Validate Conventional Commit PR Title"
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 5
     assert job.get("permissions") == {"contents": "read"}
-    script_step = assert_sparse_workflow_scripts_checkout(job, "tools.workflows.validate_pr_title")
-    assert script_step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
-
+    script_step = assert_sparse_workflow_scripts_checkout(
+        job,
+        "tools.workflows.validate_pr_title",
+    )
+    assert script_step.get("env") == {
+        "PR_TITLE": "${{ github.event.pull_request.title }}",
+    }
     # Mergify speculative draft PR (#691) is skipped
     assert (
         _eval_mergify_guard(
@@ -87,7 +89,6 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
             )
             is True
         )
-
     # Verify .github/mergify.yml requires title & CodeRabbit checks before queueing, not on queue draft PRs
     mergify = load_repo_yaml(".github/mergify.yml")
     coderabbit = load_repo_yaml(".coderabbit.yaml")

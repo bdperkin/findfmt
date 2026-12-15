@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from tests.unit.conftest import REPO_ROOT, assert_sparse_workflow_scripts_checkout, load_repo_yaml
+from tests.unit.conftest import (
+    REPO_ROOT,
+    assert_sparse_workflow_scripts_checkout,
+    load_repo_yaml,
+)
 
 
 def load_auto_retry_workflow() -> dict[str, Any]:
@@ -17,13 +21,11 @@ def test_auto_retry_workflow_triggers_concurrency_and_permissions() -> None:
     workflow = load_auto_retry_workflow()
     assert workflow.get("name") == "Auto-Retry Timed Out Workflow"
     assert workflow.get("permissions") == {}
-
     concurrency = workflow.get("concurrency", {})
     assert concurrency == {
         "group": "${{ github.workflow }}-${{ github.event.workflow_run.id }}",
         "cancel-in-progress": True,
     }
-
     triggers = workflow.get("on", workflow.get(True, {}))
     assert isinstance(triggers, dict)
     wf_run = triggers.get("workflow_run")
@@ -38,24 +40,27 @@ def test_auto_retry_workflow_triggers_concurrency_and_permissions() -> None:
     ]
     assert wf_run.get("workflows") == expected_workflows
     assert wf_run.get("types") == ["completed"]
-
     defined_workflow_names = {
         str(load_repo_yaml(f".github/workflows/{path.name}").get("name", ""))
         for path in (REPO_ROOT / ".github" / "workflows").glob("*.yml")
     }
     assert set(expected_workflows) <= defined_workflow_names
-
     job = workflow["jobs"]["rerun"]
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 15
-    assert job.get("permissions") == {"actions": "write", "checks": "read", "contents": "read"}
-
+    assert job.get("permissions") == {
+        "actions": "write",
+        "checks": "read",
+        "contents": "read",
+    }
     condition = str(job.get("if", ""))
     assert "github.event.workflow_run.conclusion == 'failure'" in condition
     assert "github.event.workflow_run.conclusion == 'cancelled'" in condition
     assert "github.event.workflow_run.run_attempt < 3" in condition
-
-    script_step = assert_sparse_workflow_scripts_checkout(job, "tools.workflows.auto_retry")
+    script_step = assert_sparse_workflow_scripts_checkout(
+        job,
+        "tools.workflows.auto_retry",
+    )
     step_env = script_step.get("env", {})
     assert step_env.get("HEAD_REPO_ID") == "${{ github.event.workflow_run.head_repository.id }}"
 
@@ -89,7 +94,6 @@ def test_scorecard_and_zizmor_rate_limit_hygiene() -> None:
         "tools/**",
         "uv.lock",
     } <= push_paths
-
     zizmor = load_repo_yaml(".github/workflows/zizmor.yml")
     assert zizmor.get("concurrency") == {
         "group": "${{ github.workflow }}-${{ github.ref }}",

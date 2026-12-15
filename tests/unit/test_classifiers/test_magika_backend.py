@@ -37,7 +37,10 @@ def _clean_magika_cache() -> Iterator[None]:
     reset_python_magika_cache()
 
 
-def install_fake_magika(monkeypatch: pytest.MonkeyPatch, magika_cls: object) -> ModuleType:
+def install_fake_magika(
+    monkeypatch: pytest.MonkeyPatch,
+    magika_cls: object,
+) -> ModuleType:
     """Register a synthetic ``magika`` module in ``sys.modules``."""
     mod = ModuleType("magika")
     mod.__dict__["Magika"] = magika_cls
@@ -73,13 +76,24 @@ def content_dispatch(raw: bytes) -> SimpleNamespace:
         return make_fake_result("json", "application/json", [".json"], is_text=True)
 
     if text.startswith("---\n") or "apiVersion:" in text:
-        return make_fake_result("yaml", "application/x-yaml", ["yaml", "yml"], is_text=True)
+        return make_fake_result(
+            "yaml",
+            "application/x-yaml",
+            ["yaml", "yml"],
+            is_text=True,
+        )
 
     if "def " in text:
         return make_fake_result("python", "text/x-python", ["py", "pyi"], is_text=True)
 
     if text.startswith("# "):
-        return make_fake_result("markdown", "text/markdown", ["md"], is_text=True, use_info_attr=True)
+        return make_fake_result(
+            "markdown",
+            "text/markdown",
+            ["md"],
+            is_text=True,
+            use_info_attr=True,
+        )
 
     if text.startswith("#!/bin/sh"):
         return make_fake_result("shell", "text/x-shellscript", ["sh"], is_text=True)
@@ -95,11 +109,14 @@ def test_generic_filters_and_result_normalization() -> None:
     assert is_generic_magika_prediction("python", "text/plain") is True
     assert is_generic_magika_prediction("python", "application/octet-stream") is True
     assert is_generic_magika_prediction("python", "text/x-python") is False
-
     assert _normalize_python_magika_result(SimpleNamespace(ok=False, output=object())) is None
-    assert _normalize_python_magika_result(SimpleNamespace(ok=True, output=None, info=None)) is None
+    assert (
+        _normalize_python_magika_result(
+            SimpleNamespace(ok=True, output=None, info=None),
+        )
+        is None
+    )
     assert _normalize_python_magika_result(make_fake_result("txt", "text/plain", ["txt"])) is None
-
     ct_fallback = SimpleNamespace(
         ok=True,
         output=SimpleNamespace(
@@ -115,11 +132,12 @@ def test_generic_filters_and_result_normalization() -> None:
         ["toml"],
         False,
     )
-
-    text_mime_outcome = _build_magika_outcome({"file"}, ("text/markdown", "", ["", ".md"], False))
+    text_mime_outcome = _build_magika_outcome(
+        {"file"},
+        ("text/markdown", "", ["", ".md"], False),
+    )
     assert text_mime_outcome.matched is True
     assert {"file", "text", "md", "mime:text/markdown"} <= text_mime_outcome.tags
-
     bin_outcome = _build_magika_outcome({"file"}, ("image/png", "png", ["png"], False))
     assert {"file", "binary", "png", "image", "mime:image/png"} <= bin_outcome.tags
 
@@ -131,7 +149,6 @@ def test_python_magika_client_discovery_caching_and_errors(
     monkeypatch.setitem(sys.modules, "magika", None)
     assert is_python_magika_installed() is False
     assert _get_python_magika_client() is None
-
     install_fake_magika(monkeypatch, "not-callable")
     assert is_python_magika_installed() is False
     assert _get_python_magika_client() is None
@@ -143,7 +160,6 @@ def test_python_magika_client_discovery_caching_and_errors(
     install_fake_magika(monkeypatch, _broken_cls)
     assert is_python_magika_installed() is True
     assert _get_python_magika_client() is None
-
     init_calls = 0
 
     class FakeClientA:
@@ -199,21 +215,18 @@ def test_python_magika_path_io_guards_and_extensionless_formats(
 
     install_fake_magika(monkeypatch, StreamClient)
     assert _predict_python_magika_path(tmp_path / "missing") == (None, b"", None)
-
     empty_file = tmp_path / "empty_file"
     empty_file.write_bytes(b"")
     pred_empty, probe_empty, st_empty = _predict_python_magika_path(empty_file)
     assert pred_empty is None
     assert probe_empty == b""
     assert st_empty is not None
-
     err_stream = tmp_path / "err_stream"
     err_stream.write_bytes(b"raise_stream")
     pred_err, probe_err, st_err = _predict_python_magika_path(err_stream)
     assert pred_err is None
     assert probe_err == b"raise_stream"
     assert st_err is not None
-
     samples = {
         "extless_json": (b'{"service": "findfmt", "tier": 3}\n', "json"),
         "extless_yaml": (b"---\napiVersion: v1\nkind: ConfigMap\n", "yaml"),
@@ -239,7 +252,10 @@ def test_python_magika_path_io_guards_and_extensionless_formats(
 
     install_fake_magika(monkeypatch, BytesOnlyClient)
     reset_python_magika_cache()
-    info_bytes_only = _fallback.classify_file(tmp_path / "extless_json", classifiers="magika")
+    info_bytes_only = _fallback.classify_file(
+        tmp_path / "extless_json",
+        classifiers="magika",
+    )
     assert "json" in info_bytes_only.tags
 
 
@@ -275,7 +291,6 @@ def test_python_magika_low_level_os_error_and_non_regular_branches(
     pred_fifo, _, st_fifo = _predict_python_magika_path(sample)
     assert pred_fifo is None
     assert st_fifo is not None
-
     ctx_swapped = ClassifierContext(
         path=sample,
         str_path=str(sample),
@@ -292,7 +307,6 @@ def test_python_magika_low_level_os_error_and_non_regular_branches(
     out_swapped = classify_with_magika(ctx_swapped)
     assert out_swapped.matched is False
     assert "file" not in out_swapped.tags
-
     monkeypatch.setattr(os, "fstat", real_fstat)
 
     class BrokenReader:

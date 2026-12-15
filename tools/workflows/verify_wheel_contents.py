@@ -26,7 +26,11 @@ def _parse_args(argv: Sequence[str] | None = None) -> Path:
             "auditwheel's findfmt.libs/ shared-library directory only on musllinux wheels."
         ),
     )
-    parser.add_argument("dist_dir", type=Path, help="Directory containing built *.whl archives.")
+    parser.add_argument(
+        "dist_dir",
+        type=Path,
+        help="Directory containing built *.whl archives.",
+    )
     ns = parser.parse_args(list(argv) if argv is not None else None)
     return Path(str(ns.dist_dir))
 
@@ -41,7 +45,11 @@ def _inspect_wheel_layout(wheel_path: Path) -> tuple[bool, bool]:
     return has_libs, has_py
 
 
-def build_check_command(wheel_path: Path, *, has_auditwheel_libs: bool | None = None) -> list[str]:
+def build_check_command(
+    wheel_path: Path,
+    *,
+    has_auditwheel_libs: bool | None = None,
+) -> list[str]:
     """Build the `check_wheel_contents` command line for `wheel_path`."""
     base = [sys.executable, "-m", "check_wheel_contents", "--no-config"]
     if MUSLLINUX_TAG_SUBSTRING in wheel_path.name:
@@ -49,7 +57,14 @@ def build_check_command(wheel_path: Path, *, has_auditwheel_libs: bool | None = 
             _inspect_wheel_layout(wheel_path)[0] if has_auditwheel_libs is None else has_auditwheel_libs
         )
         if libs_present:
-            return [*base, "--toplevel", "findfmt,findfmt.libs", "--ignore", "W010", str(wheel_path)]
+            return [
+                *base,
+                "--toplevel",
+                "findfmt,findfmt.libs",
+                "--ignore",
+                "W010",
+                str(wheel_path),
+            ]
 
     return [*base, str(wheel_path)]
 

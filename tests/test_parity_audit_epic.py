@@ -38,17 +38,21 @@ def _build_epic_781_workspace(tmp_path: Path) -> Path:
     for rel_dir in ("scripts", "build", "a/other/a/b", "empty_dir"):
         (workspace / rel_dir).mkdir(parents=True)
 
-    (workspace / ".gitignore").write_text("*.pyc\nbuild/*\n!build/keep.py\n", encoding="utf-8")
+    (workspace / ".gitignore").write_text(
+        "*.pyc\nbuild/*\n!build/keep.py\n",
+        encoding="utf-8",
+    )
     (workspace / ".dockerignore").write_text("**/a/b/**\n", encoding="utf-8")
-
     # Non-executable (0o644) extensionless shebang script (#900)
     script = workspace / "scripts" / "runner"
     script.write_text("#!/usr/bin/env python3\nprint('ok')\n", encoding="utf-8")
     script.chmod(0o644)
-
     (workspace / "build" / "keep.py").write_text("x = 1\n", encoding="utf-8")
     (workspace / "build" / "drop.pyc").write_bytes(b"\x00\x01\x02")
-    (workspace / "a" / "other" / "a" / "b" / "dropped.py").write_text("y = 2\n", encoding="utf-8")
+    (workspace / "a" / "other" / "a" / "b" / "dropped.py").write_text(
+        "y = 2\n",
+        encoding="utf-8",
+    )
     (workspace / "a" / "other" / "keep.txt").write_text("hello\n", encoding="utf-8")
     return workspace
 
@@ -79,7 +83,6 @@ def test_epic_781_combined_parity_streaming_and_cli_contracts(
 ) -> None:
     """Verify combined Rust/Python parity, streaming formatters, and CLI boundaries (#781)."""
     workspace = _build_epic_781_workspace(tmp_path)
-
     # 1. Non-executable shebang + --tag python + --prune + .gitignore + .dockerignore NFA (#900, #903, #911)
     tag_cfg = TraversalConfig(
         root_paths=(workspace,),
@@ -93,7 +96,6 @@ def test_epic_781_combined_parity_streaming_and_cli_contracts(
         "build/keep.py",
         "scripts/runner",
     }
-
     # 2. --dirs-only --prune --match-dirs inherited-match parity (#903)
     dir_cfg = TraversalConfig(
         root_paths=(workspace,),
@@ -104,7 +106,6 @@ def test_epic_781_combined_parity_streaming_and_cli_contracts(
     )
     matched_dirs = assert_traversal_parity(dir_cfg, monkeypatch)
     assert "a/other" in {item.relative_path.as_posix() for item in matched_dirs}
-
     # 3. Online --from-file Rust-vs-Python parity (#904, #912)
     listing = tmp_path / "paths.txt"
     listing.write_text("scripts/runner\nbuild/keep.py\n", encoding="utf-8")
@@ -114,24 +115,28 @@ def test_epic_781_combined_parity_streaming_and_cli_contracts(
         "build/keep.py",
         "scripts/runner",
     ]
-
     # 4. Streaming JSON/YAML parity + XML 1.0 --literal control stripping (#899, #912)
     for formatter in (JsonFormatter(), YamlFormatter()):
         stream_buf = io.StringIO()
         formatter.stream(iter(matched), stream_buf)
         assert stream_buf.getvalue() == formatter.format(matched)
 
-    ctrl_item = FileInfo(path=Path("bad\x07name.py"), relative_path=Path("bad\x07name.py"))
+    ctrl_item = FileInfo(
+        path=Path("bad\x07name.py"),
+        relative_path=Path("bad\x07name.py"),
+    )
     xml_out = XmlFormatter(literal=True).format([ctrl_item])
     assert "\x07" not in xml_out
-
     # 5. CLI --generate-config comments out defaults and -h surfaces config errors (#898)
     runner = CliRunner()
     gen_res = runner.invoke(app, ["--generate-config"], env={})
     assert gen_res.exit_code == 0
     assert "# hidden = false" in gen_res.stdout
-
     broken_cfg = tmp_path / "broken.toml"
     broken_cfg.write_text("[tool.findfmt\n", encoding="utf-8")
-    err_res = runner.invoke(app, ["-h", "--config", str(broken_cfg), str(workspace)], env={})
+    err_res = runner.invoke(
+        app,
+        ["-h", "--config", str(broken_cfg), str(workspace)],
+        env={},
+    )
     assert err_res.exit_code == 2

@@ -47,9 +47,11 @@ def test_parity_shebang_edge_cases(
     for name, payload in cases.items():
         (tmp_path / name).write_bytes(payload)
 
-    all_items = assert_traversal_parity(TraversalConfig(root_paths=(tmp_path,)), monkeypatch)
+    all_items = assert_traversal_parity(
+        TraversalConfig(root_paths=(tmp_path,)),
+        monkeypatch,
+    )
     assert len(all_items) == len(cases)
-
     sb_tag_items = assert_traversal_parity(
         TraversalConfig(
             root_paths=(tmp_path,),
@@ -62,7 +64,10 @@ def test_parity_shebang_edge_cases(
     assert any(item.relative_path.name == "crlf_script" for item in sb_tag_items)
 
 
-@pytest.mark.skipif(os.name != "posix", reason="POSIX symlinks, FIFOs, sockets, and chmod required")
+@pytest.mark.skipif(
+    os.name != "posix",
+    reason="POSIX symlinks, FIFOs, sockets, and chmod required",
+)
 def test_parity_special_roots_symlinks_and_unreadable_subdirs(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -71,17 +76,14 @@ def test_parity_special_roots_symlinks_and_unreadable_subdirs(
     real_dir = tmp_path / "real_dir"
     real_dir.mkdir()
     (real_dir / "inside.py").write_text("x = 1\n", encoding="utf-8")
-
     dir_link = tmp_path / "dir_link"
     dir_link.symlink_to(real_dir, target_is_directory=True)
     broken_link = tmp_path / "broken_link"
     broken_link.symlink_to(tmp_path / "missing_target")
-
     fifo_path = tmp_path / "named_pipe"
     os.mkfifo(fifo_path)
     fifo_link = tmp_path / "fifo_link"
     fifo_link.symlink_to(fifo_path)
-
     # Special roots: broken symlink, symlink-to-directory, and FIFO
     for follow in (False, True):
         assert_traversal_parity(
@@ -96,7 +98,6 @@ def test_parity_special_roots_symlinks_and_unreadable_subdirs(
             TraversalConfig(root_paths=(fifo_path,), follow_symlinks=follow),
             monkeypatch,
         )
-
     # Live socket + symlink to socket + symlink to FIFO inside scanned tree
     sock_dir = tmp_path / "sock_dir"
     sock_dir.mkdir()
@@ -114,16 +115,22 @@ def test_parity_special_roots_symlinks_and_unreadable_subdirs(
                 )
     finally:
         os.chdir(prev_cwd)
-
     # Unreadable subdirectory (normal + --dirs-only --prune) when running non-root
     if os.geteuid() != 0:
         locked = tmp_path / "locked_sub"
         locked.mkdir()
         (locked / "secret.py").write_text("s = 1\n", encoding="utf-8")
         with _chmod_guard(locked, 0o000):
-            assert_traversal_parity(TraversalConfig(root_paths=(tmp_path,)), monkeypatch)
             assert_traversal_parity(
-                TraversalConfig(root_paths=(tmp_path,), dirs_only=True, prune_empty=True),
+                TraversalConfig(root_paths=(tmp_path,)),
+                monkeypatch,
+            )
+            assert_traversal_parity(
+                TraversalConfig(
+                    root_paths=(tmp_path,),
+                    dirs_only=True,
+                    prune_empty=True,
+                ),
                 monkeypatch,
             )
 
@@ -137,14 +144,12 @@ def test_parity_sorting_symlinks_xdev_and_accumulate_size(
     sub_b = tmp_path / "beta"
     sub_a.mkdir()
     sub_b.mkdir()
-
     small = sub_a / "small.txt"
     large = sub_a / "large.txt"
     small.write_bytes(b"a" * 10)
     os.utime(small, (1_700_000_000, 1_700_000_000))
     large.write_bytes(b"b" * 500)
     os.utime(large, (1_700_000_500, 1_700_000_500))
-
     case_file = sub_b / "Case.txt"
     other_file = sub_b / "other.txt"
     case_file.write_text("upper\n", encoding="utf-8")
@@ -152,7 +157,6 @@ def test_parity_sorting_symlinks_xdev_and_accumulate_size(
     other_file.write_text("lower\n", encoding="utf-8")
     os.utime(other_file, (1_700_000_400, 1_700_000_400))
     (sub_b / ".hidden_note").write_text("secret\n", encoding="utf-8")
-
     symlinks_ok = True
     try:
         (sub_b / "link_to_large").symlink_to(large)
@@ -161,7 +165,6 @@ def test_parity_sorting_symlinks_xdev_and_accumulate_size(
         (sub_b / "cycle_link").symlink_to(sub_b, target_is_directory=True)
     except OSError:
         symlinks_ok = False
-
     # Sort inside sub_b so Windows NTFS non-resident directory size (#903) does not skew dir order
     for sort_by in (SortKey.SIZE, SortKey.TIME, SortKey.CTIME):
         assert_traversal_parity(
@@ -217,13 +220,11 @@ def test_parity_surrogate_globs_multi_ignore_and_offline_from_file(
     (repo / "keep.py").write_text("x = 1\n", encoding="utf-8")
     (repo / "drop.tmp").write_text("temp\n", encoding="utf-8")
     (repo / "extra.log").write_text("log\n", encoding="utf-8")
-
     ign_a = tmp_path / "ign_a"
     ign_b = tmp_path / "ign_b"
     ign_a.write_text("*.log\n", encoding="utf-8")
     ign_b.write_text("!extra.log\n*.bak\n", encoding="utf-8")
     (repo / "drop.bak").write_text("bak\n", encoding="utf-8")
-
     assert_traversal_parity(
         TraversalConfig(
             root_paths=(repo,),
@@ -233,7 +234,6 @@ def test_parity_surrogate_globs_multi_ignore_and_offline_from_file(
         ),
         monkeypatch,
     )
-
     if os.name == "posix":
         raw_name = os.fsdecode(b"bad_\xff_file.py")
         surrogate_created = False
@@ -251,7 +251,6 @@ def test_parity_surrogate_globs_multi_ignore_and_offline_from_file(
                     ),
                     monkeypatch,
                 )
-
     # Offline --from-file: NUL-delimited and outline format with allow_outside_root
     nul_list = tmp_path / "nul_paths.bin"
     nul_list.write_bytes(b"keep.py\x00sub/virtual.rs\x00../outside.sh\x00")
@@ -264,7 +263,6 @@ def test_parity_surrogate_globs_multi_ignore_and_offline_from_file(
         ),
         monkeypatch,
     )
-
     outline_list = tmp_path / "outline.txt"
     outline_list.write_text("pkg\n\tmod.py\n\tlink.py -> mod.py\n", encoding="utf-8")
     assert_traversal_parity(

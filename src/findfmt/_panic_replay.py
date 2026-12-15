@@ -30,7 +30,6 @@ __all__ = [
     "stream_rust_find",
     "track_on_error",
 ]
-
 MAX_UNSORTED_SKIP_ENTRIES: int = 100_000
 
 
@@ -125,7 +124,10 @@ def replay_after_panic(
     """Replay pure-Python traversal after a mid-stream Rust panic with native hooks cleared."""
     replay_iter = cast(
         "Iterator[FileInfo]",
-        _get_fallback().find_files(config, on_error=dedup_on_error(on_error, seen_errors)),
+        _get_fallback().find_files(
+            config,
+            on_error=dedup_on_error(on_error, seen_errors),
+        ),
     )
     while True:
         batch_token = ACTIVE_RUST_BATCH_HOOKS.set(None)
@@ -198,7 +200,10 @@ def iter_fallback_with_hooks(
     seen_errors: Counter[ErrorKey] = Counter()
     fallback_iter = cast(
         "Iterator[FileInfo]",
-        _get_fallback().find_files(config, on_error=track_on_error(on_error, seen_errors)),
+        _get_fallback().find_files(
+            config,
+            on_error=track_on_error(on_error, seen_errors),
+        ),
     )
     while True:
         batch_token = ACTIVE_RUST_BATCH_HOOKS.set(hooks)

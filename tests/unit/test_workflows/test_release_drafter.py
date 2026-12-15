@@ -63,7 +63,10 @@ DEPRECATED_TOP_LEVEL_KEYS: tuple[str, ...] = (
 )
 
 
-def _validate_release_drafter_config(cfg: dict[str, Any], defined_labels: set[str]) -> None:
+def _validate_release_drafter_config(
+    cfg: dict[str, Any],
+    defined_labels: set[str],
+) -> None:
     """Validate Release Drafter v7 category schema, semver-increment, sorting, and label taxonomy."""
     assert cfg.get("name-template") == "v$RESOLVED_VERSION"
     assert cfg.get("tag-template") == "v$RESOLVED_VERSION"
@@ -71,7 +74,6 @@ def _validate_release_drafter_config(cfg: dict[str, Any], defined_labels: set[st
     assert "$NUMBER" in str(cfg.get("change-template", ""))
     assert "$CHANGES" in str(cfg.get("template", ""))
     assert "$PREVIOUS_TAG...v$RESOLVED_VERSION" in str(cfg.get("template", ""))
-
     for deprecated_key in DEPRECATED_TOP_LEVEL_KEYS:
         assert deprecated_key not in cfg, f"Deprecated top-level key {deprecated_key!r} must be removed"
 
@@ -85,19 +87,26 @@ def _validate_release_drafter_config(cfg: dict[str, Any], defined_labels: set[st
     pre_excludes = [c for c in categories if c.get("type") == "pre-exclude"]
     assert len(pre_excludes) == 1
     pre_exclude = pre_excludes[0]
-    assert set(pre_exclude) == {"type", "when"}, "pre-exclude must not set title or semver-increment"
+    assert set(pre_exclude) == {
+        "type",
+        "when",
+    }, "pre-exclude must not set title or semver-increment"
     pre_exclude_labels = list(pre_exclude["when"]["labels"])
-    assert pre_exclude_labels == sorted(pre_exclude_labels), "pre-exclude labels must be sorted"
+    assert pre_exclude_labels == sorted(
+        pre_exclude_labels,
+    ), "pre-exclude labels must be sorted"
     assert pre_exclude_labels == EXPECTED_PRE_EXCLUDE_LABELS
     assert set(pre_exclude_labels) <= defined_labels
-
     fallback_resolvers = [c for c in categories if c.get("type") == "version-resolver"]
-    assert fallback_resolvers == [{"type": "version-resolver", "semver-increment": "patch"}]
-
+    assert fallback_resolvers == [
+        {"type": "version-resolver", "semver-increment": "patch"},
+    ]
     changelog_cats = [c for c in categories if c.get("type", "changelog") == "changelog"]
     for cat in changelog_cats:
         cat_labels = list(cat["when"]["labels"])
-        assert cat_labels == sorted(cat_labels), f"Category {cat['title']!r} labels must be sorted"
+        assert cat_labels == sorted(
+            cat_labels,
+        ), f"Category {cat['title']!r} labels must be sorted"
         assert set(cat_labels) <= defined_labels, f"Category {cat['title']!r} references undefined labels"
 
     actual_changelog = tuple(
@@ -108,18 +117,39 @@ def _validate_release_drafter_config(cfg: dict[str, Any], defined_labels: set[st
 
 def test_release_drafter_template_and_categories() -> None:
     """Validate .github/release-drafter.yml v7 category schema, semver-increment, and labels (#632, #821)."""
-    _validate_release_drafter_config(_load_yaml(".github/release-drafter.yml"), _defined_label_names())
+    _validate_release_drafter_config(
+        _load_yaml(".github/release-drafter.yml"),
+        _defined_label_names(),
+    )
 
 
 @pytest.mark.parametrize(
     ("mutator", "expected_match"),
     [
-        (lambda c: c.update({"exclude-labels": ["release"]}), r"Deprecated top-level key 'exclude-labels'"),
-        (lambda c: c.update({"version-resolver": {"default": "patch"}}), r"Deprecated top-level key"),
-        (lambda c: c["categories"][0].update({"labels": ["breaking change"]}), r"Deprecated category"),
-        (lambda c: c["categories"][8]["when"]["labels"].reverse(), r"labels must be sorted"),
-        (lambda c: c["categories"][0]["when"]["labels"].append("undefined-lbl"), r"undefined labels"),
-        (lambda c: c["categories"][10].update({"title": "Ignored"}), r"pre-exclude must not set title"),
+        (
+            lambda c: c.update({"exclude-labels": ["release"]}),
+            r"Deprecated top-level key 'exclude-labels'",
+        ),
+        (
+            lambda c: c.update({"version-resolver": {"default": "patch"}}),
+            r"Deprecated top-level key",
+        ),
+        (
+            lambda c: c["categories"][0].update({"labels": ["breaking change"]}),
+            r"Deprecated category",
+        ),
+        (
+            lambda c: c["categories"][8]["when"]["labels"].reverse(),
+            r"labels must be sorted",
+        ),
+        (
+            lambda c: c["categories"][0]["when"]["labels"].append("undefined-lbl"),
+            r"undefined labels",
+        ),
+        (
+            lambda c: c["categories"][10].update({"title": "Ignored"}),
+            r"pre-exclude must not set title",
+        ),
     ],
 )
 def test_release_drafter_validator_rejects_deprecated_or_invalid_schema(
@@ -141,12 +171,10 @@ def test_release_drafter_workflow_security_and_triggers() -> None:
     assert triggers.get("push") == {"branches": ["main"]}
     assert "workflow_dispatch" in triggers
     assert "pull_request_target" not in triggers
-
     assert wf.get("permissions") == {}
     job = wf["jobs"]["update-release-draft"]
     assert job.get("timeout-minutes") == 5
     assert job.get("permissions") == {"contents": "write", "pull-requests": "read"}
-
     steps = job.get("steps", [])
     assert len(steps) == 1
     step = steps[0]
@@ -182,15 +210,20 @@ def test_pr_title_workflow_script_execution(
     assert isinstance(triggers, dict)
     pr_trigger = triggers.get("pull_request", {})
     assert pr_trigger.get("branches") == ["main"]
-    assert set(pr_trigger.get("types", [])) == {"opened", "edited", "synchronize", "reopened"}
+    assert set(pr_trigger.get("types", [])) == {
+        "opened",
+        "edited",
+        "synchronize",
+        "reopened",
+    }
     assert wf.get("permissions") == {}
-
     script_step = assert_sparse_workflow_scripts_checkout(
         wf["jobs"]["validate-pr-title"],
         "tools.workflows.validate_pr_title",
     )
-    assert script_step.get("env") == {"PR_TITLE": "${{ github.event.pull_request.title }}"}
-
+    assert script_step.get("env") == {
+        "PR_TITLE": "${{ github.event.pull_request.title }}",
+    }
     monkeypatch.setenv("PR_TITLE", pr_title)
     assert validate_pr_title.main() == expected_rc
 
@@ -200,5 +233,9 @@ def test_release_workflow_deletes_superseded_drafts() -> None:
     release_wf = _load_yaml(".github/workflows/release.yml")
     rel_steps = release_wf["jobs"]["create-github-release"]["steps"]
     step_names = [s.get("name") for s in rel_steps]
-    assert step_names.index("Create GitHub Release") < step_names.index("Delete Superseded Draft Releases")
-    assert step_names.index("Delete Superseded Draft Releases") < step_names.index("Close Release Milestone")
+    assert step_names.index("Create GitHub Release") < step_names.index(
+        "Delete Superseded Draft Releases",
+    )
+    assert step_names.index("Delete Superseded Draft Releases") < step_names.index(
+        "Close Release Milestone",
+    )

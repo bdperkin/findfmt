@@ -81,7 +81,6 @@ def test_tree_magic_normalization_aliases_and_rust_ext_symbols(tmp_path: Path) -
     assert has_python_only_classifiers(("tree_magic",)) is False
     assert has_python_only_classifiers(("mime_guess", "tree_magic", "infer", "identify")) is False
     ensure_classifier_chain_available(("tree_magic",))
-
     with pytest.raises(ValueError, match="built-in"):
         register_classifier("tree_magic", lambda _ctx: None)
 
@@ -130,7 +129,6 @@ def test_tree_magic_context_subclass_tags_and_effective_chain(tmp_path: Path) ->
     """Verify direct `classify_with_tree_magic` ancestor tags, text/binary flags, and chain resolution."""
     svg_path = tmp_path / "chart.unknown"
     svg_path.write_bytes(SVG_BYTES)
-
     missing_ctx = ClassifierContext(
         path=tmp_path / "gone.svg",
         str_path=str(tmp_path / "gone.svg"),
@@ -157,11 +155,13 @@ def test_tree_magic_context_subclass_tags_and_effective_chain(tmp_path: Path) ->
         stat_result=None,
         read_header=lambda _n: SVG_BYTES,
     )
-
     # Inactive hook -> `matched=False` and standalone `('tree_magic',)` resolves to `('identify',)`
     assert classify_with_tree_magic(file_ctx).matched is False
     assert resolve_effective_chain(("tree_magic",)) == ("identify",)
-    assert resolve_effective_chain(("tree_magic", "mime_guess")) == ("tree_magic", "mime_guess")
+    assert resolve_effective_chain(("tree_magic", "mime_guess")) == (
+        "tree_magic",
+        "mime_guess",
+    )
 
     def _fake_tm_hook(buf: bytes) -> tuple[str, list[str]] | None:
         if b"<!DOCTYPE svg" in buf:
@@ -182,7 +182,6 @@ def test_tree_magic_context_subclass_tags_and_effective_chain(tmp_path: Path) ->
     try:
         assert resolve_effective_chain(("tree_magic",)) == ("tree_magic",)
         assert classify_with_tree_magic(missing_ctx).matched is False
-
         svg_out = classify_with_tree_magic(file_ctx)
         assert svg_out.matched is True
         assert svg_out.mime_type == "image/svg+xml"
@@ -199,7 +198,6 @@ def test_tree_magic_context_subclass_tags_and_effective_chain(tmp_path: Path) ->
                 "mime:text/plain",
             },
         )
-
         png_ctx = ClassifierContext(
             path=svg_path,
             str_path=str(svg_path),
@@ -219,7 +217,6 @@ def test_tree_magic_context_subclass_tags_and_effective_chain(tmp_path: Path) ->
         assert png_out.tags == frozenset(
             {"file", "non-executable", "binary", "image", "mime:image/png"},
         )
-
         direct_txt_ctx = ClassifierContext(
             path=svg_path,
             str_path=str(svg_path),
@@ -237,7 +234,6 @@ def test_tree_magic_context_subclass_tags_and_effective_chain(tmp_path: Path) ->
         assert txt_out.matched is True
         assert "text" in txt_out.tags
         assert "binary" not in txt_out.tags
-
         miss_ctx = ClassifierContext(
             path=svg_path,
             str_path=str(svg_path),

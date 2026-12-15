@@ -36,12 +36,9 @@ __all__ = [
     "is_python_magika_installed",
     "reset_python_magika_cache",
 ]
-
 MagikaTuple = tuple[str, str, list[str], bool]
-
 _PROBE_REFRESH_BYTES: int = 2048
 _SYNTHETIC_MAGIKA_BYTES: int = 65_536
-
 _GENERIC_MAGIKA_LABELS: frozenset[str] = frozenset(
     {"", "txt", "unknown", "empty", "undefined", "unsupported", "directory", "symlink"},
 )
@@ -55,7 +52,6 @@ _GENERIC_MAGIKA_MIMES: frozenset[str] = frozenset(
         "inode/symlink",
     },
 )
-
 ACTIVE_RUST_MAGIKA_BUFFER: ContextVar[Callable[[bytes], MagikaTuple | None] | None] = ContextVar(
     "ACTIVE_RUST_MAGIKA_BUFFER",
     default=None,
@@ -64,7 +60,6 @@ ACTIVE_RUST_MAGIKA_PATH: ContextVar[Callable[[Path | str], MagikaTuple | None] |
     "ACTIVE_RUST_MAGIKA_PATH",
     default=None,
 )
-
 _CACHED_PY_MAGIKA: list[tuple[object, object]] = []
 _CACHED_PY_MAGIKA_LOCK = threading.Lock()
 
@@ -210,7 +205,11 @@ def _predict_python_magika_path(
         try:
             if callable(identify_stream):
                 stream.seek(0)
-                return _normalize_python_magika_result(identify_stream(stream)), probe, st
+                return (
+                    _normalize_python_magika_result(identify_stream(stream)),
+                    probe,
+                    st,
+                )
 
             stream.seek(0)
             payload = stream.read(_SYNTHETIC_MAGIKA_BYTES)

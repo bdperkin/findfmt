@@ -36,7 +36,6 @@ def test_ci_modular_workflow_decomposition_and_orchestration() -> None:
     assert ci_wf.get("name") == "CI"
     assert ci_wf.get("permissions") == {"contents": "read"}
     ci_jobs = ci_wf["jobs"]
-
     expected_calls = {
         "packaging": (
             "./.github/workflows/_ci-packaging.yml",
@@ -52,14 +51,12 @@ def test_ci_modular_workflow_decomposition_and_orchestration() -> None:
         ),
     }
     assert set(ci_jobs) == {"quality-gate", *expected_calls, "ci-gate"}
-
     for caller_id, (expected_uses, expected_subjobs) in expected_calls.items():
         caller = ci_jobs[caller_id]
         assert caller.get("needs") == "quality-gate"
         assert caller.get("permissions") == {"contents": "read"}
         assert caller.get("uses") == expected_uses
         assert "timeout-minutes" not in caller
-
         sub_rel = expected_uses.removeprefix("./")
         assert sub_rel in CI_SUBWORKFLOW_PATHS
         sub_wf = load_repo_yaml(sub_rel)
@@ -69,13 +66,19 @@ def test_ci_modular_workflow_decomposition_and_orchestration() -> None:
         assert sub_wf.get("permissions") == {"contents": "read"}
         assert set(sub_wf["jobs"]) == expected_subjobs
         for sub_id, sub_job in sub_wf["jobs"].items():
-            assert isinstance(sub_job.get("timeout-minutes"), int), f"{sub_rel}:{sub_id} missing timeout"
+            assert isinstance(
+                sub_job.get("timeout-minutes"),
+                int,
+            ), f"{sub_rel}:{sub_id} missing timeout"
 
-    assert ci_jobs["tests"].get("secrets") == {"CODECOV_TOKEN": "${{ secrets.CODECOV_TOKEN }}"}
+    assert ci_jobs["tests"].get("secrets") == {
+        "CODECOV_TOKEN": "${{ secrets.CODECOV_TOKEN }}",
+    }
     tests_wf = load_repo_yaml(".github/workflows/_ci-tests.yml")
     tests_on = tests_wf.get("on", tests_wf.get(True, {}))
-    assert tests_on["workflow_call"]["secrets"] == {"CODECOV_TOKEN": {"required": False}}
-
+    assert tests_on["workflow_call"]["secrets"] == {
+        "CODECOV_TOKEN": {"required": False},
+    }
     suite_jobs = load_ci_suite_jobs()
     assert {
         "quality-gate",

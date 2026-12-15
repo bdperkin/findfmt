@@ -33,13 +33,17 @@ def test_schema_contains_ignore_keys() -> None:
     """Canonical and accepted schema sets expose plural keys and singular aliases."""
     assert "ignore_types" in CANONICAL_CONFIG_KEYS
     assert "ignore_files" in CANONICAL_CONFIG_KEYS
-    assert {"ignore_types", "ignore_type", "ignore_files", "ignore_file"} <= ACCEPTED_CONFIG_KEYS
+    assert {
+        "ignore_types",
+        "ignore_type",
+        "ignore_files",
+        "ignore_file",
+    } <= ACCEPTED_CONFIG_KEYS
 
 
 def test_config_schema_validates_ignore_types_and_files(tmp_path: Path) -> None:
     """TOML config schema validates ignore_types, ignore_files, and aliases."""
     cfg_path = tmp_path / "findfmt.toml"
-
     converted = validate_and_convert_config(
         {
             "ignore_types": ["gitignore"],
@@ -49,7 +53,6 @@ def test_config_schema_validates_ignore_types_and_files(tmp_path: Path) -> None:
     )
     assert converted["ignore_types"] == ["gitignore"]
     assert converted["ignore_files"] == [Path("a.ignore"), Path("b.ignore")]
-
     converted_aliases = validate_and_convert_config(
         {
             "ignore_type": "gitignore",
@@ -59,7 +62,6 @@ def test_config_schema_validates_ignore_types_and_files(tmp_path: Path) -> None:
     )
     assert converted_aliases["ignore_types"] == ["gitignore"]
     assert converted_aliases["ignore_files"] == [Path("single.ignore")]
-
     converted_empty = validate_and_convert_config(
         {"ignore_types": [], "ignore_files": []},
         cfg_path,
@@ -68,20 +70,19 @@ def test_config_schema_validates_ignore_types_and_files(tmp_path: Path) -> None:
     assert converted_empty["ignore_files"] == []
 
 
-def test_config_schema_rejects_invalid_and_conflicting_ignore_keys(tmp_path: Path) -> None:
+def test_config_schema_rejects_invalid_and_conflicting_ignore_keys(
+    tmp_path: Path,
+) -> None:
     """Invalid ignore_types, wrong types, or conflicting aliases exit with code 2."""
     cfg_path = tmp_path / "findfmt.toml"
-
     with pytest.raises(typer.Exit) as exc_unknown:
         validate_and_convert_config({"ignore_types": ["nonexistent"]}, cfg_path)
 
     assert exc_unknown.value.exit_code == 2
-
     with pytest.raises(typer.Exit) as exc_bad_type:
         validate_and_convert_config({"ignore_files": 123}, cfg_path)
 
     assert exc_bad_type.value.exit_code == 2
-
     with pytest.raises(typer.Exit) as exc_conflict_types:
         validate_and_convert_config(
             {"ignore_type": "gitignore", "ignore_types": ["gitignore"]},
@@ -89,7 +90,6 @@ def test_config_schema_rejects_invalid_and_conflicting_ignore_keys(tmp_path: Pat
         )
 
     assert exc_conflict_types.value.exit_code == 2
-
     with pytest.raises(typer.Exit) as exc_conflict_files:
         validate_and_convert_config(
             {"ignore_file": "a.ignore", "ignore_files": ["b.ignore"]},
@@ -110,7 +110,6 @@ def test_env_config_parses_ignore_types_and_files() -> None:
     assert raw["ignore_types"] == ["gitignore"]
     assert converted["ignore_types"] == ["gitignore"]
     assert converted["ignore_files"] == [Path("a,1.ignore"), Path("b.ignore")]
-
     raw_alias, converted_alias = load_env_config(
         {
             "FINDFMT_IGNORE_TYPE": "gitignore",
@@ -120,7 +119,6 @@ def test_env_config_parses_ignore_types_and_files() -> None:
     assert raw_alias["ignore_type"] == ["gitignore"]
     assert converted_alias["ignore_types"] == ["gitignore"]
     assert converted_alias["ignore_files"] == [Path("one.ignore"), Path("two.ignore")]
-
     merged = merge_raw_config(
         {"ignore_file": "old.ignore", "ignore_type": "gitignore"},
         {"ignore_files": ["new.ignore"], "ignore_types": ["gitignore"]},
@@ -132,7 +130,9 @@ def test_format_toml_value_quotes_path_lists() -> None:
     """_format_toml_value renders list[Path] elements as valid escaped TOML strings."""
     assert _format_toml_value([Path("a.ignore"), Path("b.ignore")]) == '["a.ignore", "b.ignore"]'
     escaped = _format_toml_value([Path(r"C:\tmp\b.ignore")])
-    assert tomllib.loads(f"ignore_files = {escaped}")["ignore_files"] == [r"C:\tmp\b.ignore"]
+    assert tomllib.loads(f"ignore_files = {escaped}")["ignore_files"] == [
+        r"C:\tmp\b.ignore",
+    ]
 
 
 def test_cli_ignore_file_repeatable_and_additive(tmp_path: Path) -> None:
@@ -145,7 +145,6 @@ def test_cli_ignore_file_repeatable_and_additive(tmp_path: Path) -> None:
     extra_b.write_text("*.bak\n", encoding="utf-8")
     git_extra = tmp_path / "extra_git.ignore"
     git_extra.write_text("*.log\n", encoding="utf-8")
-
     for name in ("keep.txt", "drop.tmp", "drop.bak", "drop.log", "kept.gitignored"):
         (tmp_path / name).write_text("data\n", encoding="utf-8")
 
@@ -193,7 +192,6 @@ def test_cli_ignore_type_builtin_custom_and_invalid(tmp_path: Path) -> None:
     (tmp_path / "keep.txt").write_text("ok\n", encoding="utf-8")
     (tmp_path / "hide.secret").write_text("shh\n", encoding="utf-8")
     (tmp_path / "stay.gitignored").write_text("stay\n", encoding="utf-8")
-
     custom = IgnoreSource(
         name="custom",
         filename=".customignore",
@@ -212,7 +210,6 @@ def test_cli_ignore_type_builtin_custom_and_invalid(tmp_path: Path) -> None:
         assert "keep.txt" in res_custom.stdout
         assert "stay.gitignored" in res_custom.stdout
         assert "hide.secret" not in res_custom.stdout
-
         # Comma-separated and repeatable presets work together
         res_combo = runner.invoke(
             app,
@@ -231,7 +228,6 @@ def test_cli_ignore_type_builtin_custom_and_invalid(tmp_path: Path) -> None:
         assert "keep.txt" in res_combo.stdout
         assert "stay.gitignored" not in res_combo.stdout
         assert "hide.secret" not in res_combo.stdout
-
         # Unknown preset fails with exit code 2
         res_bad = runner.invoke(
             app,
@@ -256,7 +252,6 @@ def test_cli_show_config_and_toml_config_end_to_end(tmp_path: Path) -> None:
         f'ignore_types = ["gitignore"]\nignore_files = ["{ignore_a.as_posix()}"]\n',
         encoding="utf-8",
     )
-
     res_cfg = runner.invoke(
         app,
         ["--config", str(cfg), "--show-config"],
@@ -265,7 +260,6 @@ def test_cli_show_config_and_toml_config_end_to_end(tmp_path: Path) -> None:
     assert res_cfg.exit_code == 0, res_cfg.stderr
     assert 'ignore_types = ["gitignore"]  # config' in res_cfg.stdout
     assert f'ignore_files = ["{ignore_a.as_posix()}"]  # config' in res_cfg.stdout
-
     res_cli = runner.invoke(
         app,
         [
@@ -295,7 +289,6 @@ def test_help_all_and_generate_config_include_ignore_options() -> None:
     help_text = get_help_all()
     assert "--ignore-type" in help_text
     assert "--ignore-file" in help_text
-
     ref_cfg = generate_reference_config()
     assert "ignore_types = []" in ref_cfg
     assert "ignore_files = []" in ref_cfg

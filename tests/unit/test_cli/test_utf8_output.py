@@ -12,13 +12,23 @@ TEXT = "╭─ 日本.txt → a.txt ─╮\n"
 
 
 def _stream(encoding: str = "cp1252") -> io.TextIOWrapper:
-    return io.TextIOWrapper(io.BytesIO(), encoding=encoding, errors="surrogateescape", newline="")
+    return io.TextIOWrapper(
+        io.BytesIO(),
+        encoding=encoding,
+        errors="surrogateescape",
+        newline="",
+    )
 
 
 def test_windows_code_page_streams_switch_to_utf8() -> None:
     """A cp1252 stream on Windows is reconfigured to UTF-8 and keeps its error handler."""
     raw = io.BytesIO()
-    stream = io.TextIOWrapper(raw, encoding="cp1252", errors="surrogateescape", newline="")
+    stream = io.TextIOWrapper(
+        raw,
+        encoding="cp1252",
+        errors="surrogateescape",
+        newline="",
+    )
     with pytest.raises(UnicodeEncodeError):
         stream.write(TEXT)
 
@@ -71,7 +81,9 @@ def test_unknown_encodings_switch_to_utf8() -> None:
     assert calls == [{"encoding": "utf-8", "errors": "strict"}]
 
 
-def test_default_streams_are_the_standard_streams(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_streams_are_the_standard_streams(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Without arguments, sys.stdout and sys.stderr are checked."""
     out, err = _stream(), _stream()
     monkeypatch.setattr("sys.stdout", out)

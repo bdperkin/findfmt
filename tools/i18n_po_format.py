@@ -29,8 +29,6 @@ __all__ = [
     "is_untranslated_block",
     "update_block_msgstrs",
 ]
-
-
 _ASCII_SPACE = 0x20
 _ASCII_DEL = 0x7F
 _C1_END = 0x9F
@@ -80,7 +78,12 @@ def apply_header_attribution(block: str, backend: str, model: str) -> str:
     return "\n".join(lines)
 
 
-def update_block_msgstrs(block: str, msgstrs: tuple[str, ...], *, is_plural: bool) -> str:
+def update_block_msgstrs(
+    block: str,
+    msgstrs: tuple[str, ...],
+    *,
+    is_plural: bool,
+) -> str:
     """Replace the `msgstr` section of a PO entry block while preserving comments and `msgid`."""
     lines = block.splitlines()
     idx0 = next(

@@ -26,22 +26,24 @@ def test_parity_non_executable_shebang_scripts_with_tag_shebang_and_prune(
     empty_match_dir = tmp_path / "plain_only"
     scripts_dir.mkdir()
     empty_match_dir.mkdir()
-
     non_exec_script = scripts_dir / "myscript"
-    non_exec_script.write_text("#!/usr/bin/env python3\nprint('ok')\n", encoding="utf-8")
+    non_exec_script.write_text(
+        "#!/usr/bin/env python3\nprint('ok')\n",
+        encoding="utf-8",
+    )
     exec_script = scripts_dir / "execscript"
     exec_script.write_text("#!/usr/bin/env python3\nprint('ok')\n", encoding="utf-8")
-    (empty_match_dir / "notes").write_text("plain text without shebang\n", encoding="utf-8")
-
+    (empty_match_dir / "notes").write_text(
+        "plain text without shebang\n",
+        encoding="utf-8",
+    )
     if os.name == "posix":
         non_exec_script.chmod(0o644)
         exec_script.chmod(0o755)
-
     # classify_file must agree with find_files(include_tags={"python"})
     classified = core.classify_file(non_exec_script, root_path=tmp_path)
     assert "python" in classified.tags
     assert "python3" in classified.tags
-
     tag_only_items = assert_traversal_parity(
         TraversalConfig(root_paths=(tmp_path,), include_tags=frozenset({"python"})),
         monkeypatch,
@@ -50,7 +52,6 @@ def test_parity_non_executable_shebang_scripts_with_tag_shebang_and_prune(
         "scripts/execscript",
         "scripts/myscript",
     }
-
     tag_and_shebang_items = assert_traversal_parity(
         TraversalConfig(
             root_paths=(tmp_path,),
@@ -63,7 +64,6 @@ def test_parity_non_executable_shebang_scripts_with_tag_shebang_and_prune(
         "scripts/execscript",
         "scripts/myscript",
     }
-
     non_exec_all_tags = assert_traversal_parity(
         TraversalConfig(
             root_paths=(tmp_path,),
@@ -73,7 +73,9 @@ def test_parity_non_executable_shebang_scripts_with_tag_shebang_and_prune(
         monkeypatch,
     )
     if os.name == "posix":
-        assert {item.relative_path.as_posix() for item in non_exec_all_tags} == {"scripts/myscript"}
+        assert {item.relative_path.as_posix() for item in non_exec_all_tags} == {
+            "scripts/myscript",
+        }
 
     pruned_dirs = assert_traversal_parity(
         TraversalConfig(

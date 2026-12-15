@@ -55,7 +55,6 @@ def test_csv_table_formatter_rendering(sample_files: list[FileInfo]) -> None:
     """Verify CsvTableFormatter outputs aligned table with CSV schema columns."""
     formatter = CsvTableFormatter(absolute=False, table_style="rounded")
     output = formatter.format(sample_files)
-
     assert "findfmt CSV Table" in output
     for col_name in TABLE_FIELD_NAMES:
         assert col_name in output
@@ -72,7 +71,6 @@ def test_csv_table_formatter_stream(sample_files: list[FileInfo]) -> None:
     buf = io.StringIO()
     formatter.stream(sample_files, buf)
     assert buf.getvalue() == formatter.format(sample_files)
-
     formatter_default = CsvTableFormatter(absolute=False)
     buf_default = io.StringIO()
     formatter_default.stream(sample_files, buf_default)
@@ -97,7 +95,10 @@ def test_csv_table_formatter_absolute(sample_files: list[FileInfo]) -> None:
 
 def test_csv_table_formatter_invalid_style() -> None:
     """Verify CsvTableFormatter raises UnsupportedBoxStyleError for unknown style."""
-    with pytest.raises(UnsupportedBoxStyleError, match="Unsupported table style: 'unknown'"):
+    with pytest.raises(
+        UnsupportedBoxStyleError,
+        match="Unsupported table style: 'unknown'",
+    ):
         CsvTableFormatter(table_style="unknown")
 
 
@@ -106,7 +107,6 @@ def test_csv_table_formatter_color_options(sample_files: list[FileInfo]) -> None
     fmt_no_color = CsvTableFormatter(force_color=False)
     out_no_color = fmt_no_color.format(sample_files)
     assert "\x1b[" not in out_no_color
-
     fmt_color = CsvTableFormatter(force_color=True)
     out_color = fmt_color.format(sample_files)
     assert "findfmt CSV Table" in out_color
@@ -124,7 +124,6 @@ def test_get_formatter_csv_table_options() -> None:
     assert fmt.table_style == "minimal"
     assert fmt.absolute is True
     assert fmt.force_color is False
-
     ndjson_fmt = get_formatter(OutputFormat.NDJSON, absolute=True)
     assert isinstance(ndjson_fmt, JsonlFormatter)
     assert ndjson_fmt.absolute is True
@@ -133,11 +132,9 @@ def test_get_formatter_csv_table_options() -> None:
 def test_cli_csv_table_and_ndjson(sample_repo: Path) -> None:
     """Verify CLI accepts --format csv-table and --format ndjson."""
     runner = CliRunner()
-
     res_csv_table = runner.invoke(app, ["--format", "csv-table", str(sample_repo)])
     assert res_csv_table.exit_code == 0
     assert "findfmt CSV Table" in res_csv_table.stdout
-
     res_ndjson = runner.invoke(app, ["-f", "ndjson", str(sample_repo)])
     assert res_ndjson.exit_code == 0
     assert '"relative_path"' in res_ndjson.stdout
@@ -158,13 +155,10 @@ def test_csv_safe_prefixes_formula_triggers(trigger: str, fmt_name: str) -> None
         is_symlink=False,
         size_bytes=42,
     )
-
     fmt_unsafe = get_formatter(fmt_name, csv_safe=False)
     out_unsafe = fmt_unsafe.format([file_info])
-
     fmt_safe = get_formatter(fmt_name, csv_safe=True)
     out_safe = fmt_safe.format([file_info])
-
     if fmt_name == "csv":
         rows_unsafe = list(csv.reader(io.StringIO(out_unsafe)))
         rows_safe = list(csv.reader(io.StringIO(out_safe)))
@@ -215,16 +209,12 @@ def test_csv_safe_round_trip_with_csv_reader() -> None:
             for char in triggers
         ),
     ]
-
     fmt_unsafe = get_formatter("csv", csv_safe=False)
     fmt_safe = get_formatter("csv", csv_safe=True)
-
     rows_unsafe = list(csv.reader(io.StringIO(fmt_unsafe.format(files))))
     rows_safe = list(csv.reader(io.StringIO(fmt_safe.format(files))))
-
     assert len(rows_unsafe) == len(rows_safe) == len(files) + 1
     assert rows_unsafe[0] == rows_safe[0]
-
     for r_unsafe, r_safe in zip(rows_unsafe[1:], rows_safe[1:], strict=True):
         assert len(r_unsafe) == len(r_safe)
         for u_cell, s_cell in zip(r_unsafe, r_safe, strict=True):
@@ -239,7 +229,6 @@ def test_sanitize_csv_cell_behavior() -> None:
     assert sanitize_csv_cell("") == ""
     assert sanitize_csv_cell("clean_file.txt") == "clean_file.txt"
     assert sanitize_csv_cell("12345") == "12345"
-
     for char in FORMULA_TRIGGER_CHARS:
         cell_val = f"{char}dangerous"
         assert sanitize_csv_cell(cell_val) == f"'{cell_val}"
@@ -261,7 +250,6 @@ def test_csv_table_formatter_csv_safe() -> None:
     out_unsafe = fmt_unsafe.format([dangerous_file])
     assert "'=calc.bat" not in out_unsafe
     assert "=calc.bat" in out_unsafe
-
     fmt_safe = CsvTableFormatter(csv_safe=True)
     out_safe = fmt_safe.format([dangerous_file])
     assert "'=calc.bat" in out_safe
@@ -272,12 +260,10 @@ def test_cli_csv_safe_flag(tmp_path: Path) -> None:
     runner = CliRunner()
     bad_file = tmp_path / "=evil.csv"
     bad_file.write_text("dummy", encoding="utf-8")
-
     res_unsafe = runner.invoke(app, ["--format", "csv", "--no-csv-safe", str(tmp_path)])
     assert res_unsafe.exit_code == 0
     assert "=evil.csv" in res_unsafe.stdout
     assert "'=evil.csv" not in res_unsafe.stdout
-
     res_safe = runner.invoke(app, ["--format", "csv", "--csv-safe", str(tmp_path)])
     assert res_safe.exit_code == 0
     assert "'=evil.csv" in res_safe.stdout

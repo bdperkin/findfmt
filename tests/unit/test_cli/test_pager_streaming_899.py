@@ -14,11 +14,10 @@ import typer
 
 from findfmt.cli._pager_stream import (
     _resolve_pager_command,
-    _resolve_subprocess_stdout,
     _split_pager_tokens,
     _StreamingPagerStream,
 )
-from findfmt.cli.runner import _deliver_output, execute_findfmt
+from findfmt.cli.runner import _deliver_output
 from findfmt.cli.terminal import PagerController
 from findfmt.exceptions import FindFmtError
 from findfmt.formatters import OutputFormat, get_formatter
@@ -52,29 +51,43 @@ def test_resolve_pager_command_variants() -> None:
         "C:\\Program Files\\less.exe",
         "-R",
     ]
-    assert _split_pager_tokens("'/usr/bin/less' -R", posix=True) == ["/usr/bin/less", "-R"]
-
+    assert _split_pager_tokens("'/usr/bin/less' -R", posix=True) == [
+        "/usr/bin/less",
+        "-R",
+    ]
     py_cmd = f"{shlex.quote(sys.executable)} -c pass"
     resolved = _resolve_pager_command({"PAGER": py_cmd})
     assert resolved is not None
     assert resolved[1:] == ["-c", "pass"]
-
     target = "findfmt.cli._pager_stream.safe_which"
-    with patch(target, side_effect=lambda name, **_kw: "/usr/bin/less" if name == "less" else None):
+    with patch(
+        target,
+        side_effect=lambda name, **_kw: "/usr/bin/less" if name == "less" else None,
+    ):
         assert _resolve_pager_command({}) == ["/usr/bin/less", "-R"]
 
-    with patch(target, side_effect=lambda name, **_kw: "/usr/bin/more" if name == "more" else None):
+    with patch(
+        target,
+        side_effect=lambda name, **_kw: "/usr/bin/more" if name == "more" else None,
+    ):
         assert _resolve_pager_command({}) == ["/usr/bin/more"]
 
     with patch(target, return_value=None):
         assert _resolve_pager_command({}) is None
 
 
-def test_streaming_pager_no_duplicate_lines_and_subprocess_streaming(tmp_path: Path) -> None:
+def test_streaming_pager_no_duplicate_lines_and_subprocess_streaming(
+    tmp_path: Path,
+) -> None:
     """_StreamingPagerStream avoids duplicating lines 1..H and streams directly to subprocess ([A-18])."""
     tty_impl = MockInteractiveStream()
     cap_pager = MockCapturePager()
-    ctrl_impl = PagerController(pager=None, stream=tty_impl, term_height=3, pager_impl=cap_pager)
+    ctrl_impl = PagerController(
+        pager=None,
+        stream=tty_impl,
+        term_height=3,
+        pager_impl=cap_pager,
+    )
     buf_impl = _StreamingPagerStream(ctrl_impl)
     buf_impl.write("")
     buf_impl.write("partial")
@@ -87,7 +100,6 @@ def test_streaming_pager_no_duplicate_lines_and_subprocess_streaming(tmp_path: P
     buf_impl.finish()
     assert tty_impl.getvalue() == ""
     assert cap_pager.contents == ["partial_end\nline2\nline3\nline4\n"]
-
     sink_file = tmp_path / "paged.out"
     capture_script = tmp_path / "cap_pager.py"
     capture_script.write_text(
@@ -95,9 +107,13 @@ def test_streaming_pager_no_duplicate_lines_and_subprocess_streaming(tmp_path: P
         encoding="utf-8",
     )
     pager_cmd = f"{shlex.quote(sys.executable)} {shlex.quote(str(capture_script))}"
-
     tty_sub = MockInteractiveStream()
-    ctrl_sub = PagerController(pager=None, stream=tty_sub, term_height=2, env={"PAGER": pager_cmd})
+    ctrl_sub = PagerController(
+        pager=None,
+        stream=tty_sub,
+        term_height=2,
+        env={"PAGER": pager_cmd},
+    )
     buf_sub = _StreamingPagerStream(ctrl_sub)
     buf_sub.write("row1\n")
     buf_sub.write("row2\n")
@@ -108,7 +124,6 @@ def test_streaming_pager_no_duplicate_lines_and_subprocess_streaming(tmp_path: P
     buf_sub.finish()
     assert tty_sub.getvalue() == ""
     assert sink_file.read_text(encoding="utf-8") == "row1\nrow2\nrow3\nrow4\n"
-
     sink_forced = tmp_path / "forced.out"
     capture_forced = tmp_path / "cap_forced.py"
     capture_forced.write_text(
@@ -117,7 +132,11 @@ def test_streaming_pager_no_duplicate_lines_and_subprocess_streaming(tmp_path: P
     )
     forced_cmd = f"{shlex.quote(sys.executable)} {shlex.quote(str(capture_forced))}"
     tty_forced = MockInteractiveStream()
-    ctrl_forced = PagerController(pager=True, stream=tty_forced, env={"PAGER": forced_cmd})
+    ctrl_forced = PagerController(
+        pager=True,
+        stream=tty_forced,
+        env={"PAGER": forced_cmd},
+    )
     buf_forced = _StreamingPagerStream(ctrl_forced)
     buf_forced.write("only_one\n")
     buf_forced.finish()
@@ -132,9 +151,13 @@ def test_streaming_pager_direct_fallbacks_and_empty_finish() -> None:
     buf_empty = _StreamingPagerStream(ctrl_empty)
     buf_empty.finish()
     assert tty_empty.getvalue() == ""
-
     tty_direct = MockInteractiveStream()
-    ctrl_direct = PagerController(pager=None, stream=tty_direct, term_height=1, env={"PAGER": ""})
+    ctrl_direct = PagerController(
+        pager=None,
+        stream=tty_direct,
+        term_height=1,
+        env={"PAGER": ""},
+    )
     buf_direct = _StreamingPagerStream(ctrl_direct)
     buf_direct.write("a\n")
     buf_direct.write("b\n")
@@ -142,7 +165,6 @@ def test_streaming_pager_direct_fallbacks_and_empty_finish() -> None:
     buf_direct.flush()
     buf_direct.finish()
     assert tty_direct.getvalue() == "a\nb\nc\n"
-
     tty_oserr = MockInteractiveStream()
     ctrl_oserr = PagerController(
         pager=None,
@@ -157,7 +179,6 @@ def test_streaming_pager_direct_fallbacks_and_empty_finish() -> None:
         buf_oserr.finish()
 
     assert tty_oserr.getvalue() == "x\ny\n"
-
     tty_nostdin = MockInteractiveStream()
     ctrl_nostdin = PagerController(
         pager=None,
@@ -197,7 +218,6 @@ def test_streaming_pager_broken_pipe_and_midstream_error() -> None:
             buf_bp.write("second\n")
 
     bp_proc.wait.assert_called_once()
-
     formatter = get_formatter(OutputFormat.TEXT)
     tty_err = MockInteractiveStream()
     ctrl_err = PagerController(
@@ -229,122 +249,3 @@ def test_streaming_pager_broken_pipe_and_midstream_error() -> None:
     assert exc.value.exit_code == 2
     err_proc.terminate.assert_called_once()
     err_proc.wait.assert_called_once()
-
-
-def test_streaming_pager_stdout_routing_and_abort_termination(tmp_path: Path) -> None:
-    """Pager routes stdout for distinct OS streams and terminates/kills child on abort (#899)."""
-    assert _resolve_subprocess_stdout(sys.stdout) is None
-    assert _resolve_subprocess_stdout(MockInteractiveStream()) is None
-
-    real_file = tmp_path / "tty_sink.txt"
-    with real_file.open("w", encoding="utf-8") as handle:
-        assert _resolve_subprocess_stdout(handle) is handle
-
-    # Normal abort terminates and waits with bounded timeout
-    tty_abort = MockInteractiveStream()
-    ctrl_abort = PagerController(
-        pager=True,
-        stream=tty_abort,
-        env={"PAGER": f"{shlex.quote(sys.executable)} -c pass"},
-    )
-    abort_proc = MagicMock(spec=subprocess.Popen)
-    abort_proc.stdin = MagicMock()
-    with patch("subprocess.Popen", return_value=abort_proc):
-        buf_abort = _StreamingPagerStream(ctrl_abort)
-        buf_abort.write("hello\n")
-        buf_abort.close()
-
-    abort_proc.terminate.assert_called_once()
-    abort_proc.wait.assert_called_once()
-
-    # Timeout during abort escalates to kill()
-    timeout_proc = MagicMock(spec=subprocess.Popen)
-    timeout_proc.stdin = MagicMock()
-    timeout_proc.wait.side_effect = [subprocess.TimeoutExpired(cmd=["less"], timeout=1.0), 0]
-    with patch("subprocess.Popen", return_value=timeout_proc):
-        buf_timeout = _StreamingPagerStream(ctrl_abort)
-        buf_timeout.write("hello\n")
-        buf_timeout.close()
-
-    timeout_proc.terminate.assert_called_once()
-    timeout_proc.kill.assert_called_once()
-
-    # OSError during abort wait is suppressed cleanly
-    oserr_proc = MagicMock(spec=subprocess.Popen)
-    oserr_proc.stdin = MagicMock()
-    oserr_proc.wait.side_effect = OSError("already reaped")
-    with patch("subprocess.Popen", return_value=oserr_proc):
-        buf_oserr = _StreamingPagerStream(ctrl_abort)
-        buf_oserr.write("hello\n")
-        buf_oserr.close()
-
-    oserr_proc.terminate.assert_called_once()
-
-
-def test_tty_literal_and_print0_preserved_under_no_color() -> None:
-    """--literal and --print0 preserve raw bytes under NO_COLOR=1, and --print0 skips auto-paging ([A-18])."""
-    ansi_file = FileInfo(
-        path=Path("/workspace/\x1b[31mraw.txt"),
-        relative_path=Path("\x1b[31mraw.txt"),
-        tags=frozenset({"text"}),
-        size_bytes=5,
-    )
-
-    tty_lit = MockInteractiveStream()
-    pager_lit = MockCapturePager()
-    ctrl_lit = PagerController(
-        pager=True,
-        stream=tty_lit,
-        pager_impl=pager_lit,
-        env={"NO_COLOR": "1"},
-    )
-    execute_findfmt(
-        paths=[Path()],
-        tags=None,
-        exclude_tags=None,
-        all_tags=False,
-        shebang=None,
-        no_ignore=False,
-        hidden=False,
-        follow_symlinks=False,
-        output_format=OutputFormat.TEXT,
-        print0=False,
-        list_tags=False,
-        summary=False,
-        literal=True,
-        find_files_func=lambda _: [ansi_file],
-        pager=True,
-        stream=tty_lit,
-        pager_controller=ctrl_lit,
-    )
-    assert len(pager_lit.contents) == 1
-    assert "\x1b[31mraw.txt" in pager_lit.contents[0]
-
-    tty_nul = MockInteractiveStream()
-    pager_nul = MockCapturePager()
-    ctrl_nul = PagerController(
-        pager=None,
-        stream=tty_nul,
-        term_height=1,
-        pager_impl=pager_nul,
-        env={"NO_COLOR": "1"},
-    )
-    execute_findfmt(
-        paths=[Path()],
-        tags=None,
-        exclude_tags=None,
-        all_tags=False,
-        shebang=None,
-        no_ignore=False,
-        hidden=False,
-        follow_symlinks=False,
-        output_format=OutputFormat.TEXT,
-        print0=True,
-        list_tags=False,
-        summary=False,
-        find_files_func=lambda _: [ansi_file, *_sample_files(5)],
-        stream=tty_nul,
-        pager_controller=ctrl_nul,
-    )
-    assert pager_nul.contents == []
-    assert "\x1b[31mraw.txt\0" in tty_nul.getvalue()

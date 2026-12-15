@@ -39,12 +39,9 @@ __all__ = [
     "classify_with_mimetype_detector",
     "is_puremagic_installed",
 ]
-
 RustFeatureStatusCode = Literal["active", "not_compiled", "disabled"]
-
 MIMETYPE_DETECTOR_HEADER_BYTES: int = 3072
 _SYNTHETIC_BUFFER_BYTES: int = 36870
-
 ACTIVE_RUST_FILE_FORMAT_BUFFER: ContextVar[Callable[[bytes], tuple[str, str] | None] | None] = ContextVar(
     "ACTIVE_RUST_FILE_FORMAT_BUFFER",
     default=None,
@@ -137,7 +134,10 @@ def classify_with_file_format(ctx: ClassifierContext) -> ClassificationOutcome:
             else ClassificationOutcome(matched=False, tags=frozenset(tags))
         )
 
-    return _build_file_format_outcome(tags, _match_file_format_context(ctx, path_hook, buf_hook))
+    return _build_file_format_outcome(
+        tags,
+        _match_file_format_context(ctx, path_hook, buf_hook),
+    )
 
 
 def classify_state_with_file_format(state: InspectionState) -> ClassificationOutcome:
@@ -213,7 +213,9 @@ def classify_with_mimetype_detector(ctx: ClassifierContext) -> ClassificationOut
     return _build_mimetype_detector_outcome(tags, matched_sig)
 
 
-def classify_state_with_mimetype_detector(state: InspectionState) -> ClassificationOutcome:
+def classify_state_with_mimetype_detector(
+    state: InspectionState,
+) -> ClassificationOutcome:
     """Classify mutable ``InspectionState`` via native ``mimetype-detector`` or ``puremagic`` (#812)."""
     tags = structural_file_tags(
         exists=state.exists,

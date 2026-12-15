@@ -13,10 +13,8 @@ def test_integration_traversal_boundaries_and_prune(tmp_path: Path) -> None:
     deep_dir = tmp_path / "a" / "b" / "c"
     deep_dir.mkdir(parents=True)
     (deep_dir / "leaf.txt").write_text("leaf", encoding="utf-8")
-
     empty_dir = tmp_path / "a" / "empty"
     empty_dir.mkdir()
-
     # Max depth = 1 with dirs-only
     proc = subprocess.run(
         [sys.executable, "-m", "findfmt", str(tmp_path), "-d", "-L", "1"],
@@ -27,7 +25,6 @@ def test_integration_traversal_boundaries_and_prune(tmp_path: Path) -> None:
     stdout = proc.stdout.replace("\\", "/")
     assert "a" in stdout
     assert "a/b" not in stdout
-
     # Prune empty directory when filtering by .txt
     proc_prune = subprocess.run(
         [sys.executable, "-m", "findfmt", str(tmp_path), "--prune", "-P", "*.txt"],
@@ -48,7 +45,6 @@ def test_integration_patterns_and_case_insensitivity(tmp_path: Path) -> None:
     (src_dir / "util.py").write_text("x = 1", encoding="utf-8")
     (src_dir / "notes.md").write_text("# doc", encoding="utf-8")
     (src_dir / "test.tmp").write_text("temp", encoding="utf-8")
-
     proc = subprocess.run(
         [
             sys.executable,
@@ -77,7 +73,6 @@ def test_integration_output_redirection_and_sorting(tmp_path: Path) -> None:
     (tmp_path / "a.py").write_text("a", encoding="utf-8")
     (tmp_path / "b_large.py").write_text("bbbbbbbbbb", encoding="utf-8")
     out_file = tmp_path / "results.json"
-
     proc = subprocess.run(
         [
             sys.executable,
@@ -99,7 +94,6 @@ def test_integration_output_redirection_and_sorting(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0
     assert out_file.exists()
-
     data = json.loads(out_file.read_text(encoding="utf-8"))
     assert len(data) == 2
     # Largest file first under size sorting
@@ -111,7 +105,6 @@ def test_integration_hidden_all_flag(tmp_path: Path) -> None:
     """Verify -a / --all and --no-all CLI flag handling via subprocess."""
     (tmp_path / ".secret.json").write_text("{}", encoding="utf-8")
     (tmp_path / "public.json").write_text("{}", encoding="utf-8")
-
     # Default ignores hidden
     proc_def = subprocess.run(
         [sys.executable, "-m", "findfmt", str(tmp_path)],
@@ -122,7 +115,6 @@ def test_integration_hidden_all_flag(tmp_path: Path) -> None:
     stdout_def = proc_def.stdout.replace("\\", "/")
     assert ".secret.json" not in stdout_def
     assert "public.json" in stdout_def
-
     # -a includes hidden
     proc_a = subprocess.run(
         [sys.executable, "-m", "findfmt", str(tmp_path), "-a"],
@@ -131,7 +123,6 @@ def test_integration_hidden_all_flag(tmp_path: Path) -> None:
         check=True,
     )
     assert ".secret.json" in proc_a.stdout.replace("\\", "/")
-
     # --all includes hidden
     proc_all = subprocess.run(
         [sys.executable, "-m", "findfmt", str(tmp_path), "--all"],
@@ -149,7 +140,6 @@ def test_integration_from_file_and_offline(tmp_path: Path) -> None:
         "src/app.py\nsrc/config.json\nsrc/link.py -> target.py\n",
         encoding="utf-8",
     )
-
     proc = subprocess.run(
         [
             sys.executable,

@@ -7,6 +7,5 @@ import sys
 from findfmt.cli.entrypoints import main
 
 __all__: list[str] = []
-
 if __name__ == "__main__":
     sys.exit(main())

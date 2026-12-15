@@ -21,7 +21,9 @@ except ImportError:
         PluralRuleSpec,
         TemperatureEvaluation,
     )
-    from i18n_validation import mask_placeholders  # type: ignore[no-redef] - local import fallback
+
+    # type: ignore[no-redef] - local import fallback
+    from i18n_validation import mask_placeholders
 
 __all__ = [
     "CLI_GLOSSARY",
@@ -38,7 +40,6 @@ __all__ = [
     "parse_plural_forms_header",
     "validate_cli_flags_preserved",
 ]
-
 _PLURAL_HEADER_RE = re.compile(
     r"Plural-Forms:\s*nplurals\s*=\s*(\d+)\s*;\s*plural\s*=\s*([^;\\n]+)",
     re.IGNORECASE,

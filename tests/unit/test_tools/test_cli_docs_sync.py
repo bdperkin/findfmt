@@ -126,7 +126,6 @@ def test_sync_cli_docs_detects_drift(
         (repo / subdir).symlink_to(ROOT / subdir, target_is_directory=True)
 
     assert sync_cli_docs.check_docs_sync(repo) == []
-
     # Inject drift into ACCESSIBILITY.md, AGENTS.md, SECURITY.md, and configuration.md.
     (repo / "ACCESSIBILITY.md").write_text(
         (repo / "ACCESSIBILITY.md").read_text(encoding="utf-8")
@@ -148,7 +147,6 @@ def test_sync_cli_docs_detects_drift(
         .replace("| `locale`", "| `bogus_key`"),
         encoding="utf-8",
     )
-
     assert sync_cli_docs.main(["--repo", str(repo)]) == 1
     err = capsys.readouterr().err
     assert "--nonexistent-flag" in err

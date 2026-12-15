@@ -55,7 +55,11 @@ def create_structured_formatter(
         indent_int = indent_val if isinstance(indent_val, int) else 2
         return cast(
             "Formatter",
-            structured.YamlFormatter(absolute=absolute, indent=indent_int, no_indent=no_indent),
+            structured.YamlFormatter(
+                absolute=absolute,
+                indent=indent_int,
+                no_indent=no_indent,
+            ),
         )
 
     if fmt_str == OutputFormat.IPYNB.value:
@@ -116,7 +120,6 @@ def create_delimited_formatter(
     r"""Instantiate delimited formatter if matched."""
     lineterminator = "\0" if record_delimiter == "\0" else "\n"
     csv_safe = bool(kwargs.get("csv_safe", False))
-
     if fmt_str == OutputFormat.CSV.value:
         csv_mod = importlib.import_module("csv")
         delimited = importlib.import_module("findfmt.formatters.delimited")
@@ -189,7 +192,10 @@ def create_markup_formatter(
         markup = importlib.import_module("findfmt.formatters.markup")
         style = kwargs.get("table_style", "grid")
         style_str = str(style) if isinstance(style, str) else "grid"
-        return cast("Formatter", markup.RstFormatter(absolute=absolute, table_style=style_str))
+        return cast(
+            "Formatter",
+            markup.RstFormatter(absolute=absolute, table_style=style_str),
+        )
 
     return None
 

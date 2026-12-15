@@ -7,15 +7,8 @@ from pathlib import Path
 import pytest
 
 import findfmt
-from findfmt import (
-    ClassificationOutcome,
-    clear_classifiers,
-    core,
-    register_classifier,
-)
-from findfmt import (
-    classifier as py_classifier,
-)
+from findfmt import ClassificationOutcome, clear_classifiers, core, register_classifier
+from findfmt import classifier as py_classifier
 from findfmt.classifiers import (
     classify_with_file_format,
     classify_with_mimetype_detector,
@@ -25,7 +18,10 @@ from findfmt.classifiers.magic_rust_backends import (
     ACTIVE_RUST_FILE_FORMAT_PATH,
     ACTIVE_RUST_MIMETYPE_DETECTOR,
 )
-from tests.unit.test_classifiers.test_magic_rust_backends import SVG_BYTES, _synthetic_ctx
+from tests.unit.test_classifiers.test_magic_rust_backends import (
+    SVG_BYTES,
+    _synthetic_ctx,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -42,7 +38,6 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
     svg_file.write_bytes(SVG_BYTES)
     txt_file = tmp_path / "note.custom"
     txt_file.write_bytes(b"plain note\n")
-
     register_classifier(
         "tail_custom",
         lambda _ctx: ClassificationOutcome(
@@ -51,22 +46,24 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
             mime_type="text/x-custom",
         ),
     )
-
     if core.get_file_format_status() == "active" and core.get_mimetype_detector_status() == "active":
         for stage in ("file_format", "mimetype_detector"):
-            hit_svg = findfmt.classify_file(svg_file, classifiers=(stage, "tail_custom"))
+            hit_svg = findfmt.classify_file(
+                svg_file,
+                classifiers=(stage, "tail_custom"),
+            )
             assert hit_svg.mime_type == "image/svg+xml"
             assert "svg" in hit_svg.tags
-
-            hit_txt = findfmt.classify_file(txt_file, classifiers=(stage, "tail_custom"))
+            hit_txt = findfmt.classify_file(
+                txt_file,
+                classifiers=(stage, "tail_custom"),
+            )
             assert hit_txt.mime_type == "text/x-custom"
             assert "custom_hit" in hit_txt.tags
-
     # Direct synthetic context coverage (absent entry, `stat_result=None` buffer hook, compound ext)
     absent_ctx = _synthetic_ctx(tmp_path / "absent.bin", exists=False)
     assert classify_with_file_format(absent_ctx).matched is False
     assert classify_with_mimetype_detector(absent_ctx).matched is False
-
     empty_file = tmp_path / "empty.dat"
     empty_file.write_bytes(b"")
     synth_ctx = _synthetic_ctx(tmp_path / "virtual_only.bin", payload=b"ARCHIVE")
@@ -87,25 +84,33 @@ def test_mixed_chains_synthetic_contexts_and_panic_recovery(tmp_path: Path) -> N
         assert {"text", "tar.gz", "gz", "mime:text/x-archive"} <= ff_out.tags
         assert (
             classify_with_file_format(
-                _synthetic_ctx(svg_file, payload=b"ARCHIVE", stat_result=svg_file.stat()),
+                _synthetic_ctx(
+                    svg_file,
+                    payload=b"ARCHIVE",
+                    stat_result=svg_file.stat(),
+                ),
             ).matched
             is True
         )
         assert classify_with_file_format(empty_synth_ctx).matched is False
-
         md_out = classify_with_mimetype_detector(synth_ctx)
         assert md_out.matched is True
         assert {"binary", "tar.gz", "gz", "mime:application/gzip"} <= md_out.tags
-        md_svg = classify_with_mimetype_detector(_synthetic_ctx(tmp_path / "v.bin", payload=b"SVG"))
+        md_svg = classify_with_mimetype_detector(
+            _synthetic_ctx(tmp_path / "v.bin", payload=b"SVG"),
+        )
         assert {"text", "svg", "mime:text/plain"} <= md_svg.tags
         assert (
-            classify_with_mimetype_detector(_synthetic_ctx(tmp_path / "m.bin", payload=b"MISS")).matched
+            classify_with_mimetype_detector(
+                _synthetic_ctx(tmp_path / "m.bin", payload=b"MISS"),
+            ).matched
             is False
         )
         assert classify_with_mimetype_detector(empty_synth_ctx).matched is False
-        assert py_classifier.classify_file(svg_file, classifiers="mimetype_detector").mime_type == (
-            "image/svg+xml"
-        )
+        assert py_classifier.classify_file(
+            svg_file,
+            classifiers="mimetype_detector",
+        ).mime_type == ("image/svg+xml")
         assert py_classifier.classify_file(
             empty_file,
             classifiers=("mimetype_detector", "tail_custom"),

@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
 __all__ = ["parse_tab_outline"]
-
 _TREE_BRANCH_RE = re.compile(r"^([│|\s]*(?:[├└+\\|`](?:──|--)|[├└+\\][─-])\s*)")
 
 
@@ -24,7 +23,6 @@ def _clean_outline_line(raw: str) -> tuple[int, str, bool, str | None, bool] | N
 
     leading_ws = raw[: len(raw) - len(raw.lstrip())]
     indent_col = len(leading_ws.expandtabs(4))
-
     content = raw.lstrip()
     branch_match = _TREE_BRANCH_RE.match(content)
     if branch_match:
@@ -49,7 +47,6 @@ def _emit_outline_entry(
     """Update hierarchy stack and construct one ParsedEntry using 1-item lookahead."""
     col, name, is_symlink, target, has_slash = item
     is_dir = has_slash or (next_col is not None and next_col > col)
-
     while stack and stack[-1][0] >= col:
         stack.pop()
 

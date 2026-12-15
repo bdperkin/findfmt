@@ -16,10 +16,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 __all__: list[str] = []
-
 MAX_CONFIG_BYTES = 1_048_576
 _WORLD_WRITABLE_BIT = 0o002
-
 RESTRICTED_PROJECT_CONFIG_KEYS: frozenset[str] = frozenset(
     {
         "allow_outside_root",
@@ -32,7 +30,6 @@ RESTRICTED_PROJECT_CONFIG_KEYS: frozenset[str] = frozenset(
         "hyperlink_authority",
     },
 )
-
 NO_DOWNGRADE_PROJECT_CONFIG_KEYS: frozenset[str] = frozenset(
     {
         "csv_safe",
@@ -127,7 +124,6 @@ def safe_project_search_dirs(
     home_dir = _resolve_home_dir()
     expected_dev: int | None = None
     candidates: list[Path] = []
-
     for directory in (start_dir, *start_dir.parents):
         trusted, expected_dev = _is_trusted_dir(
             directory,

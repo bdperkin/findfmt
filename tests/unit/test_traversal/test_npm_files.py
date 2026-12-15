@@ -46,10 +46,8 @@ def test_compile_package_json_files_mandatory_main_negation_and_descendants() ->
         main="./entry/sub/start.js",
         bin_field={"cli": "./bin/sub/run.js", "bad": 99},
     )
-
     assert matcher.check_path("", is_dir=True) is None
     assert matcher.check_path("/", is_dir=True) is None
-
     for mandatory in (
         "package.json",
         "README",
@@ -60,11 +58,9 @@ def test_compile_package_json_files_mandatory_main_negation_and_descendants() ->
         "Licence.MIT",
     ):
         assert matcher.check_path(mandatory, is_dir=False) is False
-
     # Nested README is not auto-included; directory named README is not auto-included
     assert matcher.check_path("other/README.md", is_dir=False) is True
     assert matcher.check_path("README", is_dir=True) is True
-
     # Main and bin entries plus their ancestor directories are always included
     assert matcher.check_path("entry", is_dir=True) is False
     assert matcher.check_path("entry/sub", is_dir=True) is False
@@ -74,7 +70,6 @@ def test_compile_package_json_files_mandatory_main_negation_and_descendants() ->
     assert matcher.check_path("bin/sub", is_dir=True) is False
     assert matcher.check_path("bin/sub/run.js", is_dir=False) is False
     assert matcher.check_path("bin/sub/other.js", is_dir=False) is True
-
     # Allowlist, brace expansion, negations, and descendant-aware directory pruning
     assert matcher.check_path("dist", is_dir=True) is False
     assert matcher.check_path("dist/bundle.js", is_dir=False) is False
@@ -99,19 +94,20 @@ def test_compile_package_json_files_mandatory_main_negation_and_descendants() ->
 
 def test_compile_package_json_files_empty_root_dot_and_invalid_main() -> None:
     """Empty files keeps only mandatory files; '.' includes all; string bin works."""
-    empty_matcher = compile_package_json_files([], main="../escape.js", bin_field="./cli/app.js")
+    empty_matcher = compile_package_json_files(
+        [],
+        main="../escape.js",
+        bin_field="./cli/app.js",
+    )
     assert empty_matcher.always_paths == frozenset({"cli/app.js"})
     assert empty_matcher.check_path("package.json", is_dir=False) is False
     assert empty_matcher.check_path("cli/app.js", is_dir=False) is False
     assert empty_matcher.check_path("index.js", is_dir=False) is True
-
     root_dot = compile_package_json_files([".", "!secret.txt"])
     assert root_dot.check_path("any/nested/file.js", is_dir=False) is False
     assert root_dot.check_path("secret.txt", is_dir=False) is True
-
     dotdot_matcher = compile_package_json_files(["dist/"], main="..")
     assert dotdot_matcher.always_paths == frozenset()
-
     non_str_main = compile_package_json_files(["dist/"], main=123, bin_field=456)
     assert non_str_main.always_paths == frozenset()
 
@@ -119,28 +115,24 @@ def test_compile_package_json_files_empty_root_dot_and_invalid_main() -> None:
 def test_load_package_json_files_spec_edge_cases(tmp_path: Path) -> None:
     """Missing, directory, non-UTF-8, malformed, non-dict, or missing-files package.json returns None."""
     assert load_package_json_files_spec(tmp_path) is None
-
     pkg_path = tmp_path / "package.json"
     pkg_path.mkdir()
     assert load_package_json_files_spec(tmp_path) is None
     pkg_path.rmdir()
-
     pkg_path.write_bytes(b"\xff\xfe")
     assert load_package_json_files_spec(tmp_path) is None
-
     pkg_path.write_text("{bad json", encoding="utf-8")
     assert load_package_json_files_spec(tmp_path) is None
-
     pkg_path.write_text("[]", encoding="utf-8")
     assert load_package_json_files_spec(tmp_path) is None
-
     pkg_path.write_text('{"name": "no-files"}', encoding="utf-8")
     assert load_package_json_files_spec(tmp_path) is None
-
     pkg_path.write_text('{"files": "not-a-list"}', encoding="utf-8")
     assert load_package_json_files_spec(tmp_path) is None
-
-    pkg_path.write_text(json.dumps({"files": ["dist/"], "main": "index.js"}), encoding="utf-8")
+    pkg_path.write_text(
+        json.dumps({"files": ["dist/"], "main": "index.js"}),
+        encoding="utf-8",
+    )
     loaded = load_package_json_files_spec(tmp_path)
     assert loaded is not None
     assert loaded.check_path("dist/a.js", is_dir=False) is False
@@ -156,7 +148,6 @@ def test_npm_preset_root_files_precedence_nested_npmignore_and_child_package_jso
     (tmp_path / "src").mkdir()
     (tmp_path / "bin").mkdir()
     (tmp_path / "lib").mkdir()
-
     (tmp_path / "package.json").write_text(
         json.dumps(
             {
@@ -173,8 +164,10 @@ def test_npm_preset_root_files_precedence_nested_npmignore_and_child_package_jso
     # Nested .npmignore inside dist/ STILL excludes files inside dist/
     (tmp_path / "dist" / ".npmignore").write_text("*.map\n", encoding="utf-8")
     # Ordinary nested lib/package.json must NOT act as a second files allowlist
-    (tmp_path / "lib" / "package.json").write_text(json.dumps({"files": []}), encoding="utf-8")
-
+    (tmp_path / "lib" / "package.json").write_text(
+        json.dumps({"files": []}),
+        encoding="utf-8",
+    )
     for rel in (
         "README.md",
         "LICENSE",
@@ -190,7 +183,11 @@ def test_npm_preset_root_files_precedence_nested_npmignore_and_child_package_jso
 
     found = _rel_paths(
         tmp_path,
-        TraversalConfig(root_paths=(tmp_path,), respect_gitignore=False, ignore_types=("npm",)),
+        TraversalConfig(
+            root_paths=(tmp_path,),
+            respect_gitignore=False,
+            ignore_types=("npm",),
+        ),
     )
     assert found == {
         "package.json",

@@ -111,7 +111,6 @@ if TYPE_CHECKING:
 get_help_all = h.get_help_all
 help_all_callback = h.help_all_callback
 known_tags_callback = h.known_tags_callback
-
 __all__ = [
     "FindfmtCommand",
     "PagerController",
@@ -130,7 +129,6 @@ __all__ = [
     "show_config_callback",
     "version_callback",
 ]
-
 app = typer.Typer(
     name="findfmt",
     help=h.APP_HELP,

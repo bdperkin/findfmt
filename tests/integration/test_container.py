@@ -22,7 +22,6 @@ REAL_HOME = str(Path.home())
 ENGINE = shutil.which("docker") or shutil.which("podman")
 UV = shutil.which("uv")
 SOURCE_BUILD_VERSION = "1.4.3a0"
-
 pytestmark = [
     pytest.mark.slow,
     pytest.mark.skipif(
@@ -56,7 +55,13 @@ def _clean_env(*, real_home: bool = False) -> dict[str, str]:
 
 
 def _run(*args: str) -> str:
-    proc = subprocess.run(args, check=False, capture_output=True, text=True, env=_clean_env(real_home=True))
+    proc = subprocess.run(
+        args,
+        check=False,
+        capture_output=True,
+        text=True,
+        env=_clean_env(real_home=True),
+    )
     assert proc.returncode == 0, (
         f"Command {args!r} failed with exit code {proc.returncode}:\n"
         f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
@@ -80,12 +85,20 @@ def _populate_clean_build_tree(dest: Path) -> None:
     shutil.copytree(
         ROOT / "src",
         dest / "src",
-        ignore=shutil.ignore_patterns("*.so", "*.pyd", "*.dylib", "*.mo", "__pycache__"),
+        ignore=shutil.ignore_patterns(
+            "*.so",
+            "*.pyd",
+            "*.dylib",
+            "*.mo",
+            "__pycache__",
+        ),
     )
     (dest / "tools").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / "tools" / "container_install_wheel.sh", dest / "tools" / "container_install_wheel.sh")
+    shutil.copy2(
+        ROOT / "tools" / "container_install_wheel.sh",
+        dest / "tools" / "container_install_wheel.sh",
+    )
     shutil.copy2(ROOT / "tools" / "hatch_build.py", dest / "tools" / "hatch_build.py")
-
     rs_dest = dest / "findfmt_rs"
     rs_dest.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / "findfmt_rs" / "Cargo.toml", rs_dest / "Cargo.toml")
@@ -97,9 +110,14 @@ def _populate_source_context(context: Path) -> None:
     """Populate a repository-shaped build context exercising .dockerignore filtering (#593)."""
     _populate_clean_build_tree(context)
     # Plant a corrupt host .so and stale target artifact to verify .dockerignore excludes both.
-    (context / "src" / "findfmt" / "_rust_ext.abi3.so").write_bytes(b"corrupt-host-extension")
+    (context / "src" / "findfmt" / "_rust_ext.abi3.so").write_bytes(
+        b"corrupt-host-extension",
+    )
     (context / "findfmt_rs" / "target").mkdir(parents=True, exist_ok=True)
-    (context / "findfmt_rs" / "target" / "stale-artifact").write_text("ignored\n", encoding="utf-8")
+    (context / "findfmt_rs" / "target" / "stale-artifact").write_text(
+        "ignored\n",
+        encoding="utf-8",
+    )
 
 
 @pytest.fixture(scope="module")
@@ -108,7 +126,6 @@ def image(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, str]]
     assert ENGINE is not None, "FINDFMT_CONTAINER_TESTS=1 needs docker or podman"
     context = tmp_path_factory.mktemp("source_context")
     _populate_source_context(context)
-
     tag = f"localhost/findfmt-test-src:{uuid.uuid4().hex[:12]}"
     _run(
         ENGINE,
@@ -134,7 +151,9 @@ def test_container_version_matches_build_version(image: tuple[str, str]) -> None
     assert _run(str(ENGINE), "run", "--rm", tag, "--version") == f"findfmt {version}"
 
 
-def test_container_excludes_toolchains_and_runs_unprivileged(image: tuple[str, str]) -> None:
+def test_container_excludes_toolchains_and_runs_unprivileged(
+    image: tuple[str, str],
+) -> None:
     """The runtime image excludes uv and Rust/C toolchains, and runs as unprivileged appuser."""
     tag, _ = image
     script = (
@@ -147,7 +166,16 @@ def test_container_excludes_toolchains_and_runs_unprivileged(image: tuple[str, s
         "id -un && "
         "python3 -c 'import findfmt; print(findfmt.__file__)'"
     )
-    out = _run(str(ENGINE), "run", "--rm", "--entrypoint", "sh", tag, "-c", script).splitlines()
+    out = _run(
+        str(ENGINE),
+        "run",
+        "--rm",
+        "--entrypoint",
+        "sh",
+        tag,
+        "-c",
+        script,
+    ).splitlines()
     assert out[0] == "appuser", f"unexpected user or leaked toolchain: {out}"
     assert out[1].startswith("/opt/findfmt/lib/")
 
@@ -173,12 +201,14 @@ def test_container_activates_compiled_rust_extension(image: tuple[str, str]) -> 
     assert payload["ext_backend"] == "rust"
     assert str(payload["ext_file"]).startswith("/opt/findfmt/lib/")
     assert str(payload["ext_file"]).endswith(".so")
-
     diag_out = _run(str(ENGINE), "run", "--rm", tag, "--diagnostics")
     assert "Backend: rust" in diag_out.splitlines()
 
 
-def test_container_classifies_a_mounted_tree(image: tuple[str, str], tmp_path: Path) -> None:
+def test_container_classifies_a_mounted_tree(
+    image: tuple[str, str],
+    tmp_path: Path,
+) -> None:
     """A mounted workspace is traversed and classified by the container CLI."""
     tag, _ = image
     app_py = tmp_path / "app.py"
@@ -197,12 +227,14 @@ def test_container_classifies_a_mounted_tree(image: tuple[str, str], tmp_path: P
 
     out = _run(str(ENGINE), "run", "--rm", "-v", mount, tag, "-t", "python", "-l")
     assert out.splitlines() == ["app.py"]
-
     shell_out = _run(str(ENGINE), "run", "--rm", "-v", mount, tag, "-t", "shell", "-l")
     assert shell_out.splitlines() == ["run_tool"]
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="host-built Linux wheel fast-path requires Linux host")
+@pytest.mark.skipif(
+    sys.platform != "linux",
+    reason="host-built Linux wheel fast-path requires Linux host",
+)
 def test_container_installs_prebuilt_native_wheel_from_dist(tmp_path: Path) -> None:
     """When dist/ provides a compatible native Linux wheel, builder installs it directly."""
     assert ENGINE is not None
@@ -210,11 +242,9 @@ def test_container_installs_prebuilt_native_wheel_from_dist(tmp_path: Path) -> N
     build_src = tmp_path / "wheel_build_src"
     build_src.mkdir()
     _populate_clean_build_tree(build_src)
-
     context = tmp_path / "wheel_context"
     context.mkdir()
     _populate_source_context(context)
-
     wheel_env = _clean_env()
     wheel_env["SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FINDFMT"] = "1.4.3b0"
     wheel_env["SETUPTOOLS_SCM_PRETEND_VERSION"] = "1.4.3b0"
@@ -230,7 +260,6 @@ def test_container_installs_prebuilt_native_wheel_from_dist(tmp_path: Path) -> N
     assert "none-any" not in wheel.name
     expected_version = wheel.name.split("-")[1]
     assert expected_version == "1.4.3b0"
-
     tag = f"localhost/findfmt-test-whl:{uuid.uuid4().hex[:12]}"
     try:
         _run(ENGINE, "build", "--tag", tag, str(context))
@@ -255,18 +284,18 @@ def test_container_installs_prebuilt_native_wheel_from_dist(tmp_path: Path) -> N
         )
 
 
-def test_container_compiles_release_sdist_when_only_pure_wheel_present(tmp_path: Path) -> None:
+def test_container_compiles_release_sdist_when_only_pure_wheel_present(
+    tmp_path: Path,
+) -> None:
     """When dist/ holds sdist + py3-none-any.whl (pre-#598 releases), builder compiles native Rust."""
     assert ENGINE is not None
     assert UV is not None
     build_src = tmp_path / "sdist_build_src"
     build_src.mkdir()
     _populate_clean_build_tree(build_src)
-
     context = tmp_path / "sdist_context"
     context.mkdir()
     _populate_source_context(context)
-
     pure_env = _clean_env()
     pure_env["HATCH_MATURIN_DISABLE"] = "1"
     pure_env["SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FINDFMT"] = "1.4.3rc0"
@@ -284,7 +313,6 @@ def test_container_compiles_release_sdist_when_only_pure_wheel_present(tmp_path:
     assert sdist.is_file()
     expected_version = pure_whl.name.split("-")[1]
     assert expected_version == "1.4.3rc0"
-
     tag = f"localhost/findfmt-test-sdist:{uuid.uuid4().hex[:12]}"
     try:
         _run(ENGINE, "build", "--tag", tag, str(context))

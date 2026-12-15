@@ -65,7 +65,10 @@ def _is_doc_block_inner(inner: str) -> bool:
     return inner.startswith("!") or (inner.startswith("*") and not inner.startswith("**"))
 
 
-def consume_block_comment(content: str, start: int) -> tuple[int, list[tuple[int, str]]]:
+def consume_block_comment(
+    content: str,
+    start: int,
+) -> tuple[int, list[tuple[int, str]]]:
     """Consume a nested `/* ... */` comment and return `(end_index, [(line_offset, text)])`."""
     end_idx, depth = _scan_nested_block_end(content, start)
     inner = content[start + 2 : end_idx - 2 if depth == 0 else end_idx]
@@ -168,7 +171,6 @@ def mask_rust_source(content: str) -> tuple[str, dict[int, list[str]]]:
     line_no = 1
     idx = 0
     n = len(content)
-
     while idx < n:
         two = content[idx : idx + 2]
         if two == "//":

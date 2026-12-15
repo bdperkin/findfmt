@@ -51,7 +51,6 @@ def test_parse_flat_listing_directories_and_symlinks() -> None:
     ]
     entries = list(parse_flat_listing(lines))
     assert len(entries) == 3
-
     assert entries[0] == ParsedEntry(
         path_str="src/components",
         is_symlink=False,
@@ -92,16 +91,32 @@ def test_parse_flat_listing_nul_delimited_embedded_newlines() -> None:
     ]
     entries = list(parse_flat_listing(raw_stream))
     assert entries == [
-        ParsedEntry(path_str="dir/line1\nline2.py", is_symlink=False, symlink_target=None),
-        ParsedEntry(path_str="  leading_space.py", is_symlink=False, symlink_target=None),
+        ParsedEntry(
+            path_str="dir/line1\nline2.py",
+            is_symlink=False,
+            symlink_target=None,
+        ),
+        ParsedEntry(
+            path_str="  leading_space.py",
+            is_symlink=False,
+            symlink_target=None,
+        ),
         ParsedEntry(path_str="#hash_file.py", is_symlink=False, symlink_target=None),
         ParsedEntry(path_str="a -> b.py", is_symlink=False, symlink_target=None),
-        ParsedEntry(path_str="sub/dir", is_symlink=False, symlink_target=None, is_dir=True),
+        ParsedEntry(
+            path_str="sub/dir",
+            is_symlink=False,
+            symlink_target=None,
+            is_dir=True,
+        ),
     ]
-
     pre_split = ["./first\nfile.py", "  second\rfile.py", "./", "///"]
     entries_pre_split = list(parse_flat_listing(pre_split))
     assert entries_pre_split == [
         ParsedEntry(path_str="first\nfile.py", is_symlink=False, symlink_target=None),
-        ParsedEntry(path_str="  second\rfile.py", is_symlink=False, symlink_target=None),
+        ParsedEntry(
+            path_str="  second\rfile.py",
+            is_symlink=False,
+            symlink_target=None,
+        ),
     ]

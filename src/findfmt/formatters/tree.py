@@ -100,12 +100,14 @@ class RichTreeFormatter(_MetadataFormatterBase):
         self.no_indent = no_indent
         self.ansi_lines = ansi_lines
         self.cp437 = cp437
-        self._set_ownership_options(permissions=show_permissions, user=show_user, group=show_group)
-        self._set_stat_options(inodes=show_inodes, device=show_device, mtime=show_mtime, ctime=show_ctime)
-        self.time_format = time_format
-        self._set_size_options(exact=show_size, human=human_readable, si=show_si, accum=accumulate_size)
-        self._set_path_options(classify=classify, ctrl=hide_control_chars, literal=literal, quote=quote_name)
-        self._set_hyperlink_options(link=hyperlink, schema=hyperlink_schema, authority=hyperlink_authority)
+        self._set_ownership(perm=show_permissions, user=show_user, group=show_group)
+        self._set_ids(inodes=show_inodes, device=show_device)
+        self._set_times(mtime=show_mtime, ctime=show_ctime, fmt=time_format)
+        self._set_size(exact=show_size, human=human_readable, si=show_si)
+        self.accumulate_size = accumulate_size
+        self._set_path(classify=classify, ctrl=hide_control_chars, literal=literal)
+        self.quote_name = quote_name
+        self._set_link(link=hyperlink, schema=hyperlink_schema, auth=hyperlink_authority)
 
     def _init_tree_root(self) -> Tree:
         """Initialize the root Tree node with guides and styling."""
@@ -134,7 +136,6 @@ class RichTreeFormatter(_MetadataFormatterBase):
         tree = self._init_tree_root()
         dir_nodes: dict[tuple[str, ...], Tree] = {}
         dir_disk_paths: dict[tuple[str, ...], Path] = {}
-
         dir_sizes_formatted: dict[tuple[str, ...], str] | None = None
         iter_files: Iterable[FileInfo]
         if self.accumulate_size:
@@ -216,4 +217,8 @@ class RichTreeFormatter(_MetadataFormatterBase):
             _reconfigure_cp437(stream)
 
         tree = self._build_tree(files)
-        get_console(stream, width=self.console_width, force_color=self.force_color).print(tree)
+        get_console(
+            stream,
+            width=self.console_width,
+            force_color=self.force_color,
+        ).print(tree)

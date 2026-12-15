@@ -61,10 +61,8 @@ def test_cargo_fuzz_manifest_and_seed_corpus_integrity() -> None:
     fuzz_dir = REPO_ROOT / "findfmt_rs" / "fuzz"
     manifest_path = fuzz_dir / "Cargo.toml"
     assert manifest_path.is_file()
-
     manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["package"]["metadata"]["cargo-fuzz"] is True
-
     bins = manifest["bin"]
     expected_names = {
         "fuzz_shebang_header",

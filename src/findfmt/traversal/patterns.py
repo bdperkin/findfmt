@@ -31,7 +31,6 @@ def split_pattern_alternations(pattern: str) -> list[str]:
     parts: list[str] = []
     current: list[str] = []
     in_bracket = False
-
     for ch in pattern:
         if ch == "[" and not in_bracket:
             in_bracket = True
@@ -100,8 +99,14 @@ class PatternMatcher:
         match_dirs: bool = False,
     ) -> None:
         """Initialize PatternMatcher with compiled inclusion/exclusion specifications."""
-        self.include_spec = compile_pattern_spec(include_patterns, ignore_case=ignore_case)
-        self.exclude_spec = compile_pattern_spec(exclude_patterns, ignore_case=ignore_case)
+        self.include_spec = compile_pattern_spec(
+            include_patterns,
+            ignore_case=ignore_case,
+        )
+        self.exclude_spec = compile_pattern_spec(
+            exclude_patterns,
+            ignore_case=ignore_case,
+        )
         self.has_includes: bool = self.include_spec is not None
         self.has_excludes: bool = self.exclude_spec is not None
         self.ignore_case: bool = ignore_case
@@ -148,7 +153,9 @@ class PatternMatcher:
                 or self.exclude_spec.match_file(name),
             )
 
-        return bool(self.exclude_spec.match_file(rel_str) or self.exclude_spec.match_file(name))
+        return bool(
+            self.exclude_spec.match_file(rel_str) or self.exclude_spec.match_file(name),
+        )
 
     def matches_file(
         self,
@@ -165,7 +172,9 @@ class PatternMatcher:
             return True
 
         rel_str, name = self.to_posix(path, base_root)
-        return bool(self.include_spec.match_file(rel_str) or self.include_spec.match_file(name))
+        return bool(
+            self.include_spec.match_file(rel_str) or self.include_spec.match_file(name),
+        )
 
     def matches_dir(
         self,
@@ -227,7 +236,6 @@ def matches_pattern_criteria(
 
     active_matcher = matcher if matcher is not None else create_pattern_matcher(config)
     target_path = file_info.relative_path or file_info.path
-
     if _is_directory_info(file_info):
         if active_matcher.should_exclude(target_path, is_dir=True):
             return False

@@ -40,11 +40,7 @@ if TYPE_CHECKING:
         main_findshebang,
         main_findsummary,
     )
-    from findfmt.cli.help import (
-        get_help_all,
-        help_all_callback,
-        known_tags_callback,
-    )
+    from findfmt.cli.help import get_help_all, help_all_callback, known_tags_callback
     from findfmt.cli.main import app, findfmt, show_config_callback
     from findfmt.cli.output_sink import OutputSink, open_output_sink
     from findfmt.cli.pager import FindfmtCommand, display_with_pager
@@ -103,7 +99,6 @@ _LAZY_ATTRS: dict[str, str] = {
     "validate_cli_options": "findfmt.cli.config",
     "version_callback": "findfmt.cli.diagnostics",
 }
-
 __all__ = [
     "FindfmtCommand",
     "OutputSink",

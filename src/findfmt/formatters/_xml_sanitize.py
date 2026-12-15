@@ -11,7 +11,6 @@ __all__ = [
     "is_valid_xml_char",
     "sanitize_xml_text",
 ]
-
 _MIN_PRINTABLE_ASCII = 0x20
 _DEL_ASCII = 0x7F
 _VALID_UNICODE_MIN = 0xA0
@@ -23,7 +22,9 @@ _XML_POST_SURROGATE_MIN = 0xE000
 _XML_BMP_MAX = 0xFFFD
 _XML_SUPP_MIN = 0x10000
 _XML_UNICODE_MAX = 0x10FFFF
-_INVALID_XML_CHAR_RE = re.compile(r"[^\x09\x0a\x0d\x20-\x7e\xa0-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+_INVALID_XML_CHAR_RE = re.compile(
+    r"[^\x09\x0a\x0d\x20-\x7e\xa0-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]",
+)
 
 
 def is_valid_xml_char(c: str) -> bool:

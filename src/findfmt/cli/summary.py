@@ -56,7 +56,9 @@ def write_summary(
         force_color: Explicit color enable override flag.
     """
     target = stream if stream is not None else sys.stderr
-    format_summary_panel = importlib.import_module("findfmt.formatters.visual").format_summary_panel
+    format_summary_panel = importlib.import_module(
+        "findfmt.formatters.visual",
+    ).format_summary_panel
     get_console = importlib.import_module("findfmt.cli.terminal").get_console
     panel = format_summary_panel(match_count, tag_counter, total_bytes=total_bytes)
     console = get_console(target, force_color=force_color)

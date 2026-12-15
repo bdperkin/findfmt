@@ -14,7 +14,12 @@ from yaml.nodes import CollectionNode, MappingNode, ScalarNode, SequenceNode
 class _DuplicateKeyError(ConstructorError):
     """Raised when a YAML mapping contains duplicate scalar keys."""
 
-    def __init__(self, map_mark: yaml.Mark | None, key_name: str, key_mark: yaml.Mark | None) -> None:
+    def __init__(
+        self,
+        map_mark: yaml.Mark | None,
+        key_name: str,
+        key_mark: yaml.Mark | None,
+    ) -> None:
         """Initialize with mapping and duplicate-key source coordinates."""
         super().__init__(
             "while constructing a mapping",
@@ -36,7 +41,11 @@ def _check_no_duplicate_keys(node: yaml.Node | None, visited: set[int]) -> None:
             if isinstance(key_node, ScalarNode) and key_node.value != "<<":
                 signature = (key_node.tag, key_node.value)
                 if signature in seen_keys:
-                    raise _DuplicateKeyError(node.start_mark, key_node.value, key_node.start_mark)
+                    raise _DuplicateKeyError(
+                        node.start_mark,
+                        key_node.value,
+                        key_node.start_mark,
+                    )
 
                 seen_keys.add(signature)
 
@@ -47,7 +56,9 @@ def _check_no_duplicate_keys(node: yaml.Node | None, visited: set[int]) -> None:
             _check_no_duplicate_keys(item, visited)
 
 
-def safe_load_unique(raw_text: str) -> dict[str, Any] | list[Any] | str | float | bool | None:
+def safe_load_unique(
+    raw_text: str,
+) -> dict[str, Any] | list[Any] | str | float | bool | None:
     """Parse YAML safely while rejecting duplicate mapping keys."""
     _check_no_duplicate_keys(yaml.compose(raw_text, Loader=yaml.SafeLoader), set())
     return yaml.safe_load(raw_text)
@@ -62,7 +73,10 @@ def format_yaml_error(codecov_file: Path, exc: yaml.YAMLError) -> str:
     return f"YAML syntax error in {codecov_file}: {exc}"
 
 
-def render_individual_components_lines(components: list[dict[str, Any]], indent: int = 2) -> list[str]:
+def render_individual_components_lines(
+    components: list[dict[str, Any]],
+    indent: int = 2,
+) -> list[str]:
     """Render `individual_components:` lines in repository `yamlfix` style."""
     pad = " " * indent
     lines = [f"{pad}individual_components:"]
@@ -119,7 +133,11 @@ def _expand_flow_component_management(
         else {}
     )
     if siblings:
-        dumped = yaml.safe_dump(siblings, sort_keys=False, default_flow_style=False).splitlines()
+        dumped = yaml.safe_dump(
+            siblings,
+            sort_keys=False,
+            default_flow_style=False,
+        ).splitlines()
         block.extend(f"{pad}  {ln}" if ln else "" for ln in dumped)
 
     block.extend(render_individual_components_lines(components, indent=base_indent + 2))
@@ -152,7 +170,11 @@ def _update_block_component_management(
             return "\n".join([*lines[:ic_start], *rendered, *lines[ic_end:]]) + "\n"
 
     cm_indent = cm_key_node.start_mark.column
-    cm_end = _find_yaml_block_end(lines, cm_key_node.start_mark.line, header_indent=cm_indent)
+    cm_end = _find_yaml_block_end(
+        lines,
+        cm_key_node.start_mark.line,
+        header_indent=cm_indent,
+    )
     rendered = render_individual_components_lines(components, indent=cm_indent + 2)
     return "\n".join([*lines[:cm_end], *rendered, *lines[cm_end:]]) + "\n"
 
@@ -191,7 +213,13 @@ def _render_flow_root_fallback(
     """Expand a flow-style root mapping into block YAML with updated individual_components."""
     base_keys = {k: v for k, v in parsed_root.items() if k != "component_management"}
     prefix_lines = (
-        yaml.safe_dump(base_keys, sort_keys=False, default_flow_style=False).splitlines() if base_keys else []
+        yaml.safe_dump(
+            base_keys,
+            sort_keys=False,
+            default_flow_style=False,
+        ).splitlines()
+        if base_keys
+        else []
     )
     cm_lines = _expand_flow_component_management(
         parsed_root.get("component_management"),
@@ -215,7 +243,13 @@ def update_individual_components_yaml(
 
     for key_node, val_node in root_node.value:
         if getattr(key_node, "value", None) == "component_management":
-            return _replace_existing_cm_node(lines, key_node, val_node, parsed_root, components)
+            return _replace_existing_cm_node(
+                lines,
+                key_node,
+                val_node,
+                parsed_root,
+                components,
+            )
 
     while lines and not lines[-1].strip():
         lines.pop()

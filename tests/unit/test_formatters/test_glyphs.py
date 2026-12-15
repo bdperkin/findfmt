@@ -13,7 +13,6 @@ def test_tree_guide_sets_completeness() -> None:
     assert "ansi" in TREE_GUIDE_SETS
     assert "cp437" in TREE_GUIDE_SETS
     assert "none" in TREE_GUIDE_SETS
-
     for name, guides in TREE_GUIDE_SETS.items():
         assert len(guides) == 4, f"Guide set '{name}' must contain exactly 4 elements."
         assert all(isinstance(g, str) for g in guides)
@@ -29,7 +28,6 @@ def test_cp437_glyphs_encode_to_expected_bytes() -> None:
     expected_guides = (b"    ", b"\xb3   ", b"\xc3\xc4\xc4 ", b"\xc0\xc4\xc4 ")
     actual_guides = tuple(g.encode("cp437") for g in TREE_GUIDE_SETS["cp437"])
     assert actual_guides == expected_guides
-
     expected_box_bytes = (
         b"\xda\xc4\xc2\xbf\n"
         b"\xb3 \xb3\xb3\n"
@@ -41,7 +39,6 @@ def test_cp437_glyphs_encode_to_expected_bytes() -> None:
         b"\xc0\xc4\xc1\xd9\n"
     )
     assert str(CP437_BOX).encode("cp437") == expected_box_bytes
-
     expected_glyph_map = {
         "─": b"\xc4",
         "│": b"\xb3",

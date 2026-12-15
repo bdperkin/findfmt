@@ -18,10 +18,7 @@ from findfmt.classifiers._inspection import (
     extract_shebang_from_buffer,
 )
 from findfmt.classifiers.filetype_backend import classify_with_filetype
-from findfmt.classifiers.identify_backend import (
-    InspectionState,
-    classify_with_identify,
-)
+from findfmt.classifiers.identify_backend import InspectionState, classify_with_identify
 from findfmt.classifiers.infer_backend import (
     classify_with_infer,
     resolve_effective_chain,
@@ -248,16 +245,22 @@ def classify_file(  # noqa: PLR0913 - wide CLI/config signature
     else:
         outcome = _run_classifier_chain(state, chain, custom_classifier)
 
-    permissions_str, owner_user, owner_group, inode, device = extract_metadata(state.stat_result)
+    permissions_str, owner_user, owner_group, inode, device = extract_metadata(
+        state.stat_result,
+    )
     relative_path = _resolve_relative(path, root_path, prefix=prefix)
-    resolved_path = _resolve_file_location(path, entry=entry, is_symlink=is_symlink, exists=exists)
+    resolved_path = _resolve_file_location(
+        path,
+        entry=entry,
+        is_symlink=is_symlink,
+        exists=exists,
+    )
     effective_size = accumulated_size if accumulated_size is not None else state.size_bytes
     mtime, ctime, indicator = _extract_timestamps_and_indicator(
         state.stat_result,
         is_symlink=is_symlink,
         is_executable=state.is_executable,
     )
-
     return FileInfo(
         path=resolved_path,
         relative_path=relative_path,

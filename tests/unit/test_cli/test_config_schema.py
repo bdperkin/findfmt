@@ -65,12 +65,10 @@ def test_convert_tri_state(tmp_path: Path):
     assert _convert_tri_state("color", "off", p) is False
     assert _convert_tri_state("color", "0", p) is False
     assert _convert_tri_state("color", "auto", p) is None
-
     with pytest.raises(typer.Exit) as exc:
         _convert_tri_state("color", "invalid", p)
 
     assert exc.value.exit_code == 2
-
     with pytest.raises(typer.Exit) as exc_non_str:
         _convert_tri_state("color", 12345, p)
 
@@ -85,7 +83,6 @@ def test_convert_bool_val(tmp_path: Path):
     assert _convert_bool_val("hidden", val_false, p, invert=False) is False
     assert _convert_bool_val("ignore", val_true, p, invert=True) is False
     assert _convert_bool_val("ignore", val_false, p, invert=True) is True
-
     with pytest.raises(typer.Exit) as exc:
         _convert_bool_val("hidden", "true", p, invert=False)
 
@@ -96,12 +93,10 @@ def test_convert_str_list(tmp_path: Path):
     p = tmp_path / "c.toml"
     assert _convert_str_list("tags", "python", p) == ["python"]
     assert _convert_str_list("tags", ["python", "shell"], p) == ["python", "shell"]
-
     with pytest.raises(typer.Exit) as exc:
         _convert_str_list("tags", 123, p)
 
     assert exc.value.exit_code == 2
-
     with pytest.raises(typer.Exit) as exc2:
         _convert_str_list("tags", ["python", 123], p)
 
@@ -112,18 +107,15 @@ def test_convert_int_val(tmp_path: Path):
     p = tmp_path / "c.toml"
     assert _convert_int_val("max_depth", 5, p) == 5
     assert _convert_int_val("max_depth", 0, p) == 0
-
     with pytest.raises(typer.Exit) as exc:
         _convert_int_val("max_depth", -1, p)
 
     assert exc.value.exit_code == 2
-
     bool_val: bool = True
     with pytest.raises(typer.Exit) as exc2:
         _convert_int_val("max_depth", bool_val, p)
 
     assert exc2.value.exit_code == 2
-
     with pytest.raises(typer.Exit) as exc3:
         _convert_int_val("max_depth", "five", p)
 
@@ -133,7 +125,6 @@ def test_convert_int_val(tmp_path: Path):
 def test_convert_str_val(tmp_path: Path):
     p = tmp_path / "c.toml"
     assert _convert_str_val("table_style", "rounded", p) == "rounded"
-
     with pytest.raises(typer.Exit) as exc:
         _convert_str_val("table_style", 123, p)
 
@@ -186,7 +177,9 @@ def test_validate_and_convert_config_unknown_key(tmp_path: Path):
 def test_extract_tool_section_standalone_no_findfmt(tmp_path: Path):
     p = tmp_path / "custom.toml"
     assert _extract_tool_section({"other": 123}, p) == {"other": 123}
-    assert _extract_tool_section({"tool": {"other": 123}}, p) == {"tool": {"other": 123}}
+    assert _extract_tool_section({"tool": {"other": 123}}, p) == {
+        "tool": {"other": 123},
+    }
 
 
 @pytest.mark.parametrize(
@@ -206,7 +199,6 @@ def test_deprecated_format_boolean_keys_warn_and_convert(
     """Deprecated tree/json/xml config keys warn on stderr and via DeprecationWarning (#457)."""
     assert key not in CANONICAL_CONFIG_KEYS
     assert key in ACCEPTED_CONFIG_KEYS
-
     p = tmp_path / "config.toml"
     expected_msg = (
         f"Warning: Configuration key '{key}' in '{p}' is deprecated and will be removed "
@@ -280,7 +272,11 @@ def test_type_error_shows_repr_and_type(
         ({"tag": "python", "tags": ["rust"]}, "tag", "tags"),
         ({"tags": ["python"], "type": "shell"}, "tags", "type"),
         ({"exclude": "json", "exclude_tags": ["xml"]}, "exclude", "exclude_tags"),
-        ({"pattern": "*.py", "include_pattern": ["*.rs"]}, "pattern", "include_pattern"),
+        (
+            {"pattern": "*.py", "include_pattern": ["*.rs"]},
+            "pattern",
+            "include_pattern",
+        ),
         ({"hidden": True, "all": False}, "hidden", "all"),
         ({"ignore": True, "no_ignore": False}, "ignore", "no_ignore"),
         ({"format": "table", "output_format": "json"}, "format", "output_format"),

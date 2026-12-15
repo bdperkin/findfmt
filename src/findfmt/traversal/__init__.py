@@ -80,7 +80,6 @@ _LAZY_ATTRS: dict[str, str] = {
     "traverse_directory": "findfmt.traversal.engine",
     "unregister_ignore_source": "findfmt.ignore_registry",
 }
-
 __all__ = [
     "GITIGNORE_SOURCE",
     "IgnoreDialect",

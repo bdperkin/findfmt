@@ -34,8 +34,10 @@ BARE_TYPE_IGNORE = f"# {'type'}: ignore"
 def test_audit_clean_file(tmp_path: Path) -> None:
     """Ensure a file with regular comments and no suppressions passes successfully."""
     p = tmp_path / "clean.py"
-    p.write_text("# Regular module comment\nx = 1\ny = 2\nprint(x + y)\n", encoding="utf-8")
-
+    p.write_text(
+        "# Regular module comment\nx = 1\ny = 2\nprint(x + y)\n",
+        encoding="utf-8",
+    )
     result = runner.invoke(app, [str(p)])
     assert result.exit_code == 0
     assert "Successfully audited" in result.output
@@ -48,7 +50,6 @@ def test_audit_justified_suppression(tmp_path: Path) -> None:
         "x = 1  # type: ignore[attr-defined] # Required because dynamic attributes are injected\n",
         encoding="utf-8",
     )
-
     result = runner.invoke(app, [str(p)])
     assert result.exit_code == 0
     assert "Successfully audited" in result.output
@@ -58,7 +59,6 @@ def test_audit_unjustified_suppression(tmp_path: Path) -> None:
     """Ensure a bare/unjustified suppression comment fails with exit code 1."""
     p = tmp_path / "unjustified.py"
     p.write_text(f"x = 1  {BARE_TYPE_IGNORE}\n", encoding="utf-8")
-
     result = runner.invoke(app, [str(p)])
     assert result.exit_code == 1
     assert "Found 1 unjustified suppression" in result.output
@@ -72,13 +72,15 @@ def test_audit_multiple_mixed_suppressions(tmp_path: Path) -> None:
         f"# noqa: E501 # Legacy line length restriction exception\ny = 2  {BARE_NOQA}\n",
         encoding="utf-8",
     )
-
     result = runner.invoke(app, [str(p)])
     assert result.exit_code == 1
     assert "Found 1 unjustified suppression" in result.output
 
 
-def test_audit_whitelisted_suppression(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_audit_whitelisted_suppression(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Ensure an otherwise unjustified suppression passes if whitelisted in pyproject.toml."""
     pyproject_content = """
 [tool.findfmt.suppression_auditor]
@@ -89,14 +91,16 @@ allowed = [
     (tmp_path / "pyproject.toml").write_text(pyproject_content, encoding="utf-8")
     target_path = tmp_path / "target.py"
     target_path.write_text(f"x = 1  {BARE_TYPE_IGNORE}\n", encoding="utf-8")
-
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, ["target.py"])
     assert result.exit_code == 0
     assert "Successfully audited" in result.output
 
 
-def test_audit_invalid_whitelist_mismatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_audit_invalid_whitelist_mismatch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Ensure that a mismatch in file name, line number, or code fails the audit."""
     pyproject_content = """
 [tool.findfmt.suppression_auditor]
@@ -109,7 +113,6 @@ allowed = [
     (tmp_path / "pyproject.toml").write_text(pyproject_content, encoding="utf-8")
     target_path = tmp_path / "target.py"
     target_path.write_text(f"x = 1  {BARE_TYPE_IGNORE}\n", encoding="utf-8")
-
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, ["target.py"])
     assert result.exit_code == 1
@@ -127,14 +130,16 @@ ignore_paths = ["vendor/**"]
     vendor_dir.mkdir()
     target_path = vendor_dir / "external.py"
     target_path.write_text(f"x = 1  {BARE_TYPE_IGNORE}\n", encoding="utf-8")
-
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, [str(target_path)])
     assert result.exit_code == 0
     assert "Successfully audited" in result.output
 
 
-def test_audit_strict_config_parsing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_audit_strict_config_parsing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Ensure strict mode is correctly parsed from pyproject.toml configuration."""
     pyproject_content = """
 [tool.findfmt.suppression_auditor]
@@ -143,7 +148,6 @@ strict = true
     (tmp_path / "pyproject.toml").write_text(pyproject_content, encoding="utf-8")
     target_path = tmp_path / "target.py"
     target_path.write_text(f"x = 1  {BARE_NOQA}\n", encoding="utf-8")
-
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, [str(target_path)])
     assert result.exit_code == 1
@@ -180,11 +184,9 @@ def test_grand_unified_regex_matches_all_categories(directive_comment: str) -> N
 def test_config_parsing_edge_cases(tmp_path: Path) -> None:
     """Test load_config and helper parsers across corrupt, missing, and alternate tables."""
     assert load_config(tmp_path / "missing.toml") == AuditorConfig()
-
     corrupt = tmp_path / "corrupt.toml"
     corrupt.write_text("invalid = [toml", encoding="utf-8")
     assert load_config(corrupt) == AuditorConfig()
-
     alt_cfg = tmp_path / "alt.toml"
     alt_cfg.write_text(
         '[tool.suppression-auditor]\nstrict = true\ninclude = ["custom/**/*.py"]\n',
@@ -193,11 +195,12 @@ def test_config_parsing_edge_cases(tmp_path: Path) -> None:
     loaded_alt = load_config(alt_cfg)
     assert loaded_alt.strict is True
     assert loaded_alt.include == ("custom/**/*.py",)
-
     non_dict_cfg = tmp_path / "nondict.toml"
-    non_dict_cfg.write_text('[tool]\nsuppression-auditor = "invalid"\n', encoding="utf-8")
+    non_dict_cfg.write_text(
+        '[tool]\nsuppression-auditor = "invalid"\n',
+        encoding="utf-8",
+    )
     assert load_config(non_dict_cfg) == AuditorConfig()
-
     assert _parse_str_tuple("not-a-list", ("default",)) == ("default",)
     assert _parse_allowed_entries("not-a-list") == ()
     parsed_allowed = _parse_allowed_entries(
@@ -219,27 +222,26 @@ def test_extract_comments_and_audit_file_fallbacks(tmp_path: Path) -> None:
     # String literals containing suppression tokens are ignored by tokenize
     str_literal_code = 'x = "# noqa: E501"\n'
     assert extract_comments(str_literal_code) == []
-
     # Incomplete multiline string triggers TokenError fallback
     broken_code = 'x = """unterminated\n# noqa: E501\n'
     comments = extract_comments(broken_code)
     assert comments == [(2, "# noqa: E501")]
-
     # Audit file OSError handling
     missing_file = tmp_path / "missing.py"
     checked, violations = audit_file(missing_file, AuditorConfig(), tmp_path)
     assert checked == 0
     assert violations == []
-
     # Out-of-bounds line_no fallback in audit_file
     valid_file = tmp_path / "valid.py"
     valid_file.write_text("x = 1\n", encoding="utf-8")
-    with patch("tools.suppression_auditor.extract_comments", return_value=[(99, BARE_NOQA)]):
+    with patch(
+        "tools.suppression_auditor.extract_comments",
+        return_value=[(99, BARE_NOQA)],
+    ):
         checked_oob, violations_oob = audit_file(valid_file, AuditorConfig(), tmp_path)
 
     assert checked_oob == 1
     assert violations_oob[0].content == BARE_NOQA
-
     # _rel_posix fallback when path is outside root
     assert _rel_posix(Path("/outside/file.py"), tmp_path / "nested") == "/outside/file.py"
     assert is_whitelisted(
@@ -259,18 +261,18 @@ def test_discover_files_directories_and_default_globs(
     src_dir = tmp_path / "src"
     src_dir.mkdir()
     py_file = src_dir / "mod.py"
-    py_file.write_text("x = 1  # noqa: F401 - intentional unused import\n", encoding="utf-8")
+    py_file.write_text(
+        "x = 1  # noqa: F401 - intentional unused import\n",
+        encoding="utf-8",
+    )
     txt_file = src_dir / "notes.txt"
     txt_file.write_text("hello\n", encoding="utf-8")
-
     cfg = AuditorConfig(include=("src/**", "src/**/*.py", "src/*.py"), ignore_paths=())
     assert discover_files([src_dir, txt_file], cfg, tmp_path) == [py_file]
     assert discover_files(None, cfg, tmp_path) == [py_file]
-
     monkeypatch.chdir(tmp_path)
     result = runner.invoke(app, [])
     assert result.exit_code == 0
-
     script_path = REPO_ROOT / "tools" / "suppression_auditor.py"
     with (
         patch("sys.argv", [str(script_path), str(py_file)]),
@@ -289,7 +291,6 @@ def test_audit_ty_ignore_directives(tmp_path: Path) -> None:
     bare_result = runner.invoke(app, [str(bare_file)])
     assert bare_result.exit_code == 1
     assert "Found 1 unjustified suppression" in bare_result.output
-
     justified_file = tmp_path / "justified_ty.py"
     justified_file.write_text(
         f"import optional_dep  {bare_ty} - optional fuzzing dependency only installed in CI\n",

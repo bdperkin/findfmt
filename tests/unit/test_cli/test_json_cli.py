@@ -45,15 +45,12 @@ def test_cli_no_json_flag(sample_repo: Path) -> None:
 def test_cli_json_conflicts(sample_repo: Path) -> None:
     """Verify -J conflicts with other exclusive format shortcut flags."""
     runner = CliRunner()
-
     res_jx = runner.invoke(app, ["-J", "-X", str(sample_repo)])
     assert res_jx.exit_code == 2
     assert "Error: Conflicting format options" in res_jx.stderr
-
     res_jh = runner.invoke(app, ["-J", "-H", "http://localhost:8000", str(sample_repo)])
     assert res_jh.exit_code == 2
     assert "Error: Conflicting format options" in res_jh.stderr
-
     res_jtree = runner.invoke(app, ["-J", "--tree", str(sample_repo)])
     assert res_jtree.exit_code == 2
     assert "Error: Conflicting format options" in res_jtree.stderr

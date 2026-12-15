@@ -8,7 +8,6 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 HookKey = tuple[str, str]
-
 _PRE_COMMIT_HOOKS_REPO = "https://github.com/pre-commit/pre-commit-hooks"
 _PYGREP_HOOKS_REPO = "https://github.com/pre-commit/pygrep-hooks"
 _CHECK_JSONSCHEMA_REPO = "https://github.com/python-jsonschema/check-jsonschema"
@@ -36,7 +35,6 @@ UVX_PACKAGE_TO_PRE_COMMIT_REPO: dict[str, str] = {
     "yamlfix": "https://github.com/lyz-code/yamlfix",
     "zizmor": "https://github.com/zizmorcore/zizmor-pre-commit",
 }
-
 PRE_COMMIT_TO_QUALITY_STEPS: dict[HookKey, tuple[str, ...]] = {
     ("https://github.com/pre-commit/sync-pre-commit-deps", "sync-pre-commit-deps"): (
         "Pre-Commit Dependency Sync",
@@ -85,18 +83,24 @@ PRE_COMMIT_TO_QUALITY_STEPS: dict[HookKey, tuple[str, ...]] = {
     ("https://github.com/semgrep/pre-commit", "semgrep"): ("Semgrep Hybrid Security & Boundary Audit",),
     ("https://github.com/codespell-project/codespell", "codespell"): ("Codespell Spelling",),
     ("https://github.com/PrincetonUniversity/blocklint", "blocklint"): ("Blocklint Inclusive Language",),
-    ("https://github.com/editorconfig-checker/editorconfig-checker.python", "editorconfig-checker"): (
-        "EditorConfig Compliance",
-    ),
+    (
+        "https://github.com/editorconfig-checker/editorconfig-checker.python",
+        "editorconfig-checker",
+    ): ("EditorConfig Compliance",),
     ("local", "check-no-absolute-locale-paths"): ("Gettext Catalog Validation",),
     ("local", "file-line-length-check"): ("File Line Length Check",),
     ("local", "i18n-catalog-check"): ("Gettext Catalog Validation",),
     ("local", "suppression-audit"): ("Suppression Audit",),
 }
-
 PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
-    ("meta", "check-hooks-apply"): "Built-in pre-commit meta hook specific to the pre-commit harness.",
-    ("meta", "check-useless-excludes"): "Built-in pre-commit meta hook specific to the pre-commit harness.",
+    (
+        "meta",
+        "check-hooks-apply",
+    ): "Built-in pre-commit meta hook specific to the pre-commit harness.",
+    (
+        "meta",
+        "check-useless-excludes",
+    ): "Built-in pre-commit meta hook specific to the pre-commit harness.",
     ("meta", "identity"): "Manual-stage diagnostic file-listing helper for pre-commit.",
     (
         "https://github.com/pre-commit-ci/pre-commit-ci-config",
@@ -177,9 +181,10 @@ PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
     ("https://github.com/jsh9/blank-line-after-blocks", "blank-line-after-blocks"): (
         "Per-file AST blank-line mutator lacking a read-only --check mode; enforced by pre-commit.ci."
     ),
-    ("https://github.com/jsh9/markdown-heading-numbering", "markdown-heading-numbering"): (
-        "Per-file Markdown heading mutator enforced on every PR by pre-commit.ci."
-    ),
+    (
+        "https://github.com/jsh9/markdown-heading-numbering",
+        "markdown-heading-numbering",
+    ): ("Per-file Markdown heading mutator enforced on every PR by pre-commit.ci."),
     ("https://github.com/jsh9/markdown-toc-creator", "markdown-toc-creator"): (
         "Per-file Markdown TOC mutator lacking a read-only --check flag; enforced by pre-commit.ci."
     ),
@@ -224,14 +229,14 @@ PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
         "Interactive commit-msg stage hook; prose/PR titles enforced via .github/workflows/vale.yml "
         "and .github/workflows/pr-title.yml."
     ),
-    ("https://github.com/compilerla/conventional-pre-commit", "conventional-pre-commit"): (
-        "Interactive commit-msg stage hook; PR titles enforced in CI via .github/workflows/pr-title.yml."
-    ),
+    (
+        "https://github.com/compilerla/conventional-pre-commit",
+        "conventional-pre-commit",
+    ): ("Interactive commit-msg stage hook; PR titles enforced in CI via .github/workflows/pr-title.yml."),
     ("local", "check-public-identity-hygiene"): (
         "Public identity and personal home-path hygiene check enforced on every PR by pre-commit.ci."
     ),
 }
-
 QUALITY_ONLY_STEPS: dict[str, str] = {
     "Cargo Fetch Dependencies": (
         "Populates all target crates from Cargo.lock into the local Cargo cache so offline cargo-deny "

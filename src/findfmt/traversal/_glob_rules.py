@@ -129,8 +129,16 @@ class GlobRule:
 
     def can_match_descendant(self, dir_parts: tuple[str, ...]) -> bool:
         """Return True if this rule could match a strict descendant of ``dir_parts``."""
-        for part, (seg_prog, crosses_slash) in zip(dir_parts, self.segment_matchers, strict=False):
-            if seg_prog is not None and not _eval_nfa(seg_prog, part, prefix_only=crosses_slash):
+        for part, (seg_prog, crosses_slash) in zip(
+            dir_parts,
+            self.segment_matchers,
+            strict=False,
+        ):
+            if seg_prog is not None and not _eval_nfa(
+                seg_prog,
+                part,
+                prefix_only=crosses_slash,
+            ):
                 return False
 
             if crosses_slash:

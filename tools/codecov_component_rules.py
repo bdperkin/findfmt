@@ -22,8 +22,10 @@ REQUIRED_RS_COMPONENTS: tuple[str, ...] = (
     "rs_glob",
     "rs_walker",
 )
-REQUIRED_COMPONENTS: tuple[str, ...] = (*REQUIRED_PY_COMPONENTS, *REQUIRED_RS_COMPONENTS)
-
+REQUIRED_COMPONENTS: tuple[str, ...] = (
+    *REQUIRED_PY_COMPONENTS,
+    *REQUIRED_RS_COMPONENTS,
+)
 _PY_SUBPACKAGE_TO_COMPONENT: dict[str, str] = {
     "classifiers": "py_classifier",
     "cli": "py_cli",
@@ -70,7 +72,17 @@ _RS_PREFIX_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
         ),
         "rs_classifier",
     ),
-    (("fuzz_entrypoints", "lib", "py_bridge", "py_classifiers", "py_mime_cache", "py_paths"), "rs_core"),
+    (
+        (
+            "fuzz_entrypoints",
+            "lib",
+            "py_bridge",
+            "py_classifiers",
+            "py_mime_cache",
+            "py_paths",
+        ),
+        "rs_core",
+    ),
     (("dockerignore", "gitignore", "glob_", "ignore_", "npm_", "patterns"), "rs_glob"),
     (("py_walker", "sorting", "walker"), "rs_walker"),
 )
@@ -120,7 +132,6 @@ def build_expected_components(
     py_files, rs_files = discover_coverable_modules(repo_root)
     paths_by_component: dict[str, set[str]] = {cid: set() for cid in REQUIRED_COMPONENTS}
     unmapped: list[str] = []
-
     for rel_py in py_files:
         rel_parts = Path(rel_py).parts
         if len(rel_parts) == _TOP_LEVEL_PY_PARTS:

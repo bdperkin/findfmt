@@ -21,16 +21,13 @@ def test_slavic_three_form_plural_logic(tmp_path: Path) -> None:
     )
     forms = ["1 файл", "2-4 файла", "5-10 файлов"]
     _create_plural_catalog(tmp_path, "ru", header, forms)
-
     with override_locale("ru", localedir=tmp_path):
         # Form 0: ending in 1 except 11
         for n in (1, 21, 31, 41, 101, 121, 201):
             assert ngettext("file", "files", n) == "1 файл"
-
         # Form 1: ending in 2..4 except 12..14
         for n in (2, 3, 4, 22, 23, 24, 102, 103, 104):
             assert ngettext("file", "files", n) == "2-4 файла"
-
         # Form 2: 0, 5..10, 11..19, 20, 25..30, 100, 111, 112
         for n in (0, 5, 8, 10, 11, 14, 19, 20, 25, 99, 100, 105, 111, 112, 1000):
             assert ngettext("file", "files", n) == "5-10 файлов"
@@ -44,20 +41,16 @@ def test_arabic_six_form_plural_logic(tmp_path: Path) -> None:
     )
     forms = ["zero", "one", "two", "few", "many", "other"]
     _create_plural_catalog(tmp_path, "ar", header, forms)
-
     with override_locale("ar", localedir=tmp_path):
         assert ngettext("file", "files", 0) == "zero"
         assert ngettext("file", "files", 1) == "one"
         assert ngettext("file", "files", 2) == "two"
-
         # Form 3 (few): n%100 in 3..10
         for n in (3, 4, 5, 8, 10, 103, 104, 105, 110, 203):
             assert ngettext("file", "files", n) == "few"
-
         # Form 4 (many): n%100 in 11..99
         for n in (11, 14, 19, 20, 21, 22, 24, 25, 99, 111, 112, 121, 199):
             assert ngettext("file", "files", n) == "many"
-
         # Form 5 (other): 100, 101, 102, 200, 1000, 1001
         for n in (100, 101, 102, 200, 1000, 1001, 1002):
             assert ngettext("file", "files", n) == "other"
@@ -68,8 +61,10 @@ def test_french_and_portuguese_zero_one_singular_logic(tmp_path: Path) -> None:
     header = "nplurals=2; plural=(n > 1);"
     _create_plural_catalog(tmp_path, "fr", header, ["fichier", "fichiers"])
     _create_plural_catalog(tmp_path, "pt_BR", header, ["arquivo", "arquivos"])
-
-    for lang, (sg, pl) in (("fr", ("fichier", "fichiers")), ("pt_BR", ("arquivo", "arquivos"))):
+    for lang, (sg, pl) in (
+        ("fr", ("fichier", "fichiers")),
+        ("pt_BR", ("arquivo", "arquivos")),
+    ):
         with override_locale(lang, localedir=tmp_path):
             assert ngettext("file", "files", 0) == sg
             assert ngettext("file", "files", 1) == sg
@@ -82,7 +77,6 @@ def test_cjk_and_indonesian_single_form_plural_logic(tmp_path: Path) -> None:
     header = "nplurals=1; plural=0;"
     _create_plural_catalog(tmp_path, "ja", header, ["ファイル"])
     _create_plural_catalog(tmp_path, "id", header, ["berkas"])
-
     for lang, word in (("ja", "ファイル"), ("id", "berkas")):
         with override_locale(lang, localedir=tmp_path):
             for n in (0, 1, 2, 3, 4, 5, 10, 11, 19, 21, 24, 100, 101):
@@ -96,13 +90,21 @@ def test_cjk_and_indonesian_single_form_plural_logic(tmp_path: Path) -> None:
             "polish_3_form",
             ("nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"),
             ["plik", "pliki", "plikow"],
-            (((1,), 0), ((2, 3, 4, 22, 24, 102), 1), ((0, 5, 10, 11, 19, 20, 21, 25, 100, 101), 2)),
+            (
+                ((1,), 0),
+                ((2, 3, 4, 22, 24, 102), 1),
+                ((0, 5, 10, 11, 19, 20, 21, 25, 100, 101), 2),
+            ),
         ),
         (
             "czech_3_form",
             "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);",
             ["soubor", "soubory", "souboru"],
-            (((1,), 0), ((2, 3, 4), 1), ((0, 5, 10, 11, 19, 20, 21, 22, 24, 100, 101), 2)),
+            (
+                ((1,), 0),
+                ((2, 3, 4), 1),
+                ((0, 5, 10, 11, 19, 20, 21, 22, 24, 100, 101), 2),
+            ),
         ),
         (
             "slovenian_4_form",

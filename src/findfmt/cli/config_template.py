@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from findfmt.cli._config_reference_sections import REFERENCE_SECTIONS as _REFERENCE_SECTIONS
+from findfmt.cli._config_reference_sections import (
+    REFERENCE_SECTIONS as _REFERENCE_SECTIONS,
+)
 from findfmt.exceptions import _sanitize_diagnostic_text
 from findfmt.i18n import _
 
@@ -30,7 +32,7 @@ def _format_toml_value(val: object) -> str:
 
     if isinstance(val, list):
         items = ", ".join(
-            json.dumps(str(x), ensure_ascii=False) if isinstance(x, (str, Path)) else str(x) for x in val
+            (json.dumps(str(x), ensure_ascii=False) if isinstance(x, (str, Path)) else str(x)) for x in val
         )
         return f"[{items}]"
 
@@ -60,11 +62,17 @@ def format_config_dump(
 
     fallback_source = "config" if path is not None else "default"
     source_map = sources if sources is not None else {}
-    lines = [_("Active configuration: {path}").format(path=active_label), "", "[tool.findfmt]"]
+    lines = [
+        _("Active configuration: {path}").format(path=active_label),
+        "",
+        "[tool.findfmt]",
+    ]
     for key in sorted(config_dict):
         safe_key = _sanitize_diagnostic_text(str(key))
         val_str = _sanitize_diagnostic_text(_format_toml_value(config_dict[key]))
-        source_label = _sanitize_diagnostic_text(str(source_map.get(key, fallback_source)))
+        source_label = _sanitize_diagnostic_text(
+            str(source_map.get(key, fallback_source)),
+        )
         lines.append(f"{safe_key} = {val_str}  # {source_label}")
 
     return "\n".join(lines) + "\n"

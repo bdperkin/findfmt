@@ -40,14 +40,12 @@ def test_output_sink_stdout_fallback() -> None:
     sink = OutputSink(stream=stream)
     assert sink.temp_path is None
     assert sink.target_path is None
-
     sink.stream.write("hello")
     sink.commit()
     sink.commit()  # idempotent branch test
     sink.close()
     sink.close()  # idempotent branch test
     sink._cleanup_temp()  # temp_path is None branch test # noqa: SLF001
-
     assert not stream.closed
     assert stream.getvalue() == "hello"
 
@@ -85,7 +83,6 @@ def test_output_sink_commit_replace_os_error(tmp_path: Path) -> None:
     target = tmp_path / "replace_fail.txt"
     sink = open_output_sink(target)
     sink.stream.write("data")
-
     fail_msg = "Replace failed"
     with (
         patch("os.replace", side_effect=OSError(fail_msg)),
@@ -102,7 +99,6 @@ def test_output_sink_flush_and_unlink_os_error(tmp_path: Path) -> None:
     """Verify close handles OSError in stream.flush and temp_path.unlink gracefully."""
     target = tmp_path / "flush_err.txt"
     sink = open_output_sink(target)
-
     with (
         patch.object(sink.stream, "flush", side_effect=OSError("Flush error")),
         patch.object(Path, "unlink", side_effect=OSError("Unlink error")),
@@ -117,12 +113,10 @@ def test_output_sink_atexit_handler(tmp_path: Path) -> None:
     target = tmp_path / "atexit_test.txt"
     sink = open_output_sink(target)
     sink.stream.write("partial")
-
     # Test cleanup when not committed
     sink.cleanup_uncommitted()
     assert not target.exists()
     assert sink.stream.closed
-
     # Test cleanup when committed
     target2 = tmp_path / "committed.txt"
     sink2 = open_output_sink(target2)
@@ -137,12 +131,10 @@ def test_open_output_sink_existing_file_preserves_mode(tmp_path: Path) -> None:
     """Verify open_output_sink preserves existing file permissions and handles chmod OSError."""
     target = tmp_path / "existing.txt"
     target.write_text("prior")
-
     with open_output_sink(target) as sink:
         sink.stream.write("updated")
 
     assert target.read_text() == "updated"
-
     # Test chmod failure branch on existing file
     with (
         patch.object(Path, "chmod", side_effect=OSError("chmod error")),
@@ -193,7 +185,10 @@ def test_open_output_sink_special_fdopen_closes_fd(tmp_path: Path) -> None:
     target = tmp_path / "dev_fake"
     target.write_text("", encoding="utf-8")
     with (
-        patch("findfmt.cli.output_sink._resolve_output_target", return_value=(target, True, 0o600)),
+        patch(
+            "findfmt.cli.output_sink._resolve_output_target",
+            return_value=(target, True, 0o600),
+        ),
         patch("os.open", return_value=99),
         patch("os.fdopen", side_effect=OSError("fdopen failed")),
         patch("os.close") as mock_close,
@@ -224,10 +219,8 @@ def test_resolve_output_target_symlink_guards_cross_platform(tmp_path: Path) -> 
     other = tmp_path / "sub" / "outside.txt"
     other.parent.mkdir()
     other.write_text("out", encoding="utf-8")
-
     real_st = dest.stat()
     fake_lnk = os.stat_result((stat.S_IFLNK | 0o777, *real_st[1:]))
-
     with (
         patch.object(Path, "lstat", return_value=fake_lnk),
         patch.object(Path, "resolve", side_effect=FileNotFoundError),
@@ -245,7 +238,10 @@ def test_resolve_output_target_symlink_guards_cross_platform(tmp_path: Path) -> 
     with (
         patch.object(Path, "lstat", return_value=fake_lnk),
         patch.object(Path, "resolve", side_effect=[dest, tmp_path]),
-        patch("findfmt.cli.output_sink._get_effective_uid", return_value=real_st.st_uid + 1),
+        patch(
+            "findfmt.cli.output_sink._get_effective_uid",
+            return_value=real_st.st_uid + 1,
+        ),
         pytest.raises(PermissionError, match="another user"),
     ):
         _resolve_output_target(link)
@@ -253,7 +249,10 @@ def test_resolve_output_target_symlink_guards_cross_platform(tmp_path: Path) -> 
     with (
         patch.object(Path, "lstat", return_value=fake_lnk),
         patch.object(Path, "resolve", side_effect=[dest, tmp_path]),
-        patch("findfmt.cli.output_sink._get_effective_uid", return_value=real_st.st_uid),
+        patch(
+            "findfmt.cli.output_sink._get_effective_uid",
+            return_value=real_st.st_uid,
+        ),
     ):
         resolved, is_special, mode = _resolve_output_target(link)
         assert resolved == dest

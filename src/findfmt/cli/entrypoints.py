@@ -26,7 +26,6 @@ def _(message: str) -> str:
 
 
 _INTERNAL_REEXPORTS = (_OPTIONS_WITH_VALUE, _consume_option)
-
 __all__ = [
     "main",
     "main_findfilefmt",
@@ -62,16 +61,15 @@ def _invoke_with_defaults(
             sys.stdout.write(f"findfmt {get_version()}\n")
             sys.stdout.flush()
         except BrokenPipeError:
-            importlib.import_module("findfmt.cli.signals").handle_broken_pipe(sys.stdout)
+            importlib.import_module("findfmt.cli.signals").handle_broken_pipe(
+                sys.stdout,
+            )
 
         return 0
 
     typer_mod = importlib.import_module("typer")
     from findfmt.cli.main import app
-    from findfmt.cli.signals import (
-        install_signal_handlers,
-        trap_cli_signals,
-    )
+    from findfmt.cli.signals import install_signal_handlers, trap_cli_signals
 
     install_signal_handlers()
     cmd = typer_mod.main.get_command(app)
@@ -158,10 +156,8 @@ def main_findfilefmt(argv: Sequence[str] | None = None) -> int:
     """
     raw_args = list(argv) if argv is not None else list(sys.argv[1:])
     defaults: dict[str, Any] = {"hidden": True}
-
     if not _has_option(raw_args, {"-t", "--type", "--tag"}):
         first_pos, remaining = _extract_first_positional(raw_args)
-
         if first_pos is not None:
             raw_args = ["--tag", first_pos, *remaining]
 
@@ -187,10 +183,8 @@ def main_findshebang(argv: Sequence[str] | None = None) -> int:
     """
     raw_args = list(argv) if argv is not None else list(sys.argv[1:])
     defaults: dict[str, Any] = {"hidden": True}
-
     if not _has_option(raw_args, {"--shebang"}):
         first_pos, remaining = _extract_first_positional(raw_args)
-
         if first_pos is not None:
             raw_args = ["--shebang", first_pos, *remaining]
 

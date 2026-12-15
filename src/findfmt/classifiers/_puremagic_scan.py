@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from collections.abc import Generator
 
 __all__ = ["bound_deep_scan_path"]
-
 _MAX_SPOOL_BYTES = 32 * 1024 * 1024
 _MAX_ZIP_SCAN_MEMBER_BYTES = 16 * 1024 * 1024
 _MAX_ZIP_ENTRIES = 65_536

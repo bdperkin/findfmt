@@ -58,7 +58,6 @@ SMOKE_MATRIX: tuple[MatrixCell, ...] = (
     MatrixCell("M1", "lowest-direct", "disallow", "fewest"),
     MatrixCell("M2", "highest", "allow", "fewest"),
 )
-
 FULL_MATRIX: tuple[MatrixCell, ...] = (
     MatrixCell("M1", "lowest-direct", "disallow", "fewest"),
     MatrixCell("M2", "highest", "allow", "fewest"),
@@ -67,7 +66,6 @@ FULL_MATRIX: tuple[MatrixCell, ...] = (
     MatrixCell("M5", "lowest", "if-necessary", "fewest"),
     MatrixCell("M6", "highest", "disallow", "requires-python"),
 )
-
 _NORM_RE = re.compile(r"[-_.]+")
 _PRERELEASE_RE = re.compile(r"(?:a|b|rc|dev)\d+", re.IGNORECASE)
 _IMPORT_ERR_RE = re.compile(
@@ -226,7 +224,6 @@ def format_failure_diagnostics(cell: MatrixCell, snapshot: DiagnosticSnapshot) -
         "\n[Stage 1] Resolved Dependency Tree (uv pip tree):",
         snapshot.tree_output.strip() or "(dependency tree unavailable)",
     ]
-
     deltas = [
         f"  - {pkg}: installed={inst_ver} (uv.lock={snapshot.locked_versions[pkg]})"
         for pkg, inst_ver in sorted(snapshot.installed.items())
@@ -234,7 +231,6 @@ def format_failure_diagnostics(cell: MatrixCell, snapshot: DiagnosticSnapshot) -
     ]
     lines.append("\n[Stage 2] Version Deltas vs. uv.lock:")
     lines.extend(deltas or ["  (all installed packages match uv.lock)"])
-
     failed_mods = extract_failed_modules(snapshot.error_output)
     if failed_mods:
         lines.append(f"  Implicated modules from traceback: {', '.join(failed_mods)}")

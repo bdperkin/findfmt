@@ -13,7 +13,6 @@ if TYPE_CHECKING:
     from collections.abc import Collection
 
 __all__: list[str] = []
-
 _OP_SPLIT = 0
 _OP_ANY_NON_NL = 1
 _OP_NON_SLASH = 2
@@ -21,11 +20,9 @@ _OP_CHAR = 3
 _OP_CLASS = 4
 _OP_END = 5
 _OP_MATCH = 6
-
 _KIND_ANY_DOT = 0
 _KIND_CONTAINS_SLASH = 1
 _KIND_NFA = 2
-
 _NL_CP = ord("\n")
 _SLASH_CP = ord("/")
 
@@ -156,6 +153,10 @@ def check_gi_rules(
             matched = eval_gi_nfa(rule.prog, norm)
 
         if matched:
-            return pathspec.util.CheckResult(file=file, include=not rule.negated, index=idx)
+            return pathspec.util.CheckResult(
+                file=file,
+                include=not rule.negated,
+                index=idx,
+            )
 
     return pathspec.util.CheckResult(file=file, include=None, index=None)

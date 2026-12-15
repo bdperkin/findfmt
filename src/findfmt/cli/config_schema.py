@@ -27,7 +27,6 @@ __all__ = [
     "CANONICAL_CONFIG_KEYS",
     "validate_and_convert_config",
 ]
-
 _BOOL_KEYS: dict[str, tuple[str, bool]] = {
     "hidden": ("hidden", False),
     "all": ("hidden", False),
@@ -76,9 +75,7 @@ _BOOL_KEYS: dict[str, tuple[str, bool]] = {
     "csv_safe": ("csv_safe", False),
     "allow_outside_root": ("allow_outside_root", False),
 }
-
 _DEPRECATED_FORMAT_BOOL_KEYS: frozenset[str] = frozenset({"tree", "json", "xml"})
-
 _STR_LIST_KEYS: dict[str, str] = {
     "classifier": "classifier",
     "classifiers": "classifier",
@@ -96,12 +93,10 @@ _STR_LIST_KEYS: dict[str, str] = {
     "ignore_types": "ignore_types",
     "ignore_type": "ignore_types",
 }
-
 _PATH_LIST_KEYS: dict[str, str] = {
     "ignore_files": "ignore_files",
     "ignore_file": "ignore_files",
 }
-
 _STR_KEYS: dict[str, str] = {
     "table_style": "table_style",
     "sort": "sort",
@@ -113,12 +108,10 @@ _STR_KEYS: dict[str, str] = {
     "locale": "locale",
     "html": "html",
 }
-
 _INT_KEYS: dict[str, str] = {
     "max_depth": "max_depth",
     "file_limit": "file_limit",
 }
-
 CANONICAL_CONFIG_KEYS: frozenset[str] = frozenset(
     (
         {"format", "color", "pager", "gitignore_file"}
@@ -130,7 +123,6 @@ CANONICAL_CONFIG_KEYS: frozenset[str] = frozenset(
     )
     - _DEPRECATED_FORMAT_BOOL_KEYS,
 )
-
 ACCEPTED_CONFIG_KEYS: frozenset[str] = frozenset(
     {"format", "output_format", "color", "pager", "gitignore_file"}
     | set(_BOOL_KEYS)
@@ -183,7 +175,12 @@ def _report_unknown_key(raw_key: str, key: str, path: Path) -> NoReturn:
     """Emit an unknown configuration key error with an optional close-match suggestion."""
     safe_key = _sanitize_diagnostic_text(raw_key)
     safe_path = _sanitize_diagnostic_text(str(path))
-    matches = difflib.get_close_matches(key, sorted(ACCEPTED_CONFIG_KEYS), n=1, cutoff=0.6)
+    matches = difflib.get_close_matches(
+        key,
+        sorted(ACCEPTED_CONFIG_KEYS),
+        n=1,
+        cutoff=0.6,
+    )
     if matches:
         msg = _(
             "Error: Unknown configuration key '{key}' in '{path}'. Did you mean '{suggestion}'?",
@@ -202,7 +199,12 @@ def _report_unknown_key(raw_key: str, key: str, path: Path) -> NoReturn:
     raise typer.Exit(code=2)
 
 
-def _convert_str_list_key(raw_key: str, target_name: str, val: object, path: Path) -> list[str]:
+def _convert_str_list_key(
+    raw_key: str,
+    target_name: str,
+    val: object,
+    path: Path,
+) -> list[str]:
     """Validate and convert a string-list configuration key."""
     str_list = _convert_str_list(raw_key, val, path)
     if target_name == "classifier":
@@ -214,7 +216,12 @@ def _convert_str_list_key(raw_key: str, target_name: str, val: object, path: Pat
     return str_list
 
 
-def _convert_bool_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, bool]:
+def _convert_bool_key(
+    raw_key: str,
+    key: str,
+    val: object,
+    path: Path,
+) -> tuple[str, bool]:
     """Validate and convert a boolean configuration key, warning on deprecated aliases."""
     target_name, invert = _BOOL_KEYS[key]
     converted_val = _convert_bool_val(raw_key, val, path, invert=invert)
@@ -224,7 +231,12 @@ def _convert_bool_key(raw_key: str, key: str, val: object, path: Path) -> tuple[
     return target_name, converted_val
 
 
-def _convert_scalar_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, Any]:
+def _convert_scalar_key(
+    raw_key: str,
+    key: str,
+    val: object,
+    path: Path,
+) -> tuple[str, Any]:
     """Validate and convert a scalar string, integer, or single-path configuration key."""
     if key in _STR_KEYS:
         return _STR_KEYS[key], _convert_str_val(raw_key, val, path)
@@ -238,7 +250,12 @@ def _convert_scalar_key(raw_key: str, key: str, val: object, path: Path) -> tupl
     _report_unknown_key(raw_key, key, path)
 
 
-def _convert_single_key(raw_key: str, key: str, val: object, path: Path) -> tuple[str, Any]:
+def _convert_single_key(
+    raw_key: str,
+    key: str,
+    val: object,
+    path: Path,
+) -> tuple[str, Any]:
     """Validate and convert a single configuration entry to (target_name, converted_val)."""
     if key in ("format", "output_format"):
         return "output_format", _convert_format_val(raw_key, val, path)
@@ -276,7 +293,6 @@ def validate_and_convert_config(raw_data: dict[str, Any], path: Path) -> dict[st
     converted: dict[str, Any] = {}
     seen_targets: dict[str, str] = {}
     had_error = False
-
     for raw_key, val in raw_data.items():
         key = raw_key.removeprefix("FINDFMT_").lower().replace("-", "_")
         try:

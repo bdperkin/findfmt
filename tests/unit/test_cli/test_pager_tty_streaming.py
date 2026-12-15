@@ -63,7 +63,9 @@ def _run_streaming_findfmt(
     )
 
 
-def test_tty_output_streams_before_pager_threshold(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_tty_output_streams_before_pager_threshold(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify TTY output below terminal height buffers cleanly and flushes once without paging (#899)."""
     tty_stream = MockInteractiveStream()
     monkeypatch.setattr(
@@ -123,7 +125,6 @@ def test_pager_engaged_after_screenful(
             yield _make_file_info(idx)
 
     _run_streaming_findfmt(tty_stream, _fifteen_files)
-
     assert streamed_at_ten == []
     assert tty_stream.getvalue() == ""
     assert paged_file.read_text(encoding="utf-8").splitlines() == [f"file_{i}.py" for i in range(15)]
@@ -154,7 +155,9 @@ def test_keyboard_interrupt_preserves_streamed_output(
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX pty test")
-def test_tty_first_line_appears_under_250ms_in_pty(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_tty_first_line_appears_under_250ms_in_pty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify the first line appears in under 250 ms on a large tree in a real POSIX PTY (--no-pager)."""
     monkeypatch.setattr(
         shutil,
@@ -172,7 +175,11 @@ def test_tty_first_line_appears_under_250ms_in_pty(monkeypatch: pytest.MonkeyPat
 
     slave_stream = os.fdopen(slave_fd, "w", encoding="utf-8", buffering=1)
     worker = threading.Thread(
-        target=lambda: _run_streaming_findfmt(slave_stream, _slow_large_tree, pager=False),
+        target=lambda: _run_streaming_findfmt(
+            slave_stream,
+            _slow_large_tree,
+            pager=False,
+        ),
     )
     t0 = time.perf_counter()
     worker.start()

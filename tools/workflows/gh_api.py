@@ -11,7 +11,9 @@ from typing import TYPE_CHECKING, Any, cast
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-BOT_LOGINS: frozenset[str] = frozenset({"github-actions[bot]", "github-actions", "app/github-actions"})
+BOT_LOGINS: frozenset[str] = frozenset(
+    {"github-actions[bot]", "github-actions", "app/github-actions"},
+)
 LOGIN_RE: re.Pattern[str] = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
 
 
@@ -49,7 +51,11 @@ def gh_json(args: Sequence[str], *, payload: Mapping[str, str] | None = None) ->
     return json.loads(stdout) if stdout.strip() else None
 
 
-def gh_json_dict(args: Sequence[str], *, payload: Mapping[str, str] | None = None) -> dict[str, Any] | None:
+def gh_json_dict(
+    args: Sequence[str],
+    *,
+    payload: Mapping[str, str] | None = None,
+) -> dict[str, Any] | None:
     """Execute `gh api` and return a JSON object mapping, or None when empty/non-dict."""
     data = gh_json(args, payload=payload)
     return cast("dict[str, Any]", data) if isinstance(data, dict) else None

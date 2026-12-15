@@ -10,7 +10,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
 __all__: list[str] = []
-
 _OPTIONS_WITH_VALUE: frozenset[str] = frozenset(
     {
         "-H",
@@ -140,7 +139,6 @@ def _extract_first_positional(args: Sequence[str]) -> tuple[str | None, list[str
     first_pos: str | None = None
     remaining: list[str] = []
     i = 0
-
     while i < len(args):
         arg = args[i]
         if arg == "--":
@@ -208,7 +206,6 @@ def extract_config_args(
     config_path: str | None = None
     no_config: bool = False
     show_config: bool = False
-
     i = 0
     while i < len(args):
         arg = args[i]
@@ -238,7 +235,9 @@ def _is_strict_plain_version_argv(args: Sequence[str]) -> bool:
 
 def _handle_system_exit(exc: SystemExit) -> int:
     """Map SystemExit to an integer exit status code."""
-    is_broken_pipe_wrapper = importlib.import_module("findfmt.cli.signals").is_broken_pipe_wrapper
+    is_broken_pipe_wrapper = importlib.import_module(
+        "findfmt.cli.signals",
+    ).is_broken_pipe_wrapper
     if exc.code == 1 and (is_broken_pipe_wrapper(sys.stdout) or is_broken_pipe_wrapper(sys.stderr)):
         return 0
 

@@ -40,7 +40,12 @@ def test_import_does_not_change_process_locale() -> None:
         "assert findfmt.format_size_binary(1536) == '1.5 KiB'; "
         "sys.stdout.write('ok\\n')"
     )
-    env = {**os.environ, "LC_ALL": "de_DE.UTF-8", "LANG": "de_DE.UTF-8", "LANGUAGE": "de_DE:de"}
+    env = {
+        **os.environ,
+        "LC_ALL": "de_DE.UTF-8",
+        "LANG": "de_DE.UTF-8",
+        "LANGUAGE": "de_DE:de",
+    }
     proc = subprocess.run(
         [sys.executable, "-c", script],
         env=env,
@@ -118,7 +123,6 @@ def test_declared_minimums_match_lockfile_floor() -> None:
         "typer": (0, 16),
         "typing-extensions": (4, 4),
     }
-
     declared: dict[str, tuple[int, ...]] = {}
     for spec in data["project"]["dependencies"]:
         pkg, ver = spec.split(";")[0].strip().split(">=", 1)
@@ -138,7 +142,6 @@ def test_fallback_version_synchronization() -> None:
     expected_fallback = data["tool"]["hatch"]["version"]["fallback-version"]
     assert re.fullmatch(r"\d+\.\d+\.\d+\.dev0", expected_fallback) is not None
     assert expected_fallback == _FALLBACK_VERSION
-
     with patch("findfmt._pkg_version", side_effect=PackageNotFoundError):
         assert findfmt.get_version() == expected_fallback
 
@@ -147,7 +150,6 @@ def test_fallback_version_synchronization() -> None:
 
     base_version = expected_fallback.removesuffix(".dev0")
     assert check_release_version(f"v{base_version}", repo=root) == []
-
     dev_literal = re.compile(r"\b\d+\.\d+\.\d+\.dev\d+\b")
     src_matches = [
         (p.relative_to(root).as_posix(), m.group(0))
@@ -162,16 +164,21 @@ def test_no_stack_frame_introspection() -> None:
     pkg_root = Path(findfmt.__file__).resolve().parent
     forbidden_attrs = {"currentframe", "stack", "_getframe"}
     offenders: list[str] = []
-
     for file_path in sorted(pkg_root.rglob("*.py")):
         tree = ast.parse(file_path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import) and any(a.name == "inspect" for a in node.names):
-                offenders.append(f"{file_path.relative_to(pkg_root)}:{node.lineno}:import inspect")
+                offenders.append(
+                    f"{file_path.relative_to(pkg_root)}:{node.lineno}:import inspect",
+                )
             elif isinstance(node, ast.ImportFrom) and node.module == "inspect":
-                offenders.append(f"{file_path.relative_to(pkg_root)}:{node.lineno}:from inspect")
+                offenders.append(
+                    f"{file_path.relative_to(pkg_root)}:{node.lineno}:from inspect",
+                )
             elif isinstance(node, ast.Attribute) and node.attr in forbidden_attrs:
-                offenders.append(f"{file_path.relative_to(pkg_root)}:{node.lineno}:.{node.attr}")
+                offenders.append(
+                    f"{file_path.relative_to(pkg_root)}:{node.lineno}:.{node.attr}",
+                )
 
     assert not offenders, f"Disallowed stack frame introspection in src/findfmt: {offenders}"
 
@@ -184,7 +191,6 @@ def test_unit_tests_organized_into_domain_packages() -> None:
         "All unit test modules must reside under a `tests/unit/test_<domain>/` package; "
         f"found top-level file(s): {loose_tests}"
     )
-
     domain_dirs = sorted(p for p in unit_dir.iterdir() if p.is_dir() and p.name.startswith("test_"))
     assert domain_dirs, "Expected `tests/unit/test_<domain>/` packages"
     missing_init = [d.name for d in domain_dirs if not (d / "__init__.py").is_file()]
@@ -195,10 +201,24 @@ def test_modularity_350_line_operational_ceiling() -> None:
     """Enforce the <=350-line operational ceiling across Python and Rust sources (#792)."""
     ceiling = 350
     suffixes = {".py", ".pyi", ".rs"}
-    roots = ("src/findfmt", "findfmt_rs/src", "findfmt_rs/tests", "findfmt_rs/fuzz", "tools", "tests")
-    ignored_dirs = {".venv", "venv", "target", "__pycache__", ".pytest_cache", "build", "dist"}
+    roots = (
+        "src/findfmt",
+        "findfmt_rs/src",
+        "findfmt_rs/tests",
+        "findfmt_rs/fuzz",
+        "tools",
+        "tests",
+    )
+    ignored_dirs = {
+        ".venv",
+        "venv",
+        "target",
+        "__pycache__",
+        ".pytest_cache",
+        "build",
+        "dist",
+    }
     offenders: list[str] = []
-
     for rel_root in roots:
         for path in sorted((REPO_ROOT / rel_root).rglob("*")):
             rel = path.relative_to(REPO_ROOT)

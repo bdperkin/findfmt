@@ -35,74 +35,47 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SDIST_PREFIX = "findfmt-"
-SDIST_SUFFIX = ".tar.gz"
-WHEEL_NAME_FIELDS = 5  # name-version-python-abi-platform.whl
-WRAPPERS = ("findfilefmt", "findfilemime", "findfiles", "findfmt0", "findshebang", "findsummary")
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
+from tools.smoke_wheel_archive import (  # noqa: E402 - repo root added to sys.path for standalone script
+    SDIST_PREFIX,
+    SDIST_SUFFIX,
+    WHEEL_NAME_FIELDS,
+    SmokeError,
+    is_pure_python_wheel,
+    resolve_expected_backend,
+    sdist_version,
+    wheel_version,
+)
 
-class SmokeError(Exception):
-    """A smoke check failed."""
-
-
-def wheel_version(wheel: Path) -> str:
-    """Return the version from a wheel file name (``name-version-tags.whl``)."""
-    parts = wheel.name.split("-")
-    if wheel.suffix != ".whl" or len(parts) < WHEEL_NAME_FIELDS:
-        msg = f"{wheel.name} is not a wheel file name"
-        raise SmokeError(msg)
-
-    return parts[1]
-
-
-def is_pure_python_wheel(wheel: Path) -> bool:
-    """Return True when ``wheel`` carries ``none-any`` ABI and platform tags."""
-    wheel_version(wheel)
-    parts = wheel.stem.split("-")
-    return parts[-2] == "none" and parts[-1] == "any"
-
-
-def sdist_version(sdist: Path) -> str:
-    """Return the version from an sdist file name (``findfmt-version.tar.gz``)."""
-    name = sdist.name
-    if not (name.startswith(SDIST_PREFIX) and name.endswith(SDIST_SUFFIX)):
-        msg = f"{name} is not an sdist file name"
-        raise SmokeError(msg)
-
-    version = name.removeprefix(SDIST_PREFIX).removesuffix(SDIST_SUFFIX)
-    if not version:
-        msg = f"{name} is not an sdist file name"
-        raise SmokeError(msg)
-
-    return version
-
-
-def resolve_expected_backend(
-    *,
-    expect_rust: bool,
-    pure_python: bool,
-    wheel: Path | None,
-) -> str | None:
-    """Resolve expected backend (``'rust'``, ``'python'``, or ``None``) from flags and wheel tag."""
-    if wheel is not None:
-        pure_tag = is_pure_python_wheel(wheel)
-        if expect_rust and pure_tag:
-            msg = f"{wheel.name} is a pure-Python wheel, but --expect-rust was requested"
-            raise SmokeError(msg)
-
-        if pure_python and not pure_tag:
-            msg = f"{wheel.name} is a native platform wheel, but --pure-python was requested"
-            raise SmokeError(msg)
-
-        return "python" if pure_tag else "rust"
-
-    if expect_rust:
-        return "rust"
-
-    if pure_python:
-        return "python"
-
-    return None
+__all__ = [
+    "REPO_ROOT",
+    "SDIST_PREFIX",
+    "SDIST_SUFFIX",
+    "WHEEL_NAME_FIELDS",
+    "WRAPPERS",
+    "SmokeError",
+    "check_backend",
+    "check_commands",
+    "check_installed",
+    "check_translations",
+    "is_pure_python_wheel",
+    "main",
+    "resolve_expected_backend",
+    "run",
+    "script",
+    "sdist_version",
+    "wheel_version",
+]
+WRAPPERS = (
+    "findfilefmt",
+    "findfilemime",
+    "findfiles",
+    "findfmt0",
+    "findshebang",
+    "findsummary",
+)
 
 
 def script(name: str) -> str:
@@ -273,8 +246,16 @@ def main(argv: list[str] | None = None) -> int:
     """Run every smoke check and return the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     dist_group = parser.add_mutually_exclusive_group()
-    dist_group.add_argument("--wheel", type=Path, help="wheel that was installed (checks its version)")
-    dist_group.add_argument("--sdist", type=Path, help="sdist that was installed (checks its version)")
+    dist_group.add_argument(
+        "--wheel",
+        type=Path,
+        help="wheel that was installed (checks its version)",
+    )
+    dist_group.add_argument(
+        "--sdist",
+        type=Path,
+        help="sdist that was installed (checks its version)",
+    )
     backend_group = parser.add_mutually_exclusive_group()
     backend_group.add_argument(
         "--expect-rust",
@@ -307,7 +288,10 @@ def main(argv: list[str] | None = None) -> int:
         checks: list[tuple[str, Callable[[], None]]] = [
             (
                 "installed package",
-                lambda: check_installed(_expected_version(), allow_source=args.allow_source),
+                lambda: check_installed(
+                    _expected_version(),
+                    allow_source=args.allow_source,
+                ),
             ),
             (
                 "backend",

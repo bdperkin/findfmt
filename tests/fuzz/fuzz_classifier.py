@@ -9,7 +9,8 @@ import tempfile
 from pathlib import Path
 
 try:
-    import atheris  # ty: ignore[import-not-found] - atheris is only installed in fuzzing environments
+    # ty: ignore[import-not-found] - atheris is only installed in fuzzing environments
+    import atheris
 except ImportError:
     atheris = None
 
@@ -32,7 +33,6 @@ else:
         from findfmt import _rust_ext
     except ImportError:
         _rust_ext = None
-
 
 _FUZZ_CLASSIFIER_CHAINS: tuple[tuple[str, ...], ...] = (
     ("identify",),
@@ -68,7 +68,6 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
 
     known = get_known_tags()
     assert isinstance(known, frozenset)
-
     if atheris is not None:
         fdp = atheris.FuzzedDataProvider(data)
         selector = fdp.ConsumeIntInRange(0, 7)
@@ -105,7 +104,6 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
             assert isinstance(py_info.is_executable, bool)
             assert isinstance(py_info.is_symlink, bool)
             assert isinstance(py_info.size_bytes, int)
-
             if active_rust is not None:
                 rs_info = active_rust.classify_file_rs(target_path, classifiers=chain)
                 assert rs_info == py_info

@@ -24,7 +24,6 @@ __all__ = [
     "finalize_online_info",
     "prepare_entry_target",
 ]
-
 ONLINE_BATCH_SIZE = 256
 
 
@@ -77,7 +76,12 @@ def _check_confinement(
     is_abs: bool,
 ) -> tuple[bool, Path | None]:
     """Check whether entry stays within root, returning `(within_root, resolved_original)`."""
-    candidate = _lexical_candidate(normalized, raw_path, ctx.abspath_root, ctx.resolved_root)
+    candidate = _lexical_candidate(
+        normalized,
+        raw_path,
+        ctx.abspath_root,
+        ctx.resolved_root,
+    )
     if candidate is None:
         return False, None
 
@@ -155,7 +159,6 @@ def prepare_entry_target(
     raw_path = Path(normalized)
     is_abs = raw_path.is_absolute() or normalized.startswith("/")
     pre_resolved: Path | None = None
-
     if not effective_allow_outside:
         within_root, pre_resolved = _check_confinement(
             normalized,
@@ -177,7 +180,11 @@ def prepare_entry_target(
         exists = False if offline else _safe_exists(target)
         return True, target, rel_path, exists
 
-    target_path, exists = _resolve_relative_target(ctx.root / raw_path, pre_resolved, offline=offline)
+    target_path, exists = _resolve_relative_target(
+        ctx.root / raw_path,
+        pre_resolved,
+        offline=offline,
+    )
     return True, target_path, raw_path, exists
 
 
@@ -243,7 +250,10 @@ def _run_rust_online_batch(
         return None
 
     core_mod = importlib.import_module("findfmt.core")
-    batch_fn = cast("Callable[..., list[FileInfo] | None]", core_mod.classify_paths_batch)
+    batch_fn = cast(
+        "Callable[..., list[FileInfo] | None]",
+        core_mod.classify_paths_batch,
+    )
     return batch_fn(
         online_paths,
         root_path=root,
@@ -264,12 +274,16 @@ def classify_online_chunk(
         ctx.config,
         allow_rust_batch=ctx.allow_rust_batch,
     )
-
     results: dict[int, FileInfo] = {}
     if batched_infos is not None and len(batched_infos) == len(online_slots):
         for (slot, _path), raw_info in zip(online_slots, batched_infos, strict=True):
             entry, _target, rel_path, _exists = chunk[slot]
-            results[slot] = finalize_online_info(raw_info, entry, rel_path, ctx.resolved_root)
+            results[slot] = finalize_online_info(
+                raw_info,
+                entry,
+                rel_path,
+                ctx.resolved_root,
+            )
 
     ordered: list[FileInfo] = []
     for idx, (entry, target_path, rel_path, exists) in enumerate(chunk):
@@ -277,7 +291,9 @@ def classify_online_chunk(
         if batched is not None:
             ordered.append(batched)
         elif not exists:
-            ordered.append(classify_offline_prepared(entry, target_path, rel_path, ctx.config))
+            ordered.append(
+                classify_offline_prepared(entry, target_path, rel_path, ctx.config),
+            )
         else:
             raw_info = ctx.active_classify(
                 target_path,
@@ -285,6 +301,8 @@ def classify_online_chunk(
                 classifiers=ctx.config.classifiers,
                 custom_classifier=ctx.config.custom_classifier,
             )
-            ordered.append(finalize_online_info(raw_info, entry, rel_path, ctx.resolved_root))
+            ordered.append(
+                finalize_online_info(raw_info, entry, rel_path, ctx.resolved_root),
+            )
 
     return ordered

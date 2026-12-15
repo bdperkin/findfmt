@@ -49,7 +49,6 @@ def test_cli_version():
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
     assert "findfmt " in result.stdout
-
     result_short = runner.invoke(app, ["-v"])
     assert result_short.exit_code == 0
     assert "findfmt " in result_short.stdout
@@ -99,7 +98,6 @@ def test_get_diagnostics():
     assert "Backend: " in diag
     assert "identify: " in diag
     assert "Git: " in diag
-
     with patch("findfmt.cli.diagnostics.version", side_effect=PackageNotFoundError):
         diag_no_identify = get_diagnostics()
         assert "identify: not installed" in diag_no_identify
@@ -110,6 +108,7 @@ def test_get_diagnostics():
 
 
 def test_is_verbose_requested():
+
     class DummyContext:
         def __init__(self, params=None, obj=None):
             self.params = params or {}
@@ -117,16 +116,12 @@ def test_is_verbose_requested():
 
     ctx_verbose = DummyContext(params={"verbose": True})
     assert _is_verbose_requested(ctx_verbose) is True
-
     ctx_diag = DummyContext(params={"diagnostics": True})
     assert _is_verbose_requested(ctx_diag) is True
-
     ctx_obj_verbose = DummyContext(obj={"argv": ["--verbose"]})
     assert _is_verbose_requested(ctx_obj_verbose) is True
-
     ctx_obj_diag = DummyContext(obj={"argv": ["--diagnostics"]})
     assert _is_verbose_requested(ctx_obj_diag) is True
-
     ctx_obj_other = DummyContext(obj={"argv": ["findfmt", "src/"]})
     with patch("sys.argv", ["findfmt"]):
         assert _is_verbose_requested(ctx_obj_other) is False
@@ -149,9 +144,7 @@ def test_version_callback_direct():
         version_callback(ctx=True)
 
     assert exc.value.exit_code == 0
-
     version_callback(value=False)
-
     with (
         patch("findfmt.cli.diagnostics._is_verbose_requested", return_value=True),
         pytest.raises(typer.Exit) as exc,
@@ -167,7 +160,6 @@ def test_diagnostics_callback():
         diagnostics_callback(value=True)
 
     assert exc.value.exit_code == 0
-
     with pytest.raises(typer.Exit) as exc2:
         diagnostics_callback(ctx=True)
 
@@ -186,13 +178,11 @@ def test_help_all_callback_and_text():
     assert "Environment Variables:" in help_text
     assert "Exit Codes:" in help_text
     assert "Workflow Examples:" in help_text
-
     help_all_callback(value=False)
     with pytest.raises(typer.Exit) as exc:
         help_all_callback(value=True)
 
     assert exc.value.exit_code == 0
-
     with pytest.raises(typer.Exit) as exc2:
         help_all_callback(ctx=True)
 
@@ -205,7 +195,6 @@ def test_known_tags_callback():
         known_tags_callback(value=True)
 
     assert exc.value.exit_code == 0
-
     with pytest.raises(typer.Exit) as exc2:
         known_tags_callback(ctx=True)
 
@@ -217,15 +206,12 @@ def test_cli_version_options():
     res_cap_v = runner.invoke(app, ["-V"])
     assert res_cap_v.exit_code == 0
     assert "findfmt " in res_cap_v.stdout
-
     res_verb = runner.invoke(app, ["--version", "--verbose"])
     assert res_verb.exit_code == 0
     assert "Python: " in res_verb.stdout
-
     res_cap_verb = runner.invoke(app, ["-V", "--verbose"])
     assert res_cap_verb.exit_code == 0
     assert "Python: " in res_cap_verb.stdout
-
     res_diag = runner.invoke(app, ["--diagnostics"])
     assert res_diag.exit_code == 0
     assert "Python: " in res_diag.stdout

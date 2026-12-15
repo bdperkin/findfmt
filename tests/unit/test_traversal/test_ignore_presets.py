@@ -79,7 +79,6 @@ def test_builtin_gitignore_dialect_preset_metadata_and_protection() -> None:
         assert name in NATIVE_IGNORE_SOURCES
         assert has_python_only_ignore_sources((name,)) is False
         assert unregister_ignore_source(name) is False
-
         with pytest.raises(ValueError, match="Cannot override built-in ignore source"):
             register_ignore_source(IgnoreSource(name=name, filename=filename))
 
@@ -102,14 +101,18 @@ def test_root_only_presets_fixture_rules_and_no_nesting(
     (tmp_path / "app.js").write_text("console.log('ok');\n", encoding="utf-8")
     (tmp_path / "drop.gen.js").write_text("generated\n", encoding="utf-8")
     (tmp_path / "keep.gen.js").write_text("kept\n", encoding="utf-8")
-
     # Nested child ignore file must NOT be loaded for root-only tools.
     sub = tmp_path / "packages" / "web"
     sub.mkdir(parents=True)
-    (sub / filename).write_text("nested_only.js\n!drop_nested.gen.js\n", encoding="utf-8")
+    (sub / filename).write_text(
+        "nested_only.js\n!drop_nested.gen.js\n",
+        encoding="utf-8",
+    )
     (sub / "nested_only.js").write_text("should remain visible\n", encoding="utf-8")
-    (sub / "drop_nested.gen.js").write_text("dropped by root *.gen.js\n", encoding="utf-8")
-
+    (sub / "drop_nested.gen.js").write_text(
+        "dropped by root *.gen.js\n",
+        encoding="utf-8",
+    )
     config = TraversalConfig(
         root_paths=(tmp_path,),
         respect_gitignore=False,
@@ -124,7 +127,9 @@ def test_root_only_presets_fixture_rules_and_no_nesting(
     assert "packages/web/drop_nested.gen.js" not in found
 
 
-def test_npm_preset_fixture_supports_nested_and_ancestor_npmignore(tmp_path: Path) -> None:
+def test_npm_preset_fixture_supports_nested_and_ancestor_npmignore(
+    tmp_path: Path,
+) -> None:
     """``npm`` preset cascades nested .npmignore files and discovers ancestor .npmignore up to .git."""
     (tmp_path / ".git").mkdir()
     (tmp_path / ".npmignore").write_text(
@@ -135,7 +140,6 @@ def test_npm_preset_fixture_supports_nested_and_ancestor_npmignore(tmp_path: Pat
     (tmp_path / "root.test.js").write_text("test\n", encoding="utf-8")
     (tmp_path / "coverage").mkdir()
     (tmp_path / "coverage" / "lcov.info").write_text("SF:a\n", encoding="utf-8")
-
     # Nested .npmignore adds a local exclusion AND negates a root .npmignore rule.
     pkg = tmp_path / "packages" / "core"
     pkg.mkdir(parents=True)
@@ -146,8 +150,10 @@ def test_npm_preset_fixture_supports_nested_and_ancestor_npmignore(tmp_path: Pat
     (pkg / "main.js").write_text("export const x = 1;\n", encoding="utf-8")
     (pkg / "sample.fixture.json").write_text("{}\n", encoding="utf-8")
     (pkg / "hidden.test.js").write_text("ignored by root\n", encoding="utf-8")
-    (pkg / "public.test.js").write_text("re-included by nested .npmignore\n", encoding="utf-8")
-
+    (pkg / "public.test.js").write_text(
+        "re-included by nested .npmignore\n",
+        encoding="utf-8",
+    )
     # Full repo traversal
     repo_found = _rel_paths(
         tmp_path,
@@ -164,7 +170,6 @@ def test_npm_preset_fixture_supports_nested_and_ancestor_npmignore(tmp_path: Pat
     assert "coverage/lcov.info" not in repo_found
     assert "packages/core/sample.fixture.json" not in repo_found
     assert "packages/core/hidden.test.js" not in repo_found
-
     # Subdirectory traversal inherits ancestor .npmignore up to .git root
     sub_found = _rel_paths(
         pkg,
@@ -180,18 +185,18 @@ def test_npm_preset_fixture_supports_nested_and_ancestor_npmignore(tmp_path: Pat
     assert "hidden.test.js" not in sub_found
 
 
-def test_npmignore_and_gitignore_precedence_logical_or_vs_standalone(tmp_path: Path) -> None:
+def test_npmignore_and_gitignore_precedence_logical_or_vs_standalone(
+    tmp_path: Path,
+) -> None:
     """Default .gitignore + npm evaluates both (OR); --no-ignore --ignore-type npm runs standalone."""
     (tmp_path / ".gitignore").write_text("dist/\n*.gitonly\n", encoding="utf-8")
     # Negating dist/ in .npmignore does NOT override .gitignore when respect_gitignore=True.
     (tmp_path / ".npmignore").write_text("!dist/\n*.npmonly\n", encoding="utf-8")
-
     (tmp_path / "dist").mkdir()
     (tmp_path / "dist" / "out.js").write_text("built\n", encoding="utf-8")
     (tmp_path / "src.js").write_text("source\n", encoding="utf-8")
     (tmp_path / "drop.gitonly").write_text("git\n", encoding="utf-8")
     (tmp_path / "drop.npmonly").write_text("npm\n", encoding="utf-8")
-
     combined = _rel_paths(
         tmp_path,
         TraversalConfig(
@@ -201,7 +206,6 @@ def test_npmignore_and_gitignore_precedence_logical_or_vs_standalone(tmp_path: P
         ),
     )
     assert combined == {"src.js"}
-
     standalone = _rel_paths(
         tmp_path,
         TraversalConfig(
@@ -222,7 +226,6 @@ def test_cli_ignore_type_combines_all_four_presets(tmp_path: Path) -> None:
     (tmp_path / ".helmignore").write_text("chart_drop.tgz\n", encoding="utf-8")
     (tmp_path / ".terraformignore").write_text("state_drop.tfstate\n", encoding="utf-8")
     (tmp_path / ".cfignore").write_text("cf_drop.tmp\n", encoding="utf-8")
-
     excluded_names = (
         "lint_drop.js",
         "fmt_drop.md",

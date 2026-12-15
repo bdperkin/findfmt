@@ -25,7 +25,6 @@ __all__ = [
     "should_use_pager",
     "strip_ansi",
 ]
-
 _ANSI_REGEX = _ANSI_ESCAPE_RE
 _INTERNAL_REEXPORTS = (_StreamingPagerStream,)
 
@@ -109,7 +108,11 @@ def _get_pipe_safe_console_cls() -> type[Console]:
     """Lazily construct and cache the broken-pipe-safe Rich Console subclass."""
     if not _PIPE_SAFE_CONSOLE_CACHE:
         console_cls = importlib.import_module("rich.console").Console
-        sub = type("_PipeSafeConsole", (console_cls,), {"on_broken_pipe": _on_broken_pipe})
+        sub = type(
+            "_PipeSafeConsole",
+            (console_cls,),
+            {"on_broken_pipe": _on_broken_pipe},
+        )
         _PIPE_SAFE_CONSOLE_CACHE.append(cast("type[Console]", sub))
 
     return _PIPE_SAFE_CONSOLE_CACHE[0]
@@ -149,11 +152,9 @@ def get_console(
     """
     target = stream if stream is not None else sys.stdout
     _configure_surrogateescape(target)
-
     active_env = os.environ if env is None else env
     color_on = force_color if force_color is not None else is_color_enabled(target, env=active_env)
     is_tty = getattr(target, "isatty", lambda: False)()
-
     pipe_safe_console = _get_pipe_safe_console_cls()
     if not color_on:
         return pipe_safe_console(
@@ -306,7 +307,6 @@ class PagerController:
                 if self.pager_impl is not None
                 else cast("Pager", _SafeSubprocessPager(self.stream, self.env))
             )
-
             try:
                 with self.console.pager(pager=pager_impl, styles=True):
                     self.console.print(
@@ -325,7 +325,11 @@ class PagerController:
     def __getattr__(self, name: str) -> object:
         """Lazily construct and cache the Rich Console on first ``.console`` access."""
         if name == "console":
-            console = get_console(self.stream, env=self.env, force_color=self.force_color)
+            console = get_console(
+                self.stream,
+                env=self.env,
+                force_color=self.force_color,
+            )
             self.console = console
             return console
 

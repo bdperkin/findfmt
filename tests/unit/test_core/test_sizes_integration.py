@@ -22,11 +22,9 @@ def test_format_metadata_parts_size() -> None:
     # Default exact
     parts = format_metadata_parts(info, show_size=True)
     assert parts == ["2048 B"]
-
     # Binary human readable
     parts_h = format_metadata_parts(info, show_size=True, human_readable=True)
     assert parts_h == ["2.0 KiB"]
-
     # SI metric
     parts_si = format_metadata_parts(info, show_size=True, show_si=True)
     assert parts_si == ["2.0 kB"]
@@ -43,10 +41,8 @@ def test_text_formatter_sizes() -> None:
     ]
     fmt_exact = TextFormatter(show_size=True)
     assert fmt_exact.format(files).strip() == "[1024 B] app.py"
-
     fmt_bin = TextFormatter(show_size=True, human_readable=True)
     assert fmt_bin.format(files).strip() == "[1.0 KiB] app.py"
-
     fmt_si = TextFormatter(show_size=True, show_si=True)
     assert fmt_si.format(files).strip() == "[1.0 kB] app.py"
 
@@ -63,11 +59,9 @@ def test_rich_table_formatter_sizes() -> None:
     fmt_exact = RichTableFormatter(show_size=True)
     out = fmt_exact.format(files)
     assert "2048 B" in out
-
     fmt_bin = RichTableFormatter(show_size=True, human_readable=True)
     out_bin = fmt_bin.format(files)
     assert "2.0 KiB" in out_bin
-
     fmt_si = RichTableFormatter(show_size=True, show_si=True)
     out_si = fmt_si.format(files)
     assert "2.0 kB" in out_si
@@ -79,7 +73,6 @@ def test_rich_tree_formatter_sizes(tmp_path: Path) -> None:
     sub.mkdir()
     child = sub / "file.txt"
     child.write_bytes(b"z" * 1024)
-
     files = [
         FileInfo(
             path=child,
@@ -91,9 +84,12 @@ def test_rich_tree_formatter_sizes(tmp_path: Path) -> None:
     fmt = RichTreeFormatter(show_size=True)
     out = fmt.format(files)
     assert "1024 B" in out
-
     # Human readable tree with accumulated sizes
-    fmt_du = RichTreeFormatter(show_size=True, human_readable=True, accumulate_size=True)
+    fmt_du = RichTreeFormatter(
+        show_size=True,
+        human_readable=True,
+        accumulate_size=True,
+    )
     out_du = fmt_du.format(files)
     assert "1.0 KiB" in out_du
 
@@ -104,29 +100,23 @@ def test_cli_size_options(tmp_path: Path) -> None:
     sub.mkdir()
     (sub / "a.bin").write_bytes(b"a" * 1500)
     (sub / "b.bin").write_bytes(b"b" * 1500)
-
     runner = CliRunner(env={"NO_COLOR": "1", "TERM": "dumb"})
-
     # --size (exact bytes)
     res_size = runner.invoke(app, [str(tmp_path), "--size"])
     assert res_size.exit_code == 0
     assert "1500 B" in res_size.stdout
-
     # -h (IEC binary: 1500 / 1024 = 1.5 KiB)
     res_h = runner.invoke(app, [str(tmp_path), "--size", "-h"])
     assert res_h.exit_code == 0
     assert "1.5 KiB" in res_h.stdout
-
     # --si (SI decimal: 1500 / 1000 = 1.5 kB)
     res_si = runner.invoke(app, [str(tmp_path), "--size", "--si"])
     assert res_si.exit_code == 0
     assert "1.5 kB" in res_si.stdout
-
     # --du (directory accumulated total differs from individual leaf sizes: 3000 B)
     res_du = runner.invoke(app, [str(tmp_path), "--du", "--dirs-only"])
     assert res_du.exit_code == 0
     assert "3000 B" in res_du.stdout
-
     # --du with --tree (accumulated human-readable total: 3000 / 1024 = 2.9 KiB)
     res_du_tree = runner.invoke(app, [str(tmp_path), "--du", "-h", "--tree"])
     assert res_du_tree.exit_code == 0

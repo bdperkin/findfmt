@@ -68,7 +68,9 @@ MIN_CONFIG_TABLE_CELLS = 5
 
 def extract_documented_config_table(repo: Path = REPO_ROOT) -> dict[str, str]:
     """Return ``{setting_key: cli_equivalent_cell}`` from ``configuration.md``."""
-    text = (repo / "docs" / "source" / "guides" / "configuration.md").read_text(encoding="utf-8")
+    text = (repo / "docs" / "source" / "guides" / "configuration.md").read_text(
+        encoding="utf-8",
+    )
     return {
         cells[1].strip(" `"): cells[3].strip()
         for line in text.splitlines()
@@ -103,7 +105,9 @@ def _check_cli_options_parity(repo: Path, options: dict[str, set[str]]) -> list[
     """Verify every registered CLI option is documented across help, README, and CLI docs."""
     readme_text = (repo / "README.md").read_text(encoding="utf-8")
     readme_table = readme_text.split("## 4. CLI Options", 1)[1].split("\n## ", 1)[0]
-    cli_ref_text = (repo / "docs" / "source" / "cli" / "index.md").read_text(encoding="utf-8")
+    cli_ref_text = (repo / "docs" / "source" / "cli" / "index.md").read_text(
+        encoding="utf-8",
+    )
     help_all_text = get_help_all()
     documents = {
         "--help-all": help_all_text,
@@ -112,7 +116,6 @@ def _check_cli_options_parity(repo: Path, options: dict[str, set[str]]) -> list[
     }
     registered_flags = set().union(*options.values()) | {"--"}
     errors: list[str] = []
-
     for doc_name, content in documents.items():
         mentioned = set(FLAG_PATTERN.findall(content))
         missing = sorted(name for name, flags in options.items() if not flags & mentioned)
@@ -125,7 +128,9 @@ def _check_cli_options_parity(repo: Path, options: dict[str, set[str]]) -> list[
         if unknown:
             errors.append(f"{doc_name}: names unregistered flags {unknown}")
 
-    errors.extend(_check_wrapper_scripts_parity(repo, help_all_text, readme_text, cli_ref_text))
+    errors.extend(
+        _check_wrapper_scripts_parity(repo, help_all_text, readme_text, cli_ref_text),
+    )
     return errors
 
 
@@ -136,14 +141,17 @@ def _check_config_docs_parity(repo: Path, options: dict[str, set[str]]) -> list[
     accepted = get_all_accepted_config_keys()
     registered_flags = set().union(*options.values())
     errors: list[str] = []
-
     missing_keys = sorted(canonical - set(documented))
     if missing_keys:
-        errors.append(f"docs/source/guides/configuration.md: missing config keys {missing_keys}")
+        errors.append(
+            f"docs/source/guides/configuration.md: missing config keys {missing_keys}",
+        )
 
     unknown_keys = sorted(set(documented) - accepted)
     if unknown_keys:
-        errors.append(f"docs/source/guides/configuration.md: unknown config keys {unknown_keys}")
+        errors.append(
+            f"docs/source/guides/configuration.md: unknown config keys {unknown_keys}",
+        )
 
     for key, cli_cell in documented.items():
         flags = FLAG_PATTERN.findall(cli_cell)
@@ -156,11 +164,13 @@ def _check_config_docs_parity(repo: Path, options: dict[str, set[str]]) -> list[
     return errors
 
 
-def _check_top_level_markdown_flags(repo: Path, options: dict[str, set[str]]) -> list[str]:
+def _check_top_level_markdown_flags(
+    repo: Path,
+    options: dict[str, set[str]],
+) -> list[str]:
     """Verify inline ``findfmt`` flags in top-level Markdown files exist in ``options.py``."""
     registered_flags = set().union(*options.values()) | {"--"}
     errors: list[str] = []
-
     for filename in TOP_LEVEL_CLI_DOCS:
         path = repo / filename
         text = path.read_text(encoding="utf-8")
@@ -169,18 +179,23 @@ def _check_top_level_markdown_flags(repo: Path, options: dict[str, set[str]]) ->
             head = match.group(1).split(" -- ", 1)[0]
             unknown = sorted(set(FLAG_PATTERN.findall(head)) - registered_flags)
             if unknown:
-                errors.append(f"{filename}: unknown flags in findfmt invocation: {unknown}")
-
+                errors.append(
+                    f"{filename}: unknown flags in findfmt invocation: {unknown}",
+                )
         # 2. Check standalone flag code spans in architecture/security/accessibility/support docs.
         if filename in ("ACCESSIBILITY.md", "AGENTS.md", "SECURITY.md", "SUPPORT.md"):
             for span in CODE_SPAN_PATTERN.findall(text):
                 stripped = span.strip()
-                if stripped.startswith("-") and not stripped.startswith(("-rw", "->", "-s,")):
+                if stripped.startswith("-") and not stripped.startswith(
+                    ("-rw", "->", "-s,"),
+                ):
                     head = stripped.split(" -- ", 1)[0]
                     flags = FLAG_PATTERN.findall(head)
                     unknown = sorted(set(flags) - registered_flags)
                     if unknown:
-                        errors.append(f"{filename}: unknown flag in `{span}`: {unknown}")
+                        errors.append(
+                            f"{filename}: unknown flag in `{span}`: {unknown}",
+                        )
 
     return errors
 
@@ -197,9 +212,13 @@ def _check_referenced_repo_paths(repo: Path) -> list[str]:
 
             normalized = candidate.rstrip("/")
             if normalized in DEPRECATED_ROOT_SHIMS:
-                errors.append(f"{filename}: references deprecated root shim `{candidate}`")
+                errors.append(
+                    f"{filename}: references deprecated root shim `{candidate}`",
+                )
             elif not (repo / normalized).exists():
-                errors.append(f"{filename}: referenced path `{candidate}` does not exist")
+                errors.append(
+                    f"{filename}: referenced path `{candidate}` does not exist",
+                )
 
     return errors
 
@@ -239,10 +258,14 @@ def _check_security_supported_version_sync(repo: Path) -> list[str]:
     security_text = (repo / "SECURITY.md").read_text(encoding="utf-8")
     errors: list[str] = []
     if f"| {expected_series}" not in security_text:
-        errors.append(f"SECURITY.md: Supported Versions table missing series {expected_series}")
+        errors.append(
+            f"SECURITY.md: Supported Versions table missing series {expected_series}",
+        )
 
     if f"| < {expected_floor}" not in security_text:
-        errors.append(f"SECURITY.md: Supported Versions table missing floor < {expected_floor}")
+        errors.append(
+            f"SECURITY.md: Supported Versions table missing floor < {expected_floor}",
+        )
 
     return errors
 
@@ -276,7 +299,9 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         return 1
 
-    sys.stdout.write("OK: all CLI, configuration, and Markdown docs match Source of Truth.\n")
+    sys.stdout.write(
+        "OK: all CLI, configuration, and Markdown docs match Source of Truth.\n",
+    )
     return 0
 
 

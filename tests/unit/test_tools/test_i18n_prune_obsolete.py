@@ -58,7 +58,12 @@ def test_prune_drops_only_untranslated_obsolete_entries(tmp_path: Path) -> None:
     assert "Gone" not in text
     assert "long manual text" not in text
     assert "%d files" not in text
-    for kept in ('msgid "Active"', 'msgstr "Traduit"', '#~ msgstr "Ko"', "sur deux lignes"):
+    for kept in (
+        'msgid "Active"',
+        'msgstr "Traduit"',
+        '#~ msgstr "Ko"',
+        "sur deux lignes",
+    ):
         assert kept in text
 
 
