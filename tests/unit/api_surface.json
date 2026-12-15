@@ -47,9 +47,20 @@
    },
    "signature": "(path: 'Path', str_path: 'str', exists: 'bool', is_file: 'bool', is_dir: 'bool', is_symlink: 'bool', is_executable: 'bool', follow_symlinks: 'bool', symlink_target: 'str | None', stat_result: 'os.stat_result | None', read_header: 'Callable[[int], bytes]') -> None"
   },
+  "ConfigurationError": {
+   "bases": [
+    "FindFmtError",
+    "ValueError",
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception"
+  },
   "CustomClassifier": {
-   "kind": "type alias",
-   "value": "findfmt.classifiers.protocol.CustomClassifier"
+   "kind": "protocol",
+   "members": {
+    "__call__": "(self, ctx: 'ClassifierContext', /) -> 'ClassificationOutcome | None'"
+   }
   },
   "FileInfo": {
    "kind": "class",
@@ -104,8 +115,10 @@
    }
   },
   "IgnoreMatcher": {
-   "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreMatcher"
+   "kind": "protocol",
+   "members": {
+    "check_path": "(self, rel_path: 'str', *, is_dir: 'bool') -> 'bool | None'"
+   }
   },
   "IgnoreSource": {
    "kind": "class",
@@ -126,7 +139,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(criteria: 'str') -> 'None'"
   },
   "MissingClassifierDependencyError": {
    "bases": [
@@ -135,7 +149,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(classifier: 'str', *, package: 'str', extra: 'str') -> 'None'"
   },
   "OutputFormat": {
    "bases": [
@@ -188,7 +203,7 @@
   "TraversalConfig": {
    "kind": "class",
    "members": {
-    "__init__": "(self, root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'str' = 'text', sort_by: 'SortKey' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None",
+    "__init__": "(self, root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'OutputFormat | str' = <OutputFormat.TEXT: 'text'>, sort_by: 'SortKey | str' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None",
     "accumulate_size": "attribute",
     "all_tags": "attribute",
     "allow_outside_root": "attribute",
@@ -252,7 +267,7 @@
     "time_format": "attribute",
     "xml": "attribute"
    },
-   "signature": "(root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'str' = 'text', sort_by: 'SortKey' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None"
+   "signature": "(root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'OutputFormat | str' = <OutputFormat.TEXT: 'text'>, sort_by: 'SortKey | str' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None"
   },
   "TraversalError": {
    "bases": [
@@ -269,7 +284,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str', valid_styles: 'str') -> 'None'"
   },
   "UnsupportedClassifierError": {
    "bases": [
@@ -278,7 +294,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(classifier: 'str', valid_classifiers: 'str') -> 'None'"
   },
   "UnsupportedClassifierRuntimeError": {
    "bases": [
@@ -287,7 +304,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(classifier: 'str', *, min_python: 'str', current_python: 'str') -> 'None'"
   },
   "UnsupportedFormatError": {
    "bases": [
@@ -296,7 +314,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(format_type: 'str', valid_formats: 'str') -> 'None'"
   },
   "UnsupportedIgnoreSourceError": {
    "bases": [
@@ -305,7 +324,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(source: 'str', valid_sources: 'str') -> 'None'"
   },
   "UnsupportedTableStyleError": {
    "bases": [
@@ -314,7 +334,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str') -> 'None'"
   },
   "__version__": {
    "kind": "data",
@@ -330,7 +351,7 @@
   },
   "classify_file": {
    "kind": "function",
-   "signature": "(path: 'Path', root_path: 'Path | None' = None, prefix: 'Path | None' = None, accumulated_size: 'int | None' = None, *, entry: 'os.DirEntry[str] | None' = None, follow_symlinks: 'bool' = False, classifiers: 'Sequence[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'FileInfo'"
+   "signature": "(path: 'Path', root_path: 'Path | None' = None, prefix: 'Path | None' = None, accumulated_size: 'int | None' = None, *, entry: 'os.DirEntry[str] | None' = None, follow_symlinks: 'bool' = False, classifiers: 'Iterable[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'FileInfo'"
   },
   "clear_classifiers": {
    "kind": "function",
@@ -504,7 +525,7 @@
  "findfmt.classifier": {
   "classify_file": {
    "kind": "function",
-   "signature": "(path: 'Path', root_path: 'Path | None' = None, prefix: 'Path | None' = None, accumulated_size: 'int | None' = None, *, entry: 'os.DirEntry[str] | None' = None, follow_symlinks: 'bool' = False, classifiers: 'Sequence[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'FileInfo'"
+   "signature": "(path: 'Path', root_path: 'Path | None' = None, prefix: 'Path | None' = None, accumulated_size: 'int | None' = None, *, entry: 'os.DirEntry[str] | None' = None, follow_symlinks: 'bool' = False, classifiers: 'Iterable[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'FileInfo'"
   },
   "compute_relative_prefix": {
    "kind": "function",
@@ -576,8 +597,10 @@
    "signature": "(path: 'Path', str_path: 'str', exists: 'bool', is_file: 'bool', is_dir: 'bool', is_symlink: 'bool', is_executable: 'bool', follow_symlinks: 'bool', symlink_target: 'str | None', stat_result: 'os.stat_result | None', read_header: 'Callable[[int], bytes]') -> None"
   },
   "CustomClassifier": {
-   "kind": "type alias",
-   "value": "findfmt.classifiers.protocol.CustomClassifier"
+   "kind": "protocol",
+   "members": {
+    "__call__": "(self, ctx: 'ClassifierContext', /) -> 'ClassificationOutcome | None'"
+   }
   },
   "DEFAULT_CLASSIFIERS": {
    "kind": "data",
@@ -767,7 +790,7 @@
  "findfmt.classifiers.infer_backend": {
   "ACTIVE_RUST_INFER": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "INFER_HEADER_BYTES": {
    "kind": "data",
@@ -789,15 +812,15 @@
  "findfmt.classifiers.magic_rust_backends": {
   "ACTIVE_RUST_FILE_FORMAT_BUFFER": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "ACTIVE_RUST_FILE_FORMAT_PATH": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "ACTIVE_RUST_MIMETYPE_DETECTOR": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "MIMETYPE_DETECTOR_HEADER_BYTES": {
    "kind": "data",
@@ -831,15 +854,15 @@
  "findfmt.classifiers.magika_backend": {
   "ACTIVE_RUST_MAGIKA_BUFFER": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "ACTIVE_RUST_MAGIKA_PATH": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "MagikaTuple": {
-   "kind": "data",
-   "type": "types.GenericAlias"
+   "kind": "type alias",
+   "value": "tuple[str, str, list[str], bool]"
   },
   "classify_state_with_magika": {
    "kind": "function",
@@ -865,7 +888,7 @@
  "findfmt.classifiers.mimetypes_backend": {
   "ACTIVE_RUST_MIME_GUESS": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "classify_virtual_entry": {
    "kind": "function",
@@ -933,8 +956,10 @@
    "signature": "(path: 'Path', str_path: 'str', exists: 'bool', is_file: 'bool', is_dir: 'bool', is_symlink: 'bool', is_executable: 'bool', follow_symlinks: 'bool', symlink_target: 'str | None', stat_result: 'os.stat_result | None', read_header: 'Callable[[int], bytes]') -> None"
   },
   "CustomClassifier": {
-   "kind": "type alias",
-   "value": "findfmt.classifiers.protocol.CustomClassifier"
+   "kind": "protocol",
+   "members": {
+    "__call__": "(self, ctx: 'ClassifierContext', /) -> 'ClassificationOutcome | None'"
+   }
   },
   "DEFAULT_CLASSIFIERS": {
    "kind": "data",
@@ -1024,7 +1049,7 @@
  "findfmt.classifiers.tree_magic_backend": {
   "ACTIVE_RUST_TREE_MAGIC": {
    "kind": "data",
-   "type": ".ContextVar"
+   "type": "ContextVar"
   },
   "TREE_MAGIC_HEADER_BYTES": {
    "kind": "data",
@@ -2314,7 +2339,7 @@
  "findfmt.core": {
   "classify_file": {
    "kind": "function",
-   "signature": "(path: 'Path', root_path: 'Path | None' = None, prefix: 'Path | None' = None, accumulated_size: 'int | None' = None, *, entry: 'os.DirEntry[str] | None' = None, follow_symlinks: 'bool' = False, classifiers: 'Sequence[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'FileInfo'"
+   "signature": "(path: 'Path', root_path: 'Path | None' = None, prefix: 'Path | None' = None, accumulated_size: 'int | None' = None, *, entry: 'os.DirEntry[str] | None' = None, follow_symlinks: 'bool' = False, classifiers: 'Iterable[str] | str | None' = None, custom_classifier: 'CustomClassifier | None' = None) -> 'FileInfo'"
   },
   "find_files": {
    "kind": "function",
@@ -2410,8 +2435,27 @@
   }
  },
  "findfmt.exceptions": {
+  "ConfigurationError": {
+   "bases": [
+    "FindFmtError",
+    "ValueError",
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception"
+  },
   "FindFmtError": {
    "bases": [
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception"
+  },
+  "InvalidPatternError": {
+   "bases": [
+    "TraversalError",
+    "FindFmtError",
+    "ValueError",
     "Exception",
     "BaseException"
    ],
@@ -2424,12 +2468,35 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(criteria: 'str') -> 'None'"
   },
   "MissingClassifierDependencyError": {
    "bases": [
     "FindFmtError",
     "ImportError",
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception",
+   "signature": "(classifier: 'str', *, package: 'str', extra: 'str') -> 'None'"
+  },
+  "NegativeBoundError": {
+   "bases": [
+    "TraversalError",
+    "FindFmtError",
+    "ValueError",
+    "Exception",
+    "BaseException"
+   ],
+   "kind": "exception"
+  },
+  "OverflowBoundError": {
+   "bases": [
+    "TraversalError",
+    "FindFmtError",
+    "OverflowError",
+    "ArithmeticError",
     "Exception",
     "BaseException"
    ],
@@ -2459,7 +2526,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str', valid_styles: 'str') -> 'None'"
   },
   "UnsupportedClassifierError": {
    "bases": [
@@ -2468,7 +2536,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(classifier: 'str', valid_classifiers: 'str') -> 'None'"
   },
   "UnsupportedClassifierRuntimeError": {
    "bases": [
@@ -2477,7 +2546,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(classifier: 'str', *, min_python: 'str', current_python: 'str') -> 'None'"
   },
   "UnsupportedFormatError": {
    "bases": [
@@ -2486,7 +2556,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(format_type: 'str', valid_formats: 'str') -> 'None'"
   },
   "UnsupportedIgnoreSourceError": {
    "bases": [
@@ -2495,7 +2566,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(source: 'str', valid_sources: 'str') -> 'None'"
   },
   "UnsupportedTableStyleError": {
    "bases": [
@@ -2504,7 +2576,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str') -> 'None'"
   }
  },
  "findfmt.formatters": {
@@ -2665,7 +2738,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str', valid_styles: 'str') -> 'None'"
   },
   "UnsupportedFormatError": {
    "bases": [
@@ -2674,7 +2748,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(format_type: 'str', valid_formats: 'str') -> 'None'"
   },
   "UnsupportedTableStyleError": {
    "bases": [
@@ -2683,7 +2758,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str') -> 'None'"
   },
   "XmlFormatter": {
    "kind": "class",
@@ -2771,7 +2847,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(format_type: 'str', valid_formats: 'str') -> 'None'"
   },
   "write_stream_safe": {
    "kind": "function",
@@ -2874,7 +2951,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str') -> 'None'"
   },
   "escape_markdown_cell": {
    "kind": "function",
@@ -2980,7 +3058,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(table_style: 'str', valid_styles: 'str') -> 'None'"
   },
   "format_size": {
    "kind": "function",
@@ -3150,12 +3229,16 @@
    }
   },
   "IgnoreFileLoader": {
-   "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreFileLoader"
+   "kind": "protocol",
+   "members": {
+    "__call__": "(self, path: 'Path', /) -> 'IgnoreMatcher | None'"
+   }
   },
   "IgnoreMatcher": {
-   "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreMatcher"
+   "kind": "protocol",
+   "members": {
+    "check_path": "(self, rel_path: 'str', *, is_dir: 'bool') -> 'bool | None'"
+   }
   },
   "IgnoreSource": {
    "kind": "class",
@@ -3293,7 +3376,7 @@
   "TraversalConfig": {
    "kind": "class",
    "members": {
-    "__init__": "(self, root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'str' = 'text', sort_by: 'SortKey' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None",
+    "__init__": "(self, root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'OutputFormat | str' = <OutputFormat.TEXT: 'text'>, sort_by: 'SortKey | str' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None",
     "accumulate_size": "attribute",
     "all_tags": "attribute",
     "allow_outside_root": "attribute",
@@ -3357,7 +3440,7 @@
     "time_format": "attribute",
     "xml": "attribute"
    },
-   "signature": "(root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'str' = 'text', sort_by: 'SortKey' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None"
+   "signature": "(root_paths: 'tuple[Path, ...]' = <factory>, include_tags: 'frozenset[str]' = <factory>, exclude_tags: 'frozenset[str]' = <factory>, all_tags: 'bool' = False, shebang_filter: 'str | None' = None, respect_gitignore: 'bool' = True, gitignore_file: 'Path | None' = None, ignore_types: 'tuple[str, ...]' = (), ignore_files: 'tuple[Path, ...]' = (), include_hidden: 'bool' = False, follow_symlinks: 'bool' = False, dirs_only: 'bool' = False, one_file_system: 'bool' = False, max_depth: 'int | None' = None, file_limit: 'int | None' = None, prune_empty: 'bool' = False, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), ignore_case: 'bool' = False, match_dirs: 'bool' = False, relative_paths: 'bool' = True, relative_prefix: 'bool' = False, null_delimited: 'bool' = False, show_tags: 'bool' = False, show_summary: 'bool' = False, output_format: 'OutputFormat | str' = <OutputFormat.TEXT: 'text'>, sort_by: 'SortKey | str' = <SortKey.NAME: 'name'>, reverse_sort: 'bool' = False, dirs_first: 'bool' = False, files_first: 'bool' = False, from_file: 'str | None' = None, offline: 'bool' = False, allow_outside_root: 'bool' = False, show_permissions: 'bool' = False, show_user: 'bool' = False, show_group: 'bool' = False, show_inodes: 'bool' = False, show_device: 'bool' = False, show_size: 'bool' = False, human_readable: 'bool' = False, show_si: 'bool' = False, accumulate_size: 'bool' = False, show_mtime: 'bool' = False, show_ctime: 'bool' = False, time_format: 'str | None' = None, classify: 'bool' = False, hide_control_chars: 'bool' = False, literal: 'bool' = False, quote_name: 'bool' = False, base_href: 'str | None' = None, intro_file: 'Path | None' = None, outro_file: 'Path | None' = None, html_title: 'str | None' = None, no_links: 'bool' = False, xml: 'bool' = False, hyperlink: 'bool' = False, hyperlink_schema: 'str' = 'file://', hyperlink_authority: 'str | None' = None, csv_safe: 'bool' = False, locale: 'str | None' = None, classifiers: 'tuple[str, ...]' = ('identify',), custom_classifier: 'CustomClassifier | None' = None) -> None"
   }
  },
  "findfmt.parsers": {
@@ -3536,12 +3619,16 @@
    }
   },
   "IgnoreFileLoader": {
-   "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreFileLoader"
+   "kind": "protocol",
+   "members": {
+    "__call__": "(self, path: 'Path', /) -> 'IgnoreMatcher | None'"
+   }
   },
   "IgnoreMatcher": {
-   "kind": "type alias",
-   "value": "findfmt.ignore_sources.IgnoreMatcher"
+   "kind": "protocol",
+   "members": {
+    "check_path": "(self, rel_path: 'str', *, is_dir: 'bool') -> 'bool | None'"
+   }
   },
   "IgnoreSource": {
    "kind": "class",
@@ -3562,7 +3649,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(criteria: 'str') -> 'None'"
   },
   "PathSpecMatcher": {
    "kind": "class",
@@ -3580,7 +3668,7 @@
    "kind": "class",
    "members": {
     "__init__": "(self, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), *, ignore_case: 'bool' = False, match_dirs: 'bool' = False) -> 'None'",
-    "from_config": "attribute",
+    "from_config": "(config: 'TraversalConfig') -> 'PatternMatcher'",
     "matches_dir": "(self, path: 'Path | str', *, base_root: 'Path | None' = None) -> 'bool'",
     "matches_file": "(self, path: 'Path | str', *, base_root: 'Path | None' = None, inherited_match: 'bool' = False) -> 'bool'",
     "should_exclude": "(self, path: 'Path | str', *, is_dir: 'bool', base_root: 'Path | None' = None) -> 'bool'",
@@ -3604,7 +3692,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(source: 'str', valid_sources: 'str') -> 'None'"
   },
   "clear_ignore_sources": {
    "kind": "function",
@@ -3874,7 +3963,7 @@
    "kind": "class",
    "members": {
     "__init__": "(self, include_patterns: 'tuple[str, ...]' = (), exclude_patterns: 'tuple[str, ...]' = (), *, ignore_case: 'bool' = False, match_dirs: 'bool' = False) -> 'None'",
-    "from_config": "attribute",
+    "from_config": "(config: 'TraversalConfig') -> 'PatternMatcher'",
     "matches_dir": "(self, path: 'Path | str', *, base_root: 'Path | None' = None) -> 'bool'",
     "matches_file": "(self, path: 'Path | str', *, base_root: 'Path | None' = None, inherited_match: 'bool' = False) -> 'bool'",
     "should_exclude": "(self, path: 'Path | str', *, is_dir: 'bool', base_root: 'Path | None' = None) -> 'bool'",
@@ -3908,7 +3997,8 @@
     "Exception",
     "BaseException"
    ],
-   "kind": "exception"
+   "kind": "exception",
+   "signature": "(criteria: 'str') -> 'None'"
   },
   "collect_directory_entries": {
    "kind": "function",

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
 
+from findfmt.exceptions import ConfigurationError
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -128,7 +130,7 @@ def _validate_source_name(name: str) -> str:
     normalized = _normalize_source_name(name)
     if not normalized or "," in normalized:
         msg = f"Invalid ignore source name: {name!r}"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     return normalized
 
@@ -138,7 +140,7 @@ def _validate_source_filename(filename: str) -> str:
     cleaned = filename.strip()
     if not cleaned or "/" in cleaned or "\\" in cleaned or cleaned in {".", ".."}:
         msg = f"Invalid ignore source filename: {filename!r}"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     return cleaned
 
@@ -148,7 +150,7 @@ def _validate_source_dialect(dialect: str) -> str:
     normalized = dialect.strip().lower()
     if not normalized:
         msg = f"Invalid ignore source dialect: {dialect!r}"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     return normalized
 

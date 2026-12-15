@@ -6,43 +6,23 @@ import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from findfmt._models_validation import (
+    normalize_patterns,
+    normalize_root_paths,
+    normalize_tags,
+    resolve_model_sort_key,
+    resolve_output_format,
+    validate_non_negative,
+)
 from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS, CustomClassifier
 from findfmt.classifiers.registry import normalize_classifier_chain
-from findfmt.exceptions import UnsupportedFormatError
+from findfmt.exceptions import ConfigurationError
 from findfmt.formatters.base import OutputFormat
-from findfmt.i18n import _
 from findfmt.ignore_registry import normalize_ignore_files, normalize_ignore_types
 
-if TYPE_CHECKING:
-    from collections.abc import Iterable
-
 __all__ = ["FileInfo", "SortKey", "TraversalConfig"]
-
-
-def _validate_non_negative(name: str, value: int | None) -> None:
-    """Validate that an optional integer setting is non-negative."""
-    if value is not None and value < 0:
-        msg = _("{field} must be non-negative, got {value}").format(
-            field=name,
-            value=value,
-        )
-        raise ValueError(msg)
-
-
-def _resolve_output_format(fmt_val: OutputFormat | str) -> OutputFormat:
-    """Validate and resolve output format into an OutputFormat enum member."""
-    try:
-        return OutputFormat(str(fmt_val).strip().lower())
-    except ValueError as err:
-        valid = ", ".join(fmt.value for fmt in OutputFormat)
-        raise UnsupportedFormatError(str(fmt_val), valid) from err
-
-
-def _normalize_tags(tags: Iterable[str]) -> frozenset[str]:
-    """Normalize an iterable of tag strings into a lowercase frozenset."""
-    return frozenset(str(tag).strip().lower() for tag in tags)
 
 
 class SortKey(StrEnum):
@@ -55,6 +35,18 @@ class SortKey(StrEnum):
     CTIME = "ctime"
     SIZE = "size"
     NONE = "none"
+
+
+_SORT_KEY_ALIASES: dict[str, SortKey] = {
+    "name": SortKey.NAME,
+    "version": SortKey.VERSION,
+    "time": SortKey.TIME,
+    "mtime": SortKey.TIME,
+    "ctime": SortKey.CTIME,
+    "size": SortKey.SIZE,
+    "none": SortKey.NONE,
+    "unsorted": SortKey.NONE,
+}
 
 
 _SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
@@ -264,8 +256,8 @@ class TraversalConfig:
     null_delimited: bool = False
     show_tags: bool = False
     show_summary: bool = False
-    output_format: str = "text"
-    sort_by: SortKey = SortKey.NAME
+    output_format: OutputFormat | str = OutputFormat.TEXT
+    sort_by: SortKey | str = SortKey.NAME
     reverse_sort: bool = False
     dirs_first: bool = False
     files_first: bool = False
@@ -303,24 +295,28 @@ class TraversalConfig:
     custom_classifier: CustomClassifier | None = None
 
     def __post_init__(self) -> None:
-        """Validate configuration bounds, conflicting flags, format, and normalize tags."""
-        _validate_non_negative("max_depth", self.max_depth)
-        _validate_non_negative("file_limit", self.file_limit)
+        """Validate configuration bounds, conflicting flags, format, sort key, and normalize fields."""
+        validate_non_negative("max_depth", self.max_depth)
+        validate_non_negative("file_limit", self.file_limit)
         if self.dirs_first and self.files_first:
             msg = "Cannot specify both dirs_first and files_first"
-            raise ValueError(msg)
+            raise ConfigurationError(msg)
 
         if self.custom_classifier is not None and not callable(self.custom_classifier):
             msg = "custom_classifier must be callable or None"
             raise TypeError(msg)
 
+        object.__setattr__(self, "root_paths", normalize_root_paths(self.root_paths))
+        object.__setattr__(self, "include_patterns", normalize_patterns(self.include_patterns))
+        object.__setattr__(self, "exclude_patterns", normalize_patterns(self.exclude_patterns))
+        object.__setattr__(self, "output_format", resolve_output_format(self.output_format))
         object.__setattr__(
             self,
-            "output_format",
-            _resolve_output_format(self.output_format),
+            "sort_by",
+            resolve_model_sort_key(self.sort_by, SortKey, _SORT_KEY_ALIASES),
         )
-        object.__setattr__(self, "include_tags", _normalize_tags(self.include_tags))
-        object.__setattr__(self, "exclude_tags", _normalize_tags(self.exclude_tags))
+        object.__setattr__(self, "include_tags", normalize_tags(self.include_tags))
+        object.__setattr__(self, "exclude_tags", normalize_tags(self.exclude_tags))
         object.__setattr__(
             self,
             "classifiers",

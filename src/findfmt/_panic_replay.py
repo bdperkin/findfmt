@@ -167,7 +167,7 @@ def stream_rust_find(
     get_native_hooks: Callable[[], NativeHooks],
 ) -> Iterator[FileInfo]:
     """Stream native Rust traversal with O(1) sorted skip tracking and panic replay."""
-    tracker = _SkipTracker(sorted_walk=config.sort_by.value != "none")
+    tracker = _SkipTracker(sorted_walk=config.sort_by != "none")
     seen_errors: Counter[ErrorKey] = Counter()
     tracked_on_error = track_on_error(on_error, seen_errors)
     try:
@@ -196,7 +196,7 @@ def iter_fallback_with_hooks(
     native_hooks: NativeHooks | None = None,
 ) -> Iterator[FileInfo]:
     """Advance _fallback.find_files step-by-step while scoping Rust hooks per step."""
-    tracker = _SkipTracker(sorted_walk=config.sort_by.value != "none")
+    tracker = _SkipTracker(sorted_walk=config.sort_by != "none")
     seen_errors: Counter[ErrorKey] = Counter()
     fallback_iter = cast(
         "Iterator[FileInfo]",

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import typer
 
-from findfmt import _FALLBACK_VERSION
+from findfmt import _resolve_package_version
 from findfmt.cli._entrypoints_argv import _has_option
 from findfmt.exceptions import _sanitize_diagnostic_text as sanitize_diagnostic_text
 from findfmt.i18n import _
@@ -85,11 +85,7 @@ def get_version() -> str:
     Returns:
         Version string.
     """
-    metadata_mod = importlib.import_module("importlib.metadata")
-    try:
-        return version("findfmt")
-    except metadata_mod.PackageNotFoundError:
-        return _FALLBACK_VERSION
+    return _resolve_package_version(version)
 
 
 def get_git_version() -> str | None:

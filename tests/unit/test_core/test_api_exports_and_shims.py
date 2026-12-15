@@ -20,6 +20,7 @@ def test_root_package_exports() -> None:
         "ClassificationOutcome",
         "ClassifierBackend",
         "ClassifierContext",
+        "ConfigurationError",
         "CustomClassifier",
         "FileInfo",
         "FindFmtError",

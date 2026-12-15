@@ -7,6 +7,8 @@ import warnings
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from findfmt.classifier import get_known_tags
     from findfmt.classifiers.protocol import (
         ClassificationOutcome,
@@ -29,6 +31,7 @@ if TYPE_CHECKING:
         is_rust_extension_loaded,
     )
     from findfmt.exceptions import (
+        ConfigurationError,
         FindFmtError,
         InvalidSortCriteriaError,
         MissingClassifierDependencyError,
@@ -98,19 +101,26 @@ def _pkg_version(distribution_name: str) -> str:
     return str(metadata_mod.version(distribution_name))
 
 
-def get_version() -> str:
-    """Retrieve package version or fallback string."""
+def _resolve_package_version(resolver: Callable[[str], str] | None = None) -> str:
+    """Retrieve package version using ``resolver`` or ``_FALLBACK_VERSION`` if uninstalled."""
     metadata_mod = importlib.import_module("importlib.metadata")
+    lookup = _pkg_version if resolver is None else resolver
     try:
-        return _pkg_version("findfmt")
+        return lookup("findfmt")
     except metadata_mod.PackageNotFoundError:
         return _FALLBACK_VERSION
+
+
+def get_version() -> str:
+    """Retrieve package version or fallback string."""
+    return _resolve_package_version()
 
 
 _LAZY_ATTRS: dict[str, str] = {
     "ClassificationOutcome": "findfmt.classifiers.protocol",
     "ClassifierBackend": "findfmt.classifiers.protocol",
     "ClassifierContext": "findfmt.classifiers.protocol",
+    "ConfigurationError": "findfmt.exceptions",
     "CustomClassifier": "findfmt.classifiers.protocol",
     "FileInfo": "findfmt.models",
     "FindFmtError": "findfmt.exceptions",
@@ -180,6 +190,7 @@ __all__ = [
     "ClassificationOutcome",
     "ClassifierBackend",
     "ClassifierContext",
+    "ConfigurationError",
     "CustomClassifier",
     "FileInfo",
     "FindFmtError",

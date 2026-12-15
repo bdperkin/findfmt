@@ -24,6 +24,39 @@ pub(crate) enum WalkPrep {
     PythonFallback,
 }
 
+pub(crate) fn extract_optional_u64(
+    py: Python<'_>,
+    handles: &PyHandles,
+    val_opt: Option<&Bound<'_, PyAny>>,
+    field_name: &str,
+) -> PyResult<Option<u64>> {
+    let Some(val_obj) = val_opt else {
+        return Ok(None);
+    };
+    if val_obj.is_none() {
+        return Ok(None);
+    }
+    match val_obj.extract::<u64>() {
+        Ok(val) => Ok(Some(val)),
+        Err(err) if err.is_instance_of::<PyOverflowError>(py) => {
+            let int_obj = py.import("operator")?.call_method1("index", (val_obj,))?;
+            if int_obj.lt(0)? {
+                let neg_err = handles
+                    .make_negative_bound_error
+                    .bind(py)
+                    .call1((field_name, &int_obj))?;
+                return Err(PyErr::from_value(neg_err));
+            }
+            let localized = handles
+                .make_overflow_bound_error
+                .bind(py)
+                .call1((field_name,))?;
+            Err(PyErr::from_value(localized))
+        }
+        Err(err) => Err(err),
+    }
+}
+
 fn extract_optional_non_negative(
     py: Python<'_>,
     handles: &PyHandles,

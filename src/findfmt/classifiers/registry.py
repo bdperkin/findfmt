@@ -12,7 +12,7 @@ from findfmt.classifiers.protocol import (
     ClassifierBackend,
 )
 from findfmt.classifiers.puremagic_backend import ensure_puremagic_available
-from findfmt.exceptions import UnsupportedClassifierError
+from findfmt.exceptions import ConfigurationError, UnsupportedClassifierError
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -74,15 +74,15 @@ def register_classifier(
     normalized = _normalize_name(name)
     if not normalized or "," in normalized:
         msg = f"Invalid classifier name: {name!r}"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     if normalized in BUILTIN_CLASSIFIERS:
         msg = f"Cannot override built-in classifier backend: {normalized!r}"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     if normalized in _CUSTOM_CLASSIFIERS and not replace:
         msg = f"Classifier {normalized!r} is already registered; pass replace=True to overwrite"
-        raise ValueError(msg)
+        raise ConfigurationError(msg)
 
     _CUSTOM_CLASSIFIERS[normalized] = classifier
     return normalized

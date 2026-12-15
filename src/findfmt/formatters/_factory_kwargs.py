@@ -88,8 +88,18 @@ def as_str(val: object | None) -> str | None:
 
 
 def as_path(val: object | None) -> Path | None:
-    """Return value if Path instance, otherwise None."""
-    return val if isinstance(val, Path) else None
+    """Coerce a Path or str value to Path, pass through None, or raise TypeError."""
+    if val is None:
+        return None
+
+    if isinstance(val, Path):
+        return val
+
+    if isinstance(val, str):
+        return Path(val)
+
+    msg = f"Expected Path, str, or None, got {type(val).__name__}"
+    raise TypeError(msg)
 
 
 def _extract_base_kwargs(kwargs: dict[str, object]) -> BaseFormatterKwargs:
