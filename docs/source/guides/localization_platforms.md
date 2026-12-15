@@ -14,15 +14,15 @@ ______________________________________________________________________
 The table below compares **POEditor**, **Crowdin**, **Localazy**, and **`tools/i18n.py translate`** across the
 technical requirements of `findfmt`'s GNU `gettext` catalog pipeline:
 
-| Capability / Requirement                            | POEditor                                                                                      | Crowdin                                                                                               | Localazy                                                                             | Local CLI (`tools/i18n.py translate`)                                                                 |
-| :-------------------------------------------------- | :-------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| **PO Import/Export & `UTF-8` Fidelity**             | Native `.po`/`.pot` import/export; preserves `UTF-8` but can reflow line wrapping and headers | High-fidelity `.po` parser/exporter; preserves `UTF-8` and standard gettext headers                   | Native `.po` plugin via CLI/GitHub integration; preserves `UTF-8` encoding           | Direct `polib` AST manipulation; preserves exact headers, wrapping, and `charset=UTF-8`               |
-| **Relative Source Location Comments (`#:`)**        | Preserves reference comments, though export formatting can differ from `babel`                | Preserves `#:` location comments; configurable export templates                                       | Preserves `#:` references when configured in `localazy.json`                         | Strictly enforces relative `src/findfmt/...` paths compatible with `check-no-absolute-locale-paths`   |
-| **Python Placeholders (`{name}`, `%s`)**            | Highlights `%s` and `{name}` tokens in UI; QA checks warn on missing placeholders             | Native `python-format` / brace placeholder detection with automated QA checks before export           | Highlights placeholders and runs automated placeholder validation in review queues   | Pre-commit and runtime validator (`tools/i18n_validation.py`) rejects any mismatched `{...}` or `%s`  |
-| **Rich Markup Preservation (`[bold]`, `[/]`)**      | Treats Rich `[style]` tags as plain text unless custom regex QA rules are configured          | Supports custom QA regex rules, but AI assistants can still translate inside bracketed tags           | Requires custom glossary/exclusion rules to prevent translating `[bold]` or `[cyan]` | Native Rich tag validator (`extract_rich_tags`) + system prompt constraints guarantee 100% tag safety |
-| **Multi-Form `ngettext` Plurals (`nplurals=1..6`)** | Supports gettext plural forms (`msgid_plural` / `msgstr[N]`) mapped to target locale rules    | Full CLDR & GNU `gettext` plural support (`nplurals=1..6`, including Slavic 3-form and Arabic 6-form) | Native CLDR plural rules mapped to `msgstr[0..N-1]` slots on `.po` export            | Parses catalog `Plural-Forms` header directly (`tools/i18n_prompts.py`) and validates array arity     |
-| **Built-in AI Translation Assistants**              | Automated AI translation via OpenAI/DeepL/Google (consumes plan or BYOK credits)              | Crowdin AI Assistant with context harvesting, TM leverage, and BYOK LLM provider support              | Localazy AI & ShareTM automated pre-translation pipelines                            | Built-in `polib` + OpenAI-compatible / local Ollama client with deterministic `T=0.0` batching        |
-| **Continuous GitHub Synchronization**               | Webhook and GitHub repo connector opening automated sync PRs or commits                       | Official GitHub App and `crowdin/github-action` with bidirectional branch/PR synchronization          | Official GitHub Action (`localazy/upload` & `download`) and webhook sync             | Runs natively in local dev (`uv run python tools/i18n.py`) and GitHub Actions without external state  |
+| Capability / Requirement                            | POEditor                                                                                      | Crowdin                                                                                               | Localazy                                                                             | Local CLI (`tools/i18n.py translate`)                                                                                    |
+| :-------------------------------------------------- | :-------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **PO Import/Export & `UTF-8` Fidelity**             | Native `.po`/`.pot` import/export; preserves `UTF-8` but can reflow line wrapping and headers | High-fidelity `.po` parser/exporter; preserves `UTF-8` and standard gettext headers                   | Native `.po` plugin via CLI/GitHub integration; preserves `UTF-8` encoding           | Direct stdlib `.po` parser (`tools/i18n_po_parser.py`) + `babel`; preserves exact headers, wrapping, and `charset=UTF-8` |
+| **Relative Source Location Comments (`#:`)**        | Preserves reference comments, though export formatting can differ from `babel`                | Preserves `#:` location comments; configurable export templates                                       | Preserves `#:` references when configured in `localazy.json`                         | Strictly enforces relative `src/findfmt/...` paths compatible with `check-no-absolute-locale-paths`                      |
+| **Python Placeholders (`{name}`, `%s`)**            | Highlights `%s` and `{name}` tokens in UI; QA checks warn on missing placeholders             | Native `python-format` / brace placeholder detection with automated QA checks before export           | Highlights placeholders and runs automated placeholder validation in review queues   | Pre-commit and runtime validator (`tools/i18n_validation.py`) rejects any mismatched `{...}` or `%s`                     |
+| **Rich Markup Preservation (`[bold]`, `[/]`)**      | Treats Rich `[style]` tags as plain text unless custom regex QA rules are configured          | Supports custom QA regex rules, but AI assistants can still translate inside bracketed tags           | Requires custom glossary/exclusion rules to prevent translating `[bold]` or `[cyan]` | Native Rich tag validator (`extract_rich_tags`) + system prompt constraints guarantee 100% tag safety                    |
+| **Multi-Form `ngettext` Plurals (`nplurals=1..6`)** | Supports gettext plural forms (`msgid_plural` / `msgstr[N]`) mapped to target locale rules    | Full CLDR & GNU `gettext` plural support (`nplurals=1..6`, including Slavic 3-form and Arabic 6-form) | Native CLDR plural rules mapped to `msgstr[0..N-1]` slots on `.po` export            | Parses catalog `Plural-Forms` header directly (`tools/i18n_prompts.py`) and validates array arity                        |
+| **Built-in AI Translation Assistants**              | Automated AI translation via OpenAI/DeepL/Google (consumes plan or BYOK credits)              | Crowdin AI Assistant with context harvesting, TM leverage, and BYOK LLM provider support              | Localazy AI & ShareTM automated pre-translation pipelines                            | Built-in stdlib `urllib.request` OpenAI / Anthropic / local Ollama client with deterministic `T=0.0` batching            |
+| **Continuous GitHub Synchronization**               | Webhook and GitHub repo connector opening automated sync PRs or commits                       | Official GitHub App and `crowdin/github-action` with bidirectional branch/PR synchronization          | Official GitHub Action (`localazy/upload` & `download`) and webhook sync             | Runs natively in local dev (`uv run python tools/i18n.py`) and GitHub Actions without external state                     |
 
 ### 1.1. Key Technical Findings
 
@@ -33,8 +33,8 @@ technical requirements of `findfmt`'s GNU `gettext` catalog pipeline:
    `--cli-flags` before any `msgstr` is written to disk.
 2. **Header & Diff Hygiene:** Cloud platforms regenerate `.po` files on export using their own serializers,
    which frequently alters header ordering, line wrapping, or `#:` source comment formatting. `findfmt`'s
-   pre-commit hooks (`i18n-validate` and `check-no-absolute-locale-paths`) require deterministic
-   `babel`/`polib` formatting with workspace-relative paths.
+   pre-commit hooks (`i18n-catalog-check` and `check-no-absolute-locale-paths`) require deterministic `babel`
+   / `tools/i18n_po_format.py` formatting with workspace-relative paths.
 
 ______________________________________________________________________
 
@@ -72,8 +72,8 @@ correct, and approve AI-generated translations:
 ### 3.2. Local Git + CI Auditing Workflow (`findfmt` Standard)
 
 - **Strengths:**
-  - AI-generated translations produced by `tools/i18n.py translate` can be marked with the standard GNU
-    `gettext` `fuzzy` flag (`--mark-fuzzy`) or reviewed directly as clean `.po` diffs in GitHub Pull Requests.
+  - AI-generated translations produced by `tools/i18n.py translate` record provenance attribution headers and
+    are reviewed directly as clean `.po` diffs in GitHub Pull Requests.
   - Native speakers can edit `.po` files directly in the GitHub Web Editor (`github.dev`), Poedit desktop, or
     any text editor and submit a standard Pull Request.
   - Every contribution is automatically audited in CI by `uv run python tools/i18n.py validate` and
@@ -94,9 +94,10 @@ placeholders (`{path}`, `{count}`), `printf` tokens (`%s`), Rich terminal markup
 flags (`--format`, `--hidden`), alongside multi-language Sphinx documentation catalogs under
 `docs/source/locale/`. We must choose between two primary localization architectures:
 
-- **Option A (Local Open-Source CLI Automation + Git PRs):** Use `tools/i18n.py` (`extract`, `translate`,
-  `validate`, `compile`, `status`) backed by `polib`, `babel`, and deterministic LLM batch translation
-  (`tools/i18n_translate.py`), with all review and auditing conducted via GitHub Pull Requests and CI gates.
+- **Option A (Local Open-Source CLI Automation + Git PRs):** Use `tools/i18n.py` (`extract`, `init`, `update`,
+  `translate`, `validate`, `compile`, `sync`, `all`) backed by `babel`, our stdlib `.po` parser
+  (`tools/i18n_po_parser.py`), and deterministic LLM batch translation (`tools/i18n_translate.py`), with all
+  review and auditing conducted via GitHub Pull Requests and CI gates.
 - **Option B (Managed Cloud Localization Platform with Bidirectional GitHub Sync):** Adopt a hosted platform
   (Crowdin, POEditor, or Localazy) as the primary translation hub synchronized to GitHub via webhooks or
   GitHub Actions.
@@ -183,12 +184,13 @@ formatting works even on minimal container or CI hosts without OS locale packs i
    - Once `<locale>` is 100% translated, add it to `COMPLETE_LOCALES` in `tools/i18n_sync.py` so the
      `i18n-catalog-check` pre-commit hook and `uv run python -m tools.i18n sync` enforce zero untranslated or
      `fuzzy` entries whenever new source strings are added.
-2. **Territory & Numeric Grouping Fallbacks (`src/findfmt/i18n.py`):**
-   - Add `<locale>` to `_LANG_TO_TERRITORY` if its primary ISO territory code differs from `<LOCALE>.upper()`
-     (for example, `"ja": "JP"`, `"zh": "CN"`, `"hi": "IN"`).
+2. **Territory & Numeric Grouping Fallbacks (`src/findfmt/i18n.py` & `src/findfmt/_i18n_numbers.py`):**
+   - Add `<locale>` to `_LANG_TO_TERRITORY` in `src/findfmt/i18n.py` if its primary ISO territory code differs
+     from `<LOCALE>.upper()` (for example, `"ja": "JP"`, `"zh": "CN"`, `"hi": "IN"`).
    - Add `<locale>`'s decimal separator, thousands separator, and digit grouping to `_REGIONAL_DEFAULTS` in
-     `src/findfmt/i18n.py` (or South Asian `[3, 2, 0]` grouping in `_get_numeric_conventions()`).
-3. **Timestamp Format Fallback (`src/findfmt/utils/strings.py`):**
+     `src/findfmt/_i18n_numbers.py` (or South Asian `[3, 2, 0]` grouping in `_compute_numeric_conventions()` /
+     `get_numeric_conventions()`).
+3. **Timestamp Format Fallback (`src/findfmt/utils/_time_format.py`):**
    - Add `<locale>`'s `strftime` fallback pattern to `fallback_formats` in `resolve_time_format()`.
 4. **Unit & Integration Tests (`tests/unit/test_i18n/test_i18n_localization.py`):**
    - Include `<locale>` in `test_catalog_entries_placeholder_parity_and_runtime_formatting` and add assertions

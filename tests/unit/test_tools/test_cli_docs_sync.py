@@ -8,7 +8,9 @@ layout. These tests fail when an option, config key, module path, or tool script
 from __future__ import annotations
 
 import re
+import runpy
 import shutil
+import sys
 import tomllib
 from pathlib import Path
 
@@ -48,6 +50,14 @@ DOCUMENTS = {
     "--help-all": get_help_all,
     "README options table": _readme_options_table,
 }
+
+
+@pytest.mark.parametrize("document", ["--help-all", "CLI reference"])
+def test_every_flag_alias_and_negation_is_documented(document: str) -> None:
+    """Every registered flag, alias, and negation pair appears in help-all and CLI reference."""
+    mentioned = set(FLAG.findall(DOCUMENTS[document]()))
+    missing = sorted(flag for flags in _options().values() for flag in flags if flag not in mentioned)
+    assert not missing, f"{document} omits registered flags/aliases: {missing}"
 
 
 @pytest.mark.parametrize("document", sorted(DOCUMENTS))
@@ -158,3 +168,86 @@ def test_sync_cli_docs_detects_drift(
     assert "Supported Versions table missing series" in err
     assert "missing config keys ['locale']" in err
     assert "unknown config keys ['bogus_key']" in err
+
+
+def test_sync_cli_docs_detects_cli_ref_formats_and_sphinx_path_drift(tmp_path: Path) -> None:
+    """Verify tightened alias, cli/index.md flag, output-format, and Sphinx path checks (#799)."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for rel in sync_cli_docs.TOP_LEVEL_CLI_DOCS:
+        shutil.copy2(ROOT / rel, repo / rel)
+
+    shutil.copy2(ROOT / "pyproject.toml", repo / "pyproject.toml")
+    (repo / "docs" / "source" / "cli").mkdir(parents=True)
+    (repo / "docs" / "source" / "guides").mkdir(parents=True)
+    shutil.copy2(
+        ROOT / "docs" / "source" / "cli" / "index.md",
+        repo / "docs" / "source" / "cli" / "index.md",
+    )
+    shutil.copy2(
+        ROOT / "docs" / "source" / "guides" / "configuration.md",
+        repo / "docs" / "source" / "guides" / "configuration.md",
+    )
+    for subdir in ("src", "tools", "tests"):
+        (repo / subdir).symlink_to(ROOT / subdir, target_is_directory=True)
+
+    # Inject missing alias, unknown option span, and unknown findfmt invocation in cli/index.md.
+    cli_path = repo / "docs" / "source" / "cli" / "index.md"
+    cli_text = cli_path.read_text(encoding="utf-8")
+    cli_text = cli_text.replace("--no-dirs-only", "--bogus-cli-opt")
+    cli_text += "\n```bash\nfindfmt --ghost-example\n```\n"
+    cli_path.write_text(cli_text, encoding="utf-8")
+
+    # Remove `ipynb` from the configuration.md `format` row.
+    cfg_path = repo / "docs" / "source" / "guides" / "configuration.md"
+    cfg_path.write_text(
+        cfg_path.read_text(encoding="utf-8").replace("`ipynb`, ", ""),
+        encoding="utf-8",
+    )
+
+    # Add a Sphinx guide referencing deprecated src/findfmt/cli.py, a missing path, and an ellipsis.
+    guide_path = repo / "docs" / "source" / "guides" / "sample.md"
+    guide_path.write_text(
+        "See `src/findfmt/cli.py`, `src/findfmt/no_such_mod.py`, and `src/findfmt/...`.\n",
+        encoding="utf-8",
+    )
+
+    errors = sync_cli_docs.check_docs_sync(repo)
+    joined = "\n".join(errors)
+    assert "missing registered CLI flags/aliases ['--no-dirs-only']" in joined
+    assert "docs/source/cli/index.md: unknown flag in" in joined
+    assert "--bogus-cli-opt" in joined
+    assert "docs/source/cli/index.md: unknown flags in findfmt invocation: ['--ghost-example']" in joined
+    assert "docs/source/guides/configuration.md (format): missing output formats ['ipynb']" in joined
+    assert "docs/source/guides/sample.md: references deprecated root shim `src/findfmt/cli.py`" in joined
+    assert (
+        "docs/source/guides/sample.md: referenced path `src/findfmt/no_such_mod.py` does not exist" in joined
+    )
+    assert "src/findfmt/..." not in joined
+
+    # Also verify check_referenced_repo_paths works cleanly when docs/source/ is absent.
+    bare_repo = tmp_path / "bare"
+    bare_repo.mkdir()
+    (bare_repo / "AGENTS.md").write_text("Clean `src/findfmt/core.py`.\n", encoding="utf-8")
+    (bare_repo / "SECURITY.md").write_text("Clean `src/findfmt/models.py`.\n", encoding="utf-8")
+    (bare_repo / "src").symlink_to(ROOT / "src", target_is_directory=True)
+    assert sync_cli_docs.check_referenced_repo_paths(bare_repo) == []
+
+
+def test_sync_cli_docs_direct_script_import_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Cover direct script execution fallback when ``REPO_ROOT`` is absent from ``sys.path``."""
+    root_resolved = ROOT.resolve()
+    monkeypatch.setattr(
+        sys,
+        "path",
+        [p for p in sys.path if Path(p or ".").resolve() != root_resolved],
+    )
+    monkeypatch.delitem(sys.modules, "tools", raising=False)
+    monkeypatch.delitem(sys.modules, "tools.sync_cli_docs_checks", raising=False)
+    ns = runpy.run_path(
+        str(ROOT / "tools" / "sync_cli_docs.py"),
+        run_name="_sync_cli_docs_shim",
+    )
+    assert "check_docs_sync" in ns

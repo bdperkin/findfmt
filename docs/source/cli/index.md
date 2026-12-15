@@ -126,25 +126,26 @@ least one (`--no-all-tags` disables this requirement).
    (`--classifier mime_guess,infer,magika,identify`) so batched ML inference runs only on ambiguous text files.
 ```
 
+### 3.2. Traversal Controls
+
 `--shebang INTERPRETER` : Filter files whose shebang line contains the specified interpreter name or
 substring.
 
-### 3.2. Traversal Controls
-
-`-d, --dirs-only` : List directories only, suppressing regular file entries.
+`-d, --dirs-only / --no-dirs-only` : List directories only, suppressing regular file entries.
 
 `-l, --follow-links, --follow-symlinks / --no-follow-links, --no-follow-symlinks` (alias:
 `--symlinks / --no-symlinks`) : Follow symbolic links during traversal and classify target file contents (with
 cycle and loop detection). By default, symbolic links are emitted as link entries without descending into
 symlinked directories or reading link targets.
 
-`-x, --one-file-system` : Confine traversal to the filesystem device of the starting directory.
+`-x, --one-file-system / --no-one-file-system` : Confine traversal to the filesystem device of the starting
+directory.
 
 `-L, --max-depth LEVEL` : Restrict directory traversal descent to a maximum depth level.
 
-`--filelimit LIMIT` : Skip directories whose immediate child entry count exceeds this threshold.
+`--filelimit, --file-limit LIMIT` : Skip directories whose immediate child entry count exceeds this threshold.
 
-`--prune` : Omit empty directories and directories containing zero matching files from output.
+`--prune / --no-prune` : Omit empty directories and directories containing zero matching files from output.
 
 `-P, --pattern, --include-pattern PATTERN` : List only files matching the wildcard or glob expression.
 Supports multiple `-P` flags and `|` alternation (e.g. `*.py|*.md`).
@@ -218,26 +219,31 @@ starting with `.`). Use `--no-all` or `--no-hidden` to exclude hidden paths.
 `--sort CRITERIA` : Sort entries by criteria: `name` (default), `version` (natural numbers), `time` (or
 `mtime`, newest first), `ctime` (status change, newest first), `size` (largest first), or `none` (unsorted).
 
-`-r, --reverse` : Invert active sort order (e.g. oldest first for time, smallest first for size, reverse
-alphabetical for name).
+`-r, --reverse / --no-reverse` : Invert active sort order (e.g. oldest first for time, smallest first for
+size, reverse alphabetical for name).
 
-`-U, --unsorted` : Do not sort entries; yield files in raw filesystem order (equivalent to `--sort=none`).
-Bypasses sorting overhead and memory buffering for massive trees.
+`-U, --unsorted / --no-unsorted` : Do not sort entries; yield files in raw filesystem order (equivalent to
+`--sort=none`). Bypasses sorting overhead and memory buffering for massive trees.
 
-`--dirsfirst, --group-directories-first` : Group all directories before files within each directory level,
-sorting each group by active criteria.
+`--dirsfirst, --dirs-first, --group-directories-first / --no-dirsfirst, --no-dirs-first, --no-group-directories-first`
+: Group all directories before files within each directory level, sorting each group by active criteria.
 
-`--filesfirst` : Group all regular files before directories within each directory level.
+`--filesfirst, --files-first / --no-filesfirst, --no-files-first` : Group all regular files before directories
+within each directory level.
 
 ### 3.3. Output Controls
 
 - `-f, --format FORMAT` : Choose the output serialization format (`text`, `json`, `jsonl`, `yaml`, `ipynb`,
-  `csv`, `csv-table`, `tsv`, `markdown`, `rst`, `table`, `tree`, `xml`, `html`). Defaults to `text`.
+  `csv`, `csv-table`, `tsv`, `markdown`, `rst`, `table`, `tree`, `xml`, `html`; aliases `md` and `ndjson`).
+  Defaults to `text`. An explicit CLI `--format` overrides lower-precedence config or environment format
+  shortcuts (`html`, `tree`, `json`, `xml`), whereas combining conflicting CLI format flags exits with code
+  `2`.
   - `text`: Standard line-oriented or NUL-delimited plain text paths.
   - `json`: Deterministic JSON array of file objects with full metadata attributes.
   - `jsonl`: Line-delimited JSON (NDJSON) records for streaming pipelines.
   - `ndjson`: Alias for `jsonl` line-delimited JSON stream.
-  - `yaml`: Clean, readable block-style YAML document.
+  - `yaml`: Clean, readable block-style YAML document with lone-surrogate escaping for guaranteed valid UTF-8
+    output (renders compact flow-style YAML when combined with `--no-indent`).
   - `ipynb`: Jupyter Notebook (`.ipynb`) format pre-populated with data analysis code cells.
   - `csv`: RFC 4180 compliant comma-separated values with header row. When consuming CSV in spreadsheet
     applications, consider passing `--csv-safe` to neutralize spreadsheet formula injection risks.
@@ -248,8 +254,11 @@ sorting each group by active criteria.
   - `rst`: reStructuredText grid or simple table format compatible with Sphinx `.. include::` directives.
   - `table`: Rich styled terminal table with colorful badges for tags, sizes, and MIME types.
   - `tree`: Hierarchical directory tree rendering files within their directory branches.
-  - `xml`: Well-formed hierarchical XML document capturing directories, files, tags, and metadata attributes.
-  - `html`: Semantic, accessible HTML5 document with styled directory tree and hyperlinks.
+  - `xml`: Well-formed hierarchical XML document capturing directories, files, tags, and flag-gated metadata
+    attributes (size, permissions, owner, group, timestamps, inode, and device are included when requested).
+  - `html`: Semantic, accessible HTML5 document with styled directory tree, restrictive default Content
+    Security Policy `<meta>` header (when `--intro` and `--outro` are omitted), and scheme-validated
+    hyperlinks.
 
 `--tree / --no-tree` : Render output in a hierarchical directory tree (equivalent to `--format tree`).
 
@@ -258,7 +267,8 @@ sorting each group by active criteria.
 `-X, --xml / --no-xml` : Render output as a hierarchical XML document (equivalent to `--format xml`).
 
 `-H, --html BASEHREF` : Render output as a semantic HTML5 document with clickable hyperlinks prefixed with
-`BASEHREF` (equivalent to `--format html`).
+`BASEHREF` (equivalent to `--format html`). `BASEHREF` accepts relative paths or `http`, `https`, and `file`
+URI schemes; unsafe schemes (such as `javascript:` or `data:`) are rejected.
 
 `--intro PATH` : Prepend custom HTML fragment file before the directory listing in HTML mode.
 
@@ -274,8 +284,8 @@ using a temporary file in the destination directory to ensure destination files 
 written or corrupted if execution is interrupted.
 
 `--table-style STYLE` : Configure table border styles for `table`, `csv-table`, and `rst` formats (`rounded`,
-`simple`, `minimal`, `double`, `heavy`, `markdown`, `ascii`, `cp437`, `square`, `grid`). Defaults to
-`rounded`.
+`simple`, `minimal`, `double`, `heavy`, `markdown`, `ascii`, `cp437`, `square`, `grid`). Defaults to `rounded`
+(`grid` for `rst`, or `cp437` for `table` when `--cp437` is enabled).
 
 `--csv-safe / --no-csv-safe` : Neutralize spreadsheet formula injection by prefixing cells beginning with `=`,
 `+`, `-`, `@`, TAB (`\t`), or CR (`\r`) with a single quote (`'`). Useful when exporting file listings to
@@ -284,16 +294,18 @@ execution.
 
 `--pager / --no-pager` : Control interactive terminal paging. Defaults to auto-paging on interactive terminals
 when output line count exceeds terminal height. Applies to formatted file listings, `--help`, `--help-all`,
-`--known-tags`, and tall `--diagnostics` outputs. Bypassed automatically when piped or redirected.
+`--known-tags`, `--show-config`, `--generate-config`, and tall `--diagnostics` outputs. Bypassed automatically
+when piped or redirected.
 
-`-i, --no-indent / --indent` : Omit branch indentation characters in tree format and strip extraneous
-whitespace and padding in structured formats.
+`-i, --no-indent / --indent` : Omit branch indentation characters in tree format, emit compact flow-style
+YAML, and strip extraneous whitespace and padding in structured formats.
 
 `-A, --ansi-lines / --no-ansi-lines` : Use ANSI/VT100 alternate character set line drawing escapes
 (`\033(0...`) for tree indentation lines.
 
-`-S, --cp437 / --no-cp437` : Use Code Page 437 (IBM-PC) console graphics characters for tree indentation
-lines.
+`-S, --cp437 / --no-cp437` : Use Code Page 437 (IBM-PC) console graphics characters for visual text, tree, and
+table output. Machine-readable formats (`json`, `jsonl`, `yaml`, `ipynb`, `csv`, `tsv`, `xml`, `html`,
+`markdown`, `rst`) always retain UTF-8 encoding.
 
 `-C, --color / -n, --no-color` : Force enable or disable ANSI color styling across all output channels
 unconditionally.
@@ -319,7 +331,7 @@ unresolvable.
 `--size / --no-size` : Print file size in bytes (`st_size`).
 
 `-h, --human-readable / --no-human-readable` : Print sizes in human-readable format with IEC/binary unit
-prefixes (`K`, `M`, `G`, `T`, `P`, `E`) using powers of 1024.
+prefixes (`KiB`, `MiB`, `GiB`, `TiB`, `PiB`, `EiB`) using powers of 1024.
 
 `--si / --no-si` : Print sizes in human-readable format with SI unit prefixes (`kB`, `MB`, `GB`, `TB`, `PB`,
 `EB`) using powers of 1000.
@@ -371,15 +383,19 @@ when one or more matches are found).
 
 ### 3.4. Information & Diagnostics
 
-`--config PATH` : Path to a custom user configuration file overriding default settings.
+`--config PATH` : Path to a custom user configuration file overriding default settings (expands leading `~`;
+an empty or blank path exits with code `2`).
 
 `--no-config` : Suppress discovery and loading of any configuration file, enforcing built-in factory defaults.
 
-`--show-config` : Display the active configuration file and resolved configuration settings, then exit
-immediately.
+`--show-config` : Display the active configuration file and resolved configuration settings (excluding
+CLI-only options such as `--from-file`, `--offline`, `--output`, `--intro`, and `--outro`, and reconciling
+effective format overrides), then exit immediately (routed through the interactive pager on TTY sessions
+exceeding terminal height).
 
 `--generate-config` : Output an annotated reference TOML configuration containing all canonical settings and
-default values to standard output, then exit immediately.
+default values to standard output, then exit immediately (routed through the interactive pager on TTY sessions
+exceeding terminal height).
 
 `--known-tags` : List all tags supported by the classifier engine and exit immediately (routed through the
 interactive pager on TTY sessions exceeding terminal height).
@@ -393,8 +409,9 @@ pager when exceeding terminal height.
 
 `--verbose` : Enable verbose diagnostic output when paired with `--version`.
 
-`--diagnostics` : Display runtime environment diagnostics and exit immediately (routed through the interactive
-pager on TTY sessions exceeding terminal height).
+`--diagnostics` : Display runtime environment diagnostics (including configuration load diagnostics without
+aborting on broken config files) and exit immediately (routed through the interactive pager on TTY sessions
+exceeding terminal height).
 
 `--help-all` : Display the comprehensive CLI manual, environment variables, and exit codes (routed through the
 interactive pager on TTY sessions exceeding terminal height).
@@ -432,20 +449,34 @@ findfilefmt python -- -hyphenated-dir/
 
 ## 6. Environment
 
-- `NO_COLOR`: When set to any value, colored output is suppressed per [no-color.org](https://no-color.org).
-- `CLICOLOR`: When set to `0`, ANSI color codes are disabled; when `1`, colors are enabled.
+- `NO_COLOR`: When set to a non-empty value, colored output is suppressed per
+  [no-color.org](https://no-color.org).
+- `CLICOLOR`: When set to `0`, ANSI color codes are disabled; other values defer to TTY auto-detection.
 - `CLICOLOR_FORCE`: When non-zero, forces color output even when redirected or piped.
+- `FORCE_COLOR`: When set to a non-empty value other than `0`, forces color output even when redirected or
+  piped.
+- `TERM`: When set to `dumb`, disables colored output by default (explicit color overrides fall back to
+  standard ANSI colors).
 - `LANGUAGE`: POSIX language lookup order (colon-separated list of locale codes, e.g. `es_ES:es:en`).
 - `LC_ALL`: Highest-precedence locale override overriding all other `LC_*` variables.
 - `LC_MESSAGES`: Localization category determining message translation catalog selection.
 - `LANG`: Default system fallback locale identifier.
-- `FINDFMT_CONFIG`: Path to a custom user configuration file overriding defaults. When unset, `findfmt` checks
-  `$XDG_CONFIG_HOME/findfmt/config.toml` (or `~/.config/findfmt/config.toml`), followed by `pyproject.toml`
-  (`[tool.findfmt]` table) in the working directory. Refer to the
+- `FINDFMT_CONFIG`: Path to a custom user configuration file overriding defaults (expands leading `~`; setting
+  `FINDFMT_CONFIG=""` suppresses TOML config discovery). When unset, `findfmt` merges user configuration at
+  `$XDG_CONFIG_HOME/findfmt/config.toml` (or `~/.config/findfmt/config.toml`; `%APPDATA%\findfmt\config.toml`
+  on Windows) with project configuration (`.findfmt.toml` or `pyproject.toml` `[tool.findfmt]`) discovered
+  upward to the VCS root subject to repository trust boundaries. Refer to the
   [Configuration Guide](../guides/configuration.md) for full schema details.
 - `FINDFMT_<KEY>`: Environment-variable overrides for any configuration schema key (e.g.
   `FINDFMT_FORMAT=table`, `FINDFMT_MAX_DEPTH=2`, `FINDFMT_HIDDEN=true`, `FINDFMT_TAGS=python,shell`),
   evaluated above configuration files and below explicit CLI flags.
+- `FINDFMT_NO_EXTENSIONS`: When set to `1` (or `true`/`yes`/`on`), bypasses the native `findfmt._rust_ext`
+  extension and routes execution through the pure-Python fallback (`src/findfmt/_fallback.py`).
+- `PAGER`: Overrides the interactive terminal pager command (executed directly without a shell; defaults to
+  `less` when available).
+- `TREE_MAGIC_DIR`: Optional directory containing FreeDesktop `shared-mime-info` files for the opt-in
+  `tree_magic` classifier backend.
+- `PUREMAGIC_DEEPSCAN`: Set to `0` to disable deep container scanning in the optional `puremagic` backend.
 - `XDG_CONFIG_HOME`: Configuration directory root used to resolve `$XDG_CONFIG_HOME/findfmt/config.toml` and
   `$XDG_CONFIG_HOME/git/ignore`.
 - `PATHEXT`: Semicolon-delimited list of executable file extensions on Windows.

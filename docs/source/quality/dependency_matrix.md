@@ -85,8 +85,8 @@ ______________________________________________________________________
 - **`--prerelease`** (5 values): `disallow`, `allow`, `if-necessary`, `explicit`, `if-necessary-or-explicit`
 - **`--fork-strategy`** (2 values): `fewest`, `requires-python`
 
-The full Cartesian product yields $3 \\times 5 \\times 2 = 30$ permutations per Python interpreter (150
-combinations across all 5 supported Python versions).
+The full Cartesian product yields `3 × 5 × 2 = 30` permutations per Python interpreter (150 combinations
+across all 5 supported Python versions).
 
 ### 3.2. Pruning `--prerelease` Permutations
 

@@ -378,10 +378,10 @@ Extract documentation strings and update language catalogs for Sphinx:
 
 ```bash
 # Extract documentation gettext catalog
-uv run sphinx-build -b gettext docs/source docs/build/gettext
+uv run sphinx-build -b gettext docs/source docs/_build/gettext
 
-# Initialize or update documentation catalog
-uv run sphinx-intl update -p docs/build/gettext -l <locale>
+# Initialize or update documentation catalog (or run: make -C docs intl-update)
+uv run sphinx-intl update -p docs/_build/gettext -d docs/source/locale -l <locale>
 ```
 
 ### 7.7. Step 7: Quality Verification Gates

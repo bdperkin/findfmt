@@ -64,13 +64,14 @@ and `maturin` (`hatch-maturin-build`) to compile the `findfmt_rs/` PyO3 native e
 
 1. **Install Rust Toolchain Prerequisites**:
 
-   Install [`rustup`](https://rustup.rs/) with `rustfmt` and `clippy` (plus `cargo-deny` and `cargo-about`
-   when modifying Cargo dependencies):
+   Install [`rustup`](https://rustup.rs/) with `rustfmt`, `clippy`, and `llvm-tools-preview` (plus
+   `cargo-llvm-cov`, `cargo-audit`, `cargo-deny`, `cargo-machete`, and `cargo-about` for coverage, security
+   auditing, and Cargo dependency updates):
 
    ```bash
    rustup toolchain install stable
-   rustup component add rustfmt clippy
-   cargo install --locked cargo-deny cargo-about
+   rustup component add rustfmt clippy llvm-tools-preview
+   cargo install --locked cargo-llvm-cov cargo-audit cargo-deny cargo-machete cargo-about
    ```
 
 2. **Fork and Clone**:
@@ -166,11 +167,12 @@ All pull requests must satisfy our quality gate before merging:
   ```bash
   uv run ty check
   cargo fmt --manifest-path findfmt_rs/Cargo.toml --check
-  cargo clippy --manifest-path findfmt_rs/Cargo.toml --all-targets -- -D warnings
+  cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --lib -- -D warnings
+  cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features --all-targets -- -D warnings
   ```
 - **Documentation Build Verification**: Ensure Sphinx HTML builds cleanly with zero warnings (`-W`):
   ```bash
-  uv run sphinx-build -M html docs/source docs/build -W
+  uv run sphinx-build -M html docs/source docs/_build -W
   ```
 - **Prose and Documentation Linting**: All Markdown files (`.md`) are linted using [Vale](https://vale.sh/)
   with style rules defined in `.vale.ini` and project vocabulary in `.github/styles/`:
@@ -220,7 +222,7 @@ All pull requests must satisfy our quality gate before merging:
   (`findfmt_rs/about.toml`):
   ```bash
   cargo deny --manifest-path findfmt_rs/Cargo.toml check licenses bans sources
-  cargo about generate --manifest-path findfmt_rs/Cargo.toml --config findfmt_rs/about.toml \
+  cargo about generate --all-features --manifest-path findfmt_rs/Cargo.toml --config findfmt_rs/about.toml \
     findfmt_rs/about.hbs -o THIRD_PARTY_LICENSES.md
   ```
 - **Localization Tooling & Message Catalogs**: If updating translatable strings or locale catalogs, extract,
@@ -313,7 +315,9 @@ and changelog pipelines:
 - `perf:` Performance improvements
 - `test:` Test additions or fixes
 - `ci:` CI workflow changes
+- `build:` Build system or dependency changes
 - `chore:` Maintenance tasks
+- `revert:` Reverts a previous commit
 - `sec:` Security hardening and vulnerability fixes
 
 Pull request titles must also follow Conventional Commits (validated in CI by
@@ -340,10 +344,10 @@ git commit -s -m "feat: add support for MIME categories"
    vale *.md docs/
    ```
 4. **Code Review & Quality Gates**:
-   - Every PR triggers our full automated CI suite (Linux, macOS, Windows across Python 3.11–3.15, 100% test
-     and branch coverage, strict `ty` type checking, pre-commit suite, CodeQL, Trivy, zizmor, ClusterFuzzLite,
-     Vale prose linting, and dependency review) and automated AI review via CodeRabbit (`.coderabbit.yaml`).
-     All status checks must pass before merging.
+   - Every PR triggers our full automated CI suite (Ubuntu across Python 3.11–3.15 plus experimental 3.16-dev,
+     and macOS and Windows on Python 3.11 and 3.15; 100% test and branch coverage, strict `ty` type checking,
+     pre-commit suite, CodeQL, Trivy, zizmor, ClusterFuzzLite, Vale prose linting, and dependency review) and
+     automated AI review via CodeRabbit (`.coderabbit.yaml`). All status checks must pass before merging.
    - **Draft PR Fast-Iteration Path**: Opening a Draft PR (`gh pr create --draft`) runs the fast
      `ubuntu-latest` CI suite alongside automated CodeRabbit AI review (`reviews.auto_review.drafts: true` in
      `.coderabbit.yaml`) while skipping `macos-latest` and `windows-latest` matrix builds during rapid push
@@ -381,7 +385,8 @@ wheel, `sdist`, `SHA256SUMS`, and SLSA v1.0 provenance bundles). A release alway
 1. Merge the release-preparation pull request and confirm CI is green on `main`. It turns the CHANGELOG
    `[Unreleased]` entries into a `## [X.Y.Z] - YYYY-MM-DD` section, adds the comparison link, and synchronizes
    fallback and crate versions (`version.fallback-version` in `pyproject.toml`, `_FALLBACK_VERSION` in
-   `src/findfmt/__init__.py`, and `findfmt_rs/Cargo.toml` / `Cargo.lock`) by running:
+   `src/findfmt/__init__.py`, `findfmt_rs/Cargo.toml` / `Cargo.lock`, `findfmt_rs/fuzz/Cargo.lock`, and
+   `SECURITY.md`) by running:
    ```bash
    uv run python tools/verify_release_version.py --tag vX.Y.Z --write
    ```

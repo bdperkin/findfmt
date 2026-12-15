@@ -178,8 +178,10 @@ podman run --rm \
   ghcr.io/bdperkin/findfmt:latest -t shell -0
 ```
 
-> [!TIP] Mount project source directories with the read-only flag (`:ro` or `:ro,Z` for container volume
-> labels) to guarantee that discovery operations cannot mutate repository files.
+```{tip}
+Mount project source directories with the read-only flag (`:ro` or `:ro,Z` for container volume
+labels) to guarantee that discovery operations cannot mutate repository files.
+```
 
 ## 3. Verification & Diagnostics
 

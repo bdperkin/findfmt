@@ -50,6 +50,7 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
    :members:
    :undoc-members:
    :show-inheritance:
+   :exclude-members: IgnoreSource, UnsupportedIgnoreSourceError
 ```
 
 ## 6. Input Parsers (`findfmt.parsers`)
@@ -146,6 +147,52 @@ Documentation for `findfmt` public API modules, subsystems, and data models.
 
 ```{eval-rst}
 .. automodule:: findfmt._rust_ext
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## 17. Ignore Source Protocol (`findfmt.ignore_sources`)
+
+```{eval-rst}
+.. automodule:: findfmt.ignore_sources
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :exclude-members: IgnoreSpecType, PathSpecType
+```
+
+## 18. Ignore Source Registry (`findfmt.ignore_registry`)
+
+```{eval-rst}
+.. automodule:: findfmt.ignore_registry
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## 19. Configuration Schema (`findfmt.cli.config_schema`)
+
+```{eval-rst}
+.. automodule:: findfmt.cli.config_schema
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## 20. Environment Configuration (`findfmt.cli.env_config`)
+
+```{eval-rst}
+.. automodule:: findfmt.cli.env_config
+   :members:
+   :undoc-members:
+   :show-inheritance:
+```
+
+## 21. CLI Help & Tag Inspection (`findfmt.cli.help`)
+
+```{eval-rst}
+.. automodule:: findfmt.cli.help
    :members:
    :undoc-members:
    :show-inheritance:
