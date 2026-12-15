@@ -47,7 +47,6 @@ def test_cli_classifier_flag_chains_and_wrapper_integration(tmp_path: Path) -> N
     sh_no_ext = tmp_path / "run_job"
     sh_no_ext.write_text("#!/bin/sh\necho ok\n", encoding="utf-8")
     sh_no_ext.chmod(sh_no_ext.stat().st_mode | stat.S_IXUSR)
-
     # Standalone --classifier mimetypes omits identify-only 'python' and 'shell' tags
     res_mime = runner.invoke(
         app,
@@ -59,7 +58,6 @@ def test_cli_classifier_flag_chains_and_wrapper_integration(tmp_path: Path) -> N
     assert "text" in by_name["mod.py"]["tags"]
     assert by_name["run_job"]["mime_type"] is None
     assert by_name["run_job"]["shebang"] is None
-
     # Comma-separated and repeated --classifier flags chain mimetypes -> identify
     for chain_args in (
         ["--classifier", "mimetypes,identify"],
@@ -74,13 +72,16 @@ def test_cli_classifier_flag_chains_and_wrapper_integration(tmp_path: Path) -> N
         assert "python" not in chained["mod.py"]["tags"]
         assert "shell" in chained["run_job"]["tags"]
         assert chained["run_job"]["shebang"] == "#!/bin/sh"
-
     # Unknown classifier exits with code 2 and descriptive diagnostic
-    res_bad = runner.invoke(app, ["--no-config", "--classifier", "nonexistent", str(tmp_path)])
+    res_bad = runner.invoke(
+        app,
+        ["--no-config", "--classifier", "nonexistent", str(tmp_path)],
+    )
     assert res_bad.exit_code == 2
-
     # findfilefmt wrapper consumes `--classifier mimetypes` value without eating positional TAG
-    code = main_findfilefmt(["--no-config", "--classifier", "mimetypes", "text", str(tmp_path)])
+    code = main_findfilefmt(
+        ["--no-config", "--classifier", "mimetypes", "text", str(tmp_path)],
+    )
     assert code == 0
 
 
@@ -91,28 +92,27 @@ def test_toml_and_env_classifier_configuration(
     """Verify `classifier` / `classifiers` in TOML, `FINDFMT_CLASSIFIER`, and `--show-config`."""
     runner = CliRunner()
     (tmp_path / "sample.py").write_text("y = 2\n", encoding="utf-8")
-
     cfg_toml = tmp_path / "custom.toml"
     cfg_toml.write_text('classifier = ["mimetypes", "identify"]\n', encoding="utf-8")
     res_toml = runner.invoke(app, ["--config", str(cfg_toml), "--show-config"])
     assert res_toml.exit_code == 0
     assert 'classifier = ["mimetypes", "identify"]' in res_toml.stdout
-
     # Alias `classifiers` accepted as scalar string
     alias_toml = tmp_path / "alias.toml"
     alias_toml.write_text('classifiers = "mimetypes"\n', encoding="utf-8")
-    res_alias = runner.invoke(app, ["--config", str(alias_toml), "-f", "json", str(tmp_path)])
+    res_alias = runner.invoke(
+        app,
+        ["--config", str(alias_toml), "-f", "json", str(tmp_path)],
+    )
     assert res_alias.exit_code == 0
     items = [item for item in json.loads(res_alias.stdout) if item["path"].endswith("sample.py")]
     assert len(items) == 1
     assert "python" not in items[0]["tags"]
-
     # Environment variable FINDFMT_CLASSIFIER overrides TOML and validates unknown engines
     monkeypatch.setenv("FINDFMT_CLASSIFIER", "mimetypes")
     res_env = runner.invoke(app, ["--no-config", "--show-config"])
     assert res_env.exit_code == 0
     assert 'classifier = ["mimetypes"]' in res_env.stdout
-
     monkeypatch.setenv("FINDFMT_CLASSIFIER", "invalid_engine")
     res_bad_env = runner.invoke(app, ["--no-config", str(tmp_path)])
     assert res_bad_env.exit_code == 2
@@ -126,8 +126,10 @@ def test_from_file_and_offline_virtual_classification(
     existing = tmp_path / "real.py"
     existing.write_text("z = 3\n", encoding="utf-8")
     manifest = tmp_path / "list.txt"
-    manifest.write_text("real.py\nvirt.py\nvirt_no_ext\nlink.py -> real.py\n", encoding="utf-8")
-
+    manifest.write_text(
+        "real.py\nvirt.py\nvirt_no_ext\nlink.py -> real.py\n",
+        encoding="utf-8",
+    )
     # Online --from-file with mimetypes (hits both existing and virtual fallback branches)
     cfg_online = TraversalConfig(
         root_paths=(tmp_path,),
@@ -140,7 +142,6 @@ def test_from_file_and_offline_virtual_classification(
     assert "text" in online_by_rel["real.py"].tags
     assert "python" not in online_by_rel["virt.py"].tags
     assert "symlink" in online_by_rel["link.py"].tags
-
     # Offline --from-file with ("mimetypes", "identify")
     cfg_offline = TraversalConfig(
         root_paths=(tmp_path,),
@@ -152,6 +153,7 @@ def test_from_file_and_offline_virtual_classification(
     assert "python" not in off_by_rel["virt.py"].tags
 
     # Direct classify_file_offline & classify_virtual_entry Tier 4 and Windows branches
+
     def _virt_custom(ctx: ClassifierContext) -> ClassificationOutcome | None:
         assert ctx.read_header(64) == b""
         if ctx.path.name == "custom.virt":
@@ -170,21 +172,18 @@ def test_from_file_and_offline_virtual_classification(
         classifiers=("virtcustom",),
     )
     assert {"virt-tag", "mime:text/x-virt", "text"} <= set(info_virt.tags)
-
     info_cb = classify_file_offline(
         Path("custom.virt"),
         relative_path=Path("custom.virt"),
         custom_classifier=_virt_custom,
     )
     assert "virt-tag" in info_cb.tags
-
     info_cb_miss = classify_file_offline(
         Path("fallback.py"),
         relative_path=Path("fallback.py"),
         custom_classifier=_virt_custom,
     )
     assert "python" in info_cb_miss.tags
-
     register_classifier("virtnone", lambda _ctx: None)
     tags_unmatched, mime_unmatched, _, _ = classify_virtual_entry(
         Path("unmatched_no_ext"),
@@ -197,7 +196,6 @@ def test_from_file_and_offline_virtual_classification(
     assert mime_unmatched is None
     assert "virt-marker" in tags_unmatched
     assert tags_unmatched <= frozenset({"virt-marker", "non-executable"})
-
     with pytest.raises(TypeError, match="callable"):
         classify_virtual_entry(Path("a.py"), custom_classifier=cast("Any", "bad"))
 
@@ -220,7 +218,6 @@ def test_from_file_and_offline_virtual_classification(
     )
     assert "makefile" in makefile_tags
     assert "virt-payload" not in makefile_tags
-
     exe_path = Path("run.exe")
     with monkeypatch.context() as mp:
         mp.setattr("os.name", "nt")

@@ -36,19 +36,34 @@ def test_core_tree_magic_status_hooks_mixed_chains_and_fifo_safety(
     xhtml_file.write_bytes(XHTML_BYTES)
     py_file = tmp_path / "script.py"
     py_file.write_bytes(b"x = 1\n")
-
     # Parity between `_rust_ext`, `core`, and `_fallback` across standalone and chained `tree_magic`
     if core.is_rust_extension_loaded() and core.get_tree_magic_status()[0] != "active":
         rust_ext = importlib.import_module("findfmt._rust_ext")
         for chain in (("tree_magic",), ("tree_magic", "mimetypes")):
             for target in (svg_file, py_file):
-                rs_info = rust_ext.classify_file(target, root_path=tmp_path, classifiers=chain)
-                py_info = _fallback.classify_file(target, root_path=tmp_path, classifiers=chain)
+                rs_info = rust_ext.classify_file(
+                    target,
+                    root_path=tmp_path,
+                    classifiers=chain,
+                )
+                py_info = _fallback.classify_file(
+                    target,
+                    root_path=tmp_path,
+                    classifiers=chain,
+                )
                 assert rs_info == py_info
 
-        for chain in (("tree_magic",), ("tree_magic", "mime_guess"), ("tree_magic", "infer", "identify")):
+        for chain in (
+            ("tree_magic",),
+            ("tree_magic", "mime_guess"),
+            ("tree_magic", "infer", "identify"),
+        ):
             for target in (svg_file, py_file):
-                rs_chained = rust_ext.classify_file(target, root_path=tmp_path, classifiers=chain)
+                rs_chained = rust_ext.classify_file(
+                    target,
+                    root_path=tmp_path,
+                    classifiers=chain,
+                )
                 py_chained = core.classify_file(
                     target,
                     root_path=tmp_path,
@@ -73,8 +88,8 @@ def test_core_tree_magic_status_hooks_mixed_chains_and_fifo_safety(
             ),
         )
         assert [item.relative_path.name for item in walk_res] == ["script.py"]
-
     # Simulate active `_rust_ext` with `tree_magic_status_rs` and `tree_magic_buffer_rs`
+
     def _mock_buffer_rs(buf: bytes) -> tuple[str, list[str]] | None:
         if b"<!DOCTYPE svg" in buf:
             return ("image/svg+xml", ["application/xml", "text/plain"])
@@ -91,15 +106,18 @@ def test_core_tree_magic_status_hooks_mixed_chains_and_fifo_safety(
     with monkeypatch.context() as mp:
         mp.setattr(core, "_get_rust_ext", lambda: fake_ext_active)
         assert core.get_tree_magic_status() == ("active", "/usr/share/mime/magic")
-
         svg_hit = core.classify_file(
             svg_file,
             classifiers="tree_magic",
             custom_classifier=lambda _ctx: None,
         )
         assert svg_hit.mime_type == "image/svg+xml"
-        assert {"mime:image/svg+xml", "mime:application/xml", "mime:text/plain", "text"} <= svg_hit.tags
-
+        assert {
+            "mime:image/svg+xml",
+            "mime:application/xml",
+            "mime:text/plain",
+            "text",
+        } <= svg_hit.tags
         xhtml_hit = core.classify_file(
             xhtml_file,
             classifiers=("tree_magic", "identify"),
@@ -107,7 +125,6 @@ def test_core_tree_magic_status_hooks_mixed_chains_and_fifo_safety(
         )
         assert xhtml_hit.mime_type == "application/xhtml+xml"
         assert "mime:application/xml" in xhtml_hit.tags
-
         found_xml = list(
             core.find_files(
                 TraversalConfig(
@@ -118,21 +135,34 @@ def test_core_tree_magic_status_hooks_mixed_chains_and_fifo_safety(
                 ),
             ),
         )
-        assert sorted(f.relative_path.name for f in found_xml) == ["page.unknownext", "vector.unknownext"]
+        assert sorted(f.relative_path.name for f in found_xml) == [
+            "page.unknownext",
+            "vector.unknownext",
+        ]
 
     if hasattr(os, "mkfifo"):
         fifo_path = tmp_path / "tm.pipe"
         os.mkfifo(fifo_path)
-        fifo_info = findfmt.classify_file(fifo_path, classifiers=("tree_magic", "infer"))
+        fifo_info = findfmt.classify_file(
+            fifo_path,
+            classifiers=("tree_magic", "infer"),
+        )
         assert fifo_info.mime_type is None
         assert "file" not in fifo_info.tags
 
 
-def test_core_tree_magic_status_edge_cases(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_core_tree_magic_status_edge_cases(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify missing-hook, `PanicException`, and non-panic error branches in `core`."""
     py_file = tmp_path / "script.py"
     py_file.write_bytes(b"x = 1\n")
-    fake_panic_cls = type("PanicException", (BaseException,), {"__module__": "pyo3_runtime"})
+    fake_panic_cls = type(
+        "PanicException",
+        (BaseException,),
+        {"__module__": "pyo3_runtime"},
+    )
 
     def _panic_status() -> tuple[str, str | None]:
         msg = "status panic"
@@ -152,14 +182,26 @@ def test_core_tree_magic_status_edge_cases(tmp_path: Path, monkeypatch: pytest.M
             "_get_rust_ext",
             lambda: SimpleNamespace(tree_magic_status_rs=lambda: ("active", "/db")),
         )
-        fb = core.classify_file(py_file, classifiers="tree_magic", custom_classifier=lambda _ctx: None)
+        fb = core.classify_file(
+            py_file,
+            classifiers="tree_magic",
+            custom_classifier=lambda _ctx: None,
+        )
         assert "python" in fb.tags
 
     with monkeypatch.context() as mp:
-        mp.setattr(core, "_get_rust_ext", lambda: SimpleNamespace(tree_magic_status_rs=_panic_status))
+        mp.setattr(
+            core,
+            "_get_rust_ext",
+            lambda: SimpleNamespace(tree_magic_status_rs=_panic_status),
+        )
         assert core.get_tree_magic_status() == ("disabled", None)
 
     with monkeypatch.context() as mp:
-        mp.setattr(core, "_get_rust_ext", lambda: SimpleNamespace(tree_magic_status_rs=_boom_status))
+        mp.setattr(
+            core,
+            "_get_rust_ext",
+            lambda: SimpleNamespace(tree_magic_status_rs=_boom_status),
+        )
         with pytest.raises(RuntimeError, match="bad status"):
             core.get_tree_magic_status()

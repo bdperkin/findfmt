@@ -38,11 +38,7 @@ from tools.i18n_transport import (
     _mock_transport,
     _post_json,
 )
-from tools.i18n_validation import (
-    PoCatalogEntry,
-    mask_placeholders,
-    parse_po_catalog,
-)
+from tools.i18n_validation import PoCatalogEntry, mask_placeholders, parse_po_catalog
 
 __all__ = [
     "DEFAULT_API_URLS",
@@ -70,7 +66,6 @@ __all__ = [
     "translate_po_file",
     "update_block_msgstrs",
 ]
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DOMAIN = "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
@@ -134,7 +129,12 @@ def _translate_singular_batch(
 
     return [
         (b_idx, (_validate_and_unmask(entry.msgid, raw_tr, tok_map),))
-        for (b_idx, entry), raw_tr, (_, tok_map) in zip(batch, translations, masked, strict=True)
+        for (b_idx, entry), raw_tr, (_, tok_map) in zip(
+            batch,
+            translations,
+            masked,
+            strict=True,
+        )
     ]
 
 
@@ -151,7 +151,11 @@ def _apply_chunk_translations(
     done = 0
     if singular:
         for b_idx, msgstrs in _translate_singular_batch(singular, locale, invoke):
-            blocks[b_idx] = update_block_msgstrs(blocks[b_idx], msgstrs, is_plural=False)
+            blocks[b_idx] = update_block_msgstrs(
+                blocks[b_idx],
+                msgstrs,
+                is_plural=False,
+            )
             done += 1
 
     for b_idx, ent in plural:
@@ -162,7 +166,10 @@ def _apply_chunk_translations(
     return done
 
 
-def _select_transport(cfg: TranslationConfig, override: TransportFn | None) -> TransportFn:
+def _select_transport(
+    cfg: TranslationConfig,
+    override: TransportFn | None,
+) -> TransportFn:
     """Return the first configured transport callback or fall back to `_default_transport`."""
     if override is not None:
         return override
@@ -192,7 +199,15 @@ def translate_po_file(
     batch_size = max(1, cfg.batch_size)
     if cfg.dry_run or not pending:
         planned = math.ceil(untrans / batch_size) if pending else 0
-        return TranslationResult(locale, po_path, total, untrans, 0, planned, dry_run=cfg.dry_run)
+        return TranslationResult(
+            locale,
+            po_path,
+            total,
+            untrans,
+            0,
+            planned,
+            dry_run=cfg.dry_run,
+        )
 
     sys_prompt = build_system_prompt(locale)
     model_name = cfg.resolved_model()
@@ -209,7 +224,15 @@ def translate_po_file(
         _write_checkpoint(po_path, blocks, cfg.backend, model_name, active_sanitize)
         batches += 1
 
-    return TranslationResult(locale, po_path, total, untrans, done, batches, dry_run=False)
+    return TranslationResult(
+        locale,
+        po_path,
+        total,
+        untrans,
+        done,
+        batches,
+        dry_run=False,
+    )
 
 
 def _resolve_catalog_targets(
@@ -232,7 +255,9 @@ def _resolve_catalog_targets(
         loc = locale.strip()
         po_path = locale_dir / loc / "LC_MESSAGES" / f"{domain}.po"
         if not po_path.is_file():
-            sys.stderr.write(f"Error: Catalog {po_path} not found. Run 'init {loc}' first.\n")
+            sys.stderr.write(
+                f"Error: Catalog {po_path} not found. Run 'init {loc}' first.\n",
+            )
             return None
 
         return [(loc, po_path)]
@@ -250,7 +275,12 @@ def translate_catalogs(
     config: TranslationConfig | None = None,
 ) -> int:
     """Translate one or all locale PO catalogs under `locale_dir`."""
-    targets = _resolve_catalog_targets(locale, all_locales=all_locales, locale_dir=locale_dir, domain=domain)
+    targets = _resolve_catalog_targets(
+        locale,
+        all_locales=all_locales,
+        locale_dir=locale_dir,
+        domain=domain,
+    )
     if targets is None:
         return 1
 

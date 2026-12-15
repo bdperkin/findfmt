@@ -43,13 +43,11 @@ def test_german_canonical_catalog_runtime(tmp_path: Path) -> None:
     entries = parse_po_catalog(de_po_path.read_text(encoding="utf-8"))
     assert len(entries) >= 145
     assert all(e.msgstrs and all(bool(s) for s in e.msgstrs) for e in entries)
-
     with override_locale("de") as loc:
         assert loc == "de"
         assert get_current_locale() == "de"
         trans = get_current_translation()
         assert isinstance(trans, gettext.GNUTranslations)
-
         # Diagnostics and German compound nouns / umlauts / eszett
         assert _("not installed") == "nicht installiert"
         assert _("not found") == "nicht gefunden"
@@ -57,11 +55,9 @@ def test_german_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert _("Total size:") == "Gesamtgröße:"
         assert _("Traversal Controls") == "Verzeichnisdurchlauf"
         assert _("Output Formatting") == "Ausgabeformatierung"
-
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
         assert err_msg.startswith("Fehler:")
         assert "--dirsfirst" in err_msg
-
         # Pluralization rules: nplurals=2; plural=(n != 1);
         sg = "[bold]Matched file:[/] [cyan]{count}[/]"
         pl = "[bold]Matched files:[/] [cyan]{count}[/]"
@@ -89,30 +85,25 @@ def test_spanish_canonical_catalog_runtime(tmp_path: Path) -> None:
     entries = parse_po_catalog(es_po_path.read_text(encoding="utf-8"))
     assert len(entries) >= 145
     assert all(e.msgstrs and all(bool(s) for s in e.msgstrs) for e in entries)
-
     with override_locale("es") as loc:
         assert loc == "es"
         assert get_current_locale() == "es"
         trans = get_current_translation()
         assert isinstance(trans, gettext.GNUTranslations)
-
         # Gender agreement in diagnostics (identify -> masculino, Git -> masculino, Config -> fem.)
         assert _("not installed") == "no instalado"
         assert _("not found") == "no encontrado"
         assert _("none") == "ninguna"
-
         # Inverted exclamation marks in Spanish error reporting
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
         assert err_msg.startswith("¡Error:")
         assert err_msg.endswith("!")
-
         # Pluralization rules: nplurals=2; plural=(n != 1);
         sg = "[bold]Matched file:[/] [cyan]{count}[/]"
         pl = "[bold]Matched files:[/] [cyan]{count}[/]"
         assert ngettext(sg, pl, 1) == "[bold]Archivo coincidente:[/] [cyan]{count}[/]"
         for n in (0, 2, 5, 100):
             assert ngettext(sg, pl, n) == "[bold]Archivos coincidentes:[/] [cyan]{count}[/]"
-
     # Verify inverted question and exclamation marks (¿, ¡) in custom error catalog
     mo_dir = tmp_path / "es" / "LC_MESSAGES"
     mo_dir.mkdir(parents=True, exist_ok=True)
@@ -136,13 +127,11 @@ def test_french_canonical_catalog_runtime(tmp_path: Path) -> None:
     entries = parse_po_catalog(fr_po_path.read_text(encoding="utf-8"))
     assert len(entries) >= 145
     assert all(e.msgstrs and all(bool(s) for s in e.msgstrs) for e in entries)
-
     with override_locale("fr") as loc:
         assert loc == "fr"
         assert get_current_locale() == "fr"
         trans = get_current_translation()
         assert isinstance(trans, gettext.GNUTranslations)
-
         # Diagnostics, French typography (non-breaking space before ':'), and elisions
         assert _("not installed") == "non installé"
         assert _("not found") == "non trouvé"
@@ -150,11 +139,9 @@ def test_french_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert _("Total size:") == "Taille totale\u00a0:"
         assert _("[bold]Top tags:[/]") == "[bold]Principales balises\u00a0:[/]"
         assert _("Invert the active sort order.") == "Inverser l'ordre de tri actif."
-
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
         assert err_msg.startswith("Erreur\u00a0:")
         assert "--dirsfirst" in err_msg
-
         # French pluralization rules: nplurals=2; plural=(n > 1); (0 and 1 are singular)
         sg = "[bold]Matched file:[/] [cyan]{count}[/]"
         pl = "[bold]Matched files:[/] [cyan]{count}[/]"
@@ -184,13 +171,11 @@ def test_japanese_canonical_catalog_runtime(tmp_path: Path) -> None:
     entries = parse_po_catalog(ja_po_path.read_text(encoding="utf-8"))
     assert len(entries) >= 145
     assert all(e.msgstrs and all(bool(s) for s in e.msgstrs) for e in entries)
-
     with override_locale("ja") as loc:
         assert loc == "ja"
         assert get_current_locale() == "ja"
         trans = get_current_translation()
         assert isinstance(trans, gettext.GNUTranslations)
-
         # Diagnostics, half-width ASCII units, and Japanese full-width prose
         assert _("not installed") == "未インストール"
         assert _("not found") == "見つかりません"
@@ -199,11 +184,9 @@ def test_japanese_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert _("[bold]Top tags:[/]") == "[bold]上位のタグ:[/]"
         assert _("KiB") == "KiB"
         assert _("MB") == "MB"
-
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
         assert err_msg.startswith("エラー:")
         assert "--dirsfirst" in err_msg
-
         # Japanese single-form pluralization: nplurals=1; plural=0;
         sg = "[bold]Matched file:[/] [cyan]{count}[/]"
         pl = "[bold]Matched files:[/] [cyan]{count}[/]"

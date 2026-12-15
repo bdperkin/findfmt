@@ -131,7 +131,10 @@ def _check_executable(
         return False
 
     if os.name == "nt":
-        pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC").split(";")
+        pathext = os.environ.get(
+            "PATHEXT",
+            ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC",
+        ).split(";")
         exts = tuple(
             e.strip().upper() if e.strip().startswith(".") else f".{e.strip().upper()}"
             for e in pathext
@@ -216,7 +219,6 @@ def _extract_timestamps_and_indicator(
     mtime = stat_result.st_mtime if stat_result is not None else None
     ctime = stat_result.st_ctime if stat_result is not None else None
     is_dir = stat.S_ISDIR(stat_result.st_mode) if stat_result is not None else False
-
     indicator = get_classification_indicator(
         is_dir=is_dir,
         is_symlink=is_symlink,

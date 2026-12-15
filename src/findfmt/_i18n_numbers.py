@@ -15,7 +15,6 @@ __all__ = [
     "format_number_for_locale",
     "get_numeric_conventions",
 ]
-
 _GROUPING_THRESHOLD: int = 1000
 _REGIONAL_DEFAULTS: Mapping[str, tuple[str, str, list[int]]] = {
     "es": (",", ".", [3, 3, 0]),
@@ -78,7 +77,6 @@ def _compute_numeric_conventions(current_locale: str) -> tuple[str, str, list[in
     dec_pt, th_sep, grp = _resolve_localeconv()
     curr = current_locale.split(".", maxsplit=1)[0].lower()
     prefix = curr.split("_", maxsplit=1)[0]
-
     # South Asian numbering system (India, Bangladesh, Nepal) uses lakh/crore [3, 2, 0]
     if prefix in ("hi", "bn") or curr.endswith(("_in", "_bd")):
         return dec_pt, th_sep or ",", [3, 2, 0]
@@ -86,7 +84,10 @@ def _compute_numeric_conventions(current_locale: str) -> tuple[str, str, list[in
     if grp and th_sep:
         return dec_pt, th_sep, grp
 
-    default_dec, default_sep, default_grp = _REGIONAL_DEFAULTS.get(prefix, (dec_pt, th_sep, grp))
+    default_dec, default_sep, default_grp = _REGIONAL_DEFAULTS.get(
+        prefix,
+        (dec_pt, th_sep, grp),
+    )
     return default_dec, default_sep, list(default_grp)
 
 
@@ -146,7 +147,6 @@ def format_number_for_locale(
 ) -> str:
     """Format a floating point number respecting LC_NUMERIC decimal separator."""
     dec_pt, th_sep, grp = get_numeric_conventions(current_locale, generation=generation)
-
     if not grouping:
         raw = f"{value:.{decimals}f}"
         if decimals > 0 and dec_pt != ".":
@@ -168,7 +168,10 @@ def format_integer_for_locale(
     if not grouping:
         return str(value)
 
-    _dec_pt, th_sep, grp = get_numeric_conventions(current_locale, generation=generation)
+    _dec_pt, th_sep, grp = get_numeric_conventions(
+        current_locale,
+        generation=generation,
+    )
     if not th_sep or not grp:
         return str(value)
 

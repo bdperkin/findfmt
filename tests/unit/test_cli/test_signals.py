@@ -216,7 +216,13 @@ def test_subprocess_pipeline_head_truncation(tmp_path: Path) -> None:
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX signal tests")
 def test_subprocess_sigint_clean_exit(broken_pipe_tree: Path) -> None:
     """Verify findfmt interrupted by SIGINT exits with code 130 and no traceback."""
-    cmd = [sys.executable, "-m", "findfmt", str(broken_pipe_tree), str(broken_pipe_tree)]
+    cmd = [
+        sys.executable,
+        "-m",
+        "findfmt",
+        str(broken_pipe_tree),
+        str(broken_pipe_tree),
+    ]
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,

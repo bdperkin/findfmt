@@ -131,15 +131,17 @@ def test_localization_platforms_adr_documentation() -> None:
 
 def test_multilingual_sphinx_ci_and_language_switcher() -> None:
     """Verify CI docs workflow, Makefile html-all, conf.py languages, and switcher (#233, #574)."""
-    docs_workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
+    docs_workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(
+        encoding="utf-8",
+    )
     assert "html-all" in docs_workflow
-
     makefile = (DOCS / "Makefile").read_text(encoding="utf-8")
     assert "html-all: html intl-build" in makefile
     assert "../tools/build_localized_docs.sh" in makefile
-    helper_text = (ROOT / "tools" / "build_localized_docs.sh").read_text(encoding="utf-8")
+    helper_text = (ROOT / "tools" / "build_localized_docs.sh").read_text(
+        encoding="utf-8",
+    )
     assert "-A in_lang_subdir=1" in helper_text
-
     expected_flags = {
         "en": ("English", "🇬🇧"),
         "de": ("Deutsch", "🇩🇪"),
@@ -166,7 +168,6 @@ def test_multilingual_sphinx_ci_and_language_switcher() -> None:
     assert "_static/flags/" in switcher
     assert 'aria-hidden="true"' in switcher
     assert "in_lang_subdir" in switcher
-
     custom_css = (SOURCE / "_static" / "custom.css").read_text(encoding="utf-8")
     assert ".findfmt-language-switcher" in custom_css
     assert ".findfmt-language-select" in custom_css
@@ -180,20 +181,22 @@ def test_hierarchical_sidebar_navigation_architecture() -> None:
     assert "_configure_hierarchical_sidebar" in conf_text
     assert "titles_only=False" in conf_text
     assert 'app.connect("html-page-context", _configure_hierarchical_sidebar, priority=600)' in (conf_text)
-
     nav_template = (SOURCE / "_templates" / "sidebar" / "navigation.html").read_text(
         encoding="utf-8",
     )
     assert 'class="sidebar-tree"' in nav_template
     assert "furo_navigation_tree" in nav_template
-
     custom_css = (SOURCE / "_static" / "custom.css").read_text(encoding="utf-8")
     assert ".sidebar-tree .toctree-checkbox" in custom_css
     assert ".sidebar-tree .toctree-checkbox:focus-visible + label" in custom_css
     assert ".sidebar-tree .toctree-l2 > ul" in custom_css
     assert ".sidebar-tree .toctree-l3 > ul" in custom_css
-
-    for index_rel in ("index.md", "guides/index.md", "api/index.md", "quality/index.md"):
+    for index_rel in (
+        "index.md",
+        "guides/index.md",
+        "api/index.md",
+        "quality/index.md",
+    ):
         index_text = (SOURCE / index_rel).read_text(encoding="utf-8")
         assert ":maxdepth: 4" in index_text, f"Expected :maxdepth: 4 in {index_rel}"
 

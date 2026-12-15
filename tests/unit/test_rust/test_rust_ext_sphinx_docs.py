@@ -48,14 +48,14 @@ def test_readthedocs_and_pyproject_compile_rust_extension() -> None:
     tools = rtd["build"]["tools"]
     assert tools.get("rust") == "latest"
     assert tools.get("python") == "3.14"
-
     install_cmds = [str(c) for c in rtd["build"]["jobs"]["install"]]
     assert len(install_cmds) == 1
     assert "uv sync --locked --no-default-groups --group docs" in install_cmds[0]
     assert "HATCH_MATURIN_DISABLE" not in install_cmds[0]
     assert "FINDFMT_NO_EXTENSIONS" not in install_cmds[0]
-
-    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    pyproject = tomllib.loads(
+        (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"),
+    )
     docs_group = pyproject["dependency-groups"]["docs"]
     assert {"include-group": "build"} in docs_group
 
@@ -64,7 +64,6 @@ def test_docs_workflow_provisions_pinned_rust_toolchain_and_cache() -> None:
     """Ensure .github/workflows/docs.yml installs SHA-pinned Rust toolchain + cache before uv sync (#770)."""
     docs_wf = load_repo_yaml(".github/workflows/docs.yml")
     steps = docs_wf["jobs"]["build"]["steps"]
-
     uses_by_idx = [(idx, str(s.get("uses", ""))) for idx, s in enumerate(steps)]
     rust_tc = [(idx, u) for idx, u in uses_by_idx if u.startswith("dtolnay/rust-toolchain@")]
     rust_cache = [(idx, u) for idx, u in uses_by_idx if u.startswith("Swatinem/rust-cache@")]
@@ -72,13 +71,11 @@ def test_docs_workflow_provisions_pinned_rust_toolchain_and_cache() -> None:
     assert len(rust_cache) == 1
     assert _SHA_PIN_RE.match(rust_tc[0][1])
     assert _SHA_PIN_RE.match(rust_cache[0][1])
-
     cache_step = steps[rust_cache[0][0]]
     cache_with = cache_step.get("with")
     assert isinstance(cache_with, dict)
     assert cache_with.get("workspaces") == "findfmt_rs"
     assert cache_with.get("lookup-only") is not True
-
     sync_idx = next(idx for idx, s in enumerate(steps) if "uv sync" in str(s.get("run", "")))
     sphinx_idx = next(idx for idx, s in enumerate(steps) if "make -C docs" in str(s.get("run", "")))
     verify_idx = next(
@@ -89,14 +86,16 @@ def test_docs_workflow_provisions_pinned_rust_toolchain_and_cache() -> None:
 
 def test_api_findfmt_md_and_conf_py_expose_rust_ext() -> None:
     """Verify docs/source/api/findfmt.md and conf.py document all `_rust_ext.pyi` symbols (#770)."""
-    api_md = (REPO_ROOT / "docs" / "source" / "api" / "findfmt.md").read_text(encoding="utf-8")
+    api_md = (REPO_ROOT / "docs" / "source" / "api" / "findfmt.md").read_text(
+        encoding="utf-8",
+    )
     assert ".. automodule:: findfmt._rust_ext" in api_md
-
     conf_py = (REPO_ROOT / "docs" / "source" / "conf.py").read_text(encoding="utf-8")
     assert '"rust_autodoc"' in conf_py
     assert 'importlib.util.find_spec("findfmt") is None' in conf_py
-
-    pyi_tree = ast.parse((REPO_ROOT / "src" / "findfmt" / "_rust_ext.pyi").read_text(encoding="utf-8"))
+    pyi_tree = ast.parse(
+        (REPO_ROOT / "src" / "findfmt" / "_rust_ext.pyi").read_text(encoding="utf-8"),
+    )
     pyi_symbols = [
         node.name
         for node in pyi_tree.body
@@ -125,7 +124,6 @@ def test_api_findfmt_md_and_conf_py_expose_rust_ext() -> None:
         "classify_file",
         "classify_batch_rs",
     ]
-
     try:
         rust_ext = importlib.import_module("findfmt._rust_ext")
     except ModuleNotFoundError as exc:
@@ -147,13 +145,11 @@ def test_rust_autodoc_signature_and_markdown_conversion(
 ) -> None:
     """Verify `.pyi` PEP 484 signature overlay, Markdown conversion, and fail-fast guard (#770)."""
     mod = _load_rust_autodoc()
-
     sigs = mod.load_pyi_signatures()
     assert sigs["RustFileIterator"] == ("", None)
     find_sig, find_ret = sigs["find_files_rs"]
     assert "config: findfmt.models.TraversalConfig" in find_sig
     assert find_ret == "Iterator[findfmt.models.FileInfo]"
-
     # Custom .pyi with __init__, *args, and **kwargs
     custom_pyi = tmp_path / "custom.pyi"
     custom_pyi.write_text(
@@ -164,9 +160,11 @@ def test_rust_autodoc_signature_and_markdown_conversion(
         encoding="utf-8",
     )
     custom_sigs = mod.load_pyi_signatures(custom_pyi)
-    assert custom_sigs["Boxed"] == ("(item: findfmt.models.FileInfo, *args: int, **kwargs: str)", None)
+    assert custom_sigs["Boxed"] == (
+        "(item: findfmt.models.FileInfo, *args: int, **kwargs: str)",
+        None,
+    )
     assert custom_sigs["noop"] == ("(x)", "None")
-
     md_lines = [
         "Classify `path` using ``raw`` or :py:class:`Path` (see [PyO3](https://pyo3.rs)).",
         "",
@@ -181,16 +179,27 @@ def test_rust_autodoc_signature_and_markdown_conversion(
     )
     assert ".. code-block:: python" in converted
     assert "   x = 1" in converted
-
     # Sphinx event callbacks only touch findfmt._rust_ext targets
     rust_lines = ['Return `"rust"`.']
-    mod.process_rust_ext_docstring(None, "function", "findfmt._rust_ext.backend_name", None, None, rust_lines)
+    mod.process_rust_ext_docstring(
+        None,
+        "function",
+        "findfmt._rust_ext.backend_name",
+        None,
+        None,
+        rust_lines,
+    )
     assert rust_lines == ['Return ``"rust"``.']
-
     py_lines = ['Return `"python"`.']
-    mod.process_rust_ext_docstring(None, "function", "findfmt.core.get_active_backend", None, None, py_lines)
+    mod.process_rust_ext_docstring(
+        None,
+        "function",
+        "findfmt.core.get_active_backend",
+        None,
+        None,
+        py_lines,
+    )
     assert py_lines == ['Return `"python"`.']
-
     overridden = mod.process_rust_ext_signature(
         None,
         "function",
@@ -221,7 +230,6 @@ def test_rust_autodoc_signature_and_markdown_conversion(
         "RustFileIterator",
     )
     assert unknown_ext == ("()", "RustFileIterator")
-
     # Verify default_pyi_path() raises TypeError when findfmt.__file__ is missing or non-string
     findfmt_pkg = importlib.import_module("findfmt")
     monkeypatch.setattr(findfmt_pkg, "__file__", None)
@@ -229,7 +237,6 @@ def test_rust_autodoc_signature_and_markdown_conversion(
         mod.default_pyi_path()
 
     monkeypatch.undo()
-
     fake_app = MagicMock()
     monkeypatch.setattr(mod.importlib, "import_module", lambda _name: MagicMock())
     meta = mod.setup(fake_app)

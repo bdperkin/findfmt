@@ -28,14 +28,12 @@ __all__ = [
     "validate_message_pair",
     "validate_po_file",
 ]
-
 _FORMATTER = string.Formatter()
 _PRINTF_SPEC_PATTERN = (
     r"%%|%(?:\([a-zA-Z_]\w*\))?[#0 +\-]?(?:\d+|\*)?(?:\.(?:\d+|\*))?[hlL]?[diouxXeEfFgGcrsab]"
 )
 _RICH_STYLE_WORDS = r"bold|dim|italic|underline|blink|reverse|strike|red|green|yellow|blue|magenta|cyan|white"
 _RICH_TAG_PATTERN = rf"\[(?:/[a-z_ ]*|(?=(?:{_RICH_STYLE_WORDS})\b)[a-z_ ]+)\]"
-
 _ASCII_SPACE = 0x20
 _ASCII_DEL = 0x7F
 _C1_END = 0x9F
@@ -121,7 +119,11 @@ def _find_disallowed_control_chars(text: str) -> set[str]:
     }
 
 
-def _validate_control_chars(msgid: str, msgstr: str, msgid_plural: str | None) -> list[str]:
+def _validate_control_chars(
+    msgid: str,
+    msgstr: str,
+    msgid_plural: str | None,
+) -> list[str]:
     """Reject unexpected C0/C1 control characters (such as ESC, CR, or NUL) in `msgstr`."""
     allowed = _find_disallowed_control_chars(msgid)
     if msgid_plural is not None:
@@ -216,7 +218,11 @@ def _validate_brace_parity(expected: set[str], msgstr: str) -> list[str]:
     return errors
 
 
-def _validate_printf_and_rich(msgid: str, msgstr: str, msgid_plural: str | None) -> list[str]:
+def _validate_printf_and_rich(
+    msgid: str,
+    msgstr: str,
+    msgid_plural: str | None,
+) -> list[str]:
     """Validate printf specifiers and Rich console markup tags on msgstr."""
     errors: list[str] = []
     exp_pf = extract_printf_placeholders(msgid)
@@ -236,7 +242,12 @@ def _validate_printf_and_rich(msgid: str, msgstr: str, msgid_plural: str | None)
     return errors
 
 
-def validate_message_pair(msgid: str, msgstr: str, *, msgid_plural: str | None = None) -> list[str]:
+def validate_message_pair(
+    msgid: str,
+    msgstr: str,
+    *,
+    msgid_plural: str | None = None,
+) -> list[str]:
     """Validate format placeholders and Rich markup tags for a single (msgid, msgstr) pair."""
     if not msgid or not msgstr:
         return []
@@ -261,7 +272,11 @@ def validate_po_file(po_path: Path) -> list[str]:
     errors: list[str] = []
     for entry in entries:
         for idx, msgstr in enumerate(entry.msgstrs):
-            pair_errs = validate_message_pair(entry.msgid, msgstr, msgid_plural=entry.msgid_plural)
+            pair_errs = validate_message_pair(
+                entry.msgid,
+                msgstr,
+                msgid_plural=entry.msgid_plural,
+            )
             suffix = f"[{idx}]" if entry.msgid_plural is not None else ""
             errors.extend(
                 f"{po_path}:{entry.line_number}: msgstr{suffix} ({entry.msgid!r}): {err}" for err in pair_errs

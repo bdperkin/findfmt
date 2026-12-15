@@ -75,18 +75,14 @@ def test_generate_mo_bytes_and_pure_python_compile(tmp_path: Path) -> None:
     }
     mo_bytes = _generate_mo_bytes(entries)
     assert mo_bytes.startswith(b"\xde\x12\x04\x95")  # Little-endian magic
-
     po_file = tmp_path / "messages.po"
     mo_file = tmp_path / "messages.mo"
-
     po_file.write_text(
         'msgid "apple"\nmsgstr "manzana"\n\nmsgid "orange"\nmsgstr "naranja"\n',
         encoding="utf-8",
     )
-
     _compile_po_pure_python(po_file, mo_file)
     assert mo_file.is_file()
-
     with mo_file.open("rb") as f:
         catalog = gettext.GNUTranslations(f)
 
@@ -103,21 +99,17 @@ def test_compile_po_to_mo_babel_and_fallback(
     po_file = tmp_path / "test.po"
     mo_file1 = tmp_path / "test1.mo"
     mo_file2 = tmp_path / "test2.mo"
-
     po_file.write_text(
         'msgid ""\nmsgstr ""\n\nmsgid "hello"\nmsgstr "bonjour"\n',
         encoding="utf-8",
     )
-
     # Standard path (uses Babel)
     compile_po_to_mo(po_file, mo_file1)
     assert mo_file1.is_file()
-
     # Trigger fallback by simulating ImportError
     monkeypatch.setitem(sys.modules, "babel.messages", None)
     compile_po_to_mo(po_file, mo_file2)
     assert mo_file2.is_file()
-
     with mo_file2.open("rb") as f:
         catalog = gettext.GNUTranslations(f)
 
@@ -137,33 +129,31 @@ def test_catalog_build_hook_initialize_and_clean(
         directory=str(tmp_path),
         target_name="wheel",
     )
-
     # Test initialize when locale root does not exist
     build_data: dict[str, list[str]] = {}
     hook.initialize("0.8.0", build_data)
     assert "artifacts" not in build_data
-
     # Test clean when locale root does not exist
     hook.clean([])
-
     # Create dummy locale catalog structure
     po_dir = tmp_path / "src" / "findfmt" / "locale" / "es" / "LC_MESSAGES"
     po_dir.mkdir(parents=True)
     po_file = po_dir / "findfmt.po"
     po_file.write_text('msgid "test"\nmsgstr "prueba"\n', encoding="utf-8")
-
     hook.initialize("0.8.0", build_data)
     mo_file = po_dir / "findfmt.mo"
     assert mo_file.is_file()
     assert str(mo_file) in build_data["artifacts"]
-
     # Test clean removes .mo files
     hook.clean([])
     assert not mo_file.is_file()
-
     # Test clean error handling when unlink fails
     mo_file.touch()
-    monkeypatch.setattr(Path, "unlink", MagicMock(side_effect=OSError("Permission denied")))
+    monkeypatch.setattr(
+        Path,
+        "unlink",
+        MagicMock(side_effect=OSError("Permission denied")),
+    )
     hook.clean([])  # Should not raise exception
 
 
@@ -184,7 +174,11 @@ SHIPPED_PO_FILES = sorted(
 )
 
 
-@pytest.mark.parametrize("po_path", SHIPPED_PO_FILES, ids=lambda p: p.parent.parent.name)
+@pytest.mark.parametrize(
+    "po_path",
+    SHIPPED_PO_FILES,
+    ids=lambda p: p.parent.parent.name,
+)
 def test_pure_python_and_babel_compilers_agree(tmp_path: Path, po_path: Path) -> None:
     """Verify pure-Python fallback and Babel produce identical translations for all shipped POs."""
     if tools.hatch_build.pofile is None or tools.hatch_build.mofile is None:
@@ -193,7 +187,6 @@ def test_pure_python_and_babel_compilers_agree(tmp_path: Path, po_path: Path) ->
     pure_mo = tmp_path / "pure.mo"
     babel_mo = tmp_path / "babel.mo"
     _compile_po_pure_python(po_path, pure_mo)
-
     with po_path.open("r", encoding="utf-8") as f_in:
         catalog = tools.hatch_build.pofile.read_po(f_in)
 
@@ -214,6 +207,10 @@ def test_pure_python_and_babel_compilers_agree(tmp_path: Path, po_path: Path) ->
         if "\x00" in msgid:
             singular, plural = msgid.split("\x00", 1)
             for n in (0, 1, 2, 5):
-                assert pure_t.ngettext(singular, plural, n) == babel_t.ngettext(singular, plural, n)
+                assert pure_t.ngettext(singular, plural, n) == babel_t.ngettext(
+                    singular,
+                    plural,
+                    n,
+                )
         else:
             assert pure_t.gettext(msgid) == babel_t.gettext(msgid)

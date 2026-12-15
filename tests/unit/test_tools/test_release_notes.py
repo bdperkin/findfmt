@@ -56,7 +56,11 @@ def test_last_section_drops_trailing_comments_and_link_definitions() -> None:
         ),
     ],
 )
-def test_unprepared_changelogs_are_rejected(changelog: str, tag: str, message: str) -> None:
+def test_unprepared_changelogs_are_rejected(
+    changelog: str,
+    tag: str,
+    message: str,
+) -> None:
     """A bad tag, or a missing or empty section, fails before anything is published."""
     with pytest.raises(ValueError, match=message):
         release_notes(changelog, tag)
@@ -65,7 +69,11 @@ def test_unprepared_changelogs_are_rejected(changelog: str, tag: str, message: s
 def test_every_released_version_has_notes() -> None:
     """Every dated section of the real CHANGELOG.md yields notes with no stray headings."""
     text = CHANGELOG.read_text(encoding="utf-8")
-    versions = re.findall(r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$", text, re.MULTILINE)
+    versions = re.findall(
+        r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}$",
+        text,
+        re.MULTILINE,
+    )
     assert "1.1.0" in versions
     assert "1.1.1" in versions
     assert "1.1.2" in versions
@@ -91,7 +99,10 @@ def test_1_1_0_notes_announce_the_python_3_10_drop() -> None:
     assert "### Breaking Changes" in notes
 
 
-def test_main_prints_notes_or_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_prints_notes_or_fails(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """The CLI prints the notes on success and exits 1 with an error otherwise."""
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(SAMPLE, encoding="utf-8")
@@ -101,7 +112,10 @@ def test_main_prints_notes_or_fails(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "error: CHANGELOG.md has no" in capsys.readouterr().err
 
 
-def _match_cliff_parser(parsers: list[dict[str, Any]], commit_subject: str) -> dict[str, Any] | None:
+def _match_cliff_parser(
+    parsers: list[dict[str, Any]],
+    commit_subject: str,
+) -> dict[str, Any] | None:
     """Return the first `cliff.toml` `commit_parsers` entry matching `commit_subject`."""
     return next(
         (parser for parser in parsers if re.search(str(parser["message"]), commit_subject) is not None),
@@ -115,11 +129,9 @@ def test_cliff_toml_unreleased_heading_and_conventional_commit_parity() -> None:
     cliff = tomllib.loads((repo_root / "cliff.toml").read_text(encoding="utf-8"))
     body_template = str(cliff["changelog"]["body"])
     changelog_text = CHANGELOG.read_text(encoding="utf-8")
-
     assert "## [Unreleased]" in changelog_text
     assert "## [Unreleased]" in body_template
     assert "## [unreleased]" not in body_template
-
     type_match = re.search(r"^\^\(([^)]+)\)", CONVENTIONAL_TITLE_RE.pattern)
     assert type_match is not None
     allowed_types = tuple(type_match.group(1).split("|"))
@@ -137,7 +149,6 @@ def test_cliff_toml_unreleased_heading_and_conventional_commit_parity() -> None:
         "sec",
         "revert",
     }
-
     parsers = cliff["git"]["commit_parsers"]
     assert isinstance(parsers, list)
     for commit_type in allowed_types:

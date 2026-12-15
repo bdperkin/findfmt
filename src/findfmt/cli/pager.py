@@ -46,14 +46,15 @@ __all__ = [
     "resolve_color_flag",
     "resolve_pager_flag",
 ]
-
 _INTERNAL_REEXPORTS = (
     _extract_from_context,
     _extract_raw_args,
     _help_color_env,
     _is_utf8,
 )
-_HELP_BYPASS_FLAGS: frozenset[str] = frozenset({"--help", "--help-all", "--generate-config"})
+_HELP_BYPASS_FLAGS: frozenset[str] = frozenset(
+    {"--help", "--help-all", "--generate-config"},
+)
 _PLAIN_VERSION_FLAGS: frozenset[str] = frozenset({"--version", "-v", "-V"})
 _PLAIN_VERSION_DISQUALIFIERS: frozenset[str] = frozenset(
     {
@@ -119,10 +120,16 @@ def _load_context_config(args: list[str]) -> tuple[Path | None, dict[str, Any]]:
     file_config = importlib.import_module("findfmt.cli.file_config")
     config_path, no_config, _ = file_config.extract_config_args(args)
     if not _has_option(args, _HELP_BYPASS_FLAGS):
-        return file_config.resolve_and_load_config(explicit_path=config_path, no_config=no_config)
+        return file_config.resolve_and_load_config(
+            explicit_path=config_path,
+            no_config=no_config,
+        )
 
     try:
-        return file_config.resolve_and_load_config(explicit_path=config_path, no_config=no_config)
+        return file_config.resolve_and_load_config(
+            explicit_path=config_path,
+            no_config=no_config,
+        )
     except typer.Exit:
         file_config.reset_active_config()
         return None, {}
@@ -134,10 +141,16 @@ def _merge_wrapper_defaults(
     active_sources: dict[str, str],
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     """Combine config defaults with wrapper defaults while letting env overrides win."""
-    env_targets = importlib.import_module("findfmt.cli.env_config").resolve_env_target_keys(active_sources)
+    env_targets = importlib.import_module(
+        "findfmt.cli.env_config",
+    ).resolve_env_target_keys(active_sources)
     wrapper_defaults = dict(existing_defaults) if isinstance(existing_defaults, dict) else {}
     effective_wrapper_defaults = {key: val for key, val in wrapper_defaults.items() if key not in env_targets}
-    return {**defaults, **effective_wrapper_defaults}, wrapper_defaults, effective_wrapper_defaults
+    return (
+        {**defaults, **effective_wrapper_defaults},
+        wrapper_defaults,
+        effective_wrapper_defaults,
+    )
 
 
 class FindfmtCommand(typer.core.TyperCommand):
@@ -177,7 +190,6 @@ class FindfmtCommand(typer.core.TyperCommand):
             extra.get("default_map"),
             active_sources,
         )
-
         extra["obj"] = {"argv": list(args)}
         extra["default_map"] = merged_defaults
         ctx = super().make_context(info_name, args, parent=parent, **extra)
@@ -191,7 +203,10 @@ class FindfmtCommand(typer.core.TyperCommand):
         ctx.meta["findfmt_config_sources"] = active_sources
         ctx.meta["findfmt_wrapper_defaults"] = wrapper_defaults
         if ctx.params.get("show_config"):
-            importlib.import_module("findfmt.cli.diagnostics").show_config_callback(ctx=ctx, value=True)
+            importlib.import_module("findfmt.cli.diagnostics").show_config_callback(
+                ctx=ctx,
+                value=True,
+            )
 
         return ctx
 

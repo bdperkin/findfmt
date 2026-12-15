@@ -41,22 +41,18 @@ from tools.i18n_sync import (
     sync_pending_locales,
     validate_and_check_catalogs,
 )
-from tools.i18n_translate import (
-    TranslationConfig,
-    translate_catalogs,
-)
-from tools.i18n_validation import (
-    parse_po_catalog,
-    validate_catalogs,
-)
+from tools.i18n_translate import TranslationConfig, translate_catalogs
+from tools.i18n_validation import parse_po_catalog, validate_catalogs
 
 try:
     from tools.hatch_build import compile_po_to_mo
 except ImportError:
     try:
-        from hatch_build import compile_po_to_mo  # type: ignore[no-redef] - local import fallback
+        # type: ignore[no-redef] - local import fallback
+        from hatch_build import compile_po_to_mo
     except ImportError:
-        compile_po_to_mo = None  # type: ignore[assignment] - optional dependency fallback
+        # type: ignore[assignment] - optional dependency fallback
+        compile_po_to_mo = None
 
 __all__ = [
     "BUGS_ADDRESS",
@@ -136,61 +132,96 @@ def build_parser() -> argparse.ArgumentParser:
         description="Extract, update, validate, and compile gettext translation catalogs.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-
     domain_p = argparse.ArgumentParser(add_help=False)
     domain_p.add_argument("--domain", default=DEFAULT_DOMAIN, help="Catalog domain.")
-
     loc_p = argparse.ArgumentParser(add_help=False)
-    loc_p.add_argument("--localedir", type=Path, default=DEFAULT_LOCALE_DIR, help="Locale dir.")
-
+    loc_p.add_argument(
+        "--localedir",
+        type=Path,
+        default=DEFAULT_LOCALE_DIR,
+        help="Locale dir.",
+    )
     pot_p = argparse.ArgumentParser(add_help=False)
-    pot_p.add_argument("--pot", type=Path, default=DEFAULT_POT_FILE, help="Input POT file.")
-
+    pot_p.add_argument(
+        "--pot",
+        type=Path,
+        default=DEFAULT_POT_FILE,
+        help="Input POT file.",
+    )
     sub_extract = subparsers.add_parser(
         "extract",
         parents=[domain_p],
         help="Extract translatable strings to POT file.",
     )
-    sub_extract.add_argument("--source", type=Path, default=DEFAULT_SOURCE_DIR, help="Source dir.")
-    sub_extract.add_argument("--output", type=Path, default=DEFAULT_POT_FILE, help="Output POT.")
-
+    sub_extract.add_argument(
+        "--source",
+        type=Path,
+        default=DEFAULT_SOURCE_DIR,
+        help="Source dir.",
+    )
+    sub_extract.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_POT_FILE,
+        help="Output POT.",
+    )
     sub_init = subparsers.add_parser(
         "init",
         parents=[domain_p, pot_p, loc_p],
         help="Initialize a new locale PO catalog.",
     )
     sub_init.add_argument("locale", help="Locale code (e.g. en, es, fr, de, ja).")
-
-    subparsers.add_parser("update", parents=[domain_p, pot_p, loc_p], help="Update PO catalogs.")
+    subparsers.add_parser(
+        "update",
+        parents=[domain_p, pot_p, loc_p],
+        help="Update PO catalogs.",
+    )
     sub_tr = subparsers.add_parser(
         "translate",
         parents=[domain_p, loc_p],
         help="Translate untranslated PO catalog entries with an AI backend.",
     )
     sub_tr.add_argument("locale", nargs="?", default=None, help="Target locale code.")
-    sub_tr.add_argument("--locale", dest="locale_opt", default=None, help="Target locale code.")
+    sub_tr.add_argument(
+        "--locale",
+        dest="locale_opt",
+        default=None,
+        help="Target locale code.",
+    )
     add_translation_cli_args(sub_tr)
     subparsers.add_parser(
         "validate",
         parents=[domain_p, loc_p],
         help="Validate placeholders, markup, POT sync, and completed-locale coverage.",
     )
-    subparsers.add_parser("compile", parents=[domain_p, loc_p], help="Compile PO to MO files.")
-
+    subparsers.add_parser(
+        "compile",
+        parents=[domain_p, loc_p],
+        help="Compile PO to MO files.",
+    )
     sub_sync = subparsers.add_parser(
         "sync",
         parents=[domain_p, loc_p],
         help="Extract, update, fill English, AI-translate completed locales, and compile.",
     )
-    sub_sync.add_argument("--source", type=Path, default=DEFAULT_SOURCE_DIR, help="Source dir.")
+    sub_sync.add_argument(
+        "--source",
+        type=Path,
+        default=DEFAULT_SOURCE_DIR,
+        help="Source dir.",
+    )
     add_translation_cli_args(sub_sync)
-
     sub_all = subparsers.add_parser(
         "all",
         parents=[domain_p, loc_p],
         help="Run extract, update, validate, and compile lifecycle steps.",
     )
-    sub_all.add_argument("--source", type=Path, default=DEFAULT_SOURCE_DIR, help="Source dir.")
+    sub_all.add_argument(
+        "--source",
+        type=Path,
+        default=DEFAULT_SOURCE_DIR,
+        help="Source dir.",
+    )
     return parser
 
 
@@ -250,7 +281,12 @@ def _dispatch_command(args: argparse.Namespace) -> int:
     """Dispatch parsed command to the matching handler function."""
     handlers = {
         "extract": lambda: extract_messages(args.source, args.output, args.domain),
-        "init": lambda: init_catalog(args.locale, args.pot, args.localedir, args.domain),
+        "init": lambda: init_catalog(
+            args.locale,
+            args.pot,
+            args.localedir,
+            args.domain,
+        ),
         "update": lambda: update_catalogs(args.pot, args.localedir, args.domain),
         "translate": lambda: _run_translate(args),
         "sync": lambda: _run_sync(args),

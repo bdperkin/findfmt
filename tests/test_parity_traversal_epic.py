@@ -27,13 +27,23 @@ def _build_epic_383_workspace(tmp_path: Path) -> tuple[Path, bool]:
     """Create a repository workspace combining relative root, ignore presets, and symlink cycles."""
     workspace = tmp_path / "workspace"
     (workspace / ".git").mkdir(parents=True)
-    for rel_dir in ("src", "build", "ignored_dir", "only_ignored", "cycle_dir", "empty_cycle", "links"):
+    for rel_dir in (
+        "src",
+        "build",
+        "ignored_dir",
+        "only_ignored",
+        "cycle_dir",
+        "empty_cycle",
+        "links",
+    ):
         (workspace / rel_dir).mkdir()
 
     (workspace / ".gitignore").write_text("*.log\nignored_dir/\n", encoding="utf-8")
-    (workspace / ".dockerignore").write_text("**/*.secret\nbuild/\n!build/keep.py\n", encoding="utf-8")
+    (workspace / ".dockerignore").write_text(
+        "**/*.secret\nbuild/\n!build/keep.py\n",
+        encoding="utf-8",
+    )
     (workspace / ".eslintignore").write_text("*.lint_drop\n", encoding="utf-8")
-
     for rel_file in (
         "src/app.py",
         "src/drop.log",
@@ -49,7 +59,10 @@ def _build_epic_383_workspace(tmp_path: Path) -> tuple[Path, bool]:
 
     symlinks_ok = True
     try:
-        (workspace / "cycle_dir" / "loop_back").symlink_to(workspace, target_is_directory=True)
+        (workspace / "cycle_dir" / "loop_back").symlink_to(
+            workspace,
+            target_is_directory=True,
+        )
         (workspace / "empty_cycle" / "self_loop").symlink_to(
             workspace / "empty_cycle",
             target_is_directory=True,
@@ -69,7 +82,6 @@ def test_epic_383_combined_relative_root_symlinks_prune_and_ignores_parity(
     _workspace, symlinks_ok = _build_epic_383_workspace(tmp_path)
     monkeypatch.chdir(tmp_path)
     rel_root = Path("workspace")
-
     # 1. Default traversal (symlinks not followed): relative-root ignores + broken symlink emission
     file_cfg = TraversalConfig(
         root_paths=(rel_root,),
@@ -82,7 +94,9 @@ def test_epic_383_combined_relative_root_symlinks_prune_and_ignores_parity(
     rel_paths = {item.relative_path.as_posix() for item in items}
     expected_files = {"src/app.py", "build/keep.py", "cycle_dir/keep.py"}
     if symlinks_ok:
-        expected_files.update({"links/broken.py", "cycle_dir/loop_back", "empty_cycle/self_loop"})
+        expected_files.update(
+            {"links/broken.py", "cycle_dir/loop_back", "empty_cycle/self_loop"},
+        )
         broken_item = next(item for item in items if item.relative_path.as_posix() == "links/broken.py")
         assert broken_item.is_symlink is True
         assert broken_item.symlink_target is not None
@@ -91,7 +105,6 @@ def test_epic_383_combined_relative_root_symlinks_prune_and_ignores_parity(
         assert loop_item.is_symlink is True
 
     assert rel_paths == expected_files
-
     # 2. Follow symlinks + dirs_only + --prune: symlink cycles terminate and empty/ignored dirs prune
     prune_cfg = TraversalConfig(
         root_paths=(rel_root,),
@@ -107,7 +120,6 @@ def test_epic_383_combined_relative_root_symlinks_prune_and_ignores_parity(
     assert "ignored_dir" not in pruned_rel
     assert "only_ignored" not in pruned_rel
     assert "empty_cycle" not in pruned_rel
-
     # 3. Missing path alongside valid relative root: identical on_error callbacks and CLI exit code 1
     missing_cfg = TraversalConfig(
         root_paths=(rel_root, Path("does_not_exist")),
@@ -116,12 +128,10 @@ def test_epic_383_combined_relative_root_symlinks_prune_and_ignores_parity(
     )
     mixed_items = assert_traversal_parity(missing_cfg, monkeypatch)
     assert any(item.relative_path.as_posix() == "src/app.py" for item in mixed_items)
-
     captured_errors: list[OSError] = []
     list(core.find_files(missing_cfg, on_error=captured_errors.append))
     assert len(captured_errors) == 1
     assert captured_errors[0].errno == errno.ENOENT
-
     runner = CliRunner()
     cli_result = runner.invoke(
         app,

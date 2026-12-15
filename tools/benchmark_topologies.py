@@ -13,7 +13,6 @@ if TYPE_CHECKING:
 DEFAULT_SEED = 42
 MAX_DEEP_BRANCHES = 8
 MAX_DEEP_LEVELS = 20
-
 __all__ = [
     "DEFAULT_SEED",
     "MAX_DEEP_BRANCHES",
@@ -60,7 +59,6 @@ def _setup_real_world_topology(root: Path, target_files: int) -> list[Path]:
     """Configure realistic monorepo topology with massive ignored directories."""
     ignore_rules = "node_modules/\n.venv/\nbuild/\ndist/\n*.tmp\n*.log\n__pycache__/\n.cache/\n"
     (root / ".gitignore").write_text(ignore_rules, encoding="utf-8")
-
     ignored_subdirs = [
         root / "node_modules" / "pkg_a",
         root / "node_modules" / "pkg_b",
@@ -72,7 +70,10 @@ def _setup_real_world_topology(root: Path, target_files: int) -> list[Path]:
         idir.mkdir(parents=True, exist_ok=True)
         dummy_count = min(max(20, target_files // 10), 200)
         for idx in range(dummy_count):
-            (idir / f"dep_{idx:04d}.js").write_text("module.exports = {};\n", encoding="utf-8")
+            (idir / f"dep_{idx:04d}.js").write_text(
+                "module.exports = {};\n",
+                encoding="utf-8",
+            )
 
     dirs: list[Path] = [root]
     for pkg in ("packages/core", "packages/cli", "apps/web", "libs/utils"):
@@ -115,7 +116,16 @@ def generate_synthetic_tree(
     """Generate a reproducible, tiered synthetic directory tree."""
     root.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
-    extensions = [".py"] * 3 + [".sh", ".md", ".json", ".yaml", ".txt", ".tmp", ".log", ".bin"]
+    extensions = [".py"] * 3 + [
+        ".sh",
+        ".md",
+        ".json",
+        ".yaml",
+        ".txt",
+        ".tmp",
+        ".log",
+        ".bin",
+    ]
     templates: dict[str, Any] = {
         ".py": "def action() -> int:\n    return 42\n",
         ".sh": "#!/usr/bin/env bash\necho 42\n",
@@ -125,7 +135,6 @@ def generate_synthetic_tree(
         ".bin": b"\x00\x01\x02\x03",
     }
     shebang = "#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n"
-
     if topology == "flat":
         dirs = _setup_flat_topology(root)
     elif topology == "deep":

@@ -36,7 +36,6 @@ from findfmt import get_version
 from findfmt.classifiers.registry import normalize_classifier_chain
 
 DEFAULT_RUNS = 1
-
 __all__ = [
     "DEFAULT_RUNS",
     "_emit_report_and_check_regressions",
@@ -49,7 +48,10 @@ __all__ = [
 
 def build_parser() -> argparse.ArgumentParser:
     """Construct command-line argument parser."""
-    p = argparse.ArgumentParser(prog="benchmark", description="findfmt benchmark harness.")
+    p = argparse.ArgumentParser(
+        prog="benchmark",
+        description="findfmt benchmark harness.",
+    )
     p.add_argument(
         "--backend",
         choices=list(VALID_BACKENDS),
@@ -125,7 +127,10 @@ def _handle_output(
         sys.stdout.write(json_str)
 
 
-def _handle_compare_output(report: BackendComparisonReport, args: argparse.Namespace) -> None:
+def _handle_compare_output(
+    report: BackendComparisonReport,
+    args: argparse.Namespace,
+) -> None:
     """Output side-by-side backend comparison table or JSON report."""
     if not (args.json or args.output is not None):
         render_backend_comparison_table(
@@ -168,7 +173,10 @@ def _load_comparisons(
     return compute_comparisons(base_metrics, metrics, threshold_pct=threshold_pct)
 
 
-def _emit_report_and_check_regressions(args: argparse.Namespace, metrics: list[BenchmarkMetric]) -> int:
+def _emit_report_and_check_regressions(
+    args: argparse.Namespace,
+    metrics: list[BenchmarkMetric],
+) -> int:
     """Build BenchmarkReport, compare against baseline if given, and emit formatted output."""
     current_classifiers = normalize_classifier_chain(getattr(args, "classifier", None))
     active_backend = metrics[0].backend if metrics else str(args.backend)
@@ -182,7 +190,12 @@ def _emit_report_and_check_regressions(args: argparse.Namespace, metrics: list[B
         backend=active_backend,
         classifiers=current_classifiers,
     )
-    comparisons = _load_comparisons(args.baseline, metrics, args.threshold, current_classifiers)
+    comparisons = _load_comparisons(
+        args.baseline,
+        metrics,
+        args.threshold,
+        current_classifiers,
+    )
     if comparisons is None:
         return 1
 

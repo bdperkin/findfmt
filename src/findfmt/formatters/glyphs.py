@@ -9,7 +9,6 @@ __all__ = [
     "TREE_GUIDE_SETS",
     "resolve_tree_guides",
 ]
-
 # Rich Tree guide lines tuple: (space, continue, fork, end)
 TREE_GUIDE_SETS: dict[str, tuple[str, str, str, str]] = {
     "unicode": ("    ", "│   ", "├── ", "└── "),
@@ -17,7 +16,6 @@ TREE_GUIDE_SETS: dict[str, tuple[str, str, str, str]] = {
     "cp437": ("    ", "│   ", "├── ", "└── "),
     "none": ("", "", "", ""),
 }
-
 # Code Page 437 (IBM-PC) table box style using hardware box drawing characters
 CP437_BOX = Box(
     "┌─┬┐\n│ ││\n├─┼┤\n│ ││\n├─┼┤\n├─┼┤\n│ ││\n└─┴┘\n",

@@ -18,13 +18,21 @@ class ConverterNotFoundError(AssetToolError):
 
     def __init__(self) -> None:
         """Initialize error with explanation."""
-        super().__init__("Neither 'inkscape' nor 'magick' executable found in system PATH.")
+        super().__init__(
+            "Neither 'inkscape' nor 'magick' executable found in system PATH.",
+        )
 
 
 class RenderError(AssetToolError):
     """Raised when SVG rasterization fails."""
 
-    def __init__(self, svg_path: Path, output_png: Path, tool: str, stderr: str) -> None:
+    def __init__(
+        self,
+        svg_path: Path,
+        output_png: Path,
+        tool: str,
+        stderr: str,
+    ) -> None:
         """Initialize render error with command output details."""
         super().__init__(
             f"Failed to render {svg_path} to {output_png} using {tool}:\n{stderr.strip()}",
@@ -36,7 +44,9 @@ class FaviconAssemblyError(AssetToolError):
 
     def __init__(self, output_ico: Path, stderr: str) -> None:
         """Initialize favicon assembly error."""
-        super().__init__(f"Failed to assemble favicon.ico at {output_ico}:\n{stderr.strip()}")
+        super().__init__(
+            f"Failed to assemble favicon.ico at {output_ico}:\n{stderr.strip()}",
+        )
 
 
 class MagickNotFoundError(AssetToolError):
@@ -44,7 +54,9 @@ class MagickNotFoundError(AssetToolError):
 
     def __init__(self) -> None:
         """Initialize error indicating missing magick binary."""
-        super().__init__("'magick' executable is required to generate multi-resolution .ico.")
+        super().__init__(
+            "'magick' executable is required to generate multi-resolution .ico.",
+        )
 
 
 def find_converter() -> str:
@@ -84,7 +96,6 @@ def render_svg_to_png(
     selected_tool = converter or find_converter()
     h = height if height is not None else width
     output_png.parent.mkdir(parents=True, exist_ok=True)
-
     if selected_tool == "inkscape":
         cmd = [
             "inkscape",
@@ -169,10 +180,11 @@ def build_all_assets(
     """
     converter = find_converter()
     sys.stdout.write(f"Using vector rasterizer: {converter}\n")
-
     # 1. Social Media / Open Graph Preview Card (1280x640)
     social_preview_png = assets_dir / "social-preview.png"
-    sys.stdout.write(f"Generating social preview card (1280x640): {social_preview_png}\n")
+    sys.stdout.write(
+        f"Generating social preview card (1280x640): {social_preview_png}\n",
+    )
     render_svg_to_png(
         source_preview,
         social_preview_png,
@@ -181,7 +193,6 @@ def build_all_assets(
         converter=converter,
     )
     optimize_png(social_preview_png, max_colors=1024)
-
     # 2. Square Avatar & Application Icons
     icon_512 = assets_dir / "icon-512.png"
     icon_256 = assets_dir / "icon-256.png"
@@ -189,24 +200,27 @@ def build_all_assets(
     render_svg_to_png(source_icon, icon_512, width=512, height=512, converter=converter)
     sys.stdout.write(f"Generating 256x256 ecosystem icon: {icon_256}\n")
     render_svg_to_png(source_icon, icon_256, width=256, height=256, converter=converter)
-
     # 3. Favicon and Touch Icon Layers
     touch_icon = assets_dir / "apple-touch-icon.png"
     fav_16 = assets_dir / "favicon-16x16.png"
     fav_32 = assets_dir / "favicon-32x32.png"
     fav_48 = assets_dir / "favicon-48x48.png"
     sys.stdout.write(f"Generating apple-touch-icon (180x180): {touch_icon}\n")
-    render_svg_to_png(source_icon, touch_icon, width=180, height=180, converter=converter)
+    render_svg_to_png(
+        source_icon,
+        touch_icon,
+        width=180,
+        height=180,
+        converter=converter,
+    )
     render_svg_to_png(source_icon, fav_16, width=16, height=16, converter=converter)
     render_svg_to_png(source_icon, fav_32, width=32, height=32, converter=converter)
     render_svg_to_png(source_icon, fav_48, width=48, height=48, converter=converter)
-
     # 4. Multi-resolution favicon.ico
     favicon_ico = assets_dir / "favicon.ico"
     sys.stdout.write(f"Assembling multi-resolution favicon: {favicon_ico}\n")
     build_favicon_ico([fav_16, fav_32, fav_48], favicon_ico)
     fav_48.unlink(missing_ok=True)
-
     # 5. Sync web and documentation assets to Sphinx docs
     sys.stdout.write(f"Syncing static icons to documentation: {docs_static_dir}\n")
     sync_file(source_icon, docs_static_dir / "icon.svg")
@@ -214,7 +228,6 @@ def build_all_assets(
     sync_file(fav_16, docs_static_dir / "favicon-16x16.png")
     sync_file(fav_32, docs_static_dir / "favicon-32x32.png")
     sync_file(touch_icon, docs_static_dir / "apple-touch-icon.png")
-
     sys.stdout.write("All assets successfully generated and synced.\n")
 
 

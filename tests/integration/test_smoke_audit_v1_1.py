@@ -23,7 +23,10 @@ from typer.testing import CliRunner
 from findfmt.cli import app, main_findfiles
 
 runner = CliRunner()
-POSIX_ONLY = pytest.mark.skipif(sys.platform == "win32", reason="name is invalid on Windows")
+POSIX_ONLY = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="name is invalid on Windows",
+)
 
 
 def _run(*args: str) -> tuple[int, str]:
@@ -48,7 +51,10 @@ def test_exit_status_contract(tree: Path) -> None:
     assert _run(str(tree), "-t", "no-such-tag")[0] == 0
 
 
-def test_wrapper_exit_status_and_errors(tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_wrapper_exit_status_and_errors(
+    tree: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """Wrapper commands keep the exit-code contract and report errors without tracebacks (#373)."""
     assert main_findfiles([str(tree), "-t", "no-such-tag", "--exit-status"]) == 1
     assert main_findfiles([str(tree), "--sort", "bogus"]) == 2
@@ -65,15 +71,12 @@ def test_wrapper_preserves_defaults_over_config_and_yields_to_env_and_cli(
     (tree / ".secret").write_text("hidden\n", encoding="utf-8")
     cfg = tree / "findfmt.toml"
     cfg.write_text("hidden = false\n", encoding="utf-8")
-
     assert main_findfiles(["--config", str(cfg), str(tree)]) == 0
     assert ".secret" in capsys.readouterr().out
-
     monkeypatch.setenv("FINDFMT_HIDDEN", "false")
     assert main_findfiles(["--config", str(cfg), str(tree)]) == 0
     assert ".secret" not in capsys.readouterr().out
     monkeypatch.delenv("FINDFMT_HIDDEN")
-
     assert main_findfiles(["--config", str(cfg), "--no-hidden", str(tree)]) == 0
     assert ".secret" not in capsys.readouterr().out
 
@@ -93,10 +96,8 @@ def test_gitignore_whitespace_matches_git(tmp_path: Path) -> None:
 
     (tmp_path / ".gitignore").write_text(" lead.txt\ntrail.txt\\ \n", encoding="utf-8")
     ignored = {" lead.txt", "trail.txt "}
-
     listed = set(_run(str(tmp_path), "-P", "*.txt*")[1].splitlines())
     assert {Path(line).name for line in listed} == set(names) - ignored
-
     git = shutil.which("git")
     if git is not None:
         subprocess.run([git, "init", "-q", str(tmp_path)], check=True)
@@ -116,7 +117,8 @@ def test_from_file_sorts_by_ctime(tmp_path: Path) -> None:
     for index, name in enumerate(("first.txt", "second.txt", "third.txt")):
         path = tmp_path / name
         path.write_text("x", encoding="utf-8")
-        os.utime(path, (1_000_000 - index, 1_000_000 - index))  # mtime runs backwards
+        # mtime runs backwards
+        os.utime(path, (1_000_000 - index, 1_000_000 - index))
         paths.append(path)
         time.sleep(0.05)
 
@@ -129,12 +131,23 @@ def test_from_file_sorts_by_ctime(tmp_path: Path) -> None:
     by_ctime = _run(str(tmp_path), "--from-file", str(listing), "--sort", "ctime")[1].splitlines()
     by_mtime = _run(str(tmp_path), "--from-file", str(listing), "--sort", "time")[1].splitlines()
     # Newest first, as with `ls -t`.
-    assert [Path(line).name for line in by_ctime] == ["third.txt", "second.txt", "first.txt"]
-    assert [Path(line).name for line in by_mtime] == ["first.txt", "second.txt", "third.txt"]
+    assert [Path(line).name for line in by_ctime] == [
+        "third.txt",
+        "second.txt",
+        "first.txt",
+    ]
+    assert [Path(line).name for line in by_mtime] == [
+        "first.txt",
+        "second.txt",
+        "third.txt",
+    ]
 
 
 @POSIX_ONLY
-def test_ipynb_manifest_cell_executes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ipynb_manifest_cell_executes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """The -f ipynb manifest cell runs, even for names with quotes and backslashes (#330)."""
     tricky = 'tri"""ple \\ back.txt'
     (tmp_path / tricky).write_text("x", encoding="utf-8")
@@ -142,7 +155,6 @@ def test_ipynb_manifest_cell_executes(tmp_path: Path, monkeypatch: pytest.Monkey
     code = ["".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "code"]
     for source in code:
         compile(source, "<cell>", "exec")
-
     # Run the manifest cell against a stand-in for pandas, which is not a test dependency.
     pandas = types.ModuleType("pandas")
     vars(pandas)["DataFrame"] = lambda rows: types.SimpleNamespace(head=lambda: rows)
@@ -157,7 +169,13 @@ def test_missing_paths_never_traceback(tmp_path: Path, fmt: str) -> None:
     """A missing path ends without a traceback in every format and exits 1 (#320)."""
     code, _ = _run(str(tmp_path / "missing"), "-f", fmt)
     assert code == 1
-    _run(str(tmp_path / "missing"), "--from-file", str(tmp_path / "missing.txt"), "-f", fmt)
+    _run(
+        str(tmp_path / "missing"),
+        "--from-file",
+        str(tmp_path / "missing.txt"),
+        "-f",
+        fmt,
+    )
 
 
 @pytest.mark.parametrize("fmt", ["tree", "html", "xml"])

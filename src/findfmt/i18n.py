@@ -11,20 +11,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from findfmt._i18n_numbers import (
-    format_grouped_digits as _format_grouped_digits,
-)
-from findfmt._i18n_numbers import (
-    format_integer_for_locale,
-    format_number_for_locale,
-)
+from findfmt._i18n_numbers import format_grouped_digits as _format_grouped_digits
+from findfmt._i18n_numbers import format_integer_for_locale, format_number_for_locale
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Mapping
 
 DEFAULT_DOMAIN: str = "findfmt"
 DEFAULT_LOCALE_DIR: Path = Path(__file__).resolve().parent / "locale"
-
 __all__ = [
     "DEFAULT_DOMAIN",
     "DEFAULT_LOCALE_DIR",
@@ -48,7 +42,9 @@ class _LocaleState:
     """Mutable runtime locale and active gettext catalog state."""
 
     locale: str = "C"
-    translation: gettext.NullTranslations = field(default_factory=gettext.NullTranslations)
+    translation: gettext.NullTranslations = field(
+        default_factory=gettext.NullTranslations,
+    )
     generation: int = 0
 
 
@@ -106,7 +102,6 @@ def detect_locales(env: Mapping[str, str] | None = None) -> list[str]:
     mapping = os.environ if env is None else env
     locales: list[str] = []
     seen: set[str] = set()
-
     for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
         val = mapping.get(var, "")
         if val:
@@ -207,7 +202,6 @@ def set_locale(
         The resolved active locale code.
     """
     _sync_system_locale(locale_name)
-
     if locale_name is None:
         locales = detect_locales()
         locale_name = locales[0]
@@ -216,7 +210,6 @@ def set_locale(
 
     _STATE.locale = locale_name
     _STATE.generation += 1
-
     if locale_name in ("C", "POSIX"):
         _STATE.translation = gettext.NullTranslations()
         return _STATE.locale

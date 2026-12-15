@@ -40,7 +40,6 @@ __all__ = [
     "format_summary_panel",
     "format_tag_badge",
 ]
-
 RICH_BOX_STYLES: dict[str, box.Box] = {
     "ascii": box.ASCII,
     "cp437": CP437_BOX,
@@ -160,12 +159,14 @@ class RichTableFormatter(_MetadataFormatterBase):
         self.box_style = RICH_BOX_STYLES[normalized]
         self.console_width = console_width
         self.force_color = force_color
-        self._set_ownership_options(permissions=show_permissions, user=show_user, group=show_group)
-        self._set_stat_options(inodes=show_inodes, device=show_device, mtime=show_mtime, ctime=show_ctime)
-        self.time_format = time_format
-        self._set_size_options(exact=show_size, human=human_readable, si=show_si, accum=accumulate_size)
-        self._set_path_options(classify=classify, ctrl=hide_control_chars, literal=literal, quote=quote_name)
-        self._set_hyperlink_options(link=hyperlink, schema=hyperlink_schema, authority=hyperlink_authority)
+        self._set_ownership(perm=show_permissions, user=show_user, group=show_group)
+        self._set_ids(inodes=show_inodes, device=show_device)
+        self._set_times(mtime=show_mtime, ctime=show_ctime, fmt=time_format)
+        self._set_size(exact=show_size, human=human_readable, si=show_si)
+        self.accumulate_size = accumulate_size
+        self._set_path(classify=classify, ctrl=hide_control_chars, literal=literal)
+        self.quote_name = quote_name
+        self._set_link(link=hyperlink, schema=hyperlink_schema, auth=hyperlink_authority)
 
     def _setup_columns(self, table: Table) -> None:
         """Configure table columns including optional metadata columns."""
@@ -253,4 +254,8 @@ class RichTableFormatter(_MetadataFormatterBase):
             _reconfigure_cp437(stream)
 
         table = self._build_table(files)
-        get_console(stream, width=self.console_width, force_color=self.force_color).print(table)
+        get_console(
+            stream,
+            width=self.console_width,
+            force_color=self.force_color,
+        ).print(table)

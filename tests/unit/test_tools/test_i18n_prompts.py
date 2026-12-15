@@ -40,7 +40,6 @@ def test_cli_glossary_completeness_and_system_prompt() -> None:
         "pager",
     }
     assert expected_terms <= terms
-
     for entry in CLI_GLOSSARY:
         assert set(entry.translations.keys()) == {"de", "es", "fr", "ja"}
         assert all(val.strip() for val in entry.translations.values())
@@ -52,7 +51,6 @@ def test_cli_glossary_completeness_and_system_prompt() -> None:
     assert "--format" in es_prompt
     assert "enlace simbólico" in es_prompt
     assert "archivos ocultos" in es_prompt
-
     compact_prompt = build_system_prompt("xx", include_glossary=False)
     assert "Technical Terminology Glossary:" not in compact_prompt
     assert "Strict Formatting & Invariant Rules:" in compact_prompt
@@ -64,36 +62,37 @@ def test_parse_plural_forms_header_and_rule_specs() -> None:
     nplurals, expr = parse_plural_forms_header("Plural-Forms: nplurals=1; plural=0;\\n")
     assert nplurals == 1
     assert expr == "0"
-
     assert get_plural_rule_spec("ja").family == "one-form"
     assert get_plural_rule_spec("zh_CN").nplurals == 1
     assert get_plural_rule_spec("ko").nplurals == 1
-
     assert get_plural_rule_spec("es").family == "two-form-standard"
     assert get_plural_rule_spec("de").nplurals == 2
     assert get_plural_rule_spec("fr").family == "two-form-zero-singular"
     assert get_plural_rule_spec("pt_BR").plural_expr == "(n > 1)"
-
     ru_spec = get_plural_rule_spec("ru")
     assert ru_spec.family == "three-form-slavic"
     assert ru_spec.nplurals == 3
     assert len(ru_spec.form_descriptions) == 3
-
     pl_spec = get_plural_rule_spec("pl")
     assert pl_spec.family == "three-form-polish"
     assert pl_spec.nplurals == 3
-
     ar_spec = get_plural_rule_spec("ar")
     assert ar_spec.family == "six-form-arabic"
     assert ar_spec.nplurals == 6
     assert len(ar_spec.form_descriptions) == 6
-
     # Verify PO header overrides and custom nplurals fallback
-    ja_po = (LOCALE_DIR / "ja" / "LC_MESSAGES" / "findfmt.po").read_text(encoding="utf-8")
+    ja_po = (LOCALE_DIR / "ja" / "LC_MESSAGES" / "findfmt.po").read_text(
+        encoding="utf-8",
+    )
     assert get_plural_rule_spec("ja", po_text=ja_po).nplurals == 1
-
     # Matching header expression on unknown locale resolves to standard family
-    assert get_plural_rule_spec("xx", po_text="Plural-Forms: nplurals=1; plural=0;\n").family == "one-form"
+    assert (
+        get_plural_rule_spec(
+            "xx",
+            po_text="Plural-Forms: nplurals=1; plural=0;\n",
+        ).family
+        == "one-form"
+    )
     # Custom 4-form header on unknown locale constructs custom spec
     custom_spec = get_plural_rule_spec(
         "cy",
@@ -102,7 +101,6 @@ def test_parse_plural_forms_header_and_rule_specs() -> None:
     assert custom_spec.family == "custom-4-form"
     assert custom_spec.nplurals == 4
     assert len(custom_spec.form_descriptions) == 4
-
     # Unknown locale with no header falls back to two-form-standard
     assert get_plural_rule_spec("unknown_LOCALE").family == "two-form-standard"
     assert len(PLURAL_RULE_SPECS) == 6
@@ -112,7 +110,6 @@ def test_build_plural_prompt_masks_placeholders_and_requests_exact_forms() -> No
     """Verify build_plural_prompt masks Rich/brace tokens and specifies target nplurals."""
     msgid = "[bold]Matched file:[/] [cyan]{count}[/]"
     msgid_plural = "[bold]Matched files:[/] [cyan]{count}[/]"
-
     for locale, expected_n in (("ja", 1), ("es", 2), ("ru", 3), ("pl", 3), ("ar", 6)):
         prompt = build_plural_prompt(msgid, msgid_plural, locale)
         assert f"nplurals={expected_n}" in prompt
@@ -131,7 +128,6 @@ def test_extract_and_validate_cli_flags_on_shipped_catalogs() -> None:
     sample = "Use --format json, --no-hidden, or -t python (not hyphen-word)."
     assert extract_cli_flags(sample) == {"--format", "--no-hidden", "-t"}
     assert extract_cli_flags("No flags in this sentence.") == set()
-
     assert validate_cli_flags_preserved("", "anything") == []
     assert validate_cli_flags_preserved("Plain text", "Texto plano") == []
     assert (
@@ -141,7 +137,6 @@ def test_extract_and_validate_cli_flags_on_shipped_catalogs() -> None:
         )
         == []
     )
-
     errs = validate_cli_flags_preserved(
         "Filter by --format or -t tag.",
         "Filtrar por --formato o etiqueta.",
@@ -149,7 +144,6 @@ def test_extract_and_validate_cli_flags_on_shipped_catalogs() -> None:
     assert len(errs) == 1
     assert "--format" in errs[0]
     assert "-t" in errs[0]
-
     # Verify all shipped catalogs preserve 100% of CLI flags in translated entries
     po_files = sorted(LOCALE_DIR.glob("*/LC_MESSAGES/findfmt.po"))
     assert len(po_files) >= 5
@@ -172,7 +166,6 @@ def test_temperature_and_token_overhead_evaluation() -> None:
         overhead["total_prompt_overhead_tokens"]
         == overhead["system_prompt_tokens_per_batch"] * overhead["batches_per_catalog"]
     )
-
     profiles = evaluate_temperature_profiles()
     assert len(profiles) == 4
     recommended = [p for p in profiles if p.recommended]

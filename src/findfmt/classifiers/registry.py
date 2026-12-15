@@ -30,7 +30,6 @@ __all__ = [
     "register_classifier",
     "unregister_classifier",
 ]
-
 _CUSTOM_CLASSIFIERS: dict[str, CustomClassifier] = {}
 _CLASSIFIER_ALIASES: dict[str, str] = {
     "file-format": ClassifierBackend.FILE_FORMAT.value,

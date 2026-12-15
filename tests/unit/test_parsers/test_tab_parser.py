@@ -18,25 +18,18 @@ def test_parse_tab_outline_simple_tabs() -> None:
     ]
     entries = list(parse_tab_outline(lines))
     assert len(entries) == 7
-
     assert entries[0].path_str == "src"
     assert entries[0].is_dir is True
-
     assert entries[1].path_str == "src/findfmt"
     assert entries[1].is_dir is True
-
     assert entries[2].path_str == "src/findfmt/main.py"
     assert entries[2].is_dir is False
-
     assert entries[3].path_str == "src/findfmt/utils.py"
     assert entries[3].is_dir is False
-
     assert entries[4].path_str == "tests"
     assert entries[4].is_dir is True
-
     assert entries[5].path_str == "tests/test_main.py"
     assert entries[5].is_dir is False
-
     assert entries[6].path_str == "README.md"
     assert entries[6].is_dir is False
 
@@ -80,7 +73,6 @@ def test_parse_tab_outline_tree_glyphs_and_symlinks() -> None:
     ]
     entries = list(parse_tab_outline(lines))
     assert len(entries) == 5
-
     sym_entry = entries[2]
     assert sym_entry.path_str == "root/child1/lib.so"
     assert sym_entry.is_symlink is True
@@ -156,7 +148,6 @@ def test_parse_tab_outline_unicode_tree_and_trailer_variants() -> None:
         ("project/pkg/mod.py", False),
         ("project/README.md", False),
     ]
-
     for trailer in (
         "0 directories, 0 files",
         "1 directory, 1 file",

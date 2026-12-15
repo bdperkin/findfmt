@@ -15,7 +15,12 @@ import yaml
 
 from findfmt.formatters.base import TABLE_FIELD_NAMES, Formatter
 from findfmt.formatters.delimited import CsvFormatter, CsvTableFormatter, TsvFormatter
-from findfmt.formatters.structured import IpynbFormatter, JsonFormatter, JsonlFormatter, YamlFormatter
+from findfmt.formatters.structured import (
+    IpynbFormatter,
+    JsonFormatter,
+    JsonlFormatter,
+    YamlFormatter,
+)
 from findfmt.models import FileInfo
 
 _HOSTILE_STRUCTURED_NAMES: tuple[str, ...] = (
@@ -48,7 +53,6 @@ _HOSTILE_STRUCTURED_NAMES: tuple[str, ...] = (
     "[bold red]markup[/] [/",
     "[link=https://evil.example]trap[/link]",
 )
-
 _FUZZ_TOKENS: tuple[str, ...] = (
     "a",
     "file",
@@ -145,7 +149,6 @@ def _stream_raw_bytes(formatter: Formatter, infos: list[FileInfo]) -> bytes:
 def test_fuzz_json_and_jsonl_roundtrip_and_stream_parity() -> None:
     """JSON and JSONL round-trip hostile records cleanly, encode as UTF-8, and match stream()."""
     infos = _build_structured_corpus(seed=791_001)
-
     for json_fmt in (JsonFormatter(indent=2), JsonFormatter(no_indent=True)):
         rendered = json_fmt.format(infos)
         encoded = rendered.encode("utf-8")
@@ -163,7 +166,12 @@ def test_fuzz_json_and_jsonl_roundtrip_and_stream_parity() -> None:
         buf = io.StringIO()
         json_fmt.stream(infos, buf)
         assert buf.getvalue() == rendered
-        assert json.loads(_stream_raw_bytes(json_fmt, infos).decode("utf-8", errors="strict")) == parsed
+        assert (
+            json.loads(
+                _stream_raw_bytes(json_fmt, infos).decode("utf-8", errors="strict"),
+            )
+            == parsed
+        )
 
     jsonl_fmt = JsonlFormatter()
     jsonl_out = jsonl_fmt.format(infos)
@@ -172,7 +180,6 @@ def test_fuzz_json_and_jsonl_roundtrip_and_stream_parity() -> None:
     assert len(lines) == len(infos)
     jsonl_records = [json.loads(line) for line in lines]
     assert all(isinstance(rec, dict) and isinstance(rec["path"], str) for rec in jsonl_records)
-
     buf = io.StringIO()
     jsonl_fmt.stream(infos, buf)
     assert buf.getvalue() == jsonl_out
@@ -190,7 +197,6 @@ def test_fuzz_yaml_roundtrip_type_safety_and_stream_parity() -> None:
     yaml_fmt = YamlFormatter()
     rendered = yaml_fmt.format(infos)
     assert rendered.encode("utf-8")
-
     parsed: Any = yaml.safe_load(rendered)
     assert isinstance(parsed, list)
     assert len(parsed) == len(infos)
@@ -205,7 +211,12 @@ def test_fuzz_yaml_roundtrip_type_safety_and_stream_parity() -> None:
     buf = io.StringIO()
     yaml_fmt.stream(infos, buf)
     assert buf.getvalue() == rendered
-    assert yaml.safe_load(_stream_raw_bytes(yaml_fmt, infos).decode("utf-8", errors="strict")) == parsed
+    assert (
+        yaml.safe_load(
+            _stream_raw_bytes(yaml_fmt, infos).decode("utf-8", errors="strict"),
+        )
+        == parsed
+    )
 
 
 def test_fuzz_ipynb_valid_nbformat_and_compilable_code_cells() -> None:
@@ -214,7 +225,6 @@ def test_fuzz_ipynb_valid_nbformat_and_compilable_code_cells() -> None:
     ipynb_fmt = IpynbFormatter()
     rendered = ipynb_fmt.format(infos)
     assert rendered.encode("utf-8")
-
     notebook = json.loads(rendered)
     assert notebook["nbformat"] == 4
     assert isinstance(notebook["cells"], list)
@@ -229,12 +239,14 @@ def test_fuzz_ipynb_valid_nbformat_and_compilable_code_cells() -> None:
 
 
 @pytest.mark.parametrize("csv_safe", [False, True])
-def test_fuzz_csv_and_tsv_row_counts_formula_safety_and_stream_parity(*, csv_safe: bool) -> None:
+def test_fuzz_csv_and_tsv_row_counts_formula_safety_and_stream_parity(
+    *,
+    csv_safe: bool,
+) -> None:
     """CSV and TSV preserve exact row/column counts, neutralize formulas under csv_safe, and stream safely."""
     infos = _build_structured_corpus(seed=791_004)
     expected_rows = len(infos) + 1
     expected_cols = len(TABLE_FIELD_NAMES)
-
     csv_fmt = CsvFormatter(csv_safe=csv_safe)
     csv_out = csv_fmt.format(infos)
     rows = list(csv.reader(io.StringIO(csv_out)))
@@ -253,7 +265,6 @@ def test_fuzz_csv_and_tsv_row_counts_formula_safety_and_stream_parity(*, csv_saf
     csv_bytes = _stream_raw_bytes(csv_fmt, infos)
     assert b"\x80\xff" in csv_bytes
     assert csv_bytes.decode("utf-8", errors="surrogateescape") == csv_out
-
     tsv_fmt = TsvFormatter(csv_safe=csv_safe)
     tsv_out = tsv_fmt.format(infos)
     tsv_lines = [line for line in tsv_out.split("\n") if line]

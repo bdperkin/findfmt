@@ -29,7 +29,6 @@ __all__ = [
     "merge_raw_config",
     "merge_raw_config_with_sources",
 ]
-
 ENV_CONFIG_PREFIX = "FINDFMT_"
 RESERVED_ENV_VARS: frozenset[str] = frozenset(
     {
@@ -152,7 +151,6 @@ def load_env_config(
     mapping = os.environ if env is None else env
     env_for_validation: dict[str, Any] = {}
     raw_env_data: dict[str, Any] = {}
-
     for env_name, raw_val in sorted(mapping.items()):
         if not env_name.startswith(ENV_CONFIG_PREFIX) or env_name in RESERVED_ENV_VARS:
             continue
@@ -251,7 +249,6 @@ def collect_context_config_overrides(
     data = dict(base_raw)
     sources = dict(base_sources)
     wrapper_defaults: Mapping[str, Any] = ctx.meta.get("findfmt_wrapper_defaults", {})
-
     for key, val in wrapper_defaults.items():
         src = ctx.get_parameter_source(key)
         if src is not None and src.name == "DEFAULT":

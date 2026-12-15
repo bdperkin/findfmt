@@ -12,7 +12,6 @@ _PERSONAL_HOME_PREFIX_RE = re.compile(
     r"^(?:/home/|/Users/|[A-Za-z]:[\\/]+Users[\\/]+)(?!(?:user|u|dev|runner)(?:[\\/]|$))[^\\/]+",
 )
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-
 __all__ = [
     "BackendComparisonReport",
     "BackendComparisonRow",
@@ -143,7 +142,6 @@ def compute_comparisons(
     """Compare current benchmark metrics against a baseline."""
     base_map = {m.tier: m for m in baseline_metrics}
     comparisons: list[ComparisonRow] = []
-
     for curr in current_metrics:
         base = base_map.get(curr.tier)
         if not base:
@@ -184,7 +182,6 @@ def compute_backend_comparisons(
     """Compute side-by-side throughput, wall-clock latency, and memory deltas (Rust vs. Python)."""
     py_map = {m.tier: m for m in python_metrics}
     rows: list[BackendComparisonRow] = []
-
     for rust_m in rust_metrics:
         py_m = py_map.get(rust_m.tier)
         if py_m is None:
@@ -237,7 +234,10 @@ def save_baseline_report(report: BenchmarkReport, file_path: Path) -> None:
         report,
         metrics=[replace(m, target_path=_sanitize_target_path(m.target_path)) for m in report.metrics],
     )
-    file_path.write_text(json.dumps(sanitized.to_dict(), indent=2) + "\n", encoding="utf-8")
+    file_path.write_text(
+        json.dumps(sanitized.to_dict(), indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def load_baseline_classifiers(file_path: Path) -> tuple[str, ...]:

@@ -195,11 +195,9 @@ def test_file_info_to_dict():
     assert "mtime" not in d_rel
     assert "ctime" not in d_rel
     assert "indicator" not in d_rel
-
     d_abs = info.to_dict(absolute=True)
     assert d_abs["path"] == str(info.path)
     assert d_abs["relative_path"] == "test.sh"
-
     # Test symlink_target and metadata fields present
     info_meta = FileInfo(
         path=Path("/tmp/dir/link"),
@@ -250,7 +248,6 @@ def test_traversal_config_validation(kwargs, match_pattern):
 def test_traversal_config_normalises_tags(tmp_path: Path) -> None:
     py_file = tmp_path / "script.py"
     py_file.write_text("print('ok')\n", encoding="utf-8")
-
     raw_include: Any = ["Python"]
     raw_exclude: Any = ["Ruby"]
     cfg = TraversalConfig(
@@ -260,7 +257,6 @@ def test_traversal_config_normalises_tags(tmp_path: Path) -> None:
     )
     assert cfg.include_tags == frozenset({"python"})
     assert cfg.exclude_tags == frozenset({"ruby"})
-
     matched = list(find_files(cfg))
     assert len(matched) == 1
     assert matched[0].path == py_file.resolve()

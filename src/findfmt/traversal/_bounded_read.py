@@ -10,7 +10,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 __all__: list[str] = []
-
 MAX_IGNORE_FILE_BYTES = 4 * 1024 * 1024
 MAX_GIT_POINTER_BYTES = 64 * 1024
 _READ_CHUNK_BYTES = 65_536

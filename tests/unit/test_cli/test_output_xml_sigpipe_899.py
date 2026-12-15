@@ -19,7 +19,10 @@ from findfmt.cli.signals import handle_broken_pipe
 from findfmt.formatters.xml_formatter import XmlFormatter
 from findfmt.models import FileInfo
 
-POSIX_ONLY = pytest.mark.skipif(sys.platform == "win32", reason="POSIX FIFO/symlink semantics required")
+POSIX_ONLY = pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="POSIX FIFO/symlink semantics required",
+)
 
 
 def test_read_process_umask_variants(tmp_path: Path) -> None:
@@ -27,17 +30,13 @@ def test_read_process_umask_variants(tmp_path: Path) -> None:
     status_ok = tmp_path / "status_ok"
     status_ok.write_text("Name:\tpython\nUmask:\t0077\nState:\tR\n", encoding="utf-8")
     assert _read_process_umask(status_ok) == 0o077
-
     status_missing_field = tmp_path / "status_nofield"
     status_missing_field.write_text("Name:\tpython\nState:\tR\n", encoding="utf-8")
     assert _read_process_umask(status_missing_field) is None
-
     status_bad = tmp_path / "status_bad"
     status_bad.write_text("Umask:\tnot_octal\n", encoding="utf-8")
     assert _read_process_umask(status_bad) is None
-
     assert _read_process_umask(tmp_path / "does_not_exist") is None
-
     # When umask detection returns None, staging permissions are not widened
     target_none = tmp_path / "restricted.txt"
     with (
@@ -49,12 +48,15 @@ def test_read_process_umask_variants(tmp_path: Path) -> None:
 
     mock_chmod.assert_not_called()
     assert target_none.read_text(encoding="utf-8") == "keep restrictive\n"
-
     # When umask detection returns an explicit mask, chmod applies (0o666 & ~mask) and tolerates OSError
     target_mask = tmp_path / "masked.txt"
     with (
         patch("findfmt.cli.output_sink._read_process_umask", return_value=0o022),
-        patch.object(Path, "chmod", side_effect=OSError("chmod denied")) as mock_chmod_err,
+        patch.object(
+            Path,
+            "chmod",
+            side_effect=OSError("chmod denied"),
+        ) as mock_chmod_err,
         open_output_sink(target_mask) as sink_mask,
     ):
         sink_mask.stream.write("with mask\n")
@@ -97,19 +99,16 @@ def test_output_sink_fifo_and_symlinks(tmp_path: Path) -> None:
     thread.join(timeout=5.0)
     assert received == ["fifo payload\n"]
     assert stat.S_ISFIFO(fifo_path.stat().st_mode)
-
     real_file = tmp_path / "dest.txt"
     real_file.write_text("old\n", encoding="utf-8")
     link_file = tmp_path / "link.txt"
     link_file.symlink_to(real_file)
-
     with open_output_sink(link_file) as sink:
         assert sink.target_path == real_file.resolve()
         sink.stream.write("new content\n")
 
     assert link_file.is_symlink()
     assert real_file.read_text(encoding="utf-8") == "new content\n"
-
     other_dir = tmp_path / "other_dir"
     other_dir.mkdir()
     outside_file = other_dir / "outside.txt"
@@ -121,7 +120,6 @@ def test_output_sink_fifo_and_symlinks(tmp_path: Path) -> None:
 
     assert cross_exc.value.exit_code == 2
     assert outside_file.read_text(encoding="utf-8") == "protected\n"
-
     dangling_target = tmp_path / "missing.txt"
     dangling_link = tmp_path / "dangling.txt"
     dangling_link.symlink_to(dangling_target)
@@ -130,7 +128,6 @@ def test_output_sink_fifo_and_symlinks(tmp_path: Path) -> None:
 
     assert dangling_exc.value.exit_code == 2
     assert not dangling_target.exists()
-
     loop_a = tmp_path / "loop_a"
     loop_b = tmp_path / "loop_b"
     loop_a.symlink_to(loop_b)
@@ -152,7 +149,6 @@ def test_xml_formatter_literal_is_always_well_formed_xml_1_0() -> None:
         shebang=f"#!/bin/sh \x1b[32m{illegal_c0}",
         mime_type=f"text/plain{illegal_c0}",
     )
-
     xml_out = XmlFormatter(literal=True).format([hostile])
     parsed = ET.fromstring(xml_out)
     assert parsed.tag == "tree"

@@ -20,10 +20,7 @@ from findfmt.cli.config import build_traversal_config
 from findfmt.cli.diagnostics import emit_cli_error
 from findfmt.cli.signals import handle_broken_pipe, install_signal_handlers
 from findfmt.cli.summary import write_summary
-from findfmt.cli.terminal import (
-    PagerController,
-    _StreamingPagerStream,
-)
+from findfmt.cli.terminal import PagerController, _StreamingPagerStream
 from findfmt.core import find_files
 from findfmt.exceptions import FindFmtError
 from findfmt.formatters import get_formatter
@@ -172,7 +169,6 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
 ) -> None:
     """Execute file discovery, classification, formatting, and summary reporting."""
     install_signal_handlers()
-
     if locale is not None:
         set_locale(locale)
 
@@ -183,7 +179,6 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
         tree=tree,
         json=json,
     )
-
     try:
         config = build_traversal_config(
             paths,
@@ -258,15 +253,19 @@ def execute_findfmt(  # noqa: PLR0913 - wide CLI/config signature
     if not offline:
         emit_optional_backend_warnings(config.classifiers)
 
-    sink = prepare_output_sink(sys.stdout, output, stream, cp437=cp437, table_style=table_style)
+    sink = prepare_output_sink(
+        sys.stdout,
+        output,
+        stream,
+        cp437=cp437,
+        table_style=table_style,
+    )
     target_stream = sink.stream
-
     pager_ctrl = pager_controller or PagerController(
         pager=pager,
         stream=target_stream,
         force_color=color,
     )
-
     render_opts = FormatterRenderOptions(
         effective_format=effective_format,
         no_indent=no_indent,

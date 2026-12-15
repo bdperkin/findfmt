@@ -22,7 +22,6 @@ __all__ = [
     "ProviderBenchmark",
     "ToolEvaluation",
 ]
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 DEFAULT_POT_FILE = DEFAULT_LOCALE_DIR / "findfmt.pot"
@@ -154,17 +153,39 @@ SAMPLE_MASKED_TRANSLATIONS: dict[str, tuple[tuple[str, str, str], ...]] = {
         ),
     ),
 }
-
 PROVIDER_SPECS: tuple[tuple[str, str, bool, float, float, float, float], ...] = (
     ("openai-gpt-4o-mini", "OpenAI GPT-4o-mini", False, 0.15, 0.60, 0.0, 1.4),
     ("openai-gpt-4o", "OpenAI GPT-4o", False, 2.50, 10.00, 0.0, 2.1),
-    ("anthropic-claude-3-5-haiku", "Anthropic Claude 3.5 Haiku", False, 0.80, 4.00, 0.0, 1.6),
-    ("anthropic-claude-3-5-sonnet", "Anthropic Claude 3.5 Sonnet", False, 3.00, 15.00, 0.0, 2.4),
+    (
+        "anthropic-claude-3-5-haiku",
+        "Anthropic Claude 3.5 Haiku",
+        False,
+        0.80,
+        4.00,
+        0.0,
+        1.6,
+    ),
+    (
+        "anthropic-claude-3-5-sonnet",
+        "Anthropic Claude 3.5 Sonnet",
+        False,
+        3.00,
+        15.00,
+        0.0,
+        2.4,
+    ),
     ("azure-ai-translator", "Azure AI Translator (NMT)", False, 0.0, 0.0, 10.00, 0.6),
     ("google-translate-v2", "Google Cloud Translation v2", False, 0.0, 0.0, 20.00, 0.7),
-    ("local-ollama-qwen2.5-14b", "Local Ollama / vLLM (Qwen2.5-14B)", True, 0.0, 0.0, 0.0, 4.5),
+    (
+        "local-ollama-qwen2.5-14b",
+        "Local Ollama / vLLM (Qwen2.5-14B)",
+        True,
+        0.0,
+        0.0,
+        0.0,
+        4.5,
+    ),
 )
-
 CANDIDATE_TOOL_EVALUATIONS: tuple[ToolEvaluation, ...] = (
     ToolEvaluation(
         tool_id="findfmt-masked-llm",

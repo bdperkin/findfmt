@@ -90,7 +90,6 @@ def test_config_and_po_string_formatting() -> None:
     assert TranslationConfig(backend="openai").resolved_model() == "gpt-4o-mini"
     assert TranslationConfig(backend="anthropic").resolved_model() == "claude-3-5-haiku-latest"
     assert TranslationConfig(backend="ollama", model="llama3").resolved_model() == "llama3"
-
     assert escape_po_string('a\\b"c\td\re') == 'a\\\\b\\"c\\td\\re'
     assert format_po_msgstr("msgstr", "simple") == ['msgstr "simple"']
     assert format_po_msgstr("msgstr", "line1\nline2\n") == [
@@ -111,11 +110,9 @@ def test_header_attribution_and_block_helpers() -> None:
     updated = apply_header_attribution(header, "openai", "gpt-4o-mini")
     assert '"X-Generator: findfmt-i18n (openai/gpt-4o-mini)\\n"' in updated
     assert '"Content-Type: text/plain; charset=utf-8\\n"' in updated
-
     replaced = apply_header_attribution(updated, "anthropic", "claude-3-5-haiku-latest")
     assert replaced.count("X-Generator:") == 1
     assert '"X-Generator: findfmt-i18n (anthropic/claude-3-5-haiku-latest)\\n"' in replaced
-
     injected = apply_header_attribution(
         header,
         'openai"\n',
@@ -126,7 +123,6 @@ def test_header_attribution_and_block_helpers() -> None:
     assert "\r" not in gen_lines[0]
     assert "\x1b" not in gen_lines[0]
     assert 'openai\\"/gpt\\"Plural-Forms: evil[31m\\\\' in gen_lines[0]
-
     singular_blk = '#: src/a.py:1\nmsgid "hello"\nmsgstr ""'
     assert update_block_msgstrs(singular_blk, ("hola",), is_plural=False) == (
         '#: src/a.py:1\nmsgid "hello"\nmsgstr "hola"'
@@ -135,7 +131,6 @@ def test_header_attribution_and_block_helpers() -> None:
     assert update_block_msgstrs(plural_blk, ("uno", "muchos"), is_plural=True) == (
         '#: src/a.py:2\nmsgid "one"\nmsgid_plural "many"\nmsgstr[0] "uno"\nmsgstr[1] "muchos"'
     )
-
     assert is_untranslated_block("") is None
     assert is_untranslated_block(header) is None
     assert is_untranslated_block('#~ msgid "old"\n#~ msgstr ""') is None
@@ -151,7 +146,6 @@ def test_prompt_json_extraction_and_validation() -> None:
     prompt = build_batch_user_prompt([(0, "Hello __PH_0__")], "es")
     assert "__PH_0__" in prompt
     assert _extract_json_array('```json\n["Hola", "Mundo"]\n```') == ["Hola", "Mundo"]
-
     with pytest.raises(ValueError, match="not valid JSON array"):
         _extract_json_array("not json at all")
 
@@ -164,7 +158,6 @@ def test_prompt_json_extraction_and_validation() -> None:
         {"__PH_0__": "{name}"},
     )
     assert valid == "Usar --format con {name}"
-
     with pytest.raises(ValueError, match="Translation validation failed"):
         _validate_and_unmask("Use --format", "Usar --formato", {})
 
@@ -191,11 +184,11 @@ def test_post_json_and_provider_transports(monkeypatch: pytest.MonkeyPatch) -> N
     _patch_conn(_DummyHTTPConnection(oai_resp))
     oai_cfg = TranslationConfig(backend="openai", api_key="sk-test")
     assert _default_transport("sys", "usr", oai_cfg) == '["ok-oai"]'
-
-    _patch_conn(_DummyHTTPConnection(_DummyHTTPResponse({"content": [{"text": '["ok-ant"]'}]})))
+    _patch_conn(
+        _DummyHTTPConnection(_DummyHTTPResponse({"content": [{"text": '["ok-ant"]'}]})),
+    )
     ant_cfg = TranslationConfig(backend="anthropic", api_key="ant-test")
     assert _default_transport("sys", "usr", ant_cfg) == '["ok-ant"]'
-
     for oll_url in (
         "http://localhost:11434/api/chat",
         "http://127.0.0.1:11434/api/chat",
@@ -203,7 +196,11 @@ def test_post_json_and_provider_transports(monkeypatch: pytest.MonkeyPatch) -> N
         "http://127.0.0.2:11434/api/chat",
         "https://ollama.example.com/api/chat",
     ):
-        _patch_conn(_DummyHTTPConnection(_DummyHTTPResponse({"message": {"content": '["ok-oll"]'}})))
+        _patch_conn(
+            _DummyHTTPConnection(
+                _DummyHTTPResponse({"message": {"content": '["ok-oll"]'}}),
+            ),
+        )
         oll_cfg = TranslationConfig(backend="ollama", api_url=oll_url)
         assert _default_transport("sys", "usr", oll_cfg) == '["ok-oll"]'
 
@@ -216,7 +213,6 @@ def test_call_with_retry_backoff() -> None:
     sleeps: list[float] = []
     calls = 0
     url = "https://x"
-
     close_calls = 0
     retry_stream = io.BytesIO()
 

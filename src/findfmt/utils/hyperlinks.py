@@ -23,7 +23,6 @@ __all__ = [
     "format_osc8_link",
     "format_rich_link",
 ]
-
 _ESCAPE_SEQ_RE = _ANSI_ESCAPE_RE
 _VALID_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*$")
 _RICH_URI_ENCODE_TABLE = str.maketrans(
@@ -39,7 +38,9 @@ _RICH_URI_ENCODE_TABLE = str.maketrans(
 
 def _sanitize_uri_component(comp: str) -> str:
     """Sanitize authority or scheme against ANSI escapes, controls, BiDi, and markup chars."""
-    return _strip_uri_forbidden(strip_ansi_escapes(comp)).translate(_RICH_URI_ENCODE_TABLE)
+    return _strip_uri_forbidden(strip_ansi_escapes(comp)).translate(
+        _RICH_URI_ENCODE_TABLE,
+    )
 
 
 def _normalize_schema(schema: str) -> tuple[str, str]:
@@ -57,7 +58,6 @@ def _prepare_uri_prefix(schema: str, authority: str | None) -> str:
     """Return sanitized and normalized URI prefix for a `(schema, authority)` pair."""
     sanitized_schema = _sanitize_uri_component(schema)
     scheme, rest_clean = _normalize_schema(sanitized_schema)
-
     if authority is not None and authority:
         sanitized_auth = _sanitize_uri_component(authority)
         if rest_clean:
@@ -88,7 +88,6 @@ def build_file_uri(
         Fully qualified, URL-encoded URI string.
     """
     posix_path = path.replace("\\", "/") if isinstance(path, str) else path.as_posix()
-
     if not posix_path.startswith("/"):
         posix_path = f"/{posix_path}"
 
@@ -108,7 +107,9 @@ def format_rich_link(text: str, uri: str) -> str:
     Returns:
         Rich markup string in [link=uri]text[/link] format.
     """
-    clean_uri = _strip_uri_forbidden(strip_ansi_escapes(uri)).translate(_RICH_URI_ENCODE_TABLE)
+    clean_uri = _strip_uri_forbidden(strip_ansi_escapes(uri)).translate(
+        _RICH_URI_ENCODE_TABLE,
+    )
     return f"[link={clean_uri}]{text}[/link]"
 
 

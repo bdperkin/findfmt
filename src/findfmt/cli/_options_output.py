@@ -55,26 +55,45 @@ __all__ = [
     "OptUser",
     "OptXml",
 ]
-
 _PO = _("Output Formatting")
-
 OptOutputFormat = Annotated[
     OutputFormat,
-    typer.Option("-f", "--format", case_sensitive=False, rich_help_panel=_PO, help=h.HELP_FORMAT),
+    typer.Option(
+        "-f",
+        "--format",
+        case_sensitive=False,
+        rich_help_panel=_PO,
+        help=h.HELP_FORMAT,
+    ),
 ]
 OptOutput = Annotated[
     Path | None,
     typer.Option("-o", "--output", rich_help_panel=_PO, help=h.HELP_OUTPUT),
 ]
-OptTree = Annotated[bool, typer.Option("--tree/--no-tree", rich_help_panel=_PO, help=h.HELP_TREE)]
+OptTree = Annotated[
+    bool,
+    typer.Option("--tree/--no-tree", rich_help_panel=_PO, help=h.HELP_TREE),
+]
 OptJson = Annotated[
     bool,
     typer.Option("-J", "--json/--no-json", rich_help_panel=_PO, help=h.HELP_JSON),
 ]
-OptXml = Annotated[bool, typer.Option("-X", "--xml/--no-xml", rich_help_panel=_PO, help=h.HELP_XML)]
-OptHtml = Annotated[str | None, typer.Option("-H", "--html", rich_help_panel=_PO, help=h.HELP_HTML)]
-OptIntro = Annotated[Path | None, typer.Option("--intro", rich_help_panel=_PO, help=h.HELP_INTRO)]
-OptOutro = Annotated[Path | None, typer.Option("--outro", rich_help_panel=_PO, help=h.HELP_OUTRO)]
+OptXml = Annotated[
+    bool,
+    typer.Option("-X", "--xml/--no-xml", rich_help_panel=_PO, help=h.HELP_XML),
+]
+OptHtml = Annotated[
+    str | None,
+    typer.Option("-H", "--html", rich_help_panel=_PO, help=h.HELP_HTML),
+]
+OptIntro = Annotated[
+    Path | None,
+    typer.Option("--intro", rich_help_panel=_PO, help=h.HELP_INTRO),
+]
+OptOutro = Annotated[
+    Path | None,
+    typer.Option("--outro", rich_help_panel=_PO, help=h.HELP_OUTRO),
+]
 OptTitle = Annotated[
     str | None,
     typer.Option("-T", "--title", rich_help_panel=_PO, help=h.HELP_TITLE),
@@ -85,15 +104,27 @@ OptNoLinks = Annotated[
 ]
 OptHyperlink = Annotated[
     bool,
-    typer.Option("--hyperlink/--no-hyperlink", rich_help_panel=_PO, help=h.HELP_HYPERLINK),
+    typer.Option(
+        "--hyperlink/--no-hyperlink",
+        rich_help_panel=_PO,
+        help=h.HELP_HYPERLINK,
+    ),
 ]
 OptHyperlinkSchema = Annotated[
     str,
-    typer.Option("--hyperlink-schema", rich_help_panel=_PO, help=h.HELP_HYPERLINK_SCHEMA),
+    typer.Option(
+        "--hyperlink-schema",
+        rich_help_panel=_PO,
+        help=h.HELP_HYPERLINK_SCHEMA,
+    ),
 ]
 OptHyperlinkAuthority = Annotated[
     str | None,
-    typer.Option("--hyperlink-authority", rich_help_panel=_PO, help=h.HELP_HYPERLINK_AUTHORITY),
+    typer.Option(
+        "--hyperlink-authority",
+        rich_help_panel=_PO,
+        help=h.HELP_HYPERLINK_AUTHORITY,
+    ),
 ]
 OptTableStyle = Annotated[
     str | None,
@@ -109,7 +140,12 @@ OptPager = Annotated[
 ]
 OptNoIndent = Annotated[
     bool,
-    typer.Option("-i", "--no-indent/--indent", rich_help_panel=_PO, help=h.HELP_NO_INDENT),
+    typer.Option(
+        "-i",
+        "--no-indent/--indent",
+        rich_help_panel=_PO,
+        help=h.HELP_NO_INDENT,
+    ),
 ]
 OptAnsiLines = Annotated[
     bool,
@@ -171,7 +207,10 @@ OptDevice = Annotated[
     bool,
     typer.Option("--device/--no-device", rich_help_panel=_PO, help=h.HELP_DEVICE),
 ]
-OptSize = Annotated[bool, typer.Option("--size/--no-size", rich_help_panel=_PO, help=h.HELP_SIZE)]
+OptSize = Annotated[
+    bool,
+    typer.Option("--size/--no-size", rich_help_panel=_PO, help=h.HELP_SIZE),
+]
 OptHumanReadable = Annotated[
     bool,
     typer.Option(
@@ -181,7 +220,10 @@ OptHumanReadable = Annotated[
         help=h.HELP_HUMAN_READABLE,
     ),
 ]
-OptSi = Annotated[bool, typer.Option("--si/--no-si", rich_help_panel=_PO, help=h.HELP_SI)]
+OptSi = Annotated[
+    bool,
+    typer.Option("--si/--no-si", rich_help_panel=_PO, help=h.HELP_SI),
+]
 OptDu = Annotated[
     bool,
     typer.Option(
@@ -201,11 +243,21 @@ OptCtime = Annotated[
 ]
 OptTimeFormat = Annotated[
     str | None,
-    typer.Option("--time-format", "--timefmt", rich_help_panel=_PO, help=h.HELP_TIME_FORMAT),
+    typer.Option(
+        "--time-format",
+        "--timefmt",
+        rich_help_panel=_PO,
+        help=h.HELP_TIME_FORMAT,
+    ),
 ]
 OptClassify = Annotated[
     bool,
-    typer.Option("-F", "--classify/--no-classify", rich_help_panel=_PO, help=h.HELP_CLASSIFY),
+    typer.Option(
+        "-F",
+        "--classify/--no-classify",
+        rich_help_panel=_PO,
+        help=h.HELP_CLASSIFY,
+    ),
 ]
 OptHideControlChars = Annotated[
     bool,
@@ -218,11 +270,21 @@ OptHideControlChars = Annotated[
 ]
 OptLiteral = Annotated[
     bool,
-    typer.Option("-N", "--literal/--no-literal", rich_help_panel=_PO, help=h.HELP_LITERAL),
+    typer.Option(
+        "-N",
+        "--literal/--no-literal",
+        rich_help_panel=_PO,
+        help=h.HELP_LITERAL,
+    ),
 ]
 OptQuoteName = Annotated[
     bool,
-    typer.Option("-Q", "--quote-name/--no-quote-name", rich_help_panel=_PO, help=h.HELP_QUOTE_NAME),
+    typer.Option(
+        "-Q",
+        "--quote-name/--no-quote-name",
+        rich_help_panel=_PO,
+        help=h.HELP_QUOTE_NAME,
+    ),
 ]
 OptPrint0 = Annotated[
     bool,
@@ -230,11 +292,20 @@ OptPrint0 = Annotated[
 ]
 OptListTags = Annotated[
     bool,
-    typer.Option("--list-tags/--no-list-tags", rich_help_panel=_PO, help=h.HELP_LIST_TAGS),
+    typer.Option(
+        "--list-tags/--no-list-tags",
+        rich_help_panel=_PO,
+        help=h.HELP_LIST_TAGS,
+    ),
 ]
 OptSummary = Annotated[
     bool,
-    typer.Option("-s", "--summary/--no-summary", rich_help_panel=_PO, help=h.HELP_SUMMARY),
+    typer.Option(
+        "-s",
+        "--summary/--no-summary",
+        rich_help_panel=_PO,
+        help=h.HELP_SUMMARY,
+    ),
 ]
 OptExitStatus = Annotated[
     bool,

@@ -187,7 +187,6 @@ __all__ = [
     "help_all_callback",
     "known_tags_callback",
 ]
-
 _INTERNAL_REEXPORTS = (
     HELP_HYPERLINK,
     HELP_HYPERLINK_AUTHORITY,
@@ -218,7 +217,11 @@ def _format_option_description(param: _click.Parameter) -> str:
     """Format the help description and choice list for a Click option parameter."""
     raw_help = str(getattr(param, "help", None) or "")
     description = _(raw_help).replace("-rw-r--r--", "drwxr-xr-x")
-    type_source = getattr(param, "type", None) or getattr(param, "type_descriptor", None)
+    type_source = getattr(param, "type", None) or getattr(
+        param,
+        "type_descriptor",
+        None,
+    )
     choices = getattr(type_source, "choices", None)
     if choices is not None:
         choices_str = ", ".join(str(getattr(choice, "value", choice)) for choice in choices)
@@ -238,7 +241,6 @@ def get_help_all() -> str:
     command = get_command(app)
     ctx = command.context_class(command)
     groups: dict[str, list[str]] = {panel: [] for panel in _PANEL_ORDER}
-
     for param in command.get_params(ctx):
         if not any(opt.startswith("-") for opt in param.opts):
             continue
@@ -272,7 +274,9 @@ def help_all_callback(
         ctx = None
 
     if value:
-        display_with_pager = importlib.import_module("findfmt.cli.pager").display_with_pager
+        display_with_pager = importlib.import_module(
+            "findfmt.cli.pager",
+        ).display_with_pager
         display_with_pager(get_help_all(), ctx=ctx)
         raise typer.Exit(code=0)
 
@@ -296,7 +300,9 @@ def known_tags_callback(
 
     if value:
         get_known_tags = importlib.import_module("findfmt.classifier").get_known_tags
-        display_with_pager = importlib.import_module("findfmt.cli.pager").display_with_pager
+        display_with_pager = importlib.import_module(
+            "findfmt.cli.pager",
+        ).display_with_pager
         content = "".join(f"{tag}\n" for tag in sorted(get_known_tags()))
         display_with_pager(content, ctx=ctx)
         raise typer.Exit(code=0)

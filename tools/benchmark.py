@@ -64,10 +64,7 @@ from tools.benchmark_runner import (
     get_peak_rss_mb,
     measure_traversal,
 )
-from tools.benchmark_topologies import (
-    DEFAULT_SEED,
-    generate_synthetic_tree,
-)
+from tools.benchmark_topologies import DEFAULT_SEED, generate_synthetic_tree
 
 from findfmt.exceptions import FindFmtError
 
@@ -162,19 +159,41 @@ def _collect_metrics(
     backend_choice = str(getattr(args, "backend", "auto"))
     selected_formats = list(ALL_FORMATS) if args.format == "all" else [str(args.format)]
     if args.target_dir is not None:
-        return _measure_custom_target(args.target_dir.resolve(), selected_formats, args, backend_choice), []
+        return (
+            _measure_custom_target(
+                args.target_dir.resolve(),
+                selected_formats,
+                args,
+                backend_choice,
+            ),
+            [],
+        )
 
     selected_tiers = list(ALL_TIERS) if args.tier == "all" else [str(args.tier)]
     selected_topologies = list(ALL_TOPOLOGIES) if args.topology == "all" else [str(args.topology)]
     cleanups: list[tempfile.TemporaryDirectory[str]] = []
     metrics: list[BenchmarkMetric] = []
-
     for top in selected_topologies:
         for tier in selected_tiers:
             target_files = args.files if args.files is not None else TIER_FILE_COUNTS[tier]
-            root_path = _allocate_tree_dir(tier, top, keep_temp=args.keep_temp, cleanups=cleanups)
-            _, total_dirs = generate_synthetic_tree(root_path, target_files, seed=args.seed, topology=top)
-            for fmt, tier_label in build_tier_labels(tier, top, selected_topologies, selected_formats):
+            root_path = _allocate_tree_dir(
+                tier,
+                top,
+                keep_temp=args.keep_temp,
+                cleanups=cleanups,
+            )
+            _, total_dirs = generate_synthetic_tree(
+                root_path,
+                target_files,
+                seed=args.seed,
+                topology=top,
+            )
+            for fmt, tier_label in build_tier_labels(
+                tier,
+                top,
+                selected_topologies,
+                selected_formats,
+            ):
                 metrics.append(
                     measure_traversal(
                         root_path,

@@ -3,50 +3,31 @@
 from __future__ import annotations
 
 import datetime as dt
-import re
 import stat
 import unicodedata
 from typing import TYPE_CHECKING
 
+from findfmt.utils._strings_internal import (
+    _ANSI_ESCAPE_RE,
+    _ANSI_INTRODUCERS,
+    _ASCII_CTRL_RE,
+    _ASCII_CTRL_TABLE,
+    _C1_CONTROL_MAX,
+    _C1_CONTROL_MIN,
+    _DEL_ASCII,
+    _MIN_PRINTABLE_ASCII,
+    _STRAY_ANSI_TABLE,
+)
+from findfmt.utils._strings_internal import (
+    strip_uri_forbidden as _strip_uri_forbidden,
+)
 from findfmt.utils._time_format import DEFAULT_TIME_FORMAT, resolve_time_format
 
 if TYPE_CHECKING:
     import os
     from collections.abc import Callable
 
-_MIN_PRINTABLE_ASCII = 32
-_DEL_ASCII = 127
-_C1_CONTROL_MIN = 128
-_C1_CONTROL_MAX = 159
-
-_ANSI_ESCAPE_RE = re.compile(
-    r"""
-    \x1b\[[0-?]*[ -/]*[@-~]                                          # 7-bit CSI sequence
-    | \x1b\][^\x07\x1b]*(?:\x07|\x1b\\)                              # 7-bit OSC sequence
-    | \x1b[PX^_][^\x07\x1b\x90\x98\x9c\x9d\x9e\x9f]*(?:\x07|\x1b\\|\x9c)  # 7-bit DCS/SOS/PM/APC
-    | \x1b[ -/]*[0-~]                                                # 7-bit Fe/Fs/Fp sequence
-    | \x9b[0-?]*[ -/]*[@-~]                                          # 8-bit C1 CSI sequence
-    | \x9d[^\x07\x1b\x90\x98\x9c\x9d\x9e\x9f]*(?:\x07|\x1b\\|\x9c)   # 8-bit C1 OSC sequence
-    | [\x90\x98\x9e\x9f][^\x07\x1b\x90\x98\x9c\x9d\x9e\x9f]*(?:\x07|\x1b\\|\x9c)  # 8-bit DCS/SOS/PM/APC
-    """,
-    re.VERBOSE,
-)
-_ANSI_INTRODUCERS: tuple[str, ...] = ("\x1b", "\x90", "\x98", "\x9b", "\x9d", "\x9e", "\x9f")
-_STRAY_ANSI_TABLE = str.maketrans(dict.fromkeys(_ANSI_INTRODUCERS, ""))
-
-_URI_FORBIDDEN_CHARS = {
-    c
-    for c in (chr(i) for i in range(256))
-    if ord(c) < _MIN_PRINTABLE_ASCII
-    or ord(c) == _DEL_ASCII
-    or (_C1_CONTROL_MIN <= ord(c) <= _C1_CONTROL_MAX)
-    or c == "\x1b"
-}
-
-_ASCII_CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
-_ASCII_CTRL_TABLE = str.maketrans({**dict.fromkeys(range(_MIN_PRINTABLE_ASCII), "?"), _DEL_ASCII: "?"})
 _CELL_LEN_CACHE: list[Callable[[str], int]] = []
-
 __all__ = [
     "DEFAULT_TIME_FORMAT",
     "cell_width",
@@ -88,15 +69,6 @@ def strip_ansi_escapes(text: str) -> str:
     return current.translate(_STRAY_ANSI_TABLE)
 
 
-def _strip_uri_forbidden(uri: str) -> str:
-    """Strip ASCII/C1 control characters and Unicode format (Cf/BiDi) controls from a URI."""
-    return "".join(
-        c
-        for c in uri
-        if c not in _URI_FORBIDDEN_CHARS and not (ord(c) > _DEL_ASCII and unicodedata.category(c) == "Cf")
-    )
-
-
 def mask_control_characters(text: str) -> str:
     """Replace non-printable and bidirectional control characters with question marks.
 
@@ -114,12 +86,14 @@ def mask_control_characters(text: str) -> str:
         return text.translate(_ASCII_CTRL_TABLE)
 
     return "".join(
-        "?"
-        if ord(c) < _MIN_PRINTABLE_ASCII
-        or ord(c) == _DEL_ASCII
-        or (_C1_CONTROL_MIN <= ord(c) <= _C1_CONTROL_MAX)
-        or (ord(c) > _DEL_ASCII and unicodedata.category(c) == "Cf")
-        else c
+        (
+            "?"
+            if ord(c) < _MIN_PRINTABLE_ASCII
+            or ord(c) == _DEL_ASCII
+            or (_C1_CONTROL_MIN <= ord(c) <= _C1_CONTROL_MAX)
+            or (ord(c) > _DEL_ASCII and unicodedata.category(c) == "Cf")
+            else c
+        )
         for c in text
     )
 

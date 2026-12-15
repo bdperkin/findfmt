@@ -11,12 +11,7 @@ import typer
 import typer.core
 from typer.testing import CliRunner
 
-from findfmt.cli import (
-    FindfmtCommand,
-    app,
-    display_with_pager,
-    execute_findfmt,
-)
+from findfmt.cli import FindfmtCommand, app, display_with_pager, execute_findfmt
 from findfmt.cli.entrypoints import _invoke_with_defaults
 from findfmt.cli.runner import _deliver_output
 from findfmt.cli.terminal import PagerController

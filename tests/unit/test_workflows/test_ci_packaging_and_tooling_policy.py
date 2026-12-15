@@ -33,27 +33,21 @@ def test_ci_package_check_job() -> None:
         (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"),
     )
     assert orchestrator["jobs"]["packaging"]["needs"] == "quality-gate"
-
     ci_path = REPO_ROOT / ".github" / "workflows" / "_ci-packaging.yml"
     ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
     jobs = ci.get("jobs", {})
     assert "package-check" in jobs, "package-check job must be present in _ci-packaging.yml"
-
     job = jobs["package-check"]
     assert job.get("name") == "Package Metadata & Wheel Contents"
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 10
-
     checkout = _step(job, "actions/checkout")
     assert checkout.get("with", {}).get("fetch-depth") == 0
     assert checkout.get("with", {}).get("persist-credentials") is False
-
     uv_step = _step(job, "astral-sh/setup-uv")
     assert uv_step.get("with", {}).get("enable-cache") is True
-
     py_step = _step(job, "actions/setup-python")
     assert str(py_step.get("with", {}).get("python-version")) == "3.15"
-
     runs = [str(s.get("run", "")) for s in job.get("steps", []) if "run" in s]
     assert "uv sync --locked --only-group lint" in runs
     assert 'uv build --out-dir "$RUNNER_TEMP/dist"' in runs
@@ -63,23 +57,26 @@ def test_ci_package_check_job() -> None:
 
 def test_release_build_distributions_verifies_wheel_contents() -> None:
     """Validate release workflow and contributor docs run check-wheel-contents (#475, #598)."""
-    rel = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8"))
+    rel = yaml.safe_load(
+        (REPO_ROOT / ".github" / "workflows" / "release.yml").read_text(
+            encoding="utf-8",
+        ),
+    )
     assert rel["jobs"]["build-distributions"]["uses"] == "./.github/workflows/_release-wheels.yml"
-
     sub = yaml.safe_load(
-        (REPO_ROOT / ".github" / "workflows" / "_release-wheels.yml").read_text(encoding="utf-8"),
+        (REPO_ROOT / ".github" / "workflows" / "_release-wheels.yml").read_text(
+            encoding="utf-8",
+        ),
     )
     steps = sub["jobs"]["assemble-distributions"]["steps"]
     names = [s.get("name") for s in steps]
     assert "Verify Distribution Packages with Twine" in names
     assert "Verify Wheel Contents" in names
-
     twine_idx = names.index("Verify Distribution Packages with Twine")
     wheel_idx = names.index("Verify Wheel Contents")
     upload_idx = names.index("Upload Distribution Artifacts")
     assert twine_idx < wheel_idx < upload_idx
     assert steps[wheel_idx].get("run") == "uv run python tools/workflows/verify_wheel_contents.py dist"
-
     contrib = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "uv run check-wheel-contents --no-config dist" in contrib
 
@@ -90,7 +87,6 @@ def test_ci_packaging_smoke_test_includes_sdist_on_linux() -> None:
     ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
     job = ci["jobs"]["packaging-smoke-test"]
     steps = job.get("steps", [])
-
     sdist_step = next(
         (s for s in steps if "Source Distribution" in str(s.get("name", ""))),
         None,
@@ -104,7 +100,6 @@ def test_ci_packaging_smoke_test_includes_sdist_on_linux() -> None:
     )
     helper_text = (REPO_ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh").read_text(encoding="utf-8")
     assert '"$venv_py" "$smoke_script" --sdist "$OPT_ARCHIVE" --expect-rust' in helper_text
-
     contrib = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "tools/smoke_wheel.py --sdist dist/*.tar.gz" in contrib
 
@@ -130,11 +125,9 @@ def test_docs_linkcheck_scheduled_not_on_prs() -> None:
     assert "schedule" in triggers, "docs.yml must include a schedule trigger"
     assert isinstance(triggers["schedule"], list)
     assert triggers["schedule"][0].get("cron")
-
     steps = docs["jobs"]["build"]["steps"]
     strict_build = next(s for s in steps if s.get("name") == "Build All Sphinx Formats (Strict)")
     assert "linkcheck" not in str(strict_build.get("run", ""))
-
     linkcheck_step = next(
         (s for s in steps if "make -C docs linkcheck" in str(s.get("run", ""))),
         None,
@@ -144,7 +137,6 @@ def test_docs_linkcheck_scheduled_not_on_prs() -> None:
     assert "schedule" in cond
     assert "workflow_dispatch" in cond
     assert "pull_request" not in cond
-
     conf_text = (REPO_ROOT / "docs" / "source" / "conf.py").read_text(encoding="utf-8")
     assert r"https://github\.com/.*/stargazers" in conf_text
 
@@ -156,7 +148,6 @@ def test_sync_pre_commit_deps_modes(
 ) -> None:
     """Validate sync_pre_commit_deps detects drift and rewrites rev in --write mode (#360)."""
     assert sync_pre_commit_deps.sync_deps(tmp_path) == 1
-
     lock_file = tmp_path / "uv.lock"
     pre_commit_file = tmp_path / ".pre-commit-config.yaml"
     lock_file.write_text(
@@ -167,7 +158,6 @@ def test_sync_pre_commit_deps_modes(
     )
     pre_commit_file.write_text("- invalid-root-list\n", encoding="utf-8")
     assert sync_pre_commit_deps.sync_deps(tmp_path) == 1
-
     pre_commit_file.write_text(
         "repos:\n"
         "  - repo: meta\n"
@@ -190,7 +180,6 @@ def test_sync_pre_commit_deps_modes(
     assert "Version mismatch for ruff" in err
     assert "Version mismatch for deptry" in err
     assert "Version mismatch for pre-commit" not in err
-
     assert sync_pre_commit_deps.sync_deps(tmp_path, write=True) == 0
     updated = pre_commit_file.read_text(encoding="utf-8")
     assert "rev: v1.187.0" in updated
@@ -198,8 +187,11 @@ def test_sync_pre_commit_deps_modes(
     assert "rev: 0.25.1" in updated
     assert "- ruff==0.17.3  # keep in sync" in updated
     assert sync_pre_commit_deps.sync_deps(tmp_path) == 0
-
-    monkeypatch.setattr(sync_pre_commit_deps, "__file__", str(tmp_path / "tools" / "sync.py"))
+    monkeypatch.setattr(
+        sync_pre_commit_deps,
+        "__file__",
+        str(tmp_path / "tools" / "sync.py"),
+    )
     assert sync_pre_commit_deps.main([]) == 0
 
 
@@ -213,7 +205,6 @@ def test_ty_strict_rules_and_pre_commit_sync() -> None:
     assert rules.get("all") == "error"
     assert "truthiness-test-of-none-union" not in rules
     assert ty_cfg.get("terminal", {}).get("error-on-warning") is True
-
     lint_deps = data.get("dependency-groups", {}).get("lint", [])
     assert any(dep.startswith("ty>=0.0.104") for dep in lint_deps)
     assert sync_pre_commit_deps.sync_deps(REPO_ROOT) == 0
@@ -225,12 +216,16 @@ def test_mdformat_config_and_plugins() -> None:
         mdformat_cfg = tomllib.load(f)
 
     assert mdformat_cfg == {"wrap": 110, "number": True, "end_of_line": "lf"}
-
     with (REPO_ROOT / "pyproject.toml").open("rb") as f:
         pyproject_data = tomllib.load(f)
 
     lint_deps = [str(d) for d in pyproject_data.get("dependency-groups", {}).get("lint", [])]
-    for pkg in ("mdformat>=", "mdformat-frontmatter>=", "mdformat-gfm>=", "mdformat-ruff>="):
+    for pkg in (
+        "mdformat>=",
+        "mdformat-frontmatter>=",
+        "mdformat-gfm>=",
+        "mdformat-ruff>=",
+    ):
         assert any(d.startswith(pkg) for d in lint_deps), f"Missing {pkg} in [dependency-groups].lint"
 
     pc_raw = (REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
@@ -241,5 +236,10 @@ def test_mdformat_config_and_plugins() -> None:
     assert "args" not in mdformat_hook
     add_deps = [str(d) for d in mdformat_hook.get("additional_dependencies", [])]
     pinned_names = {d.split("==", 1)[0] for d in add_deps if "==" in d}
-    assert pinned_names == {"mdformat-frontmatter", "mdformat-gfm", "mdformat-ruff", "ruff"}
+    assert pinned_names == {
+        "mdformat-frontmatter",
+        "mdformat-gfm",
+        "mdformat-ruff",
+        "ruff",
+    }
     assert not any("mdformat-tables" in d for d in add_deps)

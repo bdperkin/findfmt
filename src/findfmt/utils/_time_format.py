@@ -14,9 +14,7 @@ __all__ = [
     "DEFAULT_TIME_FORMAT",
     "resolve_time_format",
 ]
-
 DEFAULT_TIME_FORMAT = "%b %d %H:%M"
-
 _FALLBACK_TIME_FORMATS: dict[str, str] = {
     "ja": "%Y年%m月%d日 %H時%M分%S秒",
     "de": "%d.%m.%Y %H:%M:%S",
@@ -26,7 +24,11 @@ _FALLBACK_TIME_FORMATS: dict[str, str] = {
 _TIME_FORMAT_CACHE: list[tuple[tuple[str, int, object, object], str]] = []
 
 
-def _resolve_nl_langinfo_format(curr: str, nl_langinfo: object, d_t_fmt: object) -> str | None:
+def _resolve_nl_langinfo_format(
+    curr: str,
+    nl_langinfo: object,
+    d_t_fmt: object,
+) -> str | None:
     """Resolve locale datetime format from POSIX ``nl_langinfo(D_T_FMT)`` when available."""
     if not callable(nl_langinfo) or d_t_fmt is None:
         return None

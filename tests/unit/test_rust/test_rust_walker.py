@@ -62,7 +62,6 @@ def test_find_files_rs_streaming_laziness_and_no_handle_leak(tmp_path: Path) -> 
 def test_find_files_rs_negative_bounds_and_fifo_root(tmp_path: Path) -> None:
     """Verify find_files_rs enforces TraversalError on negative bounds and skips FIFO roots."""
     rust_ext = _load_rust_ext()
-
     bad_depth = TraversalConfig(root_paths=(tmp_path,))
     object.__setattr__(bad_depth, "max_depth", -1)
     it_depth = rust_ext.find_files_rs(bad_depth)
@@ -91,31 +90,25 @@ def test_find_files_rs_worktree_gitdir_tilde_excludes_and_invalid_gitignore(
     rust_ext = _load_rust_ext()
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
     monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
-
     home_dir = tmp_path / "fake_home"
     home_dir.mkdir()
     (home_dir / "my_global.ign").write_text("*.tilde_ign\n", encoding="utf-8")
     monkeypatch.setenv("HOME", str(home_dir))
     monkeypatch.setenv("USERPROFILE", str(home_dir))
-
     real_git = tmp_path / "actual_git" / "modules" / "wt"
     (real_git / "info").mkdir(parents=True)
     (real_git / "info" / "exclude").write_text("*.wt_excl\n", encoding="utf-8")
-
     wt_repo = tmp_path / "wt_repo"
     wt_repo.mkdir()
     (wt_repo / ".git").write_text(f"gitdir: {real_git}\n", encoding="utf-8")
     (wt_repo / "keep.py").write_text("a = 1\n", encoding="utf-8")
     (wt_repo / "drop.wt_excl").write_text("excl\n", encoding="utf-8")
-
     bad_sub = wt_repo / "bad_gi_sub"
     bad_sub.mkdir()
     (bad_sub / ".gitignore").write_text("*.py\n[z-a]\n", encoding="utf-8")
     (bad_sub / "inside.py").write_text("b = 2\n", encoding="utf-8")
-
     cfg = TraversalConfig(root_paths=(wt_repo,))
     assert list(rust_ext.find_files_rs(cfg)) == list(_fallback.find_files(cfg))
-
     if shutil.which("git") is not None:
         git_repo = tmp_path / "git_cfg_repo"
         git_repo.mkdir()
@@ -137,10 +130,11 @@ def test_find_files_rs_worktree_gitdir_tilde_excludes_and_invalid_gitignore(
         assert [i.relative_path.name for i in rs_git_items] == ["kept.py"]
 
 
-def test_find_files_rs_gitignore_slash_patterns_unicode_glob_and_sigma_sort(tmp_path: Path) -> None:
+def test_find_files_rs_gitignore_slash_patterns_unicode_glob_and_sigma_sort(
+    tmp_path: Path,
+) -> None:
     """Verify gitignore slash/bracket/whitespace rules, Unicode ? globs, and Tolong Siki/sigma sort."""
     rust_ext = _load_rust_ext()
-
     patterns = (
         "*/  \n",
         "*/\n!sub/\n",
@@ -173,7 +167,11 @@ def test_find_files_rs_gitignore_slash_patterns_unicode_glob_and_sigma_sort(tmp_
         if sys.platform != "win32" and not sym.exists() and not sym.is_symlink():
             sym.symlink_to(sub, target_is_directory=True)
 
-        cfg = TraversalConfig(root_paths=(case_dir,), include_hidden=True, respect_gitignore=True)
+        cfg = TraversalConfig(
+            root_paths=(case_dir,),
+            include_hidden=True,
+            respect_gitignore=True,
+        )
         assert list(rust_ext.find_files_rs(cfg)) == list(_fallback.find_files(cfg))
 
     glob_dir = tmp_path / "unicode_glob"
@@ -188,25 +186,38 @@ def test_find_files_rs_gitignore_slash_patterns_unicode_glob_and_sigma_sort(tmp_
         c_dir = glob_dir / "C:"
         c_dir.mkdir()
         (c_dir / "report.txt").write_text("7\n", encoding="utf-8")
-        cfg_colon = TraversalConfig(root_paths=(glob_dir,), include_patterns=("/C:/report.txt",))
-        assert list(rust_ext.find_files_rs(cfg_colon)) == list(_fallback.find_files(cfg_colon))
+        cfg_colon = TraversalConfig(
+            root_paths=(glob_dir,),
+            include_patterns=("/C:/report.txt",),
+        )
+        assert list(rust_ext.find_files_rs(cfg_colon)) == list(
+            _fallback.find_files(cfg_colon),
+        )
 
     cfg_q = TraversalConfig(root_paths=(glob_dir,), include_patterns=("?.txt",))
     assert list(rust_ext.find_files_rs(cfg_q)) == list(_fallback.find_files(cfg_q))
-    cfg_sigma = TraversalConfig(root_paths=(glob_dir,), sort_by=SortKey.NAME, ignore_case=True)
-    assert list(rust_ext.find_files_rs(cfg_sigma)) == list(_fallback.find_files(cfg_sigma))
+    cfg_sigma = TraversalConfig(
+        root_paths=(glob_dir,),
+        sort_by=SortKey.NAME,
+        ignore_case=True,
+    )
+    assert list(rust_ext.find_files_rs(cfg_sigma)) == list(
+        _fallback.find_files(cfg_sigma),
+    )
     cfg_tolong = TraversalConfig(root_paths=(glob_dir,), sort_by=SortKey.VERSION)
-    assert list(rust_ext.find_files_rs(cfg_tolong)) == list(_fallback.find_files(cfg_tolong))
-
+    assert list(rust_ext.find_files_rs(cfg_tolong)) == list(
+        _fallback.find_files(cfg_tolong),
+    )
     bad_pat_cfg = TraversalConfig(root_paths=(glob_dir,), include_patterns=("[z-a]",))
     with pytest.raises(ValueError, match=r"pattern|range"):
         list(rust_ext.find_files_rs(bad_pat_cfg))
 
 
-def test_find_files_rs_lazy_roots_depth_prune_memo_and_cyclic_gc(tmp_path: Path) -> None:
+def test_find_files_rs_lazy_roots_depth_prune_memo_and_cyclic_gc(
+    tmp_path: Path,
+) -> None:
     """Verify lazy root resolution, depth-bounded/aliased --prune memoization, and PyO3 cyclic GC."""
     rust_ext = _load_rust_ext()
-
     root_a = tmp_path / "lazy_a"
     root_b = tmp_path / "lazy_b"
     root_a.mkdir()
@@ -218,12 +229,14 @@ def test_find_files_rs_lazy_roots_depth_prune_memo_and_cyclic_gc(tmp_path: Path)
     root_b.mkdir()
     (root_b / "second.py").write_text("b = 2\n", encoding="utf-8")
     assert [x.path.name for x in it] == ["second.py"]
-
     # Cross-platform depth-bounded and match_dirs --prune parity (covers Windows & POSIX)
     base_prune = tmp_path / "prune_cross"
     (base_prune / "empty_branch" / "leaf").mkdir(parents=True)
     (base_prune / "match_branch" / "sub").mkdir(parents=True)
-    (base_prune / "match_branch" / "sub" / "hit.txt").write_text("ok\n", encoding="utf-8")
+    (base_prune / "match_branch" / "sub" / "hit.txt").write_text(
+        "ok\n",
+        encoding="utf-8",
+    )
     for depth_lim in (2, 3, None):
         cross_cfg = TraversalConfig(
             root_paths=(base_prune,),
@@ -234,7 +247,9 @@ def test_find_files_rs_lazy_roots_depth_prune_memo_and_cyclic_gc(tmp_path: Path)
             match_dirs=True,
             include_patterns=("match_branch",),
         )
-        assert list(rust_ext.find_files_rs(cross_cfg)) == list(_fallback.find_files(cross_cfg))
+        assert list(rust_ext.find_files_rs(cross_cfg)) == list(
+            _fallback.find_files(cross_cfg),
+        )
 
     if sys.platform != "win32":
         prune_root = tmp_path / "prune_depth"
@@ -242,7 +257,10 @@ def test_find_files_rs_lazy_roots_depth_prune_memo_and_cyclic_gc(tmp_path: Path)
         (prune_root / "z" / "child").mkdir(parents=True)
         (prune_root / "z" / "child" / "hit.txt").write_text("ok\n", encoding="utf-8")
         (prune_root / "z" / "scoped.txt").write_text("ok2\n", encoding="utf-8")
-        (prune_root / "a" / "link").symlink_to(prune_root / "z", target_is_directory=True)
+        (prune_root / "a" / "link").symlink_to(
+            prune_root / "z",
+            target_is_directory=True,
+        )
         for rev in (False, True):
             prune_cfg = TraversalConfig(
                 root_paths=(prune_root,),

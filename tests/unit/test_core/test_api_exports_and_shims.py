@@ -87,7 +87,6 @@ def test_root_package_exports() -> None:
         "unregister_classifier",
         "unregister_ignore_source",
     }
-
     assert set(findfmt.__all__) == expected_exports
     for export in expected_exports:
         msg = f"Expected export '{export}' missing from root findfmt package"
@@ -131,7 +130,10 @@ def test_lazy_module_getattr_and_importtime() -> None:
     assert (
         getattr(findfmt.formatters.__getattr__("RichTreeFormatter"), "__name__", None) == "RichTreeFormatter"
     )
-    with pytest.raises(AttributeError, match="has no attribute 'nonexistent_formatter'"):
+    with pytest.raises(
+        AttributeError,
+        match="has no attribute 'nonexistent_formatter'",
+    ):
         findfmt.formatters.__getattr__("nonexistent_formatter")
 
     cli_mod = importlib.import_module("findfmt.cli")
@@ -171,7 +173,6 @@ def test_deprecated_cli_module_shims(shim_name: str, target_name: str) -> None:
     shim_mod = importlib.import_module(shim_name)
     target_mod = importlib.import_module(target_name)
     assert shim_mod.__all__ == target_mod.__all__
-
     for sym in shim_mod.__all__:
         with pytest.deprecated_call(match=rf"'{shim_name}\.{sym}' is deprecated"):
             assert getattr(shim_mod, sym) is getattr(target_mod, sym)

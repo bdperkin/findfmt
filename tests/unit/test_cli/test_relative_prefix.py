@@ -15,18 +15,19 @@ from findfmt.traversal import find_files
 
 
 @pytest.fixture
-def multi_dir_setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path, Path]:
+def multi_dir_setup(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[Path, Path, Path]:
     """Create two directories with sample files inside a working directory."""
     monkeypatch.chdir(tmp_path)
     dir_a = tmp_path / "dir_a"
     dir_b = tmp_path / "dir_b"
     dir_a.mkdir()
     dir_b.mkdir()
-
     (dir_a / "first.py").write_text("print(1)\n", encoding="utf-8")
     (dir_a / "second.json").write_text("{}\n", encoding="utf-8")
     (dir_b / "third.py").write_text("print(3)\n", encoding="utf-8")
-
     return tmp_path, dir_a, dir_b
 
 
@@ -41,7 +42,6 @@ def test_traversal_relative_prefix_disabled_by_default(
     )
     results = list(find_files(config))
     rel_names = {r.relative_path.as_posix() for r in results}
-
     assert "first.py" in rel_names
     assert "second.json" in rel_names
     assert "dir_a/first.py" not in rel_names
@@ -58,7 +58,6 @@ def test_traversal_relative_prefix_single_directory(
     )
     results = list(find_files(config))
     rel_names = {r.relative_path.as_posix() for r in results}
-
     assert "dir_a/first.py" in rel_names
     assert "dir_a/second.json" in rel_names
     assert "first.py" not in rel_names
@@ -75,7 +74,6 @@ def test_traversal_relative_prefix_multiple_directories(
     )
     results = list(find_files(config))
     rel_names = {r.relative_path.as_posix() for r in results}
-
     assert "dir_a/first.py" in rel_names
     assert "dir_a/second.json" in rel_names
     assert "dir_b/third.py" in rel_names
@@ -91,7 +89,6 @@ def test_traversal_relative_prefix_single_file(
     results = list(find_files(config))
     assert len(results) == 1
     assert results[0].relative_path == file_path
-
     # Verify behavior when prefixing is disabled
     config_disabled = TraversalConfig(root_paths=(file_path,), relative_prefix=False)
     results_disabled = list(find_files(config_disabled))
@@ -103,29 +100,24 @@ def test_traversal_relative_prefix_single_file(
 def test_cli_relative_flags_toggle() -> None:
     """Test --relative and negative toggle --no-relative via CLI."""
     runner = CliRunner()
-
     res_default = runner.invoke(app, ["dir_a/"])
     assert res_default.exit_code == 0
     stdout_default = res_default.stdout.replace("\\", "/")
     assert "first.py" in stdout_default
     assert "dir_a/first.py" not in stdout_default
-
     res_rel = runner.invoke(app, ["dir_a/", "--relative"])
     assert res_rel.exit_code == 0
     stdout_rel = res_rel.stdout.replace("\\", "/")
     assert "dir_a/first.py" in stdout_rel
-
     res_rel_path = runner.invoke(app, ["dir_a/", "--relative-path"])
     assert res_rel_path.exit_code == 0
     stdout_rel_path = res_rel_path.stdout.replace("\\", "/")
     assert "dir_a/first.py" in stdout_rel_path
-
     res_no_rel = runner.invoke(app, ["dir_a/", "--relative", "--no-relative"])
     assert res_no_rel.exit_code == 0
     stdout_no_rel = res_no_rel.stdout.replace("\\", "/")
     assert "dir_a/first.py" not in stdout_no_rel
     assert "first.py" in stdout_no_rel
-
     res_no_rel_path = runner.invoke(app, ["dir_a/", "--relative", "--no-relative-path"])
     assert res_no_rel_path.exit_code == 0
     stdout_no_rel_path = res_no_rel_path.stdout.replace("\\", "/")
@@ -181,13 +173,11 @@ def test_cli_relative_all_formats() -> None:
         "tree",
         "csv-table",
     ]
-
     for fmt in formats:
         res = runner.invoke(app, ["dir_a", "--relative", "-f", fmt])
         assert res.exit_code == 0, f"Format {fmt} failed with code {res.exit_code}"
         output = res.stdout.replace("\\", "/")
         assert "dir_a" in output, f"Format {fmt} did not contain 'dir_a'"
-
     # Verify structured JSON output contains prefixed path
     res_json = runner.invoke(app, ["dir_a", "--relative", "-f", "json"])
     data = json.loads(res_json.stdout)
@@ -217,7 +207,6 @@ def test_cli_help_all_includes_relative() -> None:
     manual = get_help_all()
     assert "--relative" in manual
     assert "--relative-path" in manual
-
     runner = CliRunner()
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0

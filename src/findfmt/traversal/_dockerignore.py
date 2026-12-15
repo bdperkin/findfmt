@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from findfmt.ignore_sources import DOCKERIGNORE_SOURCE
-from findfmt.traversal._bounded_read import MAX_IGNORE_FILE_BYTES, read_regular_file_bounded
+from findfmt.traversal._bounded_read import (
+    MAX_IGNORE_FILE_BYTES,
+    read_regular_file_bounded,
+)
 from findfmt.traversal._glob_rules import (
     GlobRule,
     clean_posix_pattern,

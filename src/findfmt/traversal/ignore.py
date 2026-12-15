@@ -129,12 +129,16 @@ def _load_gitignore_ancestor_specs(
     specs: list[tuple[Path, IgnoreSpecType]] = []
     global_spec = load_global_gitignore_spec(root=base_dir)
     if global_spec is not None:
-        specs.append((base_dir, PathSpecMatcher(spec=global_spec, source_name=source.name)))
+        specs.append(
+            (base_dir, PathSpecMatcher(spec=global_spec, source_name=source.name)),
+        )
 
     if git_root is not None:
         git_exclude = load_git_exclude_spec(git_root)
         if git_exclude is not None:
-            specs.append((git_root, PathSpecMatcher(spec=git_exclude, source_name=source.name)))
+            specs.append(
+                (git_root, PathSpecMatcher(spec=git_exclude, source_name=source.name)),
+            )
 
     for directory in ancestors:
         spec = load_source_spec(source, directory)
@@ -196,10 +200,17 @@ def load_ancestor_specs(
     git_root = find_git_repo_root(resolved) if needs_ancestors else None
     ancestors = collect_ancestor_dirs(resolved, git_root) if needs_ancestors else [resolved]
     base_dir = git_root if git_root is not None else resolved
-
     specs: list[tuple[Path, IgnoreSpecType]] = []
     for source in active_sources:
-        specs.extend(_collect_source_ancestor_specs(source, resolved, ancestors, git_root, base_dir))
+        specs.extend(
+            _collect_source_ancestor_specs(
+                source,
+                resolved,
+                ancestors,
+                git_root,
+                base_dir,
+            ),
+        )
 
     return tuple(specs)
 
@@ -216,7 +227,6 @@ def load_child_specs(
     """
     active_sources = (GITIGNORE_SOURCE,) if sources is None else tuple(sources)
     new_specs: list[tuple[Path, IgnoreSpecType]] = []
-
     for source in active_sources:
         if not source.nested:
             continue
@@ -231,7 +241,12 @@ def load_child_specs(
             if is_nested_repo:
                 git_exclude = load_git_exclude_spec(child_dir)
                 if git_exclude is not None:
-                    new_specs.append((child_dir, PathSpecMatcher(spec=git_exclude, source_name=source.name)))
+                    new_specs.append(
+                        (
+                            child_dir,
+                            PathSpecMatcher(spec=git_exclude, source_name=source.name),
+                        ),
+                    )
 
         local_spec = load_source_spec(source, child_dir)
         if local_spec is not None:
@@ -259,7 +274,9 @@ def resolve_active_specs(
         specs.extend(load_ancestor_specs(root))
 
     if gitignore_file is not None and (custom_spec := load_custom_gitignore_spec(gitignore_file)) is not None:
-        specs.append((root, PathSpecMatcher(spec=custom_spec, source_name=GITIGNORE_SOURCE.name)))
+        specs.append(
+            (root, PathSpecMatcher(spec=custom_spec, source_name=GITIGNORE_SOURCE.name)),
+        )
 
     return tuple(specs)
 
@@ -285,10 +302,18 @@ def resolve_specs_for_config(
         config.gitignore_file is not None
         and (custom_spec := load_custom_gitignore_spec(config.gitignore_file)) is not None
     ):
-        specs.append((root, PathSpecMatcher(spec=custom_spec, source_name=GITIGNORE_SOURCE.name)))
+        specs.append(
+            (root, PathSpecMatcher(spec=custom_spec, source_name=GITIGNORE_SOURCE.name)),
+        )
 
     specs.extend(
-        (root, PathSpecMatcher(spec=ext_spec, source_name=EXPLICIT_IGNORE_FILE_SOURCE_NAME))
+        (
+            root,
+            PathSpecMatcher(
+                spec=ext_spec,
+                source_name=EXPLICIT_IGNORE_FILE_SOURCE_NAME,
+            ),
+        )
         for ext_file in config.ignore_files
         if (ext_spec := load_custom_gitignore_spec(ext_file)) is not None
     )

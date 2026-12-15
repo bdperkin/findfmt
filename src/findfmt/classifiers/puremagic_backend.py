@@ -38,7 +38,6 @@ __all__ = [
     "ensure_puremagic_available",
     "get_python_version_pair",
 ]
-
 PUREMAGIC_MIN_PYTHON: tuple[int, int] = (3, 12)
 _PROBE_HEADER_BYTES = 2048
 _FALLBACK_BUFFER_BYTES = 36870
@@ -166,7 +165,9 @@ def _open_regular_stream_and_probe(
 
 def _is_textual_match(raw_mime: str, probe: bytes) -> bool:
     """Return True when ``raw_mime`` is a ``text/*`` media type or ``probe`` is textual."""
-    return raw_mime.lower().startswith("text/") or identify_engine.is_text(io.BytesIO(probe))
+    return raw_mime.lower().startswith("text/") or identify_engine.is_text(
+        io.BytesIO(probe),
+    )
 
 
 def _build_puremagic_outcome(
@@ -240,7 +241,11 @@ def classify_with_puremagic(ctx: ClassifierContext) -> ClassificationOutcome:
             exists=ctx.exists,
             is_file=is_reg,
             is_symlink=ctx.is_symlink,
-            is_executable=_check_executable(ctx.path, exists=is_reg, stat_result=opened_stat),
+            is_executable=_check_executable(
+                ctx.path,
+                exists=is_reg,
+                stat_result=opened_stat,
+            ),
         )
         if not is_reg:
             return ClassificationOutcome(matched=False, tags=frozenset(base_tags))

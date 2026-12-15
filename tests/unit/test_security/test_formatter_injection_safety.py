@@ -30,14 +30,12 @@ def test_text_formatter_terminal_safety() -> None:
         tags=frozenset({"\x1b[32mtag\x1b[0m", "shell"}),
         shebang="#!/bin/sh \x1b]0;Evil\x07",
     )
-
     fmt_default = TextFormatter(show_tags=True)
     out_default = fmt_default.format([hostile_file])
     assert "\x1b" not in out_default
     assert "\x07" not in out_default
     assert "hostile.sh" in out_default
     assert "tag" in out_default
-
     fmt_literal = TextFormatter(show_tags=True, literal=True)
     out_literal = fmt_literal.format([hostile_file])
     assert "\x1b[31m" in out_literal
@@ -53,7 +51,6 @@ def test_rich_table_formatter_markup_injection() -> None:
         mime_type="text/[malicious]",
         shebang="#!/bin/sh [danger]",
     )
-
     formatter = RichTableFormatter(absolute=False, console_width=200)
     output = formatter.format([file_markup])
     # The literal tag string must appear in the rendered table without being stripped
@@ -70,7 +67,6 @@ def test_rich_tree_formatter_markup_injection() -> None:
         tags=frozenset({"tag"}),
         mime_type="text/[mime]",
     )
-
     formatter = RichTreeFormatter(absolute=False, console_width=200)
     output = formatter.format([file_markup])
     # Both branch directory and leaf file must preserve their brackets literally
@@ -88,7 +84,6 @@ def test_csv_table_formatter_markup_injection() -> None:
         mime_type="text/[custom]",
         shebang="#!/bin/bash [opt]",
     )
-
     formatter = CsvTableFormatter(absolute=False, console_width=200)
     output = formatter.format([file_markup])
     assert str(file_markup.relative_path) in output
@@ -102,7 +97,6 @@ def test_markdown_formatter_special_delimiters() -> None:
         relative_path=Path("table|delimited`code`name.md"),
         tags=frozenset({"tag"}),
     )
-
     formatter = MarkdownFormatter(absolute=False)
     output = formatter.format([file_delims])
     # Pipes and backticks must be backslash-escaped
@@ -116,11 +110,9 @@ def test_rst_formatter_special_delimiters() -> None:
         relative_path=Path("rst|pipe`tick`file.txt"),
         tags=frozenset({"rst"}),
     )
-
     formatter = RstFormatter(absolute=False)
     output = formatter.format([file_delims])
     assert r"rst\|pipe\`tick\`file.txt" in output
-
     # Docutils parser should parse the generated RST table without warnings or syntax errors
     writer = docutils.writers.get_writer_class("html")()
     parsed_html = docutils.core.publish_string(
@@ -141,17 +133,14 @@ def test_xml_formatter_injection_and_control_chars() -> None:
         shebang="#!/bin/sh \x1b[31mred\x1b[0m",
         mime_type="text/xml\x1b[0m",
     )
-
     formatter = XmlFormatter(absolute=False)
     xml_output = formatter.format([hostile_file])
-
     # ElementTree must successfully parse the serialized document without ParseError
     parsed_tree = ET.fromstring(xml_output)
     assert parsed_tree.tag == "tree"
     # Verify XML entities were properly escaped (no unescaped <script>)
     assert "<script>" not in xml_output
     assert "&lt;script&gt;" in xml_output
-
     # Literal mode keeps XML 1.0 well-formed while retaining printable ANSI fragments (#899)
     fmt_literal = XmlFormatter(absolute=False, literal=True)
     xml_literal = fmt_literal.format([hostile_file])
@@ -169,10 +158,8 @@ def test_html_formatter_xss_prevention() -> None:
         tags=frozenset({"html", '<b style="color:red">tag</b>'}),
         mime_type='text/html"><script>alert(2)</script>',
     )
-
     formatter = HtmlFormatter(absolute=False, title='<script>alert("title")</script>')
     html_output = formatter.format([xss_file])
-
     # Raw script or img injection tags must not be present
     assert '<script>alert("title")</script>' not in html_output
     assert "&lt;script&gt;alert(&quot;title&quot;)&lt;/script&gt;" in html_output

@@ -160,13 +160,13 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
     lines.append(f"filetype: {_get_package_status('filetype')}")
     lines.append(f"puremagic: {_get_puremagic_status()}")
     lines.append(f"file_format: {backend_diag.get_file_format_status_label()}")
-    lines.append(f"mimetype_detector: {backend_diag.get_mimetype_detector_status_label()}")
+    lines.append(
+        f"mimetype_detector: {backend_diag.get_mimetype_detector_status_label()}",
+    )
     lines.append(f"tree_magic: {backend_diag.get_tree_magic_status_label()}")
     lines.append(f"magika: {backend_diag.get_magika_status_label()}")
-
     git_ver = get_git_version()
     lines.append(f"Git: {git_ver or _('not found')}")
-
     config_path = None
     if ctx is not None:
         config_path = ctx.meta.get("findfmt_config_path")
@@ -178,7 +178,6 @@ def get_diagnostics(ctx: typer.Context | None = None) -> str:
 
     cfg_str = sanitize_diagnostic_text(str(config_path)) if config_path is not None else _("none")
     lines.append(f"Configuration: {cfg_str}")
-
     return "\n".join(lines) + "\n"
 
 

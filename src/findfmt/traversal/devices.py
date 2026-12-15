@@ -36,7 +36,12 @@ def check_device_boundary(
     return False
 
 
-def resolve_device(root: Path, *, one_file_system: bool, root_dev: int | None) -> int | None:
+def resolve_device(
+    root: Path,
+    *,
+    one_file_system: bool,
+    root_dev: int | None,
+) -> int | None:
     """Resolve the active filesystem device identifier for traversal."""
     if one_file_system:
         with contextlib.suppress(OSError, RuntimeError):

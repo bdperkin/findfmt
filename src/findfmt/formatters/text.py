@@ -15,10 +15,7 @@ from findfmt.formatters.base import (
     _MetadataFormatterBase,
     _write_text_safe,
 )
-from findfmt.utils.strings import (
-    mask_control_characters,
-    strip_ansi_escapes,
-)
+from findfmt.utils.strings import mask_control_characters, strip_ansi_escapes
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -89,12 +86,13 @@ class TextFormatter(_MetadataFormatterBase):
 
         self.show_tags = show_tags
         self.delimiter = delimiter
-        self._set_ownership_options(permissions=show_permissions, user=show_user, group=show_group)
-        self._set_stat_options(inodes=show_inodes, device=show_device, mtime=show_mtime, ctime=show_ctime)
-        self.time_format = time_format
-        self._set_size_options(exact=show_size, human=human_readable, si=show_si)
-        self._set_path_options(classify=classify, ctrl=hide_control_chars, literal=literal, quote=quote_name)
-        self._set_hyperlink_options(link=hyperlink, schema=hyperlink_schema, authority=hyperlink_authority)
+        self._set_ownership(perm=show_permissions, user=show_user, group=show_group)
+        self._set_ids(inodes=show_inodes, device=show_device)
+        self._set_times(mtime=show_mtime, ctime=show_ctime, fmt=time_format)
+        self._set_size(exact=show_size, human=human_readable, si=show_si)
+        self._set_path(classify=classify, ctrl=hide_control_chars, literal=literal)
+        self.quote_name = quote_name
+        self._set_link(link=hyperlink, schema=hyperlink_schema, auth=hyperlink_authority)
         self._plain_path_mode = not any(
             (
                 show_tags,
@@ -142,7 +140,6 @@ class TextFormatter(_MetadataFormatterBase):
             meta_parts = [mask_control_characters(strip_ansi_escapes(p)) for p in meta_parts]
 
         prefix = f"[{' '.join(meta_parts)}] " if meta_parts else ""
-
         if self.show_tags:
             tags_repr = ", ".join(sorted(file_info.tags))
             if not self.literal:

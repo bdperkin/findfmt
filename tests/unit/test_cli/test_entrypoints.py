@@ -78,7 +78,6 @@ def test_main_module():
             runpy.run_module("findfmt.__main__", run_name="__main__")
 
         assert exc_info.value.code == 0
-
         with pytest.raises(SystemExit) as cli_exc_info:
             runpy.run_path(
                 str(REPO_ROOT / "src" / "findfmt" / "cli" / "main.py"),
@@ -94,10 +93,8 @@ def test_main_findfiles(sample_repo: Path, capsys: pytest.CaptureFixture[str]):
     captured = capsys.readouterr()
     normalized = captured.out.replace("\\", "/")
     assert ".config/settings.yaml" in normalized
-
     help_code = main_findfiles(["--help"])
     assert help_code == 0
-
     with patch("sys.argv", ["findfiles", str(sample_repo)]):
         assert main_findfiles() == 0
 
@@ -109,7 +106,6 @@ def test_main_findfilemime(sample_repo: Path, capsys: pytest.CaptureFixture[str]
     normalized = captured.out.replace("\\", "/")
     assert ".config/settings.yaml" in normalized
     assert "yaml" in normalized
-
     help_code = main_findfilemime(["--help"])
     assert help_code == 0
 
@@ -122,18 +118,15 @@ def test_main_findfilefmt(sample_repo: Path, capsys: pytest.CaptureFixture[str])
     normalized = captured.out.replace("\\", "/")
     assert "src/app.py" in normalized
     assert ".config/settings.yaml" not in normalized
-
     # Explicit flag
     exit_code = main_findfilefmt(["-t", "yaml", str(sample_repo)])
     assert exit_code == 0
     captured = capsys.readouterr()
     normalized = captured.out.replace("\\", "/")
     assert ".config/settings.yaml" in normalized
-
     # No arguments (lists all in current directory)
     with patch("sys.argv", ["findfilefmt"]):
         assert main_findfilefmt([]) == 0
-
     # sys.argv fallback
     with patch("sys.argv", ["findfilefmt", "python", str(sample_repo)]):
         assert main_findfilefmt() == 0
@@ -150,18 +143,15 @@ def test_main_findshebang(sample_repo: Path, capsys: pytest.CaptureFixture[str])
     normalized = captured.out.replace("\\", "/")
     assert "scripts/runner.sh" in normalized
     assert "scripts/mytool" not in normalized
-
     # Explicit flag
     exit_code = main_findshebang(["--shebang", "python", str(sample_repo)])
     assert exit_code == 0
     captured = capsys.readouterr()
     normalized = captured.out.replace("\\", "/")
     assert "scripts/mytool" in normalized
-
     # No positional interpreter
     exit_code = main_findshebang([str(sample_repo)])
     assert exit_code == 0
-
     # sys.argv fallback
     with patch("sys.argv", ["findshebang", "bash", str(sample_repo)]):
         assert main_findshebang() == 0
@@ -177,7 +167,6 @@ def test_main_findfmt0(sample_repo: Path, capsys: pytest.CaptureFixture[str]):
     assert "\0" in captured.out
     normalized = captured.out.replace("\\", "/")
     assert ".config/settings.yaml\0" in normalized
-
     help_code = main_findfmt0(["--help"])
     assert help_code == 0
 
@@ -188,7 +177,6 @@ def test_main_findsummary(sample_repo: Path, capsys: pytest.CaptureFixture[str])
     captured = capsys.readouterr()
     assert "--- findfmt summary ---" in captured.err
     assert "Matched files:" in captured.err
-
     help_code = main_findsummary(["--help"])
     assert help_code == 0
 

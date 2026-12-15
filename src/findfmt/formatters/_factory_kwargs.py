@@ -67,7 +67,6 @@ class VisualFormatterKwargs(DocumentFormatterKwargs):
 def normalize_format_name(format_type: OutputFormat | str) -> str:
     """Normalize format argument to lowercase string value."""
     val = format_type.value if isinstance(format_type, OutputFormat) else str(format_type).lower().strip()
-
     if val == OutputFormat.MD.value:
         return OutputFormat.MARKDOWN.value
 

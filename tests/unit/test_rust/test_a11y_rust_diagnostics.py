@@ -70,29 +70,26 @@ def test_color_precedence_no_color_force_color_and_term_dumb() -> None:
     """Verify NO_COLOR, FORCE_COLOR, CLICOLOR_FORCE, CLICOLOR, and TERM=dumb precedence (#589)."""
     tty = _MockTtyStream()
     pipe = io.StringIO()
-
     assert is_color_enabled(tty, env={"TERM": "dumb"}) is False
     assert is_color_enabled(tty, env={"TERM": "  DUMB  "}) is False
     assert is_color_enabled(tty, env={"TERM": "xterm-256color"}) is True
-
     assert is_color_enabled(pipe, env={"FORCE_COLOR": "1"}) is True
     assert is_color_enabled(tty, env={"FORCE_COLOR": "1", "TERM": "dumb"}) is True
     assert is_color_enabled(tty, env={"FORCE_COLOR": "0"}) is False
     assert is_color_enabled(tty, env={"FORCE_COLOR": ""}) is True
-
     assert is_color_enabled(pipe, env={"NO_COLOR": "1", "FORCE_COLOR": "1"}) is False
     assert is_color_enabled(tty, env={"NO_COLOR": "1", "TERM": "xterm-256color"}) is False
     assert is_color_enabled(pipe, force_color=True, env={"NO_COLOR": "1", "TERM": "dumb"}) is True
     assert is_color_enabled(tty, force_color=False, env={"FORCE_COLOR": "1"}) is False
-
     dumb_off = get_console(tty, env={"TERM": "dumb"})
     assert dumb_off.no_color is True
-
     dumb_forced = get_console(tty, env={"TERM": "dumb", "FORCE_COLOR": "1"})
     assert dumb_forced.no_color is False
     assert dumb_forced.color_system == "standard"
-
-    unknown_forced = get_console(tty, env={"TERM": "unknown", "FORCE_COLOR": "1", "CLICOLOR": "0"})
+    unknown_forced = get_console(
+        tty,
+        env={"TERM": "unknown", "FORCE_COLOR": "1", "CLICOLOR": "0"},
+    )
     assert unknown_forced.no_color is False
     assert unknown_forced.color_system == "standard"
 
@@ -116,7 +113,6 @@ def test_cli_color_and_summary_backend_parity(
     (tmp_path / "alpha.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / "notes.md").write_text("# Title\n", encoding="utf-8")
     runner = CliRunner()
-
     for fmt_args in (
         ["-f", "text"],
         ["-f", "table"],
@@ -155,26 +151,23 @@ def test_sanitize_and_format_traversal_error_branches(
     assert "\u202e" not in sanitized
     assert "\n" not in sanitized
     assert sanitized == "red_?evil?line_?"
-
     with override_locale("de"):
         e_unknown = OSError()
         assert "<unbekannt>" in format_traversal_error(e_unknown)
         assert "E/A-Fehler" in format_traversal_error(e_unknown)
-
         e_errno = OSError()
         e_errno.errno = errno.ENOENT
         assert format_traversal_error(e_errno).startswith("findfmt: '<unbekannt>'")
-
         e_bad_errno = OSError()
         e_bad_errno.errno = 1 << 40
         assert "E/A-Fehler" in format_traversal_error(e_bad_errno)
-
         e_arg_only = OSError("custom\x1b[32m_detail")
         formatted_arg = format_traversal_error(e_arg_only)
         assert "custom_detail" in formatted_arg
         assert "\x1b" not in formatted_arg
-
-        emit_traversal_error(FileNotFoundError(errno.ENOENT, "msg\u202e", "bad\x1b[1mpath"))
+        emit_traversal_error(
+            FileNotFoundError(errno.ENOENT, "msg\u202e", "bad\x1b[1mpath"),
+        )
         emit_cli_error("bad\u202e_cli\x1b[0m")
         err_out = capsys.readouterr().err
         assert "\x1b" not in err_out
@@ -236,7 +229,6 @@ def test_localized_bound_overflow_and_pattern_errors_parity(tmp_path: Path) -> N
     """Verify negative bounds, usize overflow, and invalid globs localize identically (#589)."""
     rust_ext = _load_rust_ext()
     (tmp_path / "sample.py").write_text("x = 1\n", encoding="utf-8")
-
     with override_locale("fr"):
         assert "positif ou nul" in str(make_negative_bound_error("max_depth", -1))
         assert "plateforme" in str(make_overflow_bound_error("max_depth"))
@@ -244,7 +236,6 @@ def test_localized_bound_overflow_and_pattern_errors_parity(tmp_path: Path) -> N
         assert "Motif glob" in dirty_pat_err
         assert "\x1b" not in dirty_pat_err
         assert "\u202e" not in dirty_pat_err
-
         with pytest.raises(ValueError, match="positif ou nul"):
             TraversalConfig(root_paths=(tmp_path,), max_depth=-2)
 
@@ -273,7 +264,10 @@ def test_localized_bound_overflow_and_pattern_errors_parity(tmp_path: Path) -> N
             with pytest.raises((TraversalError, ValueError)) as rs_pat_exc:
                 list(
                     rust_ext.find_files_rs(
-                        TraversalConfig(root_paths=(tmp_path,), include_patterns=pat_tuple),
+                        TraversalConfig(
+                            root_paths=(tmp_path,),
+                            include_patterns=pat_tuple,
+                        ),
                     ),
                 )
 

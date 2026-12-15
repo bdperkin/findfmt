@@ -9,7 +9,11 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from tools.i18n_validation import extract_brace_placeholders, parse_po_catalog, validate_po_file
+from tools.i18n_validation import (
+    extract_brace_placeholders,
+    parse_po_catalog,
+    validate_po_file,
+)
 from typer.testing import CliRunner
 
 import findfmt.utils.strings
@@ -26,12 +30,10 @@ def test_locale_aware_date_and_time() -> None:
     """Verify format_timestamp respects LC_TIME across supported languages."""
     # January 15, 2024 12:00:00 UTC
     fixed_ts = 1705320000.0
-
     # Default C / English
     with override_locale("C"):
         formatted_c = format_timestamp(fixed_ts, fmt="%b %d")
         assert "Jan" in formatted_c
-
     # Try Spanish if installed on host
     try:
         locale.setlocale(locale.LC_TIME, "es_ES.utf8")
@@ -43,7 +45,6 @@ def test_locale_aware_date_and_time() -> None:
     finally:
         with override_locale("C"):
             pass
-
     # Try French if installed on host
     try:
         locale.setlocale(locale.LC_TIME, "fr_FR.utf8")
@@ -81,12 +82,16 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
     es_file = tmp_path / "árbol_mañana.py"
     de_file = tmp_path / "über_größe.md"
     fr_file = tmp_path / "élève_français.json"
-
     for f in (ja_file, es_file, de_file, fr_file):
         f.write_text("content", encoding="utf-8")
 
     files = [
-        FileInfo(path=f, relative_path=Path(f.name), tags=frozenset({tag}), size_bytes=7)
+        FileInfo(
+            path=f,
+            relative_path=Path(f.name),
+            tags=frozenset({tag}),
+            size_bytes=7,
+        )
         for f, tag in (
             (ja_file, "text"),
             (es_file, "python"),
@@ -94,7 +99,6 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
             (fr_file, "json"),
         )
     ]
-
     # Test TextFormatter handles CJK and non-ASCII names
     text_formatter = TextFormatter()
     output_text = text_formatter.format(files)
@@ -102,7 +106,6 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
     assert "árbol_mañana.py" in output_text
     assert "über_größe.md" in output_text
     assert "élève_français.json" in output_text
-
     # Test RichTableFormatter renders and aligns without crash
     table_formatter = RichTableFormatter(
         show_size=True,
@@ -134,7 +137,6 @@ def test_parameterized_cli_locales(
     """Verify CLI --summary and --locale flags across multiple supported locales."""
     sample_file = tmp_path / "test.py"
     sample_file.write_text("print('hello')", encoding="utf-8")
-
     runner = CliRunner()
     result = runner.invoke(
         app,
@@ -148,29 +150,39 @@ def test_parameterized_cli_locales(
 def test_timestamp_localization_and_fallbacks(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify timestamp formatting respects nl_langinfo and falls back across platforms."""
     ts = dt.datetime(2026, 10, 20, 14, 30, 0, tzinfo=dt.UTC).timestamp()
-
     # C / POSIX default
     with override_locale("C"):
         assert format_timestamp(ts) != "-"
         assert resolve_time_format() == "%b %d %H:%M"
-
     # POSIX nl_langinfo custom format (using raising=False for Windows compatibility)
-    monkeypatch.setattr(locale, "D_T_FMT", getattr(locale, "D_T_FMT", 131155), raising=False)
-    monkeypatch.setattr(locale, "nl_langinfo", lambda _code: "%Y-%m-%d %H:%M:%S", raising=False)
+    monkeypatch.setattr(
+        locale,
+        "D_T_FMT",
+        getattr(locale, "D_T_FMT", 131155),
+        raising=False,
+    )
+    monkeypatch.setattr(
+        locale,
+        "nl_langinfo",
+        lambda _code: "%Y-%m-%d %H:%M:%S",
+        raising=False,
+    )
     with override_locale("fr"):
         res = format_timestamp(ts)
         assert res.startswith("2026-10-20")
-
     # Empty lang_fmt falls through to regional fallback
     monkeypatch.setattr(locale, "nl_langinfo", lambda _code: "", raising=False)
     with override_locale("es"):
         assert resolve_time_format() == "%d/%m/%Y %H:%M:%S"
-
     # POSIX C default format falls back to DEFAULT_TIME_FORMAT
-    monkeypatch.setattr(locale, "nl_langinfo", lambda _code: "%a %b %e %H:%M:%S %Y", raising=False)
+    monkeypatch.setattr(
+        locale,
+        "nl_langinfo",
+        lambda _code: "%a %b %e %H:%M:%S %Y",
+        raising=False,
+    )
     with override_locale("C"):
         assert resolve_time_format() == "%b %d %H:%M"
-
     # Simulate platform without nl_langinfo (like Windows)
     monkeypatch.delattr(locale, "nl_langinfo", raising=False)
     with override_locale("ja"):
@@ -190,16 +202,22 @@ def test_timestamp_localization_and_fallbacks(monkeypatch: pytest.MonkeyPatch) -
 
     with override_locale("unknown"):
         assert resolve_time_format() == "%b %d %H:%M"
-
     # Test ValueError in strftime falls back to DEFAULT_TIME_FORMAT
     bad_fmt_result = format_timestamp(ts, fmt="%Q %invalid")
     assert bad_fmt_result != "-"
 
 
-def test_resolve_time_format_exceptions_and_value_error(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_resolve_time_format_exceptions_and_value_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify resolve_time_format and format_timestamp handle errors gracefully."""
     ts = 1700000000.0
-    monkeypatch.setattr(locale, "D_T_FMT", getattr(locale, "D_T_FMT", 131155), raising=False)
+    monkeypatch.setattr(
+        locale,
+        "D_T_FMT",
+        getattr(locale, "D_T_FMT", 131155),
+        raising=False,
+    )
     monkeypatch.setattr(
         locale,
         "nl_langinfo",
@@ -208,7 +226,6 @@ def test_resolve_time_format_exceptions_and_value_error(monkeypatch: pytest.Monk
     )
     with override_locale("fr"):
         assert resolve_time_format() == "%d/%m/%Y %H:%M:%S"
-
     # Mock date_obj.strftime raising ValueError on first call then succeeding on fallback
     mock_date = MagicMock()
     mock_date.strftime.side_effect = [ValueError("Invalid format"), "fallback_time"]
@@ -216,7 +233,6 @@ def test_resolve_time_format_exceptions_and_value_error(monkeypatch: pytest.Monk
     mock_dt.timezone.utc = dt.UTC
     mock_dt.fromtimestamp.return_value.astimezone.return_value = mock_date
     monkeypatch.setattr(findfmt.utils.strings.dt, "datetime", mock_dt)
-
     res = format_timestamp(ts, fmt="%unknown")
     assert res == "fallback_time"
 
@@ -227,7 +243,6 @@ def test_catalog_entries_placeholder_parity_and_runtime_formatting(lang: str) ->
     locale_root = REPO_ROOT / "src" / "findfmt" / "locale"
     po_path = locale_root / lang / "LC_MESSAGES" / "findfmt.po"
     assert validate_po_file(po_path) == []
-
     entries = parse_po_catalog(po_path.read_text(encoding="utf-8"))
     with override_locale(lang):
         for entry in entries:

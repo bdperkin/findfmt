@@ -39,19 +39,19 @@ def _click_value_options() -> list[str]:
     )
 
 
-def test_wrapper_default_overrides(sample_repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_wrapper_default_overrides(
+    sample_repo: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     assert main_findfiles(["--no-hidden", str(sample_repo)]) == 0
     captured = capsys.readouterr()
     assert ".config/settings.yaml" not in captured.out
-
     assert main_findsummary(["--no-summary", str(sample_repo)]) == 0
     captured = capsys.readouterr()
     assert "--- findfmt summary ---" not in captured.err
-
     assert main_findfmt0(["--no-print0", str(sample_repo)]) == 0
     captured = capsys.readouterr()
     assert "\0" not in captured.out
-
     assert main_findfilemime(["--no-list-tags", str(sample_repo)]) == 0
     captured = capsys.readouterr()
     assert "[" not in captured.out
@@ -60,7 +60,14 @@ def test_wrapper_default_overrides(sample_repo: Path, capsys: pytest.CaptureFixt
 @pytest.mark.parametrize(
     "case",
     [
-        (main_findfiles, [], "hidden = false\n", "FINDFMT_HIDDEN", ["--no-hidden"], ".config/settings.yaml"),
+        (
+            main_findfiles,
+            [],
+            "hidden = false\n",
+            "FINDFMT_HIDDEN",
+            ["--no-hidden"],
+            ".config/settings.yaml",
+        ),
         (
             main_findfilemime,
             [],
@@ -77,8 +84,22 @@ def test_wrapper_default_overrides(sample_repo: Path, capsys: pytest.CaptureFixt
             ["--no-hidden"],
             ".config/settings.yaml",
         ),
-        (main_findshebang, ["bash"], "hidden = false\n", "FINDFMT_HIDDEN", ["--no-hidden"], ".hidden.sh"),
-        (main_findfmt0, [], "hidden = false\nprint0 = false\n", "FINDFMT_PRINT0", ["--no-print0"], "\0"),
+        (
+            main_findshebang,
+            ["bash"],
+            "hidden = false\n",
+            "FINDFMT_HIDDEN",
+            ["--no-hidden"],
+            ".hidden.sh",
+        ),
+        (
+            main_findfmt0,
+            [],
+            "hidden = false\nprint0 = false\n",
+            "FINDFMT_PRINT0",
+            ["--no-print0"],
+            "\0",
+        ),
         (
             main_findsummary,
             [],
@@ -102,24 +123,20 @@ def test_wrapper_config_and_cli_precedence(
     reset_active_config()
     cfg = tmp_path / "c.toml"
     cfg.write_text(cfg_text, encoding="utf-8")
-
     # Wrapper defaults preserve defining flags above config-file defaults
     assert wrapper([*args, "--config", str(cfg), str(sample_repo)]) == 0
     captured = capsys.readouterr()
     assert token in (captured.out + captured.err).replace("\\", "/")
-
     assert wrapper(["--config", str(cfg), "--show-config"]) == 0
     show_out = capsys.readouterr().out
     assert f"Active configuration: {cfg}" in show_out
     assert "hidden = true  # default" in show_out
-
     # FINDFMT_* environment variable overrides wrapper defaults
     monkeypatch.setenv(env_var, "false")
     assert wrapper([*args, "--config", str(cfg), str(sample_repo)]) == 0
     env_captured = capsys.readouterr()
     assert token not in (env_captured.out + env_captured.err).replace("\\", "/")
     monkeypatch.delenv(env_var)
-
     # Explicit CLI negation flags override wrapper defaults
     assert wrapper([*args, "--config", str(cfg), *cli_neg_flags, str(sample_repo)]) == 0
     cli_captured = capsys.readouterr()
@@ -131,7 +148,12 @@ def test_version_and_platform_import_fallbacks(monkeypatch: pytest.MonkeyPatch) 
     """Exercise <3.12 typing_extensions and POSIX ImportError shims across src and tools."""
     root = REPO_ROOT
     monkeypatch.setitem(sys.modules, "typing_extensions", typing)
-    monkeypatch.setattr(typing, "override", getattr(typing, "override", lambda f: f), raising=False)
+    monkeypatch.setattr(
+        typing,
+        "override",
+        getattr(typing, "override", lambda f: f),
+        raising=False,
+    )
     for ver in ((3, 11, 0, "final", 0), (3, 12, 0, "final", 0)):
         monkeypatch.setattr(sys, "version_info", ver)
         for top in ("src/findfmt", "tools"):
@@ -148,7 +170,6 @@ def test_version_and_platform_import_fallbacks(monkeypatch: pytest.MonkeyPatch) 
     assert ns_missing["pwd"] is None
     assert ns_missing["grp"] is None
     assert runpy.run_path(bench_path, run_name="_shim")["resource"] is None
-
     for mod_name in ("pwd", "grp", "resource"):
         monkeypatch.setitem(sys.modules, mod_name, types.ModuleType(mod_name))
 
@@ -185,7 +206,10 @@ def test_wrapper_respects_all_value_options(
         if form == "attached"
         else [flag, "optval"]
     )
-    with patch("findfmt.cli.entrypoints._invoke_with_defaults", return_value=0) as mock_invoke:
+    with patch(
+        "findfmt.cli.entrypoints._invoke_with_defaults",
+        return_value=0,
+    ) as mock_invoke:
         assert wrapper([*opt_tokens, "intended_pos", "src"]) == 0
 
     forwarded = mock_invoke.call_args.kwargs["argv"]

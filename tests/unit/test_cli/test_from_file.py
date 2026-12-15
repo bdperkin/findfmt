@@ -22,7 +22,6 @@ def test_cli_from_file_flat(tmp_path: Path) -> None:
     """Verify --from-file ingests flat path listings correctly."""
     input_file = tmp_path / "listing.txt"
     input_file.write_text("src/main.py\nsrc/utils.py\nREADME.md\n")
-
     result = runner.invoke(app, ["--from-file", str(input_file), "--no-pager"])
     assert result.exit_code == 0
     assert _normalize_lines(result.output) == [
@@ -36,7 +35,6 @@ def test_cli_fromfile_alias(tmp_path: Path) -> None:
     """Verify --fromfile alias functions identically to --from-file."""
     input_file = tmp_path / "listing.txt"
     input_file.write_text("a.py\nb.txt\n")
-
     result = runner.invoke(app, ["--fromfile", str(input_file), "--no-pager"])
     assert result.exit_code == 0
     assert _normalize_lines(result.output) == ["a.py", "b.txt"]
@@ -58,8 +56,10 @@ def test_cli_from_file_outline_and_tree(tmp_path: Path) -> None:
     """Verify outline hierarchy reconstruction and tree rendering."""
     outline_file = tmp_path / "outline.txt"
     outline_file.write_text("project\n\tsrc\n\t\tmain.py\n\t\tutils.py\n\tREADME.md\n")
-
-    result = runner.invoke(app, ["--from-file", str(outline_file), "--tree", "--no-pager"])
+    result = runner.invoke(
+        app,
+        ["--from-file", str(outline_file), "--tree", "--no-pager"],
+    )
     assert result.exit_code == 0
     assert "main.py" in result.output
     assert "utils.py" in result.output
@@ -70,7 +70,6 @@ def test_cli_from_file_symlink_and_offline(tmp_path: Path) -> None:
     """Verify symlink target ingestion and --offline flag enforcement."""
     manifest = tmp_path / "manifest.txt"
     manifest.write_text("lib/libfoo.so -> libfoo.so.1.0.0\napp/main.py\n")
-
     result = runner.invoke(
         app,
         ["--from-file", str(manifest), "--offline", "--format", "json", "--no-pager"],
@@ -91,11 +90,18 @@ def test_cli_from_file_with_filtering_and_sorting(tmp_path: Path) -> None:
     """Verify filtering and sorting flags apply properly to ingested files."""
     listing = tmp_path / "files.txt"
     listing.write_text("file10.py\nfile2.py\nfile1.txt\n")
-
     # Filter by tag python
     result_tag = runner.invoke(
         app,
-        ["--from-file", str(listing), "-t", "python", "--sort", "version", "--no-pager"],
+        [
+            "--from-file",
+            str(listing),
+            "-t",
+            "python",
+            "--sort",
+            "version",
+            "--no-pager",
+        ],
     )
     assert result_tag.exit_code == 0
     assert _normalize_lines(result_tag.output) == ["file2.py", "file10.py"]
@@ -104,7 +110,6 @@ def test_cli_from_file_with_filtering_and_sorting(tmp_path: Path) -> None:
 def test_cli_from_file_non_utf8_round_trip(tmp_path: Path) -> None:
     """Verify non-UTF-8 file names round-trip unchanged from stdin and files without traceback."""
     raw_input = b"bad\xff.txt\nraw\xe9.py\n"
-
     # 1. From stdin (--from-file -)
     res_stdin = runner.invoke(
         app,
@@ -115,7 +120,6 @@ def test_cli_from_file_non_utf8_round_trip(tmp_path: Path) -> None:
     assert res_stdin.exception is None
     assert "Traceback" not in res_stdin.output
     assert res_stdin.stdout_bytes == b"bad\xff.txt\x00raw\xe9.py\x00"
-
     # 2. From external file (--from-file <path>)
     listing_file = tmp_path / "non_utf8_listing.txt"
     listing_file.write_bytes(raw_input)
@@ -127,7 +131,6 @@ def test_cli_from_file_non_utf8_round_trip(tmp_path: Path) -> None:
     assert res_file.exception is None
     assert "Traceback" not in res_file.output
     assert res_file.stdout_bytes == b"bad\xff.txt\x00raw\xe9.py\x00"
-
     # 3. ParserError raised during output delivery exits 2 cleanly with no traceback
     with patch(
         "findfmt.parsers.engine._read_lines",
@@ -157,7 +160,6 @@ def test_cli_from_file_ascii_and_unicode_tree_fixtures(tmp_path: Path) -> None:
         "src/app.py",
         "src/util.py",
     ]
-
     unicode_fixture = tmp_path / "unicode_tree.txt"
     unicode_fixture.write_text(
         ".\n├── src\n│   ├── app.py\n│   └── util.py\n└── README.md\n\n1 directory, 3 files\n",
@@ -179,7 +181,6 @@ def test_cli_from_file_nul_delimited_embedded_newlines(tmp_path: Path) -> None:
     """Verify --from-file auto-detects NUL-delimited input with embedded newlines (#461)."""
     raw_print0 = b"./src/has\nnewline.py\x00./src/normal.py\x00  leading_space.py\x00"
     expected = b"src/has\nnewline.py\x00src/normal.py\x00  leading_space.py\x00"
-
     res_stdin = runner.invoke(
         app,
         ["--from-file", "-", "--offline", "-0", "--unsorted", "--no-pager"],
@@ -187,12 +188,18 @@ def test_cli_from_file_nul_delimited_embedded_newlines(tmp_path: Path) -> None:
     )
     assert res_stdin.exit_code == 0
     assert res_stdin.stdout_bytes.replace(b"\\", b"/").replace(b"\r\n", b"\n") == expected
-
     listing_file = tmp_path / "files0.bin"
     listing_file.write_bytes(raw_print0)
     res_file = runner.invoke(
         app,
-        ["--from-file", str(listing_file), "--offline", "-0", "--unsorted", "--no-pager"],
+        [
+            "--from-file",
+            str(listing_file),
+            "--offline",
+            "-0",
+            "--unsorted",
+            "--no-pager",
+        ],
     )
     assert res_file.exit_code == 0
     assert res_file.stdout_bytes.replace(b"\\", b"/").replace(b"\r\n", b"\n") == expected
@@ -206,10 +213,11 @@ def test_cli_from_file_root_confinement_and_opt_in(tmp_path: Path) -> None:
     inside.write_text("print('app')\n", encoding="utf-8")
     outside = tmp_path / "outside.sh"
     outside.write_text("#!/bin/sh\necho hi\n", encoding="utf-8")
-
     manifest = tmp_path / "manifest.txt"
-    manifest.write_text(f"/etc/passwd\n../outside.sh\n{outside}\napp.py\n", encoding="utf-8")
-
+    manifest.write_text(
+        f"/etc/passwd\n../outside.sh\n{outside}\napp.py\n",
+        encoding="utf-8",
+    )
     res_default = runner.invoke(
         app,
         [str(workspace), "--from-file", str(manifest), "--no-pager"],
@@ -218,7 +226,6 @@ def test_cli_from_file_root_confinement_and_opt_in(tmp_path: Path) -> None:
     assert _normalize_lines(res_default.stdout) == ["app.py"]
     assert "skipping path outside traversal root: '/etc/passwd'" in res_default.stderr
     assert "skipping path outside traversal root: '../outside.sh'" in res_default.stderr
-
     res_allowed = runner.invoke(
         app,
         [

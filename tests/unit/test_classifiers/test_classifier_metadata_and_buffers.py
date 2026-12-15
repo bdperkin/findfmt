@@ -24,17 +24,14 @@ def test_compute_relative_prefix() -> None:
     assert compute_relative_prefix(Path("assets")) == Path("assets")
     assert compute_relative_prefix(Path("./assets")) == Path("assets")
     assert compute_relative_prefix(Path()) is None
-
     # Absolute root inside cwd
     cwd = Path.cwd()
     inside_dir = cwd / "src"
     assert compute_relative_prefix(inside_dir) == Path("src")
     assert compute_relative_prefix(cwd) is None
-
     # Absolute root outside cwd (unrelated)
     unrelated = Path("/some/unrelated/directory/outside/cwd").resolve()
     assert compute_relative_prefix(unrelated) == unrelated
-
     with patch.object(Path, "relative_to", side_effect=ValueError("outside cwd")):
         assert compute_relative_prefix(cwd) == cwd
 
@@ -44,10 +41,8 @@ def test_classify_file_with_prefix(tmp_path: Path) -> None:
     sub.mkdir()
     f = sub / "doc.txt"
     f.write_text("hello", encoding="utf-8")
-
     info = classify_file(f, root_path=sub, prefix=Path("my_prefix"))
     assert info.relative_path == Path("my_prefix/doc.txt")
-
     # Prefix "." or empty returns un-prefixed relative path
     info_dot = classify_file(f, root_path=sub, prefix=Path())
     assert info_dot.relative_path == Path("doc.txt")
@@ -82,7 +77,6 @@ def test_identify_tags_empty_shebang_and_errors(tmp_path: Path) -> None:
         )
         assert "file" in tags
         assert "executable" in tags
-
     # tags_from_path raises OSError when buffer is None
     with patch("identify.identify.tags_from_path", side_effect=OSError("read error")):
         tags_err = _identify_tags(
@@ -99,20 +93,23 @@ def test_inspect_metadata_direntry_error_branches(tmp_path: Path) -> None:
     mock_entry = MagicMock(spec=os.DirEntry)
     mock_entry.is_symlink.side_effect = OSError("symlink check error")
     mock_entry.stat.side_effect = OSError("stat error")
-
-    is_sym, exists, is_file, size, st = _inspect_metadata(tmp_path / "file", entry=mock_entry)
+    is_sym, exists, is_file, size, st = _inspect_metadata(
+        tmp_path / "file",
+        entry=mock_entry,
+    )
     assert not is_sym
     assert not exists
     assert not is_file
     assert size == 0
     assert st is None
-
     mock_entry2 = MagicMock(spec=os.DirEntry)
     mock_entry2.is_symlink.return_value = True
     fake_stat = tmp_path.stat()
     mock_entry2.stat.return_value = fake_stat
-
-    is_sym2, exists2, is_file2, size2, _ = _inspect_metadata(tmp_path / "sym", entry=mock_entry2)
+    is_sym2, exists2, is_file2, size2, _ = _inspect_metadata(
+        tmp_path / "sym",
+        entry=mock_entry2,
+    )
     assert is_sym2
     assert exists2
     assert not is_file2
@@ -129,7 +126,6 @@ def test_classify_file_with_direntry(tmp_path: Path) -> None:
     f.write_text("print('hello')", encoding="utf-8")
     entries = list(os.scandir(tmp_path))
     py_entry = next(e for e in entries if e.name == "script.py")
-
     info = classify_file(f, root_path=tmp_path, entry=py_entry)
     assert "python" in info.tags
     assert info.size_bytes > 0
@@ -170,7 +166,6 @@ def test_fifo_swap_does_not_block(tmp_path: Path) -> None:
         assert "file" not in info.tags
         assert info.permissions_str is not None
         assert info.permissions_str.startswith("p")
-
     # 2. Mocked FIFO swap test (ensures coverage across all platforms including Windows)
     mock_path = tmp_path / "mock_swap.pipe"
     mock_path.write_text("initial content\n", encoding="utf-8")
@@ -183,7 +178,6 @@ def test_fifo_swap_does_not_block(tmp_path: Path) -> None:
     mock_stat.st_gid = 1000
     mock_stat.st_ino = 12345
     mock_stat.st_dev = 67890
-
     with (
         patch("os.open", return_value=99),
         patch("os.fstat", return_value=mock_stat),
@@ -203,11 +197,9 @@ def test_read_initial_buffer_error_handling(tmp_path: Path) -> None:
     """Verify _read_initial_buffer handles open and fstat OSError conditions gracefully."""
     test_file = tmp_path / "test.txt"
     test_file.write_text("data", encoding="utf-8")
-
     # os.open failure returns (b"", None)
     with patch("os.open", side_effect=OSError("Open denied")):
         assert _read_initial_buffer(test_file) == (b"", None)
-
     # os.fstat failure closes fd and returns (b"", None)
     with (
         patch("os.open", return_value=88),

@@ -32,7 +32,10 @@ __all__ = ["validate_cli_options"]
 def _validate_file_exists(file_path: Path | None, label: str) -> None:
     """Validate that specified file exists if provided."""
     if file_path is not None and not file_path.is_file():
-        msg = _("Error: {label} '{path}' not found.").format(label=_(label), path=file_path)
+        msg = _("Error: {label} '{path}' not found.").format(
+            label=_(label),
+            path=file_path,
+        )
         typer.echo(msg, err=True)
         raise typer.Exit(code=2)
 
@@ -79,7 +82,9 @@ def _validate_format_conflicts(
     ]
     if len(active) > 1:
         typer.echo(
-            _("Error: Conflicting format options: {options}.").format(options=", ".join(active)),
+            _("Error: Conflicting format options: {options}.").format(
+                options=", ".join(active),
+            ),
             err=True,
         )
         raise typer.Exit(code=2)
@@ -90,7 +95,10 @@ def _validate_from_file(from_file: str | None) -> None:
     if from_file is not None and from_file != "-":
         from_file_path = Path(from_file)
         if not from_file_path.is_file():
-            typer.echo(_("Error: Input file '{path}' not found.").format(path=from_file), err=True)
+            typer.echo(
+                _("Error: Input file '{path}' not found.").format(path=from_file),
+                err=True,
+            )
             raise typer.Exit(code=2)
 
 
@@ -128,7 +136,10 @@ def _resolve_cli_ignore_types(ignore_types: list[str] | None) -> tuple[str, ...]
 def _validate_ordering(*, dirs_first: bool, files_first: bool) -> None:
     """Ensure mutually exclusive directory/file ordering flags are not combined."""
     if dirs_first and files_first:
-        typer.echo(_("Error: Cannot specify both --dirsfirst and --filesfirst."), err=True)
+        typer.echo(
+            _("Error: Cannot specify both --dirsfirst and --filesfirst."),
+            err=True,
+        )
         raise typer.Exit(code=2)
 
 
@@ -178,7 +189,6 @@ def validate_cli_options(  # noqa: PLR0913 - wide CLI/config signature
     _validate_format_conflicts(tree=tree, xml=xml, html=html, json=json)
     _validate_from_file(from_file)
     _validate_ordering(dirs_first=dirs_first, files_first=files_first)
-
     try:
         return resolve_sort_key(sort, unsorted=unsorted)
     except ValueError as e:

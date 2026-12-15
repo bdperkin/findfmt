@@ -53,11 +53,14 @@ __all__ = [
     "matches_codecov_path",
     "sync_codecov_components",
 ]
-
 CODECOV_REL_PATH = Path(".github") / "codecov.yml"
 
 
-def _find_stale_patterns(cid: str, str_paths: list[str], all_coverable: list[str]) -> list[str]:
+def _find_stale_patterns(
+    cid: str,
+    str_paths: list[str],
+    all_coverable: list[str],
+) -> list[str]:
     """Return error diagnostics for component path patterns that match zero coverable files."""
     return [
         f"Stale path pattern {pat!r} in component {cid!r} matches no source files"
@@ -74,13 +77,14 @@ def _validate_component_entries(
     errors: list[str] = []
     seen_ids: set[str] = set()
     normalized_entries: list[tuple[str, list[str]]] = []
-
     for entry in configured:
         cid = str(entry.get("component_id", ""))
         cname = str(entry.get("name", ""))
         raw_paths = entry.get("paths")
         if not cid or not isinstance(raw_paths, list) or not raw_paths:
-            errors.append(f"Invalid component entry (missing id or non-empty paths): {entry!r}")
+            errors.append(
+                f"Invalid component entry (missing id or non-empty paths): {entry!r}",
+            )
             continue
 
         if cid in seen_ids:
@@ -102,13 +106,20 @@ def _audit_partition_and_patterns(
     all_coverable: list[str],
 ) -> list[str]:
     """Verify configured components form an exhaustive, non-overlapping partition of coverable files."""
-    normalized_entries, seen_ids, errors = _validate_component_entries(configured, all_coverable)
+    normalized_entries, seen_ids, errors = _validate_component_entries(
+        configured,
+        all_coverable,
+    )
     if "findfmt_rs" in seen_ids:
-        errors.append("Monolithic component 'findfmt_rs' must be replaced by rs_* subsystem components")
+        errors.append(
+            "Monolithic component 'findfmt_rs' must be replaced by rs_* subsystem components",
+        )
 
     missing_required = sorted(set(REQUIRED_COMPONENTS) - seen_ids)
     if missing_required:
-        errors.append(f"Missing required components in .github/codecov.yml: {missing_required}")
+        errors.append(
+            f"Missing required components in .github/codecov.yml: {missing_required}",
+        )
 
     for src_file in all_coverable:
         matched = [
@@ -121,12 +132,16 @@ def _audit_partition_and_patterns(
                 f"Orphaned source module not covered by any .github/codecov.yml component: {src_file}",
             )
         elif len(matched) > 1:
-            errors.append(f"Source module {src_file} matches multiple components: {matched}")
+            errors.append(
+                f"Source module {src_file} matches multiple components: {matched}",
+            )
 
     return errors
 
 
-def _extract_individual_components(data: object) -> tuple[list[dict[str, Any]] | None, str | None]:
+def _extract_individual_components(
+    data: object,
+) -> tuple[list[dict[str, Any]] | None, str | None]:
     """Extract `component_management.individual_components` mapping list or return an error."""
     if not isinstance(data, dict):
         return None, "Invalid .github/codecov.yml root (expected YAML mapping)"
@@ -134,13 +149,19 @@ def _extract_individual_components(data: object) -> tuple[list[dict[str, Any]] |
     comp_mgmt = data.get("component_management")
     raw_components = comp_mgmt.get("individual_components") if isinstance(comp_mgmt, dict) else None
     if not isinstance(raw_components, list):
-        return None, "Missing component_management.individual_components list in .github/codecov.yml"
+        return (
+            None,
+            "Missing component_management.individual_components list in .github/codecov.yml",
+        )
 
     configured: list[dict[str, Any]] = [
         {str(k): v for k, v in c.items()} for c in raw_components if isinstance(c, dict)
     ]
     if len(configured) != len(raw_components):
-        return None, "Non-mapping entry found in component_management.individual_components"
+        return (
+            None,
+            "Non-mapping entry found in component_management.individual_components",
+        )
 
     return configured, None
 
@@ -186,7 +207,9 @@ def _load_codecov_mapping(codecov_file: Path) -> tuple[str, dict[str, Any]] | No
         return None
 
     if not isinstance(parsed_root, dict):
-        sys.stderr.write(f"Invalid .github/codecov.yml root in {codecov_file} (expected YAML mapping)\n")
+        sys.stderr.write(
+            f"Invalid .github/codecov.yml root in {codecov_file} (expected YAML mapping)\n",
+        )
         return None
 
     return raw_text, parsed_root
@@ -203,16 +226,24 @@ def sync_codecov_components(repo_root: Path, *, write: bool = False) -> int:
     expected_components, unmapped = build_expected_components(repo_root)
     if unmapped:
         for mod in unmapped:
-            sys.stderr.write(f"Unclassified module (update codecov_component_rules.py): {mod}\n")
+            sys.stderr.write(
+                f"Unclassified module (update codecov_component_rules.py): {mod}\n",
+            )
 
         return 1
 
     if write:
         try:
-            updated_text = update_individual_components_yaml(raw_text, parsed_root, expected_components)
+            updated_text = update_individual_components_yaml(
+                raw_text,
+                parsed_root,
+                expected_components,
+            )
             if updated_text != raw_text:
                 write_validated_codecov_yaml(codecov_file, updated_text)
-                sys.stdout.write("Synchronized component_management in .github/codecov.yml.\n")
+                sys.stdout.write(
+                    "Synchronized component_management in .github/codecov.yml.\n",
+                )
         except yaml.YAMLError as exc:
             sys.stderr.write(f"{format_yaml_error(codecov_file, exc)}\n")
             return 2
@@ -223,11 +254,15 @@ def sync_codecov_components(repo_root: Path, *, write: bool = False) -> int:
             sys.stderr.write(f"{err}\n")
 
         if not write:
-            sys.stderr.write("Run 'uv run python tools/sync_codecov_components.py --write' to fix.\n")
+            sys.stderr.write(
+                "Run 'uv run python tools/sync_codecov_components.py --write' to fix.\n",
+            )
 
         return 1
 
-    sys.stdout.write("All Python and Rust modules match .github/codecov.yml components.\n")
+    sys.stdout.write(
+        "All Python and Rust modules match .github/codecov.yml components.\n",
+    )
     return 0
 
 

@@ -9,7 +9,11 @@ from typing import TYPE_CHECKING, TextIO
 import typer
 
 from findfmt.cli.diagnostics import emit_cli_error, emit_traversal_error
-from findfmt.cli.output_sink import OutputSink, open_output_sink, reconfigure_surrogateescape
+from findfmt.cli.output_sink import (
+    OutputSink,
+    open_output_sink,
+    reconfigure_surrogateescape,
+)
 from findfmt.cli.signals import trap_cli_signals
 from findfmt.cli.terminal import PagerController, _reconfigure_cp437, is_color_enabled
 from findfmt.exceptions import FindFmtError
@@ -103,7 +107,10 @@ def build_formatter_kwargs(
     elif effective_format == OutputFormat.TEXT:
         effective_literal, effective_hide_control_chars = not is_tty, is_tty
     else:
-        effective_literal, effective_hide_control_chars = config.literal, config.hide_control_chars
+        effective_literal, effective_hide_control_chars = (
+            config.literal,
+            config.hide_control_chars,
+        )
 
     kwargs: dict[str, object] = {
         "no_indent": opts.no_indent,
@@ -137,7 +144,11 @@ def build_formatter_kwargs(
         kwargs["table_style"] = opts.table_style
 
     color_on = is_color_enabled(target_stream, force_color=opts.color)
-    if effective_format in (OutputFormat.TABLE, OutputFormat.TREE, OutputFormat.CSV_TABLE):
+    if effective_format in (
+        OutputFormat.TABLE,
+        OutputFormat.TREE,
+        OutputFormat.CSV_TABLE,
+    ):
         kwargs["force_color"] = color_on
 
     return kwargs
@@ -261,7 +272,12 @@ def run_delivery_stage(  # noqa: PLR0913 - wide CLI/config signature
             sink.close()
 
         if config.show_summary:
-            write_summary_fn(match_count, tag_counter, total_bytes=total_bytes, force_color=color)
+            write_summary_fn(
+                match_count,
+                tag_counter,
+                total_bytes=total_bytes,
+                force_color=color,
+            )
 
         if had_traversal_error or (exit_status and match_count == 0):
             raise typer.Exit(code=1)

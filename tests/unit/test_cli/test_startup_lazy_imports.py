@@ -110,7 +110,6 @@ def test_lazy_barrels_resolve_valid_and_reject_unknown_attrs(
     mod_dict.pop(valid_attr, None)
     resolved = getattr(module, valid_attr)
     assert resolved is not None
-
     missing_attr = "_nonexistent_lazy_symbol_910"
     with pytest.raises(AttributeError):
         getattr(module, missing_attr)
@@ -131,24 +130,28 @@ def test_pager_controller_console_is_lazy_and_rejects_unknown_attrs() -> None:
     assert "console" not in ctrl.__dict__
     console = ctrl.console
     assert console is ctrl.__dict__["console"]
-
     explicit_ctrl = PagerController(pager=False, stream=io.StringIO(), console=console)
     assert explicit_ctrl.__dict__["console"] is console
     assert explicit_ctrl.console is console
-
     # Direct display path configures surrogateescape eagerly without constructing Rich Console
     raw_buf = io.BytesIO()
-    strict_wrapper = io.TextIOWrapper(raw_buf, encoding="utf-8", errors="strict", newline="\n")
+    strict_wrapper = io.TextIOWrapper(
+        raw_buf,
+        encoding="utf-8",
+        errors="strict",
+        newline="\n",
+    )
     surrogate_ctrl = PagerController(pager=False, stream=strict_wrapper)
     assert "console" not in surrogate_ctrl.__dict__
     surrogate_ctrl.display("bad\udcff\n")
     assert raw_buf.getvalue() == b"bad\xff\n"
-
     with pytest.raises(AttributeError):
         _ = ctrl.nonexistent_pager_attr_910
 
 
-def test_core_get_rust_ext_lazy_sentinel_loads_and_caches(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_core_get_rust_ext_lazy_sentinel_loads_and_caches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """core._get_rust_ext lazily resolves _RUST_EXT when reset to _UNLOADED."""
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
     sentinel = core.__dict__["_UNLOADED"]
@@ -165,20 +168,21 @@ def test_version_fast_path_predicates_and_cli_behavior(
     """Plain --version skips config loading while --version --verbose/--config preserve full checks."""
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(file_config, "_get_standard_user_config_path", lambda: tmp_path / "missing_user.toml")
-
+    monkeypatch.setattr(
+        file_config,
+        "_get_standard_user_config_path",
+        lambda: tmp_path / "missing_user.toml",
+    )
     assert _is_strict_plain_version_argv(["--version"])
     assert _is_strict_plain_version_argv(["-v"])
     assert _is_strict_plain_version_argv(["-V"])
     assert not _is_strict_plain_version_argv([])
     assert not _is_strict_plain_version_argv(["--version", "--verbose"])
     assert not _is_strict_plain_version_argv(["--", "--version"])
-
     assert _is_plain_version_request(["--version"])
     assert not _is_plain_version_request(["--version", "--verbose"])
     assert not _is_plain_version_request(["--version", "--config", "cfg.toml"])
     assert not _is_plain_version_request(["--version", "--diagnostics"])
-
     runner = CliRunner()
     with patch("findfmt.cli.file_config.resolve_and_load_config") as mock_load:
         res_plain = runner.invoke(_CLI_MAIN.app, ["--version"])
@@ -190,9 +194,11 @@ def test_version_fast_path_predicates_and_cli_behavior(
     assert res_verbose.exit_code == 0
     assert "Python:" in res_verbose.stdout
     assert "Backend:" in res_verbose.stdout
-
     missing_cfg = tmp_path / "does_not_exist.toml"
-    res_bad_cfg = runner.invoke(_CLI_MAIN.app, ["--version", "--config", str(missing_cfg)])
+    res_bad_cfg = runner.invoke(
+        _CLI_MAIN.app,
+        ["--version", "--config", str(missing_cfg)],
+    )
     assert res_bad_cfg.exit_code == 2
 
 
@@ -227,8 +233,11 @@ def test_resolve_and_load_config_parses_pyproject_toml_only_once(
     pyproject = repo / "pyproject.toml"
     pyproject.write_text("[tool.findfmt]\nhidden = true\n", encoding="utf-8")
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
-    monkeypatch.setattr(file_config, "_get_standard_user_config_path", lambda: tmp_path / "missing_user.toml")
-
+    monkeypatch.setattr(
+        file_config,
+        "_get_standard_user_config_path",
+        lambda: tmp_path / "missing_user.toml",
+    )
     real_loads = tomllib.loads
     load_count = 0
 
@@ -246,7 +255,10 @@ def test_resolve_and_load_config_parses_pyproject_toml_only_once(
 
 def test_diagnostics_lazy_helpers_direct() -> None:
     """Direct calls to diagnostics.version and get_python_version_pair work without eager imports."""
-    assert diagnostics.get_python_version_pair() == (sys.version_info.major, sys.version_info.minor)
+    assert diagnostics.get_python_version_pair() == (
+        sys.version_info.major,
+        sys.version_info.minor,
+    )
     assert isinstance(diagnostics.version("findfmt"), str)
     # Verify structured module still formats YAML lazily
     structured = importlib.import_module("findfmt.formatters.structured")
@@ -264,11 +276,12 @@ def test_lazy_barrels_expose_all_exports_via_dir() -> None:
     ):
         mod = importlib.import_module(mod_name)
         names = set(dir(mod))
-        assert set(mod.__all__).issubset(names), f"{mod_name} missing __all__ entries in dir()"
+        assert set(mod.__all__).issubset(
+            names,
+        ), f"{mod_name} missing __all__ entries in dir()"
 
     cli_main = importlib.import_module("findfmt.cli.main")
     assert "find_files" in dir(cli_main)
-
     # Verify dir(findfmt) does not trigger eager imports of heavy runtime modules
     result = _run_python_probe(
         "import json, sys, findfmt\n"

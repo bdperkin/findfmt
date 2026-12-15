@@ -42,7 +42,6 @@ def test_taplo_hooks_scoped_to_findfmt_rs_and_enabled_in_pre_commit_ci() -> None
     ci_skip = set(config["ci"]["skip"])
     taplo_repo = _find_repo_entry(config, "https://github.com/ComPWA/taplo-pre-commit")
     assert taplo_repo.get("rev")
-
     hooks_by_id = {h["id"]: h for h in taplo_repo["hooks"]}
     assert set(hooks_by_id) == {"taplo-format", "taplo-lint"}
     for hook_id, hook in hooks_by_id.items():
@@ -57,12 +56,16 @@ def test_rust_cargo_hooks_and_ci_skip_parity_with_quality_gate() -> None:
     config = _load_pre_commit_config()
     ci_skip = set(config["ci"]["skip"])
     assert {"fmt", "cargo-check", "clippy"} <= ci_skip
-
     rust_repo = _find_repo_entry(config, "https://github.com/doublify/pre-commit-rust")
     assert rust_repo.get("rev")
     hooks = rust_repo["hooks"]
-    assert [h["id"] for h in hooks] == ["fmt", "cargo-check", "clippy", "clippy", "clippy"]
-
+    assert [h["id"] for h in hooks] == [
+        "fmt",
+        "cargo-check",
+        "clippy",
+        "clippy",
+        "clippy",
+    ]
     for hook in hooks:
         assert hook.get("files") == "^findfmt_rs/"
         assert hook.get("types") == ["file"]
@@ -83,7 +86,6 @@ def test_rust_cargo_hooks_and_ci_skip_parity_with_quality_gate() -> None:
     assert fmt_hook.get("alias") == "cargo-fmt"
     assert fmt_hook.get("pass_filenames") is False
     assert fmt_hook.get("args") == [manifest_arg]
-
     assert check_hook.get("args") == [manifest_arg, "--locked"]
     assert clippy_lib_hook.get("alias") == "cargo-clippy"
     assert clippy_lib_hook.get("args") == [
@@ -102,10 +104,21 @@ def test_rust_cargo_hooks_and_ci_skip_parity_with_quality_gate() -> None:
         "--",
         "-Dwarnings",
     ]
-
     quality_cmds = {cmd for _, cmd in QUALITY_STEPS}
-    assert ("cargo", "fmt", "--manifest-path", CARGO_MANIFEST, "--check") in quality_cmds
-    assert ("cargo", "check", "--manifest-path", CARGO_MANIFEST, "--locked") in quality_cmds
+    assert (
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        CARGO_MANIFEST,
+        "--check",
+    ) in quality_cmds
+    assert (
+        "cargo",
+        "check",
+        "--manifest-path",
+        CARGO_MANIFEST,
+        "--locked",
+    ) in quality_cmds
     assert (
         "cargo",
         "clippy",

@@ -18,7 +18,6 @@ __all__ = [
     "_rewrite_rev_line",
     "_sync_quality_steps_uvx",
 ]
-
 _REPO_LINE_RE = re.compile(r"^\s*-\s*repo:\s*(\S+)")
 _REV_LINE_RE = re.compile(r"^(\s*rev:\s*)(\S+)(.*)$")
 _ADD_DEP_LINE_RE = re.compile(r"^(\s*-\s*)([A-Za-z0-9_.-]+)==(\S+)(.*)$")
@@ -56,7 +55,11 @@ def _rewrite_add_dep_line(line: str, dep_updates: dict[str, str]) -> str | None:
     return f"{prefix}{raw_name}=={dep_updates[norm_name]}{suffix}{newline}"
 
 
-def _rewrite_rev_line(line: str, active_repo: str, updates_by_repo: dict[str, str]) -> str | None:
+def _rewrite_rev_line(
+    line: str,
+    active_repo: str,
+    updates_by_repo: dict[str, str],
+) -> str | None:
     """Rewrite a repository `rev:` line when `active_repo` has a pending version update."""
     if active_repo not in updates_by_repo:
         return None
@@ -81,7 +84,6 @@ def _apply_rev_updates(
     }
     active_repo = ""
     updated_lines: list[str] = []
-
     for line in pre_commit_file.read_text(encoding="utf-8").splitlines(keepends=True):
         repo_match = _REPO_LINE_RE.match(line)
         if repo_match is not None:

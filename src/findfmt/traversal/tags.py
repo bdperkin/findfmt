@@ -14,9 +14,7 @@ if TYPE_CHECKING:
     from findfmt.models import TraversalConfig
 
 __all__ = ["GENERIC_TAGS", "INTERPRETER_TAGS", "can_skip_file_by_tags"]
-
 INTERPRETER_TAGS: frozenset[str] = frozenset(tag for tags in _IDENTIFY_INTERPRETERS.values() for tag in tags)
-
 GENERIC_TAGS: frozenset[str] = frozenset(
     {
         "binary",

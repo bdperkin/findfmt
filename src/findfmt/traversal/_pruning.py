@@ -28,11 +28,11 @@ if TYPE_CHECKING:
         follow_symlinks: bool
         classifiers: Sequence[str] | str | None
         custom_classifier: CustomClassifier | None
+
 else:
     IgnoreSpecType = Any
 
 _REEXPORTED_BATCH_HOOKS = ACTIVE_RUST_BATCH_HOOKS
-
 __all__ = [
     "check_depth_limit",
     "check_file_limit",

@@ -83,7 +83,6 @@ def _scan_directory_entries(  # noqa: PLR0913 - wide CLI/config signature
 
     subdirs: list[Path] = []
     files: list[tuple[Path, os.DirEntry[str]]] = []
-
     for entry in entries:
         filtered = filter_directory_entry(
             entry,
@@ -226,7 +225,6 @@ def traverse_directory(  # noqa: PLR0913 - wide CLI/config signature
         ignore_types=config.ignore_types,
     )
     specs = resolve_specs_for_config(root, config, active_specs)
-
     yield from enter_directory(
         root,
         specs,
@@ -246,8 +244,10 @@ def _traverse_single_root(
     on_error: Callable[[OSError], None] | None = None,
 ) -> Iterator[FileInfo]:
     """Yield matching items from a single root path (file or directory)."""
-    is_file, is_dir = classify_root_kind(resolved_root, follow_symlinks=config.follow_symlinks)
-
+    is_file, is_dir = classify_root_kind(
+        resolved_root,
+        follow_symlinks=config.follow_symlinks,
+    )
     if is_file:
         if not config.dirs_only:
             prefix = compute_relative_prefix(root.parent) if config.relative_prefix else None
@@ -300,7 +300,9 @@ def _traverse_single_root(
     )
 
 
-def _iter_from_file_with_fallback_classifier(config: TraversalConfig) -> Iterator[FileInfo]:
+def _iter_from_file_with_fallback_classifier(
+    config: TraversalConfig,
+) -> Iterator[FileInfo]:
     """Advance ``ingest_from_file`` step-by-step while scoping the fallback classifier per step."""
     listing_iter = iter(ingest_from_file(config))
     while True:

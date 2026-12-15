@@ -55,7 +55,6 @@ def test_evaluate_providers_cost_and_latency() -> None:
     metrics = analyze_catalog(pot_file=POT_FILE, locale_dir=LOCALE_DIR)
     providers = evaluate_providers(metrics, batch_size=25)
     by_id = {p.provider_id: p for p in providers}
-
     assert {
         "openai-gpt-4o-mini",
         "openai-gpt-4o",
@@ -65,12 +64,10 @@ def test_evaluate_providers_cost_and_latency() -> None:
         "google-translate-v2",
         "local-ollama-qwen2.5-14b",
     } <= set(by_id.keys())
-
     mini = by_id["openai-gpt-4o-mini"]
     gpt4o = by_id["openai-gpt-4o"]
     ollama = by_id["local-ollama-qwen2.5-14b"]
     azure = by_id["azure-ai-translator"]
-
     assert mini.batches_per_catalog >= 6
     assert mini.cost_per_catalog_usd > 0.0
     assert mini.cost_per_catalog_usd < gpt4o.cost_per_catalog_usd
@@ -85,7 +82,6 @@ def test_evaluate_candidate_tools_ranking() -> None:
     """Verify architectural comparison scores and capabilities for candidate tools."""
     tools = evaluate_candidate_tools()
     by_id = {t.tool_id: t for t in tools}
-
     assert list(by_id.keys()) == [
         "findfmt-masked-llm",
         "gettext-translator",
@@ -122,12 +118,10 @@ def test_cli_markdown_and_json_output(
     """Verify run_benchmark and CLI entrypoint support Markdown, JSON, and file output."""
     report = run_benchmark(pot_file=POT_FILE, locale_dir=LOCALE_DIR, batch_size=30)
     assert report.recommended_tool == "findfmt-masked-llm"
-
     assert main(["--pot", str(POT_FILE), "--localedir", str(LOCALE_DIR)]) == 0
     md_out = capsys.readouterr().out
     assert "Recommended: findfmt-masked-llm" in md_out
     assert "gettext-translator" in md_out
-
     json_file = tmp_path / "out" / "benchmark.json"
     assert (
         main(

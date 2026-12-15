@@ -39,15 +39,12 @@ def _generate_mo_bytes(entries: dict[str, str]) -> bytes:
     """
     items = sorted(entries.items())
     num_strings = len(items)
-
     orig_tab_offset = 28
     trans_tab_offset = orig_tab_offset + num_strings * 8
     strings_offset = trans_tab_offset + num_strings * 8
-
     orig_tab: list[tuple[int, int]] = []
     trans_tab: list[tuple[int, int]] = []
     data = bytearray()
-
     for orig, _msgstr in items:
         orig_bytes = orig.encode("utf-8") + b"\x00"
         orig_tab.append((len(orig_bytes) - 1, strings_offset + len(data)))
@@ -68,10 +65,8 @@ def _generate_mo_bytes(entries: dict[str, str]) -> bytes:
         0,  # hash table size
         0,  # hash table offset
     )
-
     tab1 = b"".join(struct.pack("<2I", length, offset) for length, offset in orig_tab)
     tab2 = b"".join(struct.pack("<2I", length, offset) for length, offset in trans_tab)
-
     return header + tab1 + tab2 + bytes(data)
 
 
@@ -85,7 +80,6 @@ def _create_plural_catalog(
     po_dir = tmp_path / lang / "LC_MESSAGES"
     po_dir.mkdir(parents=True, exist_ok=True)
     mo_path = po_dir / "findfmt.mo"
-
     mo_data = _generate_mo_bytes(
         {
             "": f"Content-Type: text/plain; charset=UTF-8\nPlural-Forms: {plural_header}\n",
@@ -98,22 +92,22 @@ def _create_plural_catalog(
 
 def test_detect_locale_posix_precedence() -> None:
     """Verify standard POSIX precedence order: LANGUAGE -> LC_ALL -> LC_MESSAGES -> LANG -> C."""
-    env1 = {"LANGUAGE": "es_ES:es", "LC_ALL": "fr_FR", "LC_MESSAGES": "de_DE", "LANG": "it_IT"}
+    env1 = {
+        "LANGUAGE": "es_ES:es",
+        "LC_ALL": "fr_FR",
+        "LC_MESSAGES": "de_DE",
+        "LANG": "it_IT",
+    }
     assert detect_locale(env1) == "es_ES"
-
     env2 = {"LC_ALL": "fr_FR", "LC_MESSAGES": "de_DE", "LANG": "it_IT"}
     assert detect_locale(env2) == "fr_FR"
-
     env3 = {"LC_MESSAGES": "de_DE", "LANG": "it_IT"}
     assert detect_locale(env3) == "de_DE"
-
     env4 = {"LANG": "it_IT"}
     assert detect_locale(env4) == "it_IT"
-
     env5 = {"LANGUAGE": "", "LC_ALL": "", "LC_MESSAGES": "", "LANG": ""}
     assert detect_locale(env5) == "C"
     assert detect_locale({}) == "C"
-
     detected = detect_locale()
     assert isinstance(detected, str)
     assert len(detected) > 0
@@ -130,7 +124,6 @@ def test_detect_locales_deduplication_and_order() -> None:
     locales = detect_locales(env)
     assert locales == ["es_ES", "es", "fr_FR", "de_DE"]
     assert detect_locales({}) == ["C"]
-
     active_locales = detect_locales()
     assert isinstance(active_locales, list)
     assert len(active_locales) >= 1
@@ -148,7 +141,6 @@ def test_set_locale_explicit_c_and_posix() -> None:
     """Verify setting C or POSIX initializes NullTranslations without disk lookup."""
     assert set_locale("C") == "C"
     assert isinstance(get_current_translation(), gettext.NullTranslations)
-
     assert set_locale("POSIX") == "POSIX"
     assert isinstance(get_current_translation(), gettext.NullTranslations)
 
@@ -159,7 +151,6 @@ def test_set_locale_none_and_reset(monkeypatch: pytest.MonkeyPatch) -> None:
     res = reset_locale()
     assert res == "ja_JP"
     assert get_current_locale() == "ja_JP"
-
     monkeypatch.delenv("LANGUAGE", raising=False)
     monkeypatch.setenv("LC_ALL", "C")
     assert reset_locale() == "C"
@@ -169,7 +160,6 @@ def test_override_locale_context_manager() -> None:
     """Verify override_locale temporarily modifies locale and restores original on exit."""
     set_locale("C")
     assert get_current_locale() == "C"
-
     with override_locale("fr_FR") as active:
         assert active == "fr_FR"
         assert get_current_locale() == "fr_FR"
@@ -224,7 +214,6 @@ def test_detect_locale_empty_tokens() -> None:
     """Verify detect_locale skips empty and whitespace tokens in colon-separated variables."""
     env1 = {"LANGUAGE": " : : ", "LC_ALL": "es_ES"}
     assert detect_locale(env1) == "es_ES"
-
     env2 = {"LANGUAGE": "::", "LC_ALL": "  :  "}
     assert detect_locale(env2) == "C"
 
@@ -235,7 +224,6 @@ def test_set_locale_logs_or_raises_on_undecodable_catalog(tmp_path: Path) -> Non
     mo_path.parent.mkdir(parents=True, exist_ok=True)
     mo_bytes = _generate_mo_bytes({"size": "Größe"})
     mo_path.write_bytes(mo_bytes)
-
     with override_locale(None):
         with pytest.warns(UserWarning, match="Failed to load translation catalog"):
             active = set_locale("de", localedir=tmp_path)

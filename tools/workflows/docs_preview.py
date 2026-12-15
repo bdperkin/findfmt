@@ -41,7 +41,10 @@ def _is_docs_path(path: str) -> bool:
     return path == ".readthedocs.yaml" or path.startswith("docs/source/") or path in INCLUDED_PAGES
 
 
-def _map_preview_entry(filename: str, status: str) -> tuple[bool, tuple[str, str] | None]:
+def _map_preview_entry(
+    filename: str,
+    status: str,
+) -> tuple[bool, tuple[str, str] | None]:
     """Classify one changed PR file into `(docs_touched, optional_source_to_html_pair)`."""
     docs_touched = _is_docs_path(filename)
     if status == "removed":
@@ -100,7 +103,9 @@ def _render_preview_body(
             safe_src = _sanitize_cell(src_file)
             safe_label = _sanitize_cell(html_rel)
             encoded_rel = quote(html_rel, safe="/")
-            lines.append(f"| `{safe_src}` | [`{safe_label}`]({base_url}/{encoded_rel}) |")
+            lines.append(
+                f"| `{safe_src}` | [`{safe_label}`]({base_url}/{encoded_rel}) |",
+            )
 
         lines.append("")
     else:
@@ -114,7 +119,9 @@ def _render_preview_body(
             ],
         )
 
-    lines.append("_Preview URLs become active once the Read the Docs pull request build completes._")
+    lines.append(
+        "_Preview URLs become active once the Read the Docs pull request build completes._",
+    )
     return "\n".join(lines)
 
 
@@ -123,7 +130,6 @@ def _sync_pr(repo: str, slug: str, pr_num: int) -> None:
     files = slurp_dict_items(f"repos/{repo}/pulls/{pr_num}/files")
     docs_touched, page_entries = _collect_preview_pages(files)
     existing = find_bot_comment(repo, pr_num, MARKER)
-
     if not docs_touched:
         if existing is not None:
             gh_json(["-X", "DELETE", f"repos/{repo}/issues/comments/{existing['id']}"])
@@ -134,15 +140,25 @@ def _sync_pr(repo: str, slug: str, pr_num: int) -> None:
     if existing is not None:
         if str(existing.get("body", "")) != body:
             comment_url = f"repos/{repo}/issues/comments/{existing['id']}"
-            gh_json(["-X", "PATCH", comment_url, "--input", "-"], payload={"body": body})
+            gh_json(
+                ["-X", "PATCH", comment_url, "--input", "-"],
+                payload={"body": body},
+            )
     else:
         post_issue_comment(repo, pr_num, body)
 
 
-def _matching_open_pr_numbers(repo: str, head_owner: str, head_branch: str, head_sha: str) -> list[int]:
+def _matching_open_pr_numbers(
+    repo: str,
+    head_owner: str,
+    head_branch: str,
+    head_sha: str,
+) -> list[int]:
     """Return open pull request numbers whose head branch and SHA match `head_sha`."""
     head_ref = quote(f"{head_owner}:{head_branch}", safe=":")
-    open_prs = slurp_dict_items(f"repos/{repo}/pulls?state=open&base=main&head={head_ref}&per_page=100")
+    open_prs = slurp_dict_items(
+        f"repos/{repo}/pulls?state=open&base=main&head={head_ref}&per_page=100",
+    )
     return [int(pr["number"]) for pr in open_prs if str((pr.get("head") or {}).get("sha", "")) == head_sha]
 
 
@@ -161,7 +177,12 @@ def main() -> int:
         return 0
 
     try:
-        for matched_pr_num in _matching_open_pr_numbers(repo, head_owner, head_branch, head_sha):
+        for matched_pr_num in _matching_open_pr_numbers(
+            repo,
+            head_owner,
+            head_branch,
+            head_sha,
+        ):
             _sync_pr(repo, slug, matched_pr_num)
     except GhCommandError as exc:
         return exc.returncode

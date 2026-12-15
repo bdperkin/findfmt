@@ -31,10 +31,8 @@ def test_traverse_directory_symlink_cycle(tmp_path: Path) -> None:
     sub.mkdir()
     target_file = sub / "file.py"
     target_file.write_text("print('cycle')", encoding="utf-8")
-
     cycle_link = sub / "loop"
     cycle_link.symlink_to(sub, target_is_directory=True)
-
     config = TraversalConfig(root_paths=(tmp_path,), follow_symlinks=True)
     results = list(find_files(config))
     rel_names = [r.path.name for r in results]
@@ -46,10 +44,8 @@ def test_traverse_directory_follow_symlinks_tree(tmp_path: Path) -> None:
     external_dir = tmp_path.parent / f"{tmp_path.name}_external"
     external_dir.mkdir(exist_ok=True)
     (external_dir / "nested.py").write_text("x = 1", encoding="utf-8")
-
     link_dir = tmp_path / "link_dir"
     link_dir.symlink_to(external_dir, target_is_directory=True)
-
     config = TraversalConfig(root_paths=(tmp_path,), follow_symlinks=True)
     results = list(find_files(config))
     file_names = [r.path.name for r in results]
@@ -60,7 +56,6 @@ def test_traverse_directory_resolve_root_os_error(tmp_path: Path) -> None:
     """Verify traverse_directory handles OSError when resolving root."""
     (tmp_path / "test.py").write_text("print(1)", encoding="utf-8")
     config = TraversalConfig(follow_symlinks=True)
-
     orig_resolve = Path.resolve
 
     def mock_resolve(self: Path, *, strict: bool = False) -> Path:
@@ -142,7 +137,6 @@ def test_symlink_classified_by_target_when_following(tmp_path: Path) -> None:
         assert info.is_symlink is True
         assert info.symlink_target == "real.py"
         assert info.shebang == "#!/usr/bin/env python3"
-
     # Also verify --prune and direct single-root symlink classification with -l
     cfg_prune = TraversalConfig(
         root_paths=(tmp_path,),
@@ -151,7 +145,9 @@ def test_symlink_classified_by_target_when_following(tmp_path: Path) -> None:
         include_tags=frozenset({"python"}),
     )
     assert len(list(find_files(cfg_prune))) == 3
-    single_res = list(find_files(TraversalConfig(root_paths=(link,), follow_symlinks=True)))
+    single_res = list(
+        find_files(TraversalConfig(root_paths=(link,), follow_symlinks=True)),
+    )
     assert len(single_res) == 1
     assert single_res[0].path == link.parent.resolve() / "link.py"
     assert "python" in single_res[0].tags
@@ -163,7 +159,6 @@ def test_symlink_path_is_link_location(tmp_path: Path) -> None:
     external.mkdir()
     target = external / "real.py"
     target.write_text("x = 1\n", encoding="utf-8")
-
     repo = tmp_path / "repo"
     repo.mkdir()
     link = repo / "link.py"
@@ -174,7 +169,9 @@ def test_symlink_path_is_link_location(tmp_path: Path) -> None:
 
     resolved_repo = repo.resolve()
     for follow in (False, True):
-        items = list(find_files(TraversalConfig(root_paths=(repo,), follow_symlinks=follow)))
+        items = list(
+            find_files(TraversalConfig(root_paths=(repo,), follow_symlinks=follow)),
+        )
         assert len(items) == 1
         assert items[0].path == resolved_repo / "link.py"
         assert items[0].path.is_relative_to(resolved_repo)
@@ -190,7 +187,9 @@ def test_broken_symlink_listed_not_crashing(tmp_path: Path) -> None:
         pytest.skip("Symlinks not supported on this platform")
 
     errors: list[OSError] = []
-    results = list(find_files(TraversalConfig(root_paths=(tmp_path,)), on_error=errors.append))
+    results = list(
+        find_files(TraversalConfig(root_paths=(tmp_path,)), on_error=errors.append),
+    )
     assert errors == []
     assert len(results) == 1
     info = results[0]

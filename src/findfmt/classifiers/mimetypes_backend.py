@@ -46,7 +46,6 @@ __all__ = [
     "classify_with_mime_guess",
     "classify_with_mimetypes",
 ]
-
 ACTIVE_RUST_MIME_GUESS: ContextVar[Callable[[str], str | None] | None] = ContextVar(
     "ACTIVE_RUST_MIME_GUESS",
     default=None,
@@ -63,10 +62,12 @@ def _offline_nt_executable(path: Path) -> bool:
     if os.name != "nt":
         return False
 
-    pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC").split(";")
+    pathext = os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC").split(
+        ";",
+    )
     return any(
         path.name.upper().endswith(
-            ext.strip().upper() if ext.strip().startswith(".") else f".{ext.strip().upper()}",
+            (ext.strip().upper() if ext.strip().startswith(".") else f".{ext.strip().upper()}"),
         )
         for ext in pathext
         if ext.strip()
@@ -150,7 +151,11 @@ def _eval_virtual_stage(
         filename_tags = identify_engine.tags_from_filename(ctx.path.name)
         matched = bool(filename_tags or mime_type is not None)
         tags = set(filename_tags) | base_tags | mime_tags_for_type(mime_type)
-        return ClassificationOutcome(matched=matched, tags=frozenset(tags), mime_type=mime_type)
+        return ClassificationOutcome(
+            matched=matched,
+            tags=frozenset(tags),
+            mime_type=mime_type,
+        )
 
     ctx_handler = _VIRTUAL_CTX_HANDLERS.get(stage)
     if ctx_handler is not None:
@@ -198,7 +203,6 @@ def classify_virtual_entry(
         stat_result=None,
         read_header=_empty_header,
     )
-
     unmatched_tags = set(base_tags)
     if custom_classifier is not None:
         custom_res = custom_classifier(ctx)

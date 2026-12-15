@@ -39,7 +39,6 @@ __all__ = [
     "escape_markdown_cell",
     "escape_rst_cell",
 ]
-
 _MARKDOWN_ALIGNMENTS: tuple[str, ...] = (
     "left",  # path
     "left",  # relative_path
@@ -50,8 +49,6 @@ _MARKDOWN_ALIGNMENTS: tuple[str, ...] = (
     "center",  # is_symlink
     "right",  # size_bytes
 )
-
-
 _MARKDOWN_ESCAPE_TABLE = str.maketrans(
     {
         "&": "&amp;",
@@ -215,13 +212,11 @@ def _format_rst_grid(
     """Render a reStructuredText grid table respecting terminal cell width."""
     row_border = "+" + "+".join("-" * (w + 2) for w in col_widths) + "+"
     head_border = "+" + "+".join("=" * (w + 2) for w in col_widths) + "+"
-
     header_line = (
         "| "
         + " | ".join(pad_to_cell_width(h, w, align="left") for h, w in zip(headers, col_widths, strict=True))
         + " |"
     )
-
     lines = [row_border, header_line, head_border]
     for row in rows:
         row_line = (
@@ -250,7 +245,6 @@ def _format_rst_simple(
     header_line = " ".join(
         pad_to_cell_width(h, w, align="left") for h, w in zip(headers, col_widths, strict=True)
     )
-
     lines = [border, header_line, border]
     for row in rows:
         row_line = " ".join(
@@ -259,7 +253,6 @@ def _format_rst_simple(
         lines.append(row_line)
 
     lines.append(border)
-
     return "\n".join(lines) + "\n"
 
 
@@ -286,12 +279,14 @@ class RstFormatter(Formatter):
         rows: list[list[str]] = [
             [escape_rst_cell(c) for c in file_to_record(f, absolute=self.absolute)] for f in files
         ]
-
         col_widths = [
-            max(cell_width(header), max((cell_width(r[idx]) for r in rows), default=0), 1)
+            max(
+                cell_width(header),
+                max((cell_width(r[idx]) for r in rows), default=0),
+                1,
+            )
             for idx, header in enumerate(TABLE_FIELD_NAMES)
         ]
-
         if self.table_style == "simple":
             return _format_rst_simple(TABLE_FIELD_NAMES, rows, col_widths)
 

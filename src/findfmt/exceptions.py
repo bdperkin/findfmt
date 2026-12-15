@@ -54,7 +54,9 @@ class UnsupportedFormatError(FindFmtError, ValueError):
         self.format_type = format_type
         self.valid_formats = valid_formats
         super().__init__(
-            _("Unsupported output format: '{format}'. Expected one of: {valid_formats}").format(
+            _(
+                "Unsupported output format: '{format}'. Expected one of: {valid_formats}",
+            ).format(
                 format=format_type,
                 valid_formats=valid_formats,
             ),
@@ -76,7 +78,9 @@ class UnsupportedClassifierError(FindFmtError, ValueError):
         self.classifier = safe_classifier
         self.valid_classifiers = safe_valid
         super().__init__(
-            _("Unsupported classifier backend: '{classifier}'. Expected one of: {valid_classifiers}").format(
+            _(
+                "Unsupported classifier backend: '{classifier}'. Expected one of: {valid_classifiers}",
+            ).format(
                 classifier=safe_classifier,
                 valid_classifiers=safe_valid,
             ),
@@ -98,7 +102,9 @@ class UnsupportedIgnoreSourceError(FindFmtError, ValueError):
         self.source = safe_source
         self.valid_sources = safe_valid
         super().__init__(
-            _("Unsupported ignore source: '{source}'. Expected one of: {valid_sources}").format(
+            _(
+                "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}",
+            ).format(
                 source=safe_source,
                 valid_sources=safe_valid,
             ),
@@ -137,7 +143,13 @@ class MissingClassifierDependencyError(FindFmtError, ImportError):
 class UnsupportedClassifierRuntimeError(FindFmtError, RuntimeError):
     """Raised when a classifier backend requires a newer Python runtime version."""
 
-    def __init__(self, classifier: str, *, min_python: str, current_python: str) -> None:
+    def __init__(
+        self,
+        classifier: str,
+        *,
+        min_python: str,
+        current_python: str,
+    ) -> None:
         """Initialize UnsupportedClassifierRuntimeError.
 
         Args:
@@ -174,7 +186,9 @@ class UnsupportedTableStyleError(FindFmtError, ValueError):
         """
         self.table_style = table_style
         super().__init__(
-            _("Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'.").format(
+            _(
+                "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'.",
+            ).format(
                 style=table_style,
             ),
         )
@@ -193,7 +207,9 @@ class UnsupportedBoxStyleError(FindFmtError, ValueError):
         self.table_style = table_style
         self.valid_styles = valid_styles
         super().__init__(
-            _("Unsupported table style: '{style}'. Expected one of: {valid_styles}").format(
+            _(
+                "Unsupported table style: '{style}'. Expected one of: {valid_styles}",
+            ).format(
                 style=table_style,
                 valid_styles=valid_styles,
             ),

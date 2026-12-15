@@ -22,7 +22,10 @@ def validate_trivyignore_policy(cfg: dict[str, Any]) -> None:
         entries = cfg[key]
         assert isinstance(entries, list), f".trivyignore.yaml {key} must be a list"
         for entry in entries:
-            assert isinstance(entry, dict), f".trivyignore.yaml {key} entries must be mappings"
+            assert isinstance(
+                entry,
+                dict,
+            ), f".trivyignore.yaml {key} entries must be mappings"
             rule_id = str(entry.get("id") or "").strip()
             statement = str(entry.get("statement") or "").strip()
             assert rule_id, f".trivyignore.yaml {key} entry missing non-empty 'id'"
@@ -35,7 +38,10 @@ def validate_trivyignore_policy(cfg: dict[str, Any]) -> None:
 
     for misconfig in cfg["misconfigurations"]:
         paths = misconfig.get("paths")
-        assert isinstance(paths, list), f"Misconfiguration {misconfig.get('id')!r} must set list 'paths:'"
+        assert isinstance(
+            paths,
+            list,
+        ), f"Misconfiguration {misconfig.get('id')!r} must set list 'paths:'"
         assert paths, f"Misconfiguration suppression {misconfig.get('id')!r} must scope 'paths:' narrowly"
         assert "Dockerfile" not in paths, "Never suppress misconfigurations on production root Dockerfile"
 
@@ -73,7 +79,6 @@ def test_trivyignore_yaml_and_dockerignore_guardrails() -> None:
             ),
         },
     ]
-
     dockerignore = (REPO_ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     for excluded in (".cache", "**/*.cdx.json", "**/*.sarif"):
         assert excluded in dockerignore
@@ -82,7 +87,9 @@ def test_trivyignore_yaml_and_dockerignore_guardrails() -> None:
         validate_trivyignore_policy(
             {
                 **cfg,
-                "vulnerabilities": [{"id": "CVE-2099-0001", "statement": "missing expiry"}],
+                "vulnerabilities": [
+                    {"id": "CVE-2099-0001", "statement": "missing expiry"},
+                ],
             },
         )
 
@@ -90,17 +97,24 @@ def test_trivyignore_yaml_and_dockerignore_guardrails() -> None:
         {
             **cfg,
             "vulnerabilities": [
-                {"id": "CVE-2099-0001", "expired_at": "2099-12-31", "statement": "tracked upstream"},
+                {
+                    "id": "CVE-2099-0001",
+                    "expired_at": "2099-12-31",
+                    "statement": "tracked upstream",
+                },
             ],
         },
     )
-
     with pytest.raises(AssertionError, match="production root Dockerfile"):
         validate_trivyignore_policy(
             {
                 **cfg,
                 "misconfigurations": [
-                    {"id": "AVD-DS-0002", "paths": ["Dockerfile"], "statement": "forbidden"},
+                    {
+                        "id": "AVD-DS-0002",
+                        "paths": ["Dockerfile"],
+                        "statement": "forbidden",
+                    },
                 ],
             },
         )
@@ -111,14 +125,12 @@ def test_trivy_workflow_fs_sarif_sbom_and_mergify_alignment() -> None:
     wf = load_repo_yaml(".github/workflows/trivy.yml")
     assert wf.get("name") == "Trivy Security Scan"
     assert wf.get("permissions") == {}
-
     triggers = wf.get("on", wf.get(True, {}))
     assert triggers["push"] == {"branches": ["main"]}
     assert triggers["pull_request"] == {"branches": ["main"]}
     assert isinstance(triggers.get("schedule"), list)
     assert triggers["schedule"][0].get("cron")
     assert "workflow_dispatch" in triggers
-
     job = wf["jobs"]["trivy-fs"]
     assert job.get("name") == "Trivy Security Scan"
     assert job.get("runs-on") == "ubuntu-latest"
@@ -128,7 +140,6 @@ def test_trivy_workflow_fs_sarif_sbom_and_mergify_alignment() -> None:
         "contents": "read",
         "security-events": "write",
     }
-
     steps = job["steps"]
     assert steps[0]["with"].get("persist-credentials") is False
     fs_with = _assert_trivy_action_step(steps[1], expected_scan_type="fs")
@@ -140,20 +151,20 @@ def test_trivy_workflow_fs_sarif_sbom_and_mergify_alignment() -> None:
     assert fs_with.get("format") == "sarif"
     assert fs_with.get("output") == "trivy-fs-results.sarif"
     assert str(fs_with.get("exit-code")) == "1"
-
     sarif_step = steps[2]
     assert ACTION_SHA_RE.fullmatch(str(sarif_step.get("uses", ""))) is not None
     assert "github/codeql-action/upload-sarif@" in str(sarif_step.get("uses", ""))
     sarif_if = str(sarif_step.get("if", ""))
     assert "always()" in sarif_if
     assert "github.event.pull_request.head.repo.full_name == github.repository" in sarif_if
-    assert sarif_step["with"] == {"category": "trivy-fs", "sarif_file": "trivy-fs-results.sarif"}
-
+    assert sarif_step["with"] == {
+        "category": "trivy-fs",
+        "sarif_file": "trivy-fs-results.sarif",
+    }
     sbom_with = _assert_trivy_action_step(steps[3], expected_scan_type="fs")
     assert sbom_with.get("format") == "cyclonedx"
     assert sbom_with.get("output") == "${{ runner.temp }}/findfmt-repo.cdx.json"
     assert '"$RUNNER_TEMP/findfmt-repo.cdx.json"' in str(steps[4].get("run", ""))
-
     mergify_rule = load_repo_yaml(".github/mergify.yml")["queue_rules"][0]
     for cond_key in ("queue_conditions", "merge_conditions"):
         assert "check-success = Trivy Security Scan" in mergify_rule[cond_key]
@@ -172,15 +183,15 @@ def test_ci_and_release_container_trivy_scans_and_sbom_attestation() -> None:
     assert ci_scan.get("severity") == "HIGH,CRITICAL"
     assert str(ci_scan.get("ignore-unfixed")) == "true"
     assert str(ci_scan.get("exit-code")) == "1"
-
     ci_sbom = _assert_trivy_action_step(
         ci_steps["Generate Container CycloneDX SBOM"],
         expected_scan_type="image",
     )
     assert ci_sbom.get("format") == "cyclonedx"
     assert ci_sbom.get("output") == "${{ runner.temp }}/findfmt-image.cdx.json"
-    assert "--require-package findfmt" in str(ci_steps["Verify Container CycloneDX SBOM"].get("run", ""))
-
+    assert "--require-package findfmt" in str(
+        ci_steps["Verify Container CycloneDX SBOM"].get("run", ""),
+    )
     rel_steps = load_repo_yaml(".github/workflows/release.yml")["jobs"]["containerize"]["steps"]
     rel_names = [str(s.get("name")) for s in rel_steps]
     meta_idx = rel_names.index("Extract Metadata for Docker")
@@ -204,16 +215,19 @@ def test_ci_and_release_container_trivy_scans_and_sbom_attestation() -> None:
         < attest_sbom_idx
     )
     assert rel_steps[build_ver_idx]["with"].get("labels") == "${{ steps.meta.outputs.labels }}"
-
-    rel_scan = _assert_trivy_action_step(rel_steps[scan_idx], expected_scan_type="image")
+    rel_scan = _assert_trivy_action_step(
+        rel_steps[scan_idx],
+        expected_scan_type="image",
+    )
     assert rel_scan.get("image-ref") == "findfmt:verify"
     assert rel_scan.get("scanners") == "vuln,misconfig,secret"
     assert str(rel_scan.get("exit-code")) == "1"
-
-    rel_sbom = _assert_trivy_action_step(rel_steps[gen_sbom_idx], expected_scan_type="image")
+    rel_sbom = _assert_trivy_action_step(
+        rel_steps[gen_sbom_idx],
+        expected_scan_type="image",
+    )
     assert rel_sbom.get("image-ref") == "ghcr.io/bdperkin/findfmt@${{ steps.push.outputs.digest }}"
     assert rel_sbom.get("output") == "${{ runner.temp }}/findfmt-image.cdx.json"
-
     attest_sbom = rel_steps[attest_sbom_idx]
     assert ACTION_SHA_RE.fullmatch(str(attest_sbom.get("uses", ""))) is not None
     assert attest_sbom["with"] == {
@@ -222,7 +236,6 @@ def test_ci_and_release_container_trivy_scans_and_sbom_attestation() -> None:
         "subject-digest": "${{ steps.push.outputs.digest }}",
         "subject-name": "ghcr.io/bdperkin/findfmt",
     }
-
     for doc_name in ("SECURITY.md", "CONTRIBUTING.md"):
         doc_text = (REPO_ROOT / doc_name).read_text(encoding="utf-8")
         assert ".trivyignore.yaml" in doc_text

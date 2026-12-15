@@ -128,7 +128,10 @@ def _make_memo_key(
     config = state.config
     matcher = state.matcher
     has_patterns = matcher is not None and (matcher.has_includes or matcher.has_excludes)
-    has_custom = has_python_only_classifiers(config.classifiers, config.custom_classifier)
+    has_custom = has_python_only_classifiers(
+        config.classifiers,
+        config.custom_classifier,
+    )
     if config.follow_symlinks and (
         has_patterns
         or has_custom
@@ -196,7 +199,10 @@ def _resolve_prune_dir_key(
     return (st.st_dev, st.st_ino), False
 
 
-def _step_prune_directory(target: PruneStepTarget, state: DescendantSearchState) -> bool:
+def _step_prune_directory(
+    target: PruneStepTarget,
+    state: DescendantSearchState,
+) -> bool:
     """Inspect a single directory for matching files or push its subdirs onto stack."""
     dir_key, stat_failed = _resolve_prune_dir_key(
         target.directory,
@@ -271,7 +277,10 @@ def _step_prune_subdir(top: _PruneFrame, state: DescendantSearchState) -> bool:
     )
 
 
-def search_matching_descendants(target: PruneStepTarget, state: DescendantSearchState) -> bool:
+def search_matching_descendants(
+    target: PruneStepTarget,
+    state: DescendantSearchState,
+) -> bool:
     """Execute iterative depth-first descendant search using memoized directory keys."""
     if _step_prune_directory(target, state):
         return True

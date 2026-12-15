@@ -9,18 +9,11 @@ from findfmt.formatters._factory_kwargs import (
     extract_visual_kwargs,
     normalize_format_name,
 )
-from findfmt.formatters.base import (
-    OutputFormat,
-    UnsupportedFormatError,
-)
+from findfmt.formatters.base import OutputFormat, UnsupportedFormatError
 
 if TYPE_CHECKING:
     from findfmt.exceptions import UnsupportedBoxStyleError
-    from findfmt.formatters.base import (
-        TABLE_FIELD_NAMES,
-        Formatter,
-        write_stream_safe,
-    )
+    from findfmt.formatters.base import TABLE_FIELD_NAMES, Formatter, write_stream_safe
     from findfmt.formatters.delimited import (
         FORMULA_TRIGGER_CHARS,
         CsvFormatter,
@@ -67,7 +60,6 @@ _LAZY_ATTRS: dict[str, str] = {
     "sanitize_csv_cell": "findfmt.formatters.delimited",
     "write_stream_safe": "findfmt.formatters.base",
 }
-
 __all__ = [
     "FORMULA_TRIGGER_CHARS",
     "TABLE_FIELD_NAMES",
@@ -106,7 +98,6 @@ def _create_visual_formatter(
     force_color_raw = kwargs.get("force_color")
     force_color = force_color_raw if isinstance(force_color_raw, bool) else None
     common = extract_visual_kwargs(kwargs)
-
     if fmt_str == OutputFormat.TABLE.value:
         from findfmt.formatters.visual import RichTableFormatter
 
@@ -159,12 +150,10 @@ def get_formatter(
         UnsupportedFormatError: If format_type is not a recognized output format.
     """
     fmt_str = normalize_format_name(format_type)
-
     if delimiter is not None:
         kwargs["delimiter"] = delimiter
 
     factory = importlib.import_module("findfmt.formatters._factory")
-
     if fmt_str == OutputFormat.TEXT.value:
         return factory.create_text_formatter(
             absolute=absolute,
@@ -191,11 +180,19 @@ def get_formatter(
     if markup is not None:
         return markup
 
-    structured = factory.create_structured_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
+    structured = factory.create_structured_formatter(
+        fmt_str,
+        absolute=absolute,
+        kwargs=kwargs,
+    )
     if structured is not None:
         return structured
 
-    document = factory.create_document_formatter(fmt_str, absolute=absolute, kwargs=kwargs)
+    document = factory.create_document_formatter(
+        fmt_str,
+        absolute=absolute,
+        kwargs=kwargs,
+    )
     if document is not None:
         return document
 

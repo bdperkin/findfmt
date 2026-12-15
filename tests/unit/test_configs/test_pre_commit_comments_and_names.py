@@ -16,16 +16,17 @@ from tests.unit.conftest import REPO_ROOT
 _REPO_DECL_RE = re.compile(r"^  - repo: (\S+)(?:  # .*)?$")
 _HEADER_COMMENT_RE = re.compile(r"^  # (\S.*)$")
 _CI_SKIP_ITEM_RE = re.compile(r"^    - ([a-z0-9-]+)  # (\S.{10,})$")
-
 _PRE_COMMIT_HOOKS_URL = "https://github.com/pre-commit/pre-commit-hooks"
 _CHECK_JSONSCHEMA_URL = "https://github.com/python-jsonschema/check-jsonschema"
 _PYGREP_HOOKS_URL = "https://github.com/pre-commit/pygrep-hooks"
-
 CLEAR_UPSTREAM_NAME_HOOKS: frozenset[tuple[str, str]] = frozenset(
     {
         ("meta", "check-hooks-apply"),
         ("meta", "check-useless-excludes"),
-        ("https://github.com/pre-commit-ci/pre-commit-ci-config", "check-pre-commit-ci-config"),
+        (
+            "https://github.com/pre-commit-ci/pre-commit-ci-config",
+            "check-pre-commit-ci-config",
+        ),
         *(
             (_PRE_COMMIT_HOOKS_URL, hook_id)
             for hook_id in (
@@ -71,7 +72,10 @@ CLEAR_UPSTREAM_NAME_HOOKS: frozenset[tuple[str, str]] = frozenset(
         ),
         ("https://github.com/djlint/djLint", "djlint-reformat-jinja"),
         ("https://github.com/djlint/djLint", "djlint-jinja"),
-        ("https://github.com/jsh9/markdown-heading-numbering", "markdown-heading-numbering"),
+        (
+            "https://github.com/jsh9/markdown-heading-numbering",
+            "markdown-heading-numbering",
+        ),
         ("https://github.com/rhysd/actionlint", "actionlint"),
         ("https://github.com/Yelp/detect-secrets", "detect-secrets"),
         *(
@@ -85,8 +89,14 @@ CLEAR_UPSTREAM_NAME_HOOKS: frozenset[tuple[str, str]] = frozenset(
                 "text-unicode-replacement-char",
             )
         ),
-        ("https://github.com/editorconfig-checker/editorconfig-checker.python", "editorconfig-checker"),
-        ("https://github.com/compilerla/conventional-pre-commit", "conventional-pre-commit"),
+        (
+            "https://github.com/editorconfig-checker/editorconfig-checker.python",
+            "editorconfig-checker",
+        ),
+        (
+            "https://github.com/compilerla/conventional-pre-commit",
+            "conventional-pre-commit",
+        ),
     },
 )
 
@@ -96,24 +106,24 @@ def _repo_root() -> Path:
     return REPO_ROOT
 
 
-def _assert_single_line_repo_headers(lines: list[str], expected_repo_count: int) -> None:
+def _assert_single_line_repo_headers(
+    lines: list[str],
+    expected_repo_count: int,
+) -> None:
     """Verify every '- repo:' block has exactly one descriptive single-line '# ...' header comment."""
     repo_indices = [idx for idx, line in enumerate(lines) if _REPO_DECL_RE.match(line)]
     assert len(repo_indices) == expected_repo_count, (
         f"Expected {expected_repo_count} '- repo:' lines, found {len(repo_indices)}"
     )
-
     for pos, idx in enumerate(repo_indices):
         repo_match = _REPO_DECL_RE.match(lines[idx])
         assert repo_match is not None
         repo_url = repo_match.group(1)
-
         assert idx >= 2, f"'- repo: {repo_url}' at line {idx + 1} lacks a preceding header comment"
         header_match = _HEADER_COMMENT_RE.match(lines[idx - 1])
         assert header_match is not None, (
             f"Line {idx} before '- repo: {repo_url}' must be a 2-space indented '# ...' comment"
         )
-
         prev_line = lines[idx - 2]
         assert prev_line == "", (
             f"'- repo: {repo_url}' at line {idx + 1} must be preceded by a single-line comment "
@@ -136,14 +146,16 @@ def _assert_single_line_repo_headers(lines: list[str], expected_repo_count: int)
             assert comment_text != "File Line Length Enforcement"
 
 
-def _assert_ci_skip_inline_rationales(lines: list[str], expected_skip_ids: list[str]) -> None:
+def _assert_ci_skip_inline_rationales(
+    lines: list[str],
+    expected_skip_ids: list[str],
+) -> None:
     """Verify every entry in ci.skip carries an inline rationale comment."""
     skip_header_idx = next(
         (idx for idx, line in enumerate(lines) if line.startswith("  skip:")),
         None,
     )
     assert skip_header_idx is not None, "Missing '  skip:' section under ci:"
-
     parsed_ids: list[str] = []
     for line in lines[skip_header_idx + 1 :]:
         if not line.startswith("    - "):
@@ -160,7 +172,6 @@ def _assert_descriptive_hook_names(config: dict[str, Any]) -> None:
     """Verify every hook has either a descriptive explicit name: or an audited upstream name."""
     repos = config["repos"]
     assert isinstance(repos, list)
-
     present_pairs = {
         (str(r["repo"]), str(h["id"]))
         for r in repos
@@ -170,7 +181,6 @@ def _assert_descriptive_hook_names(config: dict[str, Any]) -> None:
     }
     stale_allowlist = CLEAR_UPSTREAM_NAME_HOOKS - present_pairs
     assert not stale_allowlist, f"Stale CLEAR_UPSTREAM_NAME_HOOKS entries: {sorted(stale_allowlist)}"
-
     for repo_entry in repos:
         assert isinstance(repo_entry, dict)
         repo_url = str(repo_entry["repo"])
@@ -179,7 +189,6 @@ def _assert_descriptive_hook_names(config: dict[str, Any]) -> None:
             hook_id = str(hook["id"])
             alias = str(hook.get("alias", ""))
             pair = (repo_url, hook_id)
-
             if "name" in hook:
                 assert pair not in CLEAR_UPSTREAM_NAME_HOOKS, (
                     f"{repo_url}#{hook_id} defines explicit name: and must not be in allowlist"
@@ -188,15 +197,16 @@ def _assert_descriptive_hook_names(config: dict[str, Any]) -> None:
                 assert isinstance(raw_name, str)
                 assert raw_name == raw_name.strip()
                 assert raw_name, f"Empty name: on {repo_url}#{hook_id}"
-                assert raw_name.count("(") == raw_name.count(")"), (
-                    f"Unbalanced parentheses in hook name {raw_name!r} on {repo_url}#{hook_id}"
-                )
+                assert raw_name.count("(") == raw_name.count(
+                    ")",
+                ), f"Unbalanced parentheses in hook name {raw_name!r} on {repo_url}#{hook_id}"
                 assert len(raw_name.split()) >= 2, (
                     f"Hook name {raw_name!r} on {repo_url}#{hook_id} must be multi-word (not a bare slug)"
                 )
-                assert raw_name.lower() not in {hook_id.lower(), alias.lower()}, (
-                    f"Hook name {raw_name!r} on {repo_url}#{hook_id} merely repeats id/alias"
-                )
+                assert raw_name.lower() not in {
+                    hook_id.lower(),
+                    alias.lower(),
+                }, f"Hook name {raw_name!r} on {repo_url}#{hook_id} merely repeats id/alias"
             else:
                 assert pair in CLEAR_UPSTREAM_NAME_HOOKS, (
                     f"{repo_url}#{hook_id} omits 'name:' and is not in CLEAR_UPSTREAM_NAME_HOOKS"
@@ -207,7 +217,10 @@ def assert_repo_comments_and_hook_names(raw_text: str, config: dict[str, Any]) -
     """Enforce single-line repo header comments, ci.skip rationales, and descriptive hook names (#748)."""
     lines = raw_text.splitlines()
     _assert_single_line_repo_headers(lines, expected_repo_count=len(config["repos"]))
-    _assert_ci_skip_inline_rationales(lines, expected_skip_ids=list(config["ci"]["skip"]))
+    _assert_ci_skip_inline_rationales(
+        lines,
+        expected_skip_ids=list(config["ci"]["skip"]),
+    )
     _assert_descriptive_hook_names(config)
 
 
@@ -243,7 +256,13 @@ def assert_repo_comments_and_hook_names(raw_text: str, config: dict[str, Any]) -
             r"too terse",
         ),
         (
-            lambda t: re.sub(r"^    - ty  # .*$", "    - ty", t, count=1, flags=re.MULTILINE),
+            lambda t: re.sub(
+                r"^    - ty  # .*$",
+                "    - ty",
+                t,
+                count=1,
+                flags=re.MULTILINE,
+            ),
             None,
             r"ci\.skip entry .* must include a descriptive inline",
         ),
@@ -254,7 +273,9 @@ def assert_repo_comments_and_hook_names(raw_text: str, config: dict[str, Any]) -
         ),
         (
             None,
-            lambda c: c["repos"][15]["hooks"][0].update({"name": "use logger.warning("}),
+            lambda c: c["repos"][15]["hooks"][0].update(
+                {"name": "use logger.warning("},
+            ),
             r"Unbalanced parentheses",
         ),
         (
@@ -274,7 +295,6 @@ def test_repo_comments_and_hook_names_rejects_violations(
     raw_text = cfg_path.read_text(encoding="utf-8")
     config = copy.deepcopy(yaml.safe_load(raw_text))
     assert isinstance(config, dict)
-
     if text_mutator is not None:
         raw_text = text_mutator(raw_text)
 

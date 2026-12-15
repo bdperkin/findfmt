@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 __all__ = ["REFERENCE_SECTIONS"]
-
 # Each entry is (key, concrete_default_or_none, example_toml_when_none, description).
 REFERENCE_SECTIONS: tuple[
     tuple[str, tuple[tuple[str, object, str, str], ...]],
@@ -101,7 +100,12 @@ REFERENCE_SECTIONS: tuple[
     (
         "2. Traversal Scope & Boundaries",
         (
-            ("hidden", False, "", "Include dotfiles and hidden directories in traversal."),
+            (
+                "hidden",
+                False,
+                "",
+                "Include dotfiles and hidden directories in traversal.",
+            ),
             (
                 "ignore",
                 True,
@@ -130,7 +134,12 @@ REFERENCE_SECTIONS: tuple[
                 'External ignore file path(s) applied across the traversal scope (e.g. [".dockerignore"]).',
             ),
             ("follow_symlinks", False, "", "Follow symbolic links during traversal."),
-            ("dirs_only", False, "", "Emit directories only and suppress regular files."),
+            (
+                "dirs_only",
+                False,
+                "",
+                "Emit directories only and suppress regular files.",
+            ),
             (
                 "one_file_system",
                 False,
@@ -171,8 +180,18 @@ REFERENCE_SECTIONS: tuple[
                     '"tree_magic", "magika", "mimetypes", "filetype", "puremagic", "identify"]).'
                 ),
             ),
-            ("tags", [], "", 'Default classification tags to include (e.g. ["python"]).'),
-            ("exclude_tags", [], "", 'Classification tags to exclude (e.g. ["binary"]).'),
+            (
+                "tags",
+                [],
+                "",
+                'Default classification tags to include (e.g. ["python"]).',
+            ),
+            (
+                "exclude_tags",
+                [],
+                "",
+                'Classification tags to exclude (e.g. ["binary"]).',
+            ),
             (
                 "all_tags",
                 False,
@@ -210,31 +229,81 @@ REFERENCE_SECTIONS: tuple[
                 "",
                 'Sort criterion ("name", "size", "mtime", "ctime", "version", "none").',
             ),
-            ("unsorted", False, "", "Yield entries in raw filesystem order without sorting."),
+            (
+                "unsorted",
+                False,
+                "",
+                "Yield entries in raw filesystem order without sorting.",
+            ),
             ("reverse", False, "", "Reverse the active sort order."),
-            ("dirs_first", False, "", "Group directories before files within each level."),
-            ("files_first", False, "", "Group files before directories within each level."),
+            (
+                "dirs_first",
+                False,
+                "",
+                "Group directories before files within each level.",
+            ),
+            (
+                "files_first",
+                False,
+                "",
+                "Group files before directories within each level.",
+            ),
         ),
     ),
     (
         "5. Path Display, Metadata & Diagnostics",
         (
             ("absolute", False, "", "Output absolute paths instead of relative paths."),
-            ("relative", False, "", "Prepend input search path prefix to relative paths."),
+            (
+                "relative",
+                False,
+                "",
+                "Prepend input search path prefix to relative paths.",
+            ),
             ("print0", False, "", r"Delimit paths with a NUL (\0) byte for xargs -0."),
-            ("list_tags", False, "", "Display identified classification tags alongside paths."),
-            ("summary", False, "", "Print match count and tag frequency statistics to stderr."),
-            ("exit_status", False, "", "Exit with status code 1 when zero files match."),
-            ("permissions", False, "", "Display file type and permissions in ls -l style."),
+            (
+                "list_tags",
+                False,
+                "",
+                "Display identified classification tags alongside paths.",
+            ),
+            (
+                "summary",
+                False,
+                "",
+                "Print match count and tag frequency statistics to stderr.",
+            ),
+            (
+                "exit_status",
+                False,
+                "",
+                "Exit with status code 1 when zero files match.",
+            ),
+            (
+                "permissions",
+                False,
+                "",
+                "Display file type and permissions in ls -l style.",
+            ),
             ("user", False, "", "Display file owner username or numeric UID."),
             ("group", False, "", "Display file group name or numeric GID."),
             ("inodes", False, "", "Display filesystem inode number (st_ino)."),
             ("device", False, "", "Display filesystem device number (st_dev)."),
             ("size", False, "", "Display file size in bytes (st_size)."),
-            ("human_readable", False, "", "Format file sizes using binary units (KiB, MiB)."),
+            (
+                "human_readable",
+                False,
+                "",
+                "Format file sizes using binary units (KiB, MiB).",
+            ),
             ("si", False, "", "Format file sizes using SI metric units (kB, MB)."),
             ("du", False, "", "Accumulate recursive directory disk usage."),
-            ("mtime", False, "", "Display file last modification timestamp (st_mtime)."),
+            (
+                "mtime",
+                False,
+                "",
+                "Display file last modification timestamp (st_mtime).",
+            ),
             ("ctime", False, "", "Display file status change timestamp (st_ctime)."),
             (
                 "time_format",
@@ -242,7 +311,12 @@ REFERENCE_SECTIONS: tuple[
                 '"%Y-%m-%d %H:%M:%S"',
                 "Custom strftime format string for timestamps.",
             ),
-            ("classify", False, "", "Append file type indicator characters (/, *, @, =, |, >)."),
+            (
+                "classify",
+                False,
+                "",
+                "Append file type indicator characters (/, *, @, =, |, >).",
+            ),
             (
                 "hide_control_chars",
                 False,

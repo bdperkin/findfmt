@@ -31,7 +31,6 @@ def test_cli_output_redirection_text(tmp_path: Path) -> None:
     file_1 = tmp_path / "file1.txt"
     file_1.write_text("hello", encoding="utf-8")
     out_file = tmp_path / "out.txt"
-
     result = runner.invoke(app, [str(tmp_path), "-o", str(out_file)])
     assert result.exit_code == 0
     assert result.stdout == ""
@@ -45,7 +44,6 @@ def test_cli_output_redirection_json(tmp_path: Path) -> None:
     runner = CliRunner()
     (tmp_path / "script.py").write_text("print('hi')", encoding="utf-8")
     out_file = tmp_path / "results.json"
-
     result = runner.invoke(
         app,
         [str(tmp_path), "--format", "json", "--output", str(out_file)],
@@ -63,7 +61,6 @@ def test_cli_output_redirection_with_summary(tmp_path: Path) -> None:
     runner = CliRunner()
     (tmp_path / "test.py").write_text("import os", encoding="utf-8")
     out_file = tmp_path / "out_summary.txt"
-
     result = runner.invoke(app, [str(tmp_path), "-o", str(out_file), "-s"])
     assert result.exit_code == 0
     assert out_file.is_file()
@@ -76,7 +73,6 @@ def test_cli_output_redirection_error(tmp_path: Path) -> None:
     runner = CliRunner()
     # Path inside a non-existent directory
     invalid_out = tmp_path / "nonexistent_dir" / "out.txt"
-
     result = runner.invoke(app, [str(tmp_path), "-o", str(invalid_out)])
     assert result.exit_code == 2
     assert "Error opening output file" in result.stderr
@@ -130,7 +126,6 @@ def test_print0_preserves_control_characters(tmp_path: Path, filename: str) -> N
     """Verify -0 / --print0 preserves control characters and escape sequences verbatim."""
     file_path = tmp_path / filename
     file_path.write_text("data", encoding="utf-8")
-
     proc = subprocess.run(
         [sys.executable, "-m", "findfmt", "-0", str(tmp_path)],
         capture_output=True,
@@ -147,7 +142,6 @@ def test_piped_text_output_is_not_sanitised(tmp_path: Path) -> None:
     """Verify piped (non-TTY) text output is emitted verbatim without sanitisation."""
     bad_filename = "bad\x07file.txt"
     (tmp_path / bad_filename).write_text("data", encoding="utf-8")
-
     runner = CliRunner()
     result = runner.invoke(app, [str(tmp_path)])
     assert result.exit_code == 0
@@ -166,9 +160,7 @@ def test_tty_text_output_masks_control_characters(
     """Verify interactive TTY text output masks control characters and strips ANSI sequences."""
     (tmp_path / "bad\x07file.txt").write_text("data", encoding="utf-8")
     (tmp_path / "esc\x1b[31mred.txt").write_text("data", encoding="utf-8")
-
     monkeypatch.setattr("findfmt.cli.runner._is_stream_tty", lambda _stream: True)
-
     runner = CliRunner()
     result = runner.invoke(app, [str(tmp_path)])
     assert result.exit_code == 0
@@ -188,14 +180,12 @@ def test_quote_flag_forces_masking_when_piped_and_literal_on_tty(
 ) -> None:
     """Verify -q forces masking when piped, and -N forces literal output on a TTY."""
     (tmp_path / "bad\x07file.txt").write_text("data", encoding="utf-8")
-
     runner = CliRunner()
     # Piped with explicit -q: should mask control characters
     res_piped_q = runner.invoke(app, ["-q", str(tmp_path)])
     assert res_piped_q.exit_code == 0
     assert "bad?file.txt" in res_piped_q.stdout
     assert "\x07" not in res_piped_q.stdout
-
     # TTY with explicit -N: should preserve control characters verbatim
     monkeypatch.setattr("findfmt.cli.runner._is_stream_tty", lambda _stream: True)
     res_tty_literal = runner.invoke(app, ["-N", str(tmp_path)])
@@ -208,11 +198,9 @@ def test_cli_csv_safe_tsv_and_csv(tmp_path: Path) -> None:
     """Verify CLI --csv-safe neutralizes formula triggers for both CSV and TSV."""
     (tmp_path / "=formula.txt").write_text("data", encoding="utf-8")
     runner = CliRunner()
-
     res_csv = runner.invoke(app, ["-f", "csv", "--csv-safe", str(tmp_path)])
     assert res_csv.exit_code == 0
     assert "'=formula.txt" in res_csv.stdout
-
     res_tsv = runner.invoke(app, ["-f", "tsv", "--csv-safe", str(tmp_path)])
     assert res_tsv.exit_code == 0
     assert "'=formula.txt" in res_tsv.stdout

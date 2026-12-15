@@ -121,7 +121,6 @@ def test_cli_show_config_no_file():
 def test_cli_show_config_with_file(tmp_path: Path):
     cfg = tmp_path / "config.toml"
     cfg.write_text("format = 'json'\nhidden = true\n")
-
     runner = CliRunner()
     res = runner.invoke(app, ["--config", str(cfg), "--show-config"])
     assert res.exit_code == 0
@@ -133,15 +132,15 @@ def test_cli_show_config_with_file(tmp_path: Path):
 def test_cli_config_precedence_and_override(tmp_path: Path):
     cfg = tmp_path / "config.toml"
     cfg.write_text("format = 'table'\ntable_style = 'grid'\n")
-
     test_file = tmp_path / "main.py"
     test_file.write_text("print('hello')\n")
-
     runner = CliRunner()
     res_default = runner.invoke(app, ["--config", str(cfg), str(tmp_path)])
     assert res_default.exit_code == 0
-
-    res_override = runner.invoke(app, ["--config", str(cfg), "-f", "json", str(tmp_path)])
+    res_override = runner.invoke(
+        app,
+        ["--config", str(cfg), "-f", "json", str(tmp_path)],
+    )
     assert res_override.exit_code == 0
     assert '"path":' in res_override.stdout
 
@@ -149,16 +148,13 @@ def test_cli_config_precedence_and_override(tmp_path: Path):
 def test_cli_no_config_suppression(tmp_path: Path):
     cfg = tmp_path / "config.toml"
     cfg.write_text("format = 'json'\n")
-
     test_file = tmp_path / "main.py"
     test_file.write_text("print('hello')\n")
-
     runner = CliRunner()
     with patch.dict(os.environ, {"FINDFMT_CONFIG": str(cfg)}):
         res_with = runner.invoke(app, [str(tmp_path)])
         assert res_with.exit_code == 0
         assert '"path":' in res_with.stdout
-
         res_suppressed = runner.invoke(app, ["--no-config", str(tmp_path)])
         assert res_suppressed.exit_code == 0
         assert '"path":' not in res_suppressed.stdout
@@ -167,7 +163,6 @@ def test_cli_no_config_suppression(tmp_path: Path):
 def test_cli_diagnostics_shows_active_config(tmp_path: Path):
     cfg = tmp_path / "diag_config.toml"
     cfg.write_text("format = 'json'\n")
-
     runner = CliRunner()
     res = runner.invoke(app, ["--config", str(cfg), "--diagnostics"])
     assert res.exit_code == 0
@@ -192,7 +187,6 @@ def test_cli_missing_explicit_config_error(tmp_path: Path):
 def test_cli_invalid_toml_error(tmp_path: Path):
     bad = tmp_path / "bad.toml"
     bad.write_text("invalid = = =")
-
     runner = CliRunner()
     res = runner.invoke(app, ["--config", str(bad)])
     assert res.exit_code == 2
@@ -202,7 +196,6 @@ def test_cli_invalid_toml_error(tmp_path: Path):
 def test_cli_unknown_key_error(tmp_path: Path):
     bad = tmp_path / "unknown.toml"
     bad.write_text("unknown_setting = 123\n")
-
     runner = CliRunner()
     res = runner.invoke(app, ["--config", str(bad)])
     assert res.exit_code == 2
@@ -211,17 +204,14 @@ def test_cli_unknown_key_error(tmp_path: Path):
 
 def test_show_config_callback_direct():
     show_config_callback(value=False)
-
     with pytest.raises(typer.Exit) as exc:
         show_config_callback(ctx=True)
 
     assert exc.value.exit_code == 0
-
     cmd = typer.main.get_command(app)
     ctx = typer.Context(cmd)
     ctx.meta["findfmt_config_path"] = Path("/test.toml")
     ctx.meta["findfmt_config_data"] = {"format": "table"}
-
     with pytest.raises(typer.Exit) as exc2:
         show_config_callback(ctx=ctx, value=True)
 
@@ -249,6 +239,5 @@ def test_get_diagnostics_with_context_meta_config():
     cmd = typer.main.get_command(app)
     ctx = typer.Context(cmd)
     ctx.meta["findfmt_config_path"] = p
-
     diag = get_diagnostics(ctx=ctx)
     assert f"Configuration: {p}" in diag

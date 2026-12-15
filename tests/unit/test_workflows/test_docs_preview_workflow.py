@@ -78,12 +78,27 @@ def _run_preview(
             return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr="")
 
         if "pulls?state=open&base=main&head=" in endpoint:
-            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(pulls), stderr="")
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps(pulls),
+                stderr="",
+            )
 
         if endpoint.endswith("/files"):
-            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(setup.file_pages), stderr="")
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps(setup.file_pages),
+                stderr="",
+            )
 
-        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(setup.comment_pages), stderr="")
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout=json.dumps(setup.comment_pages),
+            stderr="",
+        )
 
     monkeypatch.setattr(subprocess, "run", _fake_run)
     monkeypatch.setenv("GH_TOKEN", "test-token")
@@ -110,12 +125,18 @@ def _scenario_definitions(config_body: str) -> dict[str, FakeGhSetup]:
             ],
             file_pages=[
                 [
-                    {"filename": "docs/source/guides/quickstart.md", "status": "modified"},
+                    {
+                        "filename": "docs/source/guides/quickstart.md",
+                        "status": "modified",
+                    },
                     {"filename": "docs/source/guides/a#b.md", "status": "added"},
                     {"filename": "docs/source/guides/a|b`c.md", "status": "added"},
                     {"filename": "docs/source/assets/diagram.png", "status": "added"},
                     {"filename": "docs/source/old_removed.md", "status": "removed"},
-                    {"filename": "docs/source/locale/es/LC_MESSAGES/index.po", "status": "modified"},
+                    {
+                        "filename": "docs/source/locale/es/LC_MESSAGES/index.po",
+                        "status": "modified",
+                    },
                 ],
                 [
                     {"filename": "docs/performance.md", "status": "modified"},
@@ -126,7 +147,15 @@ def _scenario_definitions(config_body: str) -> dict[str, FakeGhSetup]:
         ),
         "config_noop": FakeGhSetup(
             file_pages=[[{"filename": ".readthedocs.yaml", "status": "added"}]],
-            comment_pages=[[{"id": 99, "user": {"login": "github-actions[bot]"}, "body": config_body}]],
+            comment_pages=[
+                [
+                    {
+                        "id": 99,
+                        "user": {"login": "github-actions[bot]"},
+                        "body": config_body,
+                    },
+                ],
+            ],
         ),
         "renamed_out_of_docs": FakeGhSetup(
             file_pages=[
@@ -144,7 +173,11 @@ def _scenario_definitions(config_body: str) -> dict[str, FakeGhSetup]:
             file_pages=[[{"filename": "docs/source/index.md", "status": "modified"}]],
             comment_pages=[
                 [
-                    {"id": 11, "user": {"login": "evil-user"}, "body": "<!-- findfmt-docs-preview --> spoof"},
+                    {
+                        "id": 11,
+                        "user": {"login": "evil-user"},
+                        "body": "<!-- findfmt-docs-preview --> spoof",
+                    },
                     {
                         "id": 22,
                         "user": {"login": "github-actions[bot]"},
@@ -202,13 +235,14 @@ def test_docs_preview_workflow_security_and_structure() -> None:
 
     wf = load_repo_yaml(".github/workflows/docs-preview.yml")
     triggers = wf.get("on", wf.get(True))
-    assert triggers == {"workflow_run": {"workflows": ["PR Title Lint"], "types": ["completed"]}}
+    assert triggers == {
+        "workflow_run": {"workflows": ["PR Title Lint"], "types": ["completed"]},
+    }
     assert wf.get("permissions") == {}
     concurrency = wf.get("concurrency", {})
     assert "head_branch" in str(concurrency.get("group", ""))
     assert "head_sha" not in str(concurrency.get("group", ""))
     assert concurrency.get("cancel-in-progress") is False
-
     job = wf["jobs"]["comment-preview-links"]
     assert job.get("if") == "github.event.workflow_run.event == 'pull_request'"
     assert job.get("timeout-minutes") == 5
@@ -222,7 +256,10 @@ def test_docs_preview_posts_sticky_lifecycle_and_handles_errors(
 ) -> None:
     """Verify POST/PATCH/DELETE sticky comments, sanitization, skips, and error exits (#633, #771, #828)."""
     config_init = _run_preview(
-        FakeGhSetup(file_pages=[[{"filename": ".readthedocs.yaml", "status": "added"}]], comment_pages=[[]]),
+        FakeGhSetup(
+            file_pages=[[{"filename": ".readthedocs.yaml", "status": "added"}]],
+            comment_pages=[[]],
+        ),
         monkeypatch,
         capsys,
     )
@@ -253,7 +290,6 @@ def test_docs_preview_posts_sticky_lifecycle_and_handles_errors(
     assert "diagram.png" not in body
     assert "old_removed" not in body
     assert "locale/es" not in body
-
     for site_root_case in ("config_post", "renamed_out_of_docs"):
         rc_cfg, _, _, mut_cfg = runs[site_root_case]
         assert rc_cfg == 0
@@ -271,17 +307,18 @@ def test_docs_preview_posts_sticky_lifecycle_and_handles_errors(
     assert mut_patch[0]["method"] == "PATCH"
     assert mut_patch[0]["endpoint"] == "repos/bdperkin/findfmt/issues/comments/22"
     assert "https://custom-slug--633.org.readthedocs.build/en/633/index.html" in mut_patch[0]["body"]["body"]
-
     rc_del, _, _, mut_del = runs["delete"]
     assert rc_del == 0
     assert mut_del == [
-        {"method": "DELETE", "endpoint": "repos/bdperkin/findfmt/issues/comments/22", "body": None},
+        {
+            "method": "DELETE",
+            "endpoint": "repos/bdperkin/findfmt/issues/comments/22",
+            "body": None,
+        },
     ]
-
     rc_bad, _, err_bad, _ = runs["bad_slug"]
     assert rc_bad == 1
     assert "Invalid READTHEDOCS_SLUG" in err_bad
-
     rc_err, _, stderr_err, mut_err = runs["api_err"]
     assert rc_err == 4
     assert "gh: HTTP 502 Bad Gateway" in stderr_err

@@ -35,7 +35,6 @@ def test_translate_po_file_dry_run_and_full_execution(tmp_path: Path) -> None:
     po_path = tmp_path / "es" / "LC_MESSAGES" / "findfmt.po"
     po_path.parent.mkdir(parents=True)
     po_path.write_text(SAMPLE_PO_CONTENT, encoding="utf-8")
-
     dry_cfg = TranslationConfig(backend="mock", batch_size=2, dry_run=True)
     dry_res = translate_po_file(po_path, "es", dry_cfg)
     assert dry_res.total_entries == 4
@@ -44,7 +43,6 @@ def test_translate_po_file_dry_run_and_full_execution(tmp_path: Path) -> None:
     assert dry_res.batches_processed == 2
     assert dry_res.dry_run is True
     assert po_path.read_text(encoding="utf-8") == SAMPLE_PO_CONTENT
-
     run_cfg = TranslationConfig(backend="mock", batch_size=2)
     res = translate_po_file(
         po_path,
@@ -56,7 +54,6 @@ def test_translate_po_file_dry_run_and_full_execution(tmp_path: Path) -> None:
     assert res.translated_entries == 3
     assert res.batches_processed == 2
     assert res.dry_run is False
-
     final_text = po_path.read_text(encoding="utf-8")
     assert '"X-Generator: findfmt-i18n (mock/mock-deterministic-v1)\\n"' in final_text
     assert '"Content-Type: text/plain; charset=utf-8\\n"' in final_text
@@ -65,13 +62,11 @@ def test_translate_po_file_dry_run_and_full_execution(tmp_path: Path) -> None:
     assert "msgstr \"[es] Path '{path}' with --format\"" in final_text
     assert 'msgstr[0] "[es:0] {count} file"' in final_text
     assert 'msgstr[1] "[es:1] {count} file"' in final_text
-
     # Re-running when all entries are translated is a no-op
     noop_res = translate_po_file(po_path, "es", run_cfg)
     assert noop_res.untranslated_entries == 0
     assert noop_res.translated_entries == 0
     assert noop_res.batches_processed == 0
-
     # Batch length mismatch & plural form count mismatch raise ValueError
     po_path.write_text(SAMPLE_PO_CONTENT, encoding="utf-8")
     with pytest.raises(ValueError, match="Expected 2 batch translations, got 1"):
@@ -91,7 +86,9 @@ def test_translate_po_file_dry_run_and_full_execution(tmp_path: Path) -> None:
         )
     # Translate headerless catalog cleanly
     translate_po_file(plural_only_po, "es", run_cfg)
-    assert 'msgstr[0] "[es:0] {count} file"' in plural_only_po.read_text(encoding="utf-8")
+    assert 'msgstr[0] "[es:0] {count} file"' in plural_only_po.read_text(
+        encoding="utf-8",
+    )
 
 
 def test_partial_resume_after_network_failure(tmp_path: Path) -> None:
@@ -99,7 +96,6 @@ def test_partial_resume_after_network_failure(tmp_path: Path) -> None:
     po_path = tmp_path / "fr" / "LC_MESSAGES" / "findfmt.po"
     po_path.parent.mkdir(parents=True)
     po_path.write_text(SAMPLE_PO_CONTENT, encoding="utf-8")
-
     call_count = 0
 
     def _fail_on_second_batch(sys_p: str, usr_p: str, cfg: TranslationConfig) -> str:
@@ -118,14 +114,15 @@ def test_partial_resume_after_network_failure(tmp_path: Path) -> None:
             "fr",
             cfg,
             transport=_fail_on_second_batch,
-            sanitize_fn=lambda p: _sanitize_po_locations(p, root=Path("/home/dev/findfmt")),
+            sanitize_fn=lambda p: _sanitize_po_locations(
+                p,
+                root=Path("/home/dev/findfmt"),
+            ),
         )
-
     # Batch 1 (2 singular entries) was checkpointed to disk; batch 2 (1 plural entry) remains
     partial_text = po_path.read_text(encoding="utf-8")
     assert "msgstr \"[fr] Path '{path}' with --format\"" in partial_text
     assert "/home/dev/findfmt" not in partial_text
-
     resumed = translate_po_file(po_path, "fr", cfg)
     assert resumed.untranslated_entries == 1
     assert resumed.translated_entries == 1
@@ -138,14 +135,12 @@ def test_translate_catalogs_and_cli_dispatch(tmp_path: Path) -> None:
     es_po = locale_dir / "es" / "LC_MESSAGES" / "findfmt.po"
     es_po.parent.mkdir(parents=True)
     es_po.write_text(SAMPLE_PO_CONTENT, encoding="utf-8")
-
     # Missing locale / --all error
     assert translate_catalogs(locale_dir=locale_dir) == 1
     # Non-existent locale catalog error
     assert translate_catalogs("de", locale_dir=locale_dir) == 1
     # Empty directory with --all error
     assert translate_catalogs(all_locales=True, locale_dir=tmp_path / "empty") == 1
-
     # CLI dry-run via --locale
     assert (
         main(
@@ -162,7 +157,6 @@ def test_translate_catalogs_and_cli_dispatch(tmp_path: Path) -> None:
         )
         == 0
     )
-
     # CLI full translation via --all
     assert (
         main(
@@ -179,8 +173,9 @@ def test_translate_catalogs_and_cli_dispatch(tmp_path: Path) -> None:
         )
         == 0
     )
-    assert "msgstr \"[es] Path '{path}' with --format\"" in es_po.read_text(encoding="utf-8")
-
+    assert "msgstr \"[es] Path '{path}' with --format\"" in es_po.read_text(
+        encoding="utf-8",
+    )
     # Error return code when transport raises ValueError
     es_po.write_text(SAMPLE_PO_CONTENT, encoding="utf-8")
     bad_code = translate_catalogs(

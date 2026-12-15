@@ -66,13 +66,11 @@ def build_hierarchy_tree(
     """Construct a hierarchical node tree from classified file records."""
     root_name = "/" if absolute else "."
     root_node = HierarchyNode(root_name, Path(root_name), is_dir=True)
-
     for file_info in sorted_files:
         target_path = file_info.path if absolute else file_info.relative_path
         is_abs = target_path.is_absolute()
         parts = target_path.parts
         dir_parts = tuple(parts[1:-1] if is_abs else parts[:-1])
-
         curr, accum_path = ensure_dir_path(root_node, dir_parts, is_abs=is_abs)
         filename = parts[-1] if parts else str(target_path)
         leaf_path = accum_path / filename if len(parts) > 1 else target_path

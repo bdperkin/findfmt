@@ -35,7 +35,6 @@ def test_dependency_matrix_workflow_triggers_and_permissions() -> None:
     assert isinstance(schedule, list)
     assert len(schedule) >= 1
     assert "cron" in schedule[0]
-
     dispatch = triggers.get("workflow_dispatch", {})
     assert isinstance(dispatch, dict)
     inputs = dispatch.get("inputs", {})
@@ -71,7 +70,6 @@ def test_dependency_matrix_workflow_pruned_cells_and_steps() -> None:
     assert job.get("runs-on") == "ubuntu-latest"
     strategy = job.get("strategy", {})
     assert strategy.get("fail-fast") is False
-
     includes = strategy.get("matrix", {}).get("include", [])
     assert len(includes) == 6
     actual_cells = [
@@ -85,16 +83,13 @@ def test_dependency_matrix_workflow_pruned_cells_and_steps() -> None:
     ]
     expected_cells = [(c.cell_id, c.resolution, c.prerelease, c.fork_strategy) for c in FULL_MATRIX]
     assert actual_cells == expected_cells
-
     steps = job.get("steps", [])
     hermetic_step = next(s for s in steps if "Hermeticity" in s.get("name", ""))
     assert hermetic_step.get("run") == "./tools/workflows/ci_matrix_helpers.sh setup-hermetic-gitignore"
-
     summary_step = next(s for s in steps if "Record Matrix Cell Result Summary" in s.get("name", ""))
     assert summary_step.get("if") == "always()"
     assert summary_step.get("env", {}).get("JOB_STATUS") == "${{ job.status }}"
     assert summary_step.get("run") == "./tools/workflows/ci_matrix_helpers.sh record-summary"
-
     diag_step = next(s for s in steps if "Capture Dependency Tree on Failure" in s.get("name", ""))
     assert diag_step.get("if") == "failure()"
     assert diag_step.get("run") == "./tools/workflows/ci_matrix_helpers.sh capture-tree matrix_env"

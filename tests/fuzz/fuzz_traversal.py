@@ -9,7 +9,8 @@ import tempfile
 from pathlib import Path
 
 try:
-    import atheris  # ty: ignore[import-not-found] - atheris is only installed in fuzzing environments
+    # ty: ignore[import-not-found] - atheris is only installed in fuzzing environments
+    import atheris
 except ImportError:
     atheris = None
 
@@ -76,7 +77,6 @@ def _setup_synthetic_tree(
 
     sub_dir = root / "v2_subdir"
     sub_dir.mkdir(exist_ok=True)
-
     for idx, payload in enumerate(file_payloads):
         parent = sub_dir if idx % 2 == 0 else root
         ext = ".py" if idx % 2 == 0 else ".dat"
@@ -107,7 +107,6 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
         return
 
     _ = _rust_ext  # Preserve top-level reference so PyInstaller bundles findfmt._rust_ext
-
     if atheris is not None:
         fdp = atheris.FuzzedDataProvider(data)
         flags = fdp.ConsumeIntInRange(0, 127)
@@ -125,15 +124,12 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
 
     clean_tag = filter_tag.strip().lower()[:20]
     candidate_tags = frozenset([clean_tag]) if clean_tag else frozenset()
-
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)
         with contextlib.suppress(OSError, ValueError):
             _setup_synthetic_tree(root, gitignore_text, file_payloads)
-
             _ = load_gitignore_spec(root)
             _ = load_git_exclude_spec(root)
-
             extra_ignores = ("gitignore", "docker") if (flags & 16) != 0 else ("gitignore",)
             config = TraversalConfig(
                 root_paths=(root,),
@@ -149,7 +145,6 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
                 include_patterns=("*.py|*.dat",) if (flags & 64) != 0 else (),
                 sort_by=_SORT_KEYS[sort_idx],
             )
-
             sample_info = FileInfo(
                 path=root / "sample.py",
                 relative_path=Path("sample.py"),
@@ -161,11 +156,9 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
                 size_bytes=100,
             )
             _ = matches_filter(sample_info, config)
-
             py_items = list(_fallback.find_files(config))
             rs_items = list(core.find_files(config))
             assert rs_items == py_items
-
             if _rust_ext is not None:
                 for walker_attr in ("find_files_rs", "find_files"):
                     direct_walker = getattr(_rust_ext, walker_attr, None)
@@ -180,7 +173,11 @@ def TestOneInput(data: bytes) -> None:  # noqa: N802 - Atheris TestOneInput cont
                         follow_symlinks=config.follow_symlinks,
                     )
                     expected_batch = [
-                        _fallback.classify_file(p, root_path=root, follow_symlinks=config.follow_symlinks)
+                        _fallback.classify_file(
+                            p,
+                            root_path=root,
+                            follow_symlinks=config.follow_symlinks,
+                        )
                         for p in file_candidates
                     ]
                     assert direct_batch == expected_batch

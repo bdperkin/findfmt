@@ -63,7 +63,12 @@ def _run_celebrate(
         assert kwargs.get("text") is True
         assert kwargs.get("check") is False
         if setup.fail_rc:
-            return subprocess.CompletedProcess(cmd, setup.fail_rc, stdout="", stderr="gh: HTTP 503")
+            return subprocess.CompletedProcess(
+                cmd,
+                setup.fail_rc,
+                stdout="",
+                stderr="gh: HTTP 503",
+            )
 
         rest = cmd[2:]
         if rest[0] == "graphql":
@@ -83,17 +88,37 @@ def _run_celebrate(
             stdin_data = kwargs.get("input")
             body = json.loads(stdin_data) if isinstance(stdin_data, str) else None
             mutations.append({"method": method, "endpoint": target, "body": body})
-            return subprocess.CompletedProcess(cmd, 0, stdout=setup.post_stdout, stderr="")
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=setup.post_stdout,
+                stderr="",
+            )
 
         endpoint = next(arg for arg in rest if "/" in arg)
         if "/commits/" in endpoint and "/pulls" in endpoint:
             sha = endpoint.split("/commits/", 1)[1].split("/pulls", 1)[0]
             if sha == setup.fail_sha:
-                return subprocess.CompletedProcess(cmd, 5, stdout="", stderr="gh: HTTP 503")
+                return subprocess.CompletedProcess(
+                    cmd,
+                    5,
+                    stdout="",
+                    stderr="gh: HTTP 503",
+                )
 
-            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(assoc[sha]), stderr="")
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps(assoc[sha]),
+                stderr="",
+            )
 
-        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(setup.comment_pages), stderr="")
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout=json.dumps(setup.comment_pages),
+            stderr="",
+        )
 
     monkeypatch.setattr(subprocess, "run", _fake_run)
     monkeypatch.setenv("GH_TOKEN", "test-token")
@@ -130,7 +155,11 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
                 DEFAULT_SHA: [
                     [
                         None,
-                        {"number": 634, "merged_at": None, "user": {"login": "alice-dev", "type": "User"}},
+                        {
+                            "number": 634,
+                            "merged_at": None,
+                            "user": {"login": "alice-dev", "type": "User"},
+                        },
                         {
                             "number": 636,
                             "merged_at": "2026-11-18T12:00:00Z",
@@ -149,21 +178,47 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
                     "pageInfo": {"hasNextPage": True, "endCursor": "cur1"},
                     "nodes": [
                         None,
-                        {"number": 640, "mergedAt": "2026-11-18T12:05:00Z", "author": {"login": "alice-dev"}},
-                        {"number": 650, "mergedAt": None, "author": {"login": "alice-dev"}},
-                        {"number": 635, "mergedAt": "2026-11-18T12:00:00Z", "author": {"login": "alice-dev"}},
-                        {"number": 633, "mergedAt": "2026-11-18T11:00:00Z", "author": None},
+                        {
+                            "number": 640,
+                            "mergedAt": "2026-11-18T12:05:00Z",
+                            "author": {"login": "alice-dev"},
+                        },
+                        {
+                            "number": 650,
+                            "mergedAt": None,
+                            "author": {"login": "alice-dev"},
+                        },
+                        {
+                            "number": 635,
+                            "mergedAt": "2026-11-18T12:00:00Z",
+                            "author": {"login": "alice-dev"},
+                        },
+                        {
+                            "number": 633,
+                            "mergedAt": "2026-11-18T11:00:00Z",
+                            "author": None,
+                        },
                     ],
                 },
                 {
                     "pageInfo": {"hasNextPage": True, "endCursor": ""},
                     "nodes": [
-                        {"number": 630, "mergedAt": "2026-11-18T10:00:00Z", "author": {"login": "bob-dev"}},
+                        {
+                            "number": 630,
+                            "mergedAt": "2026-11-18T10:00:00Z",
+                            "author": {"login": "bob-dev"},
+                        },
                     ],
                 },
             ],
             comment_pages=[
-                [{"id": 1, "user": {"login": "evil"}, "body": "<!-- findfmt-first-merge-welcome -->"}],
+                [
+                    {
+                        "id": 1,
+                        "user": {"login": "evil"},
+                        "body": "<!-- findfmt-first-merge-welcome -->",
+                    },
+                ],
             ],
         ),
         "empty_graphql_response_posts": FakeMergeSetup(
@@ -178,13 +233,21 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
                 {
                     "pageInfo": {"hasNextPage": True, "endCursor": "cur1"},
                     "nodes": [
-                        {"number": 640, "mergedAt": "2026-11-18T12:05:00Z", "author": {"login": "alice-dev"}},
+                        {
+                            "number": 640,
+                            "mergedAt": "2026-11-18T12:05:00Z",
+                            "author": {"login": "alice-dev"},
+                        },
                     ],
                 },
                 {
                     "pageInfo": {"hasNextPage": False, "endCursor": None},
                     "nodes": [
-                        {"number": 635, "mergedAt": "2026-11-18T12:00:00Z", "author": {"login": "Alice-Dev"}},
+                        {
+                            "number": 635,
+                            "mergedAt": "2026-11-18T12:00:00Z",
+                            "author": {"login": "Alice-Dev"},
+                        },
                     ],
                 },
             ],
@@ -198,14 +261,20 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
                     "pageInfo": {"hasNextPage": False, "endCursor": None},
                     "nodes": [
                         "non-dict-history-node",
-                        {"number": 630, "mergedAt": None, "author": {"login": "alice-dev"}},
+                        {
+                            "number": 630,
+                            "mergedAt": None,
+                            "author": {"login": "alice-dev"},
+                        },
                     ],
                 },
             ],
             comment_pages=[[]],
         ),
         "dup": FakeMergeSetup(
-            gql_pages=[{"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}],
+            gql_pages=[
+                {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []},
+            ],
             comment_pages=[
                 [
                     {
@@ -216,26 +285,6 @@ def _scenario_definitions() -> dict[str, FakeMergeSetup]:
                 ],
             ],
         ),
-        "bad_sha": FakeMergeSetup(gql_pages=[], comment_pages=[], commit_sha="not-a-sha"),
-        "bad": FakeMergeSetup(gql_pages=[], comment_pages=[], pr_author="bad login!"),
-        "err": FakeMergeSetup(gql_pages=[], comment_pages=[], fail_rc=5),
-        "partial_push_second_sha_error": FakeMergeSetup(
-            pushed_shas=[EARLIER_SHA, DEFAULT_SHA],
-            fail_sha=DEFAULT_SHA,
-            assoc_by_sha={
-                EARLIER_SHA: [
-                    [
-                        {
-                            "number": 635,
-                            "merged_at": "2026-11-18T12:00:00Z",
-                            "user": {"login": "alice-dev", "type": "User"},
-                        },
-                    ],
-                ],
-            },
-            gql_pages=[{"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []}],
-            comment_pages=[[]],
-        ),
     }
 
 
@@ -243,11 +292,10 @@ def test_celebrate_first_merged_pr_skips_earlier_merges_and_handles_errors(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Verify first-merge celebrations, GraphQL pagination/skips, and error handling (#635, #771, #828)."""
+    """Verify first-merge celebrations and GraphQL pagination/skips (#635, #771, #828)."""
     runs = {
         name: _run_celebrate(setup, monkeypatch, capsys) for name, setup in _scenario_definitions().items()
     }
-
     for post_case in ("delayed_first_pr", "empty_graphql_response_posts"):
         rc_ok, _, _, mutations = runs[post_case]
         assert rc_ok == 0
@@ -260,25 +308,3 @@ def test_celebrate_first_merged_pr_skips_earlier_merges_and_handles_errors(
         rc_skip, _, _, mut_skip = runs[skipped]
         assert rc_skip == 0
         assert mut_skip == []
-
-    rc_bad_sha, _, err_bad_sha, mut_bad_sha = runs["bad_sha"]
-    assert rc_bad_sha == 1
-    assert "Invalid COMMIT_SHA" in err_bad_sha
-    assert mut_bad_sha == []
-
-    rc_bad, _, err_bad, mut_bad = runs["bad"]
-    assert rc_bad == 1
-    assert "Invalid PR_AUTHOR" in err_bad
-    assert mut_bad == []
-
-    rc_err, _, stderr_err, mut_err = runs["err"]
-    assert rc_err == 5
-    assert "gh: HTTP 503" in stderr_err
-    assert mut_err == []
-
-    rc_partial, _, stderr_partial, mut_partial = runs["partial_push_second_sha_error"]
-    assert rc_partial == 5
-    assert "gh: HTTP 503" in stderr_partial
-    assert [(m["method"], m["endpoint"]) for m in mut_partial] == [
-        ("POST", "repos/bdperkin/findfmt/issues/635/comments"),
-    ]

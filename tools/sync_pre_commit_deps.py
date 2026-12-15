@@ -97,7 +97,9 @@ def _find_hook_dep_mismatches(
             current_ver = current_ver.strip()
             locked_ver = locked_versions.get(pkg_name)
             if locked_ver is not None and current_ver != locked_ver:
-                mismatches.append((pkg_name, f"{repo_url}#{hook_id}", current_ver, locked_ver))
+                mismatches.append(
+                    (pkg_name, f"{repo_url}#{hook_id}", current_ver, locked_ver),
+                )
 
     return mismatches
 
@@ -124,7 +126,13 @@ def _find_mismatches(
             if current_rev != expected_rev:
                 mismatches.append((pkg_name, repo_url, current_rev, expected_rev))
 
-        mismatches.extend(_find_hook_dep_mismatches(repo_url, repo_entry.get("hooks"), locked_versions))
+        mismatches.extend(
+            _find_hook_dep_mismatches(
+                repo_url,
+                repo_entry.get("hooks"),
+                locked_versions,
+            ),
+        )
 
     return mismatches
 
@@ -138,15 +146,21 @@ def _report_sync_result(
     """Emit sync summary or mismatch diagnostics and return exit status."""
     if write:
         for pkg_name, current_ver, expected_ver in uvx_mismatches:
-            sys.stdout.write(f"Synchronized uvx {pkg_name}: {current_ver} -> {expected_ver}\n")
+            sys.stdout.write(
+                f"Synchronized uvx {pkg_name}: {current_ver} -> {expected_ver}\n",
+            )
 
         if not mismatches and not uvx_mismatches:
-            sys.stdout.write("All pre-commit hook versions match uv.lock and quality_steps.py.\n")
+            sys.stdout.write(
+                "All pre-commit hook versions match uv.lock and quality_steps.py.\n",
+            )
 
         return 0
 
     if not mismatches and not uvx_mismatches:
-        sys.stdout.write("All pre-commit hook versions match uv.lock and quality_steps.py.\n")
+        sys.stdout.write(
+            "All pre-commit hook versions match uv.lock and quality_steps.py.\n",
+        )
         return 0
 
     for pkg_name, repo_url, current_rev, expected_rev in mismatches:
@@ -161,7 +175,9 @@ def _report_sync_result(
             f"quality_steps.py has {current_ver}, .pre-commit-config.yaml expects {expected_ver}\n",
         )
 
-    sys.stderr.write("Run 'uv run python tools/sync_pre_commit_deps.py --write' to fix.\n")
+    sys.stderr.write(
+        "Run 'uv run python tools/sync_pre_commit_deps.py --write' to fix.\n",
+    )
     return 1
 
 
@@ -185,7 +201,6 @@ def sync_deps(project_root: Path, *, write: bool = False) -> int:
     lock_file = project_root / "uv.lock"
     pre_commit_file = project_root / ".pre-commit-config.yaml"
     quality_steps_file = project_root / "tools" / "quality_steps.py"
-
     if not lock_file.is_file() or not pre_commit_file.is_file():
         sys.stderr.write("Missing uv.lock or .pre-commit-config.yaml\n")
         return 1
@@ -199,14 +214,20 @@ def sync_deps(project_root: Path, *, write: bool = False) -> int:
     if write and mismatches:
         _apply_rev_updates(pre_commit_file, mismatches)
         for pkg_name, _, current_rev, expected_rev in mismatches:
-            sys.stdout.write(f"Synchronized {pkg_name}: {current_rev} -> {expected_rev}\n")
+            sys.stdout.write(
+                f"Synchronized {pkg_name}: {current_rev} -> {expected_rev}\n",
+            )
 
         pre_commit_data = _load_pre_commit_mapping(pre_commit_file)
         if pre_commit_data is None:
             return 1
 
     expected_uvx, invalid_uvx_revs = _expected_uvx_versions(pre_commit_data)
-    uvx_mismatches = _sync_quality_steps_uvx(quality_steps_file, expected_uvx, write=write)
+    uvx_mismatches = _sync_quality_steps_uvx(
+        quality_steps_file,
+        expected_uvx,
+        write=write,
+    )
     for pkg_name, repo_url, raw_rev in invalid_uvx_revs:
         sys.stderr.write(
             f"Invalid PEP 440 version for uvx {pkg_name} ({repo_url}): {raw_rev!r}\n",

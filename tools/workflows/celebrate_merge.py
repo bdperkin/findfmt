@@ -53,7 +53,9 @@ def _parse_commit_shas(pushed_raw: str, commit_sha: str) -> list[str] | None:
     raw_pushed = json.loads(pushed_raw or "[]")
     pushed_list = raw_pushed if isinstance(raw_pushed, list) else []
     candidates = [*pushed_list, commit_sha]
-    shas = list(dict.fromkeys(str(sha).strip() for sha in candidates if str(sha).strip()))
+    shas = list(
+        dict.fromkeys(str(sha).strip() for sha in candidates if str(sha).strip()),
+    )
     if not shas or any(not SHA_RE.fullmatch(sha) for sha in shas):
         sys.stderr.write(f"::error::Invalid COMMIT_SHA range: {shas!r}\n")
         return None
@@ -106,7 +108,12 @@ def _has_earlier_merged_pr(
 
         prs = resp["data"]["repository"]["pullRequests"]
         for node in prs.get("nodes", []):
-            if isinstance(node, dict) and _node_merged_earlier(node, pr_num, pr_author, pr_merged_at):
+            if isinstance(node, dict) and _node_merged_earlier(
+                node,
+                pr_num,
+                pr_author,
+                pr_merged_at,
+            ):
                 return True
 
         page_info = prs.get("pageInfo", {})
@@ -149,11 +156,18 @@ def _celebrate_pr(
     if find_bot_comment(repo_ref.full_name, pr_num, MARKER) is not None:
         return 0
 
-    post_issue_comment(repo_ref.full_name, pr_num, _render_celebration_body(repo_ref.full_name, pr_author))
+    post_issue_comment(
+        repo_ref.full_name,
+        pr_num,
+        _render_celebration_body(repo_ref.full_name, pr_author),
+    )
     return 0
 
 
-def _iter_merged_human_prs(repo: str, shas: Sequence[str]) -> Iterator[tuple[int, str, datetime]]:
+def _iter_merged_human_prs(
+    repo: str,
+    shas: Sequence[str],
+) -> Iterator[tuple[int, str, datetime]]:
     """Yield deduplicated `(pr_number, login, merged_at)` records as each commit SHA is queried."""
     seen_prs: set[int] = set()
     for sha in shas:
@@ -173,7 +187,10 @@ def main() -> int:
     repo = os.environ["REPO"]
     owner, name = repo.split("/", 1)
     repo_ref = RepoRef(full_name=repo, owner=owner, name=name)
-    shas = _parse_commit_shas(os.environ.get("PUSHED_SHAS", ""), os.environ.get("COMMIT_SHA", ""))
+    shas = _parse_commit_shas(
+        os.environ.get("PUSHED_SHAS", ""),
+        os.environ.get("COMMIT_SHA", ""),
+    )
     if shas is None:
         return 1
 

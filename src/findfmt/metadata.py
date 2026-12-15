@@ -202,7 +202,6 @@ def extract_metadata(
     owner_group = resolve_group_name(stat_result.st_gid) if hasattr(stat_result, "st_gid") else None
     inode = stat_result.st_ino if hasattr(stat_result, "st_ino") else None
     device = stat_result.st_dev if hasattr(stat_result, "st_dev") else None
-
     return permissions_str, owner_user, owner_group, inode, device
 
 

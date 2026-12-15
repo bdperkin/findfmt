@@ -25,26 +25,25 @@ def test_osv_scanner_toml_schema_expiry_and_cargo_audit_parity() -> None:
     lock_path = ROOT / "findfmt_rs" / "Cargo.lock"
     assert osv_path.is_file(), "Missing findfmt_rs/osv-scanner.toml adjacent to findfmt_rs/Cargo.lock"
     assert lock_path.is_file()
-
     data = tomllib.loads(osv_path.read_text(encoding="utf-8"))
-    assert set(data) <= {"IgnoredVulns"}, f"Unexpected top-level keys in osv-scanner.toml: {set(data)}"
-
+    assert set(data) <= {
+        "IgnoredVulns",
+    }, f"Unexpected top-level keys in osv-scanner.toml: {set(data)}"
     ignored_entries = data.get("IgnoredVulns", [])
     assert isinstance(ignored_entries, list)
     assert ignored_entries, "Remove findfmt_rs/osv-scanner.toml if no advisories are actively ignored"
-
     today = datetime.now(tz=UTC).date()
     osv_ids: list[str] = []
     for entry in ignored_entries:
         assert isinstance(entry, dict)
         assert "ignoreUntil" not in entry, "Use canonical effectiveUntil instead of deprecated ignoreUntil"
         assert set(entry) == {"id", "effectiveUntil", "reason"}
-
         vuln_id = entry["id"]
         assert isinstance(vuln_id, str)
-        assert ADVISORY_ID_RE.fullmatch(vuln_id), f"Invalid advisory ID format: {vuln_id!r}"
+        assert ADVISORY_ID_RE.fullmatch(
+            vuln_id,
+        ), f"Invalid advisory ID format: {vuln_id!r}"
         osv_ids.append(vuln_id)
-
         effective_until = entry["effectiveUntil"]
         assert isinstance(effective_until, date)
         assert not isinstance(effective_until, datetime)
@@ -53,14 +52,16 @@ def test_osv_scanner_toml_schema_expiry_and_cargo_audit_parity() -> None:
             f"effectiveUntil for {vuln_id} exceeds {MAX_REVIEW_HORIZON_DAYS}-day review horizon: "
             f"{effective_until}"
         )
-
         reason = entry["reason"]
         assert isinstance(reason, str)
         assert len(reason.strip()) >= MIN_REASON_LENGTH
 
-    assert len(osv_ids) == len(set(osv_ids)), f"Duplicate advisory IDs in osv-scanner.toml: {osv_ids}"
-
-    audit_script = (ROOT / "tools" / "workflows" / "ci_security_audit.sh").read_text(encoding="utf-8")
+    assert len(osv_ids) == len(
+        set(osv_ids),
+    ), f"Duplicate advisory IDs in osv-scanner.toml: {osv_ids}"
+    audit_script = (ROOT / "tools" / "workflows" / "ci_security_audit.sh").read_text(
+        encoding="utf-8",
+    )
     uncommented_audit = "\n".join(
         line for line in audit_script.splitlines() if not line.lstrip().startswith("#")
     )
@@ -69,8 +70,9 @@ def test_osv_scanner_toml_schema_expiry_and_cargo_audit_parity() -> None:
         "findfmt_rs/osv-scanner.toml [[IgnoredVulns]] IDs must match cargo audit --ignore flags in "
         "tools/workflows/ci_security_audit.sh"
     )
-
-    deny_data = tomllib.loads((ROOT / "findfmt_rs" / "deny.toml").read_text(encoding="utf-8"))
+    deny_data = tomllib.loads(
+        (ROOT / "findfmt_rs" / "deny.toml").read_text(encoding="utf-8"),
+    )
     advisories = deny_data.get("advisories", {})
     assert advisories.get("unmaintained") == "all", (
         "findfmt_rs/deny.toml [advisories] must set unmaintained = 'all' (#926)"
@@ -78,9 +80,9 @@ def test_osv_scanner_toml_schema_expiry_and_cargo_audit_parity() -> None:
     deny_ignores = {
         entry["id"] if isinstance(entry, dict) else str(entry) for entry in advisories.get("ignore", [])
     }
-    assert deny_ignores == set(osv_ids), (
-        "findfmt_rs/deny.toml [advisories].ignore IDs must match findfmt_rs/osv-scanner.toml"
-    )
+    assert deny_ignores == set(
+        osv_ids,
+    ), "findfmt_rs/deny.toml [advisories].ignore IDs must match findfmt_rs/osv-scanner.toml"
 
 
 def test_scorecard_workflow_monitors_osv_scanner_toml() -> None:

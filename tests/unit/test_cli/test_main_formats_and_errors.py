@@ -100,7 +100,15 @@ def test_cli_metadata_flags(sample_repo: Path) -> None:
 
     res_all_meta = runner.invoke(
         app,
-        ["--inodes", "--device", "-p", "-u", "-g", "--list-tags", str(sample_repo / "src")],
+        [
+            "--inodes",
+            "--device",
+            "-p",
+            "-u",
+            "-g",
+            "--list-tags",
+            str(sample_repo / "src"),
+        ],
     )
     assert res_all_meta.exit_code == 0
     assert "[" in res_all_meta.stdout
@@ -108,11 +116,19 @@ def test_cli_metadata_flags(sample_repo: Path) -> None:
 
 def test_cli_metadata_with_formatters(sample_repo: Path) -> None:
     runner = CliRunner(env={"COLUMNS": "200"})
-
     # Table format with metadata flags
     res_table = runner.invoke(
         app,
-        ["-f", "table", "--inodes", "--device", "-p", "-u", "-g", str(sample_repo / "src")],
+        [
+            "-f",
+            "table",
+            "--inodes",
+            "--device",
+            "-p",
+            "-u",
+            "-g",
+            str(sample_repo / "src"),
+        ],
     )
     assert res_table.exit_code == 0
     assert "Inode" in res_table.stdout
@@ -120,7 +136,6 @@ def test_cli_metadata_with_formatters(sample_repo: Path) -> None:
     assert "Permissions" in res_table.stdout
     assert "User" in res_table.stdout
     assert "Group" in res_table.stdout
-
     # Tree format with metadata flags
     res_tree = runner.invoke(
         app,
@@ -128,7 +143,6 @@ def test_cli_metadata_with_formatters(sample_repo: Path) -> None:
     )
     assert res_tree.exit_code == 0
     assert "[" in res_tree.stdout
-
     # JSON format with metadata
     res_json = runner.invoke(app, ["-f", "json", str(sample_repo / "src")])
     assert res_json.exit_code == 0
@@ -155,13 +169,18 @@ def test_cli_help_all_contains_metadata_flags() -> None:
 def test_invalid_table_style_is_usage_error(tmp_path: Path) -> None:
     """Verify invalid --table-style for table/csv-table exits with code 2 and no traceback."""
     runner = CliRunner()
-    result = runner.invoke(app, ["-f", "table", "--table-style", "bogus", str(tmp_path)])
+    result = runner.invoke(
+        app,
+        ["-f", "table", "--table-style", "bogus", str(tmp_path)],
+    )
     assert result.exit_code == 2
     assert "rounded" in result.stderr
     assert "simple" in result.stderr
     assert "Traceback" not in result.output
-
-    res_csv_table = runner.invoke(app, ["-f", "csv-table", "--table-style", "bogus", str(tmp_path)])
+    res_csv_table = runner.invoke(
+        app,
+        ["-f", "csv-table", "--table-style", "bogus", str(tmp_path)],
+    )
     assert res_csv_table.exit_code == 2
     assert "rounded" in res_csv_table.stderr
     assert "Traceback" not in res_csv_table.output
@@ -170,7 +189,10 @@ def test_invalid_table_style_is_usage_error(tmp_path: Path) -> None:
 def test_incompatible_table_style_for_rst(tmp_path: Path) -> None:
     """Verify incompatible --table-style for rst exits with code 2 and no traceback."""
     runner = CliRunner()
-    result = runner.invoke(app, ["-f", "rst", "--table-style", "rounded", str(tmp_path)])
+    result = runner.invoke(
+        app,
+        ["-f", "rst", "--table-style", "rounded", str(tmp_path)],
+    )
     assert result.exit_code == 2
     assert "grid" in result.stderr
     assert "simple" in result.stderr
@@ -181,13 +203,14 @@ def test_non_utf8_intro_file_is_clean_error(tmp_path: Path) -> None:
     """Verify non-UTF-8 --intro/--outro files produce a clean error and exit 2 without traceback."""
     latin1_file = tmp_path / "intro_latin1.html"
     latin1_file.write_bytes("Café résumé\n".encode("latin-1"))
-
     runner = CliRunner()
-    result = runner.invoke(app, ["-f", "html", "--intro", str(latin1_file), str(tmp_path)])
+    result = runner.invoke(
+        app,
+        ["-f", "html", "--intro", str(latin1_file), str(tmp_path)],
+    )
     assert result.exit_code == 2
     assert "UTF-8" in result.stderr
     assert "Traceback" not in result.output
-
     with pytest.raises(FindFmtError, match="UTF-8"):
         HtmlFormatter(intro_file=latin1_file)
 
@@ -243,15 +266,17 @@ def test_help_all_generated_from_click() -> None:
     manual = get_help_all()
     command = get_command(app)
     ctx = command.context_class(command)
-
     options = [param for param in command.get_params(ctx) if any(opt.startswith("-") for opt in param.opts)]
     assert options
-
     for param in options:
         for flag in (*param.opts, *param.secondary_opts):
             assert flag in manual, f"Option {param.name!r} flag {flag!r} missing from --help-all"
 
-        type_source = getattr(param, "type", None) or getattr(param, "type_descriptor", None)
+        type_source = getattr(param, "type", None) or getattr(
+            param,
+            "type_descriptor",
+            None,
+        )
         choices = getattr(type_source, "choices", None)
         if choices is not None:
             expected_choices = ", ".join(str(getattr(c, "value", c)) for c in choices)

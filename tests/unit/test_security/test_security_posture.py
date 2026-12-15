@@ -86,12 +86,13 @@ def test_clusterfuzzlite_dockerfile_pins_all_dependencies_by_hash() -> None:
     assert "sh.rustup.rs" not in dockerfile
     assert "curl " not in dockerfile
     assert "wget " not in dockerfile
-
     for line in dockerfile.splitlines():
         if "pip install" in line:
             assert "--require-hashes" in line, f"pip install missing --require-hashes: {line!r}"
 
-    build_reqs = (ROOT / ".clusterfuzzlite" / "build-requirements.txt").read_text(encoding="utf-8")
+    build_reqs = (ROOT / ".clusterfuzzlite" / "build-requirements.txt").read_text(
+        encoding="utf-8",
+    )
     assert re.search(r"^maturin==\d+\.\d+\.\d+", build_reqs, re.MULTILINE)
     assert HASH_FLAG_RE.search(build_reqs)
 
@@ -105,7 +106,6 @@ def test_build_dependency_group_mirrors_build_system_and_is_locked() -> None:
     build_group = sorted(pyproject["dependency-groups"]["build"])
     assert build_group == build_requires
     assert {"include-group": "build"} in pyproject["dependency-groups"]["dev"]
-
     with (ROOT / "uv.lock").open("rb") as f:
         uv_lock = tomllib.load(f)
 
@@ -126,7 +126,6 @@ def test_container_and_ci_packaging_scripts_enforce_offline_hash_pinning() -> No
     """Guard Dockerfile, container_install_wheel.sh, and ci_packaging_smoke.sh (#87-#91, #815)."""
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "pip install" not in dockerfile, "Dockerfile must delegate wheel installs to helper script"
-
     container_lines = [
         line
         for line in _join_shell_continuations(
@@ -150,7 +149,9 @@ def test_container_and_ci_packaging_scripts_enforce_offline_hash_pinning() -> No
     smoke_lines = [
         line
         for line in _join_shell_continuations(
-            (ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh").read_text(encoding="utf-8"),
+            (ROOT / "tools" / "workflows" / "ci_packaging_smoke.sh").read_text(
+                encoding="utf-8",
+            ),
         )
         if "pip install" in line
     ]
@@ -164,7 +165,6 @@ def test_container_and_ci_packaging_scripts_enforce_offline_hash_pinning() -> No
     assert "--disable-pip-version-check" in refuse_cmds[0]
     assert "--no-index" in refuse_cmds[0]
     assert "--no-deps" in refuse_cmds[0]
-
     assert len(musl_pip_cmds) == 2
     for cmd in musl_pip_cmds:
         for required_flag in (
@@ -179,7 +179,6 @@ def test_container_and_ci_packaging_scripts_enforce_offline_hash_pinning() -> No
     musl_wheel_cmd = next(cmd for cmd in musl_pip_cmds if "--find-links" in cmd)
     assert "--no-index" in musl_wheel_cmd
     assert "--only-binary findfmt" in musl_wheel_cmd
-
     local_archive_cmds = [cmd for cmd in uv_pip_cmds if "--find-links" in cmd]
     assert len(local_archive_cmds) == 2
     for cmd in uv_pip_cmds:
@@ -222,7 +221,6 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     lockfile = tmp_path / "Cargo.lock"
     manifest.write_text("[package]\nname = 'stub'\n", encoding="utf-8")
     lockfile.write_text("version = 4\n", encoding="utf-8")
-
     cargo_stub = tmp_path / "cargo_stub"
     cargo_stub.write_text(
         "#!/bin/sh\n"
@@ -231,7 +229,6 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
         encoding="utf-8",
     )
     cargo_stub.chmod(0o755)
-
     uv_stub = tmp_path / "uv_stub"
     uv_stub.write_text(
         "#!/bin/sh\n"
@@ -257,7 +254,6 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
         encoding="utf-8",
     )
     uv_stub.chmod(0o755)
-
     work_dir = tmp_path / "tmp_work"
     work_dir.mkdir()
     base_env = {
@@ -269,8 +265,13 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
         "FINDFMT_CARGO_LOCK": str(lockfile),
         "TMPDIR": str(work_dir),
     }
-
-    ok = subprocess.run(["sh", str(script_path)], env=base_env, capture_output=True, text=True, check=False)
+    ok = subprocess.run(
+        ["sh", str(script_path)],
+        env=base_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert ok.returncode == 0, ok.stderr
     assert list(work_dir.iterdir()) == []
     recorded = calls_log.read_text(encoding="utf-8").splitlines()
@@ -285,7 +286,6 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
         "uv:run --no-sync pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r ",
     )
     assert recorded[5].startswith("req:identify==2.6.20 --hash=sha256:")
-
     bad_arg = subprocess.run(
         ["sh", str(script_path), "--extra"],
         env=base_env,
@@ -295,7 +295,6 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     )
     assert bad_arg.returncode == 2
     assert "usage:" in bad_arg.stderr
-
     no_manifest = subprocess.run(
         ["sh", str(script_path)],
         env={**base_env, "FINDFMT_CARGO_MANIFEST": str(tmp_path / "missing.toml")},
@@ -305,7 +304,6 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     )
     assert no_manifest.returncode == 1
     assert "Cargo manifest not found" in no_manifest.stderr
-
     no_lock = subprocess.run(
         ["sh", str(script_path)],
         env={**base_env, "FINDFMT_CARGO_LOCK": str(tmp_path / "missing.lock")},
@@ -315,8 +313,13 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     )
     assert no_lock.returncode == 1
     assert "Cargo lockfile not found" in no_lock.stderr
-
-    for fail_stage, expected_calls in (("audit", 1), ("deny", 2), ("sync", 3), ("export", 4), ("run", 5)):
+    for fail_stage, expected_calls in (
+        ("audit", 1),
+        ("deny", 2),
+        ("sync", 3),
+        ("export", 4),
+        ("run", 5),
+    ):
         calls_log.unlink(missing_ok=True)
         failed = subprocess.run(
             ["sh", str(script_path)],

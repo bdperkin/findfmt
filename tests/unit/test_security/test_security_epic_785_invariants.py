@@ -31,7 +31,6 @@ def test_epic_785_coverage_governance_invariants() -> None:
     assert cov_cfg["run"]["source"] == ["findfmt", "tools"]
     assert cov_cfg["run"]["branch"] is True
     assert cov_cfg["report"]["fail_under"] == 100
-
     addopts = str(pyproject["tool"]["pytest"]["ini_options"]["addopts"])
     assert "--cov=findfmt" in addopts
     assert "--cov=tools" in addopts
@@ -43,7 +42,6 @@ def test_epic_785_rust_crate_forbids_unsafe_code() -> None:
     """Verify findfmt_rs/src/ enforces #![forbid(unsafe_code)] with zero unsafe blocks (#785, #786)."""
     lib_rs = (REPO_ROOT / "findfmt_rs" / "src" / "lib.rs").read_text(encoding="utf-8")
     assert "#![forbid(unsafe_code)]" in lib_rs
-
     unsafe_block_re = re.compile(r"\bunsafe\s*\{|allow\s*\(\s*unsafe_code\s*\)")
     offenders = [
         p.relative_to(REPO_ROOT).as_posix()
@@ -70,7 +68,6 @@ def test_epic_785_repo_local_config_trust_boundary(
     }
     assert expected_restricted.issubset(RESTRICTED_PROJECT_CONFIG_KEYS)
     assert {"csv_safe", "one_file_system"}.issubset(NO_DOWNGRADE_PROJECT_CONFIG_KEYS)
-
     raw = {
         "hidden": True,
         "follow_symlinks": True,
@@ -78,10 +75,13 @@ def test_epic_785_repo_local_config_trust_boundary(
         "csv_safe": False,
         "one_file_system": False,
     }
-    safe_raw, safe_converted = filter_untrusted_project_config(raw, dict(raw), tmp_path / ".findfmt.toml")
+    safe_raw, safe_converted = filter_untrusted_project_config(
+        raw,
+        dict(raw),
+        tmp_path / ".findfmt.toml",
+    )
     assert safe_raw == {"hidden": True}
     assert safe_converted == {"hidden": True}
-
     err = capsys.readouterr().err
     assert "Ignoring restricted configuration key" in err
 
@@ -139,7 +139,6 @@ def test_epic_785_end_to_end_cli_sanitization_all_formats(fmt: str) -> None:
     """Hostile filenames remain sanitized and structurally valid across all CLI formats (#785, #923)."""
     hostile_name = "=cmd|\x1b[31m\u202e.. include:: secret.txt <script>&.py"
     extra_args = {"text": ["-q"], "csv": ["--csv-safe"]}.get(fmt, [])
-
     runner = CliRunner()
     result = runner.invoke(
         app,
@@ -148,7 +147,6 @@ def test_epic_785_end_to_end_cli_sanitization_all_formats(fmt: str) -> None:
     )
     assert result.exit_code == 0, f"format={fmt} stderr={result.stderr!r}"
     out = result.stdout
-
     if fmt in {"text", "table", "tree", "csv-table", "markdown", "rst", "html"}:
         assert "secret.txt" in out
         assert "\x1b" not in out
@@ -166,7 +164,6 @@ def test_epic_785_supply_chain_and_tooling_posture() -> None:
 
     assert deny_cfg["advisories"]["yanked"] == "deny"
     assert deny_cfg["advisories"]["unmaintained"] == "all"
-
     with (REPO_ROOT / "pyproject.toml").open("rb") as f:
         pyproject = tomllib.load(f)
 
@@ -178,8 +175,9 @@ def test_epic_785_supply_chain_and_tooling_posture() -> None:
     assert hatch_vcs_match is not None, f"hatch-vcs lower bound missing from {build_reqs}"
     hatch_vcs_ver = tuple(int(part) for part in hatch_vcs_match.group(1).split("."))
     assert hatch_vcs_ver >= (0, 5)
-
-    tools_ignores = set(pyproject["tool"]["ruff"]["lint"]["per-file-ignores"]["tools/**/*"])
+    tools_ignores = set(
+        pyproject["tool"]["ruff"]["lint"]["per-file-ignores"]["tools/**/*"],
+    )
     for high_signal_rule in ("S108", "S301", "S310", "S501", "S506", "S602"):
         suppressors = [sel for sel in tools_ignores if sel == "ALL" or high_signal_rule.startswith(sel)]
         assert not suppressors, f"tools/**/* suppresses protected rule {high_signal_rule}: {suppressors}"

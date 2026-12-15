@@ -26,10 +26,11 @@ def _load_rust_ext() -> types.ModuleType:
         pytest.skip("findfmt._rust_ext is not compiled in this environment")
 
 
-def test_classify_file_rs_exact_parity_across_formats_and_shebangs(tmp_path: Path) -> None:
+def test_classify_file_rs_exact_parity_across_formats_and_shebangs(
+    tmp_path: Path,
+) -> None:
     """Verify classify_file_rs matches classifier.classify_file across formats, MIME, and shebangs."""
     rust_ext = _load_rust_ext()
-
     cases: list[tuple[str, bytes, bool]] = [
         ("app.py", b"import sys\n", False),
         ("Dockerfile.prod", b"FROM alpine:3.20\n", False),
@@ -51,7 +52,6 @@ def test_classify_file_rs_exact_parity_across_formats_and_shebangs(tmp_path: Pat
             True,
         ),
     ]
-
     for name, payload, executable in cases:
         file_path = tmp_path / name
         file_path.write_bytes(payload)
@@ -66,7 +66,6 @@ def test_classify_file_rs_exact_parity_across_formats_and_shebangs(tmp_path: Pat
 
     rel_target = Path("pyproject.toml")
     assert rust_ext.classify_file_rs(rel_target) == classifier.classify_file(rel_target)
-
     sample = tmp_path / "app.py"
     assert rust_ext.classify_file_rs(
         sample,
@@ -80,12 +79,18 @@ def test_classify_file_rs_exact_parity_across_formats_and_shebangs(tmp_path: Pat
         accumulated_size=4096,
     )
     unrelated = Path("/unrelated/nonexistent/root")
-    assert rust_ext.classify_file_rs(sample, root_path=unrelated) == classifier.classify_file(
+    assert rust_ext.classify_file_rs(
+        sample,
+        root_path=unrelated,
+    ) == classifier.classify_file(
         sample,
         root_path=unrelated,
     )
     missing = tmp_path / "does_not_exist.rs"
-    assert rust_ext.classify_file_rs(missing, root_path=tmp_path) == classifier.classify_file(
+    assert rust_ext.classify_file_rs(
+        missing,
+        root_path=tmp_path,
+    ) == classifier.classify_file(
         missing,
         root_path=tmp_path,
     )
@@ -94,21 +99,17 @@ def test_classify_file_rs_exact_parity_across_formats_and_shebangs(tmp_path: Pat
 def test_classify_file_rs_symlinks_direntry_and_surrogateescape(tmp_path: Path) -> None:
     """Verify symlink, DirEntry, directory, and non-UTF-8 filename/target parity in classify_file_rs."""
     rust_ext = _load_rust_ext()
-
     target = tmp_path / "target.py"
     target.write_text("#!/usr/bin/env python3\n", encoding="utf-8")
     target.chmod(target.stat().st_mode | stat.S_IXUSR)
-
     sub_dir = tmp_path / "subdir"
     sub_dir.mkdir()
-
     link_file = tmp_path / "link_to_target"
     link_file.symlink_to(target)
     link_dir = tmp_path / "link_to_dir"
     link_dir.symlink_to(sub_dir)
     dangling = tmp_path / "dangling.py"
     dangling.symlink_to(tmp_path / "gone.py")
-
     for p in (sub_dir, link_file, link_dir, dangling):
         for follow in (False, True):
             assert rust_ext.classify_file_rs(
@@ -143,18 +144,23 @@ def test_classify_file_rs_symlinks_direntry_and_surrogateescape(tmp_path: Path) 
         except OSError:
             pytest.skip("Filesystem rejected non-UTF-8 filename")
 
-        assert rust_ext.classify_file_rs(bad_path, root_path=tmp_path) == classifier.classify_file(
+        assert rust_ext.classify_file_rs(
+            bad_path,
+            root_path=tmp_path,
+        ) == classifier.classify_file(
             bad_path,
             root_path=tmp_path,
         )
-
         bad_link = tmp_path / "bad_target_link.py"
         try:
             bad_link.symlink_to(os.fsdecode(b"undecodable_target_\xff.py"))
         except OSError:
             pytest.skip("Filesystem rejected non-UTF-8 symlink target")
 
-        assert rust_ext.classify_file_rs(bad_link, root_path=tmp_path) == classifier.classify_file(
+        assert rust_ext.classify_file_rs(
+            bad_link,
+            root_path=tmp_path,
+        ) == classifier.classify_file(
             bad_link,
             root_path=tmp_path,
         )
@@ -169,7 +175,6 @@ def test_classify_file_rs_fifo_and_socket_never_block(
 ) -> None:
     """Verify FIFOs and Unix sockets never hang classify_file_rs or classify_batch_rs (#583)."""
     rust_ext = _load_rust_ext()
-
     fifo_path = tmp_path / "unwritten.pipe"
     os.mkfifo(fifo_path)
     rs_fifo = rust_ext.classify_file_rs(fifo_path, root_path=tmp_path)
@@ -178,7 +183,6 @@ def test_classify_file_rs_fifo_and_socket_never_block(
     assert rs_fifo.indicator == "|"
     assert rs_fifo.shebang is None
     assert "file" not in rs_fifo.tags
-
     sock_dir = tmp_path / "s"
     sock_dir.mkdir()
     monkeypatch.chdir(sock_dir)

@@ -26,7 +26,6 @@ def _file_timestamp(f: FileInfo, sort_by: SortKey, *, offline: bool = False) -> 
         stat_result = f.path.stat()
     except OSError:
         return 0.0
-
     # CTIME sorts on status-change time; TIME/MTIME sort on modification time.
     # Note: on Windows st_ctime is the creation time, not the status-change time.
     return stat_result.st_ctime if sort_by == SortKey.CTIME else stat_result.st_mtime

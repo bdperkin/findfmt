@@ -43,8 +43,10 @@ def test_stale_workflow_security_and_triggers() -> None:
     assert triggers.get("schedule") == [{"cron": "0 0 * * *"}]
     assert "workflow_dispatch" in triggers
     assert wf.get("permissions") == {}
-    assert wf.get("concurrency") == {"group": "stale-lifecycle", "cancel-in-progress": False}
-
+    assert wf.get("concurrency") == {
+        "group": "stale-lifecycle",
+        "cancel-in-progress": False,
+    }
     job = wf["jobs"]["stale"]
     assert job.get("runs-on") == "ubuntu-latest"
     assert job.get("timeout-minutes") == 5
@@ -53,7 +55,6 @@ def test_stale_workflow_security_and_triggers() -> None:
         "issues": "write",
         "pull-requests": "write",
     }
-
     steps = job.get("steps", [])
     assert len(steps) == 1
     uses = str(steps[0].get("uses", ""))
@@ -65,14 +66,12 @@ def test_stale_thresholds_messages_and_label_taxonomy() -> None:
     wf = _load_yaml(".github/workflows/stale.yml")
     inputs = wf["jobs"]["stale"]["steps"][0]["with"]
     assert isinstance(inputs, dict)
-
     assert inputs.get("days-before-stale") == 30
     assert inputs.get("days-before-issue-stale") == 30
     assert inputs.get("days-before-pr-stale") == 30
     assert inputs.get("days-before-close") == 7
     assert inputs.get("days-before-issue-close") == 7
     assert inputs.get("days-before-pr-close") == 7
-
     assert inputs.get("stale-issue-label") == "status:stale"
     assert inputs.get("stale-pr-label") == "status:stale"
     assert inputs.get("close-issue-reason") == "not_planned"
@@ -80,7 +79,6 @@ def test_stale_thresholds_messages_and_label_taxonomy() -> None:
     assert inputs.get("exempt-all-milestones") is True
     assert inputs.get("exempt-all-assignees") is True
     assert inputs.get("exempt-draft-pr") is True
-
     for msg_key in ("stale-issue-message", "stale-pr-message"):
         msg = str(inputs.get(msg_key, ""))
         assert "30 days" in msg
@@ -92,7 +90,6 @@ def test_stale_thresholds_messages_and_label_taxonomy() -> None:
 
     defined_labels = _defined_label_names()
     assert "status:stale" in defined_labels
-
     exempt_issue_labels = {
         s.strip() for s in str(inputs.get("exempt-issue-labels", "")).split(",") if s.strip()
     }

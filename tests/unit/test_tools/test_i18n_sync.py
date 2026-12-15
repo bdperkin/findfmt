@@ -30,7 +30,6 @@ def test_scan_source_msgids_real_and_synthetic(tmp_path: Path) -> None:
     assert len(real_ids) >= 140
     assert "Total size:" in real_ids
     assert "[bold]Matched file:[/] [cyan]{count}[/]" in real_ids
-
     sample_py = tmp_path / "sample.py"
     sample_py.write_text(
         "from findfmt.i18n import _, ngettext\n"
@@ -83,7 +82,6 @@ def test_check_catalog_completeness_detects_drift_untranslated_and_fuzzy(
         'from findfmt.i18n import _\nmsg1 = _("In POT")\nmsg2 = _("Missing from POT")\n',
         encoding="utf-8",
     )
-
     loc_dir = tmp_path / "locale"
     loc_dir.mkdir()
     (loc_dir / "findfmt.pot").write_text(
@@ -92,7 +90,6 @@ def test_check_catalog_completeness_detects_drift_untranslated_and_fuzzy(
         'msgid "Also in POT"\nmsgstr ""\n',
         encoding="utf-8",
     )
-
     es_po = loc_dir / "es" / "LC_MESSAGES" / "findfmt.po"
     es_po.parent.mkdir(parents=True)
     es_po.write_text(
@@ -102,7 +99,6 @@ def test_check_catalog_completeness_detects_drift_untranslated_and_fuzzy(
         'msgid "Fuzzy item"\nmsgstr "Borroso"\n',
         encoding="utf-8",
     )
-
     errors = check_catalog_completeness(
         loc_dir,
         source_dir=src_dir,
@@ -112,7 +108,6 @@ def test_check_catalog_completeness_detects_drift_untranslated_and_fuzzy(
     assert any("missing POT entry 'Also in POT'" in e for e in errors)
     assert any("untranslated entry 'In POT' in completed locale 'es'" in e for e in errors)
     assert any("fuzzy entry 'Fuzzy item' in completed locale 'es'" in e for e in errors)
-
     assert validate_and_check_catalogs(loc_dir, source_dir=src_dir) == 1
     captured = capsys.readouterr()
     assert "Validation error:" in captured.err
@@ -122,7 +117,6 @@ def test_populate_english_identity(tmp_path: Path) -> None:
     """Verify populate_english_identity fills singular and plural English entries."""
     missing_po = tmp_path / "missing.po"
     assert populate_english_identity(missing_po) == 0
-
     en_po = tmp_path / "en" / "LC_MESSAGES" / "findfmt.po"
     en_po.parent.mkdir(parents=True)
     en_po.write_text(
@@ -132,12 +126,10 @@ def test_populate_english_identity(tmp_path: Path) -> None:
         'msgid "One file"\nmsgid_plural "{count} files"\nmsgstr[0] ""\nmsgstr[1] ""\n',
         encoding="utf-8",
     )
-
     sanitized: list[Path] = []
     updated = populate_english_identity(en_po, sanitize_fn=sanitized.append)
     assert updated == 2
     assert sanitized == [en_po]
-
     # Second run is a no-op because all entries are now populated
     assert populate_english_identity(en_po) == 0
     text = en_po.read_text(encoding="utf-8")
@@ -153,32 +145,27 @@ def test_sync_pending_locales_and_cli_sync(
     """Verify sync_pending_locales and `tools/i18n.py sync` orchestrate en fill and AI translate."""
     loc_dir = tmp_path / "locale"
     loc_dir.mkdir()
-
     en_po = loc_dir / "en" / "LC_MESSAGES" / "findfmt.po"
     en_po.parent.mkdir(parents=True)
     en_po.write_text(
         'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Hello {name}"\nmsgstr ""\n',
         encoding="utf-8",
     )
-
     es_po = loc_dir / "es" / "LC_MESSAGES" / "findfmt.po"
     es_po.parent.mkdir(parents=True)
     es_po.write_text(
         'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "Hello {name}"\nmsgstr ""\n',
         encoding="utf-8",
     )
-
     # 1. Dry-run mode previews without modifying en or es catalogs
     dry_cfg = TranslationConfig(backend="mock", dry_run=True)
     assert sync_pending_locales(loc_dir, config=dry_cfg) == 0
     assert 'msgstr ""' in en_po.read_text(encoding="utf-8")
-
     # 2. Full sync populates en and translates es with mock AI
     cfg = TranslationConfig(backend="mock")
     assert sync_pending_locales(loc_dir, all_locales=True, config=cfg) == 0
     assert 'msgstr "Hello {name}"' in en_po.read_text(encoding="utf-8")
     assert 'msgstr "[es] Hello {name}"' in es_po.read_text(encoding="utf-8")
-
     # 3. CLI `sync` subcommand invokes extract, update, sync_pending_locales, and compile
     monkeypatch.setattr("tools.i18n.extract_messages", MagicMock(return_value=0))
     monkeypatch.setattr("tools.i18n.update_catalogs", MagicMock(return_value=0))

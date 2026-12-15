@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
 __all__ = ["ParsedEntry", "parse_flat_listing"]
-
 _TREE_TRAILER_RE = re.compile(
     r"^(?:[\d.,]+[A-Za-z]*\s+used\s+in\s+)?"
     r"\d+\s+director(?:y|ies)(?:,\s+\d+\s+files?)?$",
@@ -77,7 +76,6 @@ def parse_flat_listing(lines: Iterable[str]) -> Iterator[ParsedEntry]:
             token, is_symlink, target = parse_symlink_target(stripped)
 
         token = token.removeprefix("./").removeprefix(".\\")
-
         if token in ("", ".", ".\\"):
             continue
 

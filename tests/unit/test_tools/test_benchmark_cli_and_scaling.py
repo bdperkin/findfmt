@@ -38,7 +38,6 @@ def test_main_cli_flows(tmp_path: Path) -> None:
     # 1. Nonexistent target directory returns 1
     ret = main(["--target-dir", str(tmp_path / "does_not_exist")])
     assert ret == 1
-
     # 2. Synthetic small run with --json
     captured = io.StringIO()
     with patch("sys.stdout", captured):
@@ -46,21 +45,26 @@ def test_main_cli_flows(tmp_path: Path) -> None:
 
     assert ret == 0
     assert '"tier": "small"' in captured.getvalue()
-
     # 3. Save baseline
     base_file = tmp_path / "base.json"
     ret = main(["--tier", "small", "--files", "10", "--save-baseline", str(base_file)])
     assert ret == 0
     assert base_file.exists()
-
     # 4. Compare with missing baseline file returns 1
-    ret = main(["--tier", "small", "--files", "10", "--baseline", str(tmp_path / "missing.json")])
+    ret = main(
+        [
+            "--tier",
+            "small",
+            "--files",
+            "10",
+            "--baseline",
+            str(tmp_path / "missing.json"),
+        ],
+    )
     assert ret == 1
-
     # 5. Compare with baseline and no regression returns 0
     cli_args = ["--tier", "small", "--files", "10", "--baseline", str(base_file)]
     assert main([*cli_args, "--threshold", "99.9"]) == 0
-
     # 6. Compare with baseline and forced regression
     fast_metric = BenchmarkMetric(
         "small",
@@ -102,15 +106,12 @@ def test_null_sink() -> None:
     sink = _NullSink()
     assert sink.first_write_time is None
     assert sink.write_count == 0
-
     assert sink.write("") == 0
     assert sink.first_write_time is None
     assert sink.write_count == 1
-
     assert sink.write("sample line\n") == len("sample line\n")
     assert sink.first_write_time is not None
     assert sink.write_count == 2
-
     first_time = sink.first_write_time
     sink.writelines(["line 1\n", "line 2\n"])
     assert sink.write_count == 4
@@ -126,35 +127,30 @@ def test_get_peak_rss_mb() -> None:
     mock_res = MagicMock()
     mock_res.RUSAGE_SELF = 0
     mock_res.getrusage.return_value.ru_maxrss = 102400.0
-
     # Linux platform simulation (divided by 1024)
     with (
         patch.dict(get_peak_rss_mb.__globals__, {"resource": mock_res}),
         patch("sys.platform", "linux"),
     ):
         assert get_peak_rss_mb() == 100.0
-
     # macOS platform simulation (divided by 1024^2)
     with (
         patch.dict(get_peak_rss_mb.__globals__, {"resource": mock_res}),
         patch("sys.platform", "darwin"),
     ):
         assert round(get_peak_rss_mb(), 4) == round(102400.0 / (1024.0 * 1024.0), 4)
-
     # Exception tolerance (OSError)
     mock_err = MagicMock()
     mock_err.RUSAGE_SELF = 0
     mock_err.getrusage.side_effect = OSError("Resource error")
     with patch.dict(get_peak_rss_mb.__globals__, {"resource": mock_err}):
         assert get_peak_rss_mb() == 0.0
-
     # Exception tolerance (AttributeError)
     mock_attr_err = MagicMock()
     mock_attr_err.RUSAGE_SELF = 0
     mock_attr_err.getrusage.side_effect = AttributeError("No attribute")
     with patch.dict(get_peak_rss_mb.__globals__, {"resource": mock_attr_err}):
         assert get_peak_rss_mb() == 0.0
-
     # Real call on current platform
     assert get_peak_rss_mb() >= 0.0
 
@@ -231,7 +227,6 @@ def test_classify_uses_cached_stat(tmp_path: Path, mocker: MockerFixture) -> Non
     stat_spy = mocker.spy(os, "stat")
     access_spy = mocker.spy(os, "access")
     is_dir_spy = mocker.spy(Path, "is_dir")
-
     for f in files:
         info = classify_file(f, root_path=tmp_path)
         assert "python" in info.tags
@@ -242,7 +237,11 @@ def test_classify_uses_cached_stat(tmp_path: Path, mocker: MockerFixture) -> Non
 
 
 @pytest.mark.parametrize("depth", [5, 10, 20])
-def test_prune_scandir_calls_linear(tmp_path: Path, mocker: MockerFixture, depth: int) -> None:
+def test_prune_scandir_calls_linear(
+    tmp_path: Path,
+    mocker: MockerFixture,
+    depth: int,
+) -> None:
     """Verify --prune os.scandir call count scales linearly with depth and classifies once."""
     curr = tmp_path
     for i in range(depth):
@@ -250,16 +249,17 @@ def test_prune_scandir_calls_linear(tmp_path: Path, mocker: MockerFixture, depth
         curr.mkdir()
 
     (curr / "leaf.py").write_text("x = 1\n", encoding="utf-8")
-
     scandir_spy = mocker.spy(os, "scandir")
-    classify_spy = mocker.spy(sys.modules["findfmt.traversal.boundaries"], "classify_file")
+    classify_spy = mocker.spy(
+        sys.modules["findfmt.traversal.boundaries"],
+        "classify_file",
+    )
     cfg = TraversalConfig(
         root_paths=(tmp_path,),
         prune_empty=True,
         include_tags=frozenset({"python"}),
     )
     results = list(find_files(cfg))
-
     assert len(results) == 1
     assert scandir_spy.call_count <= 2 * (depth + 1)
     assert classify_spy.call_count == 1

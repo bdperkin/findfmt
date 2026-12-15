@@ -106,7 +106,12 @@ def test_cell_width_measurement(input_text: str, expected_width: int) -> None:
         ("toolongstring", 5, "center", "toolongstring"),
     ],
 )
-def test_pad_to_cell_width_alignments(text: str, width: int, align: str, expected: str) -> None:
+def test_pad_to_cell_width_alignments(
+    text: str,
+    width: int,
+    align: str,
+    expected: str,
+) -> None:
     """Verify padding respects display width and alignment options."""
     result = pad_to_cell_width(text, width, align=align)
     assert result == expected
@@ -131,9 +136,7 @@ def test_markdown_formatter_cjk_line_widths(cjk_file_sample: list[FileInfo]) -> 
     formatter = MarkdownFormatter(absolute=False)
     output = formatter.format(cjk_file_sample)
     lines = [line for line in output.splitlines() if line.strip()]
-
     assert len(lines) >= len(cjk_file_sample) + 2  # header, separator, rows
-
     expected_width = cell_width(lines[0])
     for idx, line in enumerate(lines):
         actual_width = cell_width(line)
@@ -189,7 +192,6 @@ def test_rst_grid_formatter_cjk_line_widths(cjk_file_sample: list[FileInfo]) -> 
     formatter = RstFormatter(table_style="grid")
     output = formatter.format(cjk_file_sample)
     lines = [line for line in output.splitlines() if line.strip()]
-
     expected_width = cell_width(lines[0])
     for idx, line in enumerate(lines):
         actual_width = cell_width(line)
@@ -234,7 +236,6 @@ def test_rst_simple_formatter_cjk_line_widths(cjk_file_sample: list[FileInfo]) -
     formatter = RstFormatter(table_style="simple")
     output = formatter.format(cjk_file_sample)
     lines = [line for line in output.splitlines() if line.strip()]
-
     expected_width = cell_width(lines[0])
     for idx, line in enumerate(lines):
         actual_width = cell_width(line)

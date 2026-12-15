@@ -105,7 +105,6 @@ _LAZY_ATTRS: dict[str, str] = {
     "structural_file_tags": "findfmt.classifiers.protocol",
     "unregister_classifier": "findfmt.classifiers.registry",
 }
-
 __all__ = [
     "BUILTIN_CLASSIFIERS",
     "DEFAULT_CLASSIFIERS",

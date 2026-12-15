@@ -103,7 +103,9 @@ def _count_translated_entries(po_path: Path) -> tuple[int, int]:
     return len(entries), translated
 
 
-def _count_entry_features(entries: list[PoCatalogEntry]) -> tuple[int, int, int, int, int, int]:
+def _count_entry_features(
+    entries: list[PoCatalogEntry],
+) -> tuple[int, int, int, int, int, int]:
     """Accumulate character, word, placeholder, markup, plural, and multiline counts."""
     total_chars = 0
     total_words = 0
@@ -120,7 +122,14 @@ def _count_entry_features(entries: list[PoCatalogEntry]) -> tuple[int, int, int,
         plural_count += int(entry.msgid_plural is not None)
         multiline_count += int("\n" in entry.msgid)
 
-    return total_chars, total_words, brace_count, rich_count, plural_count, multiline_count
+    return (
+        total_chars,
+        total_words,
+        brace_count,
+        rich_count,
+        plural_count,
+        multiline_count,
+    )
 
 
 def analyze_catalog(
@@ -186,7 +195,9 @@ def evaluate_candidate_tools() -> tuple[ToolEvaluation, ...]:
     return CANDIDATE_TOOL_EVALUATIONS
 
 
-def _evaluate_sample_pass_rates(samples: tuple[tuple[str, str, str], ...]) -> tuple[float, float]:
+def _evaluate_sample_pass_rates(
+    samples: tuple[tuple[str, str, str], ...],
+) -> tuple[float, float]:
     """Compute masked and unmasked validation pass rates across sample pairs."""
     masked_ok = 0
     unmasked_ok = 0
@@ -199,7 +210,10 @@ def _evaluate_sample_pass_rates(samples: tuple[tuple[str, str, str], ...]) -> tu
             unmasked_ok += 1
 
     total = max(1, len(samples))
-    return round((masked_ok / total) * 100.0, 1), round((unmasked_ok / total) * 100.0, 1)
+    return round((masked_ok / total) * 100.0, 1), round(
+        (unmasked_ok / total) * 100.0,
+        1,
+    )
 
 
 def benchmark_baseline_locales(
@@ -272,18 +286,42 @@ def build_parser() -> argparse.ArgumentParser:
         prog="i18n_benchmark.py",
         description="Benchmark open-source Python gettext AI translators and LLM backends.",
     )
-    parser.add_argument("--pot", type=Path, default=DEFAULT_POT_FILE, help="Input POT file path.")
-    parser.add_argument("--localedir", type=Path, default=DEFAULT_LOCALE_DIR, help="Locale dir.")
-    parser.add_argument("--batch-size", type=int, default=25, help="Messages per LLM batch.")
+    parser.add_argument(
+        "--pot",
+        type=Path,
+        default=DEFAULT_POT_FILE,
+        help="Input POT file path.",
+    )
+    parser.add_argument(
+        "--localedir",
+        type=Path,
+        default=DEFAULT_LOCALE_DIR,
+        help="Locale dir.",
+    )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=25,
+        help="Messages per LLM batch.",
+    )
     parser.add_argument("--json", action="store_true", help="Emit JSON report.")
-    parser.add_argument("--output", type=Path, default=None, help="Optional output file path.")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional output file path.",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for gettext AI translator benchmarking."""
     args = build_parser().parse_args(argv)
-    report = run_benchmark(pot_file=args.pot, locale_dir=args.localedir, batch_size=args.batch_size)
+    report = run_benchmark(
+        pot_file=args.pot,
+        locale_dir=args.localedir,
+        batch_size=args.batch_size,
+    )
     payload = json.dumps(asdict(report), indent=2) + "\n" if args.json else _format_markdown_summary(report)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)

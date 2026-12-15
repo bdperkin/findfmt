@@ -43,13 +43,15 @@ def test_combined_traversal_batch_filtering_and_gateway_fallbacks(
 ) -> None:
     """Verify combined GIL-released batch pass parity and gateway fallback branches (#583)."""
     py_script = tmp_path / "tool"
-    py_script.write_text("#!/usr/bin/env -S python3 -u\nprint('hi')\n", encoding="utf-8")
+    py_script.write_text(
+        "#!/usr/bin/env -S python3 -u\nprint('hi')\n",
+        encoding="utf-8",
+    )
     py_script.chmod(py_script.stat().st_mode | stat.S_IXUSR)
     rs_file = tmp_path / "lib.rs"
     rs_file.write_text("pub fn run() {}\n", encoding="utf-8")
     txt_file = tmp_path / "notes.txt"
     txt_file.write_text("hello\n", encoding="utf-8")
-
     configs = [
         TraversalConfig(root_paths=(tmp_path,)),
         TraversalConfig(root_paths=(tmp_path,), include_tags=frozenset({"python"})),
@@ -68,20 +70,22 @@ def test_combined_traversal_batch_filtering_and_gateway_fallbacks(
     ]
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
     with contextlib.suppress(ModuleNotFoundError):
-        monkeypatch.setattr(core, "_RUST_EXT", importlib.import_module("findfmt._rust_ext"))
+        monkeypatch.setattr(
+            core,
+            "_RUST_EXT",
+            importlib.import_module("findfmt._rust_ext"),
+        )
 
     for cfg in configs:
         rust_results = list(core.find_files(cfg))
         py_results = list(_fallback.find_files(cfg))
         assert rust_results == py_results
-
     # Non-native DirEntry (MagicMock) falls back to pure-Python classifier cleanly
     mock_entry = MagicMock(spec=os.DirEntry)
     mock_entry.is_symlink.return_value = False
     mock_entry.stat.return_value = txt_file.stat()
     info_mock = core.classify_file(txt_file, root_path=tmp_path, entry=mock_entry)
     assert "text" in info_mock.tags
-
     # PanicException in classify_batch_rs falls back seamlessly; non-panic propagates
     panic_cls = _make_rust_panic_cls()
 
@@ -91,8 +95,10 @@ def test_combined_traversal_batch_filtering_and_gateway_fallbacks(
 
     batch_ext = _BatchExt("findfmt._rust_ext")
     monkeypatch.setattr(core, "_RUST_EXT", batch_ext)
-    cfg_all = TraversalConfig(root_paths=(tmp_path,), include_patterns=("*.rs", "*.txt"))
-
+    cfg_all = TraversalConfig(
+        root_paths=(tmp_path,),
+        include_patterns=("*.rs", "*.txt"),
+    )
     raw_items = list(_fallback.find_files(TraversalConfig(root_paths=(tmp_path,))))
     batch_ext.classify_batch_rs = lambda *_a, **_kw: raw_items
     batch_ext.classify_file = classifier.classify_file
@@ -129,11 +135,9 @@ def test_live_mime_refresh_and_uri_schemes(
     rust_ext = _load_rust_ext()
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
     monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
-
     warmup = tmp_path / "warmup.py"
     warmup.write_text("x = 1\n", encoding="utf-8")
     _ = rust_ext.classify_file_rs(warmup, root_path=tmp_path)
-
     custom_file = tmp_path / "sample.examplefmt583"
     custom_file.write_text("payload\n", encoding="utf-8")
     dir_mime_file = tmp_path / "card.dirfmt583"
@@ -152,12 +156,18 @@ def test_live_mime_refresh_and_uri_schemes(
         mimetypes.add_type("application/x-extless583", "")
         strict_map[".PY"] = "text/x-custom-upper-py"
         for target in (custom_file, extless_file, upper_py):
-            assert rust_ext.classify_file_rs(target, root_path=tmp_path) == classifier.classify_file(
+            assert rust_ext.classify_file_rs(
+                target,
+                root_path=tmp_path,
+            ) == classifier.classify_file(
                 target,
                 root_path=tmp_path,
             )
 
-        sb_cfg = TraversalConfig(root_paths=(tmp_path,), shebang_filter="nonexistent_interp")
+        sb_cfg = TraversalConfig(
+            root_paths=(tmp_path,),
+            shebang_filter="nonexistent_interp",
+        )
         assert list(core.find_files(sb_cfg)) == list(_fallback.find_files(sb_cfg))
     finally:
         strict_map.pop(".examplefmt583", None)
@@ -172,7 +182,12 @@ def test_live_mime_refresh_and_uri_schemes(
         uri_dir = tmp_path / "uris"
         uri_dir.mkdir()
         monkeypatch.chdir(uri_dir)
-        for name in ("data:,hello", "data:hello", "http:report.py;v=1", " https:report.py?download=1"):
+        for name in (
+            "data:,hello",
+            "data:hello",
+            "http:report.py;v=1",
+            " https:report.py?download=1",
+        ):
             p = Path(name)
             p.write_text("body\n", encoding="utf-8")
             assert rust_ext.classify_file_rs(p) == classifier.classify_file(p)
@@ -186,7 +201,6 @@ def test_bounded_chunk_batch_emission_and_context_isolation(
     rust_ext = _load_rust_ext()
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
     monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
-
     chunk_dir = tmp_path / "chunked"
     chunk_dir.mkdir()
     total = RUST_BATCH_CHUNK_SIZE + 10
@@ -196,7 +210,11 @@ def test_bounded_chunk_batch_emission_and_context_isolation(
     chunk_sizes: list[int] = []
     orig_batch = rust_ext.classify_batch_rs
 
-    def _recording_batch(candidates: list[object], *args: object, **kwargs: object) -> list[FileInfo]:
+    def _recording_batch(
+        candidates: list[object],
+        *args: object,
+        **kwargs: object,
+    ) -> list[FileInfo]:
         chunk_sizes.append(len(candidates))
         raw = orig_batch(candidates, *args, **kwargs)
         assert isinstance(raw, list)
@@ -212,8 +230,10 @@ def test_bounded_chunk_batch_emission_and_context_isolation(
     cls_only_ext.classify_file = rust_ext.classify_file
     cls_only_ext.classify_batch_rs = _recording_batch
     monkeypatch.setattr(core, "_RUST_EXT", cls_only_ext)
-
-    chunk_cfg = TraversalConfig(root_paths=(chunk_dir,), include_tags=frozenset({"python"}))
+    chunk_cfg = TraversalConfig(
+        root_paths=(chunk_dir,),
+        include_tags=frozenset({"python"}),
+    )
     it = core.find_files(chunk_cfg)
     first_item = next(it)
     assert ACTIVE_RUST_BATCH_HOOKS.get() is None
@@ -222,13 +242,11 @@ def test_bounded_chunk_batch_emission_and_context_isolation(
     rest = list(it)
     assert len(rest) == total - 1
     assert chunk_sizes == [RUST_BATCH_CHUNK_SIZE, 10]
-
     # Closing a paused core.find_files iterator from a separate ContextVar Context never raises ValueError
     paused_it = core.find_files(chunk_cfg)
     assert isinstance(paused_it, types.GeneratorType)
     _ = next(paused_it)
     contextvars.copy_context().run(paused_it.close)
-
     # Full native walker streaming parity over > RUST_BATCH_CHUNK_SIZE files
     monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
     native_it = core.find_files(chunk_cfg)
@@ -244,11 +262,9 @@ def test_mime_snapshot_cache_invalidates_on_in_place_replacement(
     rust_ext = _load_rust_ext()
     monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
-
     ext = ".ffcache911"
     sample = tmp_path / f"sample{ext}"
     sample.write_text("hello\n", encoding="utf-8")
-
     mimetypes.init()
     db = getattr(mimetypes, "_db", None)
     assert db is not None
@@ -261,7 +277,6 @@ def test_mime_snapshot_cache_invalidates_on_in_place_replacement(
         first_walk = list(core.find_files(cfg))
         assert first_single.mime_type == "text/x-ffcache-v1"
         assert [f.mime_type for f in first_walk] == ["text/x-ffcache-v1"]
-
         # Replace existing mapping in place (same dict pointer and length)
         mimetypes.add_type("application/x-ffcache-v2", ext)
         second_single = core.classify_file(sample, classifiers=("mimetypes",))

@@ -24,7 +24,10 @@ __all__ = ["FileInfo", "SortKey", "TraversalConfig"]
 def _validate_non_negative(name: str, value: int | None) -> None:
     """Validate that an optional integer setting is non-negative."""
     if value is not None and value < 0:
-        msg = _("{field} must be non-negative, got {value}").format(field=name, value=value)
+        msg = _("{field} must be non-negative, got {value}").format(
+            field=name,
+            value=value,
+        )
         raise ValueError(msg)
 
 
@@ -311,9 +314,25 @@ class TraversalConfig:
             msg = "custom_classifier must be callable or None"
             raise TypeError(msg)
 
-        object.__setattr__(self, "output_format", _resolve_output_format(self.output_format))
+        object.__setattr__(
+            self,
+            "output_format",
+            _resolve_output_format(self.output_format),
+        )
         object.__setattr__(self, "include_tags", _normalize_tags(self.include_tags))
         object.__setattr__(self, "exclude_tags", _normalize_tags(self.exclude_tags))
-        object.__setattr__(self, "classifiers", normalize_classifier_chain(self.classifiers))
-        object.__setattr__(self, "ignore_types", normalize_ignore_types(self.ignore_types))
-        object.__setattr__(self, "ignore_files", normalize_ignore_files(self.ignore_files))
+        object.__setattr__(
+            self,
+            "classifiers",
+            normalize_classifier_chain(self.classifiers),
+        )
+        object.__setattr__(
+            self,
+            "ignore_types",
+            normalize_ignore_types(self.ignore_types),
+        )
+        object.__setattr__(
+            self,
+            "ignore_files",
+            normalize_ignore_files(self.ignore_files),
+        )

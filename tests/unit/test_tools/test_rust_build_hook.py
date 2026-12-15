@@ -36,17 +36,14 @@ def test_pyproject_and_cargo_maturin_configuration() -> None:
     assert any(r.startswith("hatchling>=") for r in requires)
     assert any(r.startswith("hatch-maturin-build>=") for r in requires)
     assert any(r.startswith("maturin>=") for r in requires)
-
     maturin_hook = pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["hooks"]["maturin"]
     assert maturin_hook["manifest-path"] == "findfmt_rs/Cargo.toml"
     assert maturin_hook["locked"] is True
-
     maturin_cfg = pyproject["tool"]["maturin"]
     assert maturin_cfg["module-name"] == "findfmt._rust_ext"
     assert maturin_cfg["python-source"] == "src"
     assert "**/*.po" in maturin_cfg["exclude"]
     assert "**/*.pot" in maturin_cfg["exclude"]
-
     cargo = _load_toml("findfmt_rs/Cargo.toml")
     assert cargo["lib"]["name"] == "_rust_ext"
     assert cargo["lib"]["crate-type"] == ["cdylib", "rlib"]
@@ -72,10 +69,8 @@ def test_maturin_disable_guard_behavior(monkeypatch: pytest.MonkeyPatch) -> None
 
     monkeypatch.delenv("HATCH_MATURIN_DISABLE", raising=False)
     assert hatch_build.is_maturin_disabled() is False
-
     monkeypatch.setattr(hatch_build, "_maturin_hook_mod", None)
     assert hatch_build.install_maturin_disable_guard() is False
-
     calls: list[tuple[str, dict[str, Any]]] = []
     clean_calls: list[list[str]] = []
 
@@ -88,14 +83,12 @@ def test_maturin_disable_guard_behavior(monkeypatch: pytest.MonkeyPatch) -> None
 
     assert hatch_build.install_maturin_disable_guard(DummyMaturinHook) is True
     assert hatch_build.install_maturin_disable_guard(DummyMaturinHook) is True
-
     hook = DummyMaturinHook()
     monkeypatch.setenv("HATCH_MATURIN_DISABLE", "1")
     hook.clean(["standard"])
     hook.initialize("standard", {"pure_python": True})
     assert clean_calls == []
     assert calls == []
-
     monkeypatch.setenv("HATCH_MATURIN_DISABLE", "0")
     payload: dict[str, Any] = {"pure_python": True}
     hook.clean(["standard"])
@@ -136,7 +129,6 @@ def test_rust_ext_stub_and_compiled_module_parity() -> None:
         "classify_file": "FileInfo",
         "classify_batch_rs": "list[FileInfo]",
     }
-
     cargo_version = str(_load_toml("findfmt_rs/Cargo.toml")["package"]["version"])
     try:
         rust_ext = importlib.import_module("findfmt._rust_ext")
@@ -177,20 +169,37 @@ def test_hatch_maturin_disable_builds_pure_python_wheel(
     proj_dir = tmp_path / "pkg"
     (proj_dir / "src" / "findfmt").mkdir(parents=True)
     pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    pyproject_text = pyproject_text.replace('dynamic = [ "version" ]', 'version = "0.0.0"')
+    pyproject_text = pyproject_text.replace(
+        'dynamic = [ "version" ]',
+        'version = "0.0.0"',
+    )
     (proj_dir / "pyproject.toml").write_text(pyproject_text, encoding="utf-8")
     for filename in ("README.md", "LICENSE", "THIRD_PARTY_LICENSES.md"):
         shutil.copy(ROOT / filename, proj_dir / filename)
 
     shutil.copytree(ROOT / "tools", proj_dir / "tools")
-    (proj_dir / "src" / "findfmt" / "__init__.py").write_text('"""Stub."""\n', encoding="utf-8")
-    shutil.copy(ROOT / "src" / "findfmt" / "py.typed", proj_dir / "src" / "findfmt" / "py.typed")
-    shutil.copy(ROOT / "src" / "findfmt" / "_rust_ext.pyi", proj_dir / "src" / "findfmt" / "_rust_ext.pyi")
-
+    (proj_dir / "src" / "findfmt" / "__init__.py").write_text(
+        '"""Stub."""\n',
+        encoding="utf-8",
+    )
+    shutil.copy(
+        ROOT / "src" / "findfmt" / "py.typed",
+        proj_dir / "src" / "findfmt" / "py.typed",
+    )
+    shutil.copy(
+        ROOT / "src" / "findfmt" / "_rust_ext.pyi",
+        proj_dir / "src" / "findfmt" / "_rust_ext.pyi",
+    )
     out_dir = tmp_path / "dist"
-    wheel_path = Path(next(WheelBuilder(str(proj_dir)).build(directory=str(out_dir), versions=["standard"])))
+    wheel_path = Path(
+        next(
+            WheelBuilder(str(proj_dir)).build(
+                directory=str(out_dir),
+                versions=["standard"],
+            ),
+        ),
+    )
     assert wheel_path.name.endswith("-py3-none-any.whl")
-
     with zipfile.ZipFile(wheel_path) as zf:
         names = set(zf.namelist())
         assert "findfmt/py.typed" in names

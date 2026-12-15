@@ -29,28 +29,21 @@ from findfmt.traversal.sorting import resolve_sort_key
 def test_exception_hierarchy_inheritance() -> None:
     """Verify that custom library exceptions inherit from FindFmtError."""
     assert issubclass(FindFmtError, Exception)
-
     # Format errors inherit from FindFmtError and ValueError
     assert issubclass(UnsupportedFormatError, FindFmtError)
     assert issubclass(UnsupportedFormatError, ValueError)
-
     assert issubclass(UnsupportedTableStyleError, FindFmtError)
     assert issubclass(UnsupportedTableStyleError, ValueError)
-
     assert issubclass(UnsupportedBoxStyleError, FindFmtError)
     assert issubclass(UnsupportedBoxStyleError, ValueError)
-
     # Traversal and sorting errors
     assert issubclass(InvalidSortCriteriaError, FindFmtError)
     assert issubclass(InvalidSortCriteriaError, ValueError)
-
     assert issubclass(TraversalError, FindFmtError)
     assert not issubclass(TraversalError, ValueError)
-
     # Ingestion / parser errors
     assert issubclass(ParserError, FindFmtError)
     assert issubclass(ParserError, ValueError)
-
     # Classifier and ignore source errors
     assert issubclass(UnsupportedClassifierError, FindFmtError)
     assert issubclass(UnsupportedClassifierError, ValueError)
@@ -68,26 +61,20 @@ def test_exception_instantiation_and_attributes() -> None:
     assert fmt_err.format_type == "invalid_fmt"
     assert fmt_err.valid_formats == "json, text"
     assert "invalid_fmt" in str(fmt_err)
-
     table_err = UnsupportedTableStyleError("fancy")
     assert table_err.table_style == "fancy"
     assert "fancy" in str(table_err)
-
     box_err = UnsupportedBoxStyleError("neon", "rounded, simple")
     assert box_err.table_style == "neon"
     assert box_err.valid_styles == "rounded, simple"
     assert "neon" in str(box_err)
-
     sort_err = InvalidSortCriteriaError("random")
     assert sort_err.criteria == "random"
     assert "random" in str(sort_err)
-
     trav_err = TraversalError("filesystem error")
     assert "filesystem error" in str(trav_err)
-
     parse_err = ParserError("malformed tab outline")
     assert "malformed tab outline" in str(parse_err)
-
     ign_err = UnsupportedIgnoreSourceError("bad_src", "gitignore")
     assert ign_err.source == "bad_src"
     assert ign_err.valid_sources == "gitignore"
@@ -103,16 +90,13 @@ def test_exception_catching_catch_all_base() -> None:
         (InvalidSortCriteriaError("bad_criteria"), "Invalid sort criteria"),
         (ParserError("parse failure"), "parse failure"),
     ]
-
     for exc, match_str in exceptions_to_test:
         # Catchable as FindFmtError
         with pytest.raises(FindFmtError):
             raise exc
-
         # Catchable as ValueError
         with pytest.raises(ValueError, match=match_str):
             raise exc
-
     # TraversalError is catchable as FindFmtError
     err_msg = "disk error"
     with pytest.raises(FindFmtError):
@@ -126,11 +110,9 @@ def test_resolve_sort_key_raises_invalid_sort_criteria_error() -> None:
         resolve_sort_key(invalid_val)
 
     assert exc_info.value.criteria == invalid_val
-
     # Catchable as base package exception
     with pytest.raises(FindFmtError):
         resolve_sort_key(invalid_val)
-
     # Backwards-compatible catchable as ValueError
     with pytest.raises(ValueError, match="Invalid sort criteria"):
         resolve_sort_key(invalid_val)
@@ -140,9 +122,7 @@ def test_all_submodules_define_all() -> None:
     """Verify every python submodule in src/findfmt explicitly declares __all__."""
     pkg_root = Path(findfmt.__file__).resolve().parent
     py_files = sorted(pkg_root.rglob("*.py"))
-
     missing_all: list[str] = []
-
     for file_path in py_files:
         tree = ast.parse(file_path.read_text(encoding="utf-8"))
         has_all_decl = any(
@@ -167,7 +147,6 @@ def test_all_symbols_in_all_exist_and_are_importable() -> None:
     """Verify all symbols listed in __all__ across all modules exist and are importable."""
     pkg_root = Path(findfmt.__file__).resolve().parent
     py_files = sorted(pkg_root.rglob("*.py"))
-
     for file_path in py_files:
         rel_parts = file_path.relative_to(pkg_root).with_suffix("").parts
         if not rel_parts or rel_parts == ("__init__",):
@@ -178,7 +157,6 @@ def test_all_symbols_in_all_exist_and_are_importable() -> None:
         mod = importlib.import_module(mod_name)
         all_symbols = getattr(mod, "__all__", None)
         assert all_symbols is not None, f"Module {mod_name} does not define __all__"
-
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             for sym in all_symbols:
@@ -190,7 +168,6 @@ def test_no_private_symbols_in_all() -> None:
     """Verify no internal private symbols are exposed in __all__."""
     pkg_root = Path(findfmt.__file__).resolve().parent
     py_files = sorted(pkg_root.rglob("*.py"))
-
     for file_path in py_files:
         rel_parts = file_path.relative_to(pkg_root).with_suffix("").parts
         if not rel_parts or rel_parts == ("__init__",):
@@ -202,4 +179,6 @@ def test_no_private_symbols_in_all() -> None:
         all_symbols = getattr(mod, "__all__", [])
         for sym in all_symbols:
             if sym.startswith("_") and sym not in {"_", "__version__"}:
-                pytest.fail(f"Module {mod_name} exports internal symbol '{sym}' in __all__")
+                pytest.fail(
+                    f"Module {mod_name} exports internal symbol '{sym}' in __all__",
+                )

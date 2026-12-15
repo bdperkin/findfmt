@@ -85,7 +85,7 @@ def _identify_tags_without_buffer(path: Path, *, is_executable: bool) -> set[str
     if stat.S_ISREG(mode) and (identify_engine.ENCODING_TAGS & name_tags):
         name_tags.add(identify_engine.FILE)
         name_tags.add(
-            identify_engine.EXECUTABLE if is_executable else identify_engine.NON_EXECUTABLE,
+            (identify_engine.EXECUTABLE if is_executable else identify_engine.NON_EXECUTABLE),
         )
 
     return name_tags

@@ -41,9 +41,21 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Run all 6 pruned dependency matrix permutations (M1-M6).",
     )
-    parser.add_argument("--resolution", choices=VALID_RESOLUTIONS, help="uv --resolution mode.")
-    parser.add_argument("--prerelease", choices=VALID_PRERELEASES, help="uv --prerelease mode.")
-    parser.add_argument("--fork-strategy", choices=VALID_FORK_STRATEGIES, help="uv --fork-strategy mode.")
+    parser.add_argument(
+        "--resolution",
+        choices=VALID_RESOLUTIONS,
+        help="uv --resolution mode.",
+    )
+    parser.add_argument(
+        "--prerelease",
+        choices=VALID_PRERELEASES,
+        help="uv --prerelease mode.",
+    )
+    parser.add_argument(
+        "--fork-strategy",
+        choices=VALID_FORK_STRATEGIES,
+        help="uv --fork-strategy mode.",
+    )
     parser.add_argument(
         "--python",
         default=sys.executable,

@@ -157,10 +157,8 @@ __all__ = [
     "known_tags_callback",
     "show_config_callback",
 ]
-
 _PT = _("Tag Filtering")
 _PC = _("Traversal Controls")
-
 OptPaths = Annotated[list[Path] | None, typer.Argument(help=h.HELP_PATHS)]
 OptTags = Annotated[
     list[str] | None,
@@ -186,15 +184,30 @@ OptClassifier = Annotated[
 ]
 OptPattern = Annotated[
     list[str] | None,
-    typer.Option("-P", "--pattern", "--include-pattern", rich_help_panel=_PC, help=h.HELP_PATTERN),
+    typer.Option(
+        "-P",
+        "--pattern",
+        "--include-pattern",
+        rich_help_panel=_PC,
+        help=h.HELP_PATTERN,
+    ),
 ]
 OptExcludePattern = Annotated[
     list[str] | None,
-    typer.Option("-I", "--exclude-pattern", rich_help_panel=_PC, help=h.HELP_EXCLUDE_PATTERN),
+    typer.Option(
+        "-I",
+        "--exclude-pattern",
+        rich_help_panel=_PC,
+        help=h.HELP_EXCLUDE_PATTERN,
+    ),
 ]
 OptIgnoreCase = Annotated[
     bool,
-    typer.Option("--ignore-case/--no-ignore-case", rich_help_panel=_PC, help=h.HELP_IGNORE_CASE),
+    typer.Option(
+        "--ignore-case/--no-ignore-case",
+        rich_help_panel=_PC,
+        help=h.HELP_IGNORE_CASE,
+    ),
 ]
 OptMatchDirs = Annotated[
     bool,
@@ -227,9 +240,17 @@ OptIgnoreFiles = Annotated[
 ]
 OptFromFile = Annotated[
     str | None,
-    typer.Option("--from-file", "--fromfile", rich_help_panel=_PC, help=h.HELP_FROM_FILE),
+    typer.Option(
+        "--from-file",
+        "--fromfile",
+        rich_help_panel=_PC,
+        help=h.HELP_FROM_FILE,
+    ),
 ]
-OptOffline = Annotated[bool, typer.Option("--offline", rich_help_panel=_PC, help=h.HELP_OFFLINE)]
+OptOffline = Annotated[
+    bool,
+    typer.Option("--offline", rich_help_panel=_PC, help=h.HELP_OFFLINE),
+]
 OptAllowOutsideRoot = Annotated[
     bool,
     typer.Option(
@@ -265,18 +286,35 @@ OptDirsOnly = Annotated[
 ]
 OptOneFileSystem = Annotated[
     bool,
-    typer.Option("-x", "--one-file-system", rich_help_panel=_PC, help=h.HELP_ONE_FILE_SYSTEM),
+    typer.Option(
+        "-x",
+        "--one-file-system",
+        rich_help_panel=_PC,
+        help=h.HELP_ONE_FILE_SYSTEM,
+    ),
 ]
 OptMaxDepth = Annotated[
     int | None,
-    typer.Option("-L", "--max-depth", min=0, rich_help_panel=_PC, help=h.HELP_MAX_DEPTH),
+    typer.Option(
+        "-L",
+        "--max-depth",
+        min=0,
+        rich_help_panel=_PC,
+        help=h.HELP_MAX_DEPTH,
+    ),
 ]
 OptFileLimit = Annotated[
     int | None,
     typer.Option("--filelimit", min=0, rich_help_panel=_PC, help=h.HELP_FILE_LIMIT),
 ]
-OptPrune = Annotated[bool, typer.Option("--prune", rich_help_panel=_PC, help=h.HELP_PRUNE)]
-OptSort = Annotated[str | None, typer.Option("--sort", rich_help_panel=_PC, help=h.HELP_SORT)]
+OptPrune = Annotated[
+    bool,
+    typer.Option("--prune", rich_help_panel=_PC, help=h.HELP_PRUNE),
+]
+OptSort = Annotated[
+    str | None,
+    typer.Option("--sort", rich_help_panel=_PC, help=h.HELP_SORT),
+]
 OptReverse = Annotated[
     bool,
     typer.Option("-r", "--reverse", rich_help_panel=_PC, help=h.HELP_REVERSE),

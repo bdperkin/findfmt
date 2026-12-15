@@ -67,7 +67,6 @@ def test_quality_steps_include_cargo_fmt_check_and_clippy_alongside_ruff_and_ty(
     """Verify QUALITY_STEPS runs cargo fmt, cargo check, and cargo clippy right after ruff and ty (#588)."""
     names = [name for name, _ in QUALITY_STEPS]
     cmds = dict(QUALITY_STEPS)
-
     assert names[:7] == [
         "Ruff Linter",
         "Ruff Formatter",
@@ -125,13 +124,18 @@ def test_prepare_step_execution_resolves_rustup_cargo_path(tmp_path: Path) -> No
     )
     assert py_argv == ["uv", "run", "ruff", "check"]
     assert py_env is None
-
-    empty_argv, empty_env = prepare_step_execution((), home_dir=tmp_path, base_env={"PATH": "/usr/bin"})
+    empty_argv, empty_env = prepare_step_execution(
+        (),
+        home_dir=tmp_path,
+        base_env={"PATH": "/usr/bin"},
+    )
     assert empty_argv == []
     assert empty_env is None
-
     # No ~/.cargo/bin directory and no cargo on PATH -> falls back cleanly to "cargo"
-    with patch("tools.quality_steps.shutil.which", return_value=None) as mock_which_missing:
+    with patch(
+        "tools.quality_steps.shutil.which",
+        return_value=None,
+    ) as mock_which_missing:
         no_bin_argv, no_bin_env = prepare_step_execution(
             ("cargo", "fmt", "--check"),
             home_dir=tmp_path,
@@ -141,13 +145,15 @@ def test_prepare_step_execution_resolves_rustup_cargo_path(tmp_path: Path) -> No
     assert no_bin_argv == ["cargo", "fmt", "--check"]
     assert no_bin_env == {"PATH": "/usr/bin"}
     mock_which_missing.assert_called_once_with("cargo", path="/usr/bin")
-
     # ~/.cargo/bin present -> prepended ahead of /usr/bin and deduplicated
     cargo_bin = tmp_path / ".cargo" / "bin"
     cargo_bin.mkdir(parents=True)
     fake_cargo = str(cargo_bin / "cargo")
     initial_path = os.pathsep.join(["/usr/bin", str(cargo_bin)])
-    with patch("tools.quality_steps.shutil.which", return_value=fake_cargo) as mock_which:
+    with patch(
+        "tools.quality_steps.shutil.which",
+        return_value=fake_cargo,
+    ) as mock_which:
         resolved_argv, resolved_env = prepare_step_execution(
             ("cargo", "clippy"),
             home_dir=tmp_path,
@@ -158,9 +164,11 @@ def test_prepare_step_execution_resolves_rustup_cargo_path(tmp_path: Path) -> No
     assert resolved_env == {"PATH": expected_path}
     assert resolved_argv == [fake_cargo, "clippy"]
     mock_which.assert_called_once_with("cargo", path=expected_path)
-
     # Already first in PATH -> preserved unchanged
-    with patch("tools.quality_steps.shutil.which", return_value=fake_cargo) as mock_which_unchanged:
+    with patch(
+        "tools.quality_steps.shutil.which",
+        return_value=fake_cargo,
+    ) as mock_which_unchanged:
         _, unchanged_env = prepare_step_execution(
             ("cargo", "check"),
             home_dir=tmp_path,
@@ -177,7 +185,6 @@ def test_run_quality_suite_executes_all_python_and_rust_steps() -> None:
         assert verify_quality.run_quality_suite() == 0
 
     assert [call.args for call in mock_step.call_args_list] == list(QUALITY_STEPS)
-
     ok_proc = subprocess.CompletedProcess(args=["cmd"], returncode=0)
     with patch("tools.verify_quality.subprocess.run", return_value=ok_proc) as mock_run:
         assert verify_quality.run_quality_suite() == 0

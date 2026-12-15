@@ -14,12 +14,10 @@ def test_cli_gitignore_file_option(tmp_path: Path) -> None:
     runner = CliRunner()
     ignore_file = tmp_path / "my.ignore"
     ignore_file.write_text("*.hidden_ext\n", encoding="utf-8")
-
     file_a = tmp_path / "a.txt"
     file_a.write_text("a", encoding="utf-8")
     file_b = tmp_path / "b.hidden_ext"
     file_b.write_text("b", encoding="utf-8")
-
     result = runner.invoke(
         app,
         [str(tmp_path), "--gitignore-file", str(ignore_file)],
@@ -27,7 +25,6 @@ def test_cli_gitignore_file_option(tmp_path: Path) -> None:
     assert result.exit_code == 0
     assert "a.txt" in result.stdout
     assert "b.hidden_ext" not in result.stdout
-
     # Non-existent gitignore file raises error with exit code 2
     bad_result = runner.invoke(
         app,

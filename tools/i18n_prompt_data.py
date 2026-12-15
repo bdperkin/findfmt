@@ -124,7 +124,12 @@ CLI_GLOSSARY: tuple[GlossaryEntry, ...] = (
         "hidden files",
         "domain",
         "Translate using standard OS filesystem terminology for dotfiles.",
-        _tr("versteckte Dateien", "archivos ocultos", "fichiers cachés", "隠しファイル"),
+        _tr(
+            "versteckte Dateien",
+            "archivos ocultos",
+            "fichiers cachés",
+            "隠しファイル",
+        ),
     ),
     GlossaryEntry(
         "pager",
@@ -138,7 +143,6 @@ CLI_GLOSSARY: tuple[GlossaryEntry, ...] = (
         ),
     ),
 )
-
 PLURAL_RULE_SPECS: dict[str, PluralRuleSpec] = {
     "one-form": PluralRuleSpec(
         "one-form",
@@ -151,15 +155,35 @@ PLURAL_RULE_SPECS: dict[str, PluralRuleSpec] = {
         "two-form-standard",
         2,
         "(n != 1)",
-        ("en", "en_GB", "de", "es", "it", "pt", "nl", "sv", "hi", "bn", "ur", "pa", "el"),
-        ("msgstr[0]: singular form (n == 1)", "msgstr[1]: plural form (n == 0 or n > 1)"),
+        (
+            "en",
+            "en_GB",
+            "de",
+            "es",
+            "it",
+            "pt",
+            "nl",
+            "sv",
+            "hi",
+            "bn",
+            "ur",
+            "pa",
+            "el",
+        ),
+        (
+            "msgstr[0]: singular form (n == 1)",
+            "msgstr[1]: plural form (n == 0 or n > 1)",
+        ),
     ),
     "two-form-zero-singular": PluralRuleSpec(
         "two-form-zero-singular",
         2,
         "(n > 1)",
         ("fr", "pt_BR", "tr", "fa", "am"),
-        ("msgstr[0]: singular form (n == 0 or n == 1)", "msgstr[1]: plural form (n > 1)"),
+        (
+            "msgstr[0]: singular form (n == 0 or n == 1)",
+            "msgstr[1]: plural form (n > 1)",
+        ),
     ),
     "three-form-slavic": PluralRuleSpec(
         "three-form-slavic",

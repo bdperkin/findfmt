@@ -63,7 +63,12 @@ def _run_welcome(
         assert kwargs.get("text") is True
         assert kwargs.get("check") is False
         if setup.fail_rc:
-            return subprocess.CompletedProcess(cmd, setup.fail_rc, stdout="", stderr="gh: HTTP 502")
+            return subprocess.CompletedProcess(
+                cmd,
+                setup.fail_rc,
+                stdout="",
+                stderr="gh: HTTP 502",
+            )
 
         rest = cmd[2:]
         if "-X" in rest:
@@ -77,12 +82,27 @@ def _run_welcome(
 
         endpoint = next(arg for arg in rest if "/" in arg)
         if "pulls?state=open&base=main&head=" in endpoint:
-            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(pulls), stderr="")
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps(pulls),
+                stderr="",
+            )
 
         if "creator=" in endpoint:
-            return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(setup.history_pages), stderr="")
+            return subprocess.CompletedProcess(
+                cmd,
+                0,
+                stdout=json.dumps(setup.history_pages),
+                stderr="",
+            )
 
-        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(setup.comment_pages), stderr="")
+        return subprocess.CompletedProcess(
+            cmd,
+            0,
+            stdout=json.dumps(setup.comment_pages),
+            stderr="",
+        )
 
     monkeypatch.setattr(subprocess, "run", _fake_run)
     monkeypatch.setenv("GH_TOKEN", "test-token")
@@ -105,7 +125,9 @@ def _scenario_definitions() -> dict[str, FakeWelcomeSetup]:
         "first_issue": FakeWelcomeSetup(
             event_name="issues",
             item_number="700",
-            history_pages=[[None, {"number": 650, "pull_request": {}}, {"number": 700}]],
+            history_pages=[
+                [None, {"number": 650, "pull_request": {}}, {"number": 700}],
+            ],
             comment_pages=[[]],
         ),
         "first_pr": FakeWelcomeSetup(
@@ -114,7 +136,11 @@ def _scenario_definitions() -> dict[str, FakeWelcomeSetup]:
             pull_pages=[
                 [
                     None,
-                    {"number": 700, "head": {"sha": "stale"}, "user": {"login": "alice-dev", "type": "User"}},
+                    {
+                        "number": 700,
+                        "head": {"sha": "stale"},
+                        "user": {"login": "alice-dev", "type": "User"},
+                    },
                     {
                         "number": 705,
                         "head": {"sha": DEFAULT_SHA},
@@ -133,7 +159,12 @@ def _scenario_definitions() -> dict[str, FakeWelcomeSetup]:
         "repeat_pr_no_issues": FakeWelcomeSetup(
             event_name="workflow_run",
             item_number="702",
-            history_pages=[[{"number": 650, "pull_request": {}}, {"number": 702, "pull_request": {}}]],
+            history_pages=[
+                [
+                    {"number": 650, "pull_request": {}},
+                    {"number": 702, "pull_request": {}},
+                ],
+            ],
             comment_pages=[[]],
         ),
         "repeat_issue": FakeWelcomeSetup(
@@ -169,7 +200,12 @@ def _scenario_definitions() -> dict[str, FakeWelcomeSetup]:
             comment_pages=[],
             author="invalid author!",
         ),
-        "err": FakeWelcomeSetup(event_name="issues", history_pages=[], comment_pages=[], fail_rc=6),
+        "err": FakeWelcomeSetup(
+            event_name="issues",
+            history_pages=[],
+            comment_pages=[],
+            fail_rc=6,
+        ),
     }
 
 
@@ -185,7 +221,6 @@ def test_welcome_workflow_security_triggers_and_links() -> None:
         "workflow_run": {"workflows": ["PR Title Lint"], "types": ["completed"]},
     }
     assert wf.get("permissions") == {}
-
     welcome_job = wf["jobs"]["welcome-first-interaction"]
     assert welcome_job.get("timeout-minutes") == 5
     assert welcome_job.get("permissions") == {
@@ -199,14 +234,21 @@ def test_welcome_workflow_security_triggers_and_links() -> None:
     assert "github.event.sender.type != 'Bot'" in welcome_if
     assert "github.event.workflow_run.event == 'pull_request'" in welcome_if
     assert "github.event.workflow_run.actor.type != 'Bot'" in welcome_if
-    assert_sparse_workflow_scripts_checkout(welcome_job, "tools.workflows.welcome_contributor")
-
+    assert_sparse_workflow_scripts_checkout(
+        welcome_job,
+        "tools.workflows.welcome_contributor",
+    )
     celebrate_job = wf["jobs"]["celebrate-first-merged-pr"]
     assert celebrate_job.get("timeout-minutes") == 5
-    assert celebrate_job.get("permissions") == {"contents": "read", "pull-requests": "write"}
+    assert celebrate_job.get("permissions") == {
+        "contents": "read",
+        "pull-requests": "write",
+    }
     assert celebrate_job.get("if") == "github.event_name == 'push' && github.ref == 'refs/heads/main'"
-    assert_sparse_workflow_scripts_checkout(celebrate_job, "tools.workflows.celebrate_merge")
-
+    assert_sparse_workflow_scripts_checkout(
+        celebrate_job,
+        "tools.workflows.celebrate_merge",
+    )
     for doc_file in ("CONTRIBUTING.md", "SUPPORT.md", "CODE_OF_CONDUCT.md"):
         assert (REPO_ROOT / doc_file).is_file()
 
@@ -217,7 +259,6 @@ def test_welcome_greets_first_issue_and_first_pr_and_skips_repeats(
 ) -> None:
     """Verify first-issue/first-PR greetings, repeat/duplicate skips, and error handling (#635, #771)."""
     runs = {name: _run_welcome(setup, monkeypatch, capsys) for name, setup in _scenario_definitions().items()}
-
     rc_issue, _, _, mut_issue = runs["first_issue"]
     assert rc_issue == 0
     assert len(mut_issue) == 1
@@ -227,7 +268,6 @@ def test_welcome_greets_first_issue_and_first_pr_and_skips_repeats(
     assert "issues/new/choose" in issue_body
     assert "SUPPORT.md" in issue_body
     assert "CODE_OF_CONDUCT.md" in issue_body
-
     rc_pr, _, _, mut_pr = runs["first_pr"]
     assert rc_pr == 0
     assert len(mut_pr) == 1
@@ -235,7 +275,6 @@ def test_welcome_greets_first_issue_and_first_pr_and_skips_repeats(
     pr_body = mut_pr[0]["body"]["body"]
     assert "thank you for opening your first pull request" in pr_body
     assert "Conventional Commits" in pr_body
-
     for skipped in ("repeat_pr_no_issues", "repeat_issue", "dup", "missing_head"):
         rc_skip, _, _, mut_skip = runs[skipped]
         assert rc_skip == 0
@@ -244,7 +283,6 @@ def test_welcome_greets_first_issue_and_first_pr_and_skips_repeats(
     rc_bad, _, err_bad, _ = runs["bad"]
     assert rc_bad == 1
     assert "Invalid AUTHOR" in err_bad
-
     rc_err, _, stderr_err, _ = runs["err"]
     assert rc_err == 6
     assert "gh: HTTP 502" in stderr_err

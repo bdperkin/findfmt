@@ -24,7 +24,6 @@ def test_load_spec_file_valid_and_empty(tmp_path: Path) -> None:
     assert spec is not None
     assert spec.match_file("test.log")
     assert not spec.match_file("test.py")
-
     empty_path = tmp_path / "empty.txt"
     empty_path.write_text("# only comments\n   \n", encoding="utf-8")
     assert load_spec_file(empty_path) is None
@@ -35,7 +34,6 @@ def test_load_spec_file_exceptions(tmp_path: Path) -> None:
     bad_spec = tmp_path / "bad.txt"
     bad_spec.write_text("\\\n", encoding="utf-8")
     assert load_spec_file(bad_spec) is None
-
     err_file = tmp_path / "err.txt"
     err_file.write_text("*.tmp", encoding="utf-8")
     with patch("os.open", side_effect=OSError("Read error")):
@@ -47,7 +45,6 @@ def test_load_gitignore_spec(tmp_path: Path) -> None:
     spec = load_gitignore_spec(tmp_path)
     assert spec is not None
     assert spec.match_file("data.bin")
-
     assert load_gitignore_spec(tmp_path / "subdir") is None
 
 
@@ -55,11 +52,9 @@ def test_load_git_exclude_spec_directory(tmp_path: Path) -> None:
     exclude_dir = tmp_path / ".git" / "info"
     exclude_dir.mkdir(parents=True)
     (exclude_dir / "exclude").write_text("*.custom\n", encoding="utf-8")
-
     spec = load_git_exclude_spec(tmp_path)
     assert spec is not None
     assert spec.match_file("foo.custom")
-
     # Missing exclude file
     assert load_git_exclude_spec(tmp_path / "other") is None
 
@@ -69,22 +64,18 @@ def test_load_git_exclude_spec_pointer_file(tmp_path: Path) -> None:
     real_git_dir = tmp_path / "real_git" / "modules" / "sub"
     (real_git_dir / "info").mkdir(parents=True)
     (real_git_dir / "info" / "exclude").write_text("*.submod\n", encoding="utf-8")
-
     sub_worktree = tmp_path / "worktree"
     sub_worktree.mkdir()
     git_file = sub_worktree / ".git"
     git_file.write_text(f"gitdir: {real_git_dir}\n", encoding="utf-8")
-
     spec = load_git_exclude_spec(sub_worktree)
     assert spec is not None
     assert spec.match_file("file.submod")
-
     # Non-gitdir pointer file
     bad_git_file = tmp_path / "bad_git"
     bad_git_file.mkdir()
     (bad_git_file / ".git").write_text("invalid content\n", encoding="utf-8")
     assert load_git_exclude_spec(bad_git_file) is None
-
     # OSError on read
     with patch("os.open", side_effect=OSError("Read failed")):
         assert load_git_exclude_spec(sub_worktree) is None
@@ -102,16 +93,13 @@ def test_load_git_exclude_spec_linked_worktree_commondir(tmp_path: Path) -> None
     linked_wt = tmp_path / "linked_worktree"
     linked_wt.mkdir()
     (linked_wt / ".git").write_text(f"gitdir: {private_wt}\n", encoding="utf-8")
-
     linked_spec = load_git_exclude_spec(linked_wt)
     assert linked_spec is not None
     assert linked_spec.match_file("artifact.common_excl")
     assert not linked_spec.match_file("artifact.stale_priv")
-
     # Valid commondir with comment-only exclude does NOT fall back to stale private exclude
     (common_git / "info" / "exclude").write_text("# comment only\n", encoding="utf-8")
     assert load_git_exclude_spec(linked_wt) is None
-
     # Empty, nonexistent, or unreadable commondir falls back to private gitdir exclude
     fallback_wt_git = tmp_path / "fallback_wt_git"
     (fallback_wt_git / "info").mkdir(parents=True)
@@ -124,12 +112,10 @@ def test_load_git_exclude_spec_linked_worktree_commondir(tmp_path: Path) -> None
     fb_spec = load_git_exclude_spec(fallback_wt)
     assert fb_spec is not None
     assert fb_spec.match_file("item.priv_excl")
-
     commondir_target.write_bytes(b"nonexistent_common\n")
     fb_spec2 = load_git_exclude_spec(fallback_wt)
     assert fb_spec2 is not None
     assert fb_spec2.match_file("item.priv_excl")
-
     orig_read_bytes = Path.read_bytes
 
     def _fail_commondir_read(self: Path) -> bytes:
@@ -150,16 +136,13 @@ def test_find_git_repo_root(tmp_path: Path) -> None:
     (repo / ".git").mkdir(parents=True)
     sub = repo / "a" / "b"
     sub.mkdir(parents=True)
-
     assert find_git_repo_root(sub) == repo.resolve()
     assert find_git_repo_root(repo) == repo.resolve()
-
     # Outside any repository
     outside = tmp_path / "outside"
     outside.mkdir()
     with patch.object(Path, "exists", return_value=False):
         assert find_git_repo_root(outside) is None
-
     # OSError during resolve
     expected_repo = repo.resolve()
     orig_resolve = Path.resolve
@@ -172,7 +155,6 @@ def test_find_git_repo_root(tmp_path: Path) -> None:
 
     with patch.object(Path, "resolve", autospec=True, side_effect=mock_resolve):
         assert find_git_repo_root(sub) == expected_repo
-
     # OSError during exists check
     orig_exists = Path.exists
 
@@ -191,22 +173,18 @@ def test_load_ancestor_specs(tmp_path: Path) -> None:
     (repo / ".git" / "info").mkdir(parents=True)
     (repo / ".git" / "info" / "exclude").write_text("*.exc\n", encoding="utf-8")
     (repo / ".gitignore").write_text("*.log\n", encoding="utf-8")
-
     pkg = repo / "pkg"
     pkg.mkdir()
     # pkg has no .gitignore
-
     sub = pkg / "sub"
     sub.mkdir()
     (sub / ".gitignore").write_text("!keep.log\n", encoding="utf-8")
-
     specs = load_ancestor_specs(sub)
     # Expected: exclude at repo root, .gitignore at repo root, .gitignore at sub
     assert len(specs) == 3
     assert specs[0][0] == repo.resolve()
     assert specs[1][0] == repo.resolve()
     assert specs[2][0] == sub.resolve()
-
     # Outside git repository: parent .gitignore outside repo is not collected
     outside = tmp_path / "non_repo" / "child"
     outside.mkdir(parents=True)
@@ -216,12 +194,13 @@ def test_load_ancestor_specs(tmp_path: Path) -> None:
         specs_outside = load_ancestor_specs(outside)
         assert not any(base == outside.parent.resolve() for base, _ in specs_outside)
         assert any(base == outside.resolve() for base, _ in specs_outside)
-
     # Unreachable git_root (e.g., mocked git_root not in resolved.parents)
-    with patch("findfmt.traversal.ignore.find_git_repo_root", return_value=tmp_path / "other"):
+    with patch(
+        "findfmt.traversal.ignore.find_git_repo_root",
+        return_value=tmp_path / "other",
+    ):
         specs_unbounded = load_ancestor_specs(sub)
         assert len(specs_unbounded) >= 1
-
     # OSError during root.resolve()
     with patch.object(Path, "resolve", side_effect=OSError("Error")):
         specs_err = load_ancestor_specs(sub)
@@ -233,31 +212,28 @@ def test_load_child_specs(tmp_path: Path) -> None:
     child = tmp_path / "child"
     child.mkdir()
     (child / ".gitignore").write_text("*.child\n", encoding="utf-8")
-
     specs = load_child_specs(child, parent_specs)
     assert len(specs) == 1
     assert specs[0][0] == child
-
     # Child directory with no gitignore and no nested git
     plain_child = tmp_path / "plain"
     plain_child.mkdir()
     assert load_child_specs(plain_child, specs) == specs
-
     # Nested git repo submodule
     submod = tmp_path / "submodule"
     (submod / ".git" / "info").mkdir(parents=True)
-    (submod / ".git" / "info" / "exclude").write_text("*.submodeleted\n", encoding="utf-8")
+    (submod / ".git" / "info" / "exclude").write_text(
+        "*.submodeleted\n",
+        encoding="utf-8",
+    )
     (submod / ".gitignore").write_text("*.submodfile\n", encoding="utf-8")
-
     submod_specs = load_child_specs(submod, specs)
     assert len(submod_specs) == 3
-
     # Nested git repo without exclude file
     submod_no_exc = tmp_path / "submod_no_exc"
     (submod_no_exc / ".git").mkdir(parents=True)
     (submod_no_exc / ".gitignore").write_text("*.sample\n", encoding="utf-8")
     assert len(load_child_specs(submod_no_exc, specs)) == 2
-
     # OSError during git_marker.exists()
     orig_exists2 = Path.exists
 

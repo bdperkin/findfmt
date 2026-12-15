@@ -25,12 +25,10 @@ def test_text_formatter_presentation() -> None:
         indicator="*",
         mtime=1700000000.0,
     )
-
     # Classify & quoting
     fmt = TextFormatter(classify=True, quote_name=True)
     out = fmt.format_item(info)
     assert out == '"script.sh"*\n'
-
     # With timestamps
     fmt_time = TextFormatter(
         show_mtime=True,
@@ -41,7 +39,6 @@ def test_text_formatter_presentation() -> None:
     out_time = fmt_time.format_item(info)
     assert out_time.startswith("[2023-11-")
     assert out_time.endswith('] "script.sh"*\n')
-
     # Masking control chars
     bad_info = FileInfo(
         path=Path("/tmp/root/bad\x07file.txt"),
@@ -49,11 +46,9 @@ def test_text_formatter_presentation() -> None:
     )
     fmt_mask = TextFormatter(hide_control_chars=True)
     assert fmt_mask.format_item(bad_info) == "bad?file.txt\n"
-
     # Literal mode without masking
     fmt_literal = TextFormatter(hide_control_chars=False, literal=True)
     assert fmt_literal.format_item(bad_info) == "bad\x07file.txt\n"
-
     # hide_control_chars active under literal
     fmt_mask_literal = TextFormatter(hide_control_chars=True, literal=True)
     assert fmt_mask_literal.format_item(bad_info) == "bad?file.txt\n"
@@ -71,7 +66,6 @@ def test_rich_table_formatter_presentation() -> None:
         mtime=1700000000.0,
         ctime=1700001000.0,
     )
-
     # Table with modification time
     tbl_mtime = RichTableFormatter(
         show_mtime=True,
@@ -82,7 +76,6 @@ def test_rich_table_formatter_presentation() -> None:
     rendered_mtime = tbl_mtime.format([info])
     assert "Modified" in rendered_mtime
     assert '"app.py"*' in rendered_mtime
-
     # Table with status change time
     tbl_ctime = RichTableFormatter(
         show_ctime=True,
@@ -104,7 +97,6 @@ def test_rich_tree_formatter_presentation() -> None:
         indicator="*",
         mtime=1700000000.0,
     )
-
     # Tree with classify and quoting
     tree_fmt = RichTreeFormatter(
         classify=True,
@@ -125,18 +117,26 @@ def test_rich_tree_formatter_presentation() -> None:
 
 def test_get_formatter_forwarding() -> None:
     """Verify get_formatter passes presentation flags to formatters."""
-    fmt_text = get_formatter(OutputFormat.TEXT, show_mtime=True, classify=True, quote_name=True)
+    fmt_text = get_formatter(
+        OutputFormat.TEXT,
+        show_mtime=True,
+        classify=True,
+        quote_name=True,
+    )
     assert isinstance(fmt_text, TextFormatter)
     assert fmt_text.show_mtime is True
     assert fmt_text.classify is True
     assert fmt_text.quote_name is True
-
-    fmt_table = get_formatter(OutputFormat.TABLE, show_ctime=True, classify=True, quote_name=True)
+    fmt_table = get_formatter(
+        OutputFormat.TABLE,
+        show_ctime=True,
+        classify=True,
+        quote_name=True,
+    )
     assert isinstance(fmt_table, RichTableFormatter)
     assert fmt_table.show_ctime is True
     assert fmt_table.classify is True
     assert fmt_table.quote_name is True
-
     fmt_tree = get_formatter(
         OutputFormat.TREE,
         show_mtime=True,
@@ -184,7 +184,6 @@ def test_cli_config_presentation_options() -> None:
     assert cfg_mtime.show_ctime is False
     assert cfg_mtime.classify is True
     assert cfg_mtime.quote_name is True
-
     # --time-format implies -D unless --ctime
     cfg_timefmt = build_traversal_config(
         paths=None,
@@ -215,7 +214,6 @@ def test_cli_config_presentation_options() -> None:
     assert cfg_timefmt.show_mtime is True
     assert cfg_timefmt.show_ctime is False
     assert cfg_timefmt.time_format == "%Y-%m-%d"
-
     # --time-format with --ctime keeps show_ctime and does not force show_mtime
     cfg_ctime = build_traversal_config(
         paths=None,
@@ -252,41 +250,33 @@ def test_cli_presentation_flags_execution(tmp_path: Path) -> None:
     """Verify execution of findfmt CLI with presentation flags via CliRunner."""
     (tmp_path / "hello.sh").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     (tmp_path / "hello.sh").chmod(0o755)
-
     # -F / --classify
     res_f = runner.invoke(app, ["-F", str(tmp_path)])
     assert res_f.exit_code == 0
     assert "hello.sh*" in res_f.stdout
-
     # -Q / --quote-name
     res_q = runner.invoke(app, ["-Q", str(tmp_path)])
     assert res_q.exit_code == 0
     assert '"hello.sh"' in res_q.stdout
-
     # -F -Q combined
     res_fq = runner.invoke(app, ["-F", "-Q", str(tmp_path)])
     assert res_fq.exit_code == 0
     assert '"hello.sh"*' in res_fq.stdout
-
     # -D / --mtime
     res_d = runner.invoke(app, ["-D", str(tmp_path)])
     assert res_d.exit_code == 0
     assert "[" in res_d.stdout
-
     # --ctime
     res_ctime = runner.invoke(app, ["--ctime", str(tmp_path)])
     assert res_ctime.exit_code == 0
     assert "[" in res_ctime.stdout
-
     # --time-format
     res_tfmt = runner.invoke(app, ["--time-format", "%Y", str(tmp_path)])
     assert res_tfmt.exit_code == 0
     assert "[" in res_tfmt.stdout
-
     # -q / --hide-control-chars
     res_mask = runner.invoke(app, ["-q", str(tmp_path)])
     assert res_mask.exit_code == 0
-
     # -N / --literal
     res_lit = runner.invoke(app, ["-N", str(tmp_path)])
     assert res_lit.exit_code == 0

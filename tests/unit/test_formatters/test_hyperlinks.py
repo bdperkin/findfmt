@@ -59,7 +59,6 @@ def test_build_file_uri_with_authority() -> None:
     """Verify file:// URI construction with authority overrides."""
     uri_localhost = build_file_uri("/workspace/app.py", authority="localhost")
     assert uri_localhost == "file://localhost/workspace/app.py"
-
     uri_remote = build_file_uri("/workspace/app.py", authority="workstation.local")
     assert uri_remote == "file://workstation.local/workspace/app.py"
 
@@ -68,18 +67,19 @@ def test_build_file_uri_custom_schemas() -> None:
     """Verify custom editor schemas with and without authority."""
     uri_vscode = build_file_uri("/workspace/app.py", schema="vscode://file/")
     assert uri_vscode == "vscode://file/workspace/app.py"
-
     uri_vscode_auth = build_file_uri(
         "/workspace/app.py",
         schema="vscode://file/",
         authority="remote.host",
     )
     assert uri_vscode_auth == "vscode://remote.host/file/workspace/app.py"
-
     uri_subl = build_file_uri("/workspace/app.py", schema="subl://")
     assert uri_subl == "subl:///workspace/app.py"
-
-    uri_subl_auth = build_file_uri("/workspace/app.py", schema="subl://", authority="myauth")
+    uri_subl_auth = build_file_uri(
+        "/workspace/app.py",
+        schema="subl://",
+        authority="myauth",
+    )
     assert uri_subl_auth == "subl://myauth/workspace/app.py"
 
 
@@ -100,7 +100,6 @@ def test_format_hyperlink_dispatcher() -> None:
     """Verify format_hyperlink dispatches to OSC 8 or Rich markup based on flag."""
     osc8 = format_hyperlink("app.py", "file:///workspace/app.py", rich_markup=False)
     assert osc8 == "\033]8;;file:///workspace/app.py\033\\app.py\033]8;;\033\\"
-
     rich = format_hyperlink("app.py", "file:///workspace/app.py", rich_markup=True)
     assert rich == "[link=file:///workspace/app.py]app.py[/link]"
 
@@ -109,7 +108,6 @@ def test_strip_ansi_osc8() -> None:
     """Verify strip_ansi cleans OSC 8 sequences and complex colored link markup."""
     raw = format_osc8_link("app.py", "file:///workspace/app.py")
     assert strip_ansi(raw) == "app.py"
-
     colored_link = f"\x1b[32m{raw}\x1b[0m"
     assert strip_ansi(colored_link) == "app.py"
 
@@ -119,11 +117,9 @@ def test_format_display_path_hyperlink() -> None:
     uri = "file:///workspace/src/app.py"
     path_with_link = format_display_path("src/app.py", hyperlink=True, uri=uri)
     assert f"\033]8;;{uri}\033\\src/app.py\033]8;;\033\\" in path_with_link
-
     # Inactive hyperlink
     path_no_link = format_display_path("src/app.py", hyperlink=False, uri=uri)
     assert path_no_link == "src/app.py"
-
     # Missing uri fallback
     path_missing_uri = format_display_path("src/app.py", hyperlink=True, uri=None)
     assert path_missing_uri == "src/app.py"
@@ -183,11 +179,9 @@ def test_get_formatter_with_hyperlink_document() -> None:
 def test_cli_hyperlink_flags(sample_repo: Path) -> None:
     """Verify CLI flags --hyperlink and --no-hyperlink."""
     runner = CliRunner()
-
     res_link = runner.invoke(app, ["--hyperlink", str(sample_repo)])
     assert res_link.exit_code == 0
     assert "\033]8;;file://" in res_link.stdout
-
     res_no_link = runner.invoke(app, ["--no-hyperlink", str(sample_repo)])
     assert res_no_link.exit_code == 0
     assert "\033]8;;file://" not in res_no_link.stdout
@@ -214,11 +208,12 @@ def test_cli_hyperlink_schema_and_authority(sample_repo: Path) -> None:
 def test_cli_hyperlink_formats(sample_repo: Path) -> None:
     """Verify --hyperlink works across table and tree formats."""
     runner = CliRunner()
-
-    res_table = runner.invoke(app, ["--format", "table", "--hyperlink", str(sample_repo)])
+    res_table = runner.invoke(
+        app,
+        ["--format", "table", "--hyperlink", str(sample_repo)],
+    )
     assert res_table.exit_code == 0
     assert "\033]8;;file://" in res_table.stdout
-
     res_tree = runner.invoke(app, ["--format", "tree", "--hyperlink", str(sample_repo)])
     assert res_tree.exit_code == 0
     assert "\033]8;;file://" in res_tree.stdout

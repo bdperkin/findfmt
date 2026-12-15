@@ -45,7 +45,6 @@ def test_magic_rust_cli_from_file_offline_and_benchmark(
     (tmp_path / "worker.py").write_bytes(b"#!/usr/bin/env python3\nx = 1\n")
     manifest = tmp_path / "manifest.txt"
     manifest.write_bytes(b"photo.dat\nworker.py\n")
-
     for flag in ("file-format", "mimetype-detector"):
         off_sole = classify_file_offline(
             Path("worker.py"),
@@ -53,14 +52,12 @@ def test_magic_rust_cli_from_file_offline_and_benchmark(
             classifiers=flag,
         )
         assert "python" in off_sole.tags
-
         off_chain = classify_file_offline(
             Path("photo.png"),
             relative_path=Path("photo.png"),
             classifiers=(flag, "mimetypes"),
         )
         assert off_chain.mime_type == "image/png"
-
         # Pure-Python without `puremagic` (e.g. Python 3.11 fallback job) degrades to `identify`
         with monkeypatch.context() as mp:
             mp.setenv("FINDFMT_NO_EXTENSIONS", "1")
@@ -85,7 +82,6 @@ def test_magic_rust_cli_from_file_offline_and_benchmark(
         ["--target-dir", str(tmp_path), "--classifier", "file_format", "--tag", "png"],
     )
     assert parsed_ff.classifier == "file_format"
-
     has_both_active = (
         core.get_file_format_status() == "active" and core.get_mimetype_detector_status() == "active"
     )
@@ -110,7 +106,12 @@ def test_magic_rust_cli_from_file_offline_and_benchmark(
             assert "worker.py" not in res_cli.stdout
 
         assert (
-            measure_traversal(tmp_path, "ff_unit", tag_filter="png", classifiers="file_format").files_count
+            measure_traversal(
+                tmp_path,
+                "ff_unit",
+                tag_filter="png",
+                classifiers="file_format",
+            ).files_count
             == 1
         )
         assert (
@@ -160,7 +161,6 @@ def test_direct_classify_with_file_format_branches(
     sample = tmp_path / "sample.dat"
     sample.write_bytes(PNG_BYTES)
     ctx = _synthetic_ctx(sample, payload=PNG_BYTES, stat_result=sample.stat())
-
     # Path hook active + empty extension string (`clean_ext == ""`)
     path_tok = magic_rust_backends.ACTIVE_RUST_FILE_FORMAT_PATH.set(
         lambda _p: ("application/x-custom", ""),
@@ -172,7 +172,6 @@ def test_direct_classify_with_file_format_branches(
         assert "mime:application/x-custom" in hit.tags
     finally:
         magic_rust_backends.ACTIVE_RUST_FILE_FORMAT_PATH.reset(path_tok)
-
     # Neither path nor buffer hook active -> `puremagic` delegation vs unmatched pass-through
     with monkeypatch.context() as mp:
         mp.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))

@@ -6,7 +6,6 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 CARGO_MANIFEST = "findfmt_rs/Cargo.toml"
-
 RUST_TOML_FILES: tuple[str, ...] = (
     "findfmt_rs/Cargo.toml",
     "findfmt_rs/about.toml",
@@ -17,7 +16,6 @@ RUST_TOML_FILES: tuple[str, ...] = (
     "findfmt_rs/fuzz/Cargo.toml",
     "rust-toolchain.toml",
 )
-
 WORKFLOW_FILES: tuple[str, ...] = tuple(
     sorted(
         p.relative_to(_REPO_ROOT).as_posix()
@@ -25,7 +23,6 @@ WORKFLOW_FILES: tuple[str, ...] = tuple(
         if p.is_file() and p.suffix in {".yml", ".yaml"}
     ),
 )
-
 ISSUE_FORM_FILES: tuple[str, ...] = tuple(
     sorted(
         p.relative_to(_REPO_ROOT).as_posix()
@@ -33,7 +30,6 @@ ISSUE_FORM_FILES: tuple[str, ...] = tuple(
         if p.is_file() and p.suffix in {".yml", ".yaml"} and p.name not in {"config.yml", "config.yaml"}
     ),
 )
-
 TRACKED_YAML_TARGETS: tuple[str, ...] = (
     ".clusterfuzzlite/project.yaml",
     ".coderabbit.yaml",
@@ -52,7 +48,6 @@ TRACKED_YAML_TARGETS: tuple[str, ...] = (
     ".trivyignore.yaml",
     ".yamllint.yaml",
 )
-
 MARKDOWN_TARGETS: tuple[str, ...] = (
     ".github/prompts",
     ".github/pull_request_template.md",
@@ -60,13 +55,11 @@ MARKDOWN_TARGETS: tuple[str, ...] = (
     "docs/source",
     *sorted(p.name for p in _REPO_ROOT.glob("*.md")),
 )
-
 BLOCKLINT_SKIP_FILES = (
     "tests/unit/test_cli/test_pager_tty_streaming.py,"
     "tests/unit/test_tools/test_suppression_auditor.py,"
     "tools/suppression_auditor.py"
 )
-
 BLOCKLINT_TARGETS: tuple[str, ...] = (
     ".github/pull_request_template.md",
     "ACCESSIBILITY.md",
@@ -93,7 +86,6 @@ BLOCKLINT_TARGETS: tuple[str, ...] = (
         if "__pycache__" not in p.parts
     ),
 )
-
 SHELL_TARGETS: tuple[str, ...] = (
     ".clusterfuzzlite/build.sh",
     *sorted(p.relative_to(_REPO_ROOT).as_posix() for p in (_REPO_ROOT / "tools").rglob("*.sh")),

@@ -142,8 +142,9 @@ def _verify_direct_walker_parity(
     """Verify exported _rust_ext walker functions directly without dropping unexpected items."""
     for walker_attr in ("find_files_rs", "find_files"):
         walker_fn = getattr(rust_ext, walker_attr, None)
-        assert callable(walker_fn), f"Missing required callable {walker_attr!r} on findfmt._rust_ext"
-
+        assert callable(
+            walker_fn,
+        ), f"Missing required callable {walker_attr!r} on findfmt._rust_ext"
         direct_errors: list[tuple[int | None, str | None]] = []
         direct_raw = walker_fn(
             config,
@@ -152,7 +153,10 @@ def _verify_direct_walker_parity(
         assert isinstance(direct_raw, Iterable), f"Expected iterable from {walker_attr}"
         direct_items: list[FileInfo] = []
         for raw_item in direct_raw:
-            assert isinstance(raw_item, FileInfo), f"Unexpected {walker_attr} item: {raw_item!r}"
+            assert isinstance(
+                raw_item,
+                FileInfo,
+            ), f"Unexpected {walker_attr} item: {raw_item!r}"
             direct_items.append(raw_item)
 
         assert direct_errors == py_errors
@@ -168,15 +172,19 @@ def assert_traversal_parity_with_ext(
     """Compare _fallback.find_files against core.find_files and optional _rust_ext walker symbols."""
     monkeypatch.delenv("FINDFMT_NO_EXTENSIONS", raising=False)
     monkeypatch.setattr(core, "_RUST_EXT", rust_ext)
-
     py_errors: list[tuple[int | None, str | None]] = []
     rs_errors: list[tuple[int | None, str | None]] = []
-
     py_items = list(
-        _fallback.find_files(config, on_error=lambda e: py_errors.append((e.errno, e.filename))),
+        _fallback.find_files(
+            config,
+            on_error=lambda e: py_errors.append((e.errno, e.filename)),
+        ),
     )
     rs_items = list(
-        core.find_files(config, on_error=lambda e: rs_errors.append((e.errno, e.filename))),
+        core.find_files(
+            config,
+            on_error=lambda e: rs_errors.append((e.errno, e.filename)),
+        ),
     )
     assert rs_errors == py_errors
     assert len(rs_items) == len(py_items)
@@ -184,7 +192,6 @@ def assert_traversal_parity_with_ext(
         assert_file_info_parity(rs_item, py_item)
 
     _verify_direct_walker_parity(rust_ext, config, py_items, py_errors)
-
     default_root = config.root_paths[0] if config.root_paths else Path.cwd()
     for py_item in py_items[:12]:
         assert_classify_path_parity(

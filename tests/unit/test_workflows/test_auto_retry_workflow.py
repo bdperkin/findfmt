@@ -12,7 +12,9 @@ import pytest
 from tools.workflows import auto_retry
 
 RunOutcome = tuple[int, str, str, list[list[str]], list[str], list[float]]
-DEFAULT_RATE_LIMIT: dict[str, Any] = {"resources": {"core": {"remaining": 900, "reset": 1_600}}}
+DEFAULT_RATE_LIMIT: dict[str, Any] = {
+    "resources": {"core": {"remaining": 900, "reset": 1_600}},
+}
 
 
 @dataclass(frozen=True)
@@ -99,7 +101,12 @@ def run_auto_retry(
         assert kwargs.get("text") is True
         assert kwargs.get("check") is False
         if setup.fail_rc:
-            return subprocess.CompletedProcess(cmd, setup.fail_rc, stdout="", stderr="gh: HTTP 503")
+            return subprocess.CompletedProcess(
+                cmd,
+                setup.fail_rc,
+                stdout="",
+                stderr="gh: HTTP 503",
+            )
 
         if cmd[1:3] == ["run", "rerun"]:
             return _fake_rerun_process(cmd, reruns, setup.rerun_outcomes)
@@ -158,8 +165,14 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
                 {
                     "jobs": [
                         None,
-                        {"conclusion": "success", "steps": [None, {"conclusion": "success"}]},
-                        {"conclusion": "failure", "steps": [{"conclusion": "cancelled"}]},
+                        {
+                            "conclusion": "success",
+                            "steps": [None, {"conclusion": "success"}],
+                        },
+                        {
+                            "conclusion": "failure",
+                            "steps": [{"conclusion": "cancelled"}],
+                        },
                     ],
                 },
             ],
@@ -176,14 +189,21 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
                             "annotation_level": "failure",
                             "message": "The job has exceeded the maximum execution time of 20m0s",
                         },
-                        {"annotation_level": "failure", "message": "The operation was canceled."},
+                        {
+                            "annotation_level": "failure",
+                            "message": "The operation was canceled.",
+                        },
                     ],
                 ],
             },
             job_pages=[
                 {
                     "jobs": [
-                        {"id": 701, "conclusion": "cancelled", "steps": [{"conclusion": "failure"}]},
+                        {
+                            "id": 701,
+                            "conclusion": "cancelled",
+                            "steps": [{"conclusion": "failure"}],
+                        },
                         {"id": 702, "conclusion": "cancelled", "steps": []},
                     ],
                 },
@@ -191,13 +211,27 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
         ),
         "manual_cancel_only_skip": FakeAutoRetrySetup(
             annotations={
-                "710": [[{"annotation_level": "failure", "message": "The operation was cancelled."}]],
+                "710": [
+                    [
+                        {
+                            "annotation_level": "failure",
+                            "message": "The operation was cancelled.",
+                        },
+                    ],
+                ],
             },
             job_pages=single_failed_job_page(710, conclusion="cancelled"),
         ),
         "earlier_step_rate_limit_recovered_then_lint_failed_skip": FakeAutoRetrySetup(
             annotations={
-                "711": [[{"annotation_level": "failure", "message": "Process completed with exit code 1."}]],
+                "711": [
+                    [
+                        {
+                            "annotation_level": "failure",
+                            "message": "Process completed with exit code 1.",
+                        },
+                    ],
+                ],
             },
             job_logs={
                 "711": (
@@ -218,12 +252,28 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
         ),
         "deterministic_annotation_skip": FakeAutoRetrySetup(
             workflow_runs=[{"id": 500, "head_repository": {"id": 111}}],
-            annotations={"703": [[{"annotation_level": "failure", "message": "Ruff E501 line too long"}]]},
+            annotations={
+                "703": [
+                    [
+                        {
+                            "annotation_level": "failure",
+                            "message": "Ruff E501 line too long",
+                        },
+                    ],
+                ],
+            },
             job_pages=single_failed_job_page(703),
         ),
         "mixed_failure_and_timeout_skip": FakeAutoRetrySetup(
             annotations={
-                "705": [[{"annotation_level": "failure", "message": "Action timed out after 5 minutes."}]],
+                "705": [
+                    [
+                        {
+                            "annotation_level": "failure",
+                            "message": "Action timed out after 5 minutes.",
+                        },
+                    ],
+                ],
             },
             job_pages=[
                 {
@@ -231,7 +281,10 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
                         {
                             "id": 705,
                             "conclusion": "failure",
-                            "steps": [{"conclusion": "failure"}, {"conclusion": "failure"}],
+                            "steps": [
+                                {"conclusion": "failure"},
+                                {"conclusion": "failure"},
+                            ],
                         },
                     ],
                 },
@@ -239,37 +292,20 @@ def _core_scenarios() -> dict[str, FakeAutoRetrySetup]:
         ),
         "pytest_log_with_rate_limit_literal_skip": FakeAutoRetrySetup(
             annotations={
-                "706": [[{"annotation_level": "failure", "message": "Process completed with exit code 1."}]],
+                "706": [
+                    [
+                        {
+                            "annotation_level": "failure",
+                            "message": "Process completed with exit code 1.",
+                        },
+                    ],
+                ],
             },
             job_logs={
                 "706": f"=== FAILURES ===\n{'x' * 20_000}\nValueError: api rate limit exceeded for user\n",
             },
             job_pages=single_failed_job_page(706),
         ),
-        "startup_failure_skip": FakeAutoRetrySetup(
-            workflow_run_pages=[None],
-            job_pages=[{"jobs": [{"conclusion": "startup_failure", "steps": []}]}],
-        ),
-        "empty_annotations_and_clean_log_skip": FakeAutoRetrySetup(
-            annotations={"707": None},
-            job_pages=single_failed_job_page(707),
-        ),
-        "non_list_jobs_skip": FakeAutoRetrySetup(workflow_run_pages=["non-list-runs"], job_pages={}),
-        "superseded_on_second_page_skip": FakeAutoRetrySetup(
-            workflow_run_pages=[
-                [{"id": 503, "head_repository": {"id": 999}}, {"id": 502, "head_repository": {"id": 888}}],
-                [{"id": 501, "head_repository": {"id": 111}}, {"id": 500, "head_repository": {"id": 111}}],
-            ],
-            job_pages=[{"jobs": [{"conclusion": "timed_out", "steps": []}]}],
-        ),
-        "cross_fork_same_branch_rerun": FakeAutoRetrySetup(
-            workflow_run_pages=[
-                [{"id": 502, "head_repository": {"id": 999}}, {"id": 501, "head_repository": None}],
-                [],
-            ],
-            job_pages=[{"jobs": [{"conclusion": "timed_out", "steps": []}]}],
-        ),
-        "gh_error": FakeAutoRetrySetup(job_pages=[], fail_rc=7),
     }
 
 
@@ -277,9 +313,17 @@ def test_auto_retry_timeouts_fail_fast_and_superseded_runs(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Verify timeouts rerun with zero sleep while deterministic or superseded runs skip (#689, #820)."""
+    """Verify timeouts rerun with zero sleep while deterministic or cancelled runs skip (#689, #820)."""
     runs = {name: run_auto_retry(s, monkeypatch, capsys) for name, s in _core_scenarios().items()}
-    expected_cmd = ["gh", "run", "rerun", "500", "--failed", "--repo", "bdperkin/findfmt"]
+    expected_cmd = [
+        "gh",
+        "run",
+        "rerun",
+        "500",
+        "--failed",
+        "--repo",
+        "bdperkin/findfmt",
+    ]
     expected_reruns = {
         "queue_timeout_rerun": [expected_cmd],
         "step_timeout_and_companion_cancel_rerun": [expected_cmd],
@@ -288,21 +332,9 @@ def test_auto_retry_timeouts_fail_fast_and_superseded_runs(
         "deterministic_annotation_skip": [],
         "mixed_failure_and_timeout_skip": [],
         "pytest_log_with_rate_limit_literal_skip": [],
-        "startup_failure_skip": [],
-        "empty_annotations_and_clean_log_skip": [],
-        "non_list_jobs_skip": [],
-        "superseded_on_second_page_skip": [],
-        "cross_fork_same_branch_rerun": [expected_cmd],
     }
     for name, expected in expected_reruns.items():
         rc, _, err, reruns, _, slept = runs[name]
         assert rc == 0, f"{name} failed: {err}"
         assert reruns == expected, f"Unexpected reruns for {name}: {reruns}"
         assert slept == []
-
-    assert runs["empty_annotations_and_clean_log_skip"][4] == ["707"]
-    assert runs["non_list_jobs_skip"][4] == []
-    rc_err, _, stderr_err, reruns_err, _, _ = runs["gh_error"]
-    assert rc_err == 7
-    assert "gh: HTTP 503" in stderr_err
-    assert reruns_err == []

@@ -42,7 +42,12 @@ def test_rustfmt_toml_uses_stable_2024_rules_only() -> None:
     assert config["reorder_modules"] is True
     assert config["use_field_init_shorthand"] is True
     assert config["use_try_shorthand"] is True
-    nightly_only_keys = {"group_imports", "imports_granularity", "trailing_comma", "unstable_features"}
+    nightly_only_keys = {
+        "group_imports",
+        "imports_granularity",
+        "trailing_comma",
+        "unstable_features",
+    }
     assert nightly_only_keys.isdisjoint(config.keys())
 
 
@@ -58,7 +63,6 @@ def test_cargo_toml_enforces_rustc_and_clippy_lint_policy() -> None:
     package = cargo_toml["package"]
     assert package["rust-version"] == "1.93"
     assert package["publish"] is False
-
     lints = cargo_toml["lints"]
     rust_lints = lints["rust"]
     assert rust_lints["missing_docs"] == "deny"
@@ -66,7 +70,6 @@ def test_cargo_toml_enforces_rustc_and_clippy_lint_policy() -> None:
     assert rust_lints["unsafe_code"] == "deny"
     assert rust_lints["unused_qualifications"] == "deny"
     assert rust_lints["unused"] == {"level": "deny", "priority": -1}
-
     clippy_lints = lints["clippy"]
     assert clippy_lints["all"] == {"level": "warn", "priority": -1}
     assert clippy_lints["cargo"] == {"level": "warn", "priority": -1}
@@ -88,8 +91,9 @@ def test_rust_toml_targets_and_pre_commit_taplo_scope() -> None:
         "findfmt_rs/rustfmt.toml",
     )
     assert set(expected_toml_paths) <= set(RUST_TOML_FILES)
-
-    pre_commit = yaml.safe_load((REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    pre_commit = yaml.safe_load(
+        (REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8"),
+    )
     taplo_hooks = [
         hook
         for repo in pre_commit["repos"]
@@ -115,7 +119,9 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
     }
     assert expected_steps <= set(step_commands)
     assert expected_steps <= set(QUALITY_ONLY_STEPS)
-    assert step_names.index("Cargo Fetch Dependencies") < step_names.index("Cargo Deny Policy")
+    assert step_names.index("Cargo Fetch Dependencies") < step_names.index(
+        "Cargo Deny Policy",
+    )
     assert step_commands["Cargo Fetch Dependencies"] == (
         "cargo",
         "fetch",
@@ -134,7 +140,11 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
         "bans",
         "sources",
     )
-    assert step_commands["Cargo Machete Dependencies"] == ("cargo", "machete", "findfmt_rs")
+    assert step_commands["Cargo Machete Dependencies"] == (
+        "cargo",
+        "machete",
+        "findfmt_rs",
+    )
     assert step_commands["Cargo Package Manifest"] == (
         "cargo",
         "package",
@@ -143,7 +153,6 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
         "findfmt_rs/Cargo.toml",
         "--allow-dirty",
     )
-
     jobs = load_ci_suite_jobs()
     install_jobs = [
         job_name
@@ -152,7 +161,6 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
         if step.get("name") == "Install Rust Quality Tools"
     ]
     assert install_jobs == ["quality-gate"]
-
     install_steps = [
         step for step in jobs["quality-gate"]["steps"] if step.get("name") == "Install Rust Quality Tools"
     ]
@@ -160,7 +168,6 @@ def test_quality_steps_and_ci_wire_cargo_hygiene_checks() -> None:
     install_step = install_steps[0]
     assert re.fullmatch(r"taiki-e/install-action@[0-9a-f]{40}", install_step["uses"]) is not None
     assert install_step["with"]["tool"] == "cargo-audit,cargo-deny,cargo-machete"
-
     qg_runs = [str(s.get("run", "")) for s in jobs["quality-gate"]["steps"]]
     assert qg_runs.index("uv run python tools/verify_quality.py") < qg_runs.index(
         "./tools/workflows/ci_security_audit.sh",
@@ -172,15 +179,15 @@ def test_security_audit_lint_dep_and_rust_labeler_globs() -> None:
     pyproject = _load_toml("pyproject.toml")
     lint_specs = [str(s) for s in pyproject["dependency-groups"]["lint"]]
     assert any(spec.startswith("pip-audit>=") for spec in lint_specs)
-
     uv_lock = _load_toml("uv.lock")
     pip_audit_pkgs = [pkg for pkg in uv_lock.get("package", []) if pkg.get("name") == "pip-audit"]
     assert len(pip_audit_pkgs) == 1
     assert "hash" in pip_audit_pkgs[0]["sdist"]
     assert pip_audit_pkgs[0]["wheels"]
     assert all("hash" in whl for whl in pip_audit_pkgs[0]["wheels"])
-
-    labeler = yaml.safe_load((REPO_ROOT / ".github/labeler.yml").read_text(encoding="utf-8"))
+    labeler = yaml.safe_load(
+        (REPO_ROOT / ".github/labeler.yml").read_text(encoding="utf-8"),
+    )
     rust_globs = labeler["area:rust"][0]["changed-files"][0]["any-glob-to-any-file"]
     assert "findfmt_rs/**" in rust_globs
     assert "rust-toolchain.toml" in rust_globs
@@ -196,20 +203,17 @@ def test_unused_ignore_crate_and_exclusive_transitives_pruned() -> None:
         "same-file",
         "walkdir",
     }
-
     cargo_toml = _load_toml("findfmt_rs/Cargo.toml")
     assert "ignore" not in cargo_toml.get("dependencies", {})
-
     lib_rs = (REPO_ROOT / "findfmt_rs/src/lib.rs").read_text(encoding="utf-8")
     assert "use ignore" not in lib_rs
-
     main_lock_names = {str(pkg["name"]) for pkg in _load_toml("findfmt_rs/Cargo.lock")["package"]}
     assert "ignore" not in main_lock_names
-
     fuzz_lock_names = {str(pkg["name"]) for pkg in _load_toml("findfmt_rs/fuzz/Cargo.lock")["package"]}
     assert pruned_crates.isdisjoint(fuzz_lock_names)
-
-    third_party_text = (REPO_ROOT / "THIRD_PARTY_LICENSES.md").read_text(encoding="utf-8")
+    third_party_text = (REPO_ROOT / "THIRD_PARTY_LICENSES.md").read_text(
+        encoding="utf-8",
+    )
     attributed_names = {
         match.group(1) for match in re.finditer(r"- \[`([^`]+)` `([^`]+)`\]\(", third_party_text)
     }

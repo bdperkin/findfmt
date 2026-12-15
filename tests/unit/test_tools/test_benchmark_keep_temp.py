@@ -11,7 +11,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from tools.benchmark import BenchmarkMetric, _collect_metrics, build_parser, run_compare_mode
+from tools.benchmark import (
+    BenchmarkMetric,
+    _collect_metrics,
+    build_parser,
+    run_compare_mode,
+)
 
 
 def test_collect_metrics_synthetic(
@@ -35,7 +40,10 @@ def test_collect_metrics_synthetic(
     assert str(kept[0]) in capsys.readouterr().err
 
 
-def test_compare_mode_keep_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_compare_mode_keep_temp(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify --keep-temp preserves the generated tree in --backend compare mode."""
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     parser = build_parser()
@@ -54,7 +62,20 @@ def test_compare_mode_keep_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
             "--keep-temp",
         ],
     )
-    fake_metric = BenchmarkMetric("custom", "/p", 4, 1, 0.01, 400.0, 100.0, 0.5, 512, 0.5, 20.0, "python")
+    fake_metric = BenchmarkMetric(
+        "custom",
+        "/p",
+        4,
+        1,
+        0.01,
+        400.0,
+        100.0,
+        0.5,
+        512,
+        0.5,
+        20.0,
+        "python",
+    )
     ok_proc = subprocess.CompletedProcess(
         args=["cmd"],
         returncode=0,
@@ -62,7 +83,10 @@ def test_compare_mode_keep_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
         stderr="",
     )
     with (
-        patch("tools.benchmark_backends.is_native_rust_find_available", return_value=True),
+        patch(
+            "tools.benchmark_backends.is_native_rust_find_available",
+            return_value=True,
+        ),
         patch("tools.benchmark_backends.subprocess.run", return_value=ok_proc),
         patch("sys.stderr", io.StringIO()) as err_keep,
     ):

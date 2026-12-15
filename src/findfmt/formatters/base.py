@@ -58,7 +58,11 @@ TABLE_FIELD_NAMES: tuple[str, ...] = (
 )
 
 
-def _configure_stream_surrogateescape(stream: TextIO, *, skip_cp437: bool = True) -> None:
+def _configure_stream_surrogateescape(
+    stream: TextIO,
+    *,
+    skip_cp437: bool = True,
+) -> None:
     """Configure a text stream once for surrogateescape error handling when supported."""
     reconfigure = getattr(stream, "reconfigure", None)
     if callable(reconfigure) and (not skip_cp437 or getattr(stream, "encoding", None) != "cp437"):
@@ -150,71 +154,76 @@ class _MetadataFormatterBase(Formatter):
     hyperlink_schema: str
     hyperlink_authority: str | None
 
-    def _set_ownership_options(
+    def _set_ownership(
         self,
         *,
-        permissions: bool = False,
+        perm: bool = False,
         user: bool = False,
         group: bool = False,
     ) -> None:
         """Assign file permission, owner user, and owner group display options."""
-        self.show_permissions = permissions
+        self.show_permissions = perm
         self.show_user = user
         self.show_group = group
 
-    def _set_stat_options(
+    def _set_ids(
         self,
         *,
         inodes: bool = False,
         device: bool = False,
-        mtime: bool = False,
-        ctime: bool = False,
     ) -> None:
-        """Assign inode, device, modification, and status-change display options."""
+        """Assign inode and device display options."""
         self.show_inodes = inodes
         self.show_device = device
+
+    def _set_times(
+        self,
+        *,
+        mtime: bool = False,
+        ctime: bool = False,
+        fmt: str | None = None,
+    ) -> None:
+        """Assign modification time, status-change time, and timestamp format options."""
         self.show_mtime = mtime
         self.show_ctime = ctime
+        self.time_format = fmt
 
-    def _set_size_options(
+    def _set_size(
         self,
         *,
         exact: bool = False,
         human: bool = False,
         si: bool = False,
-        accum: bool = False,
     ) -> None:
-        """Assign byte, binary, SI, and accumulated directory size display options."""
+        """Assign byte, binary, and SI size display options."""
         self.show_size = exact
         self.human_readable = human
         self.show_si = si
-        self.accumulate_size = accum
+        self.accumulate_size = False
 
-    def _set_path_options(
+    def _set_path(
         self,
         *,
         classify: bool = False,
         ctrl: bool = False,
         literal: bool = False,
-        quote: bool = False,
     ) -> None:
-        """Assign classification indicator, control-character, and quoting display options."""
+        """Assign classification indicator, control-character, and literal display options."""
         self.classify = classify
         self.hide_control_chars = ctrl
         self.literal = literal
-        self.quote_name = quote
 
-    def _set_hyperlink_options(
+    def _set_link(
         self,
         *,
         link: bool = False,
         schema: str = "file://",
-        authority: str | None = None,
+        auth: str | None = None,
     ) -> None:
         """Assign OSC 8 terminal hyperlink display options."""
         self.hyperlink = link
         self.hyperlink_schema = schema
-        self.hyperlink_authority = authority
+        self.hyperlink_authority = auth
 
     def _format_stat_parts(
         self,

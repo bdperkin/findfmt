@@ -50,7 +50,6 @@ def test_load_toml_config_invalid_syntax(tmp_path: Path) -> None:
 def test_load_toml_config_os_error(tmp_path: Path) -> None:
     bad = tmp_path / "unreadable.toml"
     bad.write_text("format = 'table'\n")
-
     with patch.object(Path, "open", side_effect=OSError("Permission denied")):
         with pytest.raises(typer.Exit) as exc:
             load_toml_config(bad, is_explicit=True)
@@ -84,28 +83,27 @@ def test_load_toml_config_sections(
     assert load_toml_config(cfg, is_explicit=filename != "pyproject.toml") == expected
 
 
-def test_env_var_overrides_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_env_var_overrides_config(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """FINDFMT_MAX_DEPTH=1 beats config file, and loses to explicit CLI -L 3 (#456, #332)."""
     cfg = tmp_path / "config.toml"
     cfg.write_text("max_depth = 2\n", encoding="utf-8")
-
     root = tmp_path / "tree"
     (root / "d1" / "d2" / "d3").mkdir(parents=True)
     (root / "root.py").write_text("x = 0\n", encoding="utf-8")
     (root / "d1" / "lvl1.py").write_text("x = 1\n", encoding="utf-8")
     (root / "d1" / "d2" / "lvl2.py").write_text("x = 2\n", encoding="utf-8")
     (root / "d1" / "d2" / "d3" / "lvl3.py").write_text("x = 3\n", encoding="utf-8")
-
     monkeypatch.setenv("FINDFMT_MAX_DEPTH", "1")
     runner = CliRunner()
-
     # Env (max_depth=1) overrides config file (max_depth=2): only root.py matches at depth 1.
     res_env = runner.invoke(app, ["--config", str(cfg), str(root)])
     assert res_env.exit_code == 0
     assert "root.py" in res_env.stdout
     assert "lvl1.py" not in res_env.stdout
     assert "lvl2.py" not in res_env.stdout
-
     # Explicit CLI flag (-L 3) overrides env (max_depth=1): root.py, lvl1.py, lvl2.py match.
     res_cli = runner.invoke(app, ["--config", str(cfg), "-L", "3", str(root)])
     assert res_cli.exit_code == 0
@@ -140,7 +138,6 @@ def test_precedence_matrix(
     monkeypatch.setenv("APPDATA", str(xdg_dir))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
     monkeypatch.delenv("FINDFMT_FORMAT", raising=False)
-
     if user_fmt is not None:
         user_cfg = xdg_dir / "findfmt" / "config.toml"
         user_cfg.parent.mkdir(parents=True)
@@ -174,7 +171,6 @@ def test_user_and_project_configs_merge(
     user_cfg = xdg_dir / "findfmt" / "config.toml"
     user_cfg.parent.mkdir(parents=True)
     user_cfg.write_text('hidden = true\nformat = "csv"\n', encoding="utf-8")
-
     repo = tmp_path / "repo"
     (repo / ".git").mkdir(parents=True)
     (repo / "sub").mkdir()
@@ -182,12 +178,10 @@ def test_user_and_project_configs_merge(
     (repo / "sub" / "deep.py").write_text("x = 2\n", encoding="utf-8")
     proj_cfg = repo / ".findfmt.toml"
     proj_cfg.write_text('max_depth = 1\nformat = "json"\n', encoding="utf-8")
-
     monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg_dir))
     monkeypatch.setenv("APPDATA", str(xdg_dir))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
     monkeypatch.chdir(repo)
-
     runner = CliRunner()
     res_show = runner.invoke(app, ["--show-config"])
     assert res_show.exit_code == 0
@@ -195,7 +189,6 @@ def test_user_and_project_configs_merge(
     assert "hidden = true" in res_show.stdout
     assert "max_depth = 1" in res_show.stdout
     assert 'format = "json"' in res_show.stdout
-
     res_run = runner.invoke(app, [str(repo)])
     assert res_run.exit_code == 0
     assert ".secret.py" in res_run.stdout
@@ -209,35 +202,35 @@ def test_pyproject_found_by_walking_up_to_vcs_root(
     """Walk up from repo/pkg/sub to repo/pyproject.toml, stopping at VCS root (#455, #332)."""
     outer = tmp_path / "outer"
     outer.mkdir()
-    (outer / "pyproject.toml").write_text('[tool.findfmt]\nformat = "csv"\n', encoding="utf-8")
-
+    (outer / "pyproject.toml").write_text(
+        '[tool.findfmt]\nformat = "csv"\n',
+        encoding="utf-8",
+    )
     repo = outer / "repo"
     (repo / ".git").mkdir(parents=True)
     repo_pyproject = repo / "pyproject.toml"
     repo_pyproject.write_text('[tool.findfmt]\nformat = "json"\n', encoding="utf-8")
-
     sub = repo / "pkg" / "sub"
     sub.mkdir(parents=True)
     # Subpackage pyproject.toml without [tool.findfmt] is skipped during upward walk.
-    (repo / "pkg" / "pyproject.toml").write_text('[project]\nname = "pkg"\n', encoding="utf-8")
-
+    (repo / "pkg" / "pyproject.toml").write_text(
+        '[project]\nname = "pkg"\n',
+        encoding="utf-8",
+    )
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "empty_xdg"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "empty_xdg"))
     monkeypatch.delenv("FINDFMT_CONFIG", raising=False)
     monkeypatch.chdir(sub)
-
     runner = CliRunner()
     res = runner.invoke(app, ["--show-config"])
     assert res.exit_code == 0
     assert f"Active configuration: {repo_pyproject}" in res.stdout
     assert 'format = "json"' in res.stdout
-
     # Removing repo/pyproject.toml must NOT walk past repo/.git into outer/pyproject.toml.
     repo_pyproject.unlink()
     res_stopped = runner.invoke(app, ["--show-config"])
     assert res_stopped.exit_code == 0
     assert "Active configuration: (none)" in res_stopped.stdout
-
     # Invalid pyproject.toml discovered via upward walk triggers TOML syntax error (exit 2).
     repo_pyproject.write_text("invalid = = =\n", encoding="utf-8")
     res_bad = runner.invoke(app, ["--show-config"])

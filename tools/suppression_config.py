@@ -29,7 +29,6 @@ __all__ = [
     "has_justification",
     "load_config",
 ]
-
 console = Console(width=200)
 SUPPORTED_SUFFIXES: frozenset[str] = frozenset({".py", ".rs"})
 DEFAULT_INCLUDE_PATTERNS: tuple[str, ...] = (
@@ -110,7 +109,11 @@ def _parse_single_allowed_entry(item: object) -> AllowedSuppression | None:
     if not isinstance(file_val, str) or not file_val:
         return None
 
-    raw_line, raw_code, raw_reason = item.get("line"), item.get("code"), item.get("reason")
+    raw_line, raw_code, raw_reason = (
+        item.get("line"),
+        item.get("code"),
+        item.get("reason"),
+    )
     line_int = raw_line if isinstance(raw_line, int) and not isinstance(raw_line, bool) else None
     code_str = str(raw_code) if isinstance(raw_code, str) and raw_code else None
     reason_str = str(raw_reason).strip() if isinstance(raw_reason, str) else ""
@@ -135,11 +138,15 @@ def load_config(config_path: Path | None = None) -> AuditorConfig:
         with pyproject_path.open("rb") as f:
             data = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        console.print(f"[yellow]Warning: Failed to parse {pyproject_path}: {exc}[/yellow]")
+        console.print(
+            f"[yellow]Warning: Failed to parse {pyproject_path}: {exc}[/yellow]",
+        )
         return AuditorConfig()
 
     tool_section = data.get("tool", {})
-    raw_cfg = tool_section.get("findfmt", {}).get("suppression_auditor") or tool_section.get(
+    raw_cfg = tool_section.get("findfmt", {}).get(
+        "suppression_auditor",
+    ) or tool_section.get(
         "suppression-auditor",
         {},
     )
@@ -149,7 +156,10 @@ def load_config(config_path: Path | None = None) -> AuditorConfig:
     return AuditorConfig(
         strict=bool(raw_cfg.get("strict", False)),
         include=_parse_str_tuple(raw_cfg.get("include"), DEFAULT_INCLUDE_PATTERNS),
-        ignore_paths=_parse_str_tuple(raw_cfg.get("ignore_paths"), DEFAULT_IGNORE_PATHS),
+        ignore_paths=_parse_str_tuple(
+            raw_cfg.get("ignore_paths"),
+            DEFAULT_IGNORE_PATHS,
+        ),
         allowed=_parse_allowed_entries(raw_cfg.get("allowed")),
     )
 

@@ -7,16 +7,13 @@ from dataclasses import dataclass
 from findfmt.traversal._glob_nfa_sparse import eval_sparse_nfa
 
 __all__: list[str] = []
-
 _STEP_ANY = 0
 _STEP_NON_SLASH = 1
 _STEP_CHAR = 2
 _STEP_CLASS = 3
-
 _OP_SPLIT = 0
 _OP_STEP = 1
 _OP_MATCH = 2
-
 _BITMASK_STEP_LIMIT = 256
 _MAX_GLOB_SEGMENT_CHARS = 4096
 
@@ -314,7 +311,12 @@ def _emit_segment_nfa(prog: list[_NfaInst], segment: str) -> bool:
             if idx + 1 >= length:
                 return False
 
-            prog.append(_NfaInst(_OP_STEP, step=_StepSpec(_STEP_CHAR, codepoint=ord(segment[idx + 1]))))
+            prog.append(
+                _NfaInst(
+                    _OP_STEP,
+                    step=_StepSpec(_STEP_CHAR, codepoint=ord(segment[idx + 1])),
+                ),
+            )
             idx += 2
         elif ch == "[":
             parsed = _parse_char_class(segment, idx)
@@ -324,7 +326,9 @@ def _emit_segment_nfa(prog: list[_NfaInst], segment: str) -> bool:
             spec, idx = parsed
             prog.append(_NfaInst(_OP_STEP, step=spec))
         else:
-            prog.append(_NfaInst(_OP_STEP, step=_StepSpec(_STEP_CHAR, codepoint=ord(ch))))
+            prog.append(
+                _NfaInst(_OP_STEP, step=_StepSpec(_STEP_CHAR, codepoint=ord(ch))),
+            )
             idx += 1
 
     return True

@@ -54,11 +54,9 @@ class MockCapturePager(Pager):
 def test_extract_raw_args_explicit_and_context(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify raw argument extraction from explicit args, context, and environment."""
     assert _extract_raw_args(args=["--pager", "foo"]) == ["--pager", "foo"]
-
     mock_ctx = MagicMock()
     mock_ctx.obj = {"argv": ["--no-pager", "-t", "python"]}
     assert _extract_raw_args(mock_ctx) == ["--no-pager", "-t", "python"]
-
     mock_ctx_invalid = MagicMock()
     mock_ctx_invalid.obj = {"other": 123}
     monkeypatch.setattr(sys, "argv", ["findfmt", "--ctx-fallback"])
@@ -96,7 +94,6 @@ def test_display_with_pager_tty_and_bypass() -> None:
     """Verify display_with_pager invokes pager on tall TTY and writes on non-TTY."""
     tall_content = "\n".join(f"line {i}" for i in range(30)) + "\n"
     pager_mock = MockCapturePager()
-
     # Interactive TTY stream exceeding term_height
     tty_stream = MockInteractiveStream()
     display_with_pager(
@@ -107,7 +104,6 @@ def test_display_with_pager_tty_and_bypass() -> None:
     )
     assert len(pager_mock.contents) == 1
     assert "line 0" in pager_mock.contents[0]
-
     # Non-TTY stream (bypass pager)
     plain_stream = io.StringIO()
     display_with_pager(
@@ -117,7 +113,6 @@ def test_display_with_pager_tty_and_bypass() -> None:
         pager_impl=pager_mock,
     )
     assert plain_stream.getvalue() == tall_content
-
     # Interactive TTY with --no-pager bypass
     tty_stream_no_pager = MockInteractiveStream()
     pager_mock2 = MockCapturePager()
@@ -142,7 +137,6 @@ def test_display_with_pager_color_handling() -> None:
     )
     assert "\x1b[" not in stream_color.getvalue()
     assert "Red" in stream_color.getvalue()
-
     stream_colored = io.StringIO()
     display_with_pager(
         "\x1b[31mRed\x1b[0m",
@@ -157,7 +151,6 @@ def test_findfmt_command_format_help() -> None:
     cmd = FindfmtCommand(name="findfmt")
     ctx = typer.Context(cmd, info_name="findfmt")
     formatter = ctx.make_formatter()
-
     # Test format_help default execution
     captured = io.StringIO()
     with pytest.MonkeyPatch.context() as mp:
@@ -165,7 +158,6 @@ def test_findfmt_command_format_help() -> None:
         cmd.format_help(ctx, formatter)
 
     assert captured.getvalue() != ""
-
     # Test format_help with empty super buf and non-empty formatter
     formatter.write("formatter text\n")
     mock_super_ctx = typer.Context(cmd, info_name="findfmt")
@@ -173,17 +165,24 @@ def test_findfmt_command_format_help() -> None:
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", captured2)
         # Mock super().format_help to not write to stdout
-        mp.setattr(typer.core.TyperCommand, "format_help", lambda _self, _ctx, _fmt: None)
+        mp.setattr(
+            typer.core.TyperCommand,
+            "format_help",
+            lambda _self, _ctx, _fmt: None,
+        )
         cmd.format_help(mock_super_ctx, formatter)
 
     assert "formatter text" in captured2.getvalue()
-
     # Test format_help with empty super buf and empty formatter
     empty_formatter = mock_super_ctx.make_formatter()
     captured3 = io.StringIO()
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", captured3)
-        mp.setattr(typer.core.TyperCommand, "format_help", lambda _self, _ctx, _fmt: None)
+        mp.setattr(
+            typer.core.TyperCommand,
+            "format_help",
+            lambda _self, _ctx, _fmt: None,
+        )
         cmd.format_help(mock_super_ctx, empty_formatter)
 
     assert captured3.getvalue() == ""
@@ -194,10 +193,8 @@ def test_findfmt_command_interactive_paging() -> None:
     cmd = FindfmtCommand(name="findfmt", help="findfmt command help description")
     ctx = typer.Context(cmd, info_name="findfmt")
     formatter = ctx.make_formatter()
-
     tty_stream = MockInteractiveStream()
     mock_pager = MockCapturePager()
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", tty_stream)
         # Force terminal height small so help exceeds height
@@ -218,31 +215,24 @@ def test_findfmt_command_interactive_paging() -> None:
 def test_cli_runner_help_and_diagnostics_paging() -> None:
     """Verify CLI help, help-all, known-tags, and diagnostics output via CliRunner."""
     runner = CliRunner()
-
     res_help = runner.invoke(app, ["--help"])
     assert res_help.exit_code == 0
     assert "Usage: findfmt" in res_help.stdout
-
     res_help_no_pager = runner.invoke(app, ["--help", "--no-pager"])
     assert res_help_no_pager.exit_code == 0
     assert "Usage: findfmt" in res_help_no_pager.stdout
-
     res_help_pager = runner.invoke(app, ["--help", "--pager"])
     assert res_help_pager.exit_code == 0
     assert "Usage: findfmt" in res_help_pager.stdout
-
     res_help_all = runner.invoke(app, ["--help-all"])
     assert res_help_all.exit_code == 0
     assert "Comprehensive CLI Reference" in res_help_all.stdout
-
     res_help_all_no_pager = runner.invoke(app, ["--help-all", "--no-pager"])
     assert res_help_all_no_pager.exit_code == 0
     assert "Comprehensive CLI Reference" in res_help_all_no_pager.stdout
-
     res_known_tags = runner.invoke(app, ["--known-tags", "--no-pager"])
     assert res_known_tags.exit_code == 0
     assert "python\n" in res_known_tags.stdout
-
     res_diagnostics = runner.invoke(app, ["--diagnostics", "--no-pager"])
     assert res_diagnostics.exit_code == 0
     assert "findfmt " in res_diagnostics.stdout

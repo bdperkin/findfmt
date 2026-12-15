@@ -23,7 +23,10 @@ from findfmt.classifiers.magika_backend import (
     is_python_magika_installed,
 )
 from findfmt.classifiers.mimetypes_backend import ACTIVE_RUST_MIME_GUESS
-from findfmt.classifiers.tree_magic_backend import ACTIVE_RUST_TREE_MAGIC, TreeMagicStatusCode
+from findfmt.classifiers.tree_magic_backend import (
+    ACTIVE_RUST_TREE_MAGIC,
+    TreeMagicStatusCode,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Sequence
@@ -41,7 +44,6 @@ if TYPE_CHECKING:
         ],
         list[FileInfo] | None,
     ]
-
     NativeHooks = tuple[
         Callable[[str], str | None] | None,
         Callable[[bytes], tuple[str, str] | None] | None,
@@ -57,7 +59,6 @@ ACTIVE_RUST_BATCH_HOOKS: ContextVar[tuple[Callable[..., FileInfo], BatchClassify
     "ACTIVE_RUST_BATCH_HOOKS",
     default=None,
 )
-
 __all__ = [
     "ACTIVE_RUST_BATCH_HOOKS",
     "chain_needs_puremagic_fallback",
@@ -68,8 +69,6 @@ __all__ = [
     "resolve_native_hooks",
     "scoped_rust_hooks",
 ]
-
-
 _DISABLE_ENV_VAR = "FINDFMT_NO_EXTENSIONS"
 _TRUTHY_ENV_VALUES: frozenset[str] = frozenset({"1", "true", "yes", "on"})
 
@@ -87,7 +86,9 @@ def _get_fallback() -> ModuleType:
 def is_rust_panic(exc: BaseException) -> bool:
     """Return True when ``exc`` is a PyO3 Rust panic exception (``pyo3_runtime.PanicException``)."""
     cls = type(exc)
-    return cls.__name__ == "PanicException" and cls.__module__.startswith("pyo3_runtime")
+    return cls.__name__ == "PanicException" and cls.__module__.startswith(
+        "pyo3_runtime",
+    )
 
 
 def read_feature_status(rust_ext: object, probe_attr: str) -> RustFeatureStatusCode:
@@ -152,8 +153,14 @@ def resolve_native_hooks(rust_ext: object) -> NativeHooks:
     tm_active = read_tree_magic_status(rust_ext)[0] == "active"
     mg_active = read_feature_status(rust_ext, "magika_status_rs") == "active"
     return (
-        cast("Callable[[str], str | None] | None", _callable_attr(rust_ext, "guess_mime_rs")),
-        cast("Callable[[bytes], tuple[str, str] | None] | None", _callable_attr(rust_ext, "infer_buffer_rs")),
+        cast(
+            "Callable[[str], str | None] | None",
+            _callable_attr(rust_ext, "guess_mime_rs"),
+        ),
+        cast(
+            "Callable[[bytes], tuple[str, str] | None] | None",
+            _callable_attr(rust_ext, "infer_buffer_rs"),
+        ),
         cast(
             "Callable[[bytes], tuple[str, str] | None] | None",
             _callable_attr(rust_ext, "file_format_buffer_rs") if ff_active else None,
@@ -164,7 +171,7 @@ def resolve_native_hooks(rust_ext: object) -> NativeHooks:
         ),
         cast(
             "Callable[[bytes], tuple[str, str, list[str]] | None] | None",
-            _callable_attr(rust_ext, "mimetype_detector_buffer_rs") if md_active else None,
+            (_callable_attr(rust_ext, "mimetype_detector_buffer_rs") if md_active else None),
         ),
         cast(
             "Callable[[bytes], tuple[str, list[str]] | None] | None",

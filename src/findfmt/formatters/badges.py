@@ -9,7 +9,6 @@ import rich.markup
 from findfmt.utils.strings import _sanitize_terminal_text
 
 __all__ = ["TAG_COLOR_MAP", "format_tag_badge"]
-
 TAG_COLOR_MAP: dict[str, str] = {
     "binary": "red",
     "c": "bright_cyan",

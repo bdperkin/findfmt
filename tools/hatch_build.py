@@ -53,7 +53,11 @@ def install_maturin_disable_guard(hook_cls: type[Any] | None = None) -> bool:
     orig_initialize = target_cls.initialize
     orig_clean = target_cls.clean
 
-    def _guarded_initialize(hook_self: object, version: str, build_data: dict[str, Any]) -> None:
+    def _guarded_initialize(
+        hook_self: object,
+        version: str,
+        build_data: dict[str, Any],
+    ) -> None:
         """Skip Maturin hook initialization when HATCH_MATURIN_DISABLE is active."""
         if is_maturin_disabled():
             return
@@ -166,15 +170,12 @@ def _generate_mo_bytes(entries: dict[str, str]) -> bytes:
     """
     items = sorted(entries.items())
     num_strings = len(items)
-
     orig_tab_offset = 28
     trans_tab_offset = orig_tab_offset + num_strings * 8
     strings_offset = trans_tab_offset + num_strings * 8
-
     orig_tab: list[tuple[int, int]] = []
     trans_tab: list[tuple[int, int]] = []
     data = bytearray()
-
     for orig, _msgstr in items:
         orig_bytes = orig.encode("utf-8") + b"\x00"
         orig_tab.append((len(orig_bytes) - 1, strings_offset + len(data)))
@@ -195,7 +196,6 @@ def _generate_mo_bytes(entries: dict[str, str]) -> bytes:
         0,
         0,
     )
-
     orig_bytes_tab = bytearray()
     for length, offset in orig_tab:
         orig_bytes_tab.extend(struct.pack("<ii", length, offset))

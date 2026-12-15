@@ -3,25 +3,23 @@
 from __future__ import annotations
 
 import os
-import platform
 import tomllib
 from pathlib import Path
 from typing import Any
 
 import typer
 
+from findfmt.cli._config_paths import (
+    find_project_config_with_data,
+    get_standard_user_config_path,
+)
 from findfmt.cli._config_trust import (
     ConfigSizeLimitError,
     filter_untrusted_project_config,
-    is_trusted_project_config_file,
     read_bounded_toml_bytes,
-    safe_project_search_dirs,
 )
 from findfmt.cli._entrypoints_argv import extract_config_args
-from findfmt.cli.config_schema import (
-    _extract_tool_section,
-    validate_and_convert_config,
-)
+from findfmt.cli.config_schema import _extract_tool_section, validate_and_convert_config
 from findfmt.cli.config_template import (
     format_config_dump,
     generate_reference_config,
@@ -94,33 +92,9 @@ def reset_active_config() -> None:
     _state.sources = {}
 
 
-_VCS_MARKERS: tuple[str, ...] = (".git", ".hg", ".svn")
-
-
 def _get_standard_user_config_path() -> Path:
     """Determine the platform-standard path for the user configuration file."""
-    if platform.system() == "Windows":
-        app_data = os.environ.get("APPDATA", "")
-        if app_data:
-            return Path(app_data) / "findfmt" / "config.toml"
-
-        return Path.home() / "AppData" / "Roaming" / "findfmt" / "config.toml"
-
-    xdg_config_home = os.environ.get("XDG_CONFIG_HOME", "")
-    if xdg_config_home:
-        return Path(xdg_config_home) / "findfmt" / "config.toml"
-
-    return Path.home() / ".config" / "findfmt" / "config.toml"
-
-
-def _is_vcs_root(directory: Path) -> bool:
-    """Return True if directory contains a VCS root marker (.git, .hg, or .svn)."""
-    return any((directory / marker).exists() for marker in _VCS_MARKERS)
-
-
-def _project_search_dirs(start_dir: Path) -> list[Path]:
-    """Return trusted directories from start_dir upward to the nearest VCS root."""
-    return safe_project_search_dirs(start_dir, is_vcs_root=_is_vcs_root)
+    return get_standard_user_config_path()
 
 
 def _read_pyproject_section(path: Path) -> tuple[bool, dict[str, Any] | None]:
@@ -128,28 +102,27 @@ def _read_pyproject_section(path: Path) -> tuple[bool, dict[str, Any] | None]:
     try:
         raw_bytes = read_bounded_toml_bytes(path)
         data = tomllib.loads(raw_bytes.decode("utf-8"))
-    except (OSError, ConfigSizeLimitError, UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError):
+    except (
+        OSError,
+        ConfigSizeLimitError,
+        UnicodeDecodeError,
+        tomllib.TOMLDecodeError,
+        RecursionError,
+    ):
         return True, None
 
     section = _extract_tool_section(data, path)
     return bool(section), section or None
 
 
-def _find_project_config_with_data(cwd: Path | None = None) -> tuple[Path | None, dict[str, Any] | None]:
+def _find_project_config_with_data(
+    cwd: Path | None = None,
+) -> tuple[Path | None, dict[str, Any] | None]:
     """Discover a trusted project .findfmt.toml or pyproject.toml up to the VCS root."""
-    start_dir = (cwd if cwd is not None else Path.cwd()).resolve()
-    for directory in _project_search_dirs(start_dir):
-        dot_findfmt = directory / ".findfmt.toml"
-        if dot_findfmt.is_file() and is_trusted_project_config_file(dot_findfmt):
-            return dot_findfmt, None
-
-        pyproject = directory / "pyproject.toml"
-        if pyproject.is_file() and is_trusted_project_config_file(pyproject):
-            has_section, section = _read_pyproject_section(pyproject)
-            if has_section:
-                return pyproject, section
-
-    return None, None
+    return find_project_config_with_data(
+        cwd,
+        read_pyproject_section=_read_pyproject_section,
+    )
 
 
 def _find_config_file_with_data(
@@ -229,7 +202,12 @@ def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
     safe_path = _sanitize_diagnostic_text(str(path))
     if not path.is_file():
         if is_explicit:
-            typer.echo(_("Error: Configuration file '{path}' not found.").format(path=safe_path), err=True)
+            typer.echo(
+                _("Error: Configuration file '{path}' not found.").format(
+                    path=safe_path,
+                ),
+                err=True,
+            )
             raise typer.Exit(code=2)
 
         return {}
@@ -237,7 +215,12 @@ def load_toml_config(path: Path, *, is_explicit: bool) -> dict[str, Any]:
     try:
         raw_bytes = read_bounded_toml_bytes(path)
         data = tomllib.loads(raw_bytes.decode("utf-8"))
-    except (ConfigSizeLimitError, tomllib.TOMLDecodeError, UnicodeDecodeError, RecursionError) as exc:
+    except (
+        ConfigSizeLimitError,
+        tomllib.TOMLDecodeError,
+        UnicodeDecodeError,
+        RecursionError,
+    ) as exc:
         typer.echo(
             _("Error: Invalid TOML in configuration file '{path}': {error}").format(
                 path=safe_path,
@@ -298,14 +281,16 @@ def resolve_and_load_config(
         no_config=no_config,
         cwd=cwd,
     )
-
     file_raw: dict[str, Any] = {}
     file_converted: dict[str, Any] = {}
     sources: dict[str, str] = {}
     if path is not None:
         user_config = _get_standard_user_config_path()
         if not is_explicit and user_config != path and user_config.is_file():
-            file_raw, file_converted = _load_validated_layer(user_config, is_explicit=False)
+            file_raw, file_converted = _load_validated_layer(
+                user_config,
+                is_explicit=False,
+            )
             sources = dict.fromkeys(file_raw, "user config")
 
         layer_raw, layer_converted = _load_validated_layer(
@@ -331,7 +316,6 @@ def resolve_and_load_config(
         "env",
     )
     merged_converted = {**file_converted, **env_converted}
-
     _state.path = path
     _state.data = merged_raw
     _state.sources = sources

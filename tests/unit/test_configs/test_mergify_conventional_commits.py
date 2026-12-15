@@ -78,11 +78,9 @@ def test_mergify_conventional_commit_queue_and_label_rules() -> None:
     default_queue = mergify["queue_rules"][0]
     assert "check-success = Validate Conventional Commit PR Title" in default_queue["queue_conditions"]
     assert "check-success = Validate Conventional Commit PR Title" not in default_queue["merge_conditions"]
-
     pr_rules = mergify.get("pull_request_rules", [])
     by_name = {str(r.get("name")): r for r in pr_rules if isinstance(r, dict)}
     defined_labels = _defined_label_names()
-
     expected_title_label_rules = {
         "Label breaking-change pull requests from Conventional Commit title": "breaking change",
         "Label feature pull requests from Conventional Commit title": "enhancement",

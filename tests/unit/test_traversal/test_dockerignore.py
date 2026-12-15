@@ -69,49 +69,42 @@ def test_dockerignore_go_filepath_match_syntax_and_edges() -> None:
     assert matcher is not None
     assert matcher.check_path("", is_dir=False) is None
     assert matcher.check_path("/", is_dir=True) is None
-
     # ? matches single non-slash char at root only
     assert matcher.check_path("temp1", is_dir=False) is True
     assert matcher.check_path("temp12", is_dir=False) is None
     assert matcher.check_path("sub/temp1", is_dir=False) is None
-
     # Character ranges and negated classes (never matching '/')
     assert matcher.check_path("file5.txt", is_dir=False) is True
     assert matcher.check_path("filea.txt", is_dir=False) is None
     assert matcher.check_path("notd.log", is_dir=False) is True
     assert matcher.check_path("nota.log", is_dir=False) is None
     assert matcher.check_path("not/.log", is_dir=False) is None
-
     # Escaped regex/class metacharacters
     assert matcher.check_path("esc[]-^*.txt", is_dir=False) is True
     assert matcher.check_path("class-.dat", is_dir=False) is True
     assert matcher.check_path("class].dat", is_dir=False) is True
-
     # Leading whitespace before '#' is NOT a comment in Docker .dockerignore
     assert matcher.check_path("#indented-hash.txt", is_dir=False) is True
-
     # Embedded ** crosses path separators
     assert matcher.check_path("foo/mid/bar", is_dir=False) is True
-
     # Direct low-level edge guards
     assert _read_class_char("a", 1) is None
     assert _read_class_char("a]", 1) is None
     assert _read_class_char("a\\", 1) is None
     assert _parse_char_class("[a-\\]", 0) is None
     assert _compile_segment_exact("abc\\") is None
-
     # Leading ** inside segment and ** inside [...] char class
-    edge_matcher = compile_dockerignore_lines(["*", "!**tail/keep.txt", "![a**b]/keep.txt"])
+    edge_matcher = compile_dockerignore_lines(
+        ["*", "!**tail/keep.txt", "![a**b]/keep.txt"],
+    )
     assert edge_matcher is not None
     assert edge_matcher.check_path("anytail", is_dir=True) is False
     assert edge_matcher.check_path("a", is_dir=True) is False
-
     # Escaped-star followed by wildcard before / falls back cleanly when prefix fails to compile
     esc_star_matcher = compile_dockerignore_lines([r"a\**/file.txt"])
     assert esc_star_matcher is not None
     assert esc_star_matcher.check_path("a*x/file.txt", is_dir=False) is True
     assert esc_star_matcher.check_path("ax/file.txt", is_dir=False) is None
-
     # Comment-only / empty inputs return None
     assert compile_dockerignore_lines(["# comment only\n", "  \n"]) is None
 
@@ -130,43 +123,37 @@ def test_dockerignore_doublestar_and_root_anchoring_parity() -> None:
         ],
     )
     assert matcher is not None
-
     # Root-anchored *.log does NOT match in subdirectories (unlike .gitignore)
     assert matcher.check_path("app.log", is_dir=False) is True
     assert matcher.check_path("sub/app.log", is_dir=False) is None
-
     # Leading '/' is stripped; still root-anchored
     assert matcher.check_path("root_only.txt", is_dir=False) is True
     assert matcher.check_path("sub/root_only.txt", is_dir=False) is None
-
     # Trailing '/' stripped: matches BOTH regular file and directory + its children
     assert matcher.check_path("dir_or_file", is_dir=False) is True
     assert matcher.check_path("dir_or_file", is_dir=True) is True
     assert matcher.check_path("dir_or_file/child.txt", is_dir=False) is True
-
     # Leading **/ matches 0, 1, or more directories
     assert matcher.check_path("main.go", is_dir=False) is True
     assert matcher.check_path("pkg/main.go", is_dir=False) is True
     assert matcher.check_path("a/b/c/main.go", is_dir=False) is True
-
     # Middle /**/ matches 0, 1, or more directories
     assert matcher.check_path("a/b", is_dir=False) is True
     assert matcher.check_path("a/x/b", is_dir=False) is True
     assert matcher.check_path("a/x/y/b", is_dir=False) is True
     assert matcher.check_path("ab", is_dir=False) is None
-
     # Consecutive /**/**/ collapses cleanly
     assert matcher.check_path("deep/target.txt", is_dir=False) is True
     assert matcher.check_path("deep/x/y/target.txt", is_dir=False) is True
-
     # Trailing /** matches contents inside 'inside/' but not 'inside' itself
     assert matcher.check_path("inside", is_dir=True) is None
     assert matcher.check_path("inside/file.txt", is_dir=False) is True
     assert matcher.check_path("inside/sub/file.txt", is_dir=False) is True
     assert matcher.check_path("inside/a\nb.txt", is_dir=False) is True
-
     # Embedded '**/': zero-directory matching after literal prefix (Moby parity)
-    embedded = compile_dockerignore_lines(["a**/*.txt", "b***c", "a[x**]/file.txt", r"a\**/file.txt"])
+    embedded = compile_dockerignore_lines(
+        ["a**/*.txt", "b***c", "a[x**]/file.txt", r"a\**/file.txt"],
+    )
     assert embedded is not None
     assert embedded.check_path("a_file.txt", is_dir=False) is True
     assert embedded.check_path("a/file.txt", is_dir=False) is True
@@ -177,18 +164,15 @@ def test_dockerignore_doublestar_and_root_anchoring_parity() -> None:
     assert embedded.check_path("ax/file.txt", is_dir=False) is True
     assert embedded.check_path("a*foo/file.txt", is_dir=False) is True
     assert embedded.check_path("a_file2.txt", is_dir=False) is True
-
     # Strict end-of-string anchor (\Z) rejects trailing newline; standalone ** matches embedded \n
     strict_literal = compile_dockerignore_lines(["foo"])
     assert strict_literal is not None
     assert strict_literal.check_path("foo", is_dir=False) is True
     assert strict_literal.check_path("foo\n", is_dir=False) is None
-
     match_all = compile_dockerignore_lines(["**"])
     assert match_all is not None
     assert match_all.check_path("a\nb", is_dir=False) is True
     assert match_all.check_path("dir/a\nb", is_dir=False) is True
-
     # Linear-time matching prevents combinatorial backtracking on adversarial wildcards
     adv_star = compile_dockerignore_lines(["*a" * 20 + "b", "a" + "/**/b" * 15 + "/c"])
     assert adv_star is not None

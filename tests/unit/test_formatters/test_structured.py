@@ -9,11 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from findfmt.formatters import (
-    JsonFormatter,
-    JsonlFormatter,
-    YamlFormatter,
-)
+from findfmt.formatters import JsonFormatter, JsonlFormatter, YamlFormatter
 from findfmt.models import FileInfo
 
 
@@ -77,7 +73,6 @@ def test_json_formatter_empty() -> None:
     output = fmt.format([])
     assert output == "[]\n"
     assert json.loads(output) == []
-
     buf = io.StringIO()
     fmt.stream([], buf)
     assert buf.getvalue() == "[]\n"
@@ -95,7 +90,6 @@ def test_json_formatter_records(sample_files: list[FileInfo]) -> None:
     assert data[0]["is_executable"] is True
     assert data[1]["path"] == "data.json"
     assert data[1]["is_symlink"] is True
-
     buf = io.StringIO()
     fmt.stream(sample_files, buf)
     assert buf.getvalue() == output
@@ -115,7 +109,6 @@ def test_jsonl_formatter_empty() -> None:
     """Verify JsonlFormatter returns empty string for no files."""
     fmt = JsonlFormatter()
     assert fmt.format([]) == ""
-
     buf = io.StringIO()
     fmt.stream([], buf)
     assert buf.getvalue() == ""
@@ -127,14 +120,12 @@ def test_jsonl_formatter_streaming(sample_files: list[FileInfo]) -> None:
     output = fmt.format(sample_files)
     lines = [line for line in output.split("\n") if line]
     assert len(lines) == 2
-
     rec1 = json.loads(lines[0])
     rec2 = json.loads(lines[1])
     assert rec1["path"] == "main.py"
     assert rec1["mime_type"] == "text/x-python"
     assert rec2["path"] == "data.json"
     assert rec2["is_symlink"] is True
-
     buf = io.StringIO()
     fmt.stream(sample_files, buf)
     assert buf.getvalue() == output
@@ -146,7 +137,6 @@ def test_yaml_formatter_empty() -> None:
     output = fmt.format([])
     assert output == "[]\n"
     assert yaml.safe_load(output) == []
-
     buf = io.StringIO()
     fmt.stream([], buf)
     assert buf.getvalue() == "[]\n"
@@ -164,7 +154,6 @@ def test_yaml_formatter_records(sample_files: list[FileInfo]) -> None:
     assert parsed[0]["shebang"] == "#!/usr/bin/env python3"
     assert parsed[1]["path"] == "data.json"
     assert parsed[1]["is_symlink"] is True
-
     buf = io.StringIO()
     fmt.stream(sample_files, buf)
     assert buf.getvalue() == output

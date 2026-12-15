@@ -176,7 +176,6 @@ _LAZY_ATTRS: dict[str, str] = {
     "unregister_classifier": "findfmt.classifiers.registry",
     "unregister_ignore_source": "findfmt.ignore_registry",
 }
-
 __all__ = [
     "ClassificationOutcome",
     "ClassifierBackend",
@@ -248,7 +247,6 @@ __all__ = [
     "unregister_classifier",
     "unregister_ignore_source",
 ]
-
 _DEPRECATED_CLI_ENTRYPOINTS: frozenset[str] = frozenset(
     {
         "main",

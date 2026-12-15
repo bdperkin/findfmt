@@ -25,7 +25,6 @@ if TYPE_CHECKING:
     from findfmt.cli.terminal import PagerController
 
 __all__: list[str] = []
-
 _PAGER_ABORT_WAIT_SECONDS = 1.0
 _MIN_QUOTED_TOKEN_LEN = 2
 

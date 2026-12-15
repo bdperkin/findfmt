@@ -13,7 +13,10 @@ import pytest
 
 from findfmt.exceptions import ParserError
 from findfmt.models import FileInfo, SortKey, TraversalConfig
-from findfmt.parsers._input_reader import MAX_STREAM_RECORD_BYTES, open_regular_input_file
+from findfmt.parsers._input_reader import (
+    MAX_STREAM_RECORD_BYTES,
+    open_regular_input_file,
+)
 from findfmt.parsers.engine import detect_input_format, ingest_from_file
 from findfmt.parsers.flat_parser import ParsedEntry, parse_flat_listing
 from findfmt.parsers.symlink_parser import parse_symlink_target
@@ -35,7 +38,6 @@ _SYMLINK_ALPHABET: tuple[str, ...] = (
     "..",
     ".py",
 )
-
 _TREE_PREFIXES: tuple[str, ...] = (
     "",
     "  ",
@@ -88,7 +90,6 @@ def test_fuzz_symlink_parser_malformed_arrows_and_quotes() -> None:
     random_cases = [
         "".join(rng.choice(_SYMLINK_ALPHABET) for _ in range(rng.randint(0, 24))) for _ in range(250)
     ]
-
     started = time.perf_counter()
     for raw in edge_cases + random_cases:
         clean_path, is_symlink, target = parse_symlink_target(raw)
@@ -124,7 +125,6 @@ def test_fuzz_flat_and_tab_parsers_control_chars_nul_and_deep_indents() -> None:
         ".\\",
         "",
     ]
-
     # 1. NUL-delimited streams with embedded newlines and control chars
     nul_records = [
         "\0".join(rng.choice(segments) + ("\nline2" if rng.random() < 0.2 else "") for _ in range(12))
@@ -133,7 +133,6 @@ def test_fuzz_flat_and_tab_parsers_control_chars_nul_and_deep_indents() -> None:
     for blob in nul_records:
         for entry in parse_flat_listing([blob]):
             _assert_parsed_entry_invariants(entry)
-
     # 2. Indentation anomalies: abrupt depth jumps, 200-level nesting, mixed tabs/spaces/box-drawing
     deep_outline = [f"{'  ' * depth}lvl_{depth}/" for depth in range(120)]
     deep_outline.append(f"{'  ' * 120}leaf.py")
@@ -141,7 +140,6 @@ def test_fuzz_flat_and_tab_parsers_control_chars_nul_and_deep_indents() -> None:
     assert len(deep_entries) == 121
     assert deep_entries[-1].path_str.endswith("/leaf.py")
     assert deep_entries[-1].path_str.count("/") == 120
-
     started = time.perf_counter()
     for _ in range(40):
         outline_lines = [
@@ -178,7 +176,6 @@ def test_fuzz_ingest_root_confinement_and_allow_outside_root(
     external_file.write_text("EXT = 1\n", encoding="utf-8")
     inside = root / "safe.py"
     inside.write_text("OK = 1\n", encoding="utf-8")
-
     symlink_escape_line = ""
     if hasattr(os, "symlink"):
         escape_link = root / "link_out.py"
@@ -197,7 +194,6 @@ def test_fuzz_ingest_root_confinement_and_allow_outside_root(
         f"{external_file.as_posix()}\n"
         f"{symlink_escape_line}"
     )
-
     cfg_confined = TraversalConfig(
         root_paths=(root,),
         from_file="-",
@@ -205,10 +201,11 @@ def test_fuzz_ingest_root_confinement_and_allow_outside_root(
         offline=offline,
         allow_outside_root=False,
     )
-    confined_results = list(ingest_from_file(cfg_confined, input_stream=io.StringIO(payload)))
+    confined_results = list(
+        ingest_from_file(cfg_confined, input_stream=io.StringIO(payload)),
+    )
     err = capsys.readouterr().err
     assert "\x1b" not in err
-
     resolved_root = root.resolve()
     for info in confined_results:
         assert isinstance(info, FileInfo)
@@ -218,7 +215,6 @@ def test_fuzz_ingest_root_confinement_and_allow_outside_root(
             assert info.path.resolve().is_relative_to(resolved_root)
 
     assert any(info.relative_path == Path("safe.py") for info in confined_results)
-
     cfg_allowed = TraversalConfig(
         root_paths=(root,),
         from_file="-",
@@ -226,7 +222,9 @@ def test_fuzz_ingest_root_confinement_and_allow_outside_root(
         offline=offline,
         allow_outside_root=True,
     )
-    allowed_results = list(ingest_from_file(cfg_allowed, input_stream=io.StringIO(payload)))
+    allowed_results = list(
+        ingest_from_file(cfg_allowed, input_stream=io.StringIO(payload)),
+    )
     assert len(allowed_results) > len(confined_results)
     assert any("outside_secret.py" in str(info.path) for info in allowed_results)
 
@@ -237,7 +235,6 @@ def test_fuzz_offline_mode_never_touches_outside_filesystem(tmp_path: Path) -> N
     root.mkdir()
     outside = tmp_path / "secret.py"
     outside.write_text("SECRET = 1\n", encoding="utf-8")
-
     stream = io.StringIO(
         f"app.py\nscripts/run.sh\n../secret.py\n{outside.as_posix()}\nlink.py -> target.py\n",
     )
@@ -248,10 +245,13 @@ def test_fuzz_offline_mode_never_touches_outside_filesystem(tmp_path: Path) -> N
         allow_outside_root=True,
         sort_by=SortKey.NONE,
     )
-
     with (
         patch("os.open", side_effect=AssertionError("offline must not open files")),
-        patch.object(Path, "exists", side_effect=AssertionError("offline must not stat entries")),
+        patch.object(
+            Path,
+            "exists",
+            side_effect=AssertionError("offline must not stat entries"),
+        ),
     ):
         results = list(ingest_from_file(cfg, input_stream=stream))
 
@@ -275,13 +275,11 @@ def test_fuzz_parser_nul_paths_late_nul_chunks_and_record_bounds(
                 input_stream=io.StringIO("a.py\n"),
             ),
         )
-
     # Binary outline stream >64KiB with no NUL in chunk 1 and a late NUL byte in chunk 2
     list_file = tmp_path / "outline_late_nul.txt"
     (tmp_path / "root").mkdir()
     (tmp_path / "root" / "a.py").write_text("x = 1\n", encoding="utf-8")
     list_file.write_bytes(b"root/\n" + (b"  a.py\n" * 10_000) + b"  bad\x00name.py\n")
-
     cfg_stream = TraversalConfig(
         root_paths=(tmp_path,),
         from_file=str(list_file),
@@ -291,13 +289,16 @@ def test_fuzz_parser_nul_paths_late_nul_chunks_and_record_bounds(
     streamed = list(ingest_from_file(cfg_stream))
     assert len(streamed) == 10_000
     assert "skipping path outside traversal root" in capsys.readouterr().err
-
     # Oversized single record raises ParserError cleanly
     oversized = io.StringIO(("a" * (MAX_STREAM_RECORD_BYTES + 16)) + "\n")
     with pytest.raises(ParserError, match="exceeds maximum size"):
         list(
             ingest_from_file(
-                TraversalConfig(root_paths=(tmp_path,), from_file="-", sort_by=SortKey.NONE),
+                TraversalConfig(
+                    root_paths=(tmp_path,),
+                    from_file="-",
+                    sort_by=SortKey.NONE,
+                ),
                 input_stream=oversized,
             ),
         )

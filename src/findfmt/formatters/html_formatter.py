@@ -31,7 +31,11 @@ from findfmt.formatters.base import (
     _write_text_safe,
 )
 from findfmt.sizes import format_size
-from findfmt.utils.strings import format_display_path, mask_control_characters, strip_ansi_escapes
+from findfmt.utils.strings import (
+    format_display_path,
+    mask_control_characters,
+    strip_ansi_escapes,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -40,7 +44,6 @@ if TYPE_CHECKING:
     from findfmt.models import FileInfo
 
 __all__ = ["HtmlFormatter"]
-
 _HTML_HEAD_TEMPLATE, _HTML_TAIL_TEMPLATE = HTML_TEMPLATE.split("{listing}", 1)
 
 
@@ -130,11 +133,13 @@ class HtmlFormatter(_MetadataFormatterBase):
 
         self.no_links = no_links
         self.no_indent = no_indent
-        self._set_ownership_options(permissions=show_permissions, user=show_user, group=show_group)
-        self._set_stat_options(inodes=show_inodes, device=show_device, mtime=show_mtime, ctime=show_ctime)
-        self.time_format = time_format
-        self._set_size_options(exact=show_size, human=human_readable, si=show_si, accum=accumulate_size)
-        self._set_path_options(classify=classify, ctrl=hide_control_chars, literal=literal, quote=quote_name)
+        self._set_ownership(perm=show_permissions, user=show_user, group=show_group)
+        self._set_ids(inodes=show_inodes, device=show_device)
+        self._set_times(mtime=show_mtime, ctime=show_ctime, fmt=time_format)
+        self._set_size(exact=show_size, human=human_readable, si=show_si)
+        self.accumulate_size = accumulate_size
+        self._set_path(classify=classify, ctrl=hide_control_chars, literal=literal)
+        self.quote_name = quote_name
 
     def _format_size_val(self, size_bytes: int) -> str:
         """Format size value according to unit preferences."""
@@ -225,14 +230,12 @@ class HtmlFormatter(_MetadataFormatterBase):
             literal=self.literal,
             indicator=indicator,
         )
-
         is_sym = bool(node.file_info and node.file_info.is_symlink)
         icon = "📁 " if node.is_dir else ("📎 " if is_sym else "📄 ")
         meta_part = self._format_metadata(node.file_info)
         link_part = self._format_link_or_text(node, display_name)
         size_part = self._format_size_part(node, dir_sizes)
         tags_and_mime = self._format_tags_and_mime(node.file_info)
-
         return f"{meta_part}{icon}{link_part}{size_part}{tags_and_mime}"
 
     def _iter_tree_lines(
@@ -248,7 +251,6 @@ class HtmlFormatter(_MetadataFormatterBase):
             is_last = idx == last_idx
             guide = "" if self.no_indent else ("└── " if is_last else "├── ")
             yield f"{prefix}{guide}{self._format_entry(child, dir_sizes)}"
-
             if child.children:
                 next_prefix = "" if self.no_indent else (prefix + ("    " if is_last else "│   "))
                 yield from self._iter_tree_lines(child, dir_sizes, prefix=next_prefix)
@@ -264,17 +266,18 @@ class HtmlFormatter(_MetadataFormatterBase):
             Semantic HTML5 document string.
         """
         root_node = build_hierarchy_tree(files, absolute=self.absolute)
-
         listing = ""
         if root_node.children:
             dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}
-            lines = [self._format_entry(root_node, dir_sizes), *self._iter_tree_lines(root_node, dir_sizes)]
+            lines = [
+                self._format_entry(root_node, dir_sizes),
+                *self._iter_tree_lines(root_node, dir_sizes),
+            ]
             listing = "\n".join(lines)
 
         intro_part = f"{self.intro}\n" if self.intro is not None and self.intro else ""
         outro_part = f"{self.outro}\n" if self.outro is not None and self.outro else ""
         csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
-
         return HTML_TEMPLATE.format(
             csp=csp_part,
             title=_escape_html_text(self.title),
@@ -298,7 +301,11 @@ class HtmlFormatter(_MetadataFormatterBase):
         csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
         _write_text_safe(
             stream,
-            _HTML_HEAD_TEMPLATE.format(csp=csp_part, title=_escape_html_text(self.title), intro=intro_part),
+            _HTML_HEAD_TEMPLATE.format(
+                csp=csp_part,
+                title=_escape_html_text(self.title),
+                intro=intro_part,
+            ),
         )
         if root_node.children:
             dir_sizes = compute_accumulated_dir_sizes(root_node) if self.accumulate_size else {}

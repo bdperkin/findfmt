@@ -26,7 +26,10 @@ def test_cli_format_table(sample_repo: Path) -> None:
 def test_cli_format_table_with_table_style(sample_repo: Path) -> None:
     """Verify --table-style alters border output."""
     runner = CliRunner()
-    res = runner.invoke(app, ["--format", "table", "--table-style", "ascii", str(sample_repo)])
+    res = runner.invoke(
+        app,
+        ["--format", "table", "--table-style", "ascii", str(sample_repo)],
+    )
     assert res.exit_code == 0
     assert "findfmt Files" in res.stdout
     assert "+" in res.stdout

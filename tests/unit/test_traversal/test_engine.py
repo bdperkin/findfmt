@@ -100,9 +100,18 @@ def test_matches_filter_tags():
         tags=frozenset(["python", "text"]),
         shebang="#!/usr/bin/python3",
     )
-    assert not matches_filter(file_info, TraversalConfig(exclude_tags=frozenset(["text"])))
-    assert matches_filter(file_info, TraversalConfig(include_tags=frozenset(["python", "c"])))
-    assert not matches_filter(file_info, TraversalConfig(include_tags=frozenset(["ruby"])))
+    assert not matches_filter(
+        file_info,
+        TraversalConfig(exclude_tags=frozenset(["text"])),
+    )
+    assert matches_filter(
+        file_info,
+        TraversalConfig(include_tags=frozenset(["python", "c"])),
+    )
+    assert not matches_filter(
+        file_info,
+        TraversalConfig(include_tags=frozenset(["ruby"])),
+    )
     cfg_all = TraversalConfig(include_tags=frozenset(["python", "text"]), all_tags=True)
     assert matches_filter(file_info, cfg_all)
     cfg_miss = TraversalConfig(include_tags=frozenset(["python", "exe"]), all_tags=True)
@@ -140,11 +149,9 @@ def test_scan_directory_entries_os_error(tmp_path: Path):
 def test_find_files_single_file_and_missing_root(tmp_path: Path):
     test_file = tmp_path / "single.py"
     test_file.write_text("print('hello')", encoding="utf-8")
-
     missing = tmp_path / "does_not_exist"
     config = TraversalConfig(root_paths=(test_file, missing))
     results = list(find_files(config))
-
     assert len(results) == 1
     assert results[0].path == test_file.resolve()
 
@@ -153,7 +160,6 @@ def test_traverse_directory_and_gitignore(sample_repo: Path):
     config = TraversalConfig(root_paths=(sample_repo,))
     results = list(find_files(config))
     rel_paths = [r.relative_path.as_posix() for r in results]
-
     # Expected included files
     assert "src/app.py" in rel_paths
     assert "src/config.json" in rel_paths
@@ -161,7 +167,6 @@ def test_traverse_directory_and_gitignore(sample_repo: Path):
     assert "README.md" in rel_paths
     assert "scripts/runner.sh" in rel_paths
     assert "scripts/mytool" in rel_paths
-
     # Expected pruned/ignored files
     assert not any("build" in p for p in rel_paths)
     assert not any("debug.log" in p for p in rel_paths)

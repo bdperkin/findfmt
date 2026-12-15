@@ -9,7 +9,6 @@ import os
 import platform
 import subprocess
 import sys
-import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -19,14 +18,25 @@ from tools.benchmark_models import (
     BenchmarkMetric,
     compute_backend_comparisons,
 )
-from tools.benchmark_topologies import generate_synthetic_tree
+from tools.benchmark_scenarios import (
+    ALL_FORMATS,
+    ALL_TIERS,
+    ALL_TOPOLOGIES,
+    TIER_FILE_COUNTS,
+    build_tier_labels,
+    prepare_compare_scenarios,
+)
 
 from findfmt import _fallback, core, get_version
 from findfmt.classifiers.protocol import BUILTIN_CLASSIFIERS
-from findfmt.classifiers.registry import has_python_only_classifiers, normalize_classifier_chain
+from findfmt.classifiers.registry import (
+    has_python_only_classifiers,
+    normalize_classifier_chain,
+)
 
 if TYPE_CHECKING:
     import argparse
+    import tempfile
     from collections.abc import Callable, Iterable
 
     from findfmt.models import FileInfo, TraversalConfig
@@ -40,19 +50,14 @@ __all__ = [
     "TIER_FILE_COUNTS",
     "VALID_BACKENDS",
     "BackendUnavailableError",
+    "build_tier_labels",
     "is_native_rust_find_available",
     "resolve_find_files_backend",
     "run_compare_mode",
 ]
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARK_SCRIPT = Path(__file__).resolve().with_name("benchmark.py")
-
 VALID_BACKENDS: tuple[str, ...] = ("auto", "rust", "python", "compare")
-ALL_TIERS: tuple[str, ...] = ("small", "medium", "monorepo")
-ALL_TOPOLOGIES: tuple[str, ...] = ("standard", "flat", "deep", "real-world")
-ALL_FORMATS: tuple[str, ...] = ("traversal", "text", "jsonl", "tsv", "csv", "json", "tree", "table")
-TIER_FILE_COUNTS: dict[str, int] = {"small": 800, "medium": 12_000, "monorepo": 100_000}
 
 
 class BackendUnavailableError(RuntimeError):
@@ -149,7 +154,6 @@ def _measure_scenario_subprocess(
     existing_py_path = env.get("PYTHONPATH", "")
     repo_str = str(REPO_ROOT)
     env["PYTHONPATH"] = f"{repo_str}{os.pathsep}{existing_py_path}" if existing_py_path else repo_str
-
     proc = subprocess.run(
         _build_subprocess_cmd(target_dir, backend, output_format, args),
         cwd=REPO_ROOT,
@@ -175,80 +179,16 @@ def _measure_scenario_subprocess(
         item.setdefault("peak_rss_mb", 0.0)
         item.setdefault("backend", backend_label)
         metric = BenchmarkMetric(**item)
-        parsed.append(dataclasses.replace(metric, tier=tier_label, backend=backend_label))
+        parsed.append(
+            dataclasses.replace(metric, tier=tier_label, backend=backend_label),
+        )
 
     return parsed
 
 
-def build_tier_labels(
-    tier: str,
-    top: str,
-    selected_topologies: list[str],
-    selected_formats: list[str],
-) -> list[tuple[str, str]]:
-    """Build (format, display_tier) pairs for synthetic topology benchmark runs."""
-    pairs: list[tuple[str, str]] = []
-    for fmt in selected_formats:
-        parts = [tier]
-        if len(selected_topologies) > 1 or top != "standard":
-            parts.append(top)
-
-        if len(selected_formats) > 1 or fmt != "traversal":
-            parts.append(fmt)
-
-        pairs.append((fmt, " ".join(parts)))
-
-    return pairs
-
-
-def _allocate_compare_tree(
-    tier: str,
-    top: str,
-    *,
-    keep_temp: bool,
-    cleanups: list[tempfile.TemporaryDirectory[str]],
-) -> Path:
-    """Allocate a synthetic benchmark tree directory for compare mode."""
-    if keep_temp:
-        root_path = Path(tempfile.mkdtemp(prefix=f"findfmt_bench_{tier}_{top}_"))
-        sys.stderr.write(f"Keeping benchmark tree: {root_path}\n")
-        return root_path
-
-    td = tempfile.TemporaryDirectory(prefix=f"findfmt_bench_{tier}_{top}_")
-    cleanups.append(td)
-    return Path(td.name)
-
-
-def _prepare_compare_scenarios(
-    args: argparse.Namespace,
-    selected_formats: list[str],
-    cleanups: list[tempfile.TemporaryDirectory[str]],
-) -> list[tuple[Path, list[tuple[str, str]]]] | None:
-    """Create or resolve target trees and (format, label) pairs for compare mode."""
-    if args.target_dir is not None:
-        target = args.target_dir.resolve()
-        if not target.exists():
-            sys.stderr.write(f"Error: Target directory does not exist: {target}\n")
-            return None
-
-        label_fmt = len(selected_formats) > 1
-        custom_pairs = [(fmt, f"custom [{fmt}]" if label_fmt else "custom") for fmt in selected_formats]
-        return [(target, custom_pairs)]
-
-    scenarios: list[tuple[Path, list[tuple[str, str]]]] = []
-    selected_tiers = list(ALL_TIERS) if args.tier == "all" else [str(args.tier)]
-    selected_topologies = list(ALL_TOPOLOGIES) if args.topology == "all" else [str(args.topology)]
-    for top in selected_topologies:
-        for tier in selected_tiers:
-            target_files = args.files if args.files is not None else TIER_FILE_COUNTS[tier]
-            root_path = _allocate_compare_tree(tier, top, keep_temp=args.keep_temp, cleanups=cleanups)
-            generate_synthetic_tree(root_path, target_files, seed=args.seed, topology=top)
-            scenarios.append((root_path, build_tier_labels(tier, top, selected_topologies, selected_formats)))
-
-    return scenarios
-
-
-def _resolve_compare_rust_target(normalized_classifiers: tuple[str, ...]) -> tuple[str, str, str]:
+def _resolve_compare_rust_target(
+    normalized_classifiers: tuple[str, ...],
+) -> tuple[str, str, str]:
     """Resolve `(sub_backend, status, metric_label)` for the Rust side of compare mode."""
     custom_names = [name for name in normalized_classifiers if name not in BUILTIN_CLASSIFIERS]
     if custom_names:
@@ -275,13 +215,16 @@ def _resolve_compare_rust_target(normalized_classifiers: tuple[str, ...]) -> tup
 
 def run_compare_mode(args: argparse.Namespace) -> BackendComparisonReport | None:
     """Run side-by-side Rust vs. Python benchmarks across selected scenarios in isolated subprocesses."""
-    normalized_classifiers = normalize_classifier_chain(getattr(args, "classifier", None))
+    normalized_classifiers = normalize_classifier_chain(
+        getattr(args, "classifier", None),
+    )
     selected_formats = list(ALL_FORMATS) if args.format == "all" else [str(args.format)]
-    rust_sub_backend, rust_status, rust_metric_label = _resolve_compare_rust_target(normalized_classifiers)
-
+    rust_sub_backend, rust_status, rust_metric_label = _resolve_compare_rust_target(
+        normalized_classifiers,
+    )
     cleanups: list[tempfile.TemporaryDirectory[str]] = []
     try:
-        scenarios = _prepare_compare_scenarios(args, selected_formats, cleanups)
+        scenarios = prepare_compare_scenarios(args, selected_formats, cleanups)
         if scenarios is None:
             return None
 
@@ -290,7 +233,13 @@ def run_compare_mode(args: argparse.Namespace) -> BackendComparisonReport | None
         for scenario_path, fmt_pairs in scenarios:
             for fmt_pair in fmt_pairs:
                 python_metrics.extend(
-                    _measure_scenario_subprocess(scenario_path, "python", fmt_pair, "python", args),
+                    _measure_scenario_subprocess(
+                        scenario_path,
+                        "python",
+                        fmt_pair,
+                        "python",
+                        args,
+                    ),
                 )
                 rust_metrics.extend(
                     _measure_scenario_subprocess(

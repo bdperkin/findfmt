@@ -74,7 +74,6 @@ def test_format_tag_badge() -> None:
     badge_py = format_tag_badge("python")
     assert "bright_blue" in badge_py
     assert "python" in badge_py
-
     badge_unknown = format_tag_badge("custom_unknown_tag")
     assert "cyan" in badge_unknown
     assert "custom_unknown_tag" in badge_unknown
@@ -84,7 +83,6 @@ def test_format_summary_panel() -> None:
     """Verify format_summary_panel builds styled panels with stats and tag frequencies."""
     panel_empty = format_summary_panel(0, Counter())
     assert panel_empty.title == "--- findfmt summary ---"
-
     counter = Counter({"python": 10, "text": 5})
     panel_with_tags = format_summary_panel(15, counter)
     assert panel_with_tags.title == "--- findfmt summary ---"
@@ -118,7 +116,10 @@ def test_rich_table_formatter_valid_styles() -> None:
 
 def test_rich_table_formatter_invalid_style() -> None:
     """Verify RichTableFormatter raises UnsupportedBoxStyleError on unsupported table styles."""
-    with pytest.raises(UnsupportedBoxStyleError, match="Unsupported table style: 'neon'"):
+    with pytest.raises(
+        UnsupportedBoxStyleError,
+        match="Unsupported table style: 'neon'",
+    ):
         RichTableFormatter(table_style="neon")
 
 
@@ -132,7 +133,6 @@ def test_rich_table_formatter_rendering(sample_files: list[FileInfo]) -> None:
     assert "README.md" in output
     assert "1.5 KiB" in output
     assert "text/x-python" in output
-
     buf = io.StringIO()
     fmt.stream(sample_files, buf)
     assert str(sample_files[0].relative_path) in buf.getvalue()
@@ -164,7 +164,6 @@ def test_rich_tree_formatter_rendering(sample_files: list[FileInfo]) -> None:
     assert "docs" in output
     assert "guide.md" in output
     assert "README.md" in output
-
     buf = io.StringIO()
     fmt.stream(sample_files, buf)
     assert "app.py" in buf.getvalue()
@@ -184,7 +183,6 @@ def test_rich_tree_formatter_empty() -> None:
     """Verify tree formatter handles empty file sequences gracefully."""
     fmt_rel = RichTreeFormatter(absolute=False)
     assert "." in fmt_rel.format([])
-
     fmt_abs = RichTreeFormatter(absolute=True)
     assert "/" in fmt_abs.format([])
 
@@ -196,14 +194,12 @@ def test_rich_table_formatter_cp437(sample_files: list[FileInfo]) -> None:
     encoded = output.encode("cp437", errors="replace")
     assert b"\xda" in encoded or b"\xc4" in encoded
     assert "app.py" in output
-
     raw = io.BytesIO()
     wrapper = io.TextIOWrapper(raw, encoding="utf-8", errors="surrogateescape")
     fmt.stream(sample_files, wrapper)
     wrapper.flush()
     assert wrapper.encoding == "cp437"
     assert b"\xda" in raw.getvalue() or b"\xc4" in raw.getvalue()
-
     str_buf = io.StringIO()
     fmt.stream(sample_files, str_buf)
     assert "app.py" in str_buf.getvalue()
@@ -233,7 +229,6 @@ def test_rich_tree_formatter_cp437(sample_files: list[FileInfo]) -> None:
     encoded = output.encode("cp437", errors="replace")
     assert b"\xc3\xc4\xc4" in encoded or b"\xc0\xc4\xc4" in encoded
     assert "app.py" in output
-
     raw = io.BytesIO()
     wrapper = io.TextIOWrapper(raw, encoding="utf-8", errors="surrogateescape")
     fmt.stream(sample_files, wrapper)
@@ -264,7 +259,6 @@ def test_rich_formatters_metadata_populated_and_none() -> None:
             device=None,
         ),
     ]
-
     # Test RichTableFormatter
     table_fmt = RichTableFormatter(
         console_width=200,
@@ -275,10 +269,18 @@ def test_rich_formatters_metadata_populated_and_none() -> None:
         show_device=True,
     )
     table_out = table_fmt.format(files_with_meta)
-    expected = ("Inode", "Device", "Permissions", "User", "Group", "-rw-r--r--", "alice", "users")
+    expected = (
+        "Inode",
+        "Device",
+        "Permissions",
+        "User",
+        "Group",
+        "-rw-r--r--",
+        "alice",
+        "users",
+    )
     for token in (*expected, "12345", "6789", "-"):
         assert token in table_out
-
     # Test RichTreeFormatter
     tree_fmt = RichTreeFormatter(
         console_width=200,
@@ -295,7 +297,10 @@ def test_rich_formatters_metadata_populated_and_none() -> None:
     assert "[- - - - -]" in tree_out or "-" in tree_out
 
 
-@pytest.mark.parametrize("cli_flags", [["--sort", "size"], ["--reverse"], ["--dirsfirst"]])
+@pytest.mark.parametrize(
+    "cli_flags",
+    [["--sort", "size"], ["--reverse"], ["--dirsfirst"]],
+)
 def test_tree_respects_sort_and_reverse(tmp_path: Path, cli_flags: list[str]) -> None:
     """Verify tree format preserves --sort, --reverse, and --dirsfirst leaf order."""
     (tmp_path / "alpha.txt").write_bytes(b"x" * 100)

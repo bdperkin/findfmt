@@ -63,8 +63,9 @@ __all__ = [
     "is_whitelisted",
     "load_config",
 ]
-
-app = typer.Typer(help="Audit Python and Rust files for unjustified lint suppressions and unsafe code.")
+app = typer.Typer(
+    help="Audit Python and Rust files for unjustified lint suppressions and unsafe code.",
+)
 
 
 def is_whitelisted(
@@ -106,7 +107,9 @@ def _audit_python_content(
 
         if not has_justification(comment_text):
             raw_line = lines[line_no - 1].strip() if 1 <= line_no <= len(lines) else comment_text
-            violations.append(SuppressionViolation(str(file_path), line_no, raw_line, directive))
+            violations.append(
+                SuppressionViolation(str(file_path), line_no, raw_line, directive),
+            )
 
     return checked, violations
 
@@ -152,22 +155,35 @@ def _audit_rust_content(
     candidates = scan_rust_suppressions(content)
     violations: list[SuppressionViolation] = []
     for cand in candidates:
-        if cand.justified or _is_rust_candidate_allowed(file_path, cand, config.allowed, root):
+        if cand.justified or _is_rust_candidate_allowed(
+            file_path,
+            cand,
+            config.allowed,
+            root,
+        ):
             continue
 
         raw_line = lines[cand.line - 1].strip() if 1 <= cand.line <= len(lines) else cand.directive
-        violations.append(SuppressionViolation(str(file_path), cand.line, raw_line, cand.directive))
+        violations.append(
+            SuppressionViolation(str(file_path), cand.line, raw_line, cand.directive),
+        )
 
     return len(candidates), violations
 
 
-def audit_file(file_path: Path, config: AuditorConfig, root: Path) -> tuple[int, list[SuppressionViolation]]:
+def audit_file(
+    file_path: Path,
+    config: AuditorConfig,
+    root: Path,
+) -> tuple[int, list[SuppressionViolation]]:
     """Audit a single `.py` or `.rs` file and return `(checked_count, violations)`."""
     try:
         content = file_path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
         console.print(f"[red]Invalid UTF-8 in {file_path}: {exc}[/red]")
-        return 1, [SuppressionViolation(str(file_path), 1, "<invalid UTF-8>", "invalid-utf8")]
+        return 1, [
+            SuppressionViolation(str(file_path), 1, "<invalid UTF-8>", "invalid-utf8"),
+        ]
     except OSError as exc:
         console.print(f"[red]Error reading {file_path}: {exc}[/red]")
         return 0, []
@@ -207,7 +223,11 @@ def _collect_candidate_files(
     return list(seen)
 
 
-def discover_files(explicit_files: Sequence[Path] | None, config: AuditorConfig, root: Path) -> list[Path]:
+def discover_files(
+    explicit_files: Sequence[Path] | None,
+    config: AuditorConfig,
+    root: Path,
+) -> list[Path]:
     """Resolve target `.py` and `.rs` files from explicit arguments or repository globs."""
     ignore_spec = pathspec.PathSpec.from_lines("gitignore", config.ignore_paths)
     candidates = _collect_candidate_files(explicit_files, config.include, root)
@@ -220,7 +240,10 @@ def discover_files(explicit_files: Sequence[Path] | None, config: AuditorConfig,
 
 @app.command()
 def audit(
-    files: Annotated[list[Path] | None, typer.Argument(help="Python or Rust files to audit.")] = None,
+    files: Annotated[
+        list[Path] | None,
+        typer.Argument(help="Python or Rust files to audit."),
+    ] = None,
     *,
     strict: Annotated[bool | None, typer.Option("--strict/--no-strict")] = None,
     config_file: Annotated[Path | None, typer.Option("--config")] = None,
@@ -237,17 +260,25 @@ def audit(
         violations.extend(file_violations)
 
     if violations:
-        console.print(f"\n[bold red]Found {len(violations)} unjustified suppression(s):[/bold red]")
+        console.print(
+            f"\n[bold red]Found {len(violations)} unjustified suppression(s):[/bold red]",
+        )
         table = Table(show_header=True, header_style="bold magenta")
         table.add_column("File", overflow="fold")
         table.add_column("Line")
         table.add_column("Suppression Line", overflow="fold")
         for violation in violations:
-            table.add_row(escape(violation.file), str(violation.line), escape(violation.content))
+            table.add_row(
+                escape(violation.file),
+                str(violation.line),
+                escape(violation.content),
+            )
 
         console.print(table)
         console.print(f"\n[yellow]Configured strict mode: {is_strict}[/yellow]")
-        console.print("[yellow]Action required: Add inline reason or pyproject.toml rule.[/yellow]")
+        console.print(
+            "[yellow]Action required: Add inline reason or pyproject.toml rule.[/yellow]",
+        )
         raise typer.Exit(code=1)
 
     console.print(

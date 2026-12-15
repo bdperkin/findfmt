@@ -27,7 +27,6 @@ def test_detect_input_format() -> None:
     assert detect_input_format(["foo.py", "bar.py"]) == "flat"
     assert detect_input_format(["", "# comment", "src/main.py"]) == "flat"
     assert detect_input_format([]) == "flat"
-
     assert detect_input_format(["src", "\tmain.py"]) == "outline"
     assert detect_input_format(["src", "  main.py"]) == "outline"
     assert detect_input_format(["root", "├── child.py"]) == "outline"
@@ -35,7 +34,6 @@ def test_detect_input_format() -> None:
     assert detect_input_format([".", "`-- child.py"]) == "outline"
     assert detect_input_format([".", "+-- child.py"]) == "outline"
     assert detect_input_format([".", "\\-- child.py"]) == "outline"
-
     assert detect_input_format(["dir/line1\nline2.py", "other.py"]) == "nul"
     assert detect_input_format(["a.py\0b.py"]) == "nul"
 
@@ -58,7 +56,9 @@ def test_classify_file_offline_posix_and_symlink() -> None:
     assert info.size_bytes == 0
 
 
-def test_classify_file_offline_windows_executable(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_classify_file_offline_windows_executable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify offline classification under Windows executable rules."""
     exe_path = Path("app.exe")
     txt_path = Path("notes.txt")
@@ -70,7 +70,6 @@ def test_classify_file_offline_windows_executable(monkeypatch: pytest.MonkeyPatc
     )
     assert exe_info.is_executable is True
     assert "executable" in exe_info.tags
-
     txt_info = classify_file_offline(
         txt_path,
         relative_path=txt_path,
@@ -95,30 +94,37 @@ def test_resolve_and_classify_online_vs_offline(tmp_path: Path) -> None:
     """Verify online inspection of real disk files and offline overrides."""
     real_file = tmp_path / "actual.py"
     real_file.write_text("#!/usr/bin/env python3\nprint('hello')\n")
-
     cfg_online = TraversalConfig(root_paths=(tmp_path,), from_file="-")
     cfg_offline = TraversalConfig(root_paths=(tmp_path,), from_file="-", offline=True)
-
-    info_online = next(iter(ingest_from_file(cfg_online, input_stream=io.StringIO("actual.py\n"))))
+    info_online = next(
+        iter(ingest_from_file(cfg_online, input_stream=io.StringIO("actual.py\n"))),
+    )
     assert info_online.size_bytes > 0
     assert "python" in info_online.tags
-
-    info_offline = next(iter(ingest_from_file(cfg_offline, input_stream=io.StringIO("actual.py\n"))))
+    info_offline = next(
+        iter(ingest_from_file(cfg_offline, input_stream=io.StringIO("actual.py\n"))),
+    )
     assert info_offline.size_bytes == 0
     assert info_offline.shebang is None
-
     # Absolute path handling
-    info_abs = next(iter(ingest_from_file(cfg_online, input_stream=io.StringIO(f"{real_file}\n"))))
+    info_abs = next(
+        iter(ingest_from_file(cfg_online, input_stream=io.StringIO(f"{real_file}\n"))),
+    )
     assert info_abs.path == real_file
-
     # Nonexistent path in online mode falls back gracefully
-    info_missing = next(iter(ingest_from_file(cfg_online, input_stream=io.StringIO("missing.rs\n"))))
+    info_missing = next(
+        iter(ingest_from_file(cfg_online, input_stream=io.StringIO("missing.rs\n"))),
+    )
     assert "rust" in info_missing.tags or "text" in info_missing.tags
     assert info_missing.size_bytes == 0
-
     # Symlink override on existing file
     info_sym = next(
-        iter(ingest_from_file(cfg_online, input_stream=io.StringIO("actual.py -> dest.py\n"))),
+        iter(
+            ingest_from_file(
+                cfg_online,
+                input_stream=io.StringIO("actual.py -> dest.py\n"),
+            ),
+        ),
     )
     assert info_sym.is_symlink is True
     assert info_sym.symlink_target == "dest.py"
@@ -127,16 +133,13 @@ def test_resolve_and_classify_online_vs_offline(tmp_path: Path) -> None:
 def test_read_lines(tmp_path: Path) -> None:
     """Verify _read_lines from file, stdin, and None."""
     assert _read_lines(None) == []
-
     # From file
     f = tmp_path / "input.txt"
     f.write_text("line1\nline2\n")
     assert _read_lines(str(f)) == ["line1", "line2"]
-
     # From stdin stream
     stream = io.StringIO("stdin1\nstdin2\n")
     assert _read_lines("-", stream=stream) == ["stdin1", "stdin2"]
-
     # Non-UTF-8 bytes from file and buffered stdin round-trip via surrogateescape
     raw_non_utf8 = b"bad\xff.txt\nraw\xe9.py\n"
     f_bytes = tmp_path / "non_utf8_input.txt"
@@ -144,14 +147,22 @@ def test_read_lines(tmp_path: Path) -> None:
     lines_from_file = _read_lines(str(f_bytes))
     assert lines_from_file == ["bad\udcff.txt", "raw\udce9.py"]
     assert "\ufffd" not in "".join(lines_from_file)
-
-    buffered_stdin = io.TextIOWrapper(io.BytesIO(raw_non_utf8), encoding="utf-8", errors="strict")
+    buffered_stdin = io.TextIOWrapper(
+        io.BytesIO(raw_non_utf8),
+        encoding="utf-8",
+        errors="strict",
+    )
     lines_from_stdin = _read_lines("-", stream=buffered_stdin)
     assert lines_from_stdin == ["bad\udcff.txt", "raw\udce9.py"]
-
     with patch(
         "os.fsdecode",
-        side_effect=UnicodeDecodeError("utf-8", raw_non_utf8, 3, 4, "invalid start byte"),
+        side_effect=UnicodeDecodeError(
+            "utf-8",
+            raw_non_utf8,
+            3,
+            4,
+            "invalid start byte",
+        ),
     ):
         assert decode_input_bytes(raw_non_utf8) == "bad\udcff.txt\nraw\udce9.py\n"
 
@@ -164,43 +175,39 @@ def test_sort_file_infos(tmp_path: Path) -> None:
     f1.write_text("1")
     f2.write_text("22")
     f10.write_text("333")
-
     info1 = classify_file_offline(f1, relative_path=Path("item1.txt"))
     info2 = classify_file_offline(f2, relative_path=Path("item2.txt"))
     info10 = classify_file_offline(f10, relative_path=Path("item10.txt"))
     infos = [info10, info1, info2]
-
     # SortKey.NONE
     cfg_none = TraversalConfig(sort_by=SortKey.NONE)
     assert _sort_file_infos(infos, cfg_none) == infos
-
     # SortKey.VERSION
     cfg_ver = TraversalConfig(sort_by=SortKey.VERSION)
     sorted_ver = _sort_file_infos(infos, cfg_ver)
-    assert [f.relative_path.name for f in sorted_ver] == ["item1.txt", "item2.txt", "item10.txt"]
-
+    assert [f.relative_path.name for f in sorted_ver] == [
+        "item1.txt",
+        "item2.txt",
+        "item10.txt",
+    ]
     # SortKey.NAME reverse
     cfg_name_rev = TraversalConfig(sort_by=SortKey.NAME, reverse_sort=True)
     sorted_name_rev = _sort_file_infos(infos, cfg_name_rev)
     expected_rev = ["item2.txt", "item10.txt", "item1.txt"]
     assert [f.relative_path.name for f in sorted_name_rev] == expected_rev
-
     # SortKey.SIZE
     info1_sized = FileInfo(path=f1, relative_path=Path("item1.txt"), size_bytes=100)
     info2_sized = FileInfo(path=f2, relative_path=Path("item2.txt"), size_bytes=200)
     cfg_size = TraversalConfig(sort_by=SortKey.SIZE)
     sorted_size = _sort_file_infos([info1_sized, info2_sized], cfg_size)
     assert [f.size_bytes for f in sorted_size] == [200, 100]
-
     # SortKey.TIME
     cfg_time = TraversalConfig(sort_by=SortKey.TIME)
     sorted_time = _sort_file_infos([info1, info2], cfg_time)
     assert len(sorted_time) == 2
-
     with patch.object(Path, "stat", side_effect=OSError("stat failed")):
         sorted_time_err = _sort_file_infos([info1, info2], cfg_time)
         assert len(sorted_time_err) == 2
-
     # Grouping dirs_first and files_first
     dir_info = FileInfo(
         path=tmp_path / "somedir",
@@ -210,7 +217,6 @@ def test_sort_file_infos(tmp_path: Path) -> None:
     cfg_df = TraversalConfig(dirs_first=True)
     res_df = _sort_file_infos([info1, dir_info], cfg_df)
     assert res_df[0] == dir_info
-
     cfg_ff = TraversalConfig(files_first=True)
     res_ff = _sort_file_infos([dir_info, info1], cfg_ff)
     assert res_ff[0] == info1
@@ -222,10 +228,8 @@ def test_sort_file_infos_ctime_uses_status_change_time(tmp_path: Path) -> None:
     file_b = tmp_path / "b.txt"
     file_a.write_text("a")
     file_b.write_text("b")
-
     info_a = classify_file_offline(file_a, relative_path=Path("a.txt"))
     info_b = classify_file_offline(file_b, relative_path=Path("b.txt"))
-
     # os.stat_result tuple order: mode, ino, dev, nlink, uid, gid, size, atime, mtime, ctime.
     # a.txt is older by mtime but newer by ctime; b.txt is the inverse.
     stats = {
@@ -243,7 +247,6 @@ def test_sort_file_infos_ctime_uses_status_change_time(tmp_path: Path) -> None:
         cfg_ctime = TraversalConfig(sort_by=SortKey.CTIME)
         sorted_ctime = _sort_file_infos([info_b, info_a], cfg_ctime)
         assert [f.relative_path.name for f in sorted_ctime] == ["a.txt", "b.txt"]
-
         for sort_key in (SortKey.TIME, SortKey.MTIME):
             cfg_mtime = TraversalConfig(sort_by=sort_key)
             sorted_mtime = _sort_file_infos([info_b, info_a], cfg_mtime)

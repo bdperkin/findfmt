@@ -17,7 +17,10 @@ from tools.benchmark_backends import resolve_find_files_backend
 from tools.benchmark_models import BenchmarkMetric
 from tools.benchmark_topologies import count_directories
 
-from findfmt.classifiers.registry import has_python_only_classifiers, normalize_classifier_chain
+from findfmt.classifiers.registry import (
+    has_python_only_classifiers,
+    normalize_classifier_chain,
+)
 from findfmt.formatters import (
     CsvFormatter,
     JsonFormatter,
@@ -119,7 +122,6 @@ def _run_single_traversal(  # noqa: PLR0913 - wide CLI/config signature
     start_time = time.perf_counter()
     first_latency: float | None = None
     files_count = 0
-
     if output_format == "traversal":
         for _ in find_fn(config):
             if first_latency is None:
@@ -153,11 +155,9 @@ def _run_single_traversal(  # noqa: PLR0913 - wide CLI/config signature
     end_time = time.perf_counter()
     _, peak_bytes = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-
     duration = max(end_time - start_time, 1e-9)
     first_latency_ms = (first_latency * 1000.0) if first_latency is not None else 0.0
     rss_mb = get_peak_rss_mb()
-
     return BenchmarkMetric(
         tier_name,
         str(target_path),

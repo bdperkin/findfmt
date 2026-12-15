@@ -13,7 +13,9 @@ from typing import Protocol, cast
 _FENCE_RE = re.compile(r"^(\s*)```([A-Za-z0-9_+-]*)\s*$")
 _SIG_REST_INDEX = 2
 _RET_REST_INDEX = 3
-_NAPOLEON_BACKTICK_PARAM_RE = re.compile(r"^(\s+)`(\*{0,2}[A-Za-z_][A-Za-z0-9_]*)`(\s*:.*)$")
+_NAPOLEON_BACKTICK_PARAM_RE = re.compile(
+    r"^(\s+)`(\*{0,2}[A-Za-z_][A-Za-z0-9_]*)`(\s*:.*)$",
+)
 _INLINE_TOKEN_RE = re.compile(
     r"``[^`\n]+``"
     r"|:[A-Za-z0-9_:-]+:`[^`\n]+`"
@@ -72,7 +74,7 @@ def _rewrite_node_names(node: ast.AST, qualified_map: dict[str, str]) -> ast.AST
                 node,
                 field,
                 [
-                    _rewrite_node_names(item, qualified_map) if isinstance(item, ast.AST) else item
+                    (_rewrite_node_names(item, qualified_map) if isinstance(item, ast.AST) else item)
                     for item in value
                 ],
             )
@@ -95,7 +97,10 @@ def _qualify_annotation(
     return transformed if isinstance(transformed, ast.expr) else cloned
 
 
-def _qualify_arguments(args: ast.arguments, qualified_map: dict[str, str]) -> ast.arguments:
+def _qualify_arguments(
+    args: ast.arguments,
+    qualified_map: dict[str, str],
+) -> ast.arguments:
     """Return a deep-copied `ast.arguments` node with parameter annotations qualified."""
     cloned = copy.deepcopy(args)
     all_args = [*cloned.posonlyargs, *cloned.args, *cloned.kwonlyargs]
@@ -151,13 +156,14 @@ def default_pyi_path() -> Path:
 
 
 @functools.lru_cache(maxsize=4)
-def load_pyi_signatures(pyi_path: Path | None = None) -> dict[str, tuple[str, str | None]]:
+def load_pyi_signatures(
+    pyi_path: Path | None = None,
+) -> dict[str, tuple[str, str | None]]:
     """Parse `_rust_ext.pyi` into `symbol -> (signature, return_annotation)` tuples."""
     target = default_pyi_path() if pyi_path is None else pyi_path
     source = target.read_text(encoding="utf-8")
     tree = ast.parse(source, filename=str(target))
     qualified_map = _collect_findfmt_imports(tree)
-
     signatures: dict[str, tuple[str, str | None]] = {}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -176,7 +182,6 @@ def convert_markdown_docstring(lines: list[str]) -> list[str]:
     converted: list[str] = []
     in_fence = False
     fence_indent = ""
-
     for line in lines:
         fence_match = _FENCE_RE.match(line)
         if fence_match is not None:
@@ -215,7 +220,9 @@ def process_rust_ext_docstring(
     raw_lines = rest[-1] if rest else None
     if _is_rust_ext_target(name) and isinstance(raw_lines, list) and raw_lines:
         target_lines = cast("list[str]", raw_lines)
-        target_lines[:] = convert_markdown_docstring([str(item) for item in target_lines])
+        target_lines[:] = convert_markdown_docstring(
+            [str(item) for item in target_lines],
+        )
 
 
 def process_rust_ext_signature(

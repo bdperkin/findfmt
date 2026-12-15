@@ -8,16 +8,15 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from tools.quality_cli import build_parser
+from tools.quality_steps_groups import CARGO_QUALITY_STEPS, SCHEMA_QUALITY_STEPS
 from tools.quality_targets import (
     BLOCKLINT_SKIP_FILES,
     BLOCKLINT_TARGETS,
     CARGO_MANIFEST,
-    ISSUE_FORM_FILES,
     MARKDOWN_TARGETS,
     RUST_TOML_FILES,
     SHELL_TARGETS,
     TRACKED_YAML_TARGETS,
-    WORKFLOW_FILES,
 )
 
 if TYPE_CHECKING:
@@ -27,87 +26,13 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Ruff Linter", ("uv", "run", "ruff", "check")),
     ("Ruff Formatter", ("uv", "run", "ruff", "format", "--check")),
     ("Ty Type Checker", ("uv", "run", "ty", "check")),
-    ("Cargo Formatter", ("cargo", "fmt", "--manifest-path", CARGO_MANIFEST, "--check")),
-    ("Cargo Check", ("cargo", "check", "--manifest-path", CARGO_MANIFEST, "--locked")),
-    (
-        "Cargo Clippy (Extension)",
-        ("cargo", "clippy", "--manifest-path", CARGO_MANIFEST, "--locked", "--lib", "--", "-D", "warnings"),
-    ),
-    (
-        "Cargo Clippy (All Targets)",
-        (
-            "cargo",
-            "clippy",
-            "--manifest-path",
-            CARGO_MANIFEST,
-            "--locked",
-            "--no-default-features",
-            "--all-targets",
-            "--",
-            "-D",
-            "warnings",
-        ),
-    ),
-    (
-        "Cargo Clippy (Optional Features)",
-        (
-            "cargo",
-            "clippy",
-            "--manifest-path",
-            CARGO_MANIFEST,
-            "--locked",
-            "--no-default-features",
-            "--features",
-            "classifier-file-format,classifier-mimetype-detector,classifier-tree-magic,classifier-magika",
-            "--all-targets",
-            "--",
-            "-D",
-            "warnings",
-        ),
-    ),
-    (
-        "Cargo Fetch Dependencies",
-        ("cargo", "fetch", "--manifest-path", CARGO_MANIFEST, "--locked"),
-    ),
-    (
-        "Cargo Deny Policy",
-        (
-            "cargo",
-            "deny",
-            "--manifest-path",
-            CARGO_MANIFEST,
-            "--offline",
-            "check",
-            "licenses",
-            "bans",
-            "sources",
-        ),
-    ),
-    ("Cargo Machete Dependencies", ("cargo", "machete", "findfmt_rs")),
-    (
-        "Cargo Package Manifest",
-        ("cargo", "package", "--list", "--manifest-path", CARGO_MANIFEST, "--allow-dirty"),
-    ),
-    (
-        "Cargo Test",
-        ("cargo", "test", "--manifest-path", CARGO_MANIFEST, "--locked", "--no-default-features"),
-    ),
-    (
-        "Cargo Test (Optional Features)",
-        (
-            "cargo",
-            "test",
-            "--manifest-path",
-            CARGO_MANIFEST,
-            "--locked",
-            "--no-default-features",
-            "--features",
-            "classifier-file-format,classifier-mimetype-detector,classifier-tree-magic,classifier-magika",
-        ),
-    ),
+    *CARGO_QUALITY_STEPS,
     ("Pytest & Coverage", ("uv", "run", "pytest")),
     ("UV Lockfile Check", ("uv", "lock", "--check")),
-    ("Validate Pyproject Schema", ("uv", "run", "validate-pyproject", "pyproject.toml")),
+    (
+        "Validate Pyproject Schema",
+        ("uv", "run", "validate-pyproject", "pyproject.toml"),
+    ),
     (
         "Pyproject TOML Format Check",
         (
@@ -127,7 +52,15 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "Taplo Rust TOML Linter",
-        ("uvx", "--from", "taplo==0.9.3", "taplo", "lint", "--no-schema", *RUST_TOML_FILES),
+        (
+            "uvx",
+            "--from",
+            "taplo==0.9.3",
+            "taplo",
+            "lint",
+            "--no-schema",
+            *RUST_TOML_FILES,
+        ),
     ),
     ("Pyroma Package Metadata", ("uv", "run", "pyroma", "-d", "--min=10", ".")),
     (
@@ -136,86 +69,65 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     ("Interrogate Docstrings", ("uv", "run", "interrogate", "src", "tools")),
     ("Pylint Duplicate Code", ("uv", "run", "pylint", "src", "tools")),
-    ("Radon Cyclomatic Complexity", ("uv", "run", "radon", "cc", "src", "tools", "-s", "-a")),
-    ("Xenon Complexity Assertions", ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src", "tools")),
+    (
+        "Radon Cyclomatic Complexity",
+        ("uv", "run", "radon", "cc", "src", "tools", "-s", "-a"),
+    ),
+    (
+        "Xenon Complexity Assertions",
+        ("uv", "run", "xenon", "-b", "B", "-m", "B", "-a", "A", "src", "tools"),
+    ),
     ("Deptry Dependencies", ("uv", "run", "deptry", ".")),
     ("Vulture Dead Code", ("uv", "run", "vulture", "src", "tools")),
     (
         "YAML Formatter Check",
-        ("uvx", "--from", "yamlfix==1.19.1", "yamlfix", "--check", *TRACKED_YAML_TARGETS),
+        (
+            "uvx",
+            "--from",
+            "yamlfix==1.19.1",
+            "yamlfix",
+            "--check",
+            *TRACKED_YAML_TARGETS,
+        ),
     ),
     ("YAML Linter", ("uv", "run", "yamllint", "-c", ".yamllint.yaml", ".")),
-    (
-        "Validate Codecov Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.codecov", ".github/codecov.yml"),
-    ),
-    (
-        "Validate Dependabot Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.dependabot", ".github/dependabot.yml"),
-    ),
-    (
-        "Validate GitHub Issue Config Schema",
-        (
-            "uv",
-            "run",
-            "check-jsonschema",
-            "--builtin-schema",
-            "vendor.github-issue-config",
-            ".github/ISSUE_TEMPLATE/config.yml",
-        ),
-    ),
-    (
-        "Validate GitHub Issue Forms Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.github-issue-forms", *ISSUE_FORM_FILES),
-    ),
-    (
-        "Validate GitHub Workflows Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.github-workflows", *WORKFLOW_FILES),
-    ),
-    (
-        "Validate Workflow Timeouts Schema",
-        (
-            "uv",
-            "run",
-            "check-jsonschema",
-            "--builtin-schema",
-            "custom.github-workflows-require-timeout",
-            *WORKFLOW_FILES,
-        ),
-    ),
-    (
-        "Validate Mergify Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.mergify", ".github/mergify.yml"),
-    ),
-    (
-        "Validate ReadTheDocs Schema",
-        ("uv", "run", "check-jsonschema", "--builtin-schema", "vendor.readthedocs", ".readthedocs.yaml"),
-    ),
-    (
-        "Validate Renovate Schema",
-        (
-            "uv",
-            "run",
-            "check-jsonschema",
-            "--builtin-schema",
-            "vendor.renovate",
-            "--regex-variant",
-            "nonunicode",
-            ".github/renovate.json",
-        ),
-    ),
+    *SCHEMA_QUALITY_STEPS,
     (
         "DjLint Jinja Format Check",
-        ("uvx", "--from", "djlint==1.54.8", "djlint", "--profile=jinja", "--check", "docs/source/_templates"),
+        (
+            "uvx",
+            "--from",
+            "djlint==1.54.8",
+            "djlint",
+            "--profile=jinja",
+            "--check",
+            "docs/source/_templates",
+        ),
     ),
     (
         "DjLint Jinja Linter",
-        ("uvx", "--from", "djlint==1.54.8", "djlint", "--profile=jinja", "--lint", "docs/source/_templates"),
+        (
+            "uvx",
+            "--from",
+            "djlint==1.54.8",
+            "djlint",
+            "--profile=jinja",
+            "--lint",
+            "docs/source/_templates",
+        ),
     ),
     ("Markdown Format Check", ("uv", "run", "mdformat", "--check", *MARKDOWN_TARGETS)),
     (
         "PyMarkdown Linter",
-        ("uvx", "--from", "pymarkdownlnt==0.9.42", "pymarkdown", "scan", "--recurse", *MARKDOWN_TARGETS),
+        (
+            "uvx",
+            "--from",
+            "pymarkdownlnt==0.9.42",
+            "pymarkdown",
+            "scan",
+            "--recurse",
+            *MARKDOWN_TARGETS,
+        ),
     ),
     (
         "ShellCheck Static Analysis",
@@ -223,7 +135,15 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "Zizmor Workflow & Pre-Commit Security",
-        ("uvx", "--from", "zizmor==1.33.1", "zizmor", "--no-progress", ".github", ".pre-commit-config.yaml"),
+        (
+            "uvx",
+            "--from",
+            "zizmor==1.33.1",
+            "zizmor",
+            "--no-progress",
+            ".github",
+            ".pre-commit-config.yaml",
+        ),
     ),
     (
         "Semgrep Hybrid Security & Boundary Audit",
@@ -264,15 +184,22 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("uvx", "--from", "editorconfig-checker==3.11.1", "ec", "-disable-indent-size"),
     ),
     ("File Line Length Check", ("uv", "run", "python", "tools/line_linter.py")),
-    ("Gettext Catalog Validation", ("uv", "run", "python", "-m", "tools.i18n", "validate")),
+    (
+        "Gettext Catalog Validation",
+        ("uv", "run", "python", "-m", "tools.i18n", "validate"),
+    ),
     ("Suppression Audit", ("uv", "run", "python", "tools/suppression_auditor.py")),
-    ("Pre-Commit Dependency Sync", ("uv", "run", "python", "tools/sync_pre_commit_deps.py")),
-    ("Codecov Component Sync", ("uv", "run", "python", "tools/sync_codecov_components.py")),
+    (
+        "Pre-Commit Dependency Sync",
+        ("uv", "run", "python", "tools/sync_pre_commit_deps.py"),
+    ),
+    (
+        "Codecov Component Sync",
+        ("uv", "run", "python", "tools/sync_codecov_components.py"),
+    ),
     ("CLI & Markdown Docs SoT Sync", ("uv", "run", "python", "tools/sync_cli_docs.py")),
     ("UV Dependency Audit", ("uv", "audit", "--preview-features", "audit-command")),
 )
-
-
 _GITHUB_ANNOTATION_VARS: dict[tuple[str, ...], str] = {
     ("uv", "run", "ruff", "check"): "RUFF_OUTPUT_FORMAT",
     ("uv", "run", "ty", "check"): "TY_OUTPUT_FORMAT",
@@ -286,7 +213,11 @@ def _prepend_cargo_bin_to_path(current_path: str, cargo_bin_dir: Path) -> str:
     return os.pathsep.join([cargo_bin_str, *path_parts])
 
 
-def _resolve_cargo_step(argv: list[str], env: dict[str, str], home_dir: Path | None) -> None:
+def _resolve_cargo_step(
+    argv: list[str],
+    env: dict[str, str],
+    home_dir: Path | None,
+) -> None:
     """Prepend `~/.cargo/bin` to `env['PATH']` and resolve the `cargo` executable in `argv`."""
     cargo_bin_dir = (home_dir or Path.home()) / ".cargo" / "bin"
     if cargo_bin_dir.is_dir():
@@ -297,7 +228,10 @@ def _resolve_cargo_step(argv: list[str], env: dict[str, str], home_dir: Path | N
         argv[0] = resolved_cargo
 
 
-def _github_annotation_var(argv: Sequence[str], source_env: Mapping[str, str]) -> str | None:
+def _github_annotation_var(
+    argv: Sequence[str],
+    source_env: Mapping[str, str],
+) -> str | None:
     """Return the GitHub Actions output-format environment variable for `argv`, if applicable."""
     if source_env.get("GITHUB_ACTIONS") != "true":
         return None

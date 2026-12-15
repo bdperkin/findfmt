@@ -92,6 +92,7 @@ def test_readme_and_sphinx_hybrid_architecture_faq() -> None:
     perf_text = (ROOT / "docs" / "performance.md").read_text(encoding="utf-8")
     assert "--backend compare" in perf_text
     assert "findfmt._rust_ext" in perf_text
-
-    quality_index = (ROOT / "docs" / "source" / "quality" / "index.md").read_text(encoding="utf-8")
+    quality_index = (ROOT / "docs" / "source" / "quality" / "index.md").read_text(
+        encoding="utf-8",
+    )
     assert "hybrid_architecture" in quality_index

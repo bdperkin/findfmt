@@ -49,7 +49,6 @@ __all__ = [
     "validate_and_convert_config",
     "validate_cli_options",
 ]
-
 # Re-export internal validation hooks imported by unit tests.
 _VALIDATION_HELPERS = (
     _validate_file_exists,
@@ -214,7 +213,6 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
         html=html,
         json=json,
     )
-
     resolved_classifiers = _resolve_cli_classifiers(classifier)
     resolved_ignore_types = _resolve_cli_ignore_types(ignore_types)
     resolved_ignore_files = normalize_ignore_files(ignore_files)
@@ -225,7 +223,6 @@ def build_traversal_config(  # noqa: PLR0913 - wide CLI/config signature
     effective_dirs_only = dirs_only or (du and format_val not in {"tree", "xml", "html"})
     show_mtime = mtime or (time_format is not None and not ctime)
     show_ctime = ctime
-
     return TraversalConfig(
         root_paths=root_paths,
         include_tags=parse_tag_arguments(tags),

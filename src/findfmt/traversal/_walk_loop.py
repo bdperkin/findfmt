@@ -113,7 +113,9 @@ def enter_directory(
         prune_memo=ctx.prune_memo,
         on_error=ctx.on_error,
     )
-    can_descend = check_depth_limit(current_depth, ctx.config.max_depth) and bool(subdirs)
+    can_descend = check_depth_limit(current_depth, ctx.config.max_depth) and bool(
+        subdirs,
+    )
     if ctx.config.dirs_first and can_descend:
         ctx.frames.append(
             _TraversalFrame(
@@ -138,7 +140,11 @@ def enter_directory(
         )
 
 
-def classify_root_kind(resolved_root: Path, *, follow_symlinks: bool) -> tuple[bool, bool]:
+def classify_root_kind(
+    resolved_root: Path,
+    *,
+    follow_symlinks: bool,
+) -> tuple[bool, bool]:
     """Return (is_file_or_link, is_dir) for a resolved root path."""
     try:
         is_file = resolved_root.is_file() or (not follow_symlinks and resolved_root.is_symlink())

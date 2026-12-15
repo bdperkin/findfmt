@@ -10,12 +10,14 @@ if TYPE_CHECKING:
     from findfmt.traversal._glob_nfa import _NfaInst, _StepSpec
 
 __all__: list[str] = []
-
 _OP_SPLIT = 0
 _OP_MATCH = 2
 
 
-def _sparse_closure(prog: tuple[_NfaInst, ...], starts: list[int]) -> tuple[list[int], bool]:
+def _sparse_closure(
+    prog: tuple[_NfaInst, ...],
+    starts: list[int],
+) -> tuple[list[int], bool]:
     """Compute reachable Step PCs and Match reachability in O(|prog|) memory."""
     out: list[int] = []
     matched = False

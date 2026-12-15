@@ -21,7 +21,6 @@ if TYPE_CHECKING:
     from types import TracebackType
 
 __all__ = ["OutputSink", "open_output_sink", "reconfigure_surrogateescape"]
-
 _PROC_STATUS_PATH = Path("/proc/self/status")
 _PENDING_COMMIT_MODES: dict[Path, int] = {}
 
@@ -104,7 +103,10 @@ class OutputSink:
                     self.temp_path.chmod(commit_mode)
 
             try:
-                os.replace(self.temp_path, self.target_path)  # noqa: PTH105 - atomic file replace
+                os.replace(  # noqa: PTH105 - atomic file replace
+                    self.temp_path,
+                    self.target_path,
+                )
             except OSError as e:
                 self._cleanup_temp()
                 typer.echo(
@@ -169,7 +171,10 @@ def _get_effective_uid() -> int | None:
     return int(geteuid()) if callable(geteuid) else None
 
 
-def _validate_symlink_target(target_path: Path, link_stat: os.stat_result) -> tuple[Path, os.stat_result]:
+def _validate_symlink_target(
+    target_path: Path,
+    link_stat: os.stat_result,
+) -> tuple[Path, os.stat_result]:
     """Resolve an output symlink, rejecting dangling, cross-directory, or foreign-owned links."""
     try:
         resolved = target_path.resolve(strict=True)
@@ -252,7 +257,6 @@ def _create_staging_file(
     )
     temp_file = cast("TextIO", raw_temp)
     temp_path = Path(temp_file.name)
-
     if existing_mode is not None:
         commit_mode: int | None = existing_mode
     else:
@@ -289,14 +293,16 @@ def open_output_sink(
         return OutputSink(stream=target)
 
     target_path = Path(output) if isinstance(output, str) else output
-
     try:
         resolved_target, is_special, existing_mode = _resolve_output_target(target_path)
         if is_special:
             direct_stream = _open_special_target(resolved_target)
             return OutputSink(stream=direct_stream, target_path=resolved_target)
 
-        temp_file, temp_path, commit_mode = _create_staging_file(resolved_target, existing_mode)
+        temp_file, temp_path, commit_mode = _create_staging_file(
+            resolved_target,
+            existing_mode,
+        )
     except (OSError, RuntimeError) as e:
         typer.echo(
             _("Error opening output file '{path}': {error}").format(

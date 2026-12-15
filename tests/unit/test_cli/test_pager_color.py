@@ -57,7 +57,6 @@ def test_extract_raw_args_from_ctx_args() -> None:
     cmd = FindfmtCommand(name="findfmt", help="test command")
     ctx = typer.Context(cmd, info_name="findfmt")
     ctx.args = ["--no-color", "--pager"]
-
     extracted = _extract_raw_args(ctx)
     assert extracted == ["--no-color", "--pager"]
     assert resolve_color_flag(ctx) is False
@@ -68,10 +67,8 @@ def test_help_pager_preserves_ansi_color_on_tty() -> None:
     cmd = FindfmtCommand(name="findfmt", help="findfmt command help description")
     ctx = typer.Context(cmd, info_name="findfmt")
     formatter = ctx.make_formatter()
-
     tty_stream = MockInteractiveStream()
     mock_pager = MockCapturePager()
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", tty_stream)
         mp.setenv("TERM", "xterm-256color")
@@ -97,10 +94,8 @@ def test_help_pager_strips_color_when_no_color_flag() -> None:
     ctx = typer.Context(cmd, info_name="findfmt")
     ctx.args = ["--no-color"]
     formatter = ctx.make_formatter()
-
     tty_stream = MockInteractiveStream()
     mock_pager = MockCapturePager()
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", tty_stream)
         original_init = PagerController.__init__
@@ -123,10 +118,8 @@ def test_help_pager_honors_no_color_env() -> None:
     cmd = FindfmtCommand(name="findfmt", help="findfmt command help description")
     ctx = typer.Context(cmd, info_name="findfmt")
     formatter = ctx.make_formatter()
-
     tty_stream = MockInteractiveStream()
     mock_pager = MockCapturePager()
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", tty_stream)
         mp.setenv("NO_COLOR", "1")
@@ -151,7 +144,6 @@ def test_help_capture_fallback_to_formatter() -> None:
     ctx = typer.Context(cmd, info_name="findfmt")
     formatter = ctx.make_formatter()
     formatter.write("custom formatter output\n")
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(typer.core.TyperCommand, "format_help", lambda _s, _c, _f: None)
         captured = _capture_help_output(cmd, ctx, formatter)
@@ -164,7 +156,6 @@ def test_help_capture_empty_when_no_content() -> None:
     cmd = FindfmtCommand(name="findfmt", help="test empty")
     ctx = typer.Context(cmd, info_name="findfmt")
     formatter = ctx.make_formatter()
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(typer.core.TyperCommand, "format_help", lambda _s, _c, _f: None)
         captured = _capture_help_output(cmd, ctx, formatter)
@@ -178,10 +169,8 @@ def test_help_pager_preserves_color_on_dumb_term_when_forced() -> None:
     ctx = typer.Context(cmd, info_name="findfmt")
     ctx.args = ["--color"]
     formatter = ctx.make_formatter()
-
     tty_stream = MockInteractiveStream()
     mock_pager = MockCapturePager()
-
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "stdout", tty_stream)
         mp.setenv("TERM", "dumb")
@@ -209,7 +198,6 @@ def test_make_context_parameter_source_tracking(
     cfg = tmp_path / "c.toml"
     cfg.write_text("hidden = false\nmax_depth = 2\n", encoding="utf-8")
     cmd = typer.main.get_command(app)
-
     ctx_cfg = cmd.make_context(
         "findfiles",
         ["--config", str(cfg)],
@@ -221,7 +209,6 @@ def test_make_context_parameter_source_tracking(
     assert getattr(ctx_cfg.get_parameter_source("list_tags"), "name", None) == "DEFAULT"
     assert ctx_cfg.params["max_depth"] == 2
     assert getattr(ctx_cfg.get_parameter_source("max_depth"), "name", None) == "DEFAULT_MAP"
-
     monkeypatch.setenv("FINDFMT_HIDDEN", "false")
     ctx_env = cmd.make_context(
         "findfiles",
@@ -231,7 +218,6 @@ def test_make_context_parameter_source_tracking(
     assert ctx_env.params["hidden"] is False
     assert getattr(ctx_env.get_parameter_source("hidden"), "name", None) == "DEFAULT_MAP"
     monkeypatch.delenv("FINDFMT_HIDDEN")
-
     ctx_cli = cmd.make_context(
         "findfiles",
         ["--config", str(cfg), "--no-hidden", "--no-list-tags"],
@@ -244,7 +230,9 @@ def test_make_context_parameter_source_tracking(
     reset_active_config()
 
 
-def test_help_color_env_sets_and_restores_force_color(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_help_color_env_sets_and_restores_force_color(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify _help_color_env sets FORCE_COLOR for rich>=13.8 parity and restores prior state."""
     monkeypatch.setenv("FORCE_COLOR", "prior")
     with _help_color_env(color_on=True):
@@ -253,7 +241,6 @@ def test_help_color_env_sets_and_restores_force_color(monkeypatch: pytest.Monkey
         assert os.environ["NO_COLOR"] == ""
 
     assert os.environ["FORCE_COLOR"] == "prior"
-
     monkeypatch.delenv("FORCE_COLOR", raising=False)
     with _help_color_env(color_on=False):
         assert os.environ["FORCE_COLOR"] == ""

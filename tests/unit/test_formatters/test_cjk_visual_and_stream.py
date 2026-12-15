@@ -40,11 +40,9 @@ def test_rich_table_formatter_cjk_border_alignment(
     formatter = RichTableFormatter(table_style=style)
     output = formatter.format(cjk_file_sample)
     lines = [line for line in output.splitlines() if line.strip()]
-
     # Skip header title line (e.g. 'findfmt Files') and inspect box lines
     box_lines = [line for line in lines if any(c in line for c in "─-═━╭┌┏╔╰└┗╚")]
     assert box_lines, "Expected box border lines"
-
     expected_width = cell_width(box_lines[0])
     for idx, line in enumerate(box_lines):
         actual_width = cell_width(line)
@@ -53,7 +51,9 @@ def test_rich_table_formatter_cjk_border_alignment(
         )
 
 
-def test_csv_table_formatter_cjk_border_alignment(cjk_file_sample: list[FileInfo]) -> None:
+def test_csv_table_formatter_cjk_border_alignment(
+    cjk_file_sample: list[FileInfo],
+) -> None:
     """Verify CsvTableFormatter maintains strict cell alignment with CJK records."""
     formatter = CsvTableFormatter(table_style="grid")
     output = formatter.format(cjk_file_sample)
@@ -70,7 +70,6 @@ def test_rich_tree_formatter_cjk_rendering(cjk_file_sample: list[FileInfo]) -> N
     formatter = RichTreeFormatter()
     output = formatter.format(cjk_file_sample)
     lines = output.splitlines()
-
     # Check that directory nodes and files render cleanly
     assert any("📁 日本語" in line for line in lines)
     assert any("📁 中文目录" in line for line in lines)
@@ -78,7 +77,6 @@ def test_rich_tree_formatter_cjk_rendering(cjk_file_sample: list[FileInfo]) -> N
     assert any("📁 한국어" in line for line in lines)
     assert any("📄 テスト.py" in line for line in lines)
     assert any("📄 数据_报告.json" in line for line in lines)
-
     # Check tree guide connectors exist
     assert any(line.startswith(("├──", "└──", "│")) for line in lines[1:])
 
@@ -102,7 +100,6 @@ def test_delimited_formatters_cjk(cjk_file_sample: list[FileInfo]) -> None:
     csv_out = csv_fmt.format(cjk_file_sample)
     assert ja_path in csv_out
     assert "パイソン, スクリプト" in csv_out or "パイソン" in csv_out
-
     tsv_fmt = TsvFormatter()
     tsv_out = tsv_fmt.format(cjk_file_sample)
     assert escape_tsv_cell(ja_path) in tsv_out
@@ -114,7 +111,6 @@ def test_formatters_stream_cjk(cjk_file_sample: list[FileInfo]) -> None:
     md_formatter = MarkdownFormatter()
     md_formatter.stream(cjk_file_sample, buf_md)
     assert buf_md.getvalue() == md_formatter.format(cjk_file_sample)
-
     buf_rst = io.StringIO()
     rst_formatter = RstFormatter(table_style="grid")
     rst_formatter.stream(cjk_file_sample, buf_rst)

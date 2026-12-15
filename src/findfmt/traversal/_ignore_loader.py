@@ -16,7 +16,10 @@ from findfmt.ignore_sources import (
     PathSpecType,
     wrap_source_matcher,
 )
-from findfmt.traversal._bounded_read import MAX_IGNORE_FILE_BYTES, read_regular_file_bounded
+from findfmt.traversal._bounded_read import (
+    MAX_IGNORE_FILE_BYTES,
+    read_regular_file_bounded,
+)
 from findfmt.traversal._dockerignore import load_dockerignore_file
 from findfmt.traversal._gitignore_nfa import LinearGitignoreSpec
 
@@ -60,7 +63,10 @@ def load_spec_file(
 ) -> PathSpecType | None:
     """Load and compile bounded regular-file ignore patterns using ``dialect``."""
     try:
-        raw_bytes = read_regular_file_bounded(spec_file, max_bytes=MAX_IGNORE_FILE_BYTES)
+        raw_bytes = read_regular_file_bounded(
+            spec_file,
+            max_bytes=MAX_IGNORE_FILE_BYTES,
+        )
         if raw_bytes is None:
             return None
 

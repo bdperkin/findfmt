@@ -34,7 +34,11 @@ def test_help_all_exit_codes_describe_exit_status() -> None:
 
 def test_cli_reference_exit_status_section_describes_exit_status() -> None:
     """The CLI reference's Exit Status section documents codes 0, 1, 2, and 130."""
-    section = _section(CLI_REFERENCE.read_text(encoding="utf-8"), "## 7. Exit Status", "\n## ")
+    section = _section(
+        CLI_REFERENCE.read_text(encoding="utf-8"),
+        "## 7. Exit Status",
+        "\n## ",
+    )
     assert "--exit-status" in section
     assert "SIGPIPE" in section
     assert "SIGINT" in section

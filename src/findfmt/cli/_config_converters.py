@@ -86,7 +86,13 @@ def _convert_tri_state(key: str, val: object, path: Path) -> bool | None:
     _emit_invalid_value(key, path, msg)
 
 
-def _convert_bool_val(key: str, val: object, path: Path, *, invert: bool = False) -> bool:
+def _convert_bool_val(
+    key: str,
+    val: object,
+    path: Path,
+    *,
+    invert: bool = False,
+) -> bool:
     """Validate boolean configuration value."""
     if not isinstance(val, bool):
         msg = _("expected boolean (true/false), got {type_name}").format(
@@ -114,7 +120,9 @@ def _convert_str_list(key: str, val: object, path: Path) -> list[str]:
 def _convert_int_val(key: str, val: object, path: Path) -> int:
     """Validate non-negative integer configuration value."""
     if not isinstance(val, int) or isinstance(val, bool) or val < 0:
-        msg = _("expected non-negative integer, got {val}").format(val=_describe_val(val))
+        msg = _("expected non-negative integer, got {val}").format(
+            val=_describe_val(val),
+        )
         _emit_invalid_value(key, path, msg)
 
     return val

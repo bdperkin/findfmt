@@ -41,11 +41,9 @@ def test_mime_tag_lowercasing_and_exception_sanitization(tmp_path: Path) -> None
     assert mime_tags_for_type(None) == set()
     assert mime_tags_for_type("   ") == set()
     assert mime_tags_for_type("Text/X-Mixed") == {"mime:text/x-mixed", "text"}
-
     mimetypes.add_type("Text/X-Upper112", ".upper112")
     sample = tmp_path / "doc.upper112"
     sample.write_text("hi\n", encoding="utf-8")
-
     cfg = TraversalConfig(
         root_paths=(tmp_path,),
         include_tags=frozenset({"mime:text/x-upper112", "text"}),
@@ -58,19 +56,19 @@ def test_mime_tag_lowercasing_and_exception_sanitization(tmp_path: Path) -> None
     assert py_items[0].mime_type == "Text/X-Upper112"
     assert {"mime:text/x-upper112", "text"} <= set(py_items[0].tags)
     assert core_items == py_items
-
     err = UnsupportedClassifierError("bad\nname", "identify, plug\nin")
     assert "\n" not in err.classifier
     assert "\n" not in err.valid_classifiers
     assert "\n" not in str(err)
 
 
-def test_header_probe_transient_failure_retry_and_atomic_replacement(tmp_path: Path) -> None:
+def test_header_probe_transient_failure_retry_and_atomic_replacement(
+    tmp_path: Path,
+) -> None:
     """Verify failed `read_header` probes stay retryable and atomic replacements refresh stat."""
     script = tmp_path / "retry_runner"
     script.write_text("#!/usr/bin/env python3\nprint('recovered')\n", encoding="utf-8")
     script.chmod(script.stat().st_mode | stat.S_IXUSR)
-
     real_open = os.open
     calls = 0
 
@@ -96,7 +94,6 @@ def test_header_probe_transient_failure_retry_and_atomic_replacement(tmp_path: P
     assert calls == 2
     assert recovered.shebang == "#!/usr/bin/env python3"
     assert "python" in recovered.tags
-
     # Atomic file replacement between small custom probe and downstream identify read
     replaced = tmp_path / "swapped_script"
     replaced.write_text("#!/bin/sh\necho first\n", encoding="utf-8")
@@ -109,7 +106,9 @@ def test_header_probe_transient_failure_retry_and_atomic_replacement(tmp_path: P
     staging.chmod(staging.stat().st_mode | stat.S_IXUSR)
     new_size = staging.stat().st_size
 
-    def _replace_after_tiny_read(ctx: ClassifierContext) -> ClassificationOutcome | None:
+    def _replace_after_tiny_read(
+        ctx: ClassifierContext,
+    ) -> ClassificationOutcome | None:
         assert ctx.read_header(2) == b"#!"
         staging.replace(replaced)
         return None
@@ -124,7 +123,9 @@ def test_header_probe_transient_failure_retry_and_atomic_replacement(tmp_path: P
     assert refreshed.size_bytes == new_size
 
 
-def test_symlink_alias_prune_memo_and_direct_rust_walker_delegation(tmp_path: Path) -> None:
+def test_symlink_alias_prune_memo_and_direct_rust_walker_delegation(
+    tmp_path: Path,
+) -> None:
     """Verify `--prune` path-scopes memo keys for custom hooks and `_rust_ext.find_files` delegates."""
     real_dir = tmp_path / "shared_target"
     real_dir.mkdir()
@@ -153,13 +154,11 @@ def test_symlink_alias_prune_memo_and_direct_rust_walker_delegation(tmp_path: Pa
     )
     kept_dirs = [f.path.name for f in _fallback.find_files(cfg_prune)]
     assert kept_dirs == ["b_keep"]
-
     if findfmt.is_rust_extension_loaded():
         rust_ext = importlib.import_module("findfmt._rust_ext")
         seen_errs: list[OSError] = []
         assert [f.path.name for f in rust_ext.find_files(cfg_prune, on_error=seen_errs.append)] == ["b_keep"]
         assert seen_errs == []
-
         register_classifier(
             "named_alias_hook",
             lambda ctx: (

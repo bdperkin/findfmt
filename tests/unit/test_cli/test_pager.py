@@ -67,10 +67,8 @@ def _generate_test_files(count: int) -> list[FileInfo]:
 def test_cli_pager_options(sample_repo: Path) -> None:
     """Verify --pager and --no-pager CLI invocation flags."""
     runner = CliRunner()
-
     res_long = runner.invoke(app, ["--pager", str(sample_repo)])
     assert res_long.exit_code == 0
-
     res_none = runner.invoke(app, ["--no-pager", str(sample_repo)])
     assert res_none.exit_code == 0
 
@@ -80,7 +78,6 @@ def test_execute_findfmt_with_forced_pager() -> None:
     stream = MockInteractiveStream()
     pager = MockCapturePager()
     controller = PagerController(pager=True, stream=stream, pager_impl=pager)
-
     execute_findfmt(
         paths=[Path()],
         tags=None,
@@ -100,7 +97,6 @@ def test_execute_findfmt_with_forced_pager() -> None:
         find_files_func=lambda _: _generate_test_files(3),
         pager_controller=controller,
     )
-
     assert len(pager.contents) == 1
     assert "file_0.py" in pager.contents[0]
 
@@ -110,7 +106,6 @@ def test_execute_findfmt_with_no_pager() -> None:
     stream = MockInteractiveStream()
     pager = MockCapturePager()
     controller = PagerController(pager=False, stream=stream, pager_impl=pager)
-
     execute_findfmt(
         paths=[Path()],
         tags=None,
@@ -130,7 +125,6 @@ def test_execute_findfmt_with_no_pager() -> None:
         find_files_func=lambda _: _generate_test_files(50),
         pager_controller=controller,
     )
-
     assert len(pager.contents) == 0
     assert "file_0.py" in stream.getvalue()
 
@@ -145,7 +139,6 @@ def test_execute_findfmt_auto_paging_thresholds() -> None:
         term_height=20,
         pager_impl=pager_small,
     )
-
     execute_findfmt(
         paths=[Path()],
         tags=None,
@@ -165,11 +158,9 @@ def test_execute_findfmt_auto_paging_thresholds() -> None:
         find_files_func=lambda _: _generate_test_files(5),
         pager_controller=controller_small,
     )
-
     # 5 lines <= 20 height: direct output, no pager
     assert len(pager_small.contents) == 0
     assert "file_0.py" in stream_small.getvalue()
-
     stream_large = MockInteractiveStream()
     pager_large = MockCapturePager()
     controller_large = PagerController(
@@ -178,7 +169,6 @@ def test_execute_findfmt_auto_paging_thresholds() -> None:
         term_height=10,
         pager_impl=pager_large,
     )
-
     execute_findfmt(
         paths=[Path()],
         tags=None,
@@ -198,7 +188,6 @@ def test_execute_findfmt_auto_paging_thresholds() -> None:
         find_files_func=lambda _: _generate_test_files(15),
         pager_controller=controller_large,
     )
-
     # 15 lines > 10 height: paged
     assert len(pager_large.contents) == 1
     assert "file_0.py" in pager_large.contents[0]
@@ -209,7 +198,6 @@ def test_execute_findfmt_non_interactive_pipe() -> None:
     stream = io.StringIO()
     pager = MockCapturePager()
     controller = PagerController(pager=True, stream=stream, pager_impl=pager)
-
     execute_findfmt(
         paths=[Path()],
         tags=None,
@@ -230,7 +218,6 @@ def test_execute_findfmt_non_interactive_pipe() -> None:
         stream=stream,
         pager_controller=controller,
     )
-
     assert len(pager.contents) == 0
     assert "file_0.py" in stream.getvalue()
 
@@ -261,7 +248,9 @@ def test_cli_clicolor_force_enables_ansi(sample_repo: Path) -> None:
     assert "\x1b[" in res.stdout
 
 
-def test_pager_does_not_mutate_rich_utils_globals(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_pager_does_not_mutate_rich_utils_globals(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify help rendering does not mutate typer.rich_utils module globals (#342)."""
     before = {k: v for k, v in vars(rich_utils).items() if not k.startswith("__")}
     during_snapshots: list[dict[str, object]] = []
@@ -274,7 +263,6 @@ def test_pager_does_not_mutate_rich_utils_globals(monkeypatch: pytest.MonkeyPatc
         orig_format_help(self, ctx, formatter)
 
     monkeypatch.setattr(typer.core.TyperCommand, "format_help", _spy_format_help)
-
     runner = CliRunner()
     for args in (["--help"], ["--help", "--color"], ["--help", "--no-color"]):
         res = runner.invoke(app, args)
