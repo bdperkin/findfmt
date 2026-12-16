@@ -172,19 +172,28 @@ def test_mergify_queue_and_pull_request_rules() -> None:
         assert "-conflict" in conds
         assert "#changes-requested-reviews-by = 0" in conds
         assert "#review-threads-unresolved = 0" in conds
+        assert "-check-failure = renovate/stability-days" in conds
+        assert "-check-pending = renovate/stability-days" in conds
         assert "check-success = pre-commit.ci - pr" in conds
         assert "check-success = codecov/project" in conds
         assert "check-success = CI Gate" in conds
         assert "check-success = Performance Benchmarks" in conds
         assert "check-success = Rust Proptest & Fuzz Targets" in conds
-    # CodeRabbit skips Mergify queue draft PRs (.coderabbit.yaml ignore filters), gating queue entry (#730).
-    assert "check-success = CodeRabbit" in default_queue["queue_conditions"]
+    # CodeRabbit skips bot PRs and Mergify queue draft PRs (#730, #967).
+    coderabbit_or = {"or": ["check-skipped = CodeRabbit", "check-success = CodeRabbit"]}
+    assert coderabbit_or in default_queue["queue_conditions"]
+    assert "check-success = CodeRabbit" not in default_queue["queue_conditions"]
     assert "check-success = CodeRabbit" not in default_queue["merge_conditions"]
+    assert coderabbit_or not in default_queue["merge_conditions"]
     pr_rules = cfg.get("pull_request_rules")
     assert isinstance(pr_rules, list)
     by_name = {str(r.get("name")): r for r in pr_rules if isinstance(r, dict)}
     bot_rule = by_name["Automatic merge queue for Renovate and pre-commit.ci bot PRs"]
     bot_conds = bot_rule.get("conditions", [])
+    assert "-check-failure = renovate/stability-days" in bot_conds
+    assert "-check-pending = renovate/stability-days" in bot_conds
+    assert coderabbit_or in bot_conds
+    assert "check-success = CodeRabbit" not in bot_conds
     assert any(
         isinstance(c, dict)
         and "author = renovate[bot]" in c.get("or", [])
@@ -194,6 +203,7 @@ def test_mergify_queue_and_pull_request_rules() -> None:
     assert bot_rule.get("actions", {}).get("queue", {}).get("name") == "default"
     human_rule = by_name["Automatic merge queue for approved or automerge-labeled PRs"]
     human_conds = human_rule.get("conditions", [])
+    assert "check-success = CodeRabbit" in human_conds
     assert any(
         isinstance(c, dict)
         and "label = automerge" in c.get("or", [])

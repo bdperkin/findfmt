@@ -99,7 +99,7 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
     queue_rule = mergify["queue_rules"][0]
     for pr_only_check in (
         "check-success = Validate Conventional Commit PR Title",
-        "check-success = CodeRabbit",
+        {"or": ["check-skipped = CodeRabbit", "check-success = CodeRabbit"]},
     ):
         assert pr_only_check in queue_rule["queue_conditions"]
         assert pr_only_check not in queue_rule["merge_conditions"]

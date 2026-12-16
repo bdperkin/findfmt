@@ -173,9 +173,10 @@ def test_mergify_consolidates_ci_checks_behind_ci_gate() -> None:
     default_queue = mergify["queue_rules"][0]
     for cond_key in ("queue_conditions", "merge_conditions"):
         conds = default_queue[cond_key]
-        assert "check-success = CI Gate" in conds
-        assert expected_perf_checks <= set(conds)
-        assert not [c for c in conds if isinstance(c, str) and c.startswith(retired_prefixes)]
+        str_conds = {c for c in conds if isinstance(c, str)}
+        assert "check-success = CI Gate" in str_conds
+        assert expected_perf_checks <= str_conds
+        assert not [c for c in str_conds if c.startswith(retired_prefixes)]
 
     pr_rules = {str(r["name"]): r for r in mergify["pull_request_rules"]}
     for rule_name in (
