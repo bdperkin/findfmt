@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 339 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 339 Closed Issues | 90 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -66,7 +66,8 @@
 > `#788` in v1.5.4; 2026-12-14 closed `#790`, `#791`, and epic `#788` in v1.5.4, released v1.5.4 and closed
 > its milestone, closed `#945` and `#865` under `#862` in v1.5.5, and closed `#802` spawning `#948`-`#950`
 > under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0; 2026-12-15 closed `#948`, `#949`, and
-> `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5)
+> `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
+> and closed its milestone, and added `#964` in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1251,6 +1252,12 @@ when picking up work.
   Briefcase chain (comparing Briefcase, PyInstaller/Nuitka, standalone Rust binaries, `uv tool install`, and
   GHCR). Blocked by [#296](https://github.com/bdperkin/findfmt/issues/296).
 
+- [ ] **[#964](https://github.com/bdperkin/findfmt/issues/964)** - chore(pre-commit): add no-commit-to-branch,
+  check-xml, pretty-format-json, and manual uv-audit hooks *(Milestone: v1.5.6)* - **Value:** Low |
+  **Effort:** S - **Rationale:** Adds three zero-cost local pre-commit guardrails (`no-commit-to-branch`,
+  `check-xml`, `pretty-format-json`) plus an opt-in manual `uv-audit` hook (`ci.skip`) without disrupting
+  offline `pre-commit.ci` runs or hybrid Rust branch switches.
+
 - [ ] **[#374](https://github.com/bdperkin/findfmt/issues/374)** - feat(cli): deprecate -h for
   --human-readable in 1.x ahead of v2.0 --help reservation *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
@@ -1757,7 +1764,7 @@ Re-balanced pre-v1.6 milestones on 2026-12-07 following completion of `#813` and
 addition of OpenSSF Scorecard hardening epics `#862`-`#863` and sub-issues `#864`-`#871`: renamed
 pre-localization epics/gate (`#781`, `#785`, `#798`, `#801`, `#805`) from `v1.5.2` to `Pre-v1.6`, created
 milestones `v1.5.3`, `v1.5.4`, `v1.5.5`, and `v1.5.6`, and divided the 38 open issues across `v1.5.1` (8),
-`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (0), `v1.5.5` (0), and `v1.5.6` (4) so every release stays within 4-8
+`v1.5.2` (5), `v1.5.3` (0), `v1.5.4` (0), `v1.5.5` (0), and `v1.5.6` (5) so every release stays within 4-8
 issues while aligning cross-milestone epics (`#792` in `v1.5.3`, `#862` in `v1.5.5`, `#801` in `v1.5.6`) with
 their final child issues.
 
@@ -1765,15 +1772,14 @@ Updated on 2026-12-14 after completing security audit `#786`: added remediation 
 Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic `#785`, and closed `#789`,
 `#790`, `#791`, and epic `#788` (`0` open in `v1.5.4`; `117` open issues total; `0` unassigned).
 
-| Milestone       | Theme                                                                                              | Open Issues |
-| --------------- | -------------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.5          | Pre-v1.6 Freeze: OpenSSF Scorecard Governance, API Contract Freeze & Documentation Synchronization | 0           |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification      | 4           |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                         | 3           |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                       | 7           |
-| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                                  | 3           |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                                   | 7           |
-| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision      | 4           |
-| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                                    | 4           |
-| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups              | 7           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap.      | 58          |
+| Milestone       | Theme                                                                                         | Open Issues |
+| --------------- | --------------------------------------------------------------------------------------------- | ----------- |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 5           |
+| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 7           |
+| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
+| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 7           |
+| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 4           |
+| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 4           |
+| v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups         | 7           |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 58          |
