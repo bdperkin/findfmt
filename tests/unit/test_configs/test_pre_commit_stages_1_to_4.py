@@ -61,6 +61,7 @@ def test_stage1_meta_and_core_hygiene_hooks() -> None:
         "check-shebang-scripts-are-executable",
         "check-toml",
         "check-vcs-permalinks",
+        "check-xml",
         "check-yaml",
         "debug-statements",
         "destroyed-symlinks",
@@ -71,6 +72,8 @@ def test_stage1_meta_and_core_hygiene_hooks() -> None:
         "forbid-submodules",
         "mixed-line-ending",
         "name-tests-test",
+        "no-commit-to-branch",
+        "pretty-format-json",
         "trailing-whitespace",
     }
     assert set(hooks_by_id) == expected_adopted
@@ -78,16 +81,19 @@ def test_stage1_meta_and_core_hygiene_hooks() -> None:
     assert (
         hooks_by_id["check-shebang-scripts-are-executable"].get("exclude") == "^findfmt_rs/fuzz/seed_corpus/"
     )
+    assert hooks_by_id["pretty-format-json"].get("args") == [
+        "--autofix",
+        "--indent=2",
+        "--no-sort-keys",
+    ]
+    assert hooks_by_id["pretty-format-json"].get("exclude") is None
     skipped_or_deferred = {
         "check-builtin-literals",
         "check-docstring-first",
         "check-symlinks",
-        "check-xml",
         "detect-aws-credentials",
         "double-quote-string-fixer",
         "forbid-new-submodules",
-        "no-commit-to-branch",
-        "pretty-format-json",
         "requirements-txt-fixer",
         "sort-simple-yaml",
     }
@@ -120,9 +126,12 @@ def test_stage2_packaging_lockfiles_and_config_hooks() -> None:
     assert "validate-pyproject" not in ci_skip
     uv_repo = _find_repo_entry(config, "https://github.com/astral-sh/uv-pre-commit")
     uv_hooks = {h["id"]: h for h in uv_repo["hooks"]}
-    assert set(uv_hooks) == {"uv-lock", "uv-export"}
-    assert set(uv_hooks).isdisjoint({"uv-sync", "pip-compile", "uv-audit"})
-    assert set(uv_hooks).isdisjoint(ci_skip)
+    assert set(uv_hooks) == {"uv-lock", "uv-export", "uv-audit"}
+    assert set(uv_hooks).isdisjoint({"uv-sync", "pip-compile"})
+    assert {"uv-lock", "uv-export"}.isdisjoint(ci_skip)
+    assert "uv-audit" in ci_skip
+    assert uv_hooks["uv-audit"].get("stages") == ["manual"]
+    assert uv_hooks["uv-audit"].get("args") == ["--preview-features", "audit-command"]
     assert "--output-file=.clusterfuzzlite/requirements.txt" in uv_hooks["uv-export"]["args"]
     pyroma_repo = _find_repo_entry(config, "https://github.com/regebro/pyroma")
     pyroma_hooks = pyroma_repo["hooks"]

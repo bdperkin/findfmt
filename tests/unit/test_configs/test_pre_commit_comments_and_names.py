@@ -40,6 +40,7 @@ CLEAR_UPSTREAM_NAME_HOOKS: frozenset[tuple[str, str]] = frozenset(
                 "check-shebang-scripts-are-executable",
                 "check-toml",
                 "check-vcs-permalinks",
+                "check-xml",
                 "check-yaml",
                 "debug-statements",
                 "destroyed-symlinks",
@@ -49,6 +50,8 @@ CLEAR_UPSTREAM_NAME_HOOKS: frozenset[tuple[str, str]] = frozenset(
                 "forbid-submodules",
                 "mixed-line-ending",
                 "name-tests-test",
+                "no-commit-to-branch",
+                "pretty-format-json",
                 "trailing-whitespace",
             )
         ),

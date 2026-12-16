@@ -273,5 +273,5 @@ def test_stage9_prose_editorconfig_and_commit_msg_hooks() -> None:
     }
     assert parser["*.{py,pyi,rs}"]["indent_size"] == "4"
     assert parser["*.{toml,yml,yaml,json,jsonl,html,jinja,css,sh,svg,xml}"]["indent_size"] == "2"
-    assert parser["tests/unit/api_surface.json"]["indent_size"] == "1"
+    assert "tests/unit/api_surface.json" not in parser
     assert parser["{Makefile,*.mk}"]["indent_style"] == "tab"

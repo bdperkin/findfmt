@@ -46,6 +46,7 @@ PRE_COMMIT_TO_QUALITY_STEPS: dict[HookKey, tuple[str, ...]] = {
         "Validate Pyproject Schema",
     ),
     ("https://github.com/astral-sh/uv-pre-commit", "uv-lock"): ("UV Lockfile Check",),
+    ("https://github.com/astral-sh/uv-pre-commit", "uv-audit"): ("UV Dependency Audit",),
     ("https://github.com/regebro/pyroma", "pyroma"): ("Pyroma Package Metadata",),
     ("https://github.com/bwhmather/ssort", "ssort"): ("Ssort Statement Order Check",),
     ("https://github.com/astral-sh/ruff-pre-commit", "ruff-check"): ("Ruff Linter",),
@@ -136,6 +137,9 @@ PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
     (_PRE_COMMIT_HOOKS_REPO, "check-vcs-permalinks"): (
         "Staged permalink hygiene check enforced by pre-commit and pre-commit.ci."
     ),
+    (_PRE_COMMIT_HOOKS_REPO, "check-xml"): (
+        "Staged XML and SVG syntax check enforced by pre-commit and pre-commit.ci."
+    ),
     (_PRE_COMMIT_HOOKS_REPO, "check-yaml"): (
         "Staged YAML syntax check superseded in QUALITY_STEPS by yamllint and yamlfix."
     ),
@@ -165,6 +169,12 @@ PRE_COMMIT_ONLY_HOOKS: dict[HookKey, str] = {
     ),
     (_PRE_COMMIT_HOOKS_REPO, "name-tests-test"): (
         "Test filename prefix check enforced on every PR by pre-commit.ci."
+    ),
+    (_PRE_COMMIT_HOOKS_REPO, "no-commit-to-branch"): (
+        "Local protected-branch commit guard enforced by pre-commit and GitHub Rulesets."
+    ),
+    (_PRE_COMMIT_HOOKS_REPO, "pretty-format-json"): (
+        "Mutating 2-space JSON formatter enforced on every PR by pre-commit.ci."
     ),
     (_PRE_COMMIT_HOOKS_REPO, "trailing-whitespace"): (
         "Mutating whitespace trimmer; read-only compliance verified by EditorConfig Compliance."
@@ -274,8 +284,5 @@ QUALITY_ONLY_STEPS: dict[str, str] = {
     ),
     "CLI & Markdown Docs SoT Sync": (
         "Whole-repository CLI help and README Source-of-Truth check verified in verify_quality.py."
-    ),
-    "UV Dependency Audit": (
-        "Networked vulnerability advisory check against PyPI/OSV; unsuitable for offline git commits."
     ),
 }
