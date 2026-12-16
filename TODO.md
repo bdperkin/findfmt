@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 341 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 342 Closed Issues | 91 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -67,8 +67,8 @@
 > its milestone, closed `#945` and `#865` under `#862` in v1.5.5, and closed `#802` spawning `#948`-`#950`
 > under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0; 2026-12-15 closed `#948`, `#949`, and
 > `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
-> and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964` and added and closed `#967`
-> in v1.5.6)
+> and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964`, added and closed `#967`, and
+> closed `#803` spawning `#969`-`#971` under `#801` in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1092,6 +1092,8 @@ Note: Ordered chronologically by completion date.
   check-xml, pretty-format-json, and manual uv-audit hooks (Closed: 2026-12-16)
 - [x] **[#967](https://github.com/bdperkin/findfmt/issues/967)** - ci(mergify): allow CodeRabbit-skipped bot
   PRs and enforce renovate/stability-days cooldown (Closed: 2026-12-16)
+- [x] **[#803](https://github.com/bdperkin/findfmt/issues/803)** - feat(i18n): audit gettext string wrapping,
+  placeholder/pluralization safety, catalog integrity, and CLI help prose (Closed: 2026-12-16)
 
 ______________________________________________________________________
 
@@ -1116,9 +1118,11 @@ when picking up work.
   [#788](https://github.com/bdperkin/findfmt/issues/788),
   [#792](https://github.com/bdperkin/findfmt/issues/792),
   [#798](https://github.com/bdperkin/findfmt/issues/798),
-  [#803](https://github.com/bdperkin/findfmt/issues/803),
   [#804](https://github.com/bdperkin/findfmt/issues/804),
-  [#862](https://github.com/bdperkin/findfmt/issues/862).
+  [#862](https://github.com/bdperkin/findfmt/issues/862),
+  [#969](https://github.com/bdperkin/findfmt/issues/969),
+  [#970](https://github.com/bdperkin/findfmt/issues/970),
+  [#971](https://github.com/bdperkin/findfmt/issues/971).
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
   rendering strategy (implicit terminal vs python-bidi vs none) *(Epic:
@@ -1134,12 +1138,28 @@ when picking up work.
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
-- [ ] **[#803](https://github.com/bdperkin/findfmt/issues/803)** - feat(i18n): audit gettext string wrapping,
-  placeholder/pluralization safety, catalog integrity, and CLI help prose *(Epic:
+- [ ] **[#969](https://github.com/bdperkin/findfmt/issues/969)** - fix(i18n): fix core locale/C.UTF-8/OS-sync
+  bugs and defer CLI help/panel translation via N\_() *(Epic:
   [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Directly gates the v1.6.x-v1.7.0
-  localization milestones by ensuring every user-facing CLI/diagnostic string is safely wrapped, pluralized,
-  and extracted first.
+  | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Fixes import-time `_()` freezing
+  `--help` in English plus `C.UTF-8`, `LANGUAGE` precedence, and stale OS `localeconv()`/`nl_langinfo()` bugs
+  surfaced by `#803`.
+
+- [ ] **[#971](https://github.com/bdperkin/findfmt/issues/971)** - fix(i18n): fix plural-header regex,
+  hatch_build .mo compiler, and multi-plural Tier 1-3 validation *(Epic:
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Fixes `_PLURAL_HEADER_RE`
+  truncating `n`, `hatch_build.py` compiling fuzzy/untranslated plurals, and adds `nplurals` arity and CLI
+  flag validation ahead of `v1.6.0`+ Tier 1-3 locales.
+
+- [ ] **[#970](https://github.com/bdperkin/findfmt/issues/970)** - feat(i18n): localize remaining
+  CLI/formatter/parser strings, strip Rich markup, and sync shipped catalogs *(Epic:
+  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
+  | Milestone: v1.5.6)* - **Value:** High | **Effort:** M - **Rationale:** Wraps remaining untranslated
+  CLI/formatter/parser/`--generate-config` strings, removes Rich markup from gettext msgids, and polishes all
+  5 shipped catalogs (`en`/`es`/`fr`/`de`/`ja`). Blocked by
+  [#969](https://github.com/bdperkin/findfmt/issues/969),
+  [#971](https://github.com/bdperkin/findfmt/issues/971).
 
 ### 2.2. Medium Priority / Core Deliverables
 
@@ -1582,10 +1602,12 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
-  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 3)* -
-  [#803](https://github.com/bdperkin/findfmt/issues/803),
+  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 5)* -
   [#804](https://github.com/bdperkin/findfmt/issues/804),
-  [#805](https://github.com/bdperkin/findfmt/issues/805)
+  [#805](https://github.com/bdperkin/findfmt/issues/805),
+  [#969](https://github.com/bdperkin/findfmt/issues/969),
+  [#970](https://github.com/bdperkin/findfmt/issues/970),
+  [#971](https://github.com/bdperkin/findfmt/issues/971)
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
   RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
   [#229](https://github.com/bdperkin/findfmt/issues/229)
@@ -1773,7 +1795,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 4           |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 6           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 7           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
