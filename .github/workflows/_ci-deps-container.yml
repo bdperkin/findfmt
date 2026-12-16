@@ -3,6 +3,12 @@ name: CI Dependencies & Container
 
 on:
   workflow_call:
+    inputs:
+      skip_container_smoke:
+        description: Skip container smoke build on TODO.md-only pull requests
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -10,6 +16,7 @@ permissions:
 jobs:
   container-smoke-test:
     name: Container Smoke Test
+    if: ${{ !inputs.skip_container_smoke }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -37,6 +44,8 @@ jobs:
           workspaces: findfmt_rs
       - name: Install dependencies
         run: uv sync --locked --all-groups
+      - name: Configure Docker Hub Mirror
+        run: ./tools/workflows/configure_docker_mirror.sh
       - name: Build the Image from a Wheel and Test It
         env:
           FINDFMT_CONTAINER_TESTS: '1'
