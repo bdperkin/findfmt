@@ -185,7 +185,7 @@ repos:
 
   # Ruff Python linter pass with safe AST auto-fixes (runs before blank-line-after-blocks)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         name: ruff-check (Python lint & auto-fix)
@@ -201,14 +201,14 @@ repos:
 
   # Ruff Python code formatter (final Stage 3 pass normalizing prior AST edits)
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-format
         name: ruff-format (Python code formatter)
 
   # Astral ty static Python type checker across src/, tools/, and tests/
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.2.0
+    rev: v1.4.0
     hooks:
       - id: ty
         name: ty (Python static type check)
@@ -263,7 +263,7 @@ repos:
 
   # Detect cross-file duplicate Python code blocks (Pylint R0801 similarities only)
   - repo: https://github.com/pylint-dev/pylint
-    rev: v4.1.5
+    rev: v4.2.0
     hooks:
       - id: pylint
         name: pylint (duplicate code)
@@ -422,7 +422,7 @@ repos:
           - mdformat-frontmatter==2.2.0
           - mdformat-gfm==1.0.0  # also provides table support (mdformat-tables is archived and merged here)
           - mdformat-ruff==0.1.3
-          - ruff==0.17.6  # keep in sync with the ruff-pre-commit rev
+          - ruff==0.17.7  # keep in sync with the ruff-pre-commit rev
 
   # Lint formatted Markdown structure and CommonMark/GFM rules (after Stage 6 mutators)
   - repo: https://github.com/jackdewinter/pymarkdown
