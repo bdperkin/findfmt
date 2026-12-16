@@ -51,6 +51,7 @@ FUNCTIONAL_ORDER_MULTI_HOOK_REPOS: dict[str, list[tuple[str, str]]] = {
     "https://github.com/astral-sh/uv-pre-commit": [
         ("uv-lock", ""),
         ("uv-export", ""),
+        ("uv-audit", ""),
     ],
     "https://github.com/doublify/pre-commit-rust": [
         ("fmt", "cargo-fmt"),

@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help=f"write {SNAPSHOT.name}")
     args = parser.parse_args(argv)
-    text = json.dumps(surface(), indent=1, sort_keys=True) + "\n"
+    text = json.dumps(surface(), indent=2, sort_keys=True) + "\n"
     if args.write:
         SNAPSHOT.write_text(text, encoding="utf-8")
         sys.stdout.write(f"Wrote {SNAPSHOT}\n")

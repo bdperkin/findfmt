@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 339 Closed Issues | 90 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 340 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -67,7 +67,7 @@
 > its milestone, closed `#945` and `#865` under `#862` in v1.5.5, and closed `#802` spawning `#948`-`#950`
 > under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0; 2026-12-15 closed `#948`, `#949`, and
 > `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
-> and closed its milestone, and added `#964` in v1.5.6)
+> and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964` in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1087,6 +1087,8 @@ Note: Ordered chronologically by completion date.
   Practices Silver badge for Project 15282 (CII-Best-Practices) (Closed: 2026-12-15)
 - [x] **[#862](https://github.com/bdperkin/findfmt/issues/862)** - [Epic] OpenSSF Scorecard Hardening: Signed
   Releases, Repository Rulesets & Best Practices Silver (Closed: 2026-12-15)
+- [x] **[#964](https://github.com/bdperkin/findfmt/issues/964)** - chore(pre-commit): add no-commit-to-branch,
+  check-xml, pretty-format-json, and manual uv-audit hooks (Closed: 2026-12-16)
 
 ______________________________________________________________________
 
@@ -1251,12 +1253,6 @@ when picking up work.
   | Milestone: v1.8.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Decision gate for the whole
   Briefcase chain (comparing Briefcase, PyInstaller/Nuitka, standalone Rust binaries, `uv tool install`, and
   GHCR). Blocked by [#296](https://github.com/bdperkin/findfmt/issues/296).
-
-- [ ] **[#964](https://github.com/bdperkin/findfmt/issues/964)** - chore(pre-commit): add no-commit-to-branch,
-  check-xml, pretty-format-json, and manual uv-audit hooks *(Milestone: v1.5.6)* - **Value:** Low |
-  **Effort:** S - **Rationale:** Adds three zero-cost local pre-commit guardrails (`no-commit-to-branch`,
-  `check-xml`, `pretty-format-json`) plus an opt-in manual `uv-audit` hook (`ci.skip`) without disrupting
-  offline `pre-commit.ci` runs or hybrid Rust branch switches.
 
 - [ ] **[#374](https://github.com/bdperkin/findfmt/issues/374)** - feat(cli): deprecate -h for
   --human-readable in 1.x ahead of v2.0 --help reservation *(Epic:
@@ -1774,7 +1770,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 5           |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 4           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 7           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |

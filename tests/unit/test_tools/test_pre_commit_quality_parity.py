@@ -141,7 +141,13 @@ def test_ci_skip_hooks_have_zero_ci_blind_spots() -> None:
         non_manual = [
             (repo_url, hook) for repo_url, hook in matching_hooks if hook.get("stages") != ["manual"]
         ]
-        assert non_manual, f"ci.skip entry {skip_id!r} only matched manual-stage hooks"
+        if not non_manual:
+            assert all(
+                hook_registry_key(repo_url, hook) in PRE_COMMIT_TO_QUALITY_STEPS
+                for repo_url, hook in matching_hooks
+            ), f"ci.skip entry {skip_id!r} only matched manual-stage hooks without a QUALITY_STEPS check"
+            continue
+
         for repo_url, hook in non_manual:
             key = hook_registry_key(repo_url, hook)
             if key in PRE_COMMIT_TO_QUALITY_STEPS:
