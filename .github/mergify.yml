@@ -12,10 +12,14 @@ queue_rules:
       - -conflict
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
+      - -check-failure = renovate/stability-days
+      - -check-pending = renovate/stability-days
+      - or:
+          - check-skipped = CodeRabbit
+          - check-success = CodeRabbit
       - check-success = Build Documentation
       - check-success = CI Gate
       - check-success = CodeQL Security Analysis
-      - check-success = CodeRabbit
       - check-success = Dependency Review
       - check-success = Lint Prose (Vale)
       - check-success = Performance Benchmarks
@@ -30,6 +34,8 @@ queue_rules:
       - -conflict
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
+      - -check-failure = renovate/stability-days
+      - -check-pending = renovate/stability-days
       - check-success = Build Documentation
       - check-success = CI Gate
       - check-success = CodeQL Security Analysis
@@ -43,19 +49,23 @@ queue_rules:
 
 pull_request_rules:
   - name: Automatic merge queue for Renovate and pre-commit.ci bot PRs
-    description: Queue automated dependency and pre-commit PRs once pre-commit.ci, Codecov, CodeRabbit, and CI checks
-      pass
+    description: Queue automated dependency and pre-commit PRs once pre-commit.ci, Codecov, stability-days, and
+      CI checks pass
     conditions:
       - base = main
       - -draft
       - -conflict
       - '#changes-requested-reviews-by = 0'
       - '#review-threads-unresolved = 0'
+      - -check-failure = renovate/stability-days
+      - -check-pending = renovate/stability-days
       - or:
           - author = pre-commit-ci[bot]
           - author = renovate[bot]
+      - or:
+          - check-skipped = CodeRabbit
+          - check-success = CodeRabbit
       - check-success = CI Gate
-      - check-success = CodeRabbit
       - check-success = Validate Conventional Commit PR Title
       - check-success = codecov/project
       - check-success = pre-commit.ci - pr

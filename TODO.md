@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 340 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 341 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -67,7 +67,8 @@
 > its milestone, closed `#945` and `#865` under `#862` in v1.5.5, and closed `#802` spawning `#948`-`#950`
 > under `#801` in v1.5.5 and `#951`-`#952` under `#350` in v2.0.0; 2026-12-15 closed `#948`, `#949`, and
 > `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
-> and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964` in v1.5.6)
+> and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964` and added and closed `#967`
+> in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1089,6 +1090,8 @@ Note: Ordered chronologically by completion date.
   Releases, Repository Rulesets & Best Practices Silver (Closed: 2026-12-15)
 - [x] **[#964](https://github.com/bdperkin/findfmt/issues/964)** - chore(pre-commit): add no-commit-to-branch,
   check-xml, pretty-format-json, and manual uv-audit hooks (Closed: 2026-12-16)
+- [x] **[#967](https://github.com/bdperkin/findfmt/issues/967)** - ci(mergify): allow CodeRabbit-skipped bot
+  PRs and enforce renovate/stability-days cooldown (Closed: 2026-12-16)
 
 ______________________________________________________________________
 
