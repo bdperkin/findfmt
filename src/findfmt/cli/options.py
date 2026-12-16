@@ -94,7 +94,7 @@ from findfmt.cli._options_traversal import (
     OptSort,
     OptUnsorted,
 )
-from findfmt.i18n import _
+from findfmt.i18n import N_
 
 __all__ = [
     "OptAbsolute",
@@ -183,7 +183,7 @@ __all__ = [
     "known_tags_callback",
     "show_config_callback",
 ]
-_PT = _("Tag Filtering")
+_PT = N_("Tag Filtering")
 OptPaths = Annotated[list[Path] | None, typer.Argument(help=h.HELP_PATHS)]
 OptTags = Annotated[
     list[str] | None,

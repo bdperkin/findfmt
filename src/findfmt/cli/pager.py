@@ -24,6 +24,7 @@ from findfmt.cli._pager_helpers import (
     _capture_help_output,
     _ensure_utf8_output,
     _extract_from_context,
+    _extract_locale_arg,
     _extract_raw_args,
     _help_color_env,
     _is_utf8,
@@ -162,6 +163,16 @@ def _merge_wrapper_defaults(
     )
 
 
+def _apply_config_locale(
+    cli_locale: str | None,
+    merged_defaults: dict[str, Any],
+) -> None:
+    """Apply locale from config/env defaults when no explicit CLI locale flag was passed."""
+    cfg_locale = merged_defaults.get("locale")
+    if cli_locale is None and isinstance(cfg_locale, str) and cfg_locale:
+        importlib.import_module("findfmt.i18n").set_locale(cfg_locale)
+
+
 class FindfmtCommand(typer.core.TyperCommand):
     """Custom TyperCommand routing help output through interactive pager on TTY."""
 
@@ -190,7 +201,8 @@ class FindfmtCommand(typer.core.TyperCommand):
             extra["obj"] = {"argv": list(args)}
             return super().make_context(info_name, args, parent=parent, **extra)
 
-        importlib.import_module("findfmt.i18n").set_locale()
+        cli_locale = _extract_locale_arg(args)
+        importlib.import_module("findfmt.i18n").set_locale(cli_locale)
         path, defaults, config_error = _load_context_config(args)
         file_config = importlib.import_module("findfmt.cli.file_config")
         active_sources = file_config.get_active_config_sources()
@@ -199,6 +211,7 @@ class FindfmtCommand(typer.core.TyperCommand):
             extra.get("default_map"),
             active_sources,
         )
+        _apply_config_locale(cli_locale, merged_defaults)
         extra["obj"] = {
             "argv": list(args),
             "findfmt_config_path": path,

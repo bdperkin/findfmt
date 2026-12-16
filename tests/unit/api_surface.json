@@ -3094,6 +3094,10 @@
       "kind": "data",
       "type": "pathlib.Path"
     },
+    "N_": {
+      "kind": "function",
+      "signature": "(message: 'str') -> 'str'"
+    },
     "_": {
       "kind": "function",
       "signature": "(message: 'str') -> 'str'"

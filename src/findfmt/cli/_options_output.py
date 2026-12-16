@@ -9,7 +9,7 @@ import typer
 
 from findfmt.cli import help as h
 from findfmt.formatters.base import OutputFormat
-from findfmt.i18n import _
+from findfmt.i18n import N_
 
 __all__ = [
     "OptAbsolute",
@@ -55,7 +55,7 @@ __all__ = [
     "OptUser",
     "OptXml",
 ]
-_PO = _("Output Formatting")
+_PO = N_("Output Formatting")
 OptOutputFormat = Annotated[
     OutputFormat,
     typer.Option(

@@ -5,14 +5,24 @@ from __future__ import annotations
 import contextlib
 import gettext
 import locale
-import os
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from findfmt._i18n_locale import (
+    _LANG_TO_TERRITORY,
+    build_locale_candidates,
+    detect_locales_from_env,
+    is_posix_c_locale,
+    normalize_locale_tag,
+)
+from findfmt._i18n_numbers import (
+    LocaleSyncState,
+    format_integer_for_locale,
+    format_number_for_locale,
+)
 from findfmt._i18n_numbers import format_grouped_digits as _format_grouped_digits
-from findfmt._i18n_numbers import format_integer_for_locale, format_number_for_locale
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Mapping
@@ -22,6 +32,7 @@ DEFAULT_LOCALE_DIR: Path = Path(__file__).resolve().parent / "locale"
 __all__ = [
     "DEFAULT_DOMAIN",
     "DEFAULT_LOCALE_DIR",
+    "N_",
     "_",
     "detect_locale",
     "detect_locales",
@@ -46,29 +57,18 @@ class _LocaleState:
         default_factory=gettext.NullTranslations,
     )
     generation: int = 0
+    os_locale_synced: bool = True
 
 
 _STATE = _LocaleState()
-_ISO_639_1_CODE_LEN: int = 2
-_LANG_TO_TERRITORY: dict[str, str] = {
-    "bn": "BD",
-    "cs": "CZ",
-    "da": "DK",
-    "el": "GR",
-    "en": "US",
-    "hi": "IN",
-    "ja": "JP",
-    "ko": "KR",
-    "sv": "SE",
-    "zh": "CN",
-}
-_INTERNAL_REEXPORTS = (_format_grouped_digits,)
+_INTERNAL_REEXPORTS = (_format_grouped_digits, _LANG_TO_TERRITORY)
 
 
 def detect_locale(env: Mapping[str, str] | None = None) -> str:
-    """Detect the active locale following POSIX precedence order.
+    """Detect the active locale following GNU gettext / POSIX precedence order.
 
-    Order: LANGUAGE -> LC_ALL -> LC_MESSAGES -> LANG -> fallback 'C'.
+    Order: effective POSIX locale (LC_ALL -> LC_MESSAGES -> LANG) overrides LANGUAGE
+    when explicitly set to C/POSIX; otherwise LANGUAGE -> LC_ALL -> LC_MESSAGES -> LANG -> 'C'.
 
     Args:
         env: Optional mapping of environment variables (defaults to os.environ).
@@ -76,22 +76,14 @@ def detect_locale(env: Mapping[str, str] | None = None) -> str:
     Returns:
         The highest-precedence detected locale code string, or 'C'.
     """
-    mapping = os.environ if env is None else env
-    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
-        val = mapping.get(var, "")
-        if val:
-            for part in val.split(":"):
-                cleaned = part.strip()
-                if cleaned:
-                    return cleaned
-
-    return "C"
+    return detect_locales_from_env(env)[0]
 
 
 def detect_locales(env: Mapping[str, str] | None = None) -> list[str]:
     """Return a deduplicated list of preferred locale codes in order of precedence.
 
-    Order: LANGUAGE (split by ':') -> LC_ALL -> LC_MESSAGES -> LANG -> fallback ['C'].
+    Order: LANGUAGE (split by ':') -> LC_ALL -> LC_MESSAGES -> LANG -> fallback ['C'],
+    with explicit POSIX C/POSIX (including C.UTF-8) ignoring LANGUAGE per GNU gettext.
 
     Args:
         env: Optional mapping of environment variables (defaults to os.environ).
@@ -99,22 +91,7 @@ def detect_locales(env: Mapping[str, str] | None = None) -> list[str]:
     Returns:
         List of preferred locale code strings.
     """
-    mapping = os.environ if env is None else env
-    locales: list[str] = []
-    seen: set[str] = set()
-    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
-        val = mapping.get(var, "")
-        if val:
-            for part in val.split(":"):
-                cleaned = part.strip()
-                if cleaned and cleaned not in seen:
-                    locales.append(cleaned)
-                    seen.add(cleaned)
-
-    if not locales:
-        locales.append("C")
-
-    return locales
+    return detect_locales_from_env(env)
 
 
 def get_current_locale() -> str:
@@ -129,6 +106,11 @@ def get_current_locale() -> str:
 def get_locale_generation() -> int:
     """Return monotonic counter incremented whenever active locale state changes."""
     return _STATE.generation
+
+
+def is_system_locale_synced() -> bool:
+    """Return True when the host C library locale matches the active runtime locale."""
+    return _STATE.os_locale_synced
 
 
 def get_current_translation() -> gettext.NullTranslations:
@@ -150,35 +132,15 @@ def _try_apply_locale_candidate(cand: str) -> bool:
         return True
 
 
-def _sync_system_locale(locale_name: str | None) -> None:
+def _sync_system_locale(locale_name: str | None) -> bool:
     """Synchronize Python's standard locale with the target or environment settings."""
     if locale_name is None:
-        with contextlib.suppress(locale.Error, ValueError, OSError):
-            locale.setlocale(locale.LC_ALL, "")
+        return _try_apply_locale_candidate("")
 
-        return
+    if is_posix_c_locale(locale_name):
+        return _try_apply_locale_candidate("C")
 
-    if locale_name in ("C", "POSIX"):
-        with contextlib.suppress(locale.Error, ValueError, OSError):
-            locale.setlocale(locale.LC_ALL, "C")
-
-        return
-
-    candidates = [locale_name, f"{locale_name}.UTF-8", f"{locale_name}.utf8"]
-    if len(locale_name) == _ISO_639_1_CODE_LEN:
-        low = locale_name.lower()
-        territory = _LANG_TO_TERRITORY.get(low, locale_name.upper())
-        candidates.extend(
-            [
-                f"{locale_name}_{territory}.UTF-8",
-                f"{locale_name}_{territory}.utf8",
-                f"{locale_name}_{territory}",
-            ],
-        )
-
-    for cand in candidates:
-        if _try_apply_locale_candidate(cand):
-            return
+    return any(_try_apply_locale_candidate(cand) for cand in build_locale_candidates(locale_name))
 
 
 def set_locale(
@@ -189,42 +151,44 @@ def set_locale(
     """Set the active translation locale and initialize the gettext catalog.
 
     If locale_name is None, detect_locales() will be called to resolve candidate
-    languages from environment variables. If locale_name is 'C' or 'POSIX',
+    languages from environment variables. If locale_name is C/POSIX (including C.UTF-8),
     NullTranslations is used. Otherwise, gettext.translation() attempts to load
     a catalog from localedir, falling back to NullTranslations if not found.
 
     Args:
-        locale_name: Explicit locale identifier (e.g. 'es_ES', 'fr'), or None.
+        locale_name: Explicit locale identifier (e.g. 'es_ES', 'pt-BR', 'fr'), or None.
         localedir: Directory containing locale message catalogs.
         domain: Translation domain name (default: 'findfmt').
 
     Returns:
         The resolved active locale code.
     """
-    _sync_system_locale(locale_name)
     if locale_name is None:
         locales = detect_locales()
-        locale_name = locales[0]
+        resolved = locales[0]
     else:
-        locales = [locale_name]
+        resolved = locale_name.strip() or "C"
+        locales = [resolved]
 
-    _STATE.locale = locale_name
+    _STATE.os_locale_synced = _sync_system_locale(None if locale_name is None else resolved)
+    _STATE.locale = resolved
     _STATE.generation += 1
-    if locale_name in ("C", "POSIX"):
+    if is_posix_c_locale(resolved):
         _STATE.translation = gettext.NullTranslations()
         return _STATE.locale
 
+    normalized_locales = [normalize_locale_tag(loc) for loc in locales if not is_posix_c_locale(loc)]
     target_dir = Path(localedir) if localedir is not None else DEFAULT_LOCALE_DIR
     try:
         _STATE.translation = gettext.translation(
             domain=domain,
             localedir=str(target_dir),
-            languages=locales,
+            languages=normalized_locales,
             fallback=True,
         )
     except (OSError, ValueError, UnicodeDecodeError) as exc:
         warnings.warn(
-            f"Failed to load translation catalog for locale '{locale_name}': {exc}",
+            f"Failed to load translation catalog for locale '{resolved}': {exc}",
             UserWarning,
             stacklevel=2,
         )
@@ -247,6 +211,7 @@ def override_locale(
     """Context manager to temporarily override active locale and restore on exit."""
     saved_locale = _STATE.locale
     saved_translation = _STATE.translation
+    saved_os_synced = _STATE.os_locale_synced
     saved_system_locale: str | None = None
     with contextlib.suppress(locale.Error, ValueError, OSError):
         saved_system_locale = locale.setlocale(locale.LC_ALL)
@@ -257,6 +222,7 @@ def override_locale(
     finally:
         _STATE.locale = saved_locale
         _STATE.translation = saved_translation
+        _STATE.os_locale_synced = saved_os_synced
         if saved_system_locale is not None:
             with contextlib.suppress(locale.Error, ValueError, OSError):
                 locale.setlocale(locale.LC_ALL, saved_system_locale)
@@ -272,8 +238,19 @@ def locale_callback(value: str | None) -> str | None:
     return value
 
 
+def _noop_gettext(message: str) -> str:
+    """Mark a string literal for gettext extraction without translating it immediately."""
+    return message
+
+
+N_ = _noop_gettext
+
+
 def _(message: str) -> str:
     """Translate message string using the active gettext translation catalog."""
+    if not message:
+        return ""
+
     return _STATE.translation.gettext(message)
 
 
@@ -284,20 +261,11 @@ def ngettext(singular: str, plural: str, n: int) -> str:
 
 def format_number(value: float, decimals: int = 1, *, grouping: bool = False) -> str:
     """Format a floating point number respecting LC_NUMERIC decimal separator."""
-    return format_number_for_locale(
-        value,
-        _STATE.locale,
-        decimals,
-        grouping=grouping,
-        generation=_STATE.generation,
-    )
+    state = LocaleSyncState(_STATE.locale, _STATE.generation, _STATE.os_locale_synced)
+    return format_number_for_locale(value, state, decimals, grouping=grouping)
 
 
 def format_integer(value: int, *, grouping: bool = False) -> str:
     """Format an integer respecting LC_NUMERIC thousands separator if requested."""
-    return format_integer_for_locale(
-        value,
-        _STATE.locale,
-        grouping=grouping,
-        generation=_STATE.generation,
-    )
+    state = LocaleSyncState(_STATE.locale, _STATE.generation, _STATE.os_locale_synced)
+    return format_integer_for_locale(value, state, grouping=grouping)

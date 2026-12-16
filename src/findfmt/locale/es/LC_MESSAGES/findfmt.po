@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-15 19:36-0500\n"
+"POT-Creation-Date: 2026-12-16 18:08-0500\n"
 "PO-Revision-Date: 2026-11-05 20:20-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: es\n"
@@ -807,13 +807,137 @@ msgstr ""
 "Establecer explícitamente la configuración regional para traducciones y "
 "visualización (p. ej. 'en_US', 'es', 'C')."
 
-#: src/findfmt/cli/_options_output.py:58
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "Ayuda y diagnóstico"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "Filtrado de etiquetas"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "Controles de recorrido"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
 msgid "Output Formatting"
 msgstr "Formato de salida"
 
-#: src/findfmt/cli/_options_traversal.py:39
-msgid "Traversal Controls"
-msgstr "Controles de recorrido"
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"Comandos envoltorio:\n"
+"  findfiles [PATHS...]          Equivalente a findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalente a findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalente a findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalente a findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalente a findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalente a findfmt --hidden --summary"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"Terminador POSIX de doble guion (--):\n"
+"  Los argumentos después de '--' se tratan estrictamente como rutas "
+"posicionales:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output "
+"(https://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"Variables de entorno:\n"
+"  NO_COLOR                      Cuando está definida, desactiva la salida"
+" en color (https://no-color.org).\n"
+"  CLICOLOR                      Con valor 0 desactiva los colores ANSI; "
+"con 1 los activa.\n"
+"  CLICOLOR_FORCE                Cuando no es cero, fuerza la salida en "
+"color incluso en tuberías.\n"
+"  FINDFMT_CONFIG                Ruta al archivo de configuración "
+"personalizado que anula los valores predeterminados."
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"Códigos de salida:\n"
+"  0                             Éxito, incluso cuando no coincide ningún "
+"archivo (véase --exit-status).\n"
+"  1                             Error en tiempo de ejecución, o sin "
+"coincidencias con --exit-status.\n"
+"  2                             Uso de línea de comandos, opciones o "
+"archivo de configuración no válidos.\n"
+"  130                           Interrumpido por SIGINT (Ctrl+C)."
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/"
+"\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden"
+" files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang"
+" scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths "
+"safely\n"
+"  $ findsummary                           # Print summary match "
+"statistics to stderr"
+msgstr ""
+"Ejemplos de flujo de trabajo:\n"
+"  $ findfmt -t python                     # Buscar archivos de Python en "
+"el repositorio actual\n"
+"  $ findfmt --shebang bash scripts/       # Buscar scripts de bash en "
+"scripts/\n"
+"  $ findfmt -t python -t executable --all-tags  # Requerir AMBAS "
+"etiquetas\n"
+"  $ findfiles --no-hidden                 # Recorrer archivos sin "
+"archivos ocultos\n"
+"  $ findfilefmt json                      # Atajo: buscar archivos JSON\n"
+"  $ findshebang python                    # Atajo: buscar scripts con "
+"shebang de Python\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Canalizar rutas delimitadas "
+"por NUL de forma segura\n"
+"  $ findsummary                           # Imprimir estadísticas resumen"
+" de coincidencias en stderr"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "Mostrar este mensaje y salir."
 
 #: src/findfmt/cli/_tree_magic_diagnostics.py:41
 #: src/findfmt/cli/_tree_magic_diagnostics.py:71
@@ -1045,13 +1169,30 @@ msgstr "¡Error: TOML inválido en el archivo de configuración '{path}': {error
 msgid "Error: Reading configuration file '{path}': {error}"
 msgstr "¡Error: Al leer el archivo de configuración '{path}': {error}!"
 
-#: src/findfmt/cli/help.py:257
-msgid "Comprehensive CLI Reference"
-msgstr "Referencia completa de la CLI"
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <valor>"
 
-#: src/findfmt/cli/options.py:186
-msgid "Tag Filtering"
-msgstr "Filtrado de etiquetas"
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (opciones: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - Referencia completa de la CLI"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "Uso: {prog_name} [OPCIONES] [rutas]..."
 
 #: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
 #, python-brace-format

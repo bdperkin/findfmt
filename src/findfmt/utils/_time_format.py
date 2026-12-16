@@ -5,7 +5,8 @@ from __future__ import annotations
 import locale
 from typing import TYPE_CHECKING, cast
 
-from findfmt.i18n import get_current_locale, get_locale_generation
+from findfmt._i18n_locale import is_posix_c_locale, locale_language_key
+from findfmt.i18n import get_current_locale, get_locale_generation, is_system_locale_synced
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -16,12 +17,12 @@ __all__ = [
 ]
 DEFAULT_TIME_FORMAT = "%b %d %H:%M"
 _FALLBACK_TIME_FORMATS: dict[str, str] = {
-    "ja": "%Y年%m月%d日 %H時%M分%S秒",
     "de": "%d.%m.%Y %H:%M:%S",
-    "fr": "%d/%m/%Y %H:%M:%S",
     "es": "%d/%m/%Y %H:%M:%S",
+    "fr": "%d/%m/%Y %H:%M:%S",
+    "ja": "%Y年%m月%d日 %H時%M分%S秒",
 }
-_TIME_FORMAT_CACHE: list[tuple[tuple[str, int, object, object], str]] = []
+_TIME_FORMAT_CACHE: list[tuple[tuple[str, int, bool, object, object], str]] = []
 
 
 def _resolve_nl_langinfo_format(
@@ -43,7 +44,7 @@ def _resolve_nl_langinfo_format(
         return None
 
     lang_fmt = str(raw_fmt)
-    if curr in ("C", "POSIX") and lang_fmt == "%a %b %e %H:%M:%S %Y":
+    if is_posix_c_locale(curr) and lang_fmt == "%a %b %e %H:%M:%S %Y":
         return DEFAULT_TIME_FORMAT
 
     return lang_fmt
@@ -54,9 +55,10 @@ def resolve_time_format(fmt: str | None = None) -> str:
 
     If fmt is provided, it is returned verbatim.
     Otherwise, if standard POSIX nl_langinfo(locale.D_T_FMT) is available and
-    the current locale is not C/POSIX, the localized datetime format is used.
-    If nl_langinfo is unavailable or raises an exception, a regional fallback or
-    DEFAULT_TIME_FORMAT is used.
+    the host system locale matches the active runtime locale, the localized
+    datetime format is used. If nl_langinfo is unavailable, raises an exception,
+    or the requested locale is not installed on the host OS, a regional fallback
+    or DEFAULT_TIME_FORMAT is used.
 
     Args:
         fmt: Explicit strftime format string or None.
@@ -68,16 +70,17 @@ def resolve_time_format(fmt: str | None = None) -> str:
         return fmt
 
     curr = get_current_locale()
+    synced = is_system_locale_synced()
     nl_langinfo = getattr(locale, "nl_langinfo", None)
     d_t_fmt = getattr(locale, "D_T_FMT", None)
-    cache_key = (curr, get_locale_generation(), nl_langinfo, d_t_fmt)
+    cache_key = (curr, get_locale_generation(), synced, nl_langinfo, d_t_fmt)
     cached = _TIME_FORMAT_CACHE[0] if _TIME_FORMAT_CACHE else None
     if cached is not None and cached[0] == cache_key:
         return cached[1]
 
-    resolved = _resolve_nl_langinfo_format(curr, nl_langinfo, d_t_fmt)
+    resolved = _resolve_nl_langinfo_format(curr, nl_langinfo, d_t_fmt) if synced else None
     if resolved is None:
-        prefix = curr.split("_", maxsplit=1)[0].split(".", maxsplit=1)[0].lower()
+        _norm, prefix = locale_language_key(curr)
         resolved = _FALLBACK_TIME_FORMATS.get(prefix, DEFAULT_TIME_FORMAT)
 
     _TIME_FORMAT_CACHE[:] = [(cache_key, resolved)]
