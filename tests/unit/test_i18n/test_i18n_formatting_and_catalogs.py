@@ -155,6 +155,7 @@ def test_timestamp_localization_and_fallbacks(monkeypatch: pytest.MonkeyPatch) -
         assert format_timestamp(ts) != "-"
         assert resolve_time_format() == "%b %d %H:%M"
     # POSIX nl_langinfo custom format (using raising=False for Windows compatibility)
+    monkeypatch.setattr("findfmt.utils._time_format.is_system_locale_synced", lambda: True)
     monkeypatch.setattr(
         locale,
         "D_T_FMT",
@@ -212,6 +213,7 @@ def test_resolve_time_format_exceptions_and_value_error(
 ) -> None:
     """Verify resolve_time_format and format_timestamp handle errors gracefully."""
     ts = 1700000000.0
+    monkeypatch.setattr("findfmt.utils._time_format.is_system_locale_synced", lambda: True)
     monkeypatch.setattr(
         locale,
         "D_T_FMT",

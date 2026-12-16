@@ -21,7 +21,11 @@ from findfmt._i18n_locale import (
     locale_language_key,
     normalize_locale_tag,
 )
-from findfmt._i18n_numbers import LocaleSyncState, format_number_for_locale
+from findfmt._i18n_numbers import (
+    LocaleSyncState,
+    format_integer_for_locale,
+    format_number_for_locale,
+)
 from findfmt.cli import app
 from findfmt.cli._pager_helpers import (
     _extract_locale_arg,
@@ -129,6 +133,34 @@ def test_uninstalled_os_locale_uses_regional_fallbacks() -> None:
             )
             == "1.234"
         )
+        assert (
+            format_integer_for_locale(
+                1234,
+                LocaleSyncState("de_DE", use_system_locale=True),
+                grouping=True,
+            )
+            == "1.234"
+        )
+        with patch("findfmt._i18n_numbers.locale.format_string", return_value="1.234,5"):
+            assert (
+                format_number_for_locale(
+                    1234.5,
+                    LocaleSyncState("de_DE", use_system_locale=True),
+                    decimals=1,
+                    grouping=True,
+                )
+                == "1.234,5"
+            )
+
+        with patch("findfmt._i18n_numbers.locale.format_string", return_value="1.234"):
+            assert (
+                format_integer_for_locale(
+                    1234,
+                    LocaleSyncState("de_DE", use_system_locale=True),
+                    grouping=True,
+                )
+                == "1.234"
+            )
 
     with patch("findfmt.i18n._sync_system_locale", return_value=True) as mock_sync:
         with override_locale(None):
