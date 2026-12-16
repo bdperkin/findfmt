@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-15 08:24-0500\n"
+"POT-Creation-Date: 2026-12-15 19:36-0500\n"
 "PO-Revision-Date: 2026-11-09 07:00-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: fr\n"
@@ -1037,17 +1037,17 @@ msgstr "syntaxe de liste TOML invalide"
 msgid "Error: Configuration file path cannot be empty."
 msgstr "Erreur : le chemin du fichier de configuration ne peut pas être vide."
 
-#: src/findfmt/cli/file_config.py:207
+#: src/findfmt/cli/file_config.py:212
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "Erreur : fichier de configuration '{path}' introuvable."
 
-#: src/findfmt/cli/file_config.py:226
+#: src/findfmt/cli/file_config.py:231
 #, python-brace-format
 msgid "Error: Invalid TOML in configuration file '{path}': {error}"
 msgstr "Erreur : TOML invalide dans le fichier de configuration '{path}' : {error}"
 
-#: src/findfmt/cli/file_config.py:235
+#: src/findfmt/cli/file_config.py:240
 #, python-brace-format
 msgid "Error: Reading configuration file '{path}': {error}"
 msgstr "Erreur : lecture du fichier de configuration '{path}' : {error}"
@@ -1153,7 +1153,7 @@ msgstr ""
 "findfmt: avertissement: chemin hors du répertoire racine de parcours "
 "ignoré: '{path}'\n"
 
-#: src/findfmt/parsers/engine.py:236 src/findfmt/parsers/engine.py:245
+#: src/findfmt/parsers/engine.py:240 src/findfmt/parsers/engine.py:249
 #, python-brace-format
 msgid "Cannot resolve traversal root '{path}': {error}"
 msgstr "Impossible de résoudre la racine de parcours '{path}' : {error}"

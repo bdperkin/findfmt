@@ -7,6 +7,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-12-15
+
+### Changed
+
+- *(api)* Harden public Python API and model contracts ahead of `v1.6.x` localization: normalize and validate
+  `TraversalConfig.sort_by` via `resolve_sort_key()`, coerce
+  `root_paths`/`include_patterns`/`exclude_patterns` to immutable tuples, introduce
+  `ConfigurationError(FindFmtError, ValueError)`, promote public `InvalidPatternError` and
+  `OverflowBoundError`, enforce `accumulated_size >= 0` parity across Python and Rust, coerce `str` paths in
+  `get_formatter()`, sanitize diagnostics across older `FindFmtError` subclasses, and tighten `_rust_ext.pyi`
+  stubs and `tools/api_surface.py` signature checks (`#802`, `#948`, `#954`).
+- *(config)* Add `--no-*` negation pairs for 7 config-backed boolean flags plus `--file-limit`,
+  `--dirs-first`, and `--files-first` kebab-case aliases; make format precedence Click parameter-source aware;
+  exclude CLI-only parameters from `--show-config`; allow glob character classes in `FINDFMT_*` list values
+  with explicit syntax errors; reject unexpected sibling top-level keys in standalone TOML configs; validate
+  `sort` eagerly; guard `hide_control_chars` against repo-local downgrades; isolate `FINDFMT_` prefix
+  stripping to environment variables; and expand `~` with empty-path rejection (`#950`, `#956`).
+
+### Fixed
+
+- *(cli,format)* Route the `findfmt` script entry point through `findfmt.cli:main`, handle `BrokenPipeError`
+  cleanly on `--version` across all 7 commands, pass wrapper prog names into `--help-all`, allow
+  `--known-tags`/`--diagnostics` config-bypass behavior, contain output-streaming `OSError` and `SIGINT`
+  unpaged-buffer flushing, escape lone surrogates and handle `--no-indent` in `YamlFormatter`, guard `--cp437`
+  and `NO_COLOR` pager safety for machine-readable formats, and emit explicit `<error>`/`<symlink>` metadata
+  in `XmlFormatter` (`#949`, `#955`).
+
+### Security
+
+- *(scorecard)* Migrate `main` from classic branch protection to an active GitHub Repository Ruleset
+  (`Protect main`, empty bypass list, `strict_required_status_checks_policy: true`), resolving OpenSSF
+  Scorecard `Branch-Protection` (`-1` → `4/10` solo-maintainer ceiling without admin bypass) (`#865`, `#947`,
+  `#962`).
+- *(governance)* Achieve the OpenSSF Best Practices **Silver** badge for Project `15282` (`CII-Best-Practices`
+  `5/10` → `7/10`, raising the aggregate OpenSSF Scorecard score to `7.8/10`): add `GOVERNANCE.md` (governance
+  model, roles, 7-day access continuity plan, bus factor roadmap, DCO 1.1), document Python/Rust coding
+  standards, 100% testing policy, and DCO 1.1 sign-off in `CONTRIBUTING.md`, add private vulnerability
+  response workflow, reporter credit policy, and Security Requirements / Trust Boundaries / Assurance Case in
+  `SECURITY.md`, and add end-to-end Scorecard governance invariants closing Epic `#862` (`#866`, `#862`,
+  `#960`, `#961`, `#962`).
+
+### Documentation
+
+- *(docs)* Synchronize `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`,
+  `ACCESSIBILITY.md`, `docs/performance.md`, and all Sphinx user/CLI/quality guides with `v1.5.5` flags,
+  configuration keys, exit codes, and hybrid workflows; align Python Google-style docstrings, Rust `///`/`//!`
+  doc comments, and `src/findfmt/_rust_ext.pyi` type stubs; and add end-to-end doc/stub parity invariants
+  closing Epic `#798` (`#799`, `#800`, `#798`, `#957`, `#958`, `#959`).
+
+### Maintenance
+
+- *(style,deps)* Apply deterministic blank-line-after-block formatting and decompose `>350`-line modules
+  (`#945`, `#946`), and update pre-commit hook revisions (`#943`).
+
 ## [1.5.4] - 2026-12-14
 
 ### Security
@@ -1239,4 +1293,5 @@ future 1.x releases.
 [1.5.2]: https://github.com/bdperkin/findfmt/compare/v1.5.1...v1.5.2
 [1.5.3]: https://github.com/bdperkin/findfmt/compare/v1.5.2...v1.5.3
 [1.5.4]: https://github.com/bdperkin/findfmt/compare/v1.5.3...v1.5.4
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.4...HEAD
+[1.5.5]: https://github.com/bdperkin/findfmt/compare/v1.5.4...v1.5.5
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.5...HEAD

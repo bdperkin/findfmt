@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-15 08:24-0500\n"
+"POT-Creation-Date: 2026-12-15 19:36-0500\n"
 "PO-Revision-Date: 2026-11-05 20:20-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: es\n"
@@ -1030,17 +1030,17 @@ msgstr "sintaxis de lista TOML no válida"
 msgid "Error: Configuration file path cannot be empty."
 msgstr "¡Error: La ruta del archivo de configuración no puede estar vacía!"
 
-#: src/findfmt/cli/file_config.py:207
+#: src/findfmt/cli/file_config.py:212
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr "¡Error: No se encontró el archivo de configuración '{path}'!"
 
-#: src/findfmt/cli/file_config.py:226
+#: src/findfmt/cli/file_config.py:231
 #, python-brace-format
 msgid "Error: Invalid TOML in configuration file '{path}': {error}"
 msgstr "¡Error: TOML inválido en el archivo de configuración '{path}': {error}!"
 
-#: src/findfmt/cli/file_config.py:235
+#: src/findfmt/cli/file_config.py:240
 #, python-brace-format
 msgid "Error: Reading configuration file '{path}': {error}"
 msgstr "¡Error: Al leer el archivo de configuración '{path}': {error}!"
@@ -1146,7 +1146,7 @@ msgstr ""
 "findfmt: advertencia: omitiendo ruta fuera del directorio raíz de "
 "recorrido: '{path}'\n"
 
-#: src/findfmt/parsers/engine.py:236 src/findfmt/parsers/engine.py:245
+#: src/findfmt/parsers/engine.py:240 src/findfmt/parsers/engine.py:249
 #, python-brace-format
 msgid "Cannot resolve traversal root '{path}': {error}"
 msgstr "No se puede resolver la raíz de recorrido '{path}': {error}"
