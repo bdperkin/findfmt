@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-15 08:24-0500\n"
+"POT-Creation-Date: 2026-12-15 19:36-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -842,17 +842,17 @@ msgstr ""
 msgid "Error: Configuration file path cannot be empty."
 msgstr ""
 
-#: src/findfmt/cli/file_config.py:207
+#: src/findfmt/cli/file_config.py:212
 #, python-brace-format
 msgid "Error: Configuration file '{path}' not found."
 msgstr ""
 
-#: src/findfmt/cli/file_config.py:226
+#: src/findfmt/cli/file_config.py:231
 #, python-brace-format
 msgid "Error: Invalid TOML in configuration file '{path}': {error}"
 msgstr ""
 
-#: src/findfmt/cli/file_config.py:235
+#: src/findfmt/cli/file_config.py:240
 #, python-brace-format
 msgid "Error: Reading configuration file '{path}': {error}"
 msgstr ""
@@ -956,7 +956,7 @@ msgstr ""
 msgid "findfmt: warning: skipping path outside traversal root: '{path}'\n"
 msgstr ""
 
-#: src/findfmt/parsers/engine.py:236 src/findfmt/parsers/engine.py:245
+#: src/findfmt/parsers/engine.py:240 src/findfmt/parsers/engine.py:249
 #, python-brace-format
 msgid "Cannot resolve traversal root '{path}': {error}"
 msgstr ""

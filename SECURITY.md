@@ -273,7 +273,7 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   the pushed image digest, and signs provenance and CycloneDX SBOM attestations (`actions/attest`), which
   `gh attestation verify` checks:
   ```bash
-  gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.5.4 --owner bdperkin
+  gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.5.5 --owner bdperkin
   ```
 
 #### 3.5.4. Multi-Tier Secret Scanning & Static Analysis
@@ -366,13 +366,13 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   `findfmt-<version>.intoto.jsonl` for atomic attachment to the GitHub Release alongside `dist/*`:
   ```bash
   # Verify any downloaded wheel, sdist, or SHA256SUMS online against GitHub Attestations
-  gh attestation verify findfmt-1.5.4-py3-none-any.whl --owner bdperkin
-  gh attestation verify findfmt-1.5.4.tar.gz --owner bdperkin
+  gh attestation verify findfmt-1.5.5-py3-none-any.whl --owner bdperkin
+  gh attestation verify findfmt-1.5.5.tar.gz --owner bdperkin
 
   # Verify offline using exported trust roots, the attached Sigstore or in-toto bundle, and SHA256SUMS
   gh attestation trusted-root > trusted_root.jsonl  # Export once while online before disconnecting
   gh attestation verify SHA256SUMS --owner bdperkin \
-    --bundle findfmt-1.5.4-provenance.sigstore.json \
+    --bundle findfmt-1.5.5-provenance.sigstore.json \
     --custom-trusted-root trusted_root.jsonl
   sha256sum --ignore-missing -c SHA256SUMS
   ```
