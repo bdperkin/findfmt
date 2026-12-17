@@ -83,9 +83,9 @@ def _format_config_status(ctx: typer.Context | None) -> str:
 
     if config_error:
         return (
-            f"{sanitize_diagnostic_text(str(config_path))} (invalid)"
+            _("{path} (invalid)").format(path=sanitize_diagnostic_text(str(config_path)))
             if config_path is not None
-            else "invalid"
+            else _("invalid")
         )
 
     return sanitize_diagnostic_text(str(config_path)) if config_path is not None else _("none")
@@ -106,7 +106,7 @@ def build_diagnostics_report(
     py_ver = sys.version.split()[0]
     plat = platform_mod.platform()
     lines.append(f"Python: {py_ver} ({plat})")
-    lines.append(f"Backend: {get_active_backend()}")
+    lines.append(_("Backend: {backend}").format(backend=get_active_backend()))
     lines.append(f"identify: {_get_package_status('identify', version_fn)}")
     lines.append(f"filetype: {_get_package_status('filetype', version_fn)}")
     lines.append(f"puremagic: {_get_puremagic_status(version_fn, python_version_fn)}")
@@ -118,5 +118,5 @@ def build_diagnostics_report(
     lines.append(f"magika: {backend_diag.get_magika_status_label()}")
     git_ver = git_version_fn()
     lines.append(f"Git: {git_ver or _('not found')}")
-    lines.append(f"Configuration: {_format_config_status(ctx)}")
+    lines.append(_("Configuration: {status}").format(status=_format_config_status(ctx)))
     return "\n".join(lines) + "\n"

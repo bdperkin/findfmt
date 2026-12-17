@@ -151,7 +151,9 @@ def format_tree_magic_fallback_warning(classifiers: Sequence[str]) -> str | None
 
     reasons = {
         "missing_db": _("no host FreeDesktop shared-mime-info database found"),
-        "not_compiled": _("Cargo feature 'classifier-tree-magic' is not compiled in"),
+        "not_compiled": _("Cargo feature '{feature}' is not compiled in").format(
+            feature="classifier-tree-magic",
+        ),
         "disabled": _("native Rust extension is inactive"),
     }
     reason = reasons[code]

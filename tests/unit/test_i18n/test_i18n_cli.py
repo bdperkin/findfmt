@@ -58,11 +58,8 @@ def mock_locale_catalog(tmp_path: Path) -> Path:
             "Symlink": "Enlace simbolico",
             "Shebang": "Directiva shebang",
             "--- findfmt summary ---": "--- resumen findfmt ---",
-            ("[bold]Matched file:[/] [cyan]{count}[/]\x00[bold]Matched files:[/] [cyan]{count}[/]"): (
-                "[bold]Archivo coincidente:[/] [cyan]{count}[/]\x00"
-                "[bold]Archivos coincidentes:[/] [cyan]{count}[/]"
-            ),
-            "[bold]Top tags:[/ /]": "[bold]Etiquetas principales:[/]",
+            "Matched file:\x00Matched files:": "Archivo coincidente:\x00Archivos coincidentes:",
+            "Top tags:": "Etiquetas principales:",
             "Unsupported output format: '{format}'. Expected one of: {valid_formats}": (
                 "Formato no soportado: '{format}'."
             ),

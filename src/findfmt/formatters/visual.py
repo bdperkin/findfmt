@@ -62,11 +62,8 @@ def format_summary_panel(
 ) -> Panel:
     """Format execution statistics into a styled Rich Panel."""
     count_str = format_integer(match_count, grouping=True)
-    matched_label = ngettext(
-        "[bold]Matched file:[/] [cyan]{count}[/]",
-        "[bold]Matched files:[/] [cyan]{count}[/]",
-        match_count,
-    ).format(count=count_str)
+    matched_prefix = ngettext("Matched file:", "Matched files:", match_count)
+    matched_label = f"[bold]{matched_prefix}[/] [cyan]{count_str}[/]"
     body_lines = [matched_label]
     if total_bytes is not None:
         size_str = format_size(total_bytes)
@@ -74,7 +71,7 @@ def format_summary_panel(
 
     if tag_counter:
         body_lines.append("")
-        body_lines.append(_("[bold]Top tags:[/]") or "[bold]Top tags:[/]")
+        body_lines.append(f"[bold]{_('Top tags:')}[/]")
         top_tags = sorted(tag_counter.items(), key=lambda item: (-item[1], item[0]))[:10]
         for tag, count in top_tags:
             badge = format_tag_badge(tag)
@@ -230,7 +227,7 @@ class RichTableFormatter(_MetadataFormatterBase):
             box=self.box_style,
             show_header=True,
             header_style="bold cyan",
-            title="findfmt Files",
+            title=_("findfmt Files"),
         )
         self._setup_columns(table)
         for file_info in files:

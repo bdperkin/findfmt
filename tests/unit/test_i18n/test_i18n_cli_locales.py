@@ -61,13 +61,13 @@ def test_cli_flags_locale_spanish(tmp_path: Path) -> None:
             ["--locale", "es", "--diagnostics", "--no-config"],
         )
         assert res_diag.exit_code == 0
-        assert "Configuration: ninguna" in res_diag.output
+        assert "Configuración: ninguna" in res_diag.output
         res_err = runner.invoke(
             app,
             ["--locale", "es", "--dirsfirst", "--filesfirst", str(tmp_path)],
         )
         assert res_err.exit_code == 2
-        assert "¡Error:" in res_err.output
+        assert "Error:" in res_err.output
 
 
 def test_cli_flags_locale_german(tmp_path: Path) -> None:
@@ -101,7 +101,7 @@ def test_cli_flags_locale_german(tmp_path: Path) -> None:
             ["--locale", "de", "--diagnostics", "--no-config"],
         )
         assert res_diag.exit_code == 0
-        assert "Configuration: keine" in res_diag.output
+        assert "Konfiguration: keine" in res_diag.output
         res_err = runner.invoke(
             app,
             ["--locale", "de", "--dirsfirst", "--filesfirst", str(tmp_path)],
@@ -141,7 +141,7 @@ def test_cli_flags_locale_french(tmp_path: Path) -> None:
             ["--locale", "fr", "--diagnostics", "--no-config"],
         )
         assert res_diag.exit_code == 0
-        assert "Configuration: aucune" in res_diag.output
+        assert "Configuration\u00a0: aucune" in res_diag.output
         res_err = runner.invoke(
             app,
             ["--locale", "fr", "--dirsfirst", "--filesfirst", str(tmp_path)],
@@ -181,7 +181,7 @@ def test_cli_flags_locale_japanese(tmp_path: Path) -> None:
             ["--locale", "ja", "--diagnostics", "--no-config"],
         )
         assert res_diag.exit_code == 0
-        assert "Configuration: なし" in res_diag.output
+        assert "設定: なし" in res_diag.output
         res_err = runner.invoke(
             app,
             ["--locale", "ja", "--dirsfirst", "--filesfirst", str(tmp_path)],

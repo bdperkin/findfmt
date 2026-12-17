@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO
 
 from findfmt.exceptions import ParserError
+from findfmt.i18n import _, ngettext
 
 if TYPE_CHECKING:
     from typing import TextIO
@@ -25,32 +26,59 @@ def decode_input_bytes(data: bytes) -> str:
         return data.decode("utf-8", errors="surrogateescape")
 
 
+def _format_input_size_limit_error(max_bytes: int, source_path: str | None) -> str:
+    """Format a localized bounded-input size limit error for stdin or a file path."""
+    if source_path is None:
+        return ngettext(
+            "Input from standard input exceeds maximum size of {limit} byte",
+            "Input from standard input exceeds maximum size of {limit} bytes",
+            max_bytes,
+        ).format(limit=max_bytes)
+
+    return ngettext(
+        "Input from '{path}' exceeds maximum size of {limit} byte",
+        "Input from '{path}' exceeds maximum size of {limit} bytes",
+        max_bytes,
+    ).format(path=source_path, limit=max_bytes)
+
+
 def open_regular_input_file(from_file: str) -> BinaryIO:
     """Open ``from_file`` non-blocking and verify ``S_ISREG`` via ``fstat``."""
     flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
     try:
         fd = os.open(Path(from_file), flags)
     except (OSError, ValueError) as err:
-        msg = f"Cannot read input from '{from_file}': {err}"
+        msg = _("Cannot read input from '{path}': {error}").format(
+            path=from_file,
+            error=err,
+        )
         raise ParserError(msg) from err
 
     try:
         st = os.fstat(fd)
     except OSError as err:
         os.close(fd)
-        msg = f"Cannot read input from '{from_file}': {err}"
+        msg = _("Cannot read input from '{path}': {error}").format(
+            path=from_file,
+            error=err,
+        )
         raise ParserError(msg) from err
 
     if not stat.S_ISREG(st.st_mode):
         os.close(fd)
-        msg = f"Cannot read input from '{from_file}': not a regular file"
+        msg = _("Cannot read input from '{path}': not a regular file").format(
+            path=from_file,
+        )
         raise ParserError(msg)
 
     try:
         return os.fdopen(fd, "rb")
     except OSError as err:
         os.close(fd)
-        msg = f"Cannot read input from '{from_file}': {err}"
+        msg = _("Cannot read input from '{path}': {error}").format(
+            path=from_file,
+            error=err,
+        )
         raise ParserError(msg) from err
 
 
@@ -58,7 +86,7 @@ def read_bounded_bytes(
     binary_stream: BinaryIO,
     *,
     max_bytes: int,
-    source_desc: str,
+    source_path: str | None = None,
 ) -> bytes:
     """Read at most ``max_bytes`` from ``binary_stream``, raising ``ParserError`` if exceeded."""
     chunks: list[bytes] = []
@@ -69,8 +97,7 @@ def read_bounded_bytes(
             break
 
         if len(chunk) > remaining:
-            msg = f"Input from {source_desc} exceeds maximum size of {max_bytes} bytes"
-            raise ParserError(msg)
+            raise ParserError(_format_input_size_limit_error(max_bytes, source_path))
 
         chunks.append(chunk)
         remaining -= len(chunk)
@@ -82,7 +109,7 @@ def read_bounded_text(
     text_stream: TextIO,
     *,
     max_chars: int,
-    source_desc: str,
+    source_path: str | None = None,
 ) -> str:
     """Read at most ``max_chars`` characters from a text-only stream."""
     chunks: list[str] = []
@@ -93,8 +120,7 @@ def read_bounded_text(
             break
 
         if len(chunk) > remaining:
-            msg = f"Input from {source_desc} exceeds maximum size of {max_chars} bytes"
-            raise ParserError(msg)
+            raise ParserError(_format_input_size_limit_error(max_chars, source_path))
 
         chunks.append(chunk)
         remaining -= len(chunk)

@@ -42,6 +42,7 @@ DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 DEFAULT_POT_FILE = DEFAULT_LOCALE_DIR / f"{DEFAULT_DOMAIN}.pot"
 BUGS_ADDRESS = "https://github.com/bdperkin/findfmt/issues"
+COPYRIGHT_HOLDER = "Brandon Perkins"
 DEFAULT_LANGUAGES = ["en", "es", "fr", "de", "ja"]
 _sanitize_po_locations = sanitize_po_locations
 
@@ -98,6 +99,8 @@ def extract_messages(
         meta_args = [
             "--version",
             pkg_version,
+            "--copyright-holder",
+            COPYRIGHT_HOLDER,
             "--msgid-bugs-address",
             bugs_address,
             "-o",
@@ -129,6 +132,7 @@ def extract_messages(
         out_args = [
             f"--package-name={domain}",
             f"--package-version={pkg_version}",
+            f"--copyright-holder={COPYRIGHT_HOLDER}",
             f"--msgid-bugs-address={bugs_address}",
             "--from-code=UTF-8",
             "-o",

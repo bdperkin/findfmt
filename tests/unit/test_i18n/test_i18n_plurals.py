@@ -137,44 +137,44 @@ def test_extended_plural_families_boundary_matrix(
 def test_real_findfmt_catalogs_pluralization() -> None:
     """Verify built-in findfmt message catalogs plural rules for en, fr, de, es, ja."""
     with override_locale("en"):
-        sg_en = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl_en = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg_en, pl_en, 1) == "[bold]Matched file:[/] [cyan]{count}[/]"
-        assert ngettext(sg_en, pl_en, 0) == "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg_en, pl_en, 2) == "[bold]Matched files:[/] [cyan]{count}[/]"
+        sg_en = "Matched file:"
+        pl_en = "Matched files:"
+        assert ngettext(sg_en, pl_en, 1) == "Matched file:"
+        assert ngettext(sg_en, pl_en, 0) == "Matched files:"
+        assert ngettext(sg_en, pl_en, 2) == "Matched files:"
         assert _("Total size:") == "Total size:"
         assert _("Path") == "Path"
 
     with override_locale("en_US"):
-        assert ngettext(sg_en, pl_en, 1) == "[bold]Matched file:[/] [cyan]{count}[/]"
-        assert ngettext(sg_en, pl_en, 2) == "[bold]Matched files:[/] [cyan]{count}[/]"
+        assert ngettext(sg_en, pl_en, 1) == "Matched file:"
+        assert ngettext(sg_en, pl_en, 2) == "Matched files:"
         assert _("Inode") == "Inode"
 
     with override_locale("fr"):
-        sg_fr = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl_fr = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg_fr, pl_fr, 0).startswith("[bold]Fichier")
-        assert ngettext(sg_fr, pl_fr, 1).startswith("[bold]Fichier")
-        assert ngettext(sg_fr, pl_fr, 2).startswith("[bold]Fichiers")
-        assert ngettext(sg_fr, pl_fr, 5).startswith("[bold]Fichiers")
+        sg_fr = "Matched file:"
+        pl_fr = "Matched files:"
+        assert ngettext(sg_fr, pl_fr, 0).startswith("Fichier")
+        assert ngettext(sg_fr, pl_fr, 1).startswith("Fichier")
+        assert ngettext(sg_fr, pl_fr, 2).startswith("Fichiers")
+        assert ngettext(sg_fr, pl_fr, 5).startswith("Fichiers")
 
     with override_locale("de"):
-        sg_de = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl_de = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg_de, pl_de, 1).startswith("[bold]Passende Datei")
-        assert ngettext(sg_de, pl_de, 0).startswith("[bold]Passende Dateien")
-        assert ngettext(sg_de, pl_de, 2).startswith("[bold]Passende Dateien")
+        sg_de = "Matched file:"
+        pl_de = "Matched files:"
+        assert ngettext(sg_de, pl_de, 1).startswith("Passende Datei")
+        assert ngettext(sg_de, pl_de, 0).startswith("Passende Dateien")
+        assert ngettext(sg_de, pl_de, 2).startswith("Passende Dateien")
 
     with override_locale("es"):
-        sg_es = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl_es = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg_es, pl_es, 1).startswith("[bold]Archivo")
-        assert ngettext(sg_es, pl_es, 0).startswith("[bold]Archivos")
-        assert ngettext(sg_es, pl_es, 2).startswith("[bold]Archivos")
+        sg_es = "Matched file:"
+        pl_es = "Matched files:"
+        assert ngettext(sg_es, pl_es, 1).startswith("Archivo")
+        assert ngettext(sg_es, pl_es, 0).startswith("Archivos")
+        assert ngettext(sg_es, pl_es, 2).startswith("Archivos")
 
     with override_locale("ja"):
-        sg_ja = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl_ja = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg_ja, pl_ja, 0).startswith("[bold]一致したファイル")
-        assert ngettext(sg_ja, pl_ja, 1).startswith("[bold]一致したファイル")
-        assert ngettext(sg_ja, pl_ja, 5).startswith("[bold]一致したファイル")
+        sg_ja = "Matched file:"
+        pl_ja = "Matched files:"
+        assert ngettext(sg_ja, pl_ja, 0).startswith("一致したファイル")
+        assert ngettext(sg_ja, pl_ja, 1).startswith("一致したファイル")
+        assert ngettext(sg_ja, pl_ja, 5).startswith("一致したファイル")

@@ -29,7 +29,7 @@ def test_scan_source_msgids_real_and_synthetic(tmp_path: Path) -> None:
     real_ids = scan_source_msgids()
     assert len(real_ids) >= 140
     assert "Total size:" in real_ids
-    assert "[bold]Matched file:[/] [cyan]{count}[/]" in real_ids
+    assert "Matched file:" in real_ids
     sample_py = tmp_path / "sample.py"
     sample_py.write_text(
         "from findfmt.i18n import _, ngettext\n"
