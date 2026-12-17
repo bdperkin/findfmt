@@ -125,6 +125,8 @@ def test_workflows_wire_docker_hub_mirror_and_todo_only_skip() -> None:
     assert cflite_names.index("Configure Docker Hub Mirror") < cflite_names.index(
         "Build Fuzzers (${{ matrix.sanitizer }})",
     )
+    build_step = next(s for s in cflite_steps if s.get("id") == "build")
+    assert build_step["with"]["keep-unaffected-fuzz-targets"] is True
 
 
 def test_configure_docker_mirror_script_merges_idempotently(tmp_path: Path) -> None:
