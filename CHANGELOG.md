@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.6] - 2026-12-17
+
 ### Added
 
 - *(i18n)* Complete pre-`v1.6` GNU `gettext` internationalization readiness across CLI, configuration
@@ -1343,4 +1345,5 @@ future 1.x releases.
 [1.5.3]: https://github.com/bdperkin/findfmt/compare/v1.5.2...v1.5.3
 [1.5.4]: https://github.com/bdperkin/findfmt/compare/v1.5.3...v1.5.4
 [1.5.5]: https://github.com/bdperkin/findfmt/compare/v1.5.4...v1.5.5
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.5...HEAD
+[1.5.6]: https://github.com/bdperkin/findfmt/compare/v1.5.5...v1.5.6
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.6...HEAD
