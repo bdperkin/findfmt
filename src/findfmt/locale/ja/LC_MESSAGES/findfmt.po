@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.8.0\n"
 "Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
-"POT-Creation-Date: 2026-12-15 19:36-0500\n"
+"POT-Creation-Date: 2026-12-16 18:08-0500\n"
 "PO-Revision-Date: 2026-11-09 08:05-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: ja\n"
@@ -683,13 +683,123 @@ msgid ""
 "'C')."
 msgstr "翻訳と表示に使用するロケールを明示的に設定します（例: 'en_US', 'es', 'C'）。"
 
-#: src/findfmt/cli/_options_output.py:58
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "ヘルプと診断"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "タグによるフィルタリング"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "探索の制御"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
 msgid "Output Formatting"
 msgstr "出力のフォーマット"
 
-#: src/findfmt/cli/_options_traversal.py:39
-msgid "Traversal Controls"
-msgstr "探索の制御"
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"コマンドラッパー:\n"
+"  findfiles [PATHS...]          findfmt --hidden と同等\n"
+"  findfilemime [PATHS...]       findfmt --hidden --list-tags と同等\n"
+"  findfilefmt [TAG] [PATHS...]  findfmt --hidden --tag TAG と同等\n"
+"  findshebang [INTERP]...       findfmt --hidden --shebang INTERPRETER "
+"と同等\n"
+"  findfmt0 [PATHS...]           findfmt --hidden --print0 と同等\n"
+"  findsummary [PATHS...]        findfmt --hidden --summary と同等"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"POSIX ダブルダッシュ (--) 終端子:\n"
+"  '--' に続く引数はすべて位置引数パスとして厳密に扱われます:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output "
+"(https://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"環境変数:\n"
+"  NO_COLOR                      設定されている場合、カラー出力を抑制します (https://no-"
+"color.org)。\n"
+"  CLICOLOR                      0 を設定すると ANSI カラーを抑制し、1 で有効にします。\n"
+"  CLICOLOR_FORCE                0 以外を設定すると、パイプ出力時でもカラー出力を強制します。\n"
+"  FINDFMT_CONFIG                デフォルト設定を上書きするカスタム設定ファイルへのパス。"
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"終了コード:\n"
+"  0                             成功（一致するファイルがない場合も含む; --exit-status を参照）。\n"
+"  1                             実行時エラー、または --exit-status 指定時に一致なし。\n"
+"  2                             無効なコマンドライン使用法、オプション、または設定ファイル。\n"
+"  130                           SIGINT (Ctrl+C) により中断。"
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/"
+"\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden"
+" files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang"
+" scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths "
+"safely\n"
+"  $ findsummary                           # Print summary match "
+"statistics to stderr"
+msgstr ""
+"ワークフローの例:\n"
+"  $ findfmt -t python                     # 現在のリポジトリから Python ファイルを検索\n"
+"  $ findfmt --shebang bash scripts/       # scripts/ 内の bash スクリプトを検索\n"
+"  $ findfmt -t python -t executable --all-tags  # 両方のタグに一致するファイルを検索\n"
+"  $ findfiles --no-hidden                 # 隠しファイルを除外してファイルを探索\n"
+"  $ findfilefmt json                      # ショートカット: JSON ファイルを検索\n"
+"  $ findshebang python                    # ショートカット: Python shebang "
+"スクリプトを検索\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # NUL 区切りのパスを安全にパイプ処理\n"
+"  $ findsummary                           # 一致結果の統計サマリーを stderr に出力"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "このメッセージを表示して終了します。"
 
 #: src/findfmt/cli/_tree_magic_diagnostics.py:41
 #: src/findfmt/cli/_tree_magic_diagnostics.py:71
@@ -897,13 +1007,30 @@ msgstr "エラー: 設定ファイル '{path}' の TOML が無効です: {error}
 msgid "Error: Reading configuration file '{path}': {error}"
 msgstr "エラー: 設定ファイル '{path}' の読み込み中に失敗しました: {error}"
 
-#: src/findfmt/cli/help.py:257
-msgid "Comprehensive CLI Reference"
-msgstr "包括的な CLI リファレンス"
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <値>"
 
-#: src/findfmt/cli/options.py:186
-msgid "Tag Filtering"
-msgstr "タグによるフィルタリング"
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (選択肢: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - 包括的な CLI リファレンス"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "使用法: {prog_name} [OPTIONS] [paths]..."
 
 #: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
 #, python-brace-format

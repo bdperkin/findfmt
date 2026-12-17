@@ -67,6 +67,7 @@ component_management:
       paths:
         - src/findfmt/__init__.py
         - src/findfmt/_fallback.py
+        - src/findfmt/_i18n_locale.py
         - src/findfmt/_i18n_numbers.py
         - src/findfmt/_native_hooks.py
         - src/findfmt/_panic_replay.py

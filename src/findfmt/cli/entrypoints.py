@@ -17,12 +17,15 @@ from findfmt.cli._entrypoints_argv import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Sequence
 
 
-def _(message: str) -> str:
-    """Lazily translate CLI wrapper help strings without eager i18n import."""
-    return str(importlib.import_module("findfmt.i18n")._(message))
+def _noop_gettext(message: str) -> str:
+    """Mark wrapper help strings for gettext extraction without eager i18n import."""
+    return message
+
+
+N_ = _noop_gettext
 
 
 _INTERNAL_REEXPORTS = (_OPTIONS_WITH_VALUE, _consume_option)
@@ -41,7 +44,7 @@ def _invoke_with_defaults(
     info_name: str,
     defaults: dict[str, Any],
     argv: Sequence[str] | None = None,
-    help_text: Callable[[], str] | None = None,
+    help_text: str | None = None,
 ) -> int:
     """Helper to invoke the main Typer command with injected default options.
 
@@ -78,7 +81,7 @@ def _invoke_with_defaults(
     cmd = typer_mod.main.get_command(app)
     if help_text is not None:
         cmd = copy.copy(cmd)
-        cmd.help = help_text()
+        cmd.help = help_text
 
     args_list = list(argv) if argv is not None else None
     try:
@@ -122,7 +125,7 @@ def main_findfiles(argv: Sequence[str] | None = None) -> int:
         "findfiles",
         {"hidden": True},
         argv=argv,
-        help_text=lambda: _(
+        help_text=N_(
             "Find all files and directories, including hidden files respecting .gitignore.",
         ),
     )
@@ -141,7 +144,7 @@ def main_findfilemime(argv: Sequence[str] | None = None) -> int:
         "findfilemime",
         {"hidden": True, "list_tags": True},
         argv=argv,
-        help_text=lambda: _(
+        help_text=N_(
             "Find files and list detected format and MIME tags, "
             "including hidden files respecting .gitignore.",
         ),
@@ -168,7 +171,7 @@ def main_findfilefmt(argv: Sequence[str] | None = None) -> int:
         "findfilefmt",
         defaults,
         argv=raw_args,
-        help_text=lambda: _(
+        help_text=N_(
             "Find files by format tag, including hidden files respecting .gitignore.\n\n"
             "Optionally provide TAG as the first positional argument (e.g. 'findfilefmt python').",
         ),
@@ -195,7 +198,7 @@ def main_findshebang(argv: Sequence[str] | None = None) -> int:
         "findshebang",
         defaults,
         argv=raw_args,
-        help_text=lambda: _(
+        help_text=N_(
             "Find files by shebang interpreter pattern, including hidden files respecting "
             ".gitignore.\n\n"
             "Optionally provide INTERPRETER as the first positional argument "
@@ -217,7 +220,7 @@ def main_findfmt0(argv: Sequence[str] | None = None) -> int:
         "findfmt0",
         {"hidden": True, "print0": True},
         argv=argv,
-        help_text=lambda: _(
+        help_text=N_(
             "Find files and output NUL-delimited paths (--print0), "
             "including hidden files respecting .gitignore.",
         ),
@@ -237,7 +240,7 @@ def main_findsummary(argv: Sequence[str] | None = None) -> int:
         "findsummary",
         {"hidden": True, "summary": True},
         argv=argv,
-        help_text=lambda: _(
+        help_text=N_(
             "Find files and print summary statistics to stderr, "
             "including hidden files respecting .gitignore.",
         ),

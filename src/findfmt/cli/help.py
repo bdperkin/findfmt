@@ -9,7 +9,6 @@ import typer
 
 from findfmt.cli._help_text import (
     _DEFAULT_PANEL,
-    _MANUAL_FOOTER,
     _PANEL_ORDER,
     APP_HELP,
     CLI_EPILOG,
@@ -94,6 +93,7 @@ from findfmt.cli._help_text import (
     HELP_VERBOSE,
     HELP_VERSION,
     HELP_XML,
+    get_manual_footer,
 )
 from findfmt.cli.diagnostics import get_version
 from findfmt.i18n import _
@@ -208,7 +208,7 @@ def _format_option_spec(param: _click.Parameter) -> str:
     secondary_opts: Sequence[str] = param.secondary_opts
     spec = f"{primary} / {', '.join(_order_flags(secondary_opts))}" if secondary_opts else primary
     if not getattr(param, "is_flag", False):
-        return f"{spec} <value>"
+        return _("{spec} <value>").format(spec=spec)
 
     return spec
 
@@ -225,7 +225,10 @@ def _format_option_description(param: _click.Parameter) -> str:
     choices = getattr(type_source, "choices", None)
     if choices is not None:
         choices_str = ", ".join(str(getattr(choice, "value", choice)) for choice in choices)
-        return f"{description} (choices: {choices_str})"
+        return _("{description} (choices: {choices})").format(
+            description=description,
+            choices=choices_str,
+        )
 
     return description
 
@@ -253,10 +256,12 @@ def get_help_all(prog_name: str = "findfmt") -> str:
         desc = _format_option_description(param)
         groups.setdefault(panel, []).append(f"  {spec:<29} {desc}\n")
 
-    sections = [f"{_(panel)}:\n{''.join(lines)}" for panel, lines in groups.items()]
-    header = f"findfmt {get_version()} - {_('Comprehensive CLI Reference')}\n\n"
-    usage = f"Usage: {prog_name} [OPTIONS] [paths]...\n\n"
-    return f"{header}{usage}" + "\n".join(sections) + f"\n{_MANUAL_FOOTER}"
+    sections = [
+        _("{panel}:").format(panel=_(panel)) + f"\n{''.join(lines)}" for panel, lines in groups.items()
+    ]
+    header = _("findfmt {version} - Comprehensive CLI Reference").format(version=get_version()) + "\n\n"
+    usage = _("Usage: {prog_name} [OPTIONS] [paths]...").format(prog_name=prog_name) + "\n\n"
+    return f"{header}{usage}" + "\n".join(sections) + f"\n{get_manual_footer()}"
 
 
 def help_all_callback(

@@ -147,6 +147,9 @@ def test_set_locale_explicit_c_and_posix() -> None:
 
 def test_set_locale_none_and_reset(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify set_locale(None) and reset_locale detect from environment."""
+    monkeypatch.delenv("LC_ALL", raising=False)
+    monkeypatch.delenv("LC_MESSAGES", raising=False)
+    monkeypatch.setenv("LANG", "en_US.UTF-8")
     monkeypatch.setenv("LANGUAGE", "ja_JP")
     res = reset_locale()
     assert res == "ja_JP"
@@ -211,11 +214,14 @@ def test_catalog_translation_with_mo(tmp_path: Path) -> None:
 
 
 def test_detect_locale_empty_tokens() -> None:
-    """Verify detect_locale skips empty and whitespace tokens in colon-separated variables."""
+    """Verify detect_locale skips empty tokens in LANGUAGE and honors POSIX C precedence."""
     env1 = {"LANGUAGE": " : : ", "LC_ALL": "es_ES"}
     assert detect_locale(env1) == "es_ES"
-    env2 = {"LANGUAGE": "::", "LC_ALL": "  :  "}
+    env2 = {"LANGUAGE": "::", "LC_ALL": "   "}
     assert detect_locale(env2) == "C"
+    assert detect_locale({"LANGUAGE": "es:fr", "LC_ALL": "C"}) == "C"
+    assert detect_locale({"LANGUAGE": "es:fr", "LC_ALL": "C.UTF-8"}) == "C.UTF-8"
+    assert detect_locale({"LANGUAGE": "es:fr", "LANG": "C.utf8"}) == "C.utf8"
 
 
 def test_set_locale_logs_or_raises_on_undecodable_catalog(tmp_path: Path) -> None:

@@ -125,6 +125,8 @@ def extract_messages(
             "-k",
             "_",
             "-k",
+            "N_",
+            "-k",
             "ngettext:1,2",
             "--project",
             domain,
@@ -157,6 +159,7 @@ def extract_messages(
             xgettext_bin,
             "--language=Python",
             "--keyword=_",
+            "--keyword=N_",
             "--keyword=ngettext:1,2",
         ]
         out_args = [

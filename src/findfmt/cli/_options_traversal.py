@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 
 from findfmt.cli import help as h
-from findfmt.i18n import _
+from findfmt.i18n import N_
 
 __all__ = [
     "OptAllowOutsideRoot",
@@ -36,7 +36,7 @@ __all__ = [
     "OptSort",
     "OptUnsorted",
 ]
-_PC = _("Traversal Controls")
+_PC = N_("Traversal Controls")
 OptPattern = Annotated[
     list[str] | None,
     typer.Option(

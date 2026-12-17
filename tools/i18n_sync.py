@@ -53,7 +53,7 @@ def _extract_call_msgid(node: ast.Call) -> str | None:
     if not isinstance(first_arg, ast.Constant) or not isinstance(first_arg.value, str):
         return None
 
-    if node.func.id == "_":
+    if node.func.id in {"_", "N_"}:
         return first_arg.value
 
     if node.func.id == "ngettext" and len(node.args) >= _NGETTEXT_MIN_ARGS:
