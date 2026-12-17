@@ -102,10 +102,10 @@ jobs:
           path: docs/_build/gettext
           retention-days: 14
       - name: Setup Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release'
       - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: docs/_build/html
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'release'
