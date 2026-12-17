@@ -194,10 +194,11 @@ def _iter_classified_entries(
     for entry in entries:
         within_root, target_path, rel_path, exists = prepare_entry_target(entry, ctx)
         if not within_root:
-            msg = _(
-                "findfmt: warning: skipping path outside traversal root: '{path}'\n",
-            ).format(
-                path=_sanitize_diagnostic_text(entry.path_str),
+            msg = (
+                _("findfmt: warning: skipping path outside traversal root: '{path}'").format(
+                    path=_sanitize_diagnostic_text(entry.path_str),
+                )
+                + "\n"
             )
             sys.stderr.write(msg)
             sys.stderr.flush()
@@ -237,9 +238,8 @@ def ingest_from_file(
     """
     root = config.root_paths[0] if config.root_paths else Path()
     if "\0" in str(root):
-        msg = _("Cannot resolve traversal root '{path}': {error}").format(
+        msg = _("Cannot resolve traversal root '{path}': embedded null character").format(
             path=_sanitize_diagnostic_text(str(root)),
-            error="embedded null character",
         )
         raise ParserError(msg)
 

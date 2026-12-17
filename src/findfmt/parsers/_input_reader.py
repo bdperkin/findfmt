@@ -7,7 +7,7 @@ import sys
 from typing import TYPE_CHECKING, BinaryIO
 
 from findfmt.exceptions import ParserError
-from findfmt.i18n import _
+from findfmt.i18n import _, ngettext
 from findfmt.parsers._bounded_io import (
     _IO_CHUNK_BYTES,
     MAX_BUFFERED_INPUT_BYTES,
@@ -30,6 +30,22 @@ MAX_STREAM_RECORD_BYTES = 64 * 1024
 _OUTLINE_PREFIXES = ("├──", "└──", "|--", "`--", "+--", "\\--")
 
 
+def _format_record_size_limit_error(max_record_bytes: int, source_path: str | None) -> str:
+    """Format a localized record size limit error for stdin or a file path."""
+    if source_path is None:
+        return ngettext(
+            "Input record from standard input exceeds maximum size of {limit} byte",
+            "Input record from standard input exceeds maximum size of {limit} bytes",
+            max_record_bytes,
+        ).format(limit=max_record_bytes)
+
+    return ngettext(
+        "Input record from '{path}' exceeds maximum size of {limit} byte",
+        "Input record from '{path}' exceeds maximum size of {limit} bytes",
+        max_record_bytes,
+    ).format(path=source_path, limit=max_record_bytes)
+
+
 def read_bounded_source_text(
     from_file: str | None,
     stream: TextIO | None = None,
@@ -45,14 +61,14 @@ def read_bounded_source_text(
                 raw = read_bounded_bytes(
                     buffer,
                     max_bytes=max_bytes,
-                    source_desc="standard input",
+                    source_path=None,
                 )
                 return decode_input_bytes(raw)
 
             return read_bounded_text(
                 target_stream,
                 max_chars=max_bytes,
-                source_desc="standard input",
+                source_path=None,
             )
         except (OSError, UnicodeDecodeError) as err:
             msg = _("Cannot read input from standard input: {error}").format(error=err)
@@ -64,10 +80,13 @@ def read_bounded_source_text(
                 raw = read_bounded_bytes(
                     fh,
                     max_bytes=max_bytes,
-                    source_desc=f"'{from_file}'",
+                    source_path=from_file,
                 )
             except OSError as err:
-                msg = f"Cannot read input from '{from_file}': {err}"
+                msg = _("Cannot read input from '{path}': {error}").format(
+                    path=from_file,
+                    error=err,
+                )
                 raise ParserError(msg) from err
 
             return decode_input_bytes(raw)
@@ -90,7 +109,7 @@ def _iter_delimited_records(
     *,
     delim: bytes,
     max_record_bytes: int,
-    source_desc: str,
+    source_path: str | None = None,
 ) -> Iterator[str]:
     """Yield decoded records split by ``delim`` while enforcing ``max_record_bytes``."""
     buf = first_chunk
@@ -101,15 +120,13 @@ def _iter_delimited_records(
                 rec = rec.rstrip(b"\r")
 
             if len(rec) > max_record_bytes:
-                msg = f"Input record from {source_desc} exceeds maximum size of {max_record_bytes} bytes"
-                raise ParserError(msg)
+                raise ParserError(_format_record_size_limit_error(max_record_bytes, source_path))
 
             if rec:
                 yield decode_input_bytes(rec)
 
         if len(buf) > max_record_bytes:
-            msg = f"Input record from {source_desc} exceeds maximum size of {max_record_bytes} bytes"
-            raise ParserError(msg)
+            raise ParserError(_format_record_size_limit_error(max_record_bytes, source_path))
 
         more = binary_stream.read(_IO_CHUNK_BYTES)
         if not more:
@@ -161,7 +178,7 @@ def _stream_newline_entries(records: Iterator[str]) -> Iterator[ParsedEntry]:
 def _stream_binary_entries(
     binary_stream: BinaryIO,
     *,
-    source_desc: str,
+    source_path: str | None = None,
     max_record_bytes: int,
 ) -> Iterator[ParsedEntry]:
     """Stream flat, NUL, and outline entries incrementally in O(1) memory."""
@@ -175,7 +192,7 @@ def _stream_binary_entries(
             binary_stream,
             delim=b"\0",
             max_record_bytes=max_record_bytes,
-            source_desc=source_desc,
+            source_path=source_path,
         )
         yield from parse_flat_listing(_NulStreamIter(records))
         return
@@ -185,7 +202,7 @@ def _stream_binary_entries(
         binary_stream,
         delim=b"\n",
         max_record_bytes=max_record_bytes,
-        source_desc=source_desc,
+        source_path=source_path,
     )
     yield from _stream_newline_entries(newline_records)
 
@@ -194,13 +211,12 @@ def _check_text_record_limit(
     records: list[str],
     *,
     max_record_bytes: int,
-    source_desc: str,
+    source_path: str | None = None,
 ) -> None:
     """Enforce ``max_record_bytes`` across split text-only stdin records."""
     for rec in records:
         if len(rec.encode("utf-8", errors="surrogateescape")) > max_record_bytes:
-            msg = f"Input record from {source_desc} exceeds maximum size of {max_record_bytes} bytes"
-            raise ParserError(msg)
+            raise ParserError(_format_record_size_limit_error(max_record_bytes, source_path))
 
 
 def _stream_stdin_entries(
@@ -215,7 +231,7 @@ def _stream_stdin_entries(
         try:
             yield from _stream_binary_entries(
                 buffer,
-                source_desc="standard input",
+                source_path=None,
                 max_record_bytes=max_record_bytes,
             )
         except (OSError, UnicodeDecodeError) as err:
@@ -237,7 +253,7 @@ def _stream_stdin_entries(
         _check_text_record_limit(
             parts,
             max_record_bytes=max_record_bytes,
-            source_desc="standard input",
+            source_path=None,
         )
         yield from parse_flat_listing(_NulStreamIter(iter(parts)))
         return
@@ -246,7 +262,7 @@ def _stream_stdin_entries(
     _check_text_record_limit(
         lines,
         max_record_bytes=max_record_bytes,
-        source_desc="standard input",
+        source_path=None,
     )
     yield from _stream_newline_entries(iter(lines))
 
@@ -272,9 +288,12 @@ def stream_parsed_entries(
             try:
                 yield from _stream_binary_entries(
                     fh,
-                    source_desc=f"'{from_file}'",
+                    source_path=from_file,
                     max_record_bytes=max_record_bytes,
                 )
             except OSError as err:
-                msg = f"Cannot read input from '{from_file}': {err}"
+                msg = _("Cannot read input from '{path}': {error}").format(
+                    path=from_file,
+                    error=err,
+                )
                 raise ParserError(msg) from err

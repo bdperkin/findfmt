@@ -38,10 +38,10 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   - `runner.py`, `_runner_formatting.py`, `_format_provenance.py`: Execution pipeline coordinating traversal,
     format-precedence provenance, classification, formatting, and paging.
   - `config.py`, `_validation.py`, `config_schema.py`, `_config_converters.py`, `_config_paths.py`,
-    `_config_trust.py`, `config_template.py`, `_config_reference_sections.py`, `file_config.py`,
-    `env_config.py`: Layered configuration resolution, project trust boundaries, schema validation, and
-    reference template generation (`pyproject.toml`, `.findfmt.toml`, XDG user configuration, `FINDFMT_*`
-    environment variables, and CLI overrides).
+    `_config_trust.py`, `config_template.py`, `_config_reference_sections.py`,
+    `_config_reference_sections_tail.py`, `file_config.py`, `env_config.py`: Layered configuration resolution,
+    project trust boundaries, schema validation, and reference template generation (`pyproject.toml`,
+    `.findfmt.toml`, XDG user configuration, `FINDFMT_*` environment variables, and CLI overrides).
   - `help.py`, `_help_text.py`: Categorized `--help`, `--help-all`, and man-page help rendering.
   - `output_sink.py`, `pager.py`, `_pager_helpers.py`, `_pager_stream.py`, `signals.py`: Atomic `--output`
     file writing, TTY auto-paging, and POSIX signal handling (`SIGINT` exit code `130`, `SIGPIPE` clean

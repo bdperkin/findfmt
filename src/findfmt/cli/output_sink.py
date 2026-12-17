@@ -181,14 +181,14 @@ def _validate_symlink_target(
     except FileNotFoundError as exc:
         raise PermissionError(
             errno.EACCES,
-            "Refusing to follow dangling symlink output target",
+            _("Refusing to follow dangling symlink output target"),
             str(target_path),
         ) from exc
 
     if resolved.parent != target_path.parent.resolve():
         raise PermissionError(
             errno.EACCES,
-            "Refusing to follow symlink output target outside destination directory",
+            _("Refusing to follow symlink output target outside destination directory"),
             str(target_path),
         )
 
@@ -197,7 +197,7 @@ def _validate_symlink_target(
     if euid is not None and (link_stat.st_uid != euid or target_stat.st_uid != euid):
         raise PermissionError(
             errno.EACCES,
-            "Refusing to follow symlink output target owned by another user",
+            _("Refusing to follow symlink output target owned by another user"),
             str(target_path),
         )
 

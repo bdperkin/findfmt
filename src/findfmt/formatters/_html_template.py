@@ -5,7 +5,9 @@ from __future__ import annotations
 import urllib.parse
 from typing import TYPE_CHECKING
 
+from findfmt._i18n_locale import is_posix_c_locale
 from findfmt.exceptions import FindFmtError
+from findfmt.i18n import N_, _, get_current_locale
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -15,10 +17,11 @@ __all__ = [
     "DEFAULT_TITLE",
     "HTML_TEMPLATE",
     "build_href",
+    "get_html_lang",
     "read_utf8_fragment",
     "validate_base_href",
 ]
-DEFAULT_TITLE = "Directory Tree"
+DEFAULT_TITLE = N_("Directory Tree")
 DEFAULT_CSP_META = (
     '  <meta http-equiv="Content-Security-Policy" '
     "content=\"default-src 'none'; style-src 'unsafe-inline'\">\n"
@@ -26,8 +29,10 @@ DEFAULT_CSP_META = (
 _ALLOWED_BASE_HREF_SCHEMES: frozenset[str] = frozenset({"", "http", "https", "file"})
 _MIN_PRINTABLE_ASCII = 32
 _DEL_ASCII = 127
+_BCP47_REGION_LEN = 2
+_BCP47_SCRIPT_LEN = 4
 HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -107,22 +112,47 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def _format_bcp47_subtag(subtag: str) -> str:
+    """Format a non-primary BCP-47 subtag using canonical script/region casing."""
+    if len(subtag) == _BCP47_REGION_LEN and subtag.isalpha():
+        return subtag.upper()
+
+    if len(subtag) == _BCP47_SCRIPT_LEN and subtag.isalpha():
+        return subtag.title()
+
+    return subtag.lower()
+
+
+def get_html_lang(locale_name: str | None = None) -> str:
+    """Return a canonical BCP-47 HTML ``lang`` attribute derived from the active locale."""
+    raw = get_current_locale() if locale_name is None else locale_name
+    if not raw or is_posix_c_locale(raw):
+        return "en"
+
+    base = raw.strip().split("@", maxsplit=1)[0].split(".", maxsplit=1)[0]
+    raw_parts = [part for part in base.replace("_", "-").split("-") if part.isalnum()]
+    if not raw_parts:
+        return "en"
+
+    return "-".join([raw_parts[0].lower(), *(_format_bcp47_subtag(p) for p in raw_parts[1:])])
+
+
 def validate_base_href(base_href: str | None) -> str | None:
     """Validate optional HTML base_href against disallowed URI schemes and control bytes."""
     if base_href is None or not base_href:
         return base_href
 
     if any(ord(c) < _MIN_PRINTABLE_ASCII or ord(c) == _DEL_ASCII for c in base_href):
-        msg = "Invalid control character in base_href URI."
+        msg = _("Invalid control character in base_href URI.")
         raise FindFmtError(msg)
 
     cleaned = base_href.strip()
     scheme = urllib.parse.urlsplit(cleaned).scheme.lower()
     if scheme not in _ALLOWED_BASE_HREF_SCHEMES:
-        msg = (
-            f"Unsupported base_href URI scheme: '{scheme}'. "
-            "Allowed schemes: http, https, file, or relative path."
-        )
+        msg = _(
+            "Unsupported base_href URI scheme: '{scheme}'. "
+            "Allowed schemes: http, https, file, or relative path.",
+        ).format(scheme=scheme)
         raise FindFmtError(msg)
 
     return cleaned
@@ -157,5 +187,5 @@ def read_utf8_fragment(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as err:
-        msg = f"Cannot read '{path}' as UTF-8: {err}"
+        msg = _("Cannot read '{path}' as UTF-8: {error}").format(path=path, error=err)
         raise FindFmtError(msg) from err

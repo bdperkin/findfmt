@@ -10,7 +10,7 @@ from findfmt.cli._config_reference_sections import (
     REFERENCE_SECTIONS as _REFERENCE_SECTIONS,
 )
 from findfmt.exceptions import _sanitize_diagnostic_text
-from findfmt.i18n import _
+from findfmt.i18n import N_, _
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -20,6 +20,20 @@ __all__ = [
     "generate_reference_config",
     "generate_sample_config",
 ]
+_PROVENANCE_DISPLAY_LABELS: dict[str, str] = {
+    "cli": N_("cli"),
+    "config": N_("config"),
+    "default": N_("default"),
+    "env": N_("env"),
+    "project config": N_("project config"),
+    "user config": N_("user config"),
+}
+
+
+def _localize_provenance_label(raw_source: str) -> str:
+    """Return a localized display comment for known configuration provenance tokens."""
+    template = _PROVENANCE_DISPLAY_LABELS.get(raw_source)
+    return _(template) if template is not None else raw_source
 
 
 def _format_toml_value(val: object) -> str:
@@ -56,8 +70,11 @@ def format_config_dump(
     """
     active_label = _sanitize_diagnostic_text(str(path)) if path is not None else _("(none)")
     if not config_dict:
-        return _("Active configuration: {path} (using built-in defaults)\n").format(
-            path=active_label,
+        return (
+            _("Active configuration: {path} (using built-in defaults)").format(
+                path=active_label,
+            )
+            + "\n"
         )
 
     fallback_source = "config" if path is not None else "default"
@@ -70,9 +87,8 @@ def format_config_dump(
     for key in sorted(config_dict):
         safe_key = _sanitize_diagnostic_text(str(key))
         val_str = _sanitize_diagnostic_text(_format_toml_value(config_dict[key]))
-        source_label = _sanitize_diagnostic_text(
-            str(source_map.get(key, fallback_source)),
-        )
+        raw_source = str(source_map.get(key, fallback_source))
+        source_label = _sanitize_diagnostic_text(_localize_provenance_label(raw_source))
         lines.append(f"{safe_key} = {val_str}  # {source_label}")
 
     return "\n".join(lines) + "\n"
@@ -80,9 +96,13 @@ def format_config_dump(
 
 def generate_sample_config() -> str:
     """Return a practical sample TOML configuration showcasing popular options."""
+    header_lines = _(
+        "Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+        "or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml).",
+    ).splitlines()
+    header = "\n".join(f"# {line}" for line in header_lines)
     return (
-        "# Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
-        "# or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml).\n\n"
+        f"{header}\n\n"
         "[tool.findfmt]\n"
         'format = "table"\n'
         'table_style = "rounded"\n'
@@ -101,11 +121,11 @@ def generate_reference_config() -> str:
     """Generate the comprehensive, annotated reference TOML configuration."""
     lines: list[str] = [
         "# =============================================================================",
-        "# findfmt Annotated Reference Configuration",
+        f"# {_('findfmt Annotated Reference Configuration')}",
         "#",
-        "# Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml",
-        "# Precedence:    user < project < wrapper < env < CLI",
-        "# All default entries below are commented out; uncomment to customize.",
+        f"# {_('Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml')}",
+        f"# {_('Precedence:    user < project < wrapper < env < CLI')}",
+        f"# {_('All default entries below are commented out; uncomment to customize.')}",
         "# =============================================================================",
         "",
         "[tool.findfmt]",
@@ -115,12 +135,12 @@ def generate_reference_config() -> str:
             [
                 "",
                 "# -----------------------------------------------------------------------------",
-                f"# {section_title}",
+                f"# {_(section_title)}",
                 "# -----------------------------------------------------------------------------",
             ],
         )
         for key, default_val, example_when_none, description in entries:
-            lines.append(f"\n# {description}")
+            lines.append(f"\n# {_(description)}")
             if default_val is None:
                 lines.append(f"# {key} = {example_when_none}")
             else:

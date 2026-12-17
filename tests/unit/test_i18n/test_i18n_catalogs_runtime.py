@@ -59,11 +59,11 @@ def test_german_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert err_msg.startswith("Fehler:")
         assert "--dirsfirst" in err_msg
         # Pluralization rules: nplurals=2; plural=(n != 1);
-        sg = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg, pl, 1) == "[bold]Passende Datei:[/] [cyan]{count}[/]"
+        sg = "Matched file:"
+        pl = "Matched files:"
+        assert ngettext(sg, pl, 1) == "Passende Datei:"
         for n in (0, 2, 5, 100):
-            assert ngettext(sg, pl, n) == "[bold]Passende Dateien:[/] [cyan]{count}[/]"
+            assert ngettext(sg, pl, n) == "Passende Dateien:"
 
     mo_dir = tmp_path / "de" / "LC_MESSAGES"
     mo_dir.mkdir(parents=True, exist_ok=True)
@@ -94,16 +94,16 @@ def test_spanish_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert _("not installed") == "no instalado"
         assert _("not found") == "no encontrado"
         assert _("none") == "ninguna"
-        # Inverted exclamation marks in Spanish error reporting
+        # Neutral idiomatic Spanish CLI error reporting
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
-        assert err_msg.startswith("¡Error:")
-        assert err_msg.endswith("!")
+        assert err_msg.startswith("Error:")
+        assert err_msg.endswith(".")
         # Pluralization rules: nplurals=2; plural=(n != 1);
-        sg = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl = "[bold]Matched files:[/] [cyan]{count}[/]"
-        assert ngettext(sg, pl, 1) == "[bold]Archivo coincidente:[/] [cyan]{count}[/]"
+        sg = "Matched file:"
+        pl = "Matched files:"
+        assert ngettext(sg, pl, 1) == "Archivo coincidente:"
         for n in (0, 2, 5, 100):
-            assert ngettext(sg, pl, n) == "[bold]Archivos coincidentes:[/] [cyan]{count}[/]"
+            assert ngettext(sg, pl, n) == "Archivos coincidentes:"
     # Verify inverted question and exclamation marks (¿, ¡) in custom error catalog
     mo_dir = tmp_path / "es" / "LC_MESSAGES"
     mo_dir.mkdir(parents=True, exist_ok=True)
@@ -137,19 +137,19 @@ def test_french_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert _("not found") == "non trouvé"
         assert _("none") == "aucune"
         assert _("Total size:") == "Taille totale\u00a0:"
-        assert _("[bold]Top tags:[/]") == "[bold]Principales balises\u00a0:[/]"
+        assert _("Top tags:") == "Principales balises\u00a0:"
         assert _("Invert the active sort order.") == "Inverser l'ordre de tri actif."
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
         assert err_msg.startswith("Erreur\u00a0:")
         assert "--dirsfirst" in err_msg
         # French pluralization rules: nplurals=2; plural=(n > 1); (0 and 1 are singular)
-        sg = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl = "[bold]Matched files:[/] [cyan]{count}[/]"
+        sg = "Matched file:"
+        pl = "Matched files:"
         for n in (0, 1):
-            assert ngettext(sg, pl, n) == "[bold]Fichier correspondant\u00a0:[/] [cyan]{count}[/]"
+            assert ngettext(sg, pl, n) == "Fichier correspondant\u00a0:"
 
         for n in (2, 5, 100):
-            assert ngettext(sg, pl, n) == "[bold]Fichiers correspondants\u00a0:[/] [cyan]{count}[/]"
+            assert ngettext(sg, pl, n) == "Fichiers correspondants\u00a0:"
 
     mo_dir = tmp_path / "fr" / "LC_MESSAGES"
     mo_dir.mkdir(parents=True, exist_ok=True)
@@ -181,17 +181,17 @@ def test_japanese_canonical_catalog_runtime(tmp_path: Path) -> None:
         assert _("not found") == "見つかりません"
         assert _("none") == "なし"
         assert _("Total size:") == "合計サイズ:"
-        assert _("[bold]Top tags:[/]") == "[bold]上位のタグ:[/]"
+        assert _("Top tags:") == "上位のタグ:"
         assert _("KiB") == "KiB"
         assert _("MB") == "MB"
         err_msg = _("Error: Cannot specify both --dirsfirst and --filesfirst.")
         assert err_msg.startswith("エラー:")
         assert "--dirsfirst" in err_msg
         # Japanese single-form pluralization: nplurals=1; plural=0;
-        sg = "[bold]Matched file:[/] [cyan]{count}[/]"
-        pl = "[bold]Matched files:[/] [cyan]{count}[/]"
+        sg = "Matched file:"
+        pl = "Matched files:"
         for n in (0, 1, 2, 5, 100):
-            assert ngettext(sg, pl, n) == "[bold]一致したファイル:[/] [cyan]{count}[/]"
+            assert ngettext(sg, pl, n) == "一致したファイル:"
 
     mo_dir = tmp_path / "ja" / "LC_MESSAGES"
     mo_dir.mkdir(parents=True, exist_ok=True)

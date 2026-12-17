@@ -33,13 +33,22 @@ def test_analyze_catalog_real_and_empty(tmp_path: Path) -> None:
     assert metrics.total_chars >= 8000
     assert metrics.total_words >= 1100
     assert metrics.brace_placeholder_entries >= 20
-    assert metrics.rich_markup_entries >= 2
-    assert metrics.plural_entries >= 1
+    assert metrics.rich_markup_entries == 0
+    assert metrics.plural_entries >= 6
     assert metrics.multiline_entries >= 4
     assert metrics.estimated_source_tokens >= 3000
     assert set(metrics.baseline_translated.keys()) == set(BASELINE_LOCALES)
     for loc in BASELINE_LOCALES:
         assert metrics.baseline_translated[loc] >= 15
+
+    rich_pot = tmp_path / "rich.pot"
+    rich_pot.write_text(
+        'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+        'msgid "[bold]Styled[/]"\nmsgstr ""\n',
+        encoding="utf-8",
+    )
+    rich_metrics = analyze_catalog(pot_file=rich_pot, locale_dir=tmp_path)
+    assert rich_metrics.rich_markup_entries == 1
 
     empty_metrics = analyze_catalog(
         pot_file=tmp_path / "missing.pot",

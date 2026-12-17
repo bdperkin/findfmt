@@ -25,7 +25,7 @@ from findfmt.cli.config_schema import (
     ACCEPTED_CONFIG_KEYS,
     _validate_and_convert_mapping,
 )
-from findfmt.i18n import _
+from findfmt.i18n import _, ngettext
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -48,7 +48,6 @@ RESERVED_ENV_VARS: frozenset[str] = frozenset(
         "FINDFMT_NO_EXTENSIONS",
     },
 )
-_ENV_SOURCE = Path("environment")
 _MAX_ENV_LIST_BYTES = 1_048_576
 _TRUE_STRINGS: frozenset[str] = frozenset({"1", "true", "yes", "on"})
 _FALSE_STRINGS: frozenset[str] = frozenset({"0", "false", "no", "off"})
@@ -81,11 +80,20 @@ def _parse_env_int(raw_val: str) -> object:
         return raw_val
 
 
+def _env_source_path() -> Path:
+    """Return a localized pseudo-path identifying the environment configuration layer."""
+    return Path(_("environment"))
+
+
 def _parse_env_list(stripped: str, *, allow_glob_brackets: bool = False) -> object:
     """Parse a comma-separated string or TOML/JSON array literal into a list."""
     if len(stripped) > _MAX_ENV_LIST_BYTES:
         raise _EnvListParseError(
-            _("exceeds maximum size of {limit} bytes").format(limit=_MAX_ENV_LIST_BYTES),
+            ngettext(
+                "exceeds maximum size of {limit} byte",
+                "exceeds maximum size of {limit} bytes",
+                _MAX_ENV_LIST_BYTES,
+            ).format(limit=_MAX_ENV_LIST_BYTES),
         )
 
     if stripped.startswith("["):
@@ -191,7 +199,7 @@ def load_env_config(
         try:
             coerced = _coerce_env_value(key, raw_val)
         except _EnvListParseError as err:
-            _emit_invalid_value(env_name, _ENV_SOURCE, err)
+            _emit_invalid_value(env_name, _env_source_path(), err)
 
         env_for_validation[env_name] = coerced
         raw_env_data[key] = coerced
@@ -201,7 +209,7 @@ def load_env_config(
 
     converted = _validate_and_convert_mapping(
         env_for_validation,
-        _ENV_SOURCE,
+        _env_source_path(),
         strip_env_prefix=True,
     )
     return raw_env_data, converted

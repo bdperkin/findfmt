@@ -55,10 +55,10 @@ def test_from_file_fifo_nonregular_bounded_reads_and_streaming_edges(
         open_regular_input_file(str(sample))
 
     with pytest.raises(ParserError, match="exceeds maximum size"):
-        read_bounded_bytes(io.BytesIO(b"12345"), max_bytes=4, source_desc="test")
+        read_bounded_bytes(io.BytesIO(b"12345"), max_bytes=4, source_path="test")
 
     with pytest.raises(ParserError, match="exceeds maximum size"):
-        read_bounded_text(io.StringIO("12345"), max_chars=4, source_desc="test")
+        read_bounded_text(io.StringIO("12345"), max_chars=4, source_path="test")
 
     bad_fh = MagicMock()
     bad_fh.__enter__.return_value = bad_fh
@@ -96,7 +96,7 @@ def test_from_file_streaming_delimited_and_stdin_edges() -> None:
                 io.BytesIO(b""),
                 delim=b"\n",
                 max_record_bytes=4,
-                source_desc="test",
+                source_path="test",
             ),
         )
 
@@ -107,7 +107,7 @@ def test_from_file_streaming_delimited_and_stdin_edges() -> None:
                 io.BytesIO(b""),
                 delim=b"\n",
                 max_record_bytes=4,
-                source_desc="test",
+                source_path="test",
             ),
         )
 
@@ -117,7 +117,7 @@ def test_from_file_streaming_delimited_and_stdin_edges() -> None:
             io.BytesIO(b"_part\r\nlast_no_eol"),
             delim=b"\n",
             max_record_bytes=64,
-            source_desc="test",
+            source_path="test",
         ),
     )
     assert recs == ["first_part", "last_no_eol"]
@@ -125,7 +125,7 @@ def test_from_file_streaming_delimited_and_stdin_edges() -> None:
         list(
             _stream_binary_entries(
                 io.BytesIO(b""),
-                source_desc="test",
+                source_path="test",
                 max_record_bytes=64,
             ),
         )
@@ -135,7 +135,7 @@ def test_from_file_streaming_delimited_and_stdin_edges() -> None:
     outline_entries = list(
         _stream_binary_entries(
             io.BytesIO(late_outline),
-            source_desc="test",
+            source_path="test",
             max_record_bytes=80_000,
         ),
     )

@@ -22,6 +22,7 @@ from findfmt.formatters._html_template import (
     DEFAULT_TITLE,
     HTML_TEMPLATE,
     build_href,
+    get_html_lang,
     read_utf8_fragment,
     validate_base_href,
 )
@@ -30,6 +31,7 @@ from findfmt.formatters.base import (
     _MetadataFormatterBase,
     _write_text_safe,
 )
+from findfmt.i18n import _
 from findfmt.sizes import format_size
 from findfmt.utils.strings import (
     format_display_path,
@@ -129,7 +131,7 @@ class HtmlFormatter(_MetadataFormatterBase):
         """
         super().__init__(absolute=absolute)
         self.base_href = validate_base_href(base_href)
-        self.title = title if title is not None else DEFAULT_TITLE
+        self.title = title if title is not None else _(DEFAULT_TITLE)
         self.intro = intro
         if self.intro is None and intro_file is not None:
             self.intro = read_utf8_fragment(intro_file)
@@ -286,6 +288,7 @@ class HtmlFormatter(_MetadataFormatterBase):
         outro_part = f"{self.outro}\n" if self.outro is not None and self.outro else ""
         csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
         return HTML_TEMPLATE.format(
+            lang=get_html_lang(),
             csp=csp_part,
             title=_escape_html_text(self.title),
             intro=intro_part,
@@ -309,6 +312,7 @@ class HtmlFormatter(_MetadataFormatterBase):
         _write_text_safe(
             stream,
             _HTML_HEAD_TEMPLATE.format(
+                lang=get_html_lang(),
                 csp=csp_part,
                 title=_escape_html_text(self.title),
                 intro=intro_part,

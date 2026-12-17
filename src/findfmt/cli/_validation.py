@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, Literal, NoReturn
 
 import typer
 
@@ -22,7 +22,7 @@ from findfmt.exceptions import (
     _sanitize_diagnostic_text,
 )
 from findfmt.formatters.base import OutputFormat
-from findfmt.i18n import _
+from findfmt.i18n import N_, _
 from findfmt.ignore_registry import normalize_ignore_types
 from findfmt.traversal.sorting import resolve_sort_key
 
@@ -30,13 +30,19 @@ if TYPE_CHECKING:
     from findfmt.models import SortKey
 
 __all__ = ["validate_cli_options"]
+_FileLabel = Literal["Gitignore file", "Ignore file", "Intro file", "Outro file"]
+_FILE_NOT_FOUND_TEMPLATES: dict[_FileLabel, str] = {
+    "Gitignore file": N_("Error: Gitignore file '{path}' not found."),
+    "Ignore file": N_("Error: Ignore file '{path}' not found."),
+    "Intro file": N_("Error: Intro file '{path}' not found."),
+    "Outro file": N_("Error: Outro file '{path}' not found."),
+}
 
 
-def _validate_file_exists(file_path: Path | None, label: str) -> None:
+def _validate_file_exists(file_path: Path | None, label: _FileLabel) -> None:
     """Validate that specified file exists if provided."""
     if file_path is not None and not file_path.is_file():
-        msg = _("Error: {label} '{path}' not found.").format(
-            label=_(label),
+        msg = _(_FILE_NOT_FOUND_TEMPLATES[label]).format(
             path=_sanitize_diagnostic_text(str(file_path)),
         )
         typer.echo(msg, err=True)
@@ -52,7 +58,7 @@ def _validate_ignore_files(ignore_files: list[Path] | None) -> None:
         _validate_file_exists(file_path, "Ignore file")
 
 
-def _validate_utf8_file(file_path: Path | None, label: str) -> None:
+def _validate_utf8_file(file_path: Path | None, label: _FileLabel) -> None:
     """Validate that specified file exists and is readable as UTF-8."""
     if file_path is None:
         return

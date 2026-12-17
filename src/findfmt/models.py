@@ -20,6 +20,7 @@ from findfmt.classifiers.protocol import DEFAULT_CLASSIFIERS, CustomClassifier
 from findfmt.classifiers.registry import normalize_classifier_chain
 from findfmt.exceptions import ConfigurationError
 from findfmt.formatters.base import OutputFormat
+from findfmt.i18n import _
 from findfmt.ignore_registry import normalize_ignore_files, normalize_ignore_types
 
 __all__ = ["FileInfo", "SortKey", "TraversalConfig"]
@@ -313,7 +314,7 @@ class TraversalConfig:
         validate_non_negative("max_depth", self.max_depth)
         validate_non_negative("file_limit", self.file_limit)
         if self.dirs_first and self.files_first:
-            msg = "Cannot specify both dirs_first and files_first"
+            msg = _("Cannot specify both dirs_first and files_first")
             raise ConfigurationError(msg)
 
         if self.custom_classifier is not None and not callable(self.custom_classifier):

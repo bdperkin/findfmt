@@ -10,7 +10,7 @@ import typer
 
 from findfmt.cli.env_config import _canonical_target_key
 from findfmt.exceptions import _sanitize_diagnostic_text
-from findfmt.i18n import _
+from findfmt.i18n import _, ngettext
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -44,7 +44,13 @@ class ConfigSizeLimitError(ValueError):
 
     def __init__(self, limit_bytes: int) -> None:
         self.limit_bytes = limit_bytes
-        super().__init__(_("exceeds maximum size of {limit} bytes").format(limit=limit_bytes))
+        super().__init__(
+            ngettext(
+                "exceeds maximum size of {limit} byte",
+                "exceeds maximum size of {limit} bytes",
+                limit_bytes,
+            ).format(limit=limit_bytes),
+        )
 
 
 def read_bounded_toml_bytes(path: Path, *, max_bytes: int = MAX_CONFIG_BYTES) -> bytes:
