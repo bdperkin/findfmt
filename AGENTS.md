@@ -82,24 +82,25 @@ extension metadata, dispatched through `src/findfmt/core.py` with automatic fall
   `symlink_parser.py`) supporting `--offline` virtual classification, NUL-delimited input, and root-boundary
   confinement (`--allow-outside-root`).
 - `src/findfmt/models.py`, `_models_validation.py`, `ignore_sources.py`, `ignore_registry.py`, `metadata.py`,
-  `sizes.py`, `exceptions.py`, `i18n.py`, `_i18n_numbers.py`, `utils/` (`hyperlinks.py`, `strings.py`,
-  `_safe_which.py`, `_strings_internal.py`, `_time_format.py`): Core data models and validation, pluggable
-  `IgnoreSource` contract and registry, POSIX metadata formatting, IEC/SI size formatting, domain exceptions,
-  and GNU `gettext` internationalization (`src/findfmt/locale/`).
+  `sizes.py`, `exceptions.py`, `i18n.py`, `_i18n_locale.py`, `_i18n_numbers.py`, `utils/` (`hyperlinks.py`,
+  `strings.py`, `_safe_which.py`, `_strings_internal.py`, `_time_format.py`): Core data models and validation,
+  pluggable `IgnoreSource` contract and registry, POSIX metadata formatting, IEC/SI size formatting, domain
+  exceptions, and GNU `gettext` internationalization (`src/findfmt/locale/`).
 - `tools/`: Maintainer and CI automation scripts (`verify_quality.py`, `quality_cli.py`, `quality_steps.py`,
   `quality_steps_groups.py`, `quality_targets.py`, `quality_parity.py`, `dep_matrix.py`, `rust_coverage.py`,
   `rust_coverage_lcov.py`, `check_public_identity.py`, `line_linter.py`, `line_linter_config.py`,
   `suppression_auditor.py`, `suppression_config.py`, `rust_suppression_scanner.py`, `rust_lexer.py`,
-  `api_surface.py`, `i18n.py`, `i18n_catalog.py`, `i18n_sync.py`, `i18n_translate.py`, `i18n_po_format.py`,
-  `i18n_po_parser.py`, `i18n_transport.py`, `i18n_validation.py`, `i18n_prompts.py`, `i18n_prompt_data.py`,
-  `i18n_benchmark.py`, `i18n_benchmark_models.py`, `hatch_build.py`, `container_install_wheel.sh`,
-  `build_localized_docs.sh`, `vale_commit_msg.sh`, `smoke_wheel.py`, `smoke_wheel_archive.py`,
-  `release_notes.py`, `verify_release_version.py`, `verify_release_repo.py`, `sync_cli_docs.py`,
-  `sync_cli_docs_checks.py`, `sync_codecov_components.py`, `codecov_component_rules.py`,
-  `codecov_yaml_updater.py`, `sync_labels.py`, `sync_pre_commit_deps.py`, `sync_pre_commit_rewriters.py`,
-  `generate_assets.py`, `benchmark.py`, `benchmark_cli.py`, `benchmark_backends.py`, `benchmark_scenarios.py`,
-  `benchmark_models.py`, `benchmark_render.py`, `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub
-  Actions workflow helpers under `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`,
+  `api_surface.py`, `i18n.py`, `i18n_catalog.py`, `i18n_catalog_helpers.py`, `i18n_sync.py`,
+  `i18n_sync_checks.py`, `i18n_translate.py`, `i18n_po_checks.py`, `i18n_po_format.py`, `i18n_po_parser.py`,
+  `i18n_transport.py`, `i18n_validation.py`, `i18n_prompts.py`, `i18n_prompt_data.py`, `i18n_benchmark.py`,
+  `i18n_benchmark_models.py`, `hatch_build.py`, `container_install_wheel.sh`, `build_localized_docs.sh`,
+  `vale_commit_msg.sh`, `smoke_wheel.py`, `smoke_wheel_archive.py`, `release_notes.py`,
+  `verify_release_version.py`, `verify_release_repo.py`, `sync_cli_docs.py`, `sync_cli_docs_checks.py`,
+  `sync_codecov_components.py`, `codecov_component_rules.py`, `codecov_yaml_updater.py`, `sync_labels.py`,
+  `sync_pre_commit_deps.py`, `sync_pre_commit_rewriters.py`, `generate_assets.py`, `benchmark.py`,
+  `benchmark_cli.py`, `benchmark_backends.py`, `benchmark_scenarios.py`, `benchmark_models.py`,
+  `benchmark_render.py`, `benchmark_runner.py`, `benchmark_topologies.py`, and GitHub Actions workflow helpers
+  under `tools/workflows/`: `workflows/gh_api.py`, `workflows/auto_retry.py`,
   `workflows/auto_retry_classify.py`, `workflows/auto_retry_quota.py`, `workflows/validate_pr_title.py`,
   `workflows/docs_preview.py`, `workflows/welcome_contributor.py`, `workflows/celebrate_merge.py`,
   `workflows/verify_cyclonedx_sbom.py`, `workflows/verify_wheel_contents.py`,

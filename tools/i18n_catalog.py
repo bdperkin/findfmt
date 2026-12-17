@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
-import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+from tools.i18n_catalog_helpers import (
+    PROJECT_ROOT,
+    init_po_pure_python,
+    prune_untranslated_obsolete,
+    resolve_package_version,
+    sanitize_po_locations,
+)
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = [
     "BUGS_ADDRESS",
@@ -24,16 +34,16 @@ __all__ = [
     "extract_messages",
     "init_catalog",
     "prune_untranslated_obsolete",
+    "resolve_package_version",
     "update_catalogs",
 ]
 DEFAULT_DOMAIN = "findfmt"
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-_EMPTY_MSGSTR = re.compile(r'#~ msgstr(?:\[\d+\])? ""')
 DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 DEFAULT_POT_FILE = DEFAULT_LOCALE_DIR / f"{DEFAULT_DOMAIN}.pot"
 BUGS_ADDRESS = "https://github.com/bdperkin/findfmt/issues"
 DEFAULT_LANGUAGES = ["en", "es", "fr", "de", "ja"]
+_sanitize_po_locations = sanitize_po_locations
 
 
 def _to_rel_path_str(path: Path, base: Path = PROJECT_ROOT) -> str:
@@ -58,53 +68,6 @@ def _get_working_dir(*paths: Path, base: Path = PROJECT_ROOT) -> Path | None:
     return None
 
 
-def _sanitize_po_locations(file_path: Path, root: Path = PROJECT_ROOT) -> None:
-    """Ensure file location comments in a PO/POT file use relative paths."""
-    if not file_path.is_file():
-        return
-
-    content = file_path.read_text(encoding="utf-8")
-    lines = content.splitlines(keepends=True)
-    modified = False
-    new_lines: list[str] = []
-    res_root = str(root.resolve()).rstrip("/")
-    plain_root = str(root).rstrip("/")
-    prefixes = [
-        f"{res_root}/",
-        f"{plain_root}/",
-        f"{res_root.replace('/', chr(92))}\\",
-        f"{plain_root.replace('/', chr(92))}\\",
-    ]
-    unique_prefixes = list(dict.fromkeys(prefixes))
-    pattern = re.compile(
-        r"(^#: |\s)(?:[A-Za-z]:[\\/]|/)[^\s:]*?[\\/](src[\\/][^\s:]+:\d+)",
-    )
-
-    def _repl(m: re.Match[str]) -> str:
-        """Normalize matched absolute source path prefixes to POSIX relative paths."""
-        prefix = str(m.group(1))
-        rel = str(m.group(2)).replace("\\", "/")
-        return f"{prefix}{rel}"
-
-    for line in lines:
-        if line.startswith("#: "):
-            new_line = line
-            for prefix in unique_prefixes:
-                if prefix in new_line:
-                    new_line = new_line.replace(prefix, "")
-
-            new_line = pattern.sub(_repl, new_line)
-            if new_line != line:
-                modified = True
-
-            new_lines.append(new_line)
-        else:
-            new_lines.append(line)
-
-    if modified:
-        file_path.write_text("".join(new_lines), encoding="utf-8")
-
-
 def extract_messages(
     source_dir: Path = DEFAULT_SOURCE_DIR,
     pot_file: Path = DEFAULT_POT_FILE,
@@ -117,6 +80,7 @@ def extract_messages(
     cwd = _get_working_dir(source_dir, pot_file)
     cmd_source = _to_rel_path_str(source_dir) if cwd else str(source_dir)
     cmd_pot = _to_rel_path_str(pot_file) if cwd else str(pot_file)
+    pkg_version = resolve_package_version()
     pybabel_bin = shutil.which("pybabel")
     if pybabel_bin is not None:
         base_args = [
@@ -133,7 +97,7 @@ def extract_messages(
         ]
         meta_args = [
             "--version",
-            "0.8.0",
+            pkg_version,
             "--msgid-bugs-address",
             bugs_address,
             "-o",
@@ -163,6 +127,8 @@ def extract_messages(
             "--keyword=ngettext:1,2",
         ]
         out_args = [
+            f"--package-name={domain}",
+            f"--package-version={pkg_version}",
             f"--msgid-bugs-address={bugs_address}",
             "--from-code=UTF-8",
             "-o",
@@ -231,35 +197,10 @@ def init_catalog(
             _sanitize_po_locations(target_po, root=PROJECT_ROOT)
 
         return proc.returncode
-    # Pure Python copy fallback
-    target_po.parent.mkdir(parents=True, exist_ok=True)
-    content = pot_file.read_text(encoding="utf-8")
-    content = content.replace("Language: \\n", f"Language: {locale}\\n").replace(
-        "Language: \n",
-        f"Language: {locale}\n",
-    )
-    target_po.write_text(content, encoding="utf-8")
-    _sanitize_po_locations(target_po, root=PROJECT_ROOT)
+
+    init_po_pure_python(locale, pot_file, target_po)
     sys.stdout.write(f"Created catalog {target_po} (fallback)\n")
     return 0
-
-
-def prune_untranslated_obsolete(po_path: Path) -> int:
-    """Drop obsolete ``#~`` entries without a translation; translated ones are kept."""
-    blocks = po_path.read_text(encoding="utf-8").split("\n\n")
-    kept = []
-    for block in blocks:
-        lines = block.strip("\n").splitlines()
-        first = next(
-            (i for i, line in enumerate(lines) if line.startswith("#~ msgstr")),
-            None,
-        )
-        empty = first is not None and all(_EMPTY_MSGSTR.fullmatch(ln) for ln in lines[first:])
-        if not (empty and all(line.startswith("#") for line in lines)):
-            kept.append(block)
-
-    po_path.write_text("\n\n".join(kept), encoding="utf-8")
-    return len(blocks) - len(kept)
 
 
 def _sanitize_and_prune_locale_pos(

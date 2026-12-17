@@ -101,15 +101,20 @@ class _PoEntryBuilder:
         self.current_key: str | None = None
         self.current_msgid: str = ""
         self.current_msgstr: str = ""
+        self.current_fuzzy: bool = False
+        self.pending_fuzzy: bool = False
 
     def flush(self) -> None:
-        """Store the current pending message entry."""
-        if self.current_key is not None and self.current_msgstr:
+        """Store the current pending message entry when translated and non-fuzzy."""
+        has_translation = any(part for part in self.current_msgstr.split("\x00"))
+        skip_fuzzy = self.current_fuzzy and self.current_msgid != ""
+        if self.current_key is not None and has_translation and not skip_fuzzy:
             self.entries[self.current_msgid] = self.current_msgstr
 
         self.current_msgid = ""
         self.current_msgstr = ""
         self.current_key = None
+        self.current_fuzzy = False
 
     def _append_string(self, line: str) -> None:
         """Append a continuation PO string token to the active field."""
@@ -119,10 +124,17 @@ class _PoEntryBuilder:
         elif self.current_key == "msgstr":
             self.current_msgstr += val
 
+    def feed_comment(self, line: str) -> None:
+        """Track ``#, fuzzy`` flags on comment lines preceding an active entry."""
+        if line.startswith("#,") and "fuzzy" in {tok.strip() for tok in line[2:].split(",")}:
+            self.pending_fuzzy = True
+
     def feed_line(self, line: str) -> None:
         """Process a non-empty, non-comment line."""
         if line.startswith("msgid "):
             self.flush()
+            self.current_fuzzy = self.pending_fuzzy
+            self.pending_fuzzy = False
             self.current_key = "msgid"
             self.current_msgid = _unescape_po_str(line[6:])
         elif line.startswith("msgid_plural "):
@@ -152,7 +164,14 @@ def _parse_po_entries(po_text: str) -> dict[str, str]:
     builder = _PoEntryBuilder()
     for raw_line in po_text.splitlines():
         line = raw_line.strip()
-        if line and not line.startswith("#"):
+        if not line:
+            if builder.current_key == "msgstr":
+                builder.flush()
+
+            builder.pending_fuzzy = False
+        elif line.startswith("#"):
+            builder.feed_comment(line)
+        else:
             builder.feed_line(line)
 
     builder.flush()

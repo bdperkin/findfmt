@@ -192,7 +192,10 @@ def test_parse_and_validate_po_file(tmp_path: Path) -> None:
     corrupted_po = tmp_path / "corrupted.po"
     corrupted_po.write_text(
         'msgid ""\n'
-        'msgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+        'msgstr ""\n'
+        '"Content-Type: text/plain; charset=UTF-8\\n"\n'
+        '"Language: es\\n"\n'
+        '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n\n'
         'msgid "Cannot read "\n'
         '"{path}"\n'
         'msgstr "No se puede leer "\n'

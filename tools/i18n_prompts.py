@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-import re
-
 try:
+    from tools.i18n_po_checks import (
+        extract_cli_flags,
+        parse_plural_forms_header,
+        validate_cli_flags_preserved,
+    )
     from tools.i18n_prompt_data import (
         CLI_GLOSSARY,
         PLURAL_RULE_SPECS,
@@ -12,8 +15,13 @@ try:
         PluralRuleSpec,
         TemperatureEvaluation,
     )
-    from tools.i18n_validation import mask_placeholders
+    from tools.i18n_validation import mask_plural_placeholders
 except ImportError:
+    from i18n_po_checks import (  # type: ignore[no-redef] - local import fallback
+        extract_cli_flags,
+        parse_plural_forms_header,
+        validate_cli_flags_preserved,
+    )
     from i18n_prompt_data import (  # type: ignore[no-redef] - local import fallback
         CLI_GLOSSARY,
         PLURAL_RULE_SPECS,
@@ -23,7 +31,7 @@ except ImportError:
     )
 
     # type: ignore[no-redef] - local import fallback
-    from i18n_validation import mask_placeholders
+    from i18n_validation import mask_plural_placeholders
 
 __all__ = [
     "CLI_GLOSSARY",
@@ -40,20 +48,15 @@ __all__ = [
     "parse_plural_forms_header",
     "validate_cli_flags_preserved",
 ]
-_PLURAL_HEADER_RE = re.compile(
-    r"Plural-Forms:\s*nplurals\s*=\s*(\d+)\s*;\s*plural\s*=\s*([^;\\n]+)",
-    re.IGNORECASE,
-)
-_CLI_FLAG_RE = re.compile(r"(?<![A-Za-z0-9_])(?:--[a-z0-9][a-z0-9-]*|-[a-zA-Z0])\b")
 
 
-def parse_plural_forms_header(po_text_or_header: str) -> tuple[int, str]:
-    """Parse `(nplurals, plural_expr)` from a PO catalog or `Plural-Forms:` header line."""
-    match = _PLURAL_HEADER_RE.search(po_text_or_header)
-    if match is None:
-        return 2, "(n != 1)"
-
-    return int(match.group(1)), str(match.group(2)).strip()
+def _normalize_locale_parts(locale: str) -> tuple[str, str]:
+    """Normalize BCP-47/POSIX locale tag into `(normalized_tag, base_lang)`."""
+    cleaned = locale.strip().partition(".")[0].partition("@")[0].replace("-", "_")
+    parts = cleaned.split("_", maxsplit=1)
+    base_lang = parts[0].lower()
+    norm = f"{base_lang}_{parts[1].upper()}" if len(parts) > 1 and parts[1] else base_lang
+    return norm, base_lang
 
 
 def _spec_from_po_header(norm: str, base_lang: str, po_text: str) -> PluralRuleSpec:
@@ -70,8 +73,7 @@ def _spec_from_po_header(norm: str, base_lang: str, po_text: str) -> PluralRuleS
 
 def get_plural_rule_spec(locale: str, po_text: str | None = None) -> PluralRuleSpec:
     """Resolve the `PluralRuleSpec` for `locale` and optional PO header text."""
-    norm = locale.partition(".")[0].partition("@")[0]
-    base_lang = norm.partition("_")[0]
+    norm, base_lang = _normalize_locale_parts(locale)
     if po_text is not None and "Plural-Forms:" in po_text:
         return _spec_from_po_header(norm, base_lang, po_text)
 
@@ -85,7 +87,7 @@ def get_plural_rule_spec(locale: str, po_text: str | None = None) -> PluralRuleS
 
 def build_system_prompt(locale: str, *, include_glossary: bool = True) -> str:
     """Construct the domain context system prompt for translating `findfmt` CLI strings."""
-    base_lang = locale.partition(".")[0].partition("_")[0]
+    _norm, base_lang = _normalize_locale_parts(locale)
     lines = [
         (
             "You are an expert technical software localizer translating GNU gettext (.po) messages "
@@ -135,9 +137,8 @@ def build_plural_prompt(
 ) -> str:
     """Build a structured prompt for translating an `ngettext` plural entry."""
     spec = get_plural_rule_spec(locale, po_text=po_text)
-    masked_singular, map_s = mask_placeholders(msgid)
-    masked_plural, map_p = mask_placeholders(msgid_plural)
-    all_tokens = sorted(set(map_s.keys()) | set(map_p.keys()))
+    masked_singular, masked_plural, combined_map = mask_plural_placeholders(msgid, msgid_plural)
+    all_tokens = sorted(combined_map.keys())
     token_note = ", ".join(all_tokens) if all_tokens else "none"
     form_lines = "\n".join(f"  - {desc}" for desc in spec.form_descriptions)
     return (
@@ -151,24 +152,6 @@ def build_plural_prompt(
         f"Respond with a JSON array of exactly {spec.nplurals} strings corresponding to "
         f"msgstr[0] through msgstr[{spec.nplurals - 1}]."
     )
-
-
-def extract_cli_flags(text: str) -> set[str]:
-    """Extract CLI option flags (e.g., `--format`, `--print0`, `-t`, `-L`) from `text`."""
-    return {m.group(0) for m in _CLI_FLAG_RE.finditer(text)}
-
-
-def validate_cli_flags_preserved(msgid: str, msgstr: str) -> list[str]:
-    """Verify that all CLI flags present in `msgid` remain untranslated in `msgstr`."""
-    if not msgid or not msgstr:
-        return []
-
-    expected = extract_cli_flags(msgid)
-    if not expected:
-        return []
-
-    missing = sorted(expected - extract_cli_flags(msgstr))
-    return [f"Missing or translated CLI flag(s) {missing} in msgstr"] if missing else []
 
 
 def estimate_prompt_token_overhead(
