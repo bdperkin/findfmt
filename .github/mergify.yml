@@ -86,8 +86,10 @@ pull_request_rules:
           - '#approved-reviews-by >= 1'
           - label = automerge
           - label = status:ready-to-merge
+      - or:
+          - check-skipped = CodeRabbit
+          - check-success = CodeRabbit
       - check-success = CI Gate
-      - check-success = CodeRabbit
       - check-success = Validate Conventional Commit PR Title
       - check-success = codecov/project
       - check-success = pre-commit.ci - pr

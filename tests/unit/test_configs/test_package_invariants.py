@@ -68,7 +68,7 @@ def test_project_description_has_no_typos() -> None:
     """The PyPI summary must not run the leading article into the next word (#443)."""
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "A.gitignore" not in pyproject
-    assert "A .gitignore-aware" in pyproject
+    assert "A Rust-accelerated, .gitignore-aware" in pyproject
 
 
 def test_no_pre_311_version_guards() -> None:

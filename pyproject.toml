@@ -12,8 +12,8 @@ requires = [
 [project]
 name = "findfmt"
 description = """\
-  A .gitignore-aware file discovery and classification suite that locates files by content format, shebang, and MIME \
-  tag for automated linting, formatting, and CI pipelines.\
+  A Rust-accelerated, .gitignore-aware file discovery and classification CLI & Python library for locating files by \
+  format, shebang, and MIME tag in CI and tooling.\
   """
 readme = "README.md"
 keywords = [

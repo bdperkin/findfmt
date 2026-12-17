@@ -43,7 +43,9 @@ representing the community in public spaces.
 ## 5. Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project maintainers
-at `bdperkin@gmail.com`. All complaints will be reviewed and investigated promptly and fairly.
+at `bdperkin@gmail.com`. All complaints will be reviewed and investigated promptly and fairly. For governance
+and decision-making procedures, see [GOVERNANCE.md](GOVERNANCE.md); for general help channels, see
+[SUPPORT.md](SUPPORT.md).
 
 ## 6. Attribution
 

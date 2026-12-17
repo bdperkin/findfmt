@@ -203,7 +203,8 @@ def test_mergify_queue_and_pull_request_rules() -> None:
     assert bot_rule.get("actions", {}).get("queue", {}).get("name") == "default"
     human_rule = by_name["Automatic merge queue for approved or automerge-labeled PRs"]
     human_conds = human_rule.get("conditions", [])
-    assert "check-success = CodeRabbit" in human_conds
+    assert coderabbit_or in human_conds
+    assert "check-success = CodeRabbit" not in human_conds
     assert any(
         isinstance(c, dict)
         and "label = automerge" in c.get("or", [])

@@ -4,6 +4,7 @@ area:classifier:
   - changed-files:
       - any-glob-to-any-file:
           - src/findfmt/classifier.py
+          - src/findfmt/classifiers/**
           - src/findfmt/metadata.py
           - src/findfmt/sizes.py
           - src/findfmt/utils/**
@@ -20,12 +21,28 @@ area:docs:
           - '*.md'
           - docs/**
 
+area:format:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/findfmt/formatters/**
+
+area:i18n:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/source/locale/**
+          - src/findfmt/_i18n_*.py
+          - src/findfmt/i18n.py
+          - src/findfmt/locale/**
+          - tools/i18n*.py
+
 area:packaging:
   - changed-files:
       - any-glob-to-any-file:
           - .dockerignore
           - Dockerfile
           - pyproject.toml
+          - tools/hatch_build.py
+          - tools/smoke_wheel*.py
           - uv.lock
 
 area:rust:
@@ -34,12 +51,15 @@ area:rust:
           - findfmt_rs/**
           - rust-toolchain.toml
           - src/findfmt/_fallback.py
+          - src/findfmt/_native_hooks.py
+          - src/findfmt/_panic_replay.py
           - src/findfmt/_rust_ext.pyi
           - src/findfmt/core.py
 
 area:traversal:
   - changed-files:
       - any-glob-to-any-file:
+          - src/findfmt/ignore_*.py
           - src/findfmt/parsers/**
           - src/findfmt/traversal/**
 
@@ -47,6 +67,7 @@ ci/cd:
   - changed-files:
       - any-glob-to-any-file:
           - .github/workflows/**
+          - tools/workflows/**
 
 documentation:
   - changed-files:
@@ -59,25 +80,35 @@ pre-commit:
       - any-glob-to-any-file:
           - .pre-commit-config.yaml
           - tools/sync_pre_commit_deps.py
+          - tools/sync_pre_commit_rewriters.py
 
 security:
   - changed-files:
       - any-glob-to-any-file:
+          - .clusterfuzzlite/**
           - .gitguardian.yaml
-          - .secrets.baseline
+          - .semgrep.yml
           - .trivyignore.yaml
           - SECURITY.md
+          - findfmt_rs/deny.toml
+          - findfmt_rs/osv-scanner.toml
 
 testing:
   - changed-files:
       - any-glob-to-any-file:
           - tests/**
 
+tooling:
+  - changed-files:
+      - any-glob-to-any-file:
+          - tools/**
+
 type:chore:
   - changed-files:
       - any-glob-to-any-file:
-          - .gitattributes
           - .github/codecov.yml
+          - .github/labeler.yml
+          - .github/labels.yml
           - .github/mergify.yml
           - .github/renovate.json
           - .gitignore
