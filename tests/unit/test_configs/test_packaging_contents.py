@@ -106,8 +106,8 @@ def test_readme_and_docs_index_use_pure_markdown_badges() -> None:
 
     readme_badges = badge_pattern.findall(readme_header)
     docs_badges = badge_pattern.findall(docs_header)
-    assert len(readme_badges) == 46
-    assert len(docs_badges) == 46
+    assert len(readme_badges) == 44
+    assert len(docs_badges) == 44
     readme_imgs = [img for _, img, _ in readme_badges]
     docs_imgs = [img for _, img, _ in docs_badges]
     assert readme_imgs == docs_imgs

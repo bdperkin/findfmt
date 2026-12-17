@@ -2,18 +2,20 @@
 
 [![PyPI Version](https://img.shields.io/pypi/v/findfmt?logo=pypi&logoColor=white)](https://pypi.org/project/findfmt/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/findfmt?logo=python&logoColor=white)](https://pypi.org/project/findfmt/)
+[![Rust PyO3](https://img.shields.io/badge/rust-%3E%3D1.93%20%7C%20PyO3-DEA584?logo=rust&logoColor=white)](https://github.com/bdperkin/findfmt/tree/main/findfmt_rs)
 [![PyPI Wheel](https://img.shields.io/pypi/wheel/findfmt?logo=pypi&logoColor=white)](https://pypi.org/project/findfmt/#files)
 [![PyPI Status](https://img.shields.io/pypi/status/findfmt?logo=pypi&logoColor=white)](https://pypi.org/project/findfmt/)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/findfmt?logo=pypi&logoColor=white)](https://pypistats.org/packages/findfmt)
 [![GitHub Release](https://img.shields.io/github/v/release/bdperkin/findfmt?logo=github)](https://github.com/bdperkin/findfmt/releases/latest)
 [![GHCR Container](https://img.shields.io/badge/GHCR-ghcr.io%2Fbdperkin%2Ffindfmt-2496ED?logo=docker&logoColor=white)](https://github.com/bdperkin/findfmt/pkgs/container/findfmt)
 [![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-informational?logo=linux&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/ci.yml)
-[![Hatch](https://img.shields.io/badge/build%20system-hatch-orange?logo=python&logoColor=white)](https://hatch.pypa.io/)
+[![Hatch and Maturin](https://img.shields.io/badge/build%20system-hatch%20%26%20maturin-orange?logo=python&logoColor=white)](https://hatch.pypa.io/)
 
 [![CI Status](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/ci.yml?branch=main&label=CI&logo=github)](https://github.com/bdperkin/findfmt/actions/workflows/ci.yml)
+[![Perf & Rust Fuzz](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/perf-and-fuzz.yml?branch=main&label=perf%20%26%20fuzz&logo=rust&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/perf-and-fuzz.yml)
 [![Dependency Matrix](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/dependency-matrix.yml?branch=main&label=deps%20matrix&logo=github)](https://github.com/bdperkin/findfmt/actions/workflows/dependency-matrix.yml)
-[![Docs Build](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/docs.yml?branch=main&label=docs&logo=readthedocs&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/docs.yml)
-[![Vale Prose Lint](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/vale.yml?branch=main&label=vale&logo=markdown&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/vale.yml)
+[![Docs Build](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/docs.yml?branch=main&label=docs&logo=github&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/docs.yml)
+[![Vale Prose Lint](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/vale.yml?label=vale&logo=markdown&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/vale.yml)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/bdperkin/findfmt/main.svg)](https://results.pre-commit.ci/latest/github/bdperkin/findfmt/main)
 [![Last Commit](https://img.shields.io/github/last-commit/bdperkin/findfmt/main?logo=git&logoColor=white)](https://github.com/bdperkin/findfmt/commits/main)
 
@@ -22,23 +24,19 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
 [![Docstring Coverage: 100%](https://img.shields.io/badge/interrogate-100%25-brightgreen?logo=readthedocs&logoColor=white)](https://interrogate.readthedocs.io/)
-[![Tested with Hypothesis](https://img.shields.io/badge/hypothesis-tested-brightgreen?logo=python&logoColor=white)](https://hypothesis.readthedocs.io/)
 [![PEP 561 Typed](https://img.shields.io/badge/typing-PEP%20561%20py.typed-3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/)
-[![Deptry](https://img.shields.io/badge/deptry-checked-informational)](https://deptry.com/)
-[![Vulture](https://img.shields.io/badge/vulture-checked-informational)](https://github.com/jendrikseipp/vulture)
-[![Xenon](https://img.shields.io/badge/xenon-monitored-informational)](https://xenon.readthedocs.io/)
-[![Codespell](https://img.shields.io/badge/codespell-checked-informational)](https://github.com/codespell-project/codespell)
-[![PyMarkdown](https://img.shields.io/badge/pymarkdown-linted-informational?logo=markdown&logoColor=white)](https://pymarkdown.readthedocs.io/)
 
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/bdperkin/findfmt/actions/workflows/codeql.yml)
+[![Trivy](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/trivy.yml?branch=main&label=Trivy&logo=aquasecurity&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/trivy.yml)
 [![zizmor](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/zizmor.yml?branch=main&label=zizmor&logo=githubactions&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/zizmor.yml)
 [![ClusterFuzzLite](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/cflite.yml?branch=main&label=ClusterFuzzLite&logo=google&logoColor=white)](https://github.com/bdperkin/findfmt/actions/workflows/cflite.yml)
 [![GitGuardian](https://img.shields.io/badge/GitGuardian-monitored-0052CC?logo=gitguardian&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/.gitguardian.yaml)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/.github/renovate.json)
 [![Dependabot](https://img.shields.io/badge/dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/.github/dependabot.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/bdperkin/findfmt/badge)](https://securityscorecards.dev/viewer/?uri=github.com/bdperkin/findfmt)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15282/badge)](https://www.bestpractices.dev/projects/15282)
 [![SLSA Provenance](https://img.shields.io/badge/SLSA-build%20provenance-2088FF?logo=githubactions&logoColor=white)](https://github.com/bdperkin/findfmt/attestations)
-[![Security Policy](https://img.shields.io/badge/security-policy-blue?logo=securityscorecard&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/SECURITY.md)
+[![Security Policy](https://img.shields.io/badge/security-policy-blue?logo=github&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/SECURITY.md)
 
 [![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue?logo=sphinx&logoColor=white)](https://bdperkin.github.io/findfmt/)
 [![i18n Languages](https://img.shields.io/badge/i18n-en%20%C2%B7%20es%20%C2%B7%20fr%20%C2%B7%20de%20%C2%B7%20ja-blue)](https://bdperkin.github.io/findfmt/)
@@ -53,19 +51,29 @@
 
 ______________________________________________________________________
 
-> **A `.gitignore`-aware file discovery and classification suite that locates files by content format,
-> shebang, and MIME tag for automated linting, formatting, and CI pipelines.**
+> **A Rust-accelerated, `.gitignore`-aware file discovery and classification CLI & Python library for locating
+> files by format, shebang, and MIME tag in CI and tooling.**
 
 ## 1. Why findfmt?
 
 Unlike traditional `find` or globbing tools that rely strictly on file extensions, `findfmt`:
 
-- **Understands file content**: Identifies format by content, shebang (`#!/usr/bin/env python3`), and MIME
-  types using the `identify` engine.
-- **Respects Git**: Traverses trees hierarchically while pruning `.gitignore` and `.git/info/exclude` paths
-  early before descending into large directories (e.g. `node_modules/`, `.venv/`).
-- **Deterministic**: Always returns clean, relative, deterministically sorted paths optimized for subshells,
-  xargs, and automation.
+- **Rust-accelerated with seamless fallback**: Compiles a memory-safe PyO3 `abi3` Rust engine (`findfmt_rs`,
+  loaded as `findfmt._rust_ext`) alongside a universal pure-Python fallback wheel (`FINDFMT_NO_EXTENSIONS=1`)
+  for zero-friction portability.
+- **Multi-backend content classification**: Identifies files by content, shebang (`#!/usr/bin/env python3`),
+  magic bytes, and MIME type across 10 built-in backends (`identify`, `mime_guess`, `infer`,
+  `mimetype_detector`, `file_format`, `tree_magic`, `magika`, `mimetypes`, plus optional `filetype` and
+  `puremagic`), composable priority chains (`--classifier`), and custom classifier plugins.
+- **Git- & ecosystem-aware ignore pruning**: Prunes `.gitignore` and `.git/info/exclude` plus 9 built-in
+  `IgnoreSource` presets (`--ignore-type` for `docker`, `eslint`, `prettier`, `npm`, `stylelint`, `helm`,
+  `terraform`, `cf`) early before descending into large trees (e.g. `node_modules/`, `.venv/`).
+- **14 output formats & deterministic pipelines**: Produces clean, relative, deterministically sorted paths
+  optimized for `xargs -0`, 14 serializers (`text`, `json`, `jsonl`, `yaml`, `ipynb`, `csv`, `csv-table`,
+  `tsv`, `markdown`, `rst`, `table`, `tree`, `xml`, `html`), atomic `--output`, and interactive TTY ANSI/BiDi
+  safety.
+- **Runtime localization**: Ships GNU `gettext` translations (`en`, `es`, `fr`, `de`, `ja`) with runtime
+  `--locale <lang> --help` / `--help-all` rendering and active BCP-47 `<html lang="...">` output.
 
 ______________________________________________________________________
 
@@ -111,8 +119,11 @@ pip install 'findfmt[puremagic]'
 
 ```bash
 docker pull ghcr.io/bdperkin/findfmt:latest
-docker run --rm -v "$(pwd)":/workspace -w /workspace ghcr.io/bdperkin/findfmt:latest -t python
+docker run --rm -v "$(pwd):/workspace:ro" -w /workspace ghcr.io/bdperkin/findfmt:latest -t python
 ```
+
+Release images include signed SLSA build provenance and CycloneDX SBOM attestations verifiable with
+`gh attestation verify oci://ghcr.io/bdperkin/findfmt:<version> --owner bdperkin`.
 
 ______________________________________________________________________
 
@@ -162,14 +173,20 @@ findfmt --ignore-type eslint,prettier -t javascript,typescript -0 | xargs -r -0 
 findfmt --hidden --no-ignore --ignore-type npm
 ```
 
-### 3.4. Inspect Tags & Summaries
+### 3.4. Inspect Tags, Classifiers, Locales & Summaries
 
 ```bash
 # Print matched files and their classification tags
 findfmt --list-tags -t python
 
+# Compose a multi-backend classifier priority chain
+findfmt --classifier mime_guess,infer,identify --list-tags
+
 # Print summary statistics to stderr
 findfmt -s
+
+# Render localized CLI help or output in a shipped locale (en, es, fr, de, ja)
+findfmt --locale es --help
 ```
 
 ### 3.5. Structured Data Serialization
@@ -330,7 +347,7 @@ ______________________________________________________________________
 | `--show-config`                                                                                                          | Display active configuration file and resolved configuration settings                                                                                                                                                       |
 | `--generate-config`                                                                                                      | Output an annotated reference TOML configuration to stdout and exit                                                                                                                                                         |
 | `--known-tags`                                                                                                           | List all supported classification tags and exit                                                                                                                                                                             |
-| `--locale, --lang <locale>`                                                                                              | Set display locale for localized messages and format strings (e.g. `es`, `de`, `zh_CN`)                                                                                                                                     |
+| `--locale, --lang <locale>`                                                                                              | Set display locale for localized messages, CLI help, and format strings (`en`, `es`, `fr`, `de`, `ja`)                                                                                                                      |
 | `-v, -V, --version`                                                                                                      | Display version (`--verbose` adds runtime diagnostics)                                                                                                                                                                      |
 | `--diagnostics`                                                                                                          | Display runtime environment diagnostics and exit                                                                                                                                                                            |
 | `--help-all`                                                                                                             | Display comprehensive manual, env vars, and exit codes                                                                                                                                                                      |
@@ -379,34 +396,25 @@ ______________________________________________________________________
 
 ## 6. Development & Testing
 
-This project uses `uv` alongside a stable Rust toolchain (`rustup`, `rustfmt`, `clippy`, `maturin`) and
-enforces 100% test coverage and strict type checking:
+`findfmt` uses `uv` alongside a stable Rust toolchain (`>=1.93`, `maturin`) and enforces 100% Python
+statement/branch coverage, 100% Rust line coverage, and strict `ty` type checking:
 
 ```bash
-# Clone the repository
 git clone https://github.com/bdperkin/findfmt.git
 cd findfmt
 
 # Install Python dependencies and build the editable findfmt._rust_ext extension
 uv sync --all-groups
 
-# Incrementally rebuild findfmt._rust_ext during Rust development
-uv run maturin develop --manifest-path findfmt_rs/Cargo.toml
-
-# Run tests (native + pure-Python fallback) and verify 100% coverage
+# Run tests with 100% coverage and the full Python & Rust verification suite
 uv run pytest
-FINDFMT_NO_EXTENSIONS=1 uv run pytest
-
-# Run Python and Rust linting and type checking
-uv run ruff check
-uv run ty check
-cargo fmt --manifest-path findfmt_rs/Cargo.toml --check
-cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --lib -- -D warnings
-cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features --all-targets -- -D warnings
-
-# Run full verification suite
 uv run python tools/verify_quality.py
 ```
+
+See [CONTRIBUTING.md](https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md) and
+[AGENTS.md](https://github.com/bdperkin/findfmt/blob/main/AGENTS.md) for incremental `maturin develop`
+rebuilds, `FINDFMT_NO_EXTENSIONS=1` fallback testing, Rust coverage/clippy commands, pre-commit hooks, and
+i18n workflows.
 
 ______________________________________________________________________
 
@@ -421,7 +429,6 @@ ______________________________________________________________________
 - [Accessibility Statement](https://github.com/bdperkin/findfmt/blob/main/ACCESSIBILITY.md)
 - [Changelog](https://github.com/bdperkin/findfmt/blob/main/CHANGELOG.md)
 - [Documentation & User Guides](https://bdperkin.github.io/findfmt)
-- [Upgrading to 1.1](https://bdperkin.github.io/findfmt/guides/upgrading.html)
 
 ## 8. License
 

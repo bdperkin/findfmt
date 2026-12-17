@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 347 Closed Issues | 89 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 348 Closed Issues | 92 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -69,8 +69,9 @@
 > `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
 > and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964`, added and closed `#967`, and
 > closed `#803` spawning `#969`-`#971` under `#801` in v1.5.6, and closed `#969`, `#971`, and `#970` under
-> `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, and added Epic `#979` with
-> sub-issues `#980`-`#982` in v1.8.1)
+> `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, added Epic `#979` with
+> sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, and added and
+> closed `#983` under `#801` in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1107,6 +1108,8 @@ Note: Ordered chronologically by completion date.
 - [x] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute pre-v1.6
   pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n (Closed:
   2026-12-17)
+- [x] **[#983](https://github.com/bdperkin/findfmt/issues/983)** - docs(community): audit README, LICENSE,
+  CODE_OF_CONDUCT, CONTRIBUTING, SECURITY, and ACCESSIBILITY before v1.5.6 release (Closed: 2026-12-17)
 
 ______________________________________________________________________
 
@@ -1133,6 +1136,11 @@ when picking up work.
   **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
   [#448](https://github.com/bdperkin/findfmt/issues/448),
   [#449](https://github.com/bdperkin/findfmt/issues/449).
+
+- [ ] **[#986](https://github.com/bdperkin/findfmt/issues/986)** - ci(actions): add PR cache cleanup workflow,
+  PR concurrency cancellation, and artifact retention hygiene *(Milestone: v1.8.1)* - **Value:** Medium |
+  **Effort:** S - **Rationale:** Automates closed-PR Actions cache cleanup, adds PR concurrency cancellation
+  to `vale.yml`/`labeler.yml`/`pr-title.yml`, and caps `retention-days` on workflow artifacts.
 
 ### 2.2. Medium Priority / Core Deliverables
 
@@ -1274,6 +1282,11 @@ when picking up work.
   `.pre-commit-audit.yaml` and SHA-pinned advisory `.github/workflows/second-opinion-audit.yml` without
   slowing `pre-commit.ci` or fighting canonical Ruff/Pylint configs.
 
+- [ ] **[#984](https://github.com/bdperkin/findfmt/issues/984)** - docs(assets): refresh logo.svg and
+  social-preview.svg banners for hybrid Rust + Python branding *(Milestone: v1.8.1)* - **Value:** Low |
+  **Effort:** S - **Rationale:** Evaluates refreshing `assets/logo.svg`, `docs/source/_static/logo.svg`, and
+  `assets/social-preview.svg` for hybrid Python-Rust branding and light/dark readability.
+
 - [ ] **[#377](https://github.com/bdperkin/findfmt/issues/377)** - [Core] v2.0: Remove deprecated top-level
   main\_\* entry points and _ helper exports from findfmt package root *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
@@ -1324,6 +1337,11 @@ when picking up work.
   [[Epic] OpenSSF Scorecard 10.0 Maturity & Community Governance](https://github.com/bdperkin/findfmt/issues/863)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** S - **Rationale:** Organic community-growth
   goal expanding contributor affiliations from 1 organization (`3/10`) to 3+ organizations (`10/10`).
+
+- [ ] **[#985](https://github.com/bdperkin/findfmt/issues/985)** - chore(tooling): evaluate GitHub Agents tab
+  (copilot-setup-steps.yml and .github/agents/\*.agent.md) *(Milestone: Future Features)* - **Value:** Low |
+  **Effort:** S - **Rationale:** Time-boxed evaluation of GitHub repository cloud agents
+  (`copilot-setup-steps.yml` and custom agent profiles) once ready to experiment with GitHub-hosted agents.
 
 ### 2.3. Future / Low-Priority / Backlog
 
@@ -1782,10 +1800,10 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
 | v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 1           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 7           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 7           |
-| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 4           |
-| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 8           |
+| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
+| v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |
+| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 10          |
 | v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups         | 7           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 58          |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 59          |

@@ -120,11 +120,15 @@ and `maturin` (`hatch-maturin-build`) to compile the `findfmt_rs/` PyO3 native e
   FINDFMT_NO_EXTENSIONS=1 uv run pytest
   FINDFMT_NO_EXTENSIONS=1 uv run findfmt --diagnostics
   ```
-- **Rust Unit Tests & Backtraces**: Because `findfmt_rs/Cargo.toml` declares `crate-type = ["cdylib", "rlib"]`
-  with `extension-module` gated as a default feature, run standalone Rust unit tests with
-  `--no-default-features` and enable `RUST_BACKTRACE=1` to inspect panics across the PyO3 boundary:
+- **Rust Unit Tests, Coverage & Backtraces**: Because `findfmt_rs/Cargo.toml` declares
+  `crate-type = ["cdylib", "rlib"]` with `extension-module` gated as a default feature, run standalone Rust
+  unit tests with `--locked --no-default-features` (and optionally test all feature-gated classifiers with
+  `--features classifier-file-format,classifier-mimetype-detector,classifier-tree-magic,classifier-magika`),
+  collect unified Python + Rust coverage via `tools/rust_coverage.py --pytest-cov`, and enable
+  `RUST_BACKTRACE=1` to inspect panics across the PyO3 boundary:
   ```bash
-  cargo test --manifest-path findfmt_rs/Cargo.toml --no-default-features
+  cargo test --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features
+  uv run python tools/rust_coverage.py --pytest-cov
   RUST_BACKTRACE=1 uv run pytest -k core_gateway
   ```
 - **Interactive Native Debugging**: Build a debug extension
@@ -155,15 +159,17 @@ merging:
   ```bash
   uv run python tools/verify_quality.py
   ```
-- **Pre-Commit Quality Suite**: Run all 25+ pre-commit hooks across the repository:
+- **Pre-Commit Quality Suite**: Run all pre-commit hooks across the repository (including the local
+  `no-commit-to-branch` guardrail against direct commits to `main`, `check-xml`, and `pretty-format-json`):
   ```bash
   uv run pre-commit run --all-files --show-diff-on-failure
   ```
   The flag prints the diff when hooks modify files. Stage the fixes and run the command again. Include
-  `--show-diff-on-failure` in new automated invocations of `pre-commit run --all-files`. To inspect which
-  tracked files `pre-commit` selects for hook execution, run the manual-stage `identity` meta hook:
+  `--show-diff-on-failure` in new automated invocations of `pre-commit run --all-files`. Manual-stage hooks
+  (`identity`, `vale-sync`, and the online `uv-audit` vulnerability check) run on demand:
   ```bash
   uv run pre-commit run identity --hook-stage manual --all-files
+  uv run pre-commit run uv-audit --hook-stage manual --all-files
   ```
 - **100% Test Coverage**: Every line and branch must be covered.
   ```bash
@@ -178,12 +184,17 @@ merging:
   uv run mdformat --check *.md docs/
   ```
 - **Strict Type Checking & Rust Static Analysis**: Verify Python type annotations (including
-  `src/findfmt/_rust_ext.pyi`) with `ty` and verify Rust formatting and lints with `rustfmt` and `clippy`:
+  `src/findfmt/_rust_ext.pyi`) with `ty` and verify Rust formatting, compilation, and lints (including
+  optional classifier features) with `rustfmt`, `cargo check`, and `clippy`:
   ```bash
   uv run ty check
   cargo fmt --manifest-path findfmt_rs/Cargo.toml --check
+  cargo check --manifest-path findfmt_rs/Cargo.toml --locked
   cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --lib -- -D warnings
   cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features --all-targets -- -D warnings
+  cargo clippy --manifest-path findfmt_rs/Cargo.toml --locked --no-default-features \
+    --features classifier-file-format,classifier-mimetype-detector,classifier-tree-magic,classifier-magika \
+    --all-targets -- -D warnings
   ```
 - **Documentation Build Verification**: Ensure Sphinx HTML builds cleanly with zero warnings (`-W`):
   ```bash
@@ -208,14 +219,16 @@ merging:
   Suppress accepted `zizmor` risks inline with `# zizmor: ignore[<audit>] -- <reason>`; every suppression must
   include a justification comment after `--`.
 - **Vulnerability, IaC, Container & SBOM Scanning (Trivy)**: GitHub Actions runs
-  [Aqua Security Trivy](https://github.com/aquasecurity/trivy) across repository lockfiles, `Dockerfile`/IaC
-  misconfigurations, secrets, and licenses in `.github/workflows/trivy.yml` (uploading SARIF to GitHub Code
-  Scanning and validating a CycloneDX JSON SBOM via `tools/workflows/verify_cyclonedx_sbom.py`), and scans
-  built container images plus CycloneDX image SBOMs in `.github/workflows/_ci-deps-container.yml` and
-  `.github/workflows/release.yml` using `.trivyignore.yaml`. Because Trivy is a standalone Go binary that
-  downloads an online vulnerability database rather than a PyPI package, it is kept optional locally rather
-  than mandated in `pre-commit` or `tools/verify_quality.py`; run it locally via `trivy` or a container
-  runtime:
+  [Aqua Security Trivy](https://github.com/aquasecurity/trivy) across repository lockfiles (`uv.lock`,
+  `findfmt_rs/Cargo.lock`, `findfmt_rs/fuzz/Cargo.lock`, `.clusterfuzzlite/requirements.txt`), `Dockerfile`/
+  IaC misconfigurations, secrets, and licenses in `.github/workflows/trivy.yml` (uploading SARIF to GitHub
+  Code Scanning and validating a CycloneDX JSON SBOM via `tools/workflows/verify_cyclonedx_sbom.py`), audits
+  both `findfmt_rs/Cargo.lock` and `findfmt_rs/fuzz/Cargo.lock` alongside `uv.lock` in
+  `tools/workflows/ci_security_audit.sh`, and scans built container images plus CycloneDX image SBOMs in
+  `.github/workflows/_ci-deps-container.yml` and `.github/workflows/release.yml` using `.trivyignore.yaml`.
+  Because Trivy is a standalone Go binary that downloads an online vulnerability database rather than a PyPI
+  package, it is kept optional locally rather than mandated in `pre-commit` or `tools/verify_quality.py`; run
+  it locally via `trivy` or a container runtime:
   ```bash
   trivy fs --scanners vuln,misconfig,secret,license --severity HIGH,CRITICAL \
     --skip-dirs .git,.venv,findfmt_rs/target --ignorefile .trivyignore.yaml .
@@ -240,11 +253,16 @@ merging:
   cargo about generate --all-features --manifest-path findfmt_rs/Cargo.toml --config findfmt_rs/about.toml \
     findfmt_rs/about.hbs -o THIRD_PARTY_LICENSES.md
   ```
-- **Localization Tooling & Message Catalogs**: If updating translatable strings or locale catalogs, extract,
-  synchronize, validate, and compile message catalogs:
+- **Localization Tooling & Message Catalogs**: Wrap runtime user-facing strings in `_()` or `ngettext()` from
+  `findfmt.i18n`, use deferred `N_()` markers for module-level help, panel, and config-reference constants so
+  `--locale` translates at runtime, and keep Rich markup tags outside translated strings. For an offline
+  workflow, extract the POT template, update all `.po` catalogs, complete any new translations and resolve
+  fuzzy entries, then validate and compile (or use `sync` / `translate <locale> --dry-run` for AI-assisted
+  translation workflows):
   ```bash
   uv run python -m tools.i18n extract
-  uv run python -m tools.i18n sync
+  uv run python -m tools.i18n update
+  # Complete new translations and resolve fuzzy entries in src/findfmt/locale/*/LC_MESSAGES/findfmt.po
   uv run python -m tools.i18n validate
   uv run python -m tools.i18n compile
   ```
@@ -307,15 +325,8 @@ uv run python tools/verify_quality.py --all-pythons
 uv run python tools/verify_quality.py --pythons 3.11,3.15
 ```
 
-Five local runner candidates were evaluated (see `docs/source/quality/dependency_matrix.md`):
-
-| Candidate                         | Configuration Surface                | `uv` & Interpreter Integration                                   | Verdict      |
-| :-------------------------------- | :----------------------------------- | :--------------------------------------------------------------- | :----------- |
-| **`tools/verify_quality.py`**     | `tools/verify_quality.py`            | Native `uv venv` + `pyproject.toml` classifier source of truth   | **Selected** |
-| **`nox` (`noxfile.py`)**          | Top-level `noxfile.py`               | Requires extra `nox` dependency and separate GHA matrix mapping  | **Rejected** |
-| **`tox` + `tox-uv`**              | `tox.ini` or `[tool.tox]`            | Adds `tox`/`tox-uv` dependencies and duplicates version lists    | **Rejected** |
-| **Hatch (`[tool.hatch.envs]`)**   | `pyproject.toml` (`[tool.hatch]`)    | Requires global `hatch` CLI (only `hatchling` is in `dev` group) | **Rejected** |
-| **Command Runners (`Make`, etc)** | `Makefile` / `justfile` / `tasks.py` | Command aliases only; no native multi-Python environment matrix  | **Rejected** |
+For the evaluation comparing `tools/verify_quality.py` against `nox`, `tox` + `tox-uv`, Hatch environments,
+and standalone command runners, see `docs/source/quality/dependency_matrix.md`.
 
 ## 5. Commit Guidelines
 
@@ -352,9 +363,11 @@ git commit -s -m "feat: add support for MIME categories"
 
 ## 6. Pull Request & Review Process
 
-1. **Branch Protection**: Direct pushes, force pushes, and branch deletions on `main` are blocked by a GitHub
-   Repository Ruleset enforced for all collaborators and administrators (empty bypass list), requiring pull
-   requests, resolved review threads, linear history (squash merges), and a passing `CI Gate` check.
+1. **Branch & Tag Protection**: Direct pushes, force pushes, and branch deletions on `main` are blocked by the
+   `Protect main` GitHub Repository Ruleset (`~DEFAULT_BRANCH`), and release tags (`refs/tags/v*`) are
+   protected by the `Protect release tags` Ruleset—both enforced for all collaborators and administrators
+   (empty bypass list), requiring pull requests, resolved review threads, linear history (squash merges), and
+   a passing `CI Gate` check on `main`.
 2. **Feature Branches**: Create a dedicated feature branch off the latest `main` (e.g.,
    `feature/issue-number-short-description`).
 3. **Local Verification**: Ensure all tests, typing, and quality gates pass locally before opening a PR:
@@ -365,9 +378,11 @@ git commit -s -m "feat: add support for MIME categories"
    ```
 4. **Code Review & Quality Gates**:
    - Every PR triggers our full automated CI suite (Ubuntu across Python 3.11–3.15 plus experimental 3.16-dev,
-     and macOS and Windows on Python 3.11 and 3.15; 100% test and branch coverage, strict `ty` type checking,
-     pre-commit suite, CodeQL, Trivy, zizmor, ClusterFuzzLite, Vale prose linting, and dependency review) and
-     automated AI review via CodeRabbit (`.coderabbit.yaml`). All status checks must pass before merging.
+     and macOS and Windows on Python 3.11 and 3.15; native `findfmt._rust_ext` and pure-Python
+     `HATCH_MATURIN_DISABLE=1` fallback wheel checks; 100% test and branch coverage, strict `ty` type
+     checking, pre-commit suite, CodeQL, Trivy, zizmor, ClusterFuzzLite, Vale prose linting, container smoke
+     tests—skipped automatically on `TODO.md`-only PRs—and dependency review) and automated AI review via
+     CodeRabbit (`.coderabbit.yaml`). All status checks must pass before merging.
    - **Draft PR Fast-Iteration Path**: Opening a Draft PR (`gh pr create --draft`) runs the fast
      `ubuntu-latest` CI suite alongside automated CodeRabbit AI review (`reviews.auto_review.drafts: true` in
      `.coderabbit.yaml`) while skipping `macos-latest` and `windows-latest` matrix builds during rapid push
@@ -415,50 +430,56 @@ wheel, `sdist`, `SHA256SUMS`, and SLSA v1.0 provenance bundles). A release alway
    (`.github/release-drafter.yml` via `.github/workflows/release-drafter.yml`) continuously maintains a
    categorized draft GitHub Release from merged pull requests, and `uvx git-cliff --unreleased --tag vX.Y.Z`
    drafts entries from the commit history.
-2. Check the distributions locally. `twine` must report no warnings, `check-wheel-contents` must pass, and the
-   wheel must hold only the `findfmt` package (with `py.typed` and the compiled `*.mo` catalogs) and its
-   `.dist-info` metadata (including `licenses/LICENSE` and `licenses/THIRD_PARTY_LICENSES.md`):
+2. Check the distributions locally. `twine` must report no warnings, `check-wheel-contents` and
+   `tools/workflows/verify_wheel_contents.py` must pass, and the wheel must hold only the `findfmt` package
+   (with `py.typed`, `_rust_ext.pyi`, and the compiled `*.mo` catalogs) and its `.dist-info` metadata
+   (including `licenses/LICENSE` and `licenses/THIRD_PARTY_LICENSES.md`):
    ```bash
    uv build --clear
    uv run twine check --strict dist/*
    uv run check-wheel-contents --no-config dist
+   uv run python tools/workflows/verify_wheel_contents.py dist
    unzip -l dist/*.whl
    ```
    CI's packaging smoke test installs the wheel on the minimum and maximum supported Python on Linux, macOS,
-   and Windows (plus the sdist on Linux), runs `tools/smoke_wheel.py`, and checks that `pip` refuses Python
-   3.10. To repeat it locally:
+   and Windows (plus the sdist and `HATCH_MATURIN_DISABLE=1` pure-Python fallback wheel on Linux), runs
+   `tools/smoke_wheel.py` (with `--expect-rust` for native wheels or `--pure-python` for fallback wheels), and
+   checks that `pip` refuses Python 3.10. Release builds verify all 9 wheels via
+   `tools/verify_release_version.py --tag vX.Y.Z --dist-dir dist --expect-wheels 9` (8 cross-platform
+   `cp311-abi3` wheels + 1 `py3-none-any` fallback wheel) and confirm the target GitHub milestone has zero
+   open issues (`tools/workflows/verify_release_tag.sh`). To repeat the smoke test locally:
    ```bash
    uv venv --python 3.11 /tmp/smoke && uv pip install --python /tmp/smoke dist/*.whl
-   /tmp/smoke/bin/python tools/smoke_wheel.py --wheel dist/*.whl
+   /tmp/smoke/bin/python tools/smoke_wheel.py --wheel dist/*.whl --expect-rust
    uv venv --python 3.11 /tmp/smoke-sdist && uv pip install --python /tmp/smoke-sdist dist/*.tar.gz
    /tmp/smoke-sdist/bin/python tools/smoke_wheel.py --sdist dist/*.tar.gz
    ```
 3. Tag the release commit and push the tag, which starts the workflow:
    ```bash
-   git tag -a v1.1.0 -m "findfmt 1.1.0"
-   git push origin v1.1.0
+   git tag -a vX.Y.Z -m "findfmt X.Y.Z"
+   git push origin vX.Y.Z
    ```
 4. The workflow publishes to TestPyPI before production PyPI, so the TestPyPI upload is the dry run: if it
    fails, nothing reaches PyPI. Once the release is out, confirm that TestPyPI lists the new version, that
    PyPI installs it (don't install from TestPyPI, which would also take the dependencies from there), and that
    the GitHub Release assets pass `gh attestation verify` and `SHA256SUMS` checks:
    ```bash
-   curl -s https://test.pypi.org/pypi/findfmt/1.1.0/json | jq -r .info.version
-   uvx --from findfmt==1.1.0 findfmt --version
-   gh release download v1.1.0 --dir /tmp/release-verify -p "SHA256SUMS" -p "findfmt-1.1.0.tar.gz"
-   gh attestation verify /tmp/release-verify/findfmt-1.1.0.tar.gz --owner bdperkin
+   curl -s https://test.pypi.org/pypi/findfmt/X.Y.Z/json | jq -r .info.version
+   uvx --from findfmt==X.Y.Z findfmt --version
+   gh release download vX.Y.Z --dir /tmp/release-verify -p "SHA256SUMS" -p "findfmt-X.Y.Z.tar.gz"
+   gh attestation verify /tmp/release-verify/findfmt-X.Y.Z.tar.gz --owner bdperkin
    (cd /tmp/release-verify && sha256sum --ignore-missing -c SHA256SUMS)
    ```
 5. Confirm that `.github/workflows/release.yml` closed the GitHub milestone for the released tag (or close it
    manually if needed), and record the completed release and milestone closure in `TODO.md` (header audit
    trail and `## 5. Milestone Plan`):
    ```bash
-   milestone_num="$(gh api "repos/bdperkin/findfmt/milestones?state=all" --jq '.[] | select(.title == "v1.1.0") | .number')"
+   milestone_num="$(gh api "repos/bdperkin/findfmt/milestones?state=all" --jq '.[] | select(.title == "vX.Y.Z") | .number')"
    gh api "repos/bdperkin/findfmt/milestones/${milestone_num}" -X PATCH -f state=closed
    ```
 6. To recover a release run that failed **before** `publish-pypi` succeeded, start the workflow **on the
    tag**: choose the tag in **Actions → Release & Publish → Run workflow → Use workflow from**, and enter the
-   same tag (for example `v1.1.0`), or run `gh workflow run release.yml --ref v1.1.0 -f tag=v1.1.0`. The
+   same tag (for example `vX.Y.Z`), or run `gh workflow run release.yml --ref vX.Y.Z -f tag=vX.Y.Z`. The
    `pypi` and `testpypi` environments only deploy `v*.*.*` tags, so a run started from a branch fails. If a
    downstream job (`attest-distributions`, `create-github-release` prior to publication, or `containerize`)
    fails **after** `publish-pypi` has succeeded, use **Re-run failed jobs** (`gh run rerun <run-id> --failed`)

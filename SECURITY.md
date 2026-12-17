@@ -203,13 +203,14 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Mitigation**: Continuous Python dependency vulnerability scanning runs via
   `uv audit --preview-features audit-command` in `tools/verify_quality.py` and `pip-audit` against `uv.lock`
   (after `uv sync --locked` SHA-256 distribution verification) in `tools/workflows/ci_security_audit.sh`,
-  paired with `cargo-audit` and `cargo-deny` (`findfmt_rs/deny.toml`) `advisories`, `licenses`, `bans`, and
-  `sources` checks against SHA-256-locked `findfmt_rs/Cargo.lock` crates. In addition,
+  paired with `cargo-audit` against both `findfmt_rs/Cargo.lock` and `findfmt_rs/fuzz/Cargo.lock` (monitored
+  by Dependabot under `/findfmt_rs` and `/findfmt_rs/fuzz`) plus `cargo-deny` (`findfmt_rs/deny.toml`)
+  `advisories`, `licenses`, `bans`, and `sources` checks against SHA-256-locked crates. In addition,
   [Aqua Security Trivy](https://github.com/aquasecurity/trivy) (`.github/workflows/trivy.yml` via
   `aquasecurity/trivy-action`, governed by `.trivyignore.yaml`) scans repository lockfiles (`uv.lock`,
-  `findfmt_rs/Cargo.lock`, `.clusterfuzzlite/requirements.txt`), `Dockerfile` and IaC misconfigurations,
-  embedded secrets, and package licenses on pushes, pull requests, and weekly schedules, uploading SARIF
-  findings to GitHub Code Scanning and verifying CycloneDX SBOM discovery
+  `findfmt_rs/Cargo.lock`, `findfmt_rs/fuzz/Cargo.lock`, `.clusterfuzzlite/requirements.txt`), `Dockerfile`
+  and IaC misconfigurations, embedded secrets, and package licenses on pushes, pull requests, and weekly
+  schedules, uploading SARIF findings to GitHub Code Scanning and verifying CycloneDX SBOM discovery
   (`tools/workflows/verify_cyclonedx_sbom.py`). Any temporary CVE suppression in `.trivyignore.yaml` must
   specify an explicit `expired_at: YYYY-MM-DD` review deadline (`exp:` in plain `.trivyignore` syntax) and a
   `statement:` rationale; similarly, any scoped Rust advisory exception in `findfmt_rs/osv-scanner.toml` must
@@ -239,10 +240,11 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 
 - **Threat Vector**: Over-permissioned GitHub Actions tokens can allow compromised dependencies or scripts to
   modify repositories, create tags, or access secrets.
-- **Mitigation**: All GitHub Actions workflows configure default `permissions: contents: read`. Elevated
-  permissions (such as `id-token: write`) are strictly confined to release jobs utilizing ephemeral OpenID
-  Connect (OIDC) tokens for PyPI Trusted Publishing and for signing wheel, `sdist`, and container provenance
-  and SBOM attestations.
+- **Mitigation**: All GitHub Actions workflows configure restrictive top-level defaults (`permissions: {}` or
+  `permissions: contents: read`) and repository settings enforce platform-level full 40-character commit SHA
+  pinning (`sha_pinning_required: true`) for all third-party actions. Elevated permissions (such as
+  `id-token: write`) are strictly confined to release jobs utilizing ephemeral OpenID Connect (OIDC) tokens
+  for PyPI Trusted Publishing and for signing wheel, `sdist`, and container provenance and SBOM attestations.
 
 #### 3.5.2. OIDC Trusted Publisher Environment Scoping
 
@@ -290,13 +292,15 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   bypass automated verification gates.
 - **Mitigation**: Direct pushes, force pushes, and branch deletions on `main` are blocked by an active GitHub
   Repository Ruleset (`Protect main`, targeting `~DEFAULT_BRANCH`) with an empty bypass list so rules apply
-  equally to repository administrators. Every change requires a pull request with resolved review threads,
-  stale-review dismissal on new pushes, linear commit history (squash-only merges), up-to-date branches
-  (`strict_required_status_checks_policy: true`), and a passing `CI Gate` status check covering the full
-  multi-platform matrix (Python 3.11–3.15 on Linux, macOS, and Windows, 100% Python statement and branch
-  coverage, 100% Rust line coverage, strict static typing, and linters). Using a Repository Ruleset rather
-  than legacy classic branch protection rules allows OpenSSF Scorecard to inspect branch rules natively with
-  the default `GITHUB_TOKEN` without a long-lived Personal Access Token, achieving `4/10` (`Branch-Protection`
+  equally to repository administrators, paired with a companion `Protect release tags` Repository Ruleset
+  (`#29828742`, targeting `refs/tags/v*`) that blocks deletion, modification, and non-fast-forward updates on
+  all release tags without admin bypass. Every change to `main` requires a pull request with resolved review
+  threads, stale-review dismissal on new pushes, linear commit history (squash-only merges), up-to-date
+  branches (`strict_required_status_checks_policy: true`), and a passing `CI Gate` status check covering the
+  full multi-platform matrix (Python 3.11–3.15 on Linux, macOS, and Windows, 100% Python statement and branch
+  coverage, 100% Rust line coverage, strict static typing, and linters). Using Repository Rulesets rather than
+  legacy classic branch protection rules allows OpenSSF Scorecard to inspect branch rules natively with the
+  default `GITHUB_TOKEN` without a long-lived Personal Access Token, achieving `4/10` (`Branch-Protection`
   solo-maintainer ceiling without admin bypass; Tiers 2–5 require `>=1` peer approver once a co-maintainer
   joins). For solo maintainer development, changesets are audited and verified via isolated feature branches
   and squash-merged to preserve linear history; external contributions require mandatory maintainer code
@@ -325,7 +329,9 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
      `proptest` suites and `cargo-fuzz` targets stress-testing arbitrary byte slices across shebang
      extraction, magic-byte sniffing, natural version sort keys, `.gitignore` glob automata, and synthetic
      directory trees.
-  3. **Continuous CI Integration**: Deployed via SHA-256 digest-pinned `.clusterfuzzlite/` builders and
+  3. **Continuous CI Integration**: Deployed via SHA-256 digest-pinned `.clusterfuzzlite/` builders (with
+     `maturin` pin parity against `pyproject.toml`, `mirror.gcr.io` Docker Hub mirror configuration via
+     `tools/workflows/configure_docker_mirror.sh`, and `keep-unaffected-fuzz-targets: true`) in
      `.github/workflows/cflite.yml`, resolving OpenSSF Scorecard `FuzzingID`
      ([Code Scanning Alert #48](https://github.com/bdperkin/findfmt/security/code-scanning/48)).
 
@@ -333,9 +339,10 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 
 - **Threat Vector**: Abandoned dependencies or unmaintained libraries failing to address upstream security
   advisories.
-- **Mitigation**: `findfmt` follows Semantic Versioning with automated multi-platform CI, scheduled weekly
-  dependency security audits (`uv audit`), automated CodeQL scanning, and a curated changelog whose section
-  for each version becomes that release's GitHub Release notes.
+- **Mitigation**: `findfmt` follows Semantic Versioning with automated multi-platform CI, push/PR and
+  scheduled weekly dependency security audits (`uv audit` and `tools/workflows/ci_security_audit.sh`),
+  automated CodeQL and Trivy scanning, and a curated changelog whose section for each version becomes that
+  release's GitHub Release notes.
 
 #### 3.6.5. Third-Party Rust Crate License & Source Auditing
 
@@ -344,9 +351,10 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
 - **Mitigation**: `findfmt_rs/deny.toml` enforces [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny)
   policy checks (`cargo deny --manifest-path findfmt_rs/Cargo.toml check licenses bans sources`) permitting
   only OSI-approved permissive SPDX licenses (`MIT`, `Apache-2.0`, `Apache-2.0 WITH LLVM-exception`,
-  `BSD-2-Clause`, `BSD-3-Clause`, `Unicode-3.0`, and `Zlib`), rejecting duplicate or wildcard crate versions,
-  and restricting crate sources exclusively to `crates.io`. Complete third-party crate license texts and
-  copyright attributions are deterministically generated via
+  `BSD-2-Clause`, `BSD-3-Clause`, `Unicode-3.0`, and `Zlib`), rejecting wildcard crate versions and unreviewed
+  duplicate crate versions (with any unavoidable transitive duplicates explicitly scoped and documented under
+  `bans.skip`), and restricting crate sources exclusively to `crates.io`. Complete third-party crate license
+  texts and copyright attributions are deterministically generated via
   [`cargo-about`](https://github.com/EmbarkStudios/cargo-about) (`findfmt_rs/about.toml` and
   `findfmt_rs/about.hbs`) into `THIRD_PARTY_LICENSES.md` and bundled alongside `LICENSE` in wheel
   `.dist-info/licenses/` metadata (`project.license-files` in `pyproject.toml`).

@@ -28,8 +28,11 @@
 - name: epic
   color: 3b82f6
   description: Epic tracking issue containing subtasks
+- name: evaluation
+  color: 7c3aed
+  description: Structured tool, hook, or architecture evaluation
 - name: github_actions
-  color: '000000'
+  color: 2088ff
   description: Pull requests that update GitHub Actions code
 - name: good first issue
   color: 7057ff
@@ -40,6 +43,9 @@
 - name: invalid
   color: e4e669
   description: This doesn't seem right
+- name: language-support
+  color: f9d0c4
+  description: Language catalog and translation support
 - name: performance
   color: d4c5f9
   description: Performance improvements and benchmarks
@@ -61,6 +67,9 @@
 - name: testing
   color: bfdadc
   description: Test additions, fixtures, and coverage improvements
+- name: tooling
+  color: 0d9488
+  description: Developer tooling, linters, formatters, and build helpers
 - name: triage
   color: c2e0c6
   description: Needs investigation or classification
@@ -121,6 +130,12 @@
 - name: automerge
   color: 0e8a16
   description: Opt pull request into Mergify automatic merge queue once checks pass
+- name: dequeued
+  color: 4326fd
+  description: Pull request was removed from the Mergify merge queue
+- name: queued
+  color: 580bb6
+  description: Pull request is currently in the Mergify merge queue
 - name: status:blocked
   color: ef4444
   description: Blocked by an upstream bug, dependency, or prerequisite PR
