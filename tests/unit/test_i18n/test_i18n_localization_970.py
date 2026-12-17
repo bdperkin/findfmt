@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import stat
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -202,8 +203,11 @@ def test_formatters_html_lang_rich_titles_and_ipynb_localized(tmp_path: Path) ->
 def test_parsers_localized_errors_and_plurals(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verify parser file/stdin errors, byte-limit plurals, and warning newline stripping."""
+    regular_file = tmp_path / "sample.txt"
+    regular_file.write_text("ok\n", encoding="utf-8")
     with override_locale("fr"):
         with pytest.raises(ParserError, match="dépasse la taille maximale de 1 octet"):
             read_bounded_bytes(io.BytesIO(b"ab"), max_bytes=1, source_path=None)
@@ -214,8 +218,10 @@ def test_parsers_localized_errors_and_plurals(
         with pytest.raises(ParserError, match="dépasse la taille maximale de 1 octet"):
             read_bounded_text(io.StringIO("ab"), max_chars=1, source_path=None)
 
-        with pytest.raises(ParserError, match="pas un fichier ordinaire"):
-            open_regular_input_file(str(tmp_path))
+        with monkeypatch.context() as mp:
+            mp.setattr("os.fstat", lambda _fd: SimpleNamespace(st_mode=stat.S_IFDIR))
+            with pytest.raises(ParserError, match="pas un fichier ordinaire"):
+                open_regular_input_file(str(regular_file))
 
         with pytest.raises(ParserError, match="dépasse la taille maximale de 1 octet"):
             list(
