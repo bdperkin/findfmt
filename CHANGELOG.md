@@ -35,15 +35,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   version-pin parity across `uv.lock`/ClusterFuzzLite/release workflows, and fix HTML-escaped quotes in
   `findfmt_rs/about.hbs` and `THIRD_PARTY_LICENSES.md` (`#804`, `#977`).
 
+### Documentation
+
+- *(community)* Audit and synchronize all six root community and governance documents (`README.md`, `LICENSE`,
+  `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md`), align the PyPI and README
+  summary with GitHub repository metadata, refresh badges (`46` → `44`) across `README.md`,
+  `docs/source/index.md`, and Sphinx locale catalogs, and eliminate all 115 Vale prose warnings across the
+  repository (`#983`, `#978`, `#987`).
+
 ### Maintenance
 
 - *(ci,pre-commit)* Add `no-commit-to-branch`, `check-xml`, `pretty-format-json` (`--indent=2`), and manual
   `uv-audit` (`ci.skip`) pre-commit hooks (`#964`, `#966`); align Mergify rules with CodeRabbit-skipped bot
-  PRs and `renovate/stability-days` cooldown (`#967`, `#968`); add a `mirror.gcr.io` Docker Hub mirror and
-  skip `Container Smoke Test` on `TODO.md`-only PRs (`#973`); pin Rust toolchain/cache in
-  `dependency-matrix.yml` (`#977`); and refresh lockfiles (`#938`).
-- *(release)* Execute the pre-`v1.6` Go/No-Go verification pass across quality, Python-Rust parity, unified
-  100% coverage, dual packaging, Sphinx docs, and i18n readiness (`#805`).
+  and `automerge` PRs plus `renovate/stability-days` cooldown (`#967`, `#968`, `#987`); configure
+  `mirror.gcr.io` Docker Hub mirroring in CI and ClusterFuzzLite (`keep-unaffected-fuzz-targets: true`),
+  resolve Code Scanning Alert `#115` with a SHA-pin regression test, and skip `Container Smoke Test` on
+  `TODO.md`-only PRs (`#973`, `#978`); sync `.github/labels.yml` and `.github/labeler.yml` and remove
+  completed `.github/prompts/create-language-epic.md` and `.github/ISSUE_TEMPLATE/rust_port.yml` (`#983`,
+  `#987`); pin Rust toolchain/cache in `dependency-matrix.yml` (`#977`); and refresh lockfiles (`#938`).
+- *(release)* Complete the pre-`v1.6` contract stability, i18n pipeline, packaging, root-documentation, and
+  Go/No-Go readiness epic (`#801`, `#805`).
 
 ## [1.5.5] - 2026-12-15
 

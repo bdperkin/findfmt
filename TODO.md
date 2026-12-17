@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 348 Closed Issues | 92 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
+> **Tracking:** 349 Closed Issues | 92 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -70,8 +70,8 @@
 > and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964`, added and closed `#967`, and
 > closed `#803` spawning `#969`-`#971` under `#801` in v1.5.6, and closed `#969`, `#971`, and `#970` under
 > `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, added Epic `#979` with
-> sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, and added and
-> closed `#983` under `#801` in v1.5.6)
+> sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
+> `#983` under `#801`, and closed epic `#801` in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1110,6 +1110,8 @@ Note: Ordered chronologically by completion date.
   2026-12-17)
 - [x] **[#983](https://github.com/bdperkin/findfmt/issues/983)** - docs(community): audit README, LICENSE,
   CODE_OF_CONDUCT, CONTRIBUTING, SECURITY, and ACCESSIBILITY before v1.5.6 release (Closed: 2026-12-17)
+- [x] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
+  Pipeline Audit, Packaging & Release Readiness (Closed: 2026-12-17)
 
 ______________________________________________________________________
 
@@ -1604,8 +1606,6 @@ ______________________________________________________________________
 Note: Each epic's milestone equals the latest milestone among its open sub-issues. Sub-issues are linked
 natively on GitHub.
 
-- [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
-  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 0)*
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
   RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
   [#229](https://github.com/bdperkin/findfmt/issues/229)
@@ -1798,7 +1798,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 1           |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 0           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
