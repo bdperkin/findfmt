@@ -11,12 +11,13 @@ _MSGSTR_PLURAL_RE = re.compile(r"^msgstr\[(\d+)\]\s+(.*)$")
 
 @dataclass(frozen=True)
 class PoCatalogEntry:
-    """Parsed gettext PO entry with source strings, translations, and line number."""
+    """Parsed gettext PO entry with source strings, translations, indices, and line number."""
 
     msgid: str
     msgid_plural: str | None
     msgstrs: tuple[str, ...]
     line_number: int = 1
+    msgstr_indices: tuple[int, ...] = ()
 
 
 def _unescape_po_str(escaped: str) -> str:
@@ -32,10 +33,11 @@ def _unescape_po_str(escaped: str) -> str:
 
 
 class _CatalogParser:
-    """State machine for parsing active entries from a gettext PO catalog."""
+    """State machine for parsing active entries and header metadata from a gettext PO catalog."""
 
     def __init__(self) -> None:
         self.entries: list[PoCatalogEntry] = []
+        self.header_text: str | None = None
         self._field: str | int | None = None
         self._msgid: str = ""
         self._msgid_plural: str | None = None
@@ -43,12 +45,22 @@ class _CatalogParser:
         self._line: int = 1
 
     def flush(self) -> None:
-        """Finalize and append the active PO entry if non-header."""
-        if self._field is not None and self._msgid:
-            ordered = tuple(self._msgstrs[k] for k in sorted(self._msgstrs))
-            self.entries.append(
-                PoCatalogEntry(self._msgid, self._msgid_plural, ordered, self._line),
-            )
+        """Finalize and store the active PO entry or header metadata."""
+        if self._field is not None:
+            if self._msgid:
+                indices = tuple(sorted(self._msgstrs))
+                ordered = tuple(self._msgstrs[k] for k in indices)
+                self.entries.append(
+                    PoCatalogEntry(
+                        self._msgid,
+                        self._msgid_plural,
+                        ordered,
+                        self._line,
+                        indices,
+                    ),
+                )
+            elif self.header_text is None:
+                self.header_text = self._msgstrs.get(0, "")
 
         self._field = None
         self._msgid = ""
@@ -85,8 +97,8 @@ class _CatalogParser:
             self._append_continuation(_unescape_po_str(line))
 
 
-def parse_po_catalog(po_text: str) -> list[PoCatalogEntry]:
-    """Parse all non-header, non-obsolete entries from PO file text."""
+def _run_parser(po_text: str) -> _CatalogParser:
+    """Parse PO file text and return the populated `_CatalogParser` state."""
     parser = _CatalogParser()
     for line_no, raw_line in enumerate(po_text.splitlines(), start=1):
         line = raw_line.strip()
@@ -94,4 +106,24 @@ def parse_po_catalog(po_text: str) -> list[PoCatalogEntry]:
             parser.feed(line_no, line)
 
     parser.flush()
-    return parser.entries
+    return parser
+
+
+def parse_po_catalog(po_text: str) -> list[PoCatalogEntry]:
+    """Parse all non-header, non-obsolete entries from PO file text."""
+    return _run_parser(po_text).entries
+
+
+def parse_po_header(po_text: str) -> dict[str, str] | None:
+    """Parse key-value metadata headers from the `msgid ""` header entry, or None if absent."""
+    header_text = _run_parser(po_text).header_text
+    if header_text is None:
+        return None
+
+    headers: dict[str, str] = {}
+    for raw_line in header_text.splitlines():
+        if ":" in raw_line:
+            key, value = raw_line.split(":", 1)
+            headers[key.strip().lower()] = value.strip()
+
+    return headers

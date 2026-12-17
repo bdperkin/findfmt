@@ -10,7 +10,20 @@ from typing import TYPE_CHECKING
 
 from rich.errors import StyleSyntaxError
 from rich.style import Style
-from tools.i18n_po_parser import PoCatalogEntry, _unescape_po_str, parse_po_catalog
+from tools.i18n_po_checks import (
+    TrialFormatArg,
+    are_rich_tags_balanced,
+    validate_bidi_controls,
+    validate_cli_flags_preserved,
+    validate_plural_arity,
+    validate_po_headers,
+)
+from tools.i18n_po_parser import (
+    PoCatalogEntry,
+    _unescape_po_str,
+    parse_po_catalog,
+    parse_po_header,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -22,7 +35,9 @@ __all__ = [
     "extract_printf_placeholders",
     "extract_rich_tags",
     "mask_placeholders",
+    "mask_plural_placeholders",
     "parse_po_catalog",
+    "parse_po_header",
     "unmask_placeholders",
     "validate_catalogs",
     "validate_message_pair",
@@ -137,21 +152,11 @@ def _validate_control_chars(
     return [f"Unexpected control character(s) in msgstr: {rendered}"]
 
 
-def _are_rich_tags_balanced(tags: list[str]) -> bool:
-    """Return True if every opening Rich style tag is closed by a closing tag."""
-    depth = 0
-    for tag in tags:
-        if tag.startswith("[/"):
-            depth -= 1
-            if depth < 0:
-                return False
-        else:
-            depth += 1
-
-    return depth == 0
-
-
-def mask_placeholders(text: str) -> tuple[str, dict[str, str]]:
+def mask_placeholders(
+    text: str,
+    *,
+    start_index: int = 0,
+) -> tuple[str, dict[str, str]]:
     """Replace format placeholders and Rich markup tags with invariant `__PH_N__` tokens."""
     extract_brace_placeholders(text)
     mapping: dict[str, str] = {}
@@ -162,11 +167,21 @@ def mask_placeholders(text: str) -> tuple[str, dict[str, str]]:
         if esc is not None:
             return str(esc)
 
-        token = f"__PH_{len(mapping)}__"
+        token = f"__PH_{start_index + len(mapping)}__"
         mapping[token] = str(match.group("token"))
         return token
 
     return _MASK_TARGET_RE.sub(_replace, text), mapping
+
+
+def mask_plural_placeholders(
+    msgid: str,
+    msgid_plural: str,
+) -> tuple[str, str, dict[str, str]]:
+    """Mask placeholders across `(msgid, msgid_plural)` with disjoint `__PH_N__` tokens."""
+    masked_singular, map_s = mask_placeholders(msgid, start_index=0)
+    masked_plural, map_p = mask_placeholders(msgid_plural, start_index=len(map_s))
+    return masked_singular, masked_plural, {**map_s, **map_p}
 
 
 def unmask_placeholders(translated_text: str, token_map: dict[str, str]) -> str:
@@ -192,27 +207,51 @@ def unmask_placeholders(translated_text: str, token_map: dict[str, str]) -> str:
     return translated_text
 
 
-def _validate_brace_parity(expected: set[str], msgstr: str) -> list[str]:
-    """Validate brace syntax, placeholder set parity, and trial formatting on msgstr."""
+def _brace_set_errors(
+    exp_singular: set[str],
+    exp_plural: set[str],
+    actual: set[str],
+) -> list[str]:
+    """Return missing, unexpected, or union-mismatch placeholder diagnostics for `actual`."""
+    if actual in (exp_singular, exp_plural):
+        return []
+
+    expected_union = exp_singular | exp_plural
+    errors: list[str] = []
+    missing = sorted(expected_union - actual)
+    if missing:
+        errors.append(f"Missing brace placeholder(s) {missing} in msgstr")
+
+    extra = sorted(actual - expected_union)
+    if extra:
+        errors.append(f"Unexpected brace placeholder(s) {extra} in msgstr")
+
+    if not errors:
+        errors.append(
+            f"Brace placeholder set {sorted(actual)} does not match singular "
+            f"{sorted(exp_singular)} or plural {sorted(exp_plural)} in msgstr",
+        )
+
+    return errors
+
+
+def _validate_brace_parity(
+    exp_singular: set[str],
+    exp_plural: set[str],
+    msgstr: str,
+) -> list[str]:
+    """Validate brace syntax, placeholder set parity, and numeric-safe trial formatting."""
     try:
         actual = extract_brace_placeholders(msgstr)
     except ValueError as err:
         return [f"Malformed brace syntax in msgstr: {err}"]
 
-    errors: list[str] = []
-    missing = sorted(expected - actual)
-    if missing:
-        errors.append(f"Missing brace placeholder(s) {missing} in msgstr")
-
-    extra = sorted(actual - expected)
-    if extra:
-        errors.append(f"Unexpected brace placeholder(s) {extra} in msgstr")
-
-    if not errors and expected:
-        dummy_kwargs = {name.split(".")[0].split("[")[0]: "1" for name in expected}
+    errors = _brace_set_errors(exp_singular, exp_plural, actual)
+    if not errors and actual:
+        dummy_kwargs = {name.split(".")[0].split("[")[0]: TrialFormatArg() for name in actual}
         try:
             msgstr.format(**dummy_kwargs)
-        except (KeyError, ValueError, IndexError) as err:
+        except (KeyError, ValueError, IndexError, TypeError) as err:
             errors.append(f"Runtime string formatting failed on msgstr: {err}")
 
     return errors
@@ -236,7 +275,7 @@ def _validate_printf_and_rich(
     act_rich = extract_rich_tags(msgstr)
     if Counter(act_rich) not in (Counter(exp_rich), Counter(pl_rich)):
         errors.append(f"Rich markup tag mismatch: expected {exp_rich}, got {act_rich}")
-    elif act_rich and not _are_rich_tags_balanced(act_rich):
+    elif act_rich and not are_rich_tags_balanced(act_rich):
         errors.append(f"Unbalanced Rich markup tags in msgstr: {act_rich}")
 
     return errors
@@ -248,30 +287,33 @@ def validate_message_pair(
     *,
     msgid_plural: str | None = None,
 ) -> list[str]:
-    """Validate format placeholders and Rich markup tags for a single (msgid, msgstr) pair."""
+    """Validate placeholders, Rich markup, control/BiDi chars, and CLI flags on `(msgid, msgstr)`."""
     if not msgid or not msgstr:
         return []
 
-    expected = extract_brace_placeholders(msgid)
-    if msgid_plural is not None:
-        expected |= extract_brace_placeholders(msgid_plural)
-
+    exp_singular = extract_brace_placeholders(msgid)
+    exp_plural = extract_brace_placeholders(msgid_plural) if msgid_plural is not None else exp_singular
     return [
         *_validate_control_chars(msgid, msgstr, msgid_plural),
-        *_validate_brace_parity(expected, msgstr),
+        *validate_bidi_controls(msgid, msgstr, msgid_plural),
+        *_validate_brace_parity(exp_singular, exp_plural, msgstr),
         *_validate_printf_and_rich(msgid, msgstr, msgid_plural),
+        *validate_cli_flags_preserved(msgid, msgstr, msgid_plural=msgid_plural),
     ]
 
 
 def validate_po_file(po_path: Path) -> list[str]:
-    """Validate all translated entries in a gettext .po file."""
+    """Validate headers, plural arity, and all translated entries in a gettext .po file."""
     if not po_path.is_file():
         return [f"{po_path}: PO file does not exist"]
 
-    entries = parse_po_catalog(po_path.read_text(encoding="utf-8"))
-    errors: list[str] = []
+    po_text = po_path.read_text(encoding="utf-8")
+    errors, expected_nplurals = validate_po_headers(po_path, po_text)
+    entries = parse_po_catalog(po_text)
     for entry in entries:
-        for idx, msgstr in enumerate(entry.msgstrs):
+        errors.extend(validate_plural_arity(po_path, entry, expected_nplurals))
+        for pos, msgstr in enumerate(entry.msgstrs):
+            idx = entry.msgstr_indices[pos] if pos < len(entry.msgstr_indices) else pos
             pair_errs = validate_message_pair(
                 entry.msgid,
                 msgstr,

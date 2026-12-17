@@ -38,7 +38,12 @@ from tools.i18n_transport import (
     _mock_transport,
     _post_json,
 )
-from tools.i18n_validation import PoCatalogEntry, mask_placeholders, parse_po_catalog
+from tools.i18n_validation import (
+    PoCatalogEntry,
+    mask_placeholders,
+    mask_plural_placeholders,
+    parse_po_catalog,
+)
 
 __all__ = [
     "DEFAULT_API_URLS",
@@ -96,7 +101,7 @@ def _translate_plural_entry(
     """Translate and validate a single `ngettext` plural entry across all target forms."""
     plural_src = ent.msgid_plural or ent.msgid
     spec = get_plural_rule_spec(locale, po_text=po_text)
-    merged_map = {**mask_placeholders(ent.msgid)[1], **mask_placeholders(plural_src)[1]}
+    _masked_s, _masked_p, merged_map = mask_plural_placeholders(ent.msgid, plural_src)
     prompt = build_plural_prompt(ent.msgid, plural_src, locale, po_text=po_text)
     forms = _extract_json_array(invoke(prompt))
     if len(forms) != spec.nplurals:
@@ -190,10 +195,13 @@ def translate_po_file(
     active_transport = _select_transport(cfg, transport)
     active_sanitize = sanitize_fn if sanitize_fn is not None else cfg.sanitize_fn
     po_text = po_path.read_text(encoding="utf-8")
+    spec = get_plural_rule_spec(locale, po_text=po_text)
     total = len(parse_po_catalog(po_text))
     blocks = po_text.split("\n\n")
     pending = [
-        (idx, entry) for idx, blk in enumerate(blocks) if (entry := is_untranslated_block(blk)) is not None
+        (idx, entry)
+        for idx, blk in enumerate(blocks)
+        if (entry := is_untranslated_block(blk, expected_nplurals=spec.nplurals)) is not None
     ]
     untrans = len(pending)
     batch_size = max(1, cfg.batch_size)

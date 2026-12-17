@@ -130,7 +130,16 @@ def test_tools_i18n_compile_catalogs(
     locale_dir = tmp_path / "locale"
     po_file = locale_dir / "es" / "LC_MESSAGES" / "findfmt.po"
     po_file.parent.mkdir(parents=True)
-    po_file.write_text('msgid "hi"\nmsgstr "hola"\n', encoding="utf-8")
+    po_file.write_text(
+        'msgid ""\n'
+        'msgstr ""\n'
+        '"Content-Type: text/plain; charset=UTF-8\\n"\n'
+        '"Language: es\\n"\n'
+        '"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n\n'
+        'msgid "hi"\n'
+        'msgstr "hola"\n',
+        encoding="utf-8",
+    )
     mock_run = MagicMock(return_value=MagicMock(returncode=0))
     monkeypatch.setattr(subprocess, "run", mock_run)
     # 1. pybabel path

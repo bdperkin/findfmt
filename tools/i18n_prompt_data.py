@@ -164,11 +164,9 @@ PLURAL_RULE_SPECS: dict[str, PluralRuleSpec] = {
             "pt",
             "nl",
             "sv",
-            "hi",
-            "bn",
             "ur",
-            "pa",
             "el",
+            "tr",
         ),
         (
             "msgstr[0]: singular form (n == 1)",
@@ -179,7 +177,7 @@ PLURAL_RULE_SPECS: dict[str, PluralRuleSpec] = {
         "two-form-zero-singular",
         2,
         "(n > 1)",
-        ("fr", "pt_BR", "tr", "fa", "am"),
+        ("fr", "pt_BR", "hi", "bn", "pa", "fa", "am"),
         (
             "msgstr[0]: singular form (n == 0 or n == 1)",
             "msgstr[1]: plural form (n > 1)",
@@ -205,6 +203,74 @@ PLURAL_RULE_SPECS: dict[str, PluralRuleSpec] = {
             "msgstr[0]: singular strictly for n == 1",
             "msgstr[1]: paucal for counts ending in 2..4 (except 12..14)",
             "msgstr[2]: plural for 0, 5..21, and all other counts",
+        ),
+    ),
+    "three-form-czech": PluralRuleSpec(
+        "three-form-czech",
+        3,
+        "(n == 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2)",
+        ("cs", "sk"),
+        (
+            "msgstr[0]: singular for n == 1",
+            "msgstr[1]: few for n in 2..4",
+            "msgstr[2]: other for n == 0 or n >= 5",
+        ),
+    ),
+    "three-form-hebrew": PluralRuleSpec(
+        "three-form-hebrew",
+        3,
+        "(n == 1 ? 0 : n == 2 ? 1 : 2)",
+        ("he",),
+        (
+            "msgstr[0]: singular for n == 1",
+            "msgstr[1]: dual for n == 2",
+            "msgstr[2]: plural/other for n == 0 or n >= 3",
+        ),
+    ),
+    "three-form-romanian": PluralRuleSpec(
+        "three-form-romanian",
+        3,
+        "(n == 1 ? 0 : n == 0 || n != 1 && n % 100 >= 1 && n % 100 <= 19 ? 1 : 2)",
+        ("ro",),
+        (
+            "msgstr[0]: singular for n == 1",
+            "msgstr[1]: few for n == 0 or n % 100 in 1..19",
+            "msgstr[2]: other for remaining counts",
+        ),
+    ),
+    "three-form-lithuanian": PluralRuleSpec(
+        "three-form-lithuanian",
+        3,
+        "(n % 10 == 1 && (n % 100 < 11 || n % 100 > 19) ? 0 : "
+        "n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19) ? 1 : 2)",
+        ("lt",),
+        (
+            "msgstr[0]: singular for counts ending in 1 (except 11..19)",
+            "msgstr[1]: few for counts ending in 2..9 (except 12..19)",
+            "msgstr[2]: other for 0, 10..20, and multiples of 10",
+        ),
+    ),
+    "three-form-latvian": PluralRuleSpec(
+        "three-form-latvian",
+        3,
+        "(n % 10 == 0 || n % 100 >= 11 && n % 100 <= 19 ? 0 : n % 10 == 1 && n % 100 != 11 ? 1 : 2)",
+        ("lv",),
+        (
+            "msgstr[0]: zero form for multiples of 10 or 11..19",
+            "msgstr[1]: singular for counts ending in 1 (except 11)",
+            "msgstr[2]: plural/other for remaining counts",
+        ),
+    ),
+    "four-form-slovenian": PluralRuleSpec(
+        "four-form-slovenian",
+        4,
+        "(n % 100 == 1 ? 0 : n % 100 == 2 ? 1 : (n % 100 == 3 || n % 100 == 4) ? 2 : 3)",
+        ("sl",),
+        (
+            "msgstr[0]: singular for n % 100 == 1",
+            "msgstr[1]: dual for n % 100 == 2",
+            "msgstr[2]: few for n % 100 in 3..4",
+            "msgstr[3]: other for remaining counts",
         ),
     ),
     "six-form-arabic": PluralRuleSpec(

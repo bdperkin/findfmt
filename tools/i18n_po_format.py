@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
-from tools.i18n_prompts import validate_cli_flags_preserved
 from tools.i18n_validation import (
     PoCatalogEntry,
     parse_po_catalog,
@@ -107,7 +106,11 @@ def _is_candidate_active_block(block: str) -> bool:
     return all(not (ln.startswith("#~") or (ln.startswith("#,") and "fuzzy" in ln)) for ln in lines)
 
 
-def is_untranslated_block(block: str) -> PoCatalogEntry | None:
+def is_untranslated_block(
+    block: str,
+    *,
+    expected_nplurals: int | None = None,
+) -> PoCatalogEntry | None:
     """Return the parsed `PoCatalogEntry` if `block` is an active untranslated PO entry."""
     if not _is_candidate_active_block(block):
         return None
@@ -117,6 +120,13 @@ def is_untranslated_block(block: str) -> PoCatalogEntry | None:
         return None
 
     entry = entries[0]
+    if (
+        entry.msgid_plural is not None
+        and expected_nplurals is not None
+        and entry.msgstr_indices != tuple(range(expected_nplurals))
+    ):
+        return entry
+
     return entry if not entry.msgstrs or any(s == "" for s in entry.msgstrs) else None
 
 
@@ -158,10 +168,7 @@ def _validate_and_unmask(
 ) -> str:
     """Unmask placeholders and validate format specifiers, Rich tags, and CLI flags."""
     unmasked = unmask_placeholders(raw_tr, token_map)
-    errors = [
-        *validate_message_pair(msgid, unmasked, msgid_plural=msgid_plural),
-        *validate_cli_flags_preserved(msgid, unmasked),
-    ]
+    errors = validate_message_pair(msgid, unmasked, msgid_plural=msgid_plural)
     if errors:
         msg = f"Translation validation failed for {msgid!r}: {'; '.join(errors)}"
         raise ValueError(msg)

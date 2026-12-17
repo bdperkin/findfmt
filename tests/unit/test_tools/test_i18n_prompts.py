@@ -103,7 +103,7 @@ def test_parse_plural_forms_header_and_rule_specs() -> None:
     assert len(custom_spec.form_descriptions) == 4
     # Unknown locale with no header falls back to two-form-standard
     assert get_plural_rule_spec("unknown_LOCALE").family == "two-form-standard"
-    assert len(PLURAL_RULE_SPECS) == 6
+    assert len(PLURAL_RULE_SPECS) == 12
 
 
 def test_build_plural_prompt_masks_placeholders_and_requests_exact_forms() -> None:

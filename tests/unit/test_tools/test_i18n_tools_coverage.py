@@ -16,6 +16,7 @@ from tools import (
     i18n,
     i18n_benchmark_models,
     i18n_catalog,
+    i18n_po_checks,
     i18n_po_parser,
     i18n_prompt_data,
     i18n_sync,
@@ -146,6 +147,7 @@ def test_i18n_import_shims_compile_none_and_sync_abort(
     monkeypatch.setitem(sys.modules, "tools.i18n_benchmark_models", None)
     monkeypatch.setitem(sys.modules, "tools.i18n_prompt_data", None)
     monkeypatch.setitem(sys.modules, "i18n_benchmark_models", i18n_benchmark_models)
+    monkeypatch.setitem(sys.modules, "i18n_po_checks", i18n_po_checks)
     monkeypatch.setitem(sys.modules, "i18n_prompt_data", i18n_prompt_data)
     monkeypatch.setitem(sys.modules, "i18n_validation", i18n_validation)
     assert "run_benchmark" in runpy.run_path(
@@ -201,7 +203,8 @@ def test_i18n_benchmark_po_parser_sync_and_validation_edges(tmp_path: Path) -> N
     with patch("tools.i18n_sync.translate_catalogs", return_value=3):
         assert i18n_sync.sync_pending_locales(tmp_path, all_locales=True) == 3
 
-    errs = i18n_validation.validate_message_pair("{count}", "{count:d}")
+    assert i18n_validation.validate_message_pair("{count}", "{count:d}") == []
+    errs = i18n_validation.validate_message_pair("{count}", "{count:z}")
     assert any("Runtime string formatting failed" in err for err in errs)
 
 
