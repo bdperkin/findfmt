@@ -199,6 +199,15 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
     raw_arg = cast("_click.Parameter", SimpleNamespace(name="plain"))
     assert _localize_param(raw_arg, _) is not raw_arg
 
+    # Simulate Click Option (typer <0.25) exposing .help without .rich_help_panel.
+    click_help_opt = cast(
+        "_click.Parameter",
+        SimpleNamespace(help="Show this message and exit."),
+    )
+    with override_locale("es"):
+        localized_click_opt = _localize_param(click_help_opt, _)
+        assert getattr(localized_click_opt, "help", None) == "Mostrar este mensaje y salir."
+
     mini = typer.Typer()
 
     @mini.command()

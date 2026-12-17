@@ -8,7 +8,7 @@ import copy
 import io
 import os
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 import typer.core
 
@@ -223,21 +223,35 @@ def _extract_locale_arg(args: Sequence[str]) -> str | None:
     return selected
 
 
+@runtime_checkable
+class _HelpParam(Protocol):
+    """Protocol for Click/Typer parameter objects exposing a mutable ``help`` string."""
+
+    help: str | None
+
+
+@runtime_checkable
+class _PanelParam(Protocol):
+    """Protocol for Typer parameter objects exposing a mutable ``rich_help_panel`` title."""
+
+    rich_help_panel: str | None
+
+
 def _localize_param(
     param: _click.Parameter,
     translate: Callable[[str], str],
     *,
     default_help: str | None = None,
 ) -> _click.Parameter:
-    """Return a shallow copy of a Typer parameter with localized help metadata."""
+    """Return a shallow copy of a Click/Typer parameter with localized help metadata."""
     localized = copy.copy(param)
-    if isinstance(localized, typer.core.TyperOption | typer.core.TyperArgument):
+    if isinstance(localized, _HelpParam):
         raw_help = localized.help if localized.help is not None else default_help
         if raw_help is not None:
             localized.help = translate(raw_help)
 
-        if localized.rich_help_panel is not None:
-            localized.rich_help_panel = translate(localized.rich_help_panel)
+    if isinstance(localized, _PanelParam) and localized.rich_help_panel is not None:
+        localized.rich_help_panel = translate(localized.rich_help_panel)
 
     return localized
 
