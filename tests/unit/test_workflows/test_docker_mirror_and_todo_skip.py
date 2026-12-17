@@ -80,7 +80,7 @@ def _init_pr_merge_repo(tmp_path: Path, changed_files: dict[str, str]) -> Path:
 
 
 def test_workflows_wire_docker_hub_mirror_and_todo_only_skip() -> None:
-    """Verify ci.yml, _ci-deps-container.yml, and release.yml wire mirror.gcr.io and TODO skip."""
+    """Verify ci.yml, _ci-deps-container.yml, cflite.yml, and release.yml wire mirror.gcr.io."""
     ci_wf = load_repo_yaml(".github/workflows/ci.yml")
     qg = ci_wf["jobs"]["quality-gate"]
     assert qg["outputs"]["skip_container_smoke"] == "${{ steps.todo-only.outputs.skip_container_smoke }}"
@@ -115,6 +115,16 @@ def test_workflows_wire_docker_hub_mirror_and_todo_only_skip() -> None:
     buildkit_cfg = str(buildx_step.get("with", {}).get("buildkitd-config-inline", ""))
     assert '[registry."docker.io"]' in buildkit_cfg
     assert 'mirrors = ["mirror.gcr.io"]' in buildkit_cfg
+
+    cflite_wf = load_repo_yaml(".github/workflows/cflite.yml")
+    cflite_steps = cflite_wf["jobs"]["fuzzing"]["steps"]
+    cflite_names = [str(s.get("name", "")) for s in cflite_steps]
+    assert "Configure Docker Hub Mirror" in cflite_names
+    mirror_step = next(s for s in cflite_steps if s.get("name") == "Configure Docker Hub Mirror")
+    assert mirror_step["run"] == "./tools/workflows/configure_docker_mirror.sh"
+    assert cflite_names.index("Configure Docker Hub Mirror") < cflite_names.index(
+        "Build Fuzzers (${{ matrix.sanitizer }})",
+    )
 
 
 def test_configure_docker_mirror_script_merges_idempotently(tmp_path: Path) -> None:
