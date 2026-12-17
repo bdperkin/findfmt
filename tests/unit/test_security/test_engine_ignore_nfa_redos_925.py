@@ -104,7 +104,7 @@ def test_sparse_nfa_handles_long_patterns_linearly_and_rejects_huge_segments() -
     assert prefix_nfa is not None
     assert _eval_nfa(prefix_nfa, "a" * 260 + "/nested", match_prefix_slash=True)
     assert _eval_nfa(prefix_nfa, "a" * 260 + "tail", prefix_only=True)
-    # Oversized segment (>4096 chars) is rejected cleanly
+    # Oversize segment (>4096 chars) is rejected cleanly
     assert _compile_segment_exact("x" * 4097) is None
     assert compile_dockerignore_lines(["x" * 4097]) is None
 

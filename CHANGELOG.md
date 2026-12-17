@@ -197,17 +197,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- *(core,rust)* Decompose remaining oversized Python runtime modules (`formatters/__init__.py`,
+- *(core,rust)* Decompose remaining oversize Python runtime modules (`formatters/__init__.py`,
   `traversal/engine.py`, `i18n.py`) and Rust modules (`tree_magic.rs`, `classifier_helpers.rs`,
   `ignore_stack.rs`, `classifier_stages.rs`, `npm_json.rs`, and Rust test suites) to stay at or below the
   350-line operational ceiling, and audit and remove 15 internal and type-checking suppressions across
   `src/findfmt/` and `findfmt_rs/` while preserving 100% Python and Rust coverage and public API stability
   (`#794`, `#895`).
-- *(cli)* Decompose all six oversized `src/findfmt/cli/` modules (`config_schema.py`, `runner.py`, `help.py`,
+- *(cli)* Decompose all six oversize `src/findfmt/cli/` modules (`config_schema.py`, `runner.py`, `help.py`,
   `pager.py`, `entrypoints.py`, `options.py`) into focused private helper modules at or below 350 lines,
   eliminate two `PLR0913` suppressions via `FormatterRenderOptions`, and synchronize gettext catalog locations
   and `AGENTS.md` (`#793`, `#894`).
-- *(tools)* Decompose all oversized `tools/` maintainer scripts below 350 lines, add `# ty: ignore[...]`
+- *(tools)* Decompose all oversize `tools/` maintainer scripts below 350 lines, add `# ty: ignore[...]`
   auditing to `tools/suppression_auditor.py`, and migrate legacy line-numbered `pyproject.toml` suppression
   allowlist entries to inline justifications (`#795`, `#892`).
 
