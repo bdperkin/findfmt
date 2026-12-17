@@ -219,8 +219,10 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     calls_log = tmp_path / "audit_calls.log"
     manifest = tmp_path / "Cargo.toml"
     lockfile = tmp_path / "Cargo.lock"
+    fuzz_lockfile = tmp_path / "fuzz.Cargo.lock"
     manifest.write_text("[package]\nname = 'stub'\n", encoding="utf-8")
     lockfile.write_text("version = 4\n", encoding="utf-8")
+    fuzz_lockfile.write_text("version = 4\n", encoding="utf-8")
     cargo_stub = tmp_path / "cargo_stub"
     cargo_stub.write_text(
         "#!/bin/sh\n"
@@ -263,6 +265,7 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
         "UV_BIN": str(uv_stub),
         "FINDFMT_CARGO_MANIFEST": str(manifest),
         "FINDFMT_CARGO_LOCK": str(lockfile),
+        "FINDFMT_FUZZ_CARGO_LOCK": str(fuzz_lockfile),
         "TMPDIR": str(work_dir),
     }
     ok = subprocess.run(
@@ -276,16 +279,17 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     assert list(work_dir.iterdir()) == []
     recorded = calls_log.read_text(encoding="utf-8").splitlines()
     assert recorded[0] == f"cargo:audit --file {lockfile} --deny warnings --ignore RUSTSEC-2024-0436"
-    assert recorded[1] == f"cargo:deny --manifest-path {manifest} check"
-    assert recorded[2] == "uv:sync --locked --all-groups"
-    assert recorded[3].startswith(
+    assert recorded[1] == f"cargo:audit --file {fuzz_lockfile} --deny warnings"
+    assert recorded[2] == f"cargo:deny --manifest-path {manifest} check"
+    assert recorded[3] == "uv:sync --locked --all-groups"
+    assert recorded[4].startswith(
         "uv:export --quiet --frozen --all-groups --no-emit-project --format=requirements-txt --hashes "
         "--output-file ",
     )
-    assert recorded[4].startswith(
+    assert recorded[5].startswith(
         "uv:run --no-sync pip-audit --strict --require-hashes --disable-pip --progress-spinner off -r ",
     )
-    assert recorded[5].startswith("req:identify==2.6.20 --hash=sha256:")
+    assert recorded[6].startswith("req:identify==2.6.20 --hash=sha256:")
     bad_arg = subprocess.run(
         ["sh", str(script_path), "--extra"],
         env=base_env,
@@ -313,12 +317,21 @@ def test_ci_security_audit_script_behavior_and_error_paths(tmp_path: Path) -> No
     )
     assert no_lock.returncode == 1
     assert "Cargo lockfile not found" in no_lock.stderr
+    no_fuzz_lock = subprocess.run(
+        ["sh", str(script_path)],
+        env={**base_env, "FINDFMT_FUZZ_CARGO_LOCK": str(tmp_path / "missing-fuzz.lock")},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert no_fuzz_lock.returncode == 1
+    assert "Fuzz Cargo lockfile not found" in no_fuzz_lock.stderr
     for fail_stage, expected_calls in (
         ("audit", 1),
-        ("deny", 2),
-        ("sync", 3),
-        ("export", 4),
-        ("run", 5),
+        ("deny", 3),
+        ("sync", 4),
+        ("export", 5),
+        ("run", 6),
     ):
         calls_log.unlink(missing_ok=True)
         failed = subprocess.run(

@@ -17,6 +17,7 @@ try:
         _normalize_pkg_name,
         _rewrite_add_dep_line,
         _rewrite_rev_line,
+        _sync_maturin_pins,
         _sync_quality_steps_uvx,
     )
 except ModuleNotFoundError:
@@ -27,6 +28,7 @@ except ModuleNotFoundError:
         _normalize_pkg_name,
         _rewrite_add_dep_line,
         _rewrite_rev_line,
+        _sync_maturin_pins,
         _sync_quality_steps_uvx,
     )
 
@@ -36,6 +38,7 @@ __all__ = [
     "_normalize_pkg_name",
     "_rewrite_add_dep_line",
     "_rewrite_rev_line",
+    "_sync_maturin_pins",
     "_sync_quality_steps_uvx",
     "main",
     "sync_deps",
@@ -137,27 +140,37 @@ def _find_mismatches(
     return mismatches
 
 
-def _report_sync_result(
+def _report_write_sync(
     mismatches: list[tuple[str, str, str, str]],
     uvx_mismatches: list[tuple[str, str, str]],
-    *,
-    write: bool,
+    maturin_mismatches: list[tuple[str, str, str]],
 ) -> int:
-    """Emit sync summary or mismatch diagnostics and return exit status."""
-    if write:
-        for pkg_name, current_ver, expected_ver in uvx_mismatches:
-            sys.stdout.write(
-                f"Synchronized uvx {pkg_name}: {current_ver} -> {expected_ver}\n",
-            )
+    """Emit write-mode synchronization summary lines and return 0."""
+    for pkg_name, current_ver, expected_ver in uvx_mismatches:
+        sys.stdout.write(
+            f"Synchronized uvx {pkg_name}: {current_ver} -> {expected_ver}\n",
+        )
 
-        if not mismatches and not uvx_mismatches:
-            sys.stdout.write(
-                "All pre-commit hook versions match uv.lock and quality_steps.py.\n",
-            )
+    for rel_path, current_ver, expected_ver in maturin_mismatches:
+        sys.stdout.write(
+            f"Synchronized maturin ({rel_path}): {current_ver} -> {expected_ver}\n",
+        )
 
-        return 0
+    if not mismatches and not uvx_mismatches and not maturin_mismatches:
+        sys.stdout.write(
+            "All pre-commit hook versions match uv.lock and quality_steps.py.\n",
+        )
 
-    if not mismatches and not uvx_mismatches:
+    return 0
+
+
+def _report_check_sync(
+    mismatches: list[tuple[str, str, str, str]],
+    uvx_mismatches: list[tuple[str, str, str]],
+    maturin_mismatches: list[tuple[str, str, str]],
+) -> int:
+    """Emit check-mode mismatch diagnostics and return exit status."""
+    if not mismatches and not uvx_mismatches and not maturin_mismatches:
         sys.stdout.write(
             "All pre-commit hook versions match uv.lock and quality_steps.py.\n",
         )
@@ -175,10 +188,30 @@ def _report_sync_result(
             f"quality_steps.py has {current_ver}, .pre-commit-config.yaml expects {expected_ver}\n",
         )
 
+    for rel_path, current_ver, expected_ver in maturin_mismatches:
+        sys.stderr.write(
+            f"Version mismatch for maturin ({rel_path}): "
+            f"file has {current_ver}, uv.lock expects {expected_ver}\n",
+        )
+
     sys.stderr.write(
         "Run 'uv run python tools/sync_pre_commit_deps.py --write' to fix.\n",
     )
     return 1
+
+
+def _report_sync_result(
+    mismatches: list[tuple[str, str, str, str]],
+    uvx_mismatches: list[tuple[str, str, str]],
+    maturin_mismatches: list[tuple[str, str, str]],
+    *,
+    write: bool,
+) -> int:
+    """Emit sync summary or mismatch diagnostics and return exit status."""
+    if write:
+        return _report_write_sync(mismatches, uvx_mismatches, maturin_mismatches)
+
+    return _report_check_sync(mismatches, uvx_mismatches, maturin_mismatches)
 
 
 def _load_pre_commit_mapping(path: Path) -> dict[str, Any] | None:
@@ -228,12 +261,22 @@ def sync_deps(project_root: Path, *, write: bool = False) -> int:
         expected_uvx,
         write=write,
     )
+    maturin_mismatches = _sync_maturin_pins(
+        project_root,
+        locked_versions,
+        write=write,
+    )
     for pkg_name, repo_url, raw_rev in invalid_uvx_revs:
         sys.stderr.write(
             f"Invalid PEP 440 version for uvx {pkg_name} ({repo_url}): {raw_rev!r}\n",
         )
 
-    rc = _report_sync_result(mismatches, uvx_mismatches, write=write)
+    rc = _report_sync_result(
+        mismatches,
+        uvx_mismatches,
+        maturin_mismatches,
+        write=write,
+    )
     return 1 if invalid_uvx_revs else rc
 
 
