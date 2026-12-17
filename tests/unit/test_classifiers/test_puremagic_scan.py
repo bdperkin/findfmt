@@ -177,7 +177,7 @@ def test_puremagic_zip_decompression_and_version_safety_bounds(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verify corrupted, unsupported-version, or oversized ZIP members fall back to stream-only."""
+    """Verify corrupted, unsupported-version, or oversize ZIP members fall back to stream-only."""
     monkeypatch.setenv("PUREMAGIC_DEEPSCAN", "1")
     monkeypatch.setattr(puremagic_backend, "get_python_version_pair", lambda: (3, 12))
     seen_names: list[str | None] = []

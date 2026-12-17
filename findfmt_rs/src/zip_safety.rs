@@ -1,4 +1,4 @@
-//! Bounded ZIP central-directory precheck preventing oversized `mimetype` allocations (#812).
+//! Bounded ZIP central-directory precheck preventing oversize `mimetype` allocations (#812).
 //!
 //! `file-format` `0.29.0` reads uncompressed `"mimetype"` entries in `from_zip_reader` via
 //! `vec![0; compressed_size as usize]` before reading bytes from the stream. A crafted small ZIP
@@ -133,7 +133,7 @@ fn inspect_zip_central_dir<R: Read + Seek>(reader: &mut R, stream_len: u64) -> O
     Some(ZipPrecheck::Proceed)
 }
 
-/// Inspect a `Read + Seek` stream for crafted oversized ZIP `"mimetype"` central-directory entries
+/// Inspect a `Read + Seek` stream for crafted oversize ZIP `"mimetype"` central-directory entries
 /// and rewind the stream cursor to byte `0`.
 pub(crate) fn precheck_zip_mimetype<R: Read + Seek>(
     reader: &mut R,
@@ -289,7 +289,7 @@ pub(crate) mod tests {
             Some(("application/zip".to_owned(), "zip".to_owned()))
         );
 
-        // 4. ZIP64 locator with oversized `mimetype` entry is also rejected without OOM
+        // 4. ZIP64 locator with oversize `mimetype` entry is also rejected without OOM
         let zip64_bomb = build_zip64_corrupt_mimetype();
         assert_eq!(classify_file_format_buffer(&zip64_bomb), None);
 
@@ -302,7 +302,7 @@ pub(crate) mod tests {
         stored_mismatch[mm_pos - 22..mm_pos - 18].copy_from_slice(&u32::MAX.to_le_bytes());
         assert_eq!(classify_file_format_buffer(&stored_mismatch), None);
 
-        // 6. Small mismatched `mimetype` followed by oversized equal-size `mimetype` is rejected
+        // 6. Small mismatched `mimetype` followed by oversize equal-size `mimetype` is rejected
         let mut two_mimes =
             build_stored_zip(&[("mimetype", b"ab"), ("mimetype", b"application/epub+zip")]);
         let cd_start = two_mimes
@@ -317,7 +317,7 @@ pub(crate) mod tests {
         // Make first CD entry small mismatch (comp=1, uncomp=2)
         two_mimes[first_cd_pos - 26..first_cd_pos - 22].copy_from_slice(&1_u32.to_le_bytes());
         two_mimes[first_cd_pos - 22..first_cd_pos - 18].copy_from_slice(&2_u32.to_le_bytes());
-        // Make second CD entry oversized equal-size (comp=u32::MAX, uncomp=u32::MAX)
+        // Make second CD entry oversize equal-size (comp=u32::MAX, uncomp=u32::MAX)
         let second_cd_pos = two_mimes
             .windows(8)
             .rposition(|w| w == b"mimetype")

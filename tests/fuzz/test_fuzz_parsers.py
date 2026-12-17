@@ -264,7 +264,7 @@ def test_fuzz_parser_nul_paths_late_nul_chunks_and_record_bounds(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Embedded NUL bytes in paths/late >64KiB chunks and oversized records stay within domain errors."""
+    """Embedded NUL bytes in paths/late >64KiB chunks and oversize records stay within domain errors."""
     with pytest.raises(ParserError, match="Cannot read input"):
         open_regular_input_file(f"{tmp_path}/bad\x00input.txt")
 
@@ -289,7 +289,7 @@ def test_fuzz_parser_nul_paths_late_nul_chunks_and_record_bounds(
     streamed = list(ingest_from_file(cfg_stream))
     assert len(streamed) == 10_000
     assert "skipping path outside traversal root" in capsys.readouterr().err
-    # Oversized single record raises ParserError cleanly
+    # Oversize single record raises ParserError cleanly
     oversized = io.StringIO(("a" * (MAX_STREAM_RECORD_BYTES + 16)) + "\n")
     with pytest.raises(ParserError, match="exceeds maximum size"):
         list(

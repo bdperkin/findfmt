@@ -7,6 +7,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- *(i18n)* Complete pre-`v1.6` GNU `gettext` internationalization readiness across CLI, configuration
+  templates, formatters, and parsers: add deferred `N_()` extraction markers for runtime CLI help, panel, and
+  wrapper translation (`--locale <lang> --help`, `--help-all`), localize remaining user-facing messages and
+  complete pluralized sentences without Rich markup inside `gettext` calls, emit active BCP-47
+  `<html lang="...">`, and re-extract and sync `findfmt.pot` and all 5 shipped catalogs (`en`, `es`, `fr`,
+  `de`, `ja`) to 100% translated with zero fuzzy or obsolete entries (`#803`, `#969`, `#970`, `#974`, `#976`).
+
+### Fixed
+
+- *(i18n)* Fix POSIX `C` / `C.UTF-8` `LANGUAGE` precedence, BCP-47 hyphen/`@modifier` normalization, and stale
+  host OS `localeconv()` / `nl_langinfo()` leakage when target OS locales are uninstalled; expand regional
+  defaults and Tier 1-3 plural-rule specs (`#969`, `#971`, `#974`, `#975`).
+- *(i18n,tooling)* Fix `_PLURAL_HEADER_RE` truncation on `n` expressions, skip `#, fuzzy` and empty plural
+  entries in `tools/hatch_build.py` `.mo` compilation, enforce contiguous `0..nplurals-1` arity and stacked
+  Rich/CLI-flag/BiDi validation in `tools/i18n_validation.py`, remove hardcoded `"0.8.0"` catalog headers, and
+  prevent placeholder token collisions across `(msgid, msgid_plural)` (`#971`, `#975`).
+
+### Security
+
+- *(packaging)* Audit native `cp311-abi3` wheels, pure-Python fallback wheels, `sdist`, Cargo crate metadata,
+  and supply chain compliance: update yanked `serde_core` and `serde_derive` (`1.0.229` → `1.0.230`) in
+  `findfmt_rs/fuzz/Cargo.lock`, extend `tools/workflows/ci_security_audit.sh` to audit
+  `findfmt_rs/fuzz/Cargo.lock`, add `/findfmt_rs/fuzz` security-only Dependabot monitoring, enforce `maturin`
+  version-pin parity across `uv.lock`/ClusterFuzzLite/release workflows, and fix HTML-escaped quotes in
+  `findfmt_rs/about.hbs` and `THIRD_PARTY_LICENSES.md` (`#804`, `#977`).
+
+### Maintenance
+
+- *(ci,pre-commit)* Add `no-commit-to-branch`, `check-xml`, `pretty-format-json` (`--indent=2`), and manual
+  `uv-audit` (`ci.skip`) pre-commit hooks (`#964`, `#966`); align Mergify rules with CodeRabbit-skipped bot
+  PRs and `renovate/stability-days` cooldown (`#967`, `#968`); add a `mirror.gcr.io` Docker Hub mirror and
+  skip `Container Smoke Test` on `TODO.md`-only PRs (`#973`); pin Rust toolchain/cache in
+  `dependency-matrix.yml` (`#977`); and refresh lockfiles (`#938`).
+- *(release)* Execute the pre-`v1.6` Go/No-Go verification pass across quality, Python-Rust parity, unified
+  100% coverage, dual packaging, Sphinx docs, and i18n readiness (`#805`).
+
 ## [1.5.5] - 2026-12-15
 
 ### Changed
@@ -159,17 +197,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- *(core,rust)* Decompose remaining oversized Python runtime modules (`formatters/__init__.py`,
+- *(core,rust)* Decompose remaining oversize Python runtime modules (`formatters/__init__.py`,
   `traversal/engine.py`, `i18n.py`) and Rust modules (`tree_magic.rs`, `classifier_helpers.rs`,
   `ignore_stack.rs`, `classifier_stages.rs`, `npm_json.rs`, and Rust test suites) to stay at or below the
   350-line operational ceiling, and audit and remove 15 internal and type-checking suppressions across
   `src/findfmt/` and `findfmt_rs/` while preserving 100% Python and Rust coverage and public API stability
   (`#794`, `#895`).
-- *(cli)* Decompose all six oversized `src/findfmt/cli/` modules (`config_schema.py`, `runner.py`, `help.py`,
+- *(cli)* Decompose all six oversize `src/findfmt/cli/` modules (`config_schema.py`, `runner.py`, `help.py`,
   `pager.py`, `entrypoints.py`, `options.py`) into focused private helper modules at or below 350 lines,
   eliminate two `PLR0913` suppressions via `FormatterRenderOptions`, and synchronize gettext catalog locations
   and `AGENTS.md` (`#793`, `#894`).
-- *(tools)* Decompose all oversized `tools/` maintainer scripts below 350 lines, add `# ty: ignore[...]`
+- *(tools)* Decompose all oversize `tools/` maintainer scripts below 350 lines, add `# ty: ignore[...]`
   auditing to `tools/suppression_auditor.py`, and migrate legacy line-numbered `pyproject.toml` suppression
   allowlist entries to inline justifications (`#795`, `#892`).
 

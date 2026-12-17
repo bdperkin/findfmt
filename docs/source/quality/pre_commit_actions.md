@@ -16,7 +16,7 @@ ______________________________________________________________________
 
 1. **`pre-commit.ci`**: Executes fast, offline file modifiers and syntax hooks on every pull request with
    automatic fix commits (`autofix_prs: true`), skipping only hooks that need the Rust toolchain, the project
-   `.venv`, oversized wheels (`semgrep`), networked advisory scans (`uv-audit`, manual stage), or untracked
+   `.venv`, oversize wheels (`semgrep`), networked advisory scans (`uv-audit`, manual stage), or untracked
    style assets (`vale`).
 2. **`tools/quality_steps.py` (`verify_quality.py`)**: Runs inside the `quality-gate` job of
    `.github/workflows/ci.yml` on an already-provisioned `uv` + `rustup` runner, with bidirectional hook and

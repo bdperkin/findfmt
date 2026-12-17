@@ -101,7 +101,7 @@ def test_fuzz_toml_config_loaders_and_pyproject_sections(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Malformed, hostile-typed, deeply nested, and oversized TOML files exit cleanly with code 2."""
+    """Malformed, hostile-typed, deeply nested, and oversize TOML files exit cleanly with code 2."""
     rng = random.Random(790_003)
     sorted_keys = sorted(ACCEPTED_CONFIG_KEYS)
     key_choices = [*sorted_keys, "bogus_key", "tool.findfmt.bad"]
@@ -201,7 +201,7 @@ def test_fuzz_project_config_trust_boundary_and_env_permutations(
                 assert caught_exit.exit_code == 2
 
             assert "\x1b" not in capsys.readouterr().err
-    # Oversized (>1 MiB) FINDFMT_TAGS list literal is rejected with exit code 2
+    # Oversize (>1 MiB) FINDFMT_TAGS list literal is rejected with exit code 2
     with pytest.raises(typer.Exit) as oversized_exc:
         load_env_config({"FINDFMT_TAGS": "[" + ('"a",' * 300_000) + "]"})
 

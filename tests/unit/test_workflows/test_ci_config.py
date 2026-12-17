@@ -209,3 +209,25 @@ def test_ci_fail_fast_policy_across_gating_and_diagnostic_matrices() -> None:
     assert dep_wf["jobs"]["dependency-matrix"]["strategy"]["fail-fast"] is False
     cflite_wf = _load_yaml_mapping(Path(".github/workflows/cflite.yml"))
     assert cflite_wf["jobs"]["fuzzing"]["strategy"]["fail-fast"] is False
+
+
+def test_github_actions_pins_use_exact_semver_comments() -> None:
+    """Verify official actions/* SHA pins document exact vX.Y.Z tags, not floating # vN tags."""
+    workflows_dir = _repo_root() / ".github" / "workflows"
+    official_actions_re = re.compile(r"\buses:\s*actions/")
+    actions_pin_re = re.compile(
+        r"\buses:\s*actions/[\w.-]+@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+\s*$",
+    )
+    violations: list[str] = []
+    for wf_path in sorted(workflows_dir.glob("*.yml")):
+        for line_no, line in enumerate(wf_path.read_text(encoding="utf-8").splitlines(), start=1):
+            if line.lstrip().startswith("#") or not official_actions_re.search(line):
+                continue
+
+            if not actions_pin_re.search(line):
+                violations.append(f"{wf_path.name}:{line_no}: {line.strip()}")
+
+    assert not violations, (
+        "Official actions/* pins must use 40-char SHAs with exact '# vX.Y.Z' comments:\n"
+        + "\n".join(violations)
+    )

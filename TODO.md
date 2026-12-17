@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 346 Closed Issues | 87 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 347 Closed Issues | 89 Actionable Open Tasks | 24 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -69,7 +69,8 @@
 > `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
 > and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964`, added and closed `#967`, and
 > closed `#803` spawning `#969`-`#971` under `#801` in v1.5.6, and closed `#969`, `#971`, and `#970` under
-> `#801` in v1.5.6; 2026-12-17 closed `#804` under `#801` in v1.5.6)
+> `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, and added Epic `#979` with
+> sub-issues `#980`-`#982` in v1.8.1)
 
 ______________________________________________________________________
 
@@ -1103,6 +1104,9 @@ Note: Ordered chronologically by completion date.
   CLI/formatter/parser strings, strip Rich markup, and sync shipped catalogs (Closed: 2026-12-16)
 - [x] **[#804](https://github.com/bdperkin/findfmt/issues/804)** - build(packaging): audit native abi3 wheel,
   pure-Python fallback wheel, sdist, Cargo crate, and supply-chain compliance (Closed: 2026-12-17)
+- [x] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute pre-v1.6
+  pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n (Closed:
+  2026-12-17)
 
 ______________________________________________________________________
 
@@ -1115,19 +1119,6 @@ tracking issues are listed in Section 3 and are delivered through their sub-issu
 when picking up work.
 
 ### 2.1. High Priority / Quick Wins
-
-- [ ] **[#805](https://github.com/bdperkin/findfmt/issues/805)** - chore(release): execute pre-v1.6
-  pre-localization Go/No-Go verification pass across quality, parity, packaging, docs, and i18n *(Epic:
-  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.6)* - **Value:** High | **Effort:** S - **Rationale:** Serves as the final pre-v1.6
-  (`v1.5.6`) milestone gate after all sibling analysis, hardening, modularity, fuzzing, and doc/i18n issues
-  close, certifying readiness for `v1.5.6` release and v1.6.x localizations. Blocked by
-  [#781](https://github.com/bdperkin/findfmt/issues/781),
-  [#785](https://github.com/bdperkin/findfmt/issues/785),
-  [#788](https://github.com/bdperkin/findfmt/issues/788),
-  [#792](https://github.com/bdperkin/findfmt/issues/792),
-  [#798](https://github.com/bdperkin/findfmt/issues/798),
-  [#862](https://github.com/bdperkin/findfmt/issues/862).
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
   rendering strategy (implicit terminal vs python-bidi vs none) *(Epic:
@@ -1276,6 +1267,13 @@ when picking up work.
   | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Non-breaking 1.x positional-argument
   `DeprecationWarning` ahead of `kw_only=True` enforcement in `v2.0.0` (`#845`).
 
+- [ ] **[#980](https://github.com/bdperkin/findfmt/issues/980)** - chore(qa): scaffold read-only
+  .pre-commit-audit.yaml and advisory SHA-pinned Second Opinion Audit workflow *(Epic:
+  [[Epic] Pre-Release Python "Second Opinion" Audit Config & Advisory CI Workflow](https://github.com/bdperkin/findfmt/issues/979)
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** S - **Rationale:** Scaffolds isolated read-only
+  `.pre-commit-audit.yaml` and SHA-pinned advisory `.github/workflows/second-opinion-audit.yml` without
+  slowing `pre-commit.ci` or fighting canonical Ruff/Pylint configs.
+
 - [ ] **[#377](https://github.com/bdperkin/findfmt/issues/377)** - [Core] v2.0: Remove deprecated top-level
   main\_\* entry points and _ helper exports from findfmt package root *(Epic:
   [[Epic] v2.0 Breaking CLI Cleanups (-h, --nolinks, -v/-V, top-level re-exports, wrapper parsing)](https://github.com/bdperkin/findfmt/issues/350)
@@ -1329,6 +1327,18 @@ when picking up work.
 
 ### 2.3. Future / Low-Priority / Backlog
 
+- [ ] **[#981](https://github.com/bdperkin/findfmt/issues/981)** - chore(qa): baseline and tune orthogonal
+  type checkers (mypy, pyright, pyrefly) in .pre-commit-audit.yaml *(Epic:
+  [[Epic] Pre-Release Python "Second Opinion" Audit Config & Advisory CI Workflow](https://github.com/bdperkin/findfmt/issues/979)
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** M - **Rationale:** Baselines `mypy`, `pyright`, and
+  `pyrefly` as orthogonal type-checking second opinions to `ty` with complete stub/dependency parity. Blocked
+  by [#980](https://github.com/bdperkin/findfmt/issues/980).
+- [ ] **[#982](https://github.com/bdperkin/findfmt/issues/982)** - chore(qa): baseline and tune read-only
+  flake8, bandit, pylint, dead, and format-diff hooks in .pre-commit-audit.yaml *(Epic:
+  [[Epic] Pre-Release Python "Second Opinion" Audit Config & Advisory CI Workflow](https://github.com/bdperkin/findfmt/issues/979)
+  | Milestone: v1.8.1)* - **Value:** Low | **Effort:** M - **Rationale:** Baselines pruned read-only `flake8`,
+  `bandit`, full semantic `pylint`, `dead`, and check-only formatter diffs (`autoflake`, `black`, `isort`,
+  `docformatter`, `pydocstringformatter`). Blocked by [#980](https://github.com/bdperkin/findfmt/issues/980).
 - [ ] **[#951](https://github.com/bdperkin/findfmt/issues/951)** - refactor(api)!: remove leaked internal
   `__all__` hooks, private return types, mutable global dicts, and traverse_directory root export in v2.0
   *(Epic:
@@ -1577,14 +1587,18 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
-  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 1)* -
-  [#805](https://github.com/bdperkin/findfmt/issues/805)
+  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 0)*
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
   RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
   [#229](https://github.com/bdperkin/findfmt/issues/229)
 - [ ] **[#205](https://github.com/bdperkin/findfmt/issues/205)** - [Epic] Add Language Support: Japonic &
   Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 1)* -
   [#258](https://github.com/bdperkin/findfmt/issues/258)
+- [ ] **[#979](https://github.com/bdperkin/findfmt/issues/979)** - [Epic] Pre-Release Python "Second Opinion"
+  Audit Config & Advisory CI Workflow *(Milestone: v1.8.1 | Open sub-issues: 3)* -
+  [#980](https://github.com/bdperkin/findfmt/issues/980),
+  [#981](https://github.com/bdperkin/findfmt/issues/981),
+  [#982](https://github.com/bdperkin/findfmt/issues/982)
 - [ ] **[#350](https://github.com/bdperkin/findfmt/issues/350)** - [Epic] v2.0 Breaking CLI Cleanups (-h,
   --nolinks, -v/-V, top-level re-exports, wrapper parsing) *(Milestone: v2.0.0 | Open sub-issues: 10)* -
   [#374](https://github.com/bdperkin/findfmt/issues/374),
@@ -1766,12 +1780,12 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 2           |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 1           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 7           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 7           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 4           |
-| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 4           |
+| v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 8           |
 | v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups         | 7           |
 | Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 58          |

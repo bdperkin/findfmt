@@ -52,7 +52,7 @@ def test_puremagic_unconditional_size_cap_and_zip_eocd_guards(tmp_path: Path) ->
         ) as scan_path,
     ):
         assert scan_path is None
-    # EOCD pre-checks: too short, seek OSError, missing signature, oversized central directory
+    # EOCD pre-checks: too short, seek OSError, missing signature, oversize central directory
     assert not _is_zip_eocd_bounded(io.BytesIO(b"PK\x03\x04short"))
     bad_stream = MagicMock()
     bad_stream.seek.side_effect = OSError("seek failed")

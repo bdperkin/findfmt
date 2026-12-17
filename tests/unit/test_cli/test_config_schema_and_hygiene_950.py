@@ -24,7 +24,7 @@ from findfmt.cli.main import app
 
 
 def test_env_list_glob_brackets_and_explicit_errors(capsys: pytest.CaptureFixture[str]) -> None:
-    """FINDFMT_PATTERN accepts glob brackets; invalid/oversized lists report explicit errors (C-17)."""
+    """FINDFMT_PATTERN accepts glob brackets; invalid/oversize lists report explicit errors (C-17)."""
     raw, converted = load_env_config(
         {
             "FINDFMT_PATTERN": "[a-z]*.py",

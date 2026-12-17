@@ -80,7 +80,7 @@ def test_n4_package_json_strict_json_and_duplicate_bin_parity(
     )
     assert load_package_json_files_spec(nan_root) is None
     assert _npm_rels(nan_root) == ["package.json", "secret.txt"]
-    # Nesting depth 64 + oversized integer accepted vs duplicate-key depth 65 rejected identically
+    # Nesting depth 64 + oversize integer accepted vs duplicate-key depth 65 rejected identically
     ok_root = tmp_path / "depth64"
     ok_root.mkdir()
     (ok_root / "secret.txt").write_text("s\n", encoding="utf-8")
