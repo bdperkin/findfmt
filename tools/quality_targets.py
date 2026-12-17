@@ -49,7 +49,6 @@ TRACKED_YAML_TARGETS: tuple[str, ...] = (
     ".yamllint.yaml",
 )
 MARKDOWN_TARGETS: tuple[str, ...] = (
-    ".github/prompts",
     ".github/pull_request_template.md",
     "docs/performance.md",
     "docs/source",
@@ -73,7 +72,6 @@ BLOCKLINT_TARGETS: tuple[str, ...] = (
     *sorted(
         p.relative_to(_REPO_ROOT).as_posix()
         for folder, pattern in (
-            (".github/prompts", "*.md"),
             ("docs/source", "*.md"),
             ("docs/source", "*.rst"),
             ("findfmt_rs/src", "*.rs"),
