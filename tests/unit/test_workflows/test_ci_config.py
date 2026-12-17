@@ -63,10 +63,15 @@ def test_dependabot_config_structure_and_groups() -> None:
     assert config.get("version") == 2
     updates = config.get("updates")
     assert isinstance(updates, list)
-    ecosystems = {entry.get("package-ecosystem"): entry for entry in updates if isinstance(entry, dict)}
-    assert set(ecosystems) == {"cargo", "github-actions", "pip"}
-    assert ecosystems["cargo"]["directory"] == "/findfmt_rs"
-    cargo_groups = ecosystems["cargo"]["groups"]
+    by_eco_dir = {
+        (entry.get("package-ecosystem"), entry.get("directory")): entry
+        for entry in updates
+        if isinstance(entry, dict)
+    }
+    assert {eco for eco, _ in by_eco_dir} == {"cargo", "github-actions", "pip"}
+    assert ("cargo", "/findfmt_rs") in by_eco_dir
+    assert ("cargo", "/findfmt_rs/fuzz") in by_eco_dir
+    cargo_groups = by_eco_dir[("cargo", "/findfmt_rs")]["groups"]
     assert cargo_groups["dev-dependencies"] == {
         "applies-to": "security-updates",
         "patterns": ["proptest*"],
@@ -76,7 +81,12 @@ def test_dependabot_config_structure_and_groups() -> None:
         "exclude-patterns": ["proptest*"],
         "patterns": ["*"],
     }
-    pip_groups = ecosystems["pip"]["groups"]
+    fuzz_groups = by_eco_dir[("cargo", "/findfmt_rs/fuzz")]["groups"]
+    assert fuzz_groups["fuzz-dependencies"] == {
+        "applies-to": "security-updates",
+        "patterns": ["*"],
+    }
+    pip_groups = by_eco_dir[("pip", "/")]["groups"]
     assert pip_groups["dev-dependencies"]["dependency-type"] == "development"
     assert pip_groups["production-dependencies"]["dependency-type"] == "production"
     groups = _get_gh_actions_groups()

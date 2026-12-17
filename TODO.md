@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 345 Closed Issues | 88 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 346 Closed Issues | 87 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -69,7 +69,7 @@
 > `#950` under `#801`, `#799`, `#800`, and epic `#798`, and `#866` and epic `#862` in v1.5.5, released v1.5.5
 > and closed its milestone, and added `#964` in v1.5.6; 2026-12-16 closed `#964`, added and closed `#967`, and
 > closed `#803` spawning `#969`-`#971` under `#801` in v1.5.6, and closed `#969`, `#971`, and `#970` under
-> `#801` in v1.5.6)
+> `#801` in v1.5.6; 2026-12-17 closed `#804` under `#801` in v1.5.6)
 
 ______________________________________________________________________
 
@@ -1101,6 +1101,8 @@ Note: Ordered chronologically by completion date.
   hatch_build .mo compiler, and multi-plural Tier 1-3 validation (Closed: 2026-12-16)
 - [x] **[#970](https://github.com/bdperkin/findfmt/issues/970)** - feat(i18n): localize remaining
   CLI/formatter/parser strings, strip Rich markup, and sync shipped catalogs (Closed: 2026-12-16)
+- [x] **[#804](https://github.com/bdperkin/findfmt/issues/804)** - build(packaging): audit native abi3 wheel,
+  pure-Python fallback wheel, sdist, Cargo crate, and supply-chain compliance (Closed: 2026-12-17)
 
 ______________________________________________________________________
 
@@ -1125,7 +1127,6 @@ when picking up work.
   [#788](https://github.com/bdperkin/findfmt/issues/788),
   [#792](https://github.com/bdperkin/findfmt/issues/792),
   [#798](https://github.com/bdperkin/findfmt/issues/798),
-  [#804](https://github.com/bdperkin/findfmt/issues/804),
   [#862](https://github.com/bdperkin/findfmt/issues/862).
 
 - [ ] **[#448](https://github.com/bdperkin/findfmt/issues/448)** - docs(i18n): decide the terminal BiDi
@@ -1143,13 +1144,6 @@ when picking up work.
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#804](https://github.com/bdperkin/findfmt/issues/804)** - build(packaging): audit native abi3 wheel,
-  pure-Python fallback wheel, sdist, Cargo crate, and supply-chain compliance *(Epic:
-  [[Epic] Pre-v1.6 Contract Stability, i18n Pipeline Audit, Packaging & Release Readiness](https://github.com/bdperkin/findfmt/issues/801)
-  | Milestone: v1.5.6)* - **Value:** Medium | **Effort:** M - **Rationale:** Audits dual native/pure-Python
-  wheel builds, sdist/Cargo packaging hygiene, `fuzz/Cargo.lock` advisory coverage, `maturin` version-pin
-  parity, `smoke_wheel.py` assertions, and license/supply-chain metadata after v1.4.x-v1.5.1 changes.
 
 - [ ] **[#216](https://github.com/bdperkin/findfmt/issues/216)** - feat(i18n): add language support for
   Chinese - China / Mandarin (zh_CN) (~1.14 billion) *(Epic:
@@ -1583,8 +1577,7 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#801](https://github.com/bdperkin/findfmt/issues/801)** - [Epic] Pre-v1.6 Contract Stability, i18n
-  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 2)* -
-  [#804](https://github.com/bdperkin/findfmt/issues/804),
+  Pipeline Audit, Packaging & Release Readiness *(Milestone: v1.5.6 | Open sub-issues: 1)* -
   [#805](https://github.com/bdperkin/findfmt/issues/805)
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
   RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
@@ -1773,7 +1766,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 3           |
+| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 2           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 7           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
