@@ -71,7 +71,7 @@
 > closed `#803` spawning `#969`-`#971` under `#801` in v1.5.6, and closed `#969`, `#971`, and `#970` under
 > `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, added Epic `#979` with
 > sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
-> `#983` under `#801`, and closed epic `#801` in v1.5.6)
+> `#983` under `#801`, closed epic `#801` in v1.5.6, and released v1.5.6 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1742,8 +1742,8 @@ v1.1.0 was released on 2026-10-24, v1.1.1 on 2026-11-05, v1.1.2 on 2026-11-06, v
 2026-11-08, v1.1.5 on 2026-11-09, v1.2.0 on 2026-11-10, v1.2.1 on 2026-11-11, v1.2.2 on 2026-11-13, v1.3.0 and
 v1.3.1 on 2026-11-15, v1.3.2 on 2026-11-17, v1.3.3 on 2026-11-18, v1.4.0 on 2026-11-20, v1.4.1 on 2026-11-24,
 v1.4.2 on 2026-11-30, v1.4.3 on 2026-12-02, v1.4.4 on 2026-12-04, v1.5.0 on 2026-12-08, v1.5.1 on 2026-12-10,
-v1.5.2 on 2026-12-11, v1.5.3 on 2026-12-12, and v1.5.4 on 2026-12-14 (PyPI, GHCR, and immutable GitHub
-Releases with SLSA provenance), and their milestones are closed.
+v1.5.2 on 2026-12-11, v1.5.3 on 2026-12-12, v1.5.4 on 2026-12-14, v1.5.5 on 2026-12-15, and v1.5.6 on
+2026-12-17 (PyPI, GHCR, and immutable GitHub Releases with SLSA provenance), and their milestones are closed.
 
 Realigned on 2026-11-09 ahead of v1.2.0: pulled #366 into v1.2.0, closed #311 and #474 as not planned,
 promoted the Hybrid Python-Rust engine track (#576-#598) from v1.8.0-v1.8.4 to v1.4.0-v1.4.4 so native Rust
@@ -1798,7 +1798,6 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.5.6          | Pre-v1.6 Readiness: i18n Pipeline Audit, Packaging Compliance & Go/No-Go Release Verification | 0           |
 | v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 3           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
