@@ -1,0 +1,1063 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:24-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en_GB\n"
+"Language-Team: en_GB <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/pre_commit_actions.md:1
+#: 398d0318a8b2457ca4bbf3f1dd4eccb6
+msgid "Pre-Commit Hooks vs. Dedicated GitHub Actions ADR"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:3
+#: 19456a4bf8094e25acb3cc1e29a88981
+msgid ""
+"This document records the Architecture Decision Record (ADR) and full "
+"repository evaluation matrix comparing dedicated GitHub Actions against "
+"`pre-commit.ci` and `tools/quality_steps.py` execution across all `44` "
+"repository blocks in `.pre-commit-config.yaml` (Issue "
+"[#750](https://github.com/bdperkin/findfmt/issues/750), Parent Epics "
+"[#587](https://github.com/bdperkin/findfmt/issues/587) and "
+"[#595](https://github.com/bdperkin/findfmt/issues/595))."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:11
+#: 6503d2b4da0e4da3a70f655c61994ac3
+msgid "1. Context & Evaluation Criteria"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:13
+#: d2c9e01bf330467db93cc13661146d48
+msgid ""
+"`findfmt` enforces repository hygiene through two complementary "
+"automation layers established in "
+"[#715](https://github.com/bdperkin/findfmt/issues/715) and "
+"[#749](https://github.com/bdperkin/findfmt/issues/749):"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:17
+#: d0192319517e44598d0fe3136c89f69d
+msgid ""
+"**`pre-commit.ci`**: Executes fast, offline file modifiers and syntax "
+"hooks on every pull request with automatic fix commits (`autofix_prs: "
+"true`), skipping only hooks that need the Rust toolchain, the project "
+"`.venv`, oversize wheels (`semgrep`), networked advisory scans (`uv-"
+"audit`, manual stage), or untracked style assets (`vale`)."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:21
+#: d1abf17fb15b4d0e952bb718436d1c6b
+msgid ""
+"**`tools/quality_steps.py` (`verify_quality.py`)**: Runs inside the "
+"`quality-gate` job of `.github/workflows/ci.yml` on an already-"
+"provisioned `uv` + `rustup` runner, with bidirectional hook and version "
+"parity enforced by `tools/quality_parity.py` and "
+"`tools/sync_pre_commit_deps.py`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:25
+#: 40e07600c61e4d84875ea74ea84a6b3b
+msgid ""
+"Every repository block in `.pre-commit-config.yaml` (`meta`, `41` unique "
+"external repositories with `astral-sh/ruff-pre-commit` configured twice "
+"across Stages 1–9, plus `local`) was evaluated against four criteria:"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:29
+#: 605bcc328ace491f8ef815d3d704d50d
+msgid ""
+"**Upstream Provenance & Security Posture**: Does an actively maintained "
+"first-party `action.yml` exist upstream that supports 40-character commit"
+" SHA pinning and passes `zizmor` and OpenSSF Scorecard audits?"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:31
+#: 4f67ecaf79e84db2a4590b7f3f0db9d4
+msgid ""
+"**Net Diagnostic or Caching Value**: Does a dedicated action unlock "
+"capabilities unavailable to CLI invocation—such as GitHub Code Scanning "
+"SARIF uploads (`zizmor.yml`) or `actions/cache` persistence of untracked "
+"style packs (`vale.yml`)—or does a native CLI flag "
+"(`RUFF_OUTPUT_FORMAT=github`, `TY_OUTPUT_FORMAT=github`, `yamllint -f "
+"auto`) emit identical inline pull request annotations?"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:35
+#: ca53e30b3bdb45249a97c4b10ad2e485
+msgid ""
+"**Runner Overhead & Merge Queue Discipline**: Does adding a standalone "
+"workflow or job justify extra runner spin-up minutes and status-check "
+"fan-out outside `CI Gate` "
+"([#731](https://github.com/bdperkin/findfmt/issues/731))?"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:38
+#: ef0fa529adad41d3b2364a41da7eac90
+msgid ""
+"**Version-Drift Surface**: Does adopting an action create a second "
+"version pin outside `uv.lock` and `.pre-commit-config.yaml` that requires"
+" custom synchronization tests?"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:43
+#: d7ab0055176d4d9a9ef29de83af3713c
+msgid "2. Evaluation Matrix (All 44 Repository Blocks)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:45
+#: f0470baeb94b4eb7b39a3c3a29325f57
+msgid "2.1. Stages 1–4: Hygiene, Packaging, Formatters, Python & Rust Analysis"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:47
+#: ../../source/quality/pre_commit_actions.md:74
+#: 82ef38816de74f65b45800be06050b2e e8984100c98443da81adcc3474c4501d
+msgid "Stage"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:47
+#: ../../source/quality/pre_commit_actions.md:74
+#: 21ac90662530491dbb3f611f7bbc77c6 fb635c94e60345e892ba9bf2f7c995ba
+msgid "Pre-Commit Repository"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:47
+#: ../../source/quality/pre_commit_actions.md:74
+#: 640ac8018fcc4617878da4c31c916d1f e80469c44ca64c9c9b0e3d9fd067a096
+msgid "Upstream First-Party Action"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:47
+#: ../../source/quality/pre_commit_actions.md:74
+#: ddf3c945b6c34a97a823b9c494e483bb f1dd6574e5544f19bb571200bd1d4def
+msgid "Decision"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:47
+#: ../../source/quality/pre_commit_actions.md:74
+#: 87197bbfda5d464fb3bd6ca706ae3145 f099db81583a41a48a493ff099b2acc9
+msgid "Rationale"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:47
+#: ../../source/quality/pre_commit_actions.md:49
+#: ../../source/quality/pre_commit_actions.md:50
+#: ../../source/quality/pre_commit_actions.md:51
+#: 3d31753ac4fb48c0844573b79d9874bd 5e71e3566bb04081af4d12f4f28c582a
+#: bdb59bda50734fdbbd26d20ffe3b3d47 ed44b2c9fe304b86805539ba748ec48c
+msgid "**1**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:49
+#: 293055e7335642a3af812a706bccd942
+msgid "`meta`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:49
+#: 43728d0f676c4b6b92ced6b0a622da12
+msgid "None (built-in harness)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:49
+#: 5f3cbd72ae67404eabe9fdd8a66134ae
+msgid "**Keep in `pre-commit` only**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:49
+#: 7deb7aee18454149bf40f5d172647c05
+msgid ""
+"Validates `.pre-commit-config.yaml` applicability and excludes inside the"
+" `pre-commit` runner."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:50
+#: 74eb6290d8524f7c9f5975e808a9f44d
+msgid "`pre-commit-ci/pre-commit-ci-config`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:50
+#: ../../source/quality/pre_commit_actions.md:51
+#: ../../source/quality/pre_commit_actions.md:52
+#: ../../source/quality/pre_commit_actions.md:53
+#: ../../source/quality/pre_commit_actions.md:55
+#: ../../source/quality/pre_commit_actions.md:57
+#: ../../source/quality/pre_commit_actions.md:58
+#: ../../source/quality/pre_commit_actions.md:60
+#: ../../source/quality/pre_commit_actions.md:62
+#: ../../source/quality/pre_commit_actions.md:65
+#: ../../source/quality/pre_commit_actions.md:66
+#: ../../source/quality/pre_commit_actions.md:67
+#: ../../source/quality/pre_commit_actions.md:68
+#: ../../source/quality/pre_commit_actions.md:69
+#: ../../source/quality/pre_commit_actions.md:76
+#: ../../source/quality/pre_commit_actions.md:78
+#: ../../source/quality/pre_commit_actions.md:79
+#: ../../source/quality/pre_commit_actions.md:80
+#: ../../source/quality/pre_commit_actions.md:81
+#: ../../source/quality/pre_commit_actions.md:82
+#: ../../source/quality/pre_commit_actions.md:83
+#: ../../source/quality/pre_commit_actions.md:89
+#: ../../source/quality/pre_commit_actions.md:91
+#: ../../source/quality/pre_commit_actions.md:93
+#: 093415966c764a7db4bf6ae1c270a547 0a3a9d49fa6e463aa63c7c1a551a5833
+#: 0e322e8db05744e09b72e39d77b65cf5 1698a0c7fb714228a22a46dc7b90e635
+#: 18f6b0f7b10a47d08f00388c9d5ad2ea 2e841dde45334f35bd23f55f4b751e3a
+#: 359f3a2eac3a4f7693e3dbc4520e09b2 37f82e42eedd484a8e639ca43df40a21
+#: 4c6badaf724344d4a68ad1c635f3b4e8 4f55db3fcc294635accb37c3e5a76584
+#: 69ca1a3a5325476da69587b3478978b7 8f7a1c6ebbf94abaa4ff8b669c0d5c43
+#: 98e29b24051b4bdb927f404cba864a17 af68e3b9ac5643b1b6a71cdccdbff781
+#: b9a852d585b341d1861e924bb84972d9 ba93b8a9d63541a89bc96d36665bea33
+#: bca5245ded054d18acf7ff8b08b938c6 bfeadf160ad74a62b38b8df0007d74fd
+#: c34d32c6731f45ecbc7efce201ebebf1 c9c7392a3ee447a394b9988537268c75
+#: ce3a2fc1d05442a6900a2c7a30c6d119 d70894a9699546d38c53896f061d5cfe
+#: e67241c6364e4893a3381007ba550089 ecc80e2d1f864e09b6a3700385558c21
+msgid "None (`action.yml` absent)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:50
+#: ../../source/quality/pre_commit_actions.md:52
+#: ../../source/quality/pre_commit_actions.md:59
+#: ../../source/quality/pre_commit_actions.md:60
+#: ../../source/quality/pre_commit_actions.md:62
+#: ../../source/quality/pre_commit_actions.md:80
+#: ../../source/quality/pre_commit_actions.md:81
+#: ../../source/quality/pre_commit_actions.md:84
+#: ../../source/quality/pre_commit_actions.md:87
+#: ../../source/quality/pre_commit_actions.md:89
+#: ../../source/quality/pre_commit_actions.md:91
+#: 01ebfac51d184164b50a6ac57bbd4709 0eedba426d5a426a8280f1a410891177
+#: 553fccd57c6145208c54280eda2d1b56 7a46a7745ae2491c86321715204fc0d6
+#: 8eef9132169b451cbc70cb958ac6445f 95a160e6c30d4f3f92a2758ed7b1518e
+#: 971043c17dc9446bbec907be05d02702 a4730572392b4d31a0c3fa75d0596dc9
+#: cdf3c9addb694e8db82b008a00ab6b82 d9565b0d5a9e42e38f24ed834b6b9a4d
+#: f97e223abf4742e5a48af568c808b137
+msgid "**Keep in `pre-commit.ci`**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:50
+#: b66c2d83090c4a6ea6e7abd4fe8fe5f9
+msgid ""
+"Validates the `ci:` stanza; enforced on pull requests by `pre-commit.ci` "
+"and unit tests."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:51
+#: 76896c4d2ee64c43bbb6e67eabd39df6
+msgid "`pre-commit/sync-pre-commit-deps`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:51
+#: ../../source/quality/pre_commit_actions.md:53
+#: ../../source/quality/pre_commit_actions.md:54
+#: ../../source/quality/pre_commit_actions.md:55
+#: ../../source/quality/pre_commit_actions.md:57
+#: ../../source/quality/pre_commit_actions.md:58
+#: ../../source/quality/pre_commit_actions.md:63
+#: ../../source/quality/pre_commit_actions.md:65
+#: ../../source/quality/pre_commit_actions.md:66
+#: ../../source/quality/pre_commit_actions.md:67
+#: ../../source/quality/pre_commit_actions.md:68
+#: ../../source/quality/pre_commit_actions.md:69
+#: ../../source/quality/pre_commit_actions.md:76
+#: ../../source/quality/pre_commit_actions.md:78
+#: ../../source/quality/pre_commit_actions.md:82
+#: ../../source/quality/pre_commit_actions.md:83
+#: ../../source/quality/pre_commit_actions.md:85
+#: ../../source/quality/pre_commit_actions.md:93
+#: ../../source/quality/pre_commit_actions.md:97
+#: 12a22ddf54e14db28205fa0cff3c8514 1aee9b89dbfc4901a421693614858c22
+#: 1c52b0be569748e286b14945267df01c 20a28a6ed4be4def8540eee2c0b02b0b
+#: 32a66c096e2f49d1a3f744ab45f7eb16 367a0391846b41299ca7b0f14320fed1
+#: 47f1d7bf3443485aa902708b75a157ef 63606eaa896b43ec8af6bf1e9999cca1
+#: 6b9e7ec3a1c1418b9ce3f8d6e7972679 78c4b1efc9984a3eb63952720268e7f5
+#: 8d594c33d0a54879b8f4c9cebc0ee2d0 91f465d8d72744af8682c3935803ebca
+#: b49aee5cb52d470899b15eeb028905d8 d2bea6cdf3e04f87be4033325e42070c
+#: db555530234644269854455f8762dffd ea0fb73b9da14f14be0511fa1605a346
+#: f09ad6de160f45f593fb3aac7248962e f2c65b12efe64f649c8a3c286fb5fb0b
+#: fca396a5a5354053b7c57798c86cd63d
+msgid "**Keep in `quality_steps.py`**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:51
+#: f5c5db5c760d4226a0af61a44fd768df
+msgid ""
+"Enforced in `quality-gate` via `tools/sync_pre_commit_deps.py` against "
+"`uv.lock`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:52
+#: 06dd7a6d9a3444bda4444fe300c58305
+msgid "`pre-commit/pre-commit-hooks`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:52
+#: 529c2c82909c47f692eb1c09cd29febe
+msgid ""
+"Mutating whitespace/EOF/JSON fixers, XML/SVG checks, and Git branch/index"
+" guards; read-only parity covered by `ec` and `ruff`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:52
+#: ../../source/quality/pre_commit_actions.md:53
+#: ../../source/quality/pre_commit_actions.md:54
+#: ../../source/quality/pre_commit_actions.md:55
+#: ../../source/quality/pre_commit_actions.md:56
+#: 013a164b6c3d4607bab019b0a61662c3 06408abf72e1439e8146ced043c3501d
+#: 6f80c95d003945648dd908fbdae72265 7cab289fb4a246c883743aba8bd4341f
+#: afcc0efebf0e44a2aa0bdc54f844c823
+msgid "**2**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:53
+#: dd88ea8f1b31496f8fbde8e1f6984ab4
+msgid "`tox-dev/pyproject-fmt`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:53
+#: 7f8560b52d614312a5a0860c4911b661
+msgid ""
+"Runs via version-synced `uvx --from pyproject-fmt==...` in `< 0.3s` with "
+"zero extra job overhead."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:54
+#: 06d17b54e7074599bbdc9f5ad1bc5eca
+msgid "`ComPWA/taplo-pre-commit`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:54
+#: 69c0c6918b8e4dffbb8892afd6189a9d
+msgid "None (`tamasfe/taplo` has none)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:54
+#: 6dd466727b6145b7ba5054a46489488d
+msgid ""
+"Prebuilt `taplo` wheel runs `fmt --check` and `lint --no-schema` via "
+"`uvx` in `< 0.1s`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:55
+#: ad14fdb11f134524b530914815dc1859
+msgid "`abravalheri/validate-pyproject`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:55
+#: e25948709415445ea94e1915ac36eb52
+msgid ""
+"Runs directly from locked `lint` group (`uv run validate-pyproject "
+"pyproject.toml`)."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:56
+#: e77775c558574495a2c39dd1a0786e1e
+msgid "`astral-sh/uv-pre-commit`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:56
+#: 9fb8b6f1c98b4102b90253de57b89cd8
+msgid "`astral-sh/setup-uv`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:56
+#: c105a2d515744e8a9cd9283a2a4133a5
+msgid "**Retain `setup-uv` + CLI**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:56
+#: 7411489c0fe04f008d3d4655c0e12011
+msgid ""
+"`setup-uv` provisions `uv` in CI; `uv-lock`/`uv-audit` run in `quality-"
+"gate` (`uv-audit` manual locally) and `uv-export` in `pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:57
+#: f3ded3a42ee545598e26055b820838f2
+msgid "`regebro/pyroma`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:57
+#: 9d9dcf4c5f5e4c5f949e5c0b988d56a1
+msgid ""
+"Audits local package metadata in the synced project environment "
+"(`--min=10`)."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:57
+#: ../../source/quality/pre_commit_actions.md:58
+#: ../../source/quality/pre_commit_actions.md:59
+#: ../../source/quality/pre_commit_actions.md:60
+#: ../../source/quality/pre_commit_actions.md:61
+#: ../../source/quality/pre_commit_actions.md:62
+#: 509478574bfc4d738a32c7ea385307bf 524810d4b78c4cc3b58cde804dbba3cf
+#: 6128d48c5a684e7081483925c3b7b355 77248c7d20f947a782f700572992a5cb
+#: b71eb5dea63d4f7786a15b21aeaf5326 bfe6f5e1fab64fe49a8d7c7a92fb9af6
+msgid "**3**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:58
+#: 5a4f0af572f1470ea1de1a572f04786a
+msgid "`bwhmather/ssort`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:58
+#: 11635ca1b6d7479dae0519e86cf28de0
+msgid ""
+"Runs `--check` via version-synced `uvx` in `quality-gate` and auto-fixes "
+"in `pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:59
+#: bbddd558c0b740d2968518eea793b607
+msgid "`marcogorelli/absolufy-imports`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:59
+#: bc5d81364bdf4f969d2c42fff601a1ef
+msgid "None (repo archived)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:59
+#: 7e52924612e944708c3562d702e2070e
+msgid ""
+"Per-file AST modifier without `--check`; import hygiene also enforced by "
+"`ruff` (`TID252`)."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:60
+#: 599b2abbd07a498299b149adc71d9168
+msgid "`asottile/add-trailing-comma`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:60
+#: 94667368ffc144a6bd80b0d029770bb1
+msgid "Per-file AST modifier without `--check`; auto-applied by `pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:61
+#: b54cbce120b0455d8faba03212bc71b3
+msgid "`astral-sh/ruff-pre-commit` (`ruff-check`)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:61
+#: ../../source/quality/pre_commit_actions.md:63
+#: c37fa7375bb2428bb5f3432ffedae7a3 d5f7d9a6091e40dd9322fe89d591fcbc
+msgid "`astral-sh/ruff-action`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:61
+#: ../../source/quality/pre_commit_actions.md:64
+#: ../../source/quality/pre_commit_actions.md:77
+#: ../../source/quality/pre_commit_actions.md:79
+#: 60f481cd9a1f4b4da28da4c52ebf0aa7 67492bee157d493da10c4166ed86fb0b
+#: 9f899c2a591a4b059204fae029bf3b16 f7ce975aca46406b974e17c99665a998
+msgid "**Use Native CLI Annotation**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:61
+#: 6367a4803b8d4701811676451d00fa90
+msgid ""
+"`RUFF_OUTPUT_FORMAT=github` in `quality_steps.py` emits identical diff "
+"annotations from `uv.lock` without a second Ruff install."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:62
+#: a4a5b549299445c4926e9744b7441100
+msgid "`jsh9/blank-line-after-blocks`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:62
+#: ae2a9b54d1464836a6fe01583ed46e2a
+msgid ""
+"Per-file AST modifier lacking `--check`; auto-applied before `ruff-"
+"format` by `pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:63
+#: 01c0c38e12844ee7a00fa2f7a37e0313
+msgid "`astral-sh/ruff-pre-commit` (`ruff-format`)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:63
+#: a0aeee873c444063992f2d9d95af26ab
+msgid ""
+"`uv run ruff format --check` uses the exact `uv.lock` binary without "
+"action drift."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:63
+#: ../../source/quality/pre_commit_actions.md:64
+#: ../../source/quality/pre_commit_actions.md:65
+#: ../../source/quality/pre_commit_actions.md:66
+#: ../../source/quality/pre_commit_actions.md:67
+#: ../../source/quality/pre_commit_actions.md:68
+#: ../../source/quality/pre_commit_actions.md:69
+#: 07513acdf98c4e82b9057be326dca1a1 0d62ff9e719940c5abd802d1f9daf43b
+#: 1818d46aaf0a477caf91941af0d9c36b b827057b9ac448f39e0a4f89237d6b67
+#: bf64311f74aa4b81a96922362407080a e49d529dd09f4985872a34f65fbf7f25
+#: ec80749d78d54407a4c8ec6eec43043d
+msgid "**4**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:64
+#: b821862135f4481fae5629daec6abf1d
+msgid "`astral-sh/ty-pre-commit`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:64
+#: 7e91bd2b089e41dfb014a306355c6b2e
+msgid "None (`astral-sh/ty` has none)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:64
+#: 63b131414bfb4e97b0d06673bf87ca88
+msgid ""
+"`ty` requires project `.venv` imports; `TY_OUTPUT_FORMAT=github` emits "
+"native GitHub error annotations."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:65
+#: d901ca3ff48b40048fa851d970e92b17
+msgid "`osprey-oss/deptry`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:65
+#: c6eb958d23694160b83c24f9865e3762
+msgid ""
+"Must inspect the synced `.venv` against `pyproject.toml` inside `quality-"
+"gate`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:66
+#: cc75b306d13241c48afea80515a66e93
+msgid "`jendrikseipp/vulture`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:66
+#: 4deef8fddb5e4af2ba3e58a3e1fe856d
+msgid ""
+"Runs `uv run vulture src tools` in `< 0.2s` from locked `lint` "
+"dependencies."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:67
+#: 91d43fba67ab4a369f71ca120e8c69fb
+msgid "`rubik/xenon`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:67
+#: 83282b60a13945b08f2303b2739ed74c
+msgid ""
+"Enforces block/module/average complexity grades alongside `radon` "
+"diagnostics."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:68
+#: b6776d8a1d554d218cd2678d4bd162ee
+msgid "`econchick/interrogate`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:68
+#: 2b8832595b7145e0878c85c150deefd1
+msgid ""
+"Enforces `100%` docstring coverage across `src/` and `tools/` from "
+"`.venv`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:69
+#: 1d645fd7344b44c5b91faf3bb6a9ad1c
+msgid "`pylint-dev/pylint`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:69
+#: c4621c7966c5424ea87681a3b2eb519c
+msgid "Runs cross-file `R0801` duplicate-code detection in the project `.venv`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:70
+#: 97ec08b35d234ae6b135a1cf5b066561
+msgid "`doublify/pre-commit-rust`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:70
+#: e5ff0a510a274836bbcf927cf342df4b
+msgid "`dtolnay/rust-toolchain` + `Swatinem/rust-cache`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:70
+#: 49ae6ceca4d24d6a9d3700eb41cdbc89
+msgid "**Retain Toolchain + Cargo CLI**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:70
+#: 7cbcff4144a24a5ca0cd25ae188520bb
+msgid ""
+"`rust-toolchain` registers built-in `rustc`/`clippy` problem matchers; "
+"`quality_steps.py` runs three split `clippy` passes."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:72
+#: d23f4a95dc8d4b3ea917063c04fc04cf
+msgid ""
+"2.2. Stages 5–9 & Local: Configs, Docs, CI/Security, Prose & Local "
+"Invariants"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:74
+#: ../../source/quality/pre_commit_actions.md:76
+#: ../../source/quality/pre_commit_actions.md:77
+#: ../../source/quality/pre_commit_actions.md:78
+#: 0fb03ac0662e4022af4b37d93584bdbc 14513cc00d404f77a5220f7cd076239b
+#: 2c6f702080724126a8b05887d958b501 c9742d6a68e846e180fad2fc7af32598
+msgid "**5**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:76
+#: ccbed905037947b58e611f265fd38607
+msgid "`lyz-code/yamlfix`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:76
+#: a646040cc50f48ff8146dc7d25a5050f
+msgid ""
+"Runs `--check` via version-synced `uvx` and auto-formats in `pre-"
+"commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:77
+#: 82c7e520cda84ce3ac6f71f9d3e40886
+msgid "`adrienverge/yamllint`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:77
+#: ../../source/quality/pre_commit_actions.md:84
+#: 696dd23728c2453592527c37b6c494d4 c67ae5f7fcbe49529a22011cb1443f79
+msgid "None (third-party wrappers only)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:77
+#: 8fcbec4e740447afb9eee3b249e315c1
+msgid ""
+"Default `-f auto` natively detects `GITHUB_ACTIONS=true` and emits `-f "
+"github` annotations."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:78
+#: 1e847f8e5cb34c8dbd4a6edbdd65d41f
+msgid "`python-jsonschema/check-jsonschema`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:78
+#: f75d630fdf7f47388d18032e9bb76653
+msgid ""
+"Validates all `9` GitHub, Dependabot, Renovate, Mergify, Codecov, and "
+"Read the Docs schemas offline."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:79
+#: d1b444433bed4df7b05d181d258af170
+msgid "`djlint/djLint`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:79
+#: 85652af8b1bc41c9963d2455e56e0baf
+msgid ""
+"`djlint` natively formats output for GitHub Actions and runs via version-"
+"synced `uvx`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:79
+#: ../../source/quality/pre_commit_actions.md:80
+#: ../../source/quality/pre_commit_actions.md:81
+#: ../../source/quality/pre_commit_actions.md:82
+#: 2c34a724ebe24575907b5a98c09fdfc0 486e933409d64ce59c5c0a80b5c6e031
+#: 811cda76a0a94eb1961a118e17c9e5c8 9051ae2940834c1a8bf2c6de7272c4ef
+msgid "**6**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:80
+#: c105e6fc33cc4af79a192dd512d3e46c
+msgid "`jsh9/markdown-heading-numbering`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:80
+#: 9d7b33deaa8c4b30898ae43a9d91d55c
+msgid ""
+"Markdown modifier enforced and auto-committed on pull requests by `pre-"
+"commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:81
+#: 36f5fd9d6ded499a97b07584f660f622
+msgid "`jsh9/markdown-toc-creator`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:81
+#: 932663a294ef4d61a61d53c5fd65508d
+msgid ""
+"Markdown TOC modifier lacking `--check`; enforced on pull requests by "
+"`pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:82
+#: 187811d5c5a34a43a13a76e72f052797
+msgid "`hukkin/mdformat`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:82
+#: 6578473216d34daaaacba4ecf1c7f9e0
+msgid ""
+"Needs locked `mdformat-gfm`, `mdformat-frontmatter`, and `mdformat-ruff` "
+"plugins in `.venv`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:83
+#: 5cee6454f606470292e3ede256dc5a30
+msgid "`jackdewinter/pymarkdown`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:83
+#: 3d53708a01334cf8a665ffaa07405ccf
+msgid "Runs `pymarkdown scan` via version-synced `uvx` after Stage 6 formatters."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:83
+#: ../../source/quality/pre_commit_actions.md:84
+#: ../../source/quality/pre_commit_actions.md:85
+#: ../../source/quality/pre_commit_actions.md:86
+#: ../../source/quality/pre_commit_actions.md:87
+#: 4c8f453d202f4682ac9505db83fc1087 5bc3c0c4c42444f9a3c8757c1fc58169
+#: 977b34a248f842f087eaff7e1681eff1 9e9d5174b1334427b3c02b295611f362
+#: cfe88d6c8e1c4cf3858058e9f3f6a190
+msgid "**7**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:84
+#: a7727427c4e1445ebe79fc5e032f01ae
+msgid "`scop/pre-commit-shfmt`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:84
+#: 4a4d91e323664ce4aa95764acd3ce798
+msgid ""
+"Prebuilt Go binary hook enforces `-i 2 -ci -bn -w` on shell scripts in "
+"`pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:85
+#: c25fed11c9cc47308a181050536a7b24
+msgid "`shellcheck-py/shellcheck-py`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:85
+#: 47945b561c2b455d881ff3afc0f73879
+msgid "None (`ludeeus/action-shellcheck` is third-party)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:85
+#: 48c07f01fc3f49d0b885d3b94074683f
+msgid ""
+"Prebuilt `shellcheck-py` wheel scans all `SHELL_TARGETS` via `uvx` in `< "
+"0.2s`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:86
+#: 395e8c6494644457aff94a3f4bcd8528
+msgid "`AleksaC/hadolint-py`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:86
+#: 1eec4c0ece36463597f4dbb28e4cc83f
+msgid "`hadolint/hadolint-action`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:86
+#: c0d28f37cd094d2fab6db905553decb7
+msgid "**Skip Action (Keep `pre-commit.ci`)**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:86
+#: 0c14ce82c8c04dc9a239e931cfb6ba64
+msgid ""
+"Repo has a single `Dockerfile` verified by `pre-commit.ci`, `Container "
+"Smoke Test`, and Trivy IaC "
+"([#818](https://github.com/bdperkin/findfmt/issues/818))."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:87
+#: 380025f563eb4b83b279828739e81384
+msgid "`rhysd/actionlint`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:87
+#: 12c5e21ac78a47f89002fd8d2b7dfe3a
+msgid "None (upstream recommends CLI)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:87
+#: f944324f48974162bc4c7ffeff0b7212
+msgid ""
+"`rhysd/actionlint` intentionally ships no `action.yml`; runs on every PR "
+"via `pre-commit.ci`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:88
+#: fda60f1b10184a9cb3579614381d7fd1
+msgid "`zizmorcore/zizmor-pre-commit`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:88
+#: 8e97080a47fe445dbb8f8ab9cb2fb398
+msgid "`zizmorcore/zizmor-action`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:88
+#: 3f18e63361ad4edbbbb3acbc5cf503d0
+msgid "**Retain Paired Action (Hardened)**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:88
+#: 4130cde1a3a740efb87d70a8bcf50dcc
+msgid ""
+"Uploads SARIF to GitHub Code Scanning and runs online SHA/ref audits "
+"(`zizmor.yml` pinned to matching `1.33.1`)."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:88
+#: ../../source/quality/pre_commit_actions.md:89
+#: ../../source/quality/pre_commit_actions.md:90
+#: 02a1a84c1aa147198591579c6502c685 9dabf9b79cfc48f89d1e8dd3bbd8360a
+#: e2e133c6c1b6435c90cf0ec7680e9213
+msgid "**8**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:89
+#: c572a7dbc80a4f8dbe5b072f1246cfa1
+msgid "`Yelp/detect-secrets`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:89
+#: a7f93bd9a1cd41a8b11aad2637952ef7
+msgid ""
+"Complemented in CI by GitGuardian Security Checks and live Trivy secret "
+"scanning in `.github/workflows/trivy.yml` "
+"([#818](https://github.com/bdperkin/findfmt/issues/818))."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:90
+#: be3989251bc44691bfd75bec4d3356d5
+msgid "`semgrep/pre-commit`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:90
+#: 367882316d9743bfadec41e496309c6f
+msgid "`semgrep/semgrep-action` (**Archived**)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:90
+#: ../../source/quality/pre_commit_actions.md:92
+#: ../../source/quality/pre_commit_actions.md:94
+#: 5c81215fd2c1427296db882b9dff5361 cc389b66122b4d3994acb988a7bed8ab
+#: ea9dd8cc06624cdfb3e8a844d9da04c0
+msgid "**Skip Action (Keep `quality_steps.py`)**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:90
+#: 95fb3e68d82d491f8159be73cd862804
+msgid ""
+"`semgrep-action` was archived in 2024 (`archived-uses` violation); "
+"offline `.semgrep.yml` runs in `quality-gate` alongside `codeql.yml`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:91
+#: 5376714f454e45758abc949ed067659f
+msgid "`pre-commit/pygrep-hooks`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:91
+#: 0342adeb857c4fddb22ad8fc823f4d5e
+msgid ""
+"Fast regex checks reinforced with AST precision by "
+"`tools/suppression_auditor.py`, `ruff`, and `ty`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:91
+#: ../../source/quality/pre_commit_actions.md:92
+#: ../../source/quality/pre_commit_actions.md:93
+#: ../../source/quality/pre_commit_actions.md:94
+#: ../../source/quality/pre_commit_actions.md:95
+#: 5701876903fe4655a56e94ccd91be078 a22f388fda644b1582633bb32b095a78
+#: b06368b7da3d412b82cfe98ef631300c c4cbd823312d4a989e04ccba14be0cec
+#: ddde7dc54372411aa1a214024dbd96bc
+msgid "**9**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:92
+#: c5623988d42e4ad093c534c807baec57
+msgid "`codespell-project/codespell`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:92
+#: 993504d8c7114bda97438eef1d8212f1
+msgid "`codespell-project/actions-codespell`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:92
+#: 31c0ce8806b0426d83aad332598b1552
+msgid ""
+"Action is a thin `pip install` wrapper; `uv run codespell` runs in `< "
+"0.3s` using `uv.lock` and `pyproject.toml`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:93
+#: 3bfe4208de6b4522940c12cc9d5ebbc7
+msgid "`PrincetonUniversity/blocklint`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:93
+#: 8011326041bb402eaf061ebc11e7ea3f
+msgid "Runs `uv run blocklint` directly from locked `lint` dependencies."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:94
+#: af69109b148843d884049b0acf5329b1
+msgid "`editorconfig-checker/editorconfig-checker.python`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:94
+#: 1ea13cafb0134f1081985f2833b74c85
+msgid "`editorconfig-checker/action-editorconfig-checker`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:94
+#: 2a4aa58791c9468a9bd2a9d86d283d4f
+msgid ""
+"Action downloads an uncached binary; `uvx --from editorconfig-"
+"checker==...` is cached and version-synced."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:95
+#: 99e972a13559439cac402205412749fe
+msgid "`vale-cli/vale`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:95
+#: 5ca06638c55b499284faab090de83eb6
+msgid "`vale-cli/vale-action`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:95
+#: a72c2014c56c4d8e86248bc684f3004c
+msgid "**Retain Paired Action**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:95
+#: a07ed1b507534df7900b265acfdaebd6
+#, python-brace-format
+msgid ""
+"Justified in `vale.yml` because `.github/styles/{Google,proselint}` and "
+"grammars are untracked and cached via `actions/cache`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:96
+#: 4dedb8dc36bd42ecbee58fcbceed313f
+msgid "`compilerla/conventional-pre-commit`"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:96
+#: e42c0f977d324b548bf8b31eb01f9e3c
+msgid "None (`amannn/action-semantic-pull-request` is third-party)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:96
+#: 471c1fdb9d9e4433bb7f15d89dbf937f
+msgid "**Keep Hook + `pr-title.yml`**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:96
+#: ab4b7501f5334aa19f4cf2adeafb1942
+msgid ""
+"Commit messages checked locally; PR titles validated by zero-dependency "
+"`.github/workflows/pr-title.yml`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:96
+#: 009ad64a4ba54fd09941d3c92f88f32f
+msgid "**Local**"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:97
+#: 7c13709a20834eb290bfa5c9a7702e25
+msgid ""
+"`local` (`line_linter`, `suppression_auditor`, `i18n`, locale-path & "
+"public-identity hooks)"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:97
+#: f2e2163d828144eca55d1b25c37ecc0f
+msgid "Repository-internal Python tools"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:97
+#: 87d696d090a34a559d5cd2d31ab1b835
+msgid ""
+"First-party `findfmt` audit scripts (`check-no-absolute-locale-paths`, "
+"`check-public-identity-hygiene`, etc.) executed in both `pre-commit` and "
+"`quality-gate`."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:101
+#: f660ca6ea52e471683955377ca4c757a
+msgid "3. Architectural Outcomes & Implemented Hardening"
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:103
+#: b6fe8cbf090d432da748f002e6f3d080
+msgid ""
+"**Zero New Third-Party GitHub Actions Adopted**: Out of `41` unique "
+"external repositories, `33` ship no first-party `action.yml`, `1` "
+"(`semgrep/semgrep-action`) is archived upstream, `4` (`ruff-action`, "
+"`hadolint-action`, `actions-codespell`, `action-editorconfig-checker`) "
+"duplicate existing `uv` / `uvx` / `pre-commit.ci` checks while "
+"introducing extra runner spin-up and dual-version drift, and `3` (`setup-"
+"uv`, `zizmor-action`, `vale-action`, plus `dtolnay/rust-toolchain` and "
+"`Swatinem/rust-cache` for Cargo) are already deployed where they provide "
+"genuine caching, toolchain, or SARIF value."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:109
+#: 4051cb261db741db9abafff4370a05d2
+msgid ""
+"**Hardened `zizmor.yml` Version and Input Parity**: Updated "
+"`.github/workflows/zizmor.yml` (`zizmor-action` `v0.9.2`) to pass "
+"`version: 1.33.1` and `inputs: .github .pre-commit-config.yaml`, matching"
+" `.pre-commit-config.yaml` and `tools/quality_steps.py` and verified by "
+"unit tests."
+msgstr ""
+
+#: ../../source/quality/pre_commit_actions.md:112
+#: c2a30a8e38c74058a5a62e0909c02a74
+msgid ""
+"**Zero-Overhead Native GitHub Annotations in `quality-gate`**: Updated "
+"`prepare_step_execution()` in `tools/quality_steps.py` to inject "
+"`RUFF_OUTPUT_FORMAT=github` for `uv run ruff check` and "
+"`TY_OUTPUT_FORMAT=github` for `uv run ty check` when "
+"`GITHUB_ACTIONS=true` (honoring caller overrides), complementing "
+"`yamllint`'s default `-f auto` and `rust-toolchain`'s Cargo problem "
+"matchers without adding CI jobs."
+msgstr ""

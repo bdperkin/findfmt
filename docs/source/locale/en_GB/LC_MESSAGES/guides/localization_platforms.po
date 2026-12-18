@@ -1,0 +1,907 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:24-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en_GB\n"
+"Language-Team: en_GB <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/localization_platforms.md:1
+#: 15cbf2d1ae9241f2b949de46244ef924
+msgid "Managed Localization Platforms vs. Local CI Automation (ADR)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:3
+#: ba8ee762b2c64edc90dd8971acbbc69e
+msgid ""
+"As `findfmt` scales localization coverage across Tier 1 through Tier 4 "
+"languages (see [Multi-Language Localization Architecture & Phased Rollout"
+" Plan](localization_plan.md) and [Open-Source Python AI Translation "
+"Benchmark & Architecture](ai_translation_benchmark.md)), this document "
+"evaluates managed cloud localization platforms with native AI assistants "
+"(**POEditor**, **Crowdin**, and **Localazy**) against `findfmt`'s self-"
+"hosted CLI pipeline (`tools/i18n.py translate`) and records our "
+"Architecture Decision Record (ADR)."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:12
+#: 22e87ba9890644218c1d87041879e003
+msgid "1. Platform Feature Evaluation"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:14
+#: 7aaa1331ff3e4f6f840c2b54fad1565b
+msgid ""
+"The table below compares **POEditor**, **Crowdin**, **Localazy**, and "
+"**`tools/i18n.py translate`** across the technical requirements of "
+"`findfmt`'s GNU `gettext` catalog pipeline:"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:17
+#: 3cb8c33bf4064cd5b33d30c8c2c14f64
+msgid "Capability / Requirement"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:17
+#: 88791ad0824649c2ab8f3db7136eaebe
+msgid "POEditor"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:17
+#: 3cd3cb4c358f46bbb267632a5638a2ed
+msgid "Crowdin"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:17
+#: 9a5e1dabcfc5497aa710bdb15a032ece
+msgid "Localazy"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:17
+#: ../../source/guides/localization_platforms.md:46
+#: 4d9b64e7b4f44b3d8705673822395e4b dd5baed3cd824409ac52a1f91dad2d95
+msgid "Local CLI (`tools/i18n.py translate`)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:17
+#: dea7ed8becde4cd8bbca760fe2bd0e57
+msgid "**PO Import/Export & `UTF-8` Fidelity**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:19
+#: 1abffb7e69f74980a5004ea4b10bda90
+msgid ""
+"Native `.po`/`.pot` import/export; preserves `UTF-8` but can reflow line "
+"wrapping and headers"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:19
+#: b4df722ab6df45a5865a1b0fd25a55b7
+msgid ""
+"High-fidelity `.po` parser/exporter; preserves `UTF-8` and standard "
+"gettext headers"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:19
+#: d0545080e26348bfa82aeeac79540639
+msgid "Native `.po` plugin via CLI/GitHub integration; preserves `UTF-8` encoding"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:19
+#: 74d99ed8077f466588da8196172f9939
+msgid ""
+"Direct stdlib `.po` parser (`tools/i18n_po_parser.py`) + `babel`; "
+"preserves exact headers, wrapping, and `charset=UTF-8`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:19
+#: a45c0c83f2744c76b15848260cbc3468
+msgid "**Relative Source Location Comments (`#:`)**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:20
+#: 00242d15dbcd4fddbb041e965c6c5e77
+msgid ""
+"Preserves reference comments, though export formatting can differ from "
+"`babel`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:20
+#: 710a007f4f844ebb9d4963bb7a1f7afe
+msgid "Preserves `#:` location comments; configurable export templates"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:20
+#: 3097718bfda34f93ae3a604b2b00e1aa
+msgid "Preserves `#:` references when configured in `localazy.json`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:20
+#: 6a1b59ace67e4c938600c762183e2e52
+msgid ""
+"Strictly enforces relative `src/findfmt/...` paths compatible with "
+"`check-no-absolute-locale-paths`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:20
+#: 25151147f8b44520bfd793c798e32807
+#, python-brace-format, python-format
+msgid "**Python Placeholders (`{name}`, `%s`)**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:21
+#: da4eb25dbce644e2893887e474c2225c
+#, python-brace-format, python-format
+msgid ""
+"Highlights `%s` and `{name}` tokens in UI; QA checks warn on missing "
+"placeholders"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:21
+#: 415bb5c0ed244d218919c7bcf2758f02
+msgid ""
+"Native `python-format` / brace placeholder detection with automated QA "
+"checks before export"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:21
+#: 4ef0784804eb4dd8850ea209d1001b09
+msgid ""
+"Highlights placeholders and runs automated placeholder validation in "
+"review queues"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:21
+#: f14b1a5f36b8444ebaf1bfb7dfcd00da
+#, python-brace-format, python-format
+msgid ""
+"Pre-commit and runtime validator (`tools/i18n_validation.py`) rejects any"
+" mismatched `{...}` or `%s`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:21
+#: d4f6d29facfb48e4bea2f2deec10ea2d
+msgid "**Rich Markup Preservation (`[bold]`, `[/]`)**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:22
+#: 4aac7e3179e74440892dae93d421a048
+msgid ""
+"Treats Rich `[style]` tags as plain text unless custom regex QA rules are"
+" configured"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:22
+#: 557ed6f9f5b747d197f92145a9019c9e
+msgid ""
+"Supports custom QA regex rules, but AI assistants can still translate "
+"inside bracketed tags"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:22
+#: f9a071a7a5e94fd6ab0851c305c55279
+msgid ""
+"Requires custom glossary/exclusion rules to prevent translating `[bold]` "
+"or `[cyan]`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:22
+#: cd0150246c354269ac8896c15b81a8e8
+msgid ""
+"Native Rich tag validator (`extract_rich_tags`) + system prompt "
+"constraints guarantee 100% tag safety"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:22
+#: b4343b6c0b5349799791d9bc62e90ed6
+msgid "**Multi-Form `ngettext` Plurals (`nplurals=1..6`)**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:23
+#: c06001ec1c214027823d9ddbb807f8d6
+msgid ""
+"Supports gettext plural forms (`msgid_plural` / `msgstr[N]`) mapped to "
+"target locale rules"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:23
+#: 35148b9ccf49428c8eb1066901df51b9
+msgid ""
+"Full CLDR & GNU `gettext` plural support (`nplurals=1..6`, including "
+"Slavic 3-form and Arabic 6-form)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:23
+#: ab287a7923f14fc59c3f0a8dc428e26c
+msgid "Native CLDR plural rules mapped to `msgstr[0..N-1]` slots on `.po` export"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:23
+#: 8c9d99e7a2984ce7b86068a5b05f9980
+msgid ""
+"Parses catalog `Plural-Forms` header directly (`tools/i18n_prompts.py`) "
+"and validates array arity"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:23
+#: 26c92d615b7c4a1abe5fc62ec13e5641
+msgid "**Built-in AI Translation Assistants**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:24
+#: df594b08eeec49acabf9cf6217135346
+msgid ""
+"Automated AI translation via OpenAI/DeepL/Google (consumes plan or BYOK "
+"credits)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:24
+#: e69d0f7da1ce4edd8236ebcd03cb0a36
+msgid ""
+"Crowdin AI Assistant with context harvesting, TM leverage, and BYOK LLM "
+"provider support"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:24
+#: 75b41961e3444f2bbf163f3a48cb4993
+msgid "Localazy AI & ShareTM automated pre-translation pipelines"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:24
+#: a0dfebcc8d554e88a69404ebc1585515
+msgid ""
+"Built-in stdlib `urllib.request` OpenAI / Anthropic / local Ollama client"
+" with deterministic `T=0.0` batching"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:24
+#: d25c6a3889d340458650526d084aa684
+msgid "**Continuous GitHub Synchronization**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:25
+#: 92ba270f2318471aa171dcd652b16bb9
+msgid "Webhook and GitHub repo connector opening automated sync PRs or commits"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:25
+#: 9279f726928d491ca97b51f7315a1000
+msgid ""
+"Official GitHub App and `crowdin/github-action` with bidirectional "
+"branch/PR synchronization"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:25
+#: 4361e7de4fff468d84c4c6b7cbf8450b
+msgid "Official GitHub Action (`localazy/upload` & `download`) and webhook sync"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:25
+#: 0a5c6886343540668b06c6176ddbec84
+msgid ""
+"Runs natively in local dev (`uv run python tools/i18n.py`) and GitHub "
+"Actions without external state"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:27
+#: d12399f428a94b4e8e129022e7eb8235
+msgid "1.1. Key Technical Findings"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:29
+#: 266a561592c64cbea5d1d96512f9acaa
+#, python-brace-format, python-format
+msgid ""
+"**Rich Markup & CLI Flag Invariants:** Managed platforms natively "
+"understand `%s` and `{name}` placeholders when `#, python-format` or `#, "
+"python-brace-format` flags are present, but none natively parse Rich "
+"console markup (`[bold]`, `[cyan]`, `[/]`) out of the box. In contrast, "
+"`tools/i18n_validation.py` and `tools/i18n_prompts.py` enforce exact "
+"parity for `{brace}` placeholders, `%s` tokens, Rich markup tags, and "
+"`--cli-flags` before any `msgstr` is written to disk."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:34
+#: 8ce8283600ee442388568f5f9c6288e8
+msgid ""
+"**Header & Diff Hygiene:** Cloud platforms regenerate `.po` files on "
+"export using their own serializers, which frequently alters header "
+"ordering, line wrapping, or `#:` source comment formatting. `findfmt`'s "
+"pre-commit hooks (`i18n-catalog-check` and `check-no-absolute-locale-"
+"paths`) require deterministic `babel` / `tools/i18n_po_format.py` "
+"formatting with workspace-relative paths."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:41
+#: 7d6ef274e5f64a65b78bb1aa255dd8f8
+msgid "2. Cost, Privacy, and Open-Source Licensing Comparison"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:43
+#: 06b9b8657f0d4526921dad60b713df5d
+msgid ""
+"All three commercial platforms offer free plans for qualifying open-"
+"source projects, subject to vendor approval and usage caps:"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:46
+#: 2b4a8e0d23c34b80b3ec32284d278a97
+msgid "Dimension"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:46
+#: 68b9be303bd9482dbf0d0d4e08f8b3a6
+msgid "POEditor Open Source Plan"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:46
+#: 159978ccfeb1449abc6a3f2912da7daf
+msgid "Crowdin for Open Source"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:46
+#: 343a4c7db5ca4d3a87efbdb2367b5029
+msgid "Localazy OSS Plan"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:46
+#: 6cf89ab961c64ba0af370e3876e8f434
+msgid "**Open-Source Eligibility**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:48
+#: 0ab009c1765843f99c2a22fb4a7479ce
+msgid "Manual application per public OSI-licensed repository"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:48
+#: b1eddd935ab34f2b9e64171954e29ce9
+msgid ""
+"Manual application; requires active public OSI-licensed repo and "
+"attribution"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:48
+#: 7cf1c8d82e794f6ab556067b03a97aa5
+msgid "OSS application program or community tier credits"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:48
+#: 21620464c71243689d29437f977d0204
+msgid "Included in repository under MIT license; zero vendor approval required"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:48
+#: 3c80a45c12ae456eb3212adec071cff8
+msgid "**String / Word Capacity**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:49
+#: ceb17f9eb4114376879f81ed84676a6c
+msgid "Up to 10,000 strings on standard OSS approval (renewable upon request)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:49
+#: eec2b6d3f1de4c059186b8c3622d5c29
+msgid ""
+"Unlimited strings and collaborators for approved non-commercial OSS "
+"projects"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:49
+#: 9df102d9b0b445d9a85e3dc972d3602e
+msgid "Tiered source-string limits depending on OSS sponsorship level"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:49
+#: 9ede955dbe1d425a805e4c5beb0902fb
+msgid "Unlimited strings, locales, and branches"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:49
+#: f394f15853fe437c96c63d55285d27e4
+msgid "**AI Translation Quotas**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:50
+#: d8781d6daacc44ccaab6b2e2dad45f23
+msgid ""
+"Limited built-in machine translation character quota; requires BYOK for "
+"scale"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:50
+#: e1bb851f58f64b159f1cc14a18b7ab50
+msgid ""
+"Requires BYOK API keys (OpenAI, Anthropic, Gemini, DeepL) for AI "
+"translation"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:50
+#: 9490aea6581f45899cd5d7bd18f11e40
+msgid "Automated MT/AI requires paid tier or consumed translation credits"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:50
+#: c341d61d06f3468b86d4947c86bc4eb3
+msgid ""
+"Supports free local inference (`Ollama`) or low-cost BYOK API (~$0.35/100"
+" locales)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:50
+#: 4aff2d693426453287eb7abcfaea75a7
+msgid "**Data Privacy & Air-Gap Safety**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:51
+#: 41670ee1793644d3bab790c8fe219fe7
+msgid "Source strings and contributor metadata stored on vendor cloud"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:51
+#: 21aa8ee413a04fa68f29d8c7ab2a6375
+msgid "Source strings and translation memory hosted in Crowdin cloud"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:51
+#: d39206d5cc8c4497a558db719c0f3b0d
+msgid "Source strings shared with Localazy cloud and optional ShareTM network"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:51
+#: 9bef96e0fde24b19ac49e3710e5e0939
+#, python-format
+msgid "100% local execution with `Ollama` or direct ephemeral API calls"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:51
+#: 3d9f4a0102f34e7ba5570ac928306b3d
+msgid "**Vendor Lock-In Risk**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:52
+#: bb30839141f64da893f7297dcedd615d
+msgid "Medium (review history, comments, and glossary live in POEditor database)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:52
+#: cd09922adc6841858aea6eb7617407cb
+msgid "Medium (TM, review votes, and QA rules live in Crowdin project state)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:52
+#: da22abe8a26541ef97ef8fdc6e2d4f99
+msgid "Medium (workflow queues and review states live in Localazy cloud)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:52
+#: c5f22f37312d45f4af42ab353d7f7443
+msgid "Zero (all prompts, glossaries, validators, and `.po` catalogs live in Git)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:56
+#: 7c0633ecf2df4cd8beffd365eae70cb3
+msgid "3. Contributor Auditing & Community Review Workflows"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:58
+#: 321a79825c644d06bfb2fd4fb2a7c1fd
+msgid ""
+"As `findfmt` expands across 100+ locales, native-speaker community "
+"contributors need a clear path to audit, correct, and approve AI-"
+"generated translations:"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:61
+#: 391daf4e5616475abc523cea643bc188
+msgid "3.1. Managed Cloud Platform Workflow"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:63
+#: 5c81f4f087e2423a8f868814d24be658
+msgid ""
+"**Strengths:** Non-technical translators can log into a web UI, filter by"
+" `fuzzy` or unapproved strings, view side-by-side translation memory "
+"suggestions, vote on alternatives, and leave per-string comments without "
+"installing Git or Python."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:66
+#: 90116427259f400dabccaa6edd7be73d
+msgid "**Drawbacks:**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:67
+#: 5d1832f19c864deab501295198ce3592
+msgid ""
+"Introduces dual sources of truth (Git PRs vs. cloud platform state), "
+"creating merge conflicts when developers run `uv run python tools/i18n.py"
+" extract` and update `.pot`/`.po` catalogs in feature branches."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:69
+#: 8d3a91a459b441a19dc5e96562b88635
+msgid ""
+"Cloud exports can bypass local pre-commit checks until a sync PR fails in"
+" CI, requiring manual maintainer intervention to fix broken Rich tags or "
+"CLI flags."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:72
+#: f8a1c60db3ce47358b77bf5c7b520079
+msgid "3.2. Local Git + CI Auditing Workflow (`findfmt` Standard)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:74
+#: 60a0484aa19143e6b661d971a7aa8bc7
+msgid "**Strengths:**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:75
+#: 63821d93135b4546b7cb6c3f47302b78
+msgid ""
+"AI-generated translations produced by `tools/i18n.py translate` record "
+"provenance attribution headers and are reviewed directly as clean `.po` "
+"diffs in GitHub Pull Requests."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:77
+#: bd94f970ddbd4cb085660d9f1030c476
+msgid ""
+"Native speakers can edit `.po` files directly in the GitHub Web Editor "
+"(`github.dev`), Poedit desktop, or any text editor and submit a standard "
+"Pull Request."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:79
+#: d4729534d9e14026bf44a383dcf9dbbc
+msgid ""
+"Every contribution is automatically audited in CI by `uv run python "
+"tools/i18n.py validate` and `msgfmt --check`, guaranteeing zero broken "
+"placeholders, Rich tags, or plural forms."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:84
+#: 4e65adad498a49068007ed56e79a2a9e
+msgid "4. Architecture Decision Record (ADR): Localization Pipeline"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:86
+#: 32431209570a4902809a079ae85f8e70
+msgid "**Status:** Accepted"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:87
+#: 5174b0eefd0047ffa88594e8de6bd18e
+msgid ""
+"**Issue:** [#307](https://github.com/bdperkin/findfmt/issues/307) (Parent"
+" Epic: [#308](https://github.com/bdperkin/findfmt/issues/308))"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:90
+#: 209f830c662340aa95784929a082978c
+msgid "4.1. Context"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:92
+#: 668b48a996b6469baa6c62125e464876
+#, python-brace-format, python-format
+msgid ""
+"`findfmt` maintains a concise, highly technical CLI catalog (~150 "
+"entries) containing Python brace placeholders (`{path}`, `{count}`), "
+"`printf` tokens (`%s`), Rich terminal markup (`[bold]`, `[/]`), and CLI "
+"flags (`--format`, `--hidden`), alongside multi-language Sphinx "
+"documentation catalogs under `docs/source/locale/`. We must choose "
+"between two primary localization architectures:"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:97
+#: a70b26b28b314c2eb033cb8bcef21776
+msgid ""
+"**Option A (Local Open-Source CLI Automation + Git PRs):** Use "
+"`tools/i18n.py` (`extract`, `init`, `update`, `translate`, `validate`, "
+"`compile`, `sync`, `all`) backed by `babel`, our stdlib `.po` parser "
+"(`tools/i18n_po_parser.py`), and deterministic LLM batch translation "
+"(`tools/i18n_translate.py`), with all review and auditing conducted via "
+"GitHub Pull Requests and CI gates."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:101
+#: f3abe3cf91ba476e962214bdf8d7f75b
+msgid ""
+"**Option B (Managed Cloud Localization Platform with Bidirectional GitHub"
+" Sync):** Adopt a hosted platform (Crowdin, POEditor, or Localazy) as the"
+" primary translation hub synchronized to GitHub via webhooks or GitHub "
+"Actions."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:105
+#: 1cec5761052346cc9defdf494b630422
+msgid "4.2. Decision"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:107
+#: 830f279331c04cfcb338c8b1effc0f76
+msgid ""
+"We select **Option A: Fully local, open-source CLI automation via "
+"`tools/i18n.py translate` + Git Pull Requests** as `findfmt`'s "
+"authoritative localization architecture."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:110
+#: 6c85eda58b5240799dc519235a1657f4
+msgid "4.3. Rationale"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:112
+#: a123599fefd94292b118de0c743ee890
+#, python-brace-format, python-format
+msgid ""
+"**Strict Structural Validation:** `tools/i18n_validation.py` enforces "
+"`findfmt`-specific invariants (Rich `[bold]`/`[/]` markup parity, "
+"`{brace}` and `%s` placeholder sets, `ngettext` plural array counts "
+"across `nplurals=1..6`, and relative `#:` location paths) both during LLM"
+" generation and in pre-commit/CI."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:115
+#: 46c3cba62cff4c3a9237bc19ef83caa9
+msgid ""
+"**Single Source of Truth & Zero Lock-In:** Keeping `.pot` templates, "
+"`.po` catalogs, domain glossaries (`tools/i18n_prompts.py`), and "
+"validation logic inside the Git repository eliminates bidirectional sync "
+"conflicts and external SaaS dependencies."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:118
+#: 71c11fcd5210445e8a1d11864875b5b0
+msgid ""
+"**Negligible Cost & Offline Reproducibility:** Translating the entire "
+"150-message CLI catalog across 100 locales costs **~$0.35** via hosted "
+"APIs or **$0.00** using local `Ollama` models, with deterministic `T = "
+"0.0` temperature and automatic fuzzy fallback."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:122
+#: d0996d84ee554f9cbdded72986754ac5
+msgid "4.4. Future Re-Evaluation Trigger (Optional Hybrid Overlay)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:124
+#: 1cea8af9e31c468983fe966206e2974a
+msgid ""
+"If community translation contributions from non-developer native speakers"
+" exceed **10+ active external translators per release cycle** or if "
+"managing Sphinx documentation `.po` reviews via GitHub PRs becomes a "
+"bottleneck, `findfmt` may enable **Crowdin for Open Source** (the "
+"strongest managed candidate due to its full `nplurals=1..6` CLDR support "
+"and official GitHub Action) strictly as a **downstream PR "
+"generator**—where all exported commits must still pass `uv run python "
+"tools/i18n.py validate` and `pre-commit` in CI before merging."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:132
+#: cf8652de5cba42dcb137e506b34520d1
+msgid "5. End-to-End AI Localization Runbook"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:134
+#: 0bdb3cc3edac413bbf9c9adcdbfead56
+msgid ""
+"The steps below cover the complete workflow for localizing an existing or"
+" newly added language catalog under **Option A**."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:137
+#: 263416bd28774b1d8dc714888f383336
+msgid "5.1. Configuring AI Backends"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:139
+#: d8fe75a4e4104267b152aa88b2d6900b
+msgid ""
+"`tools/i18n_translate.py` uses Python's standard-library `urllib.request`"
+" with zero external SDK dependencies. Configure your preferred provider "
+"via environment variables:"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:142
+#: dba5f9dcf5de4360852e8c2502d98c1d
+msgid "Provider / Mode"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:142
+#: b3ddb65abdee45cd90eef4bae8419912
+msgid "Required Environment Variables"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:142
+#: 8dfa137a578a48d69211f76c265e1bd3
+msgid "Example Invocation"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:142
+#: 27ac5fb7bd4f4b50866205f91e344bfb
+msgid "**OpenAI** *(default)*"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:144
+#: 883558110dc9434ab73ff8cee94dedda
+msgid "`OPENAI_API_KEY` (and optional `OPENAI_BASE_URL`)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:144
+#: aaa00fc1b46f4c389270080979f350bd
+msgid ""
+"`uv run python -m tools.i18n translate de --backend openai --model gpt-"
+"4o-mini`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:144
+#: 52538631e6474a03acc5bcef682ef2b4
+msgid "**Google Gemini** *(OpenAI-compatible)*"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:145
+#: 9493b15bd3654a528d0c0b8046a3a1f7
+msgid ""
+"`OPENAI_API_KEY` and `OPENAI_BASE_URL` set to "
+"`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:145
+#: 342564caac4a4f33b9f82b8d5e0ba102
+msgid ""
+"`uv run python -m tools.i18n translate de --backend openai --model "
+"gemini-2.5-flash`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:145
+#: f1362c28816540d88c35cd73019f9236
+msgid "**Anthropic Claude**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:146
+#: 67115c8e0c524eb1878ef199f759bb29
+msgid "`ANTHROPIC_API_KEY`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:146
+#: 6d17c7c2bc894999929d4fbfd680b5d6
+msgid ""
+"`uv run python -m tools.i18n translate de --backend anthropic --model "
+"claude-3-5-haiku-latest`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:146
+#: c9bbb2bda44140b68fd0b66d15e6ff7f
+msgid "**Local Ollama** *(offline)*"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:147
+#: c2eac957bd0a49aaa8f26012ceaad30e
+msgid "None (`ollama serve` running locally, or `OLLAMA_HOST`)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:147
+#: 70063e29265a44d49760e340e3c9b452
+msgid ""
+"`uv run python -m tools.i18n translate de --backend ollama --model "
+"qwen2.5:14b`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:147
+#: 21287573919d420ebc0186239418c21b
+msgid "**Direct AI Coding Agent Translation**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:148
+#: e35cae58f0154766a8d8db1c8d519f91
+msgid "None (when working inside an offline AI coding assistant session)"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:148
+#: 40d612b8b0364e838ec41160ab9d3668
+msgid ""
+"Populate untranslated `msgstr` entries in "
+"`src/findfmt/locale/<locale>/LC_MESSAGES/findfmt.po` following "
+"`tools/i18n_prompts.py`"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:150
+#: 7aaeb32fd75a4966bc1c7fe7f7428a42
+msgid "5.2. Step-by-Step Catalog Translation Workflow"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:178
+#: 82e60b738fc24ed3919b1d0f925e06cd
+msgid "5.3. Runtime Locale Conventions & Test Registration"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:180
+#: 312bffcc492f434c8fc2000e62907003
+msgid ""
+"When onboarding a new language `<locale>`, verify the following runtime "
+"fallbacks and test suites so localized formatting works even on minimal "
+"container or CI hosts without OS locale packs installed:"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:183
+#: d0cff8fcd9774c7ab07bfde0d34c783b
+msgid "**Completed-Locale Gate (`tools/i18n_sync.py`):**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:184
+#: 3d797744513f4af3af3ec60a516a6922
+msgid ""
+"Once `<locale>` is 100% translated, add it to `COMPLETE_LOCALES` in "
+"`tools/i18n_sync.py` so the `i18n-catalog-check` pre-commit hook and `uv "
+"run python -m tools.i18n sync` enforce zero untranslated or `fuzzy` "
+"entries whenever new source strings are added."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:187
+#: 0d445c903eaf40a0ae813b1c9d2f4485
+msgid ""
+"**Territory & Numeric Grouping Fallbacks (`src/findfmt/i18n.py` & "
+"`src/findfmt/_i18n_numbers.py`):**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:188
+#: 091a2bc3151c412d93b8d043a29deccb
+msgid ""
+"Add `<locale>` to `_LANG_TO_TERRITORY` in `src/findfmt/i18n.py` if its "
+"primary ISO territory code differs from `<LOCALE>.upper()` (for example, "
+"`\"ja\": \"JP\"`, `\"zh\": \"CN\"`, `\"hi\": \"IN\"`)."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:190
+#: dab3384ffb904880a463bd3834c2bcf3
+msgid ""
+"Add `<locale>`'s decimal separator, thousands separator, and digit "
+"grouping to `_REGIONAL_DEFAULTS` in `src/findfmt/_i18n_numbers.py` (or "
+"South Asian `[3, 2, 0]` grouping in `_compute_numeric_conventions()` / "
+"`get_numeric_conventions()`)."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:193
+#: 94bb0f1cf4f4429ebbfa944d5ab3b9f0
+msgid "**Timestamp Format Fallback (`src/findfmt/utils/_time_format.py`):**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:194
+#: 138370868a0946da990bd62a6a2e57e2
+msgid ""
+"Add `<locale>`'s `strftime` fallback pattern to `fallback_formats` in "
+"`resolve_time_format()`."
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:195
+#: c687108b950040fa918d8933fe5a84ba
+msgid ""
+"**Unit & Integration Tests "
+"(`tests/unit/test_i18n/test_i18n_localization.py`):**"
+msgstr ""
+
+#: ../../source/guides/localization_platforms.md:196
+#: 4c8df60a2d114d569bafff6ace51aa74
+msgid ""
+"Include `<locale>` in "
+"`test_catalog_entries_placeholder_parity_and_runtime_formatting` and add "
+"assertions for localized CLI `--help`, summary panels, and plural "
+"boundaries."
+msgstr ""

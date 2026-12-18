@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 352 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 353 Closed Issues | 88 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -72,7 +72,8 @@
 > `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, added Epic `#979` with
 > sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
 > `#983` under `#801`, closed epic `#801` in v1.5.6, released v1.5.6 and closed its milestone, and closed
-> `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199` in v1.6.0)
+> `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199` and `#234`
+> under `#197` in v1.6.0)
 
 ______________________________________________________________________
 
@@ -1119,6 +1120,8 @@ Note: Ordered chronologically by completion date.
   Chinese - China / Mandarin (zh_CN) (~1.14 billion) (Closed: 2026-12-17)
 - [x] **[#217](https://github.com/bdperkin/findfmt/issues/217)** - feat(i18n): add language support for Hindi
   (hi) (~610 million) (Closed: 2026-12-18)
+- [x] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
+  English - United Kingdom (en_GB) (~60 million) (Closed: 2026-12-18)
 
 ______________________________________________________________________
 
@@ -1360,13 +1363,6 @@ when picking up work.
   | Milestone: v2.0.0)* - **Value:** Low | **Effort:** M - **Rationale:** Spawned from `#802` (`B-02`); splits
   `base_href` from `format = "html"`, disambiguates `--relative`, standardizes list-key plurality, aligns
   runtime `--output`/`ParserError` exit code (`2 -> 1`), and harmonizes XML schema in `v2.0.0`.
-- [ ] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
-  English - United Kingdom (en_GB) (~60 million) *(Epic:
-  [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for English - United Kingdom (`en_GB`, ~60 million); schedule once Tier 1-3 catalogs and AI tooling land.
-  Flip `en` flag from 🇬🇧 to 🇺🇸 and assign 🇬🇧 to `en_GB` in Sphinx language switcher
-  ([#574](https://github.com/bdperkin/findfmt/issues/574)).
 - [ ] **[#235](https://github.com/bdperkin/findfmt/issues/235)** - feat(i18n): add language support for Dutch
   (nl) (~24 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
@@ -1617,8 +1613,7 @@ natively on GitHub.
   [#951](https://github.com/bdperkin/findfmt/issues/951),
   [#952](https://github.com/bdperkin/findfmt/issues/952)
 - [ ] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
-  (~1.83 Billion) *(Milestone: Future Features | Open sub-issues: 3)* -
-  [#234](https://github.com/bdperkin/findfmt/issues/234),
+  (~1.83 Billion) *(Milestone: Future Features | Open sub-issues: 2)* -
   [#235](https://github.com/bdperkin/findfmt/issues/235),
   [#236](https://github.com/bdperkin/findfmt/issues/236)
 - [ ] **[#198](https://github.com/bdperkin/findfmt/issues/198)** - [Epic] Add Language Support: Sino-Tibetan
@@ -1783,11 +1778,11 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 0           |
+| v1.6.0          | Tier 1 Localizations (zh_CN, hi, en_GB, zh_TW) & BiDi Rendering Strategy                      | 1           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |
 | v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 10          |
 | v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups         | 7           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 59          |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 57          |

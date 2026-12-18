@@ -1,0 +1,166 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:24-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en_GB\n"
+"Language-Team: en_GB <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/ci_integration.md:1 1a5705e53bfb4ce7b421b04caa34e4f0
+msgid "CI/CD Integration"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:3 5c2440b5c3b64007bc7d87ae02305981
+msgid ""
+"`findfmt` streamlines continuous integration pipelines by providing "
+"dynamic, content-aware file discovery. Rather than maintaining brittle, "
+"hard-coded file lists across configuration files, CI jobs can locate "
+"target files on the fly while respecting `.gitignore` rules."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:7 154503bc3a7b475893ce3f6cc2e0ac64
+msgid "1. CI/CD Design Principles with `findfmt`"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:9 35f7e7733b4d4eb9a0beca92671c67eb
+msgid ""
+"When integrating `findfmt` into automated workflows, adhere to the "
+"following best practices:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:11 0862b0a907194cfe9aee02fa8fd096aa
+msgid ""
+"**Use Pipe-Safe NUL Delimiters (`-0` or `findfmt0`)**: Filesystems may "
+"contain files with spaces, hyphens, or special characters. Always pair "
+"`-0` with `xargs -0` or `xargs -r -0` to prevent argument splitting and "
+"injection issues."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:14 80a4d7c282fa4a259be898d86be75472
+msgid ""
+"**Leverage Ephemeral Execution via `uvx`**: Tools can run instantly in CI"
+" runners without a separate virtual environment setup step using `uvx "
+"findfmt`."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:16 08b14688ed0346d0a52dc99dfccc05fe
+msgid ""
+"**Mount Workspaces as Read-Only**: When running containerized jobs, mount"
+" project directories with `:ro` to ensure discovery operations cannot "
+"inadvertently modify source trees."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:19 686d2a89ef964ede8bad1cf7d8112e1a
+msgid "2. GitHub Actions Workflows"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:21 6100f6c0ace44ca0908a456cf495fa6d
+msgid "2.1. Dynamic Shell Script Linting with ShellCheck"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:23 f6ff9a654b684684a8bcd9ab56953eb5
+msgid ""
+"The following workflow discovers all shell scripts—including scripts "
+"without file extensions that invoke bash or sh shebangs—and verifies them"
+" with `shellcheck`:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:55 dc05900177704694badc6e1f8cfc5149
+msgid "2.2. Multi-Format Static Analysis Pipeline"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:57 07a56afe71d548e6aa7b7cf7df077d12
+msgid ""
+"Validate Python, YAML, and Markdown files in parallel using dynamic "
+"discovery:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:86 943ec878b55f405fb6cc1929ff815be6
+msgid "2.3. Generating Repository Inventory Artifacts"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:88 a5c459e91e8c47139b4b346835b762aa
+msgid ""
+"Generate a comprehensive JSON inventory of repository files and upload it"
+" as a build artifact:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:102 472d9a77da4d4cc79e120efce0b7e289
+msgid "2.4. Container Build-Context & Linter-Conscious Pipelines"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:104 9dec42d881ed4bd0a30058ee96282971
+msgid ""
+"Pair `--ignore-type` presets with `--no-ignore` or `-0` to audit Docker "
+"build contexts and feed domain-filtered source lists directly to frontend"
+" linters and package scanners:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:123 2e6f8d3f5407483b9b7f6ebd3618119e
+msgid "3. GitLab CI Pipelines"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:125 234e565af50c437ba7117e56e0e46234
+msgid ""
+"In GitLab CI, `findfmt` can be executed within a Python container or "
+"using the pre-built `findfmt` container image."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:128 c0f047b481d34ac4a60b65a88e3131bb
+msgid "3.1. Using the `uv` Python Image"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:157 22850da875d44b79b5f57846080f10ec
+msgid "3.2. Using the Dedicated `findfmt` Container Image"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:174 d7f17597c78541e79b96d3a7b30671dc
+msgid "4. Pre-commit Hooks Integration"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:176 5b979d3612de449abfa1f636a7e55cf3
+msgid ""
+"Integrate `findfmt` directly into local developer workflows using `.pre-"
+"commit-config.yaml`."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:178 1cbeb444acf244e6846357d9f1b4f45d
+msgid "4.1. Local Repository Hook"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:180 c5b2701cd18b4da39c2235ab27e2185f
+msgid ""
+"Configure `findfmt` as a local hook to enforce that all Python files are "
+"formatted with Ruff:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:194 9a57d38129f247478bff6abdc53fbdb8
+msgid "4.2. File Inventory Check"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:196 d241dc28143b4701ad33666d554e25e1
+msgid "Ensure an up-to-date repository inventory document is maintained:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:207 e45f51867d2a40e2a892ac7fe0fa6eec
+msgid "5. Docker & Containerized CI Workflows"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:209 66396358a33944ce85860e6cf3bfcad3
+msgid ""
+"For generic container platforms (Jenkins, CircleCI, Argo Workflows), "
+"execute `findfmt` as a containerized command:"
+msgstr ""

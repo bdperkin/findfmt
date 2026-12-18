@@ -191,7 +191,7 @@ def test_tools_i18n_main_cli(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
-    """Verify that all shipped catalogs (en, es, fr, de, ja, zh_CN, hi) exist and function."""
+    """Verify that all shipped catalogs (en, en_GB, es, fr, de, ja, zh_CN, hi) exist and function."""
     src_locale_dir = PROJECT_ROOT / "src" / "findfmt" / "locale"
     assert (src_locale_dir / "findfmt.pot").is_file()
     locale_dir = tmp_path / "locale"
@@ -200,6 +200,7 @@ def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
     compile_catalogs(locale_dir=locale_dir)
     expected_translations = {
         "en": ("not installed", "not installed"),
+        "en_GB": ("1. Output Serialization & Styling", "1. Output Serialisation & Styling"),
         "es": ("not installed", "no instalado"),
         "fr": ("not installed", "non installé"),
         "de": ("not installed", "nicht installiert"),
@@ -220,7 +221,7 @@ def test_sphinx_intl_configuration() -> None:
     """Verify sphinx-intl configuration in docs/source/locale."""
     docs_locale = PROJECT_ROOT / "docs" / "source" / "locale"
     assert docs_locale.is_dir()
-    for lang in ("en", "es", "fr", "de", "ja", "zh_CN", "hi"):
+    for lang in ("en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "hi"):
         lang_dir = docs_locale / lang / "LC_MESSAGES"
         assert lang_dir.is_dir(), f"Missing Sphinx docs locale for {lang}"
         po_files = list(lang_dir.glob("*.po"))
@@ -276,7 +277,7 @@ def test_no_absolute_paths_in_tracked_locale_catalogs() -> None:
     pot_file = locale_dir / "findfmt.pot"
     assert pot_file.is_file()
     catalogs = [pot_file, *list(locale_dir.glob("*/LC_MESSAGES/*.po"))]
-    assert len(catalogs) >= 8  # pot + 7 languages (en, es, fr, de, ja, zh_CN, hi)
+    assert len(catalogs) >= 9  # pot + 8 languages (en, en_GB, es, fr, de, ja, zh_CN, hi)
     for catalog in catalogs:
         lines = catalog.read_text(encoding="utf-8").splitlines()
         for idx, line in enumerate(lines, start=1):

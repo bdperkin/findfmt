@@ -36,11 +36,11 @@ tooling:
 - **Localized, Sanitized Diagnostics & Help Across Rust & Python**: Traversal I/O warnings, CLI diagnostics,
   and runtime `--help` / `--help-all` / wrapper help screens coming from either `findfmt._rust_ext` or
   `findfmt._fallback` are formatted through `src/findfmt/cli/diagnostics.py` and `src/findfmt/cli/help.py`,
-  translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale <lang>` across shipped `en`, `es`,
-  `fr`, `de`, `ja`, `zh_CN`, and `hi` catalogs), and stripped of ANSI escape codes, C0/C1 control characters,
-  Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8 surrogates before reaching `stdout` or `stderr`.
-  HTML reports (`--format html`) emit the active BCP-47 `<html lang="...">` attribute so web screen readers
-  select the matching speech voice.
+  translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale <lang>` across shipped `en`,
+  `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, and `hi` catalogs), and stripped of ANSI escape codes, C0/C1
+  control characters, Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8 surrogates before reaching
+  `stdout` or `stderr`. HTML reports (`--format html`) emit the active BCP-47 `<html lang="...">` attribute so
+  web screen readers select the matching speech voice.
 
 ### 1.2. Project Documentation & Web Systems
 

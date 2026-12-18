@@ -1,0 +1,180 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:24-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en_GB\n"
+"Language-Team: en_GB <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/api/stability.md:1 b3464f480b8845ed8c45f1598b31f986
+msgid "API Stability Policy"
+msgstr ""
+
+#: ../../source/api/stability.md:3 c46f29a0982f4fd183fdc9907b18216b
+msgid ""
+"`findfmt` follows [Semantic Versioning "
+"2.0.0](https://semver.org/spec/v2.0.0.html). This page defines what the "
+"public Python API is, what stays compatible within the 1.x line, and how "
+"changes are caught before release."
+msgstr ""
+
+#: ../../source/api/stability.md:6 a9e6a9dc5ac84bd7911967d1008e9a85
+msgid "1. What Is Public"
+msgstr ""
+
+#: ../../source/api/stability.md:8 baabb31d839945efadd1b8cee0c2dd27
+msgid ""
+"The public API is every name listed in the `__all__` of the `findfmt` "
+"package and its submodules. Everything else is internal and may change in"
+" any release:"
+msgstr ""
+
+#: ../../source/api/stability.md:11 e9ae503659424221a15be9ced6827aec
+msgid "names that start with an underscore, or are not listed in `__all__`;"
+msgstr ""
+
+#: ../../source/api/stability.md:12 102706988dcb4c74924c5e334bbb913d
+msgid "the `tools/` and `tests/` directories."
+msgstr ""
+
+#: ../../source/api/stability.md:14 0f816e68e0bd4f43a90f09c0c62ca944
+msgid ""
+"Command-line options, configuration keys, environment variables, and "
+"[exit codes](../cli/index.md) are covered by the same compatibility "
+"promise as the Python API."
+msgstr ""
+
+#: ../../source/api/stability.md:17 92d038734a574e7f9802a00aa67083b2
+msgid "2. Compatibility Within 1.x"
+msgstr ""
+
+#: ../../source/api/stability.md:19 8ed7473b1f134f91a5738e933a0b281e
+msgid "Within the 1.x line:"
+msgstr ""
+
+#: ../../source/api/stability.md:21 6937c1b94a7b4a039dad9589af17c288
+msgid "Public names are not removed or renamed without a deprecation period."
+msgstr ""
+
+#: ../../source/api/stability.md:22 45692845e6c6487d81fe84d26ecccbe1
+msgid ""
+"Existing calls keep working: new parameters are optional, and are added "
+"at the end or as keyword-only parameters."
+msgstr ""
+
+#: ../../source/api/stability.md:24 8385819b504542ada0aee33b14739418
+msgid ""
+"Enumeration members keep their names and values, and comparisons with "
+"those values keep working."
+msgstr ""
+
+#: ../../source/api/stability.md:25 f8e6479db45044f996f364a9f4b7a1a4
+msgid "Exception classes keep their place in the `FindFmtError` hierarchy."
+msgstr ""
+
+#: ../../source/api/stability.md:27 0a795abb01d243a39b5e59c43bda2227
+msgid "2.1. Pass Arguments by Keyword"
+msgstr ""
+
+#: ../../source/api/stability.md:29 6705af1d69ab45ef9fa790cafc69746d
+msgid ""
+"Some public functions and classes take many parameters, and their "
+"positional order is not guaranteed. Pass arguments to these by keyword:"
+msgstr ""
+
+#: ../../source/api/stability.md:32 fb23d9563baa4254bfc931ae753a3b71
+msgid ""
+"**`TraversalConfig`**: 1.0.2 inserted `csv_safe` in the middle of its "
+"fields."
+msgstr ""
+
+#: ../../source/api/stability.md:33 24cf524c41124bbc83ca94c467d48b8c
+msgid ""
+"**CLI command callbacks** such as `findfmt.cli.findfmt`: Click always "
+"calls them by keyword, and 1.1 inserted `exit_status` in the middle of "
+"the signature."
+msgstr ""
+
+#: ../../source/api/stability.md:36 73f93c40159746b09e3ac3559c2d6f8a
+msgid ""
+"Version 2.0 will make these parameters keyword-only "
+"([#504](https://github.com/bdperkin/findfmt/issues/504))."
+msgstr ""
+
+#: ../../source/api/stability.md:38 b899d3828188474a84e42e641343dae2
+msgid "2.2. Documented Exceptions in 1.1"
+msgstr ""
+
+#: ../../source/api/stability.md:40 43c65ebbaa9d4eb0a12443d4b7cebe7e
+msgid ""
+"1.1 changes two things that 1.0.x users can notice. Both are listed as "
+"breaking changes in the changelog and explained in [Upgrading to findfmt "
+"1.1](../guides/upgrading.md):"
+msgstr ""
+
+#: ../../source/api/stability.md:43 4a18d894534a47d4b19dd19e849d41b5
+msgid "Python 3.10 is no longer supported."
+msgstr ""
+
+#: ../../source/api/stability.md:44 7138c1ae2f5e47a0926607bee946048c
+msgid ""
+"`SortKey` and `OutputFormat` are `enum.StrEnum` subclasses, so `str()` "
+"and f-strings return a member's value. Member names, values, and "
+"comparisons are unchanged."
+msgstr ""
+
+#: ../../source/api/stability.md:47 0fada3cc61764952bc0b5708247fb96b
+msgid "3. How Changes Are Caught"
+msgstr ""
+
+#: ../../source/api/stability.md:49 2505a9e1ca6d4c0384ce927bae579a7f
+msgid ""
+"`tools/api_surface.py` records every public name with its kind and, where"
+" meaningful, its signature, class members, or enumeration values. The "
+"committed snapshot `tests/unit/api_surface.json` pins that surface, and "
+"`tests/unit/test_tools/test_api_surface.py` fails when the API changes. "
+"The failure lists the added, removed, and changed names."
+msgstr ""
+
+#: ../../source/api/stability.md:54 5c3b59f8b0fb4a6d96b95310922929c6
+msgid "To make an intentional API change:"
+msgstr ""
+
+#: ../../source/api/stability.md:56 1239927491154a98a41a50ff0c35358a
+msgid "Regenerate the snapshot with `uv run python tools/api_surface.py --write`."
+msgstr ""
+
+#: ../../source/api/stability.md:57 fc630b8fac294757b8ef27225b6b826e
+msgid ""
+"Record the change in `CHANGELOG.md`, and add it to the upgrade notes if "
+"it can break callers."
+msgstr ""
+
+#: ../../source/api/stability.md:59 3a698947361444f1be3891bee2dece0b
+msgid "4. API Changes in 1.1"
+msgstr ""
+
+#: ../../source/api/stability.md:61 dbe6ff30c2d04913bbed051bdf4826a1
+msgid ""
+"Compared with 1.0.0, 1.1 removes no public names and adds 20, including "
+"helpers for CSV formula-injection safety, `--exit-status`, atomic output "
+"files, and terminal cell widths. Signature changes add only optional or "
+"keyword-only parameters, apart from the positional-order cases in §2.1. "
+"Compared with the latest 1.0.x release (1.0.2), 1.1 adds 2 names (both "
+"for `--exit-status`) and changes the two `StrEnum` classes, the CLI "
+"command callbacks, and `execute_findfmt` (a new keyword-only "
+"`exit_status` parameter)."
+msgstr ""
