@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import locale
+import re
 from typing import TYPE_CHECKING, cast
 
 from findfmt._i18n_locale import is_posix_c_locale, locale_language_key
 from findfmt.i18n import get_current_locale, get_locale_generation, is_system_locale_synced
 
 if TYPE_CHECKING:
+    import datetime as dt
     from collections.abc import Callable
 
 __all__ = [
     "DEFAULT_TIME_FORMAT",
     "resolve_time_format",
+    "safe_strftime",
 ]
+_ASCII_CHUNK_RE = re.compile(r"[\x00-\x7f]+")
 DEFAULT_TIME_FORMAT = "%b %d %H:%M"
 _FALLBACK_TIME_FORMATS: dict[str, str] = {
     "de": "%d.%m.%Y %H:%M:%S",
@@ -86,3 +90,16 @@ def resolve_time_format(fmt: str | None = None) -> str:
 
     _TIME_FORMAT_CACHE[:] = [(cache_key, resolved)]
     return resolved
+
+
+def safe_strftime(date_obj: dt.datetime, time_fmt: str) -> str:
+    """Format ``date_obj`` with ``time_fmt`` safely across POSIX C locales and non-ASCII literals.
+
+    On macOS under Python 3.11 with ``LC_CTYPE=C``, passing non-ASCII literal characters
+    (such as CJK ``年``/``月``/``日``) directly to C ``strftime`` can return an empty string.
+    Evaluating ASCII directive chunks independently preserves non-ASCII literals verbatim.
+    """
+    if time_fmt.isascii():
+        return date_obj.strftime(time_fmt)
+
+    return _ASCII_CHUNK_RE.sub(lambda match: date_obj.strftime(match.group(0)), time_fmt)
