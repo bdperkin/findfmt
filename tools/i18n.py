@@ -170,7 +170,7 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[domain_p, pot_p, loc_p],
         help="Initialize a new locale PO catalog.",
     )
-    sub_init.add_argument("locale", help="Locale code (e.g. en, es, fr, de, ja).")
+    sub_init.add_argument("locale", help="Locale code (e.g. en, es, fr, de, ja, zh_CN).")
     subparsers.add_parser(
         "update",
         parents=[domain_p, pot_p, loc_p],

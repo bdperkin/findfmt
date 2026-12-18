@@ -66,6 +66,7 @@ def test_pluralization_logic() -> None:
         ("fr", "Fichier correspondant\u00a0:", "Fichiers correspondants\u00a0:"),
         ("de", "Passende Datei:", "Passende Dateien:"),
         ("ja", "一致したファイル:", "一致したファイル:"),
+        ("zh_CN", "匹配的文件\uff1a", "匹配的文件\uff1a"),
     ]
     for lang, singular_text, plural_text in cases:
         with override_locale(lang):
@@ -126,6 +127,7 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
         ("fr", "résumé findfmt"),
         ("de", "Zusammenfassung"),
         ("ja", "findfmt 要約"),
+        ("zh_CN", "findfmt 摘要"),
         ("C", "findfmt summary"),
     ],
 )
@@ -239,7 +241,7 @@ def test_resolve_time_format_exceptions_and_value_error(
     assert res == "fallback_time"
 
 
-@pytest.mark.parametrize("lang", ["en", "es", "fr", "de", "ja"])
+@pytest.mark.parametrize("lang", ["en", "es", "fr", "de", "ja", "zh_CN"])
 def test_catalog_entries_placeholder_parity_and_runtime_formatting(lang: str) -> None:
     """Verify every catalog entry in every locale preserves placeholders and formats cleanly."""
     locale_root = REPO_ROOT / "src" / "findfmt" / "locale"

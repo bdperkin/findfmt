@@ -1,0 +1,410 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 22:28-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/sidebar_navigation.md:1
+#: b452bfab9d1144b2a2513cea34f03648
+msgid "Sphinx & Furo Sidebar Navigation Architecture (ADR)"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:3
+#: a2dfa19414f1416b82901088dd3ada28
+msgid ""
+"This document records the technical feasibility analysis and Architecture"
+" Decision Record (ADR) for expandable hierarchical heading navigation in "
+"the Sphinx and Furo left sidebar (Issue "
+"[#309](https://github.com/bdperkin/findfmt/issues/309), Epic "
+"[#379](https://github.com/bdperkin/findfmt/issues/379))."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:10
+#: 9814bc851fc84f91b0570df4510a85ad
+msgid "1. Context & Problem Statement"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:12
+#: c6f8d3e62b2e47939534664b79cd5453
+msgid ""
+"In standard Sphinx documentation built with the **Furo** theme, the left "
+"navigation drawer (`.sidebar-tree`) displays only document-level titles, "
+"while in-page headings (`H2`, `H3`) appear exclusively in the right-hand "
+"\"On this page\" table of contents (`.toc-tree`)."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:16
+#: caf5605f6136450fbe1c9d9509498029
+msgid ""
+"For multi-section reference documentation—such as **User Guides** "
+"(`guides/index.md`), **CLI Reference** (`cli/index.md`), and **API "
+"Reference** (`api/findfmt.md`)—readers could not expand a document entry "
+"in the left sidebar to jump directly to nested sections or module anchors"
+" without first loading the target page."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:22
+#: 4e1c1ac1a35d4215a23a7b778e982d95
+msgid "2. Technical Feasibility Investigation"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:24
+#: 3f409621e7dc4f08b6d1f2aba177084e
+msgid "2.1. Sphinx `toctree` Resolution vs. Furo `titles_only` Default"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:26
+#: 7fab8c8340774d378ca8ac96b2779fb4
+msgid ""
+"Sphinx's `TocTree` adapter "
+"(`sphinx.environment.adapters.toctree._resolve_toctree`) supports two "
+"modes when constructing the global navigation tree:"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:29
+#: 77588cf952ce465cac3479855b5c25be
+msgid ""
+"**`titles_only=True`**: Emits only top-level document titles (`H1`), "
+"ignoring all in-page subsections regardless of `:maxdepth:` directives in"
+" MyST Markdown sources."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:31
+#: 36887a288f184c7383e44d52ac23f2e0
+msgid ""
+"**`titles_only=False`**: Includes nested document headings (`H2`, `H3`, "
+"`H4`) and Python autodoc object anchors up to the active `maxdepth` "
+"ceiling."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:34
+#: d06c760279d04b9499f9f881ea4af24b
+msgid ""
+"By default, Furo's `_compute_navigation_tree(context)` function in "
+"`furo/__init__.py` sets `titles_only=True`:"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:45
+#: 39d98937831f443cbba220e009aebd24
+msgid ""
+"Because `titles_only=True` is passed directly to Sphinx's `toctree()` "
+"template callable, increasing `:maxdepth:` in `docs/source/index.md` or "
+"section index files alone has no effect on Furo's left sidebar."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:48
+#: bc6d67eeeec74ecd9b66efe1600ddf66
+msgid "2.2. Furo Navigation Tree Post-Processing (`get_navigation_tree`)"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:50
+#: e64b5b06fee0492ab9e1daada191877a
+msgid ""
+"Furo transforms Sphinx's raw `toctree` HTML via "
+"`furo.navigation.get_navigation_tree(toctree_html)`. Inspection of "
+"`furo.navigation` confirms that this post-processor is completely depth-"
+"agnostic:"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:53
+#: 99ff3d3b2cca4bbe89189e67d97b5e2d
+msgid ""
+"It parses the `toctree` HTML fragment with `BeautifulSoup` and iterates "
+"recursively over every `<li>` element (`soup.find_all(\"li\", "
+"recursive=True)`)."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:55
+#: cfedd09f06944f40a59ac7378abba342
+msgid ""
+"Whenever an `<li>` element contains a child `<ul>` (whether that `<ul>` "
+"represents child documents or nested in-page headings), Furo appends the "
+"`has-children` CSS class, injects an `<input type=\"checkbox\" class"
+"=\"toctree-checkbox\" role=\"switch\" aria-label=\"Toggle navigation of "
+"...\">`, and inserts a `<label>` containing the `#svg-arrow-right` "
+"expand/collapse chevron icon."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:59
+#: 46cadf106547410690fe42065ff13054
+msgid ""
+"Any `<li>` along the active document ancestry carrying the `current` "
+"class has its checkbox marked `checked=\"\"` by default."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:61
+#: 93a16349ca2a4377b56e772780d44b54
+#, python-brace-format
+msgid ""
+"Furo's CSS rules (`.toctree-checkbox ~ ul { display: none; }` and "
+"`.toctree-checkbox:checked ~ ul { display: block; }`) operate on general "
+"sibling selectors and therefore support arbitrary nesting depths "
+"(`toctree-l1` through `toctree-l4`)."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:65
+#: 6d3d1784fdf4428393899b9ed6a596ee
+msgid "2.3. Evaluation of Implementation Alternatives"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:67
+#: 3c4afaed5e714a9e9182b4ce1bfba48c
+msgid "Architecture Candidate"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:67
+#: 4770d4c67ec74d1bb7867007125756fa
+msgid "Mechanism"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:67
+#: 78a64daa4b414d8dab08d235bcac4189
+msgid "Accessibility & Mobile Drawer Behavior"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:67
+#: 0ef9ef51b0bf47d1b1acdd7633ae6346
+msgid "Maintenance Overhead"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:67
+#: 4295751378c24d0989be5477b6469cb2
+msgid "Verdict"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:67
+#: 0ae2ba4edbb4438181560d3655d8edaa
+msgid "**Option A: `:maxdepth:` Directive Audit Only**"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:69
+#: 02f2e36589984c92a1ff44857b7de6ce
+msgid ""
+"Increase `:maxdepth:` in `index.md`, `guides/index.md`, `api/index.md`, "
+"and `quality/index.md`."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:69
+#: bc6ce55c432140c9ac5ef5870ad497bd
+msgid ""
+"No change; Furo's default `titles_only=True` suppresses all in-page "
+"headings."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:69
+#: c6c65ed884854d48a8a35a225ac5f90d
+msgid "None, but fails to meet functional requirements."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:69
+#: ../../source/quality/sidebar_navigation.md:70
+#: ../../source/quality/sidebar_navigation.md:71
+#: 1293d55ab2224c80b8be9ef6a9087873 28ec55a33f4c4913a3abc4649999b8c9
+#: 6beec6fc561046258eda548266f6c349
+msgid "**Rejected**"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:69
+#: 81bbc8458bcc48d9a100fe1e2b84b22a
+msgid "**Option B: Client-Side DOM Mirroring (Custom JS)**"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:70
+#: 50732b5ea61f4892a0d10c1bd868ad49
+msgid ""
+"Inject custom JavaScript to clone `.toc-tree` headings into `.sidebar-"
+"tree` after page load."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:70
+#: 5131ef5b7c994a7c8d5622c81eb27f11
+msgid ""
+"Only populates headings for the currently loaded page; causes layout "
+"shift without JavaScript."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:70
+#: 2c3da035fe0d42b6b0f6c6212796bbbd
+msgid "High; fragile across Furo DOM updates."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:70
+#: addeb91d3520483694470181023df7eb
+msgid "**Option C: Document Splitting into Micro-Pages**"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:71
+#: ee38fdb5eb2046b6ad9a391f26fcc8d0
+msgid ""
+"Split every `H2`/`H3` section in `cli/index.md` and `api/findfmt.md` into"
+" separate `.md` files."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:71
+#: ca9bf566c1154c35920ca473e68a9048
+msgid ""
+"Works with `titles_only=True`, but fragments single-page reading, man-"
+"page builds, and i18n."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:71
+#: 456f8564253f4b1097c3ea7186fbed46
+msgid "High; multiplies `.po` translation catalogs and cross-links."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:71
+#: 32f9be6bfd4443d690720ab6d433931e
+msgid "**Option D: Sphinx `html-page-context` Hook + Template/CSS Polish**"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:72
+#: 8dd7edec947b4cc6aaf64052653d385b
+msgid ""
+"Rebuild `furo_navigation_tree` with `titles_only=False` and `maxdepth=4` "
+"via `get_navigation_tree` at `priority=600`."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:72
+#: b95ad463b05346aa9112de68d51b640b
+msgid ""
+"Preserves native CSS-only checkboxes, mobile drawer behavior, and "
+"`role=\"switch\"` semantics."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:72
+#: 8d2d00883af142948885f4237667fee4
+msgid "Low; uses public Sphinx events and standard Furo transformers."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:72
+#: f7f9790a7eff4027aae15316fbc7cd56
+msgid "**Selected**"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:76
+#: a8f000974c0b4b01822c0c835cdab274
+msgid "3. Architecture Decision & Implementation Details"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:78
+#: b854704975874c7ebb22b0833a4a2239
+msgid ""
+"**Status:** Accepted (Milestone `v1.3.1`, Issue "
+"[#309](https://github.com/bdperkin/findfmt/issues/309))."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:79
+#: 8ab2d901396e4952ae55b2f54d70a6da
+msgid ""
+"**Selected Depth:** `SIDEBAR_NAVIGATION_MAXDEPTH = 4` (`:maxdepth: 4` "
+"across root and section toctrees)."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:81
+#: 33e257616ff947d3a9d4c81ca2d5b3ff
+msgid "3.1. Sphinx Event Hook (`docs/source/conf.py`)"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:83
+#: d6bae1a5415a45d3b135ef9bc286ce45
+msgid ""
+"`docs/source/conf.py` registers `_configure_hierarchical_sidebar` on "
+"Sphinx's `html-page-context` event at `priority=600` (running immediately"
+" after Furo's built-in `_html_page_context` handler at `priority=500`):"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:86
+#: cbccd603eaf140ca82c5c41baa45ec4f
+msgid ""
+"Invokes `context[\"toctree\"](collapse=False, titles_only=False, "
+"maxdepth=4, includehidden=True)`."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:87
+#: 8680338cdbac402f883b79952cadccdb
+msgid ""
+"Passes the resulting HTML fragment through "
+"`furo.navigation.get_navigation_tree()` so every page and heading level "
+"(`toctree-l1` through `toctree-l4`) receives native collapsible "
+"checkboxes and chevron labels:"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:89
+#: 22309c0a21c64c46abd7b8f788e7de2e
+msgid ""
+"**User Guides (`guides/index.md`):** Expands from guide titles "
+"(`Installation`, `Configuration`, etc.) into `H2` sections (`1. "
+"Installation Methods`, `2. Platform Notes`, `3. Verification & "
+"Diagnostics`) and `H3` subsections (`1.1. Standalone Execution with "
+"uvx`)."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:92
+#: a21c7157f0f148d2a4f2e5bd2817a1f2
+msgid ""
+"**CLI Reference (`cli/index.md`):** Expands directly into `1. Synopsis`, "
+"`2. Description`, `3. Options` (`3.1. Tag Filtering`, `3.2. Traversal "
+"Controls`, `3.3. Output Controls`, `3.4. Information & Diagnostics`), and"
+" `8. Examples`."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:95
+#: ef56ee46f59f4c52bf02ef16719ba634
+msgid ""
+"**API Reference (`api/findfmt.md`):** Expands `Package Modules` into "
+"module sections (`1. Core Data Models (findfmt.models)`, `2. File "
+"Classifier (findfmt.classifier & findfmt.classifiers)`, etc.) and "
+"individual class and function anchors (`FileInfo`, `TraversalConfig`, "
+"`classify_file()`)."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:99
+#: 4cbb919bdb71465eab923402e42802de
+msgid ""
+"3.2. Accessibility & Mobile Responsiveness (`navigation.html` & "
+"`custom.css`)"
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:101
+#: 44349e040771409aa5308b6b58607e2a
+msgid ""
+"**Landmark Labeling:** `docs/source/_templates/sidebar/navigation.html` "
+"adds `aria-label=\"{{ _('Navigation') }}\"` to `.sidebar-tree`."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:103
+#: 3d5b8005aa88432abd483fe968363102
+msgid ""
+"**Keyboard Switch Focus:** Stock Furo styles `.toctree-checkbox` with "
+"`display: none`, which removes the `<input type=\"checkbox\" "
+"role=\"switch\">` elements from the keyboard tab order. "
+"`docs/source/_static/custom.css` overrides `.sidebar-tree .toctree-"
+"checkbox` to remain positioned over the toggle button with `opacity: 0` "
+"and adds a high-contrast `:focus-visible` outline on the sibling "
+"`<label>`, enabling keyboard users to tab through and toggle any nested "
+"heading branch with `Space`."
+msgstr ""
+
+#: ../../source/quality/sidebar_navigation.md:108
+#: 7098a2d45bdc46b7bfc4643e1f453951
+msgid ""
+"**Visual Hierarchy & Mobile Drawer:** Subtle left border guides on "
+"`.toctree-l2 > ul` and `.toctree-l3 > ul` visually distinguish nested "
+"heading levels in both desktop layouts and the slide-out mobile "
+"navigation drawer across light and dark Furo themes."
+msgstr ""

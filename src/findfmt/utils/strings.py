@@ -21,7 +21,7 @@ from findfmt.utils._strings_internal import (
 from findfmt.utils._strings_internal import (
     strip_uri_forbidden as _strip_uri_forbidden,
 )
-from findfmt.utils._time_format import DEFAULT_TIME_FORMAT, resolve_time_format
+from findfmt.utils._time_format import DEFAULT_TIME_FORMAT, resolve_time_format, safe_strftime
 
 if TYPE_CHECKING:
     import os
@@ -278,7 +278,7 @@ def format_timestamp(ts: float | None, fmt: str | None = None) -> str:
     try:
         date_obj = dt.datetime.fromtimestamp(ts, tz=dt.UTC).astimezone()
         try:
-            return date_obj.strftime(time_fmt)
+            return safe_strftime(date_obj, time_fmt)
         except ValueError:
             return date_obj.strftime(DEFAULT_TIME_FORMAT)
     except (OSError, OverflowError, ValueError):

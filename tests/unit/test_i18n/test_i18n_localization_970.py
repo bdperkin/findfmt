@@ -247,14 +247,14 @@ def test_parsers_localized_errors_and_plurals(
 
 
 def test_shipped_catalogs_clean_headers_and_prose_invariants() -> None:
-    """Verify all 5 shipped catalogs have zero fuzzy/obsolete/untranslated entries and clean prose."""
+    """Verify all shipped catalogs have zero fuzzy/obsolete/untranslated entries and clean prose."""
     locale_dir = REPO_ROOT / "src" / "findfmt" / "locale"
     pot_text = (locale_dir / "findfmt.pot").read_text(encoding="utf-8")
     assert "ORGANIZATION" not in pot_text
     assert "Brandon Perkins" in pot_text
     assert "[bold]" not in pot_text
 
-    for loc in ("en", "es", "fr", "de", "ja"):
+    for loc in ("en", "es", "fr", "de", "ja", "zh_CN"):
         po_text = (locale_dir / loc / "LC_MESSAGES" / "findfmt.po").read_text(encoding="utf-8")
         assert "ORGANIZATION" not in po_text
         assert "findfmt 0.8.0" not in po_text

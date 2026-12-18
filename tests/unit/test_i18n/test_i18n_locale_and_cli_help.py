@@ -240,6 +240,12 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
             "このメッセージを表示して終了します。",
             "包括的な CLI リファレンス",
         ),
+        (
+            "zh_CN",
+            "标签过滤",
+            "显示此帮助信息并退出。",
+            "完整 CLI 参考",
+        ),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(
@@ -263,7 +269,11 @@ def test_cli_help_and_help_all_localized_across_locales(
         res_all = runner.invoke(app, ["--locale", loc, "--help-all"])
         assert res_all.exit_code == 0
         assert manual_header in res_all.output
-        assert f"{help_panel}:" in res_all.output or f"{help_panel}\xa0:" in res_all.output
+        assert (
+            f"{help_panel}:" in res_all.output
+            or f"{help_panel}\xa0:" in res_all.output
+            or f"{help_panel}\uff1a" in res_all.output
+        )
 
 
 def test_cli_help_config_locale_env_and_wrapper_localization(

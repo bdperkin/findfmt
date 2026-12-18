@@ -54,7 +54,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DOMAIN = "findfmt"
 DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
-COMPLETE_LOCALES: tuple[str, ...] = ("de", "en", "es", "fr", "ja")
+COMPLETE_LOCALES: tuple[str, ...] = ("de", "en", "es", "fr", "ja", "zh_CN")
 
 
 def scan_source_entries(source_dir: Path = DEFAULT_SOURCE_DIR) -> set[tuple[str, str | None]]:

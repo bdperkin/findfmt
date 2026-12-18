@@ -63,6 +63,7 @@ html_context = {
         ("es", "Español", "🇪🇸"),
         ("fr", "Français", "🇫🇷"),
         ("ja", "日本語", "🇯🇵"),
+        ("zh_CN", "简体中文", "🇨🇳"),
     ],
 }
 # Man page output

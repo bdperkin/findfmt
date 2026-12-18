@@ -85,8 +85,8 @@ def test_readthedocs_post_build_languages_and_fail_fast(tmp_path: Path) -> None:
     conf_text = (_repo_root() / "docs" / "source" / "conf.py").read_text(
         encoding="utf-8",
     )
-    conf_langs = set(re.findall(r'\("([a-z]{2})",\s*"[^"]+",\s*"[^"]+"\)', conf_text))
-    assert rtd_langs == {"en", "es", "fr", "de", "ja"}
+    conf_langs = set(re.findall(r'\("([a-z]{2}(?:_[A-Z]{2})?)",\s*"[^"]+",\s*"[^"]+"\)', conf_text))
+    assert rtd_langs == {"en", "es", "fr", "de", "ja", "zh_CN"}
     assert rtd_langs == conf_langs
     assert "-A in_lang_subdir=1" in script_text
     assert "-W --keep-going" in script_text
