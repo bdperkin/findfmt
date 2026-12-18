@@ -89,7 +89,7 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
             )
             is True
         )
-    # Verify .github/mergify.yml requires title & CodeRabbit checks before queueing, not on queue draft PRs
+    # Verify .github/mergify.yml keeps title & CodeRabbit checks identical for serial in-place queue checks
     mergify = load_repo_yaml(".github/mergify.yml")
     coderabbit = load_repo_yaml(".coderabbit.yaml")
     auto_review = coderabbit["reviews"]["auto_review"]
@@ -97,12 +97,12 @@ def test_pr_title_workflow_triggers_permissions_and_mergify_alignment() -> None:
     assert "mergify[bot]" in auto_review["ignore_usernames"]
     assert "merge queue: checking" in auto_review["ignore_title_keywords"]
     queue_rule = mergify["queue_rules"][0]
-    for pr_only_check in (
+    for pr_check in (
         "check-success = Validate Conventional Commit PR Title",
         {"or": ["check-skipped = CodeRabbit", "check-success = CodeRabbit"]},
     ):
-        assert pr_only_check in queue_rule["queue_conditions"]
-        assert pr_only_check not in queue_rule["merge_conditions"]
+        assert pr_check in queue_rule["queue_conditions"]
+        assert pr_check in queue_rule["merge_conditions"]
 
 
 @pytest.mark.parametrize(
