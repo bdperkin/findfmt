@@ -129,6 +129,34 @@ def test_localization_platforms_adr_documentation() -> None:
     assert "localization_platforms" in guides_index
 
 
+def test_terminal_bidi_adr_documentation() -> None:
+    """Verify the terminal BiDi rendering strategy ADR and cross-links (#448)."""
+    adr_path = SOURCE / "guides" / "terminal_bidi_adr.md"
+    assert adr_path.is_file(), "docs/source/guides/terminal_bidi_adr.md must exist"
+    content = adr_path.read_text(encoding="utf-8")
+    for required_term in (
+        "GNOME Terminal",
+        "Konsole",
+        "iTerm2",
+        "Windows Terminal",
+        "mlterm",
+        "python-bidi",
+        "double reversal",
+        "#403",
+        "Implicit Terminal BiDi",
+        "Architecture Decision Record (ADR)",
+        "#448",
+        "#449",
+        "#450",
+    ):
+        assert required_term in content, f"Missing {required_term!r} in {adr_path}"
+
+    guides_index = (SOURCE / "guides" / "index.md").read_text(encoding="utf-8")
+    assert "terminal_bidi_adr" in guides_index
+    loc_plan = (SOURCE / "guides" / "localization_plan.md").read_text(encoding="utf-8")
+    assert "terminal_bidi_adr.md" in loc_plan
+
+
 def test_multilingual_sphinx_ci_and_language_switcher() -> None:
     """Verify CI docs workflow, Makefile html-all, conf.py languages, and switcher (#233, #574)."""
     docs_workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(

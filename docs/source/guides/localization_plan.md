@@ -56,9 +56,11 @@ To support global scripts, bidirectional rendering, and regional standards, five
 issues have been established:
 
 - **[#229: feat(i18n): implement right-to-left (RTL) and bidirectional (BiDi) terminal formatting support](https://github.com/bdperkin/findfmt/issues/229)**
-  Enables visual bidirectional reordering (Unicode BiDi algorithm) for monospace table (`RichTableFormatter`)
-  and tree (`RichTreeFormatter`) formatters when outputting Arabic (`ar`), Urdu (`ur`), Persian (`fa`), Hebrew
-  (`he`), or Kurdish (`ku`).
+  Adopts **implicit terminal BiDi (logical Unicode order)** without application-side `python-bidi` visual
+  pre-reordering—see [Terminal Bidirectional (BiDi) Rendering Strategy (ADR)](terminal_bidi_adr.md)
+  ([#448](https://github.com/bdperkin/findfmt/issues/448))—and hardens `RichTableFormatter`,
+  `RichTreeFormatter`, and `HtmlFormatter` (`#449`, `#450`) for Arabic (`ar`), Urdu (`ur`), Persian (`fa`),
+  Hebrew (`he`), and Kurdish (`ku`).
 - **[#230: fix(format): audit and enforce cell-width alignment for CJK double-width characters across formatters](https://github.com/bdperkin/findfmt/issues/230)**
   Audits terminal column calculation to ensure full-width East Asian glyphs (Chinese `zh_CN`/`zh_TW`, Japanese
   `ja`, Korean `ko`) occupy two terminal cells using `wcwidth`/`cell_len` instead of string length.

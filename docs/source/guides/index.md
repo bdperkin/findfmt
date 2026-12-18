@@ -11,6 +11,7 @@ quickstart
 configuration
 ci_integration
 localization_plan
+terminal_bidi_adr
 ai_translation_benchmark
 localization_platforms
 ```
