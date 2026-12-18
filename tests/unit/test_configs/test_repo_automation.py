@@ -156,14 +156,22 @@ def test_mergify_queue_and_pull_request_rules() -> None:
     raw = (_repo_root() / ".github" / "mergify.yml").read_text(encoding="utf-8")
     assert "https://docs.mergify.com/mergify-configuration-schema.json" in raw
     cfg = _load_mergify_config()
+    assert cfg.get("merge_queue") == {"max_parallel_checks": 1, "mode": "serial"}
     queue_rules = cfg.get("queue_rules")
     assert isinstance(queue_rules, list)
     assert len(queue_rules) >= 1
     default_queue = queue_rules[0]
     assert isinstance(default_queue, dict)
-    assert default_queue.get("name") == "default"
-    assert default_queue.get("merge_method") == "squash"
-    assert default_queue.get("update_method") == "rebase"
+    assert {
+        k: default_queue.get(k)
+        for k in ("name", "merge_method", "update_method", "batch_size", "max_checks_retries")
+    } == {
+        "name": "default",
+        "merge_method": "squash",
+        "update_method": "rebase",
+        "batch_size": 1,
+        "max_checks_retries": 0,
+    }
     for cond_key in ("queue_conditions", "merge_conditions"):
         conds = default_queue.get(cond_key)
         assert isinstance(conds, list)
@@ -179,12 +187,11 @@ def test_mergify_queue_and_pull_request_rules() -> None:
         assert "check-success = CI Gate" in conds
         assert "check-success = Performance Benchmarks" in conds
         assert "check-success = Rust Proptest & Fuzz Targets" in conds
-    # CodeRabbit skips bot PRs and Mergify queue draft PRs (#730, #967).
+    # In-place serial queue keeps merge_conditions identical to queue_conditions (#865, #967).
     coderabbit_or = {"or": ["check-skipped = CodeRabbit", "check-success = CodeRabbit"]}
+    assert default_queue["merge_conditions"] == default_queue["queue_conditions"]
     assert coderabbit_or in default_queue["queue_conditions"]
     assert "check-success = CodeRabbit" not in default_queue["queue_conditions"]
-    assert "check-success = CodeRabbit" not in default_queue["merge_conditions"]
-    assert coderabbit_or not in default_queue["merge_conditions"]
     pr_rules = cfg.get("pull_request_rules")
     assert isinstance(pr_rules, list)
     by_name = {str(r.get("name")): r for r in pr_rules if isinstance(r, dict)}

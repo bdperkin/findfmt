@@ -2,10 +2,16 @@
 # yaml-language-server: $schema=https://docs.mergify.com/mergify-configuration-schema.json
 # Mergify automated PR queue, merge triggers, and size labeling configuration for findfmt
 
+merge_queue:
+  max_parallel_checks: 1
+  mode: serial
+
 queue_rules:
   - name: default
     merge_method: squash
     update_method: rebase
+    batch_size: 1
+    max_checks_retries: 0
     queue_conditions:
       - base = main
       - -draft
@@ -36,6 +42,9 @@ queue_rules:
       - '#review-threads-unresolved = 0'
       - -check-failure = renovate/stability-days
       - -check-pending = renovate/stability-days
+      - or:
+          - check-skipped = CodeRabbit
+          - check-success = CodeRabbit
       - check-success = Build Documentation
       - check-success = CI Gate
       - check-success = CodeQL Security Analysis
@@ -44,6 +53,7 @@ queue_rules:
       - check-success = Performance Benchmarks
       - check-success = Rust Proptest & Fuzz Targets
       - check-success = Trivy Security Scan
+      - check-success = Validate Conventional Commit PR Title
       - check-success = codecov/project
       - check-success = pre-commit.ci - pr
 
