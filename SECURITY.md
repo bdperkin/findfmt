@@ -6,8 +6,8 @@ Only the latest release of `findfmt` is actively supported with security updates
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.5.x   | :white_check_mark: |
-| < 1.5.0 | :x:                |
+| 1.6.x   | :white_check_mark: |
+| < 1.6.0 | :x:                |
 
 ## 2. Reporting a Vulnerability
 
@@ -275,7 +275,7 @@ implemented across `findfmt`'s hybrid Python (`src/findfmt/`) and Rust (`findfmt
   the pushed image digest, and signs provenance and CycloneDX SBOM attestations (`actions/attest`), which
   `gh attestation verify` checks:
   ```bash
-  gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.5.6 --owner bdperkin
+  gh attestation verify oci://ghcr.io/bdperkin/findfmt:1.6.0 --owner bdperkin
   ```
 
 #### 3.5.4. Multi-Tier Secret Scanning & Static Analysis

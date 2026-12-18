@@ -7,6 +7,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-18
+
+### Added
+
+- *(i18n)* Add full **Simplified Chinese (`zh_CN`)** GNU `gettext` catalog (303/303 entries,
+  `nplurals=1; plural=0;`), CJK double-width table/tree/HTML validation, Sphinx localized documentation
+  catalogs and flag (`docs/source/_static/flags/zh_CN.svg`), and BCP-47 `lang` attribute normalization in the
+  Sphinx language switcher (`#216`, `#993`).
+- *(i18n)* Add full **Hindi (`hi`)** GNU `gettext` catalog (303/303 entries, CLDR two-form zero-singular
+  `nplurals=2; plural=(n > 1);`), Devanagari rendering and South Asian lakh/crore number grouping tests,
+  Indian `DD/MM/YYYY` timestamp fallback, and Sphinx localized documentation catalogs and flag
+  (`docs/source/_static/flags/hi.svg`) (`#217`, `#994`).
+- *(i18n)* Add full **British English (`en_GB`)** GNU `gettext` catalog (303/303 entries with UK spellings),
+  exact-locale UK `DD/MM/YYYY` timestamp fallback (`en_gb` -> `%d/%m/%Y %H:%M:%S`) keeping `en`/`en_US`
+  unchanged, Sphinx localized documentation catalogs, and US/UK flag switcher split (`en` -> US flag `en.svg`
+  / `English (US)`, `en_GB` -> Union Jack `en_GB.svg` / `English (UK)`) (`#234`, `#995`).
+- *(i18n)* Add full **Traditional Chinese - Taiwan (`zh_TW`)** GNU `gettext` catalog (303/303 entries using
+  idiomatic Taiwan computing terminology, `nplurals=1; plural=0;`), CJK double-width rendering and CLI locale
+  tests, and Sphinx localized documentation catalogs and flag (`docs/source/_static/flags/zh_TW.svg`),
+  bringing shipped localization support to **9 languages** (`#238`, `#996`).
+
+### Fixed
+
+- *(i18n)* Add `safe_strftime()` in `src/findfmt/utils/_time_format.py` so non-ASCII literal timestamp formats
+  (such as CJK `年`/`月`/`日`) render reliably on macOS Python 3.11 under `LC_CTYPE=C` (`#216`, `#993`).
+
+### Documentation
+
+- *(i18n)* Record the Terminal BiDi Rendering Strategy Architecture Decision Record
+  (`docs/source/guides/terminal_bidi_adr.md`) evaluating Implicit Terminal BiDi vs. `python-bidi` vs. none
+  across GNOME Terminal/VTE, `Konsole`, iTerm2, Windows Terminal, and `mlterm`, selecting **Option 1: Implicit
+  Terminal BiDi** and aligning follow-up RTL issues `#449`, `#450`, `#229`, and `#276` (`#448`, `#992`).
+- *(docs)* Update the `i18n` badge to `9 languages` across `README.md` and `docs/source/index.md` and update
+  supported locale documentation in `ACCESSIBILITY.md` and `docs/source/guides/localization_plan.md` (`#216`,
+  `#217`, `#234`, `#238`, `#993`, `#994`, `#995`, `#996`).
+
+### Maintenance
+
+- *(ci)* Configure Mergify's serial in-place merge queue (`speculative_checks: 1`, `merge_method: squash`,
+  `update_method: merge`) compatible with the `Protect main` ruleset (`#991`) and record the `v1.5.6` release
+  and milestone closure in `TODO.md` (`#990`).
+
 ## [1.5.6] - 2026-12-17
 
 ### Added
@@ -1346,4 +1388,5 @@ future 1.x releases.
 [1.5.4]: https://github.com/bdperkin/findfmt/compare/v1.5.3...v1.5.4
 [1.5.5]: https://github.com/bdperkin/findfmt/compare/v1.5.4...v1.5.5
 [1.5.6]: https://github.com/bdperkin/findfmt/compare/v1.5.5...v1.5.6
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.5.6...HEAD
+[1.6.0]: https://github.com/bdperkin/findfmt/compare/v1.5.6...v1.6.0
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.6.0...HEAD
