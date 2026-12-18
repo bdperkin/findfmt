@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:46-0500\n"
+"POT-Creation-Date: 2026-12-18 17:45-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_TW\n"
@@ -42,7 +42,7 @@ msgid "Supported"
 msgstr ""
 
 #: ../../source/security.md:7 f87647cb3a104a019d99bb4bf5d0e9db
-msgid "1.5.x"
+msgid "1.6.x"
 msgstr ""
 
 #: ../../source/security.md:7 b5b364c602d548ed82e8044175059d7a
@@ -50,7 +50,7 @@ msgid ":white_check_mark:"
 msgstr ""
 
 #: ../../source/security.md:7 62217008b255405aa7dcda990bf2c334
-msgid "< 1.5.0"
+msgid "< 1.6.0"
 msgstr ""
 
 #: ../../source/security.md:7 721578f2bdbf4550b0695628c56be3f8
@@ -1035,3 +1035,9 @@ msgid ""
 "Injection), `CWE-367` (TOCTOU), `CWE-400` / `CWE-1333` (Resource "
 "Exhaustion / ReDoS), and `CWE-1236` (Spreadsheet Formula Injection)."
 msgstr ""
+
+#~ msgid "1.5.x"
+#~ msgstr ""
+
+#~ msgid "< 1.5.0"
+#~ msgstr ""
