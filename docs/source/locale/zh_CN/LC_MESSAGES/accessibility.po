@@ -1,0 +1,259 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 22:28-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/accessibility.md:1 07c2b049c76042a98f104aa004a1e1a7
+msgid "Accessibility Statement"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:3 1e0d090fdcf0458b9bdb76ecf3125eb5
+msgid ""
+"`findfmt` is committed to providing an accessible, inclusive experience "
+"for all users and contributors, regardless of ability or assistive "
+"technology."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:6 4d870c3983624ed89dd75a10c4ddbb92
+msgid ""
+"We strive to align our command-line tools, documentation, and community "
+"workflows with the [Web Content Accessibility Guidelines (WCAG) 2.1 Level"
+" AA](https://www.w3.org/WAI/standards-guidelines/wcag/) standards "
+"wherever applicable."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:12 a6a2d23ab2e3407089400d137edf702d
+msgid "1. Supported Environments & Assistive Technologies"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:14 d0f836e66e0447c9a257924f3d6d7b43
+msgid "1.1. Command-Line Interface (CLI)"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:16 479f1714de75415e91a0a7b6dd60076f
+msgid ""
+"The `findfmt` CLI is designed from the ground up for compatibility with "
+"terminal screen readers and assistive tooling:"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:19 a4c022a7fbdc4aa49d11a05df02fd63e
+msgid ""
+"**Screen Reader Compatibility**: Verified for predictable speech output "
+"on standard terminal emulators across Linux "
+"([Orca](https://help.gnome.org/orca/)), macOS "
+"([VoiceOver](https://www.apple.com/accessibility/features/?vision)), and "
+"Windows ([NVDA](https://www.nvaccess.org/) and [JAWS](https://vispero.com"
+"/jaws-screen-reader-software/))."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:23 ed27355c4cb74e0985b4a9c93f7a8a66
+msgid ""
+"**Stream-Oriented Plain Text**: CLI output emits linear, deterministic "
+"text streams to `stdout` and error diagnostics to `stderr` without ANSI "
+"escape codes, cursor jumps, or animated spinners in standard execution "
+"modes."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:26 de532bba592a4577a48451420a94cefa
+msgid ""
+"**Machine-Readable Delimiters**: Supports `-0` / `--print0` NUL-separated"
+" streaming for unambiguous parsing and programmatic integration with "
+"`xargs -0` and automated scripts."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:28 6687be7c67a14e7e86e98658e5dac8b2
+msgid ""
+"**Color Independence, `NO_COLOR`, `FORCE_COLOR`, & `TERM=dumb` Support**:"
+" No critical information is communicated exclusively through color. "
+"`findfmt` honors explicit `--color` / `--no-color` flags first, followed "
+"by [`NO_COLOR`](https://no-color.org/) (disabling ANSI styles whenever "
+"`NO_COLOR` is non-empty), `FORCE_COLOR` / `CLICOLOR_FORCE`, `CLICOLOR=0`,"
+" and `TERM=dumb` (explicit color overrides under `TERM=dumb` or "
+"`TERM=unknown` fall back to standard ANSI colors), and disables ANSI "
+"styling by default whenever output is redirected to a non-TTY pipe or "
+"file unless enabled by a higher-precedence setting such as `--color` or "
+"`FORCE_COLOR=1` (`src/findfmt/cli/terminal.py`). Behavior is identical "
+"across both the native Rust extension (`findfmt._rust_ext`) and pure-"
+"Python fallback (`findfmt._fallback`)."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:36 2d1f4687cb1d4ccd87596de35a202896
+msgid ""
+"**Localized, Sanitized Diagnostics & Help Across Rust & Python**: "
+"Traversal I/O warnings, CLI diagnostics, and runtime `--help` / `--help-"
+"all` / wrapper help screens coming from either `findfmt._rust_ext` or "
+"`findfmt._fallback` are formatted through "
+"`src/findfmt/cli/diagnostics.py` and `src/findfmt/cli/help.py`, "
+"translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale"
+" <lang>` across shipped `en`, `es`, `fr`, `de`, `ja`, and `zh_CN` "
+"catalogs), and stripped of ANSI escape codes, C0/C1 control characters, "
+"Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8 surrogates "
+"before reaching `stdout` or `stderr`. HTML reports (`--format html`) emit"
+" the active BCP-47 `<html lang=\"...\">` attribute so web screen readers "
+"select the matching speech voice."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:45 7d2ac2de69b74a0b97589237df11deef
+msgid "1.2. Project Documentation & Web Systems"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:47 6d87cfde7aad4f7e8c0b40f400976e1d
+msgid ""
+"Our web documentation (hosted via Sphinx and GitHub Pages) is configured "
+"to adhere to WCAG 2.1 Level AA standards:"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:50 9599b8ac72524924a806a101e737be59
+msgid ""
+"**Semantic Markup**: Uses structured HTML landmarks (`<nav>`, `<main>`, "
+"`<article>`, `<aside>`, `<header>`, `<footer>`) to facilitate smooth "
+"screen reader orientation."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:52 32b0c30c97464586a96990d66ea8144d
+msgid ""
+"**Clear Heading Hierarchy**: Maintains sequential heading levels (`H1` "
+"through `H6`) to ensure reliable section jumping."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:54 17ebdc98f19b49af97f785fcdb9857e8
+msgid ""
+"**Contrast Ratios**: Ensures text-to-background contrast ratios exceed "
+"the 4.5:1 minimum threshold for normal body text and 3:1 for large "
+"headings."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:56 9603d8660f154a2e94846d9b2ad6c353
+msgid ""
+"**Keyboard Navigation**: All interactive elements (search modals, "
+"navigation sidebars, code-copy buttons) are fully operable via keyboard "
+"focus indicators without mouse interaction."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:58 a4f929326c2942079d774b13a13508cb
+msgid ""
+"**Descriptive Alt Text**: Graphical assets, diagrams, and illustrations "
+"provide clear, contextual alternative text."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:63 366d85b43a9a464d9177dc7ccb07063d
+msgid "2. Known Limitations & Workarounds"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:65 798f0049e03447fda66655bfaf8af46b
+msgid ""
+"While we actively work to identify and eliminate barriers, some external "
+"environments may present constraints:"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:67 2860a28a67cf4108a017710f01461471
+msgid ""
+"**Terminal Emulator Color Schemes**: Highly customized terminal themes "
+"with non-standard contrast profiles may impact ANSI code readability. "
+"**Workaround**: Set `export NO_COLOR=1` in your shell environment to "
+"force monochrome output."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:70 daacaa5d3ddf4e28985102ec2770f0d0
+msgid ""
+"**Wide Delimited Streams**: When inspecting verbose file lists with long "
+"absolute paths, terminal word-wrapping can impact speech cadence on "
+"certain screen readers. **Workaround**: Use relative path traversal (the "
+"default behavior) or pipe into a pager such as `less -R`."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:73 c09c84e3cf6147f1bef0eae0ebcb6edb
+msgid ""
+"**Right-to-Left (RTL) Script Presentation**: While `findfmt` preserves "
+"legitimate Arabic and Hebrew text and masks dangerous Unicode `Cf` BiDi "
+"overrides in interactive terminals, full RTL localization catalogs and "
+"bidirectional terminal layout ergonomics are tracked for `v1.6.x` under "
+"[Epic #276](https://github.com/bdperkin/findfmt/issues/276)."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:80 7bf27d38c98b4ec9b99d0db3bc4ea1f9
+msgid "3. Reporting Accessibility Barriers & Feedback"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:82 8ca508bba1f44adeb77ac818e16bf5d2
+msgid ""
+"We actively welcome feedback and bug reports from users who encounter "
+"barriers while interacting with `findfmt`."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:85 149b67326d134089bdfcc7aa2e5e1392
+msgid "3.1. Public Issue Tracker"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:87 5e57febebc4b4377b8e51046aa5b8ae0
+msgid ""
+"If you encounter an accessibility barrier in the CLI, website, or "
+"documentation:"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:89 921c5e43fc7d46e39311edd0561ed805
+msgid "Visit our [GitHub Issues](https://github.com/bdperkin/findfmt/issues)."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:90 e1869953a631493aa17864ef74242027
+msgid "Open a new issue detailing:"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:91 730b3c9cb4164e4596c0c539026cf5d9
+msgid ""
+"The assistive technology or environment used (screen reader, terminal "
+"emulator, operating system)."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:92 c5cf5761e9e741dfb95564d6b8df2a88
+msgid "The specific command or documentation URL where the barrier occurred."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:93 153c985ad4d74c279e28fbf4b520164f
+msgid "The expected versus actual behavior."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:94 36942c5117084505b58b46f0c0a93a6a
+msgid "Label the issue with `accessibility`."
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:96 c05b8c0c8a444e4b99679046e9b11fce
+msgid "3.2. Confidential or Direct Inquiries"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:98 971119b5c34c4c2f8f07a9fe78394409
+msgid ""
+"For sensitive inquiries, private barrier reports, or direct consultation,"
+" please contact the maintainer directly:"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:101 ee47818be1e04bd995dbbd45181eebd1
+msgid "**Contact**: Brandon Perkins"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:102 5ee922627c90483fb0fb6db8ce2e4a25
+msgid "**Email**: [bdperkin@gmail.com](mailto:bdperkin@gmail.com)"
+msgstr ""
+
+#: ../../../ACCESSIBILITY.md:103 ae103a8eb3a0405a878aae8374317292
+msgid ""
+"**Response Commitment**: We commit to acknowledging all accessibility "
+"reports within **48–72 hours** and prioritizing remediations in upcoming "
+"releases."
+msgstr ""

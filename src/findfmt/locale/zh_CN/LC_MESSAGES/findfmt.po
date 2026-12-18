@@ -1,0 +1,1556 @@
+# Chinese (Simplified, China) translations for findfmt.
+# Copyright (C) 2026 Brandon Perkins
+# This file is distributed under the same license as the findfmt project.
+# Brandon Perkins <bdperkin@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.6.dev4+g20bad1d7a\n"
+"Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
+"POT-Creation-Date: 2026-12-16 21:00-0500\n"
+"PO-Revision-Date: 2026-12-17 22:24-0500\n"
+"Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/findfmt/exceptions.py:68
+#, python-brace-format
+msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
+msgstr "不支持的输出格式：'{format}'。有效选项：{valid_formats}"
+
+#: src/findfmt/exceptions.py:92
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr "不支持的分类器后端：'{classifier}'。有效选项：{valid_classifiers}"
+
+#: src/findfmt/exceptions.py:116
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr "不支持的忽略规则源：'{source}'。有效选项：{valid_sources}"
+
+#: src/findfmt/exceptions.py:143
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency "
+"'{package}'. Install it with: pip install 'findfmt[{extra}]'"
+msgstr "分类器后端 '{classifier}' 需要可选依赖 '{package}'。请使用以下命令安装：pip install 'findfmt[{extra}]'"
+
+#: src/findfmt/exceptions.py:178
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires Python >={min_python} (running"
+" Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
+"instead."
+msgstr "分类器后端 '{classifier}' 需要 Python >={min_python}（当前运行的是 Python {current_python}）。请改用 'identify'、'mimetypes' 或 'filetype'。"
+
+#: src/findfmt/exceptions.py:201
+#, python-brace-format
+msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
+msgstr "不支持的 RST 表格样式：'{style}'。应为 'grid' 或 'simple'。"
+
+#: src/findfmt/exceptions.py:224
+#, python-brace-format
+msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
+msgstr "不支持的表格样式：'{style}'。有效选项：{valid_styles}"
+
+#: src/findfmt/exceptions.py:245
+#, python-brace-format
+msgid ""
+"Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
+"mtime, ctime, size, none."
+msgstr "无效的排序条件 '{criteria}'。请从以下选项中选择：name、version、time、mtime、ctime、size、none。"
+
+#: src/findfmt/exceptions.py:274
+#, python-brace-format
+msgid "{field} must be non-negative, got {value}"
+msgstr "{field} 必须为非负值，当前值为 {value}"
+
+#: src/findfmt/exceptions.py:281
+#, python-brace-format
+msgid "{field} exceeds platform limit"
+msgstr "{field} 超出平台限制"
+
+#: src/findfmt/exceptions.py:289
+#, python-brace-format
+msgid "Invalid glob pattern: '{pattern}'"
+msgstr "无效的 glob 模式：'{pattern}'"
+
+#: src/findfmt/models.py:317
+msgid "Cannot specify both dirs_first and files_first"
+msgstr "不能同时指定 dirs_first 和 files_first"
+
+#: src/findfmt/sizes.py:27
+msgid "B"
+msgstr "B"
+
+#: src/findfmt/sizes.py:28
+msgid "KiB"
+msgstr "KiB"
+
+#: src/findfmt/sizes.py:29
+msgid "MiB"
+msgstr "MiB"
+
+#: src/findfmt/sizes.py:30
+msgid "GiB"
+msgstr "GiB"
+
+#: src/findfmt/sizes.py:31
+msgid "TiB"
+msgstr "TiB"
+
+#: src/findfmt/sizes.py:32
+msgid "PiB"
+msgstr "PiB"
+
+#: src/findfmt/sizes.py:33
+msgid "EiB"
+msgstr "EiB"
+
+#: src/findfmt/sizes.py:34
+msgid "kB"
+msgstr "kB"
+
+#: src/findfmt/sizes.py:35
+msgid "MB"
+msgstr "MB"
+
+#: src/findfmt/sizes.py:36
+msgid "GB"
+msgstr "GB"
+
+#: src/findfmt/sizes.py:37
+msgid "TB"
+msgstr "TB"
+
+#: src/findfmt/sizes.py:38
+msgid "PB"
+msgstr "PB"
+
+#: src/findfmt/sizes.py:39
+msgid "EB"
+msgstr "EB"
+
+#: src/findfmt/cli/_config_converters.py:34
+#, python-brace-format
+msgid "Error: Invalid value for '{key}' in '{path}': {error}"
+msgstr "错误：'{path}' 中配置项 '{key}' 的值无效：{error}"
+
+#: src/findfmt/cli/_config_converters.py:47
+#, python-brace-format
+msgid ""
+"Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
+"removed in v2.0.0; use 'format = \"{fmt}\"' instead."
+msgstr "警告：'{path}' 中的配置项 '{key}' 已弃用，并将在 v2.0.0 中移除；请改用 'format = \"{fmt}\"'。"
+
+#: src/findfmt/cli/_config_converters.py:75
+#, python-brace-format
+msgid ""
+"Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
+"'{suggestion}'?"
+msgstr "错误：'{path}' 中存在未知配置项 '{key}'。您是否指的是 '{suggestion}'？"
+
+#: src/findfmt/cli/_config_converters.py:82
+#, python-brace-format
+msgid "Error: Unknown configuration key '{key}' in '{path}'."
+msgstr "错误：'{path}' 中存在未知配置项 '{key}'。"
+
+#: src/findfmt/cli/_config_converters.py:94
+#, python-brace-format
+msgid "expected string format name, got {type_name}"
+msgstr "应为字符串类型的格式名称，实际为 {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:105
+#, python-brace-format
+msgid "unsupported format '{val}'. Valid options: {valid}"
+msgstr "不支持的格式 '{val}'。有效选项：{valid}"
+
+#: src/findfmt/cli/_config_converters.py:131
+#, python-brace-format
+msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
+msgstr "应为 'auto'、'always'、'never' 或布尔值，实际为 '{val}'"
+
+#: src/findfmt/cli/_config_converters.py:146
+#, python-brace-format
+msgid "expected boolean (true/false), got {type_name}"
+msgstr "应为布尔值（true/false），实际为 {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:162
+#, python-brace-format
+msgid "expected string or list of strings, got {type_name}"
+msgstr "应为字符串或字符串列表，实际为 {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:171
+#, python-brace-format
+msgid "expected non-negative integer, got {val}"
+msgstr "应为非负整数，实际为 {val}"
+
+#: src/findfmt/cli/_config_converters.py:182
+#, python-brace-format
+msgid "expected string, got {type_name}"
+msgstr "应为字符串，实际为 {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:201
+#: src/findfmt/cli/_config_converters.py:213
+msgid "expected non-empty path"
+msgstr "应为非空路径"
+
+#: src/findfmt/cli/_config_reference_sections.py:15
+msgid "1. Output Serialization & Styling"
+msgstr "1. 输出序列化与样式"
+
+#: src/findfmt/cli/_config_reference_sections.py:21
+msgid ""
+"Output format (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, "
+"etc.)."
+msgstr "输出格式（text、table、tree、json、jsonl、yaml、ipynb、csv、tsv 等）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:27
+msgid ""
+"Table border style (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+msgstr "表格边框样式（rounded、simple、minimal、double、heavy、markdown、ascii）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:33
+msgid "ANSI color policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "ANSI 颜色策略（\"auto\"、\"always\"、\"never\" 或布尔值）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:39
+msgid "Terminal paging policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "终端分页策略（\"auto\"、\"always\"、\"never\" 或布尔值）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:45
+msgid "Omit tree branch lines and strip whitespace in structured formats."
+msgstr "省略树形分支线条并在结构化格式中去除多余空白。"
+
+#: src/findfmt/cli/_config_reference_sections.py:51
+msgid "Use ANSI/VT100 line-drawing escapes for tree indentation lines."
+msgstr "使用 ANSI/VT100 线条绘制转义序列作为树形缩进线。"
+
+#: src/findfmt/cli/_config_reference_sections.py:57
+msgid "Use CP437 console graphics characters for tree indentation lines."
+msgstr "使用 CP437 控制台图形字符绘制树形缩进线。"
+
+#: src/findfmt/cli/_config_reference_sections.py:63
+msgid "Prefix formula triggers in CSV/TSV cells with a single quote."
+msgstr "在 CSV/TSV 单元格中的公式触发字符前添加单引号。"
+
+#: src/findfmt/cli/_config_reference_sections.py:69
+msgid "Render HTML5 output with hyperlinks prefixed by BASEHREF."
+msgstr "以 BASEHREF 为超链接前缀渲染 HTML5 输出。"
+
+#: src/findfmt/cli/_config_reference_sections.py:75
+msgid "Custom <title> and <h1> heading for HTML document output."
+msgstr "自定义 HTML 文档输出的 <title> 和 <h1> 标题。"
+
+#: src/findfmt/cli/_config_reference_sections.py:81
+msgid "Suppress hyperlink anchors in HTML output, rendering plain paths."
+msgstr "在 HTML 输出中禁用超链接锚点，仅渲染纯文本路径。"
+
+#: src/findfmt/cli/_config_reference_sections.py:87
+msgid "Wrap paths in OSC 8 clickable terminal hyperlink escape sequences."
+msgstr "使用 OSC 8 可点击终端超链接转义序列包装路径。"
+
+#: src/findfmt/cli/_config_reference_sections.py:93
+msgid "URI schema prefix for terminal hyperlinks (e.g. vscode://file/)."
+msgstr "终端超链接的 URI 协议前缀（例如 vscode://file/）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:99
+msgid "Optional authority or hostname component for terminal hyperlinks."
+msgstr "终端超链接的可选授权部分或主机名组件。"
+
+#: src/findfmt/cli/_config_reference_sections.py:104
+msgid "2. Traversal Scope & Boundaries"
+msgstr "2. 遍历范围与边界"
+
+#: src/findfmt/cli/_config_reference_sections.py:110
+msgid "Include dotfiles and hidden directories in traversal."
+msgstr "在目录遍历中包含点文件和隐藏目录。"
+
+#: src/findfmt/cli/_config_reference_sections.py:116
+msgid "Respect .gitignore and global gitignore rules (false disables)."
+msgstr "遵循 .gitignore 和全局 gitignore 规则（设为 false 可禁用）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:122
+msgid "External .gitignore file path applied across the traversal scope."
+msgstr "应用于整个遍历范围的外部 .gitignore 文件路径。"
+
+#: src/findfmt/cli/_config_reference_sections.py:129
+msgid ""
+"Ignore source preset(s) to enable (e.g. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+msgstr "要启用的忽略规则源预设（例如 [\"docker\", \"eslint\", \"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:138
+msgid ""
+"External ignore file path(s) applied across the traversal scope (e.g. "
+"[\".dockerignore\"])."
+msgstr "应用于整个遍历范围的外部忽略文件路径（例如 [\".dockerignore\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:141
+#: src/findfmt/cli/_help_text.py:59
+msgid "Follow symbolic links during traversal."
+msgstr "在目录遍历期间跟随符号链接。"
+
+#: src/findfmt/cli/_config_reference_sections.py:146
+msgid "Emit directories only and suppress regular files."
+msgstr "仅输出目录并隐藏常规文件。"
+
+#: src/findfmt/cli/_config_reference_sections.py:152
+msgid "Confine traversal to the starting directory filesystem device."
+msgstr "将遍历限制在起始目录所在的文件系统设备内。"
+
+#: src/findfmt/cli/_config_reference_sections.py:158
+msgid "Maximum directory descent depth limit (non-negative integer)."
+msgstr "最大目录递归深度限制（非负整数）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:164
+msgid "Skip directories containing more than this number of entries."
+msgstr "跳过条目数量超过此限制的目录。"
+
+#: src/findfmt/cli/_config_reference_sections.py:166
+msgid "Omit directories containing zero matching items."
+msgstr "省略不包含任何匹配项的目录。"
+
+#: src/findfmt/cli/_config_reference_sections.py:171
+msgid "Allow --from-file paths that resolve outside the traversal root."
+msgstr "允许 --from-file 中解析到遍历根目录之外的路径。"
+
+#: src/findfmt/cli/_config_reference_sections.py:176
+msgid "3. Tag, Pattern & Shebang Filtering"
+msgstr "3. 标签、模式与 Shebang 过滤"
+
+#: src/findfmt/cli/_config_reference_sections.py:183
+msgid ""
+"Classification backend or priority chain (e.g. [\"mime_guess\", "
+"\"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", "
+"\"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+msgstr "分类器后端或优先级链（例如 [\"mime_guess\", \"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", \"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:192
+msgid "Default classification tags to include (e.g. [\"python\"])."
+msgstr "默认要包含的分类标签（例如 [\"python\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:198
+msgid "Classification tags to exclude (e.g. [\"binary\"])."
+msgstr "要排除的分类标签（例如 [\"binary\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:204
+msgid "Require matching files to have ALL specified tags instead of ANY."
+msgstr "要求匹配的文件同时具备所有指定标签，而非任一标签。"
+
+#: src/findfmt/cli/_config_reference_sections.py:206
+msgid "Wildcard filename include patterns (e.g. [\"*.py\"])."
+msgstr "文件名通配符包含模式（例如 [\"*.py\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:211
+msgid "Wildcard filename exclude patterns (e.g. [\"*_pb2.py\"])."
+msgstr "文件名通配符排除模式（例如 [\"*_pb2.py\"]）。"
+
+#: src/findfmt/cli/_config_reference_sections.py:213
+msgid "Apply case-insensitive glob pattern matching."
+msgstr "应用不区分大小写的 glob 模式匹配。"
+
+#: src/findfmt/cli/_config_reference_sections.py:218
+msgid "Match directory names against patterns and inherit to children."
+msgstr "对目录名应用模式匹配，并继承到其子项。"
+
+#: src/findfmt/cli/_config_reference_sections.py:224
+msgid "Filter files whose #! shebang contains this interpreter pattern."
+msgstr "过滤其 #! shebang 包含此解释器模式的文件。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:13
+msgid "4. Sorting & Entry Ordering"
+msgstr "4. 排序与条目顺序"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:19
+msgid ""
+"Sort criterion (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+msgstr "排序条件（\"name\"、\"size\"、\"mtime\"、\"ctime\"、\"version\"、\"none\"）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:25
+msgid "Yield entries in raw filesystem order without sorting."
+msgstr "按原始文件系统顺序输出条目而不进行排序。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:27
+msgid "Reverse the active sort order."
+msgstr "反转当前排序顺序。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:32
+msgid "Group directories before files within each level."
+msgstr "在每一层级中将目录排在文件之前。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:38
+msgid "Group files before directories within each level."
+msgstr "在每一层级中将文件排在目录之前。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:43
+msgid "5. Path Display, Metadata & Diagnostics"
+msgstr "5. 路径显示、元数据与诊断"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:45
+msgid "Output absolute paths instead of relative paths."
+msgstr "输出绝对路径而非相对路径。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:50
+msgid "Prepend input search path prefix to relative paths."
+msgstr "在相对路径前加上输入的搜索路径前缀。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:52
+msgid "Delimit paths with a NUL (\\0) byte for xargs -0."
+msgstr "使用 NUL (\\0) 字节分隔路径以供 xargs -0 使用。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:57
+msgid "Display identified classification tags alongside paths."
+msgstr "在路径旁显示识别出的分类标签。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:63
+msgid "Print match count and tag frequency statistics to stderr."
+msgstr "将匹配计数和标签频率统计信息输出到 stderr。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:69
+msgid "Exit with status code 1 when zero files match."
+msgstr "当没有匹配到任何文件时以状态码 1 退出。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:75
+msgid "Display file type and permissions in ls -l style."
+msgstr "以 ls -l 风格显示文件类型和权限。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:77
+msgid "Display file owner username or numeric UID."
+msgstr "显示文件所有者的用户名或数字 UID。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:78
+msgid "Display file group name or numeric GID."
+msgstr "显示文件所属组的组名或数字 GID。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:79
+msgid "Display filesystem inode number (st_ino)."
+msgstr "显示文件系统 inode 编号（st_ino）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:80
+msgid "Display filesystem device number (st_dev)."
+msgstr "显示文件系统设备编号（st_dev）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:81
+msgid "Display file size in bytes (st_size)."
+msgstr "以字节为单位显示文件大小（st_size）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:86
+msgid "Format file sizes using binary units (KiB, MiB)."
+msgstr "使用二进制单位（KiB、MiB）格式化文件大小。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:88
+msgid "Format file sizes using SI metric units (kB, MB)."
+msgstr "使用国际单位制十进制单位（kB、MB）格式化文件大小。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:89
+msgid "Accumulate recursive directory disk usage."
+msgstr "递归累计目录的磁盘占用大小。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:94
+msgid "Display file last modification timestamp (st_mtime)."
+msgstr "显示文件最后修改时间戳（st_mtime）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:96
+msgid "Display file status change timestamp (st_ctime)."
+msgstr "显示文件状态更改时间戳（st_ctime）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:101
+msgid "Custom strftime format string for timestamps."
+msgstr "自定义时间戳的 strftime 格式字符串。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:107
+msgid "Append file type indicator characters (/, *, @, =, |, >)."
+msgstr "在文件名后附加文件类型指示符（/、*、@、=、|、>）。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:113
+#: src/findfmt/cli/_help_text.py:182
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "将文件名中的不可打印控制字符替换为 '?'。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:115
+msgid "Print non-printable control characters literally."
+msgstr "按原样打印不可打印的控制字符。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:116
+msgid "Enclose filenames in double quotes."
+msgstr "使用双引号括起文件名。"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:121
+msgid "Display and translation locale override (e.g. \"en_US\", \"de\", \"es\")."
+msgstr "显示和翻译区域设置覆盖（例如 \"en_US\"、\"de\"、\"es\"、\"zh_CN\"）。"
+
+#: src/findfmt/cli/_config_trust.py:49 src/findfmt/cli/env_config.py:93
+#, python-brace-format
+msgid "exceeds maximum size of {limit} byte"
+msgid_plural "exceeds maximum size of {limit} bytes"
+msgstr[0] "超出最大大小限制 {limit} 字节"
+
+#: src/findfmt/cli/_config_trust.py:178
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered"
+" project configuration '{path}'. Use '--config', user config, or CLI "
+"flags instead."
+msgstr "警告：忽略自动发现的项目配置文件 '{path}' 中的受限配置项 '{key}'。请改用 '--config'、用户配置或命令行标志。"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:54
+msgid "not installed"
+msgstr "未安装"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:64
+#, python-brace-format
+msgid "requires Python >={min_python}"
+msgstr "需要 Python >={min_python}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:86
+#, python-brace-format
+msgid "{path} (invalid)"
+msgstr "{path}（无效）"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:88
+msgid "invalid"
+msgstr "无效"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:91
+msgid "none"
+msgstr "无"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:109
+#, python-brace-format
+msgid "Backend: {backend}"
+msgstr "后端：{backend}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:120
+msgid "not found"
+msgstr "未找到"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:121
+#, python-brace-format
+msgid "Configuration: {status}"
+msgstr "配置：{status}"
+
+#: src/findfmt/cli/_help_text.py:9
+msgid ""
+"A .gitignore-aware file discovery and classification suite that locates "
+"files by content format, shebang, and MIME tag."
+msgstr "一套支持 .gitignore 的文件发现与分类工具集，可按内容格式、shebang 和 MIME 标签定位文件。"
+
+#: src/findfmt/cli/_help_text.py:13
+msgid ""
+"Common Examples:\n"
+"  findfmt -t python                        # Find Python files\n"
+"  findfmt --shebang bash scripts/          # Find bash scripts in "
+"scripts/\n"
+"  findfmt -t python -t executable --all-tags # Files matching both tags\n"
+"  findfiles --no-hidden                    # Wrapper: exclude hidden "
+"files\n"
+"  findfmt -- -weird-name                   # Path starting with a dash\n"
+"\n"
+"Run 'findfmt --help-all' for the comprehensive manual, environment "
+"variables, and exit codes."
+msgstr ""
+"常用示例：\n"
+"  findfmt -t python                        # 查找 Python 文件\n"
+"  findfmt --shebang bash scripts/          # 在 scripts/ 中查找 bash 脚本\n"
+"  findfmt -t python -t executable --all-tags # 同时匹配两个标签的文件\n"
+"  findfiles --no-hidden                    # 快捷命令：排除隐藏文件\n"
+"  findfmt -- -weird-name                   # 以连字符开头的路径\n"
+"\n"
+"运行 'findfmt --help-all' 查看完整手册、环境变量和退出码说明。"
+
+#: src/findfmt/cli/_help_text.py:23
+msgid ""
+"One or more directory or file paths to inspect (default: current "
+"directory)."
+msgstr "要检查的一个或多个目录或文件路径（默认：当前目录）。"
+
+#: src/findfmt/cli/_help_text.py:26
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr "要匹配的标签或以逗号分隔的标签列表（例如 'python'、'yaml,json'、'executable'）。"
+
+#: src/findfmt/cli/_help_text.py:28
+msgid "Tag or comma-separated tags to exclude."
+msgstr "要排除的标签或以逗号分隔的标签列表。"
+
+#: src/findfmt/cli/_help_text.py:30
+msgid "Require matching files to have ALL specified tags rather than ANY tag."
+msgstr "要求匹配的文件同时具有所有指定标签，而非任一标签。"
+
+#: src/findfmt/cli/_help_text.py:33
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. "
+"'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+msgstr "分类器后端或以逗号分隔的优先级链（例如 'identify'、'mime_guess'、'infer'、'mimetype_detector'、'file_format'、'tree_magic'、'magika'、'mimetypes'、'filetype'、'puremagic'、'mime_guess,infer,identify'）。"
+
+#: src/findfmt/cli/_help_text.py:37
+msgid "Filter files whose shebang contains this interpreter or pattern."
+msgstr "过滤其 shebang 包含此解释器或模式的文件。"
+
+#: src/findfmt/cli/_help_text.py:38
+msgid "Do not respect .gitignore rules during traversal."
+msgstr "在目录遍历期间忽略 .gitignore 规则。"
+
+#: src/findfmt/cli/_help_text.py:40
+msgid "Load and enforce an external gitignore file across the traversal scope."
+msgstr "加载并在整个遍历范围内应用外部 gitignore 文件。"
+
+#: src/findfmt/cli/_help_text.py:43
+msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
+msgstr "要启用的忽略规则源预设（可重复指定或以逗号分隔：'gitignore'、'docker'、'eslint'、'prettier'、'npm'、'stylelint'、'helm'、'terraform'、'cf' 或自定义名称）。"
+
+#: src/findfmt/cli/_help_text.py:47
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr "加载并在整个遍历范围内应用外部忽略文件（可重复指定）。"
+
+#: src/findfmt/cli/_help_text.py:50
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr "从文件或标准输入（'-'）读取目录列表，而不是扫描文件系统。"
+
+#: src/findfmt/cli/_help_text.py:53
+msgid ""
+"Enforce offline extension- and filename-only identification without disk "
+"IO."
+msgstr "强制仅基于扩展名和文件名进行离线识别，不执行磁盘 I/O。"
+
+#: src/findfmt/cli/_help_text.py:56
+msgid "Allow --from-file paths that resolve outside the traversal root directory."
+msgstr "允许 --from-file 中解析到遍历根目录之外的路径。"
+
+#: src/findfmt/cli/_help_text.py:58
+msgid "Include hidden files and directories."
+msgstr "包含隐藏文件和隐藏目录。"
+
+#: src/findfmt/cli/_help_text.py:60
+msgid "List directories only, suppressing regular file entries."
+msgstr "仅列出目录，隐藏常规文件条目。"
+
+#: src/findfmt/cli/_help_text.py:61
+msgid "Confine traversal to the root filesystem device."
+msgstr "将遍历限制在起始文件系统设备内。"
+
+#: src/findfmt/cli/_help_text.py:62
+msgid "Restrict descent to a maximum directory depth level."
+msgstr "将递归遍历限制在最大目录深度层级以内。"
+
+#: src/findfmt/cli/_help_text.py:63
+msgid "Skip directories exceeding this entry count threshold."
+msgstr "跳过条目数量超过此阈值的目录。"
+
+#: src/findfmt/cli/_help_text.py:64
+msgid "Omit empty directories and directories with zero matching files."
+msgstr "省略空目录以及不包含任何匹配文件的目录。"
+
+#: src/findfmt/cli/_help_text.py:66
+msgid ""
+"Include files matching wildcard or glob pattern (supports multiple -P and"
+" '|')."
+msgstr "包含匹配通配符或 glob 模式的文件（支持多个 -P 及 '|'）。"
+
+#: src/findfmt/cli/_help_text.py:69
+msgid ""
+"Exclude files matching wildcard or glob pattern (supports multiple -I and"
+" '|')."
+msgstr "排除匹配通配符或 glob 模式的文件（支持多个 -I 及 '|'）。"
+
+#: src/findfmt/cli/_help_text.py:71
+msgid "Apply case-insensitive matching across -P and -I patterns."
+msgstr "对 -P 和 -I 模式应用不区分大小写的匹配。"
+
+#: src/findfmt/cli/_help_text.py:73
+msgid "Match directory names against patterns; matched dirs inherit to children."
+msgstr "将模式匹配应用于目录名；匹配的目录会继承到子项。"
+
+#: src/findfmt/cli/_help_text.py:75
+msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
+msgstr "按条件排序文件：name、version、time (mtime)、ctime、size、none。"
+
+#: src/findfmt/cli/_help_text.py:76
+msgid "Invert the active sort order."
+msgstr "反转当前排序顺序。"
+
+#: src/findfmt/cli/_help_text.py:78
+msgid ""
+"Do not sort entries; yield files in raw filesystem order (equivalent to "
+"--sort=none)."
+msgstr "不对条目排序，按原始文件系统顺序输出文件（等同于 --sort=none）。"
+
+#: src/findfmt/cli/_help_text.py:80
+msgid "List directories before files within each directory level."
+msgstr "在每个目录层级中先列出目录再列出文件。"
+
+#: src/findfmt/cli/_help_text.py:81
+msgid "List files before directories within each directory level."
+msgstr "在每个目录层级中先列出文件再列出目录。"
+
+#: src/findfmt/cli/_help_text.py:83
+msgid ""
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+msgstr "输出格式（text、json、jsonl、yaml、ipynb、csv、csv-table、tsv、markdown、md、rst、table、tree、xml、html、ndjson）。"
+
+#: src/findfmt/cli/_help_text.py:87
+msgid ""
+"Output structured JSON representation of the file tree and "
+"classifications (equivalent to --format json)."
+msgstr "以结构化 JSON 形式输出文件树和分类结果（等同于 --format json）。"
+
+#: src/findfmt/cli/_help_text.py:90
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "以 XML 文档形式输出目录树（等同于 --format xml）。"
+
+#: src/findfmt/cli/_help_text.py:92
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr "以包含 HTTP 引用超链接的 HTML 文档形式输出目录树。"
+
+#: src/findfmt/cli/_help_text.py:95
+msgid ""
+"Read and insert contents of specified HTML fragment file prior to "
+"directory listing."
+msgstr "读取指定的 HTML 片段文件并在目录列表之前插入其内容。"
+
+#: src/findfmt/cli/_help_text.py:98
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr "读取指定的 HTML 片段文件并在目录列表之后插入其内容。"
+
+#: src/findfmt/cli/_help_text.py:101
+msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr "设置 HTML 文档输出的标题和 <h1> 标题（默认：'Directory Tree'）。"
+
+#: src/findfmt/cli/_help_text.py:104
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr "在 HTML 文档输出中禁用超链接锚点，以纯文本形式渲染路径。"
+
+#: src/findfmt/cli/_help_text.py:107
+msgid ""
+"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
+"sequences."
+msgstr "使用标准 OSC 8 可点击终端超链接转义序列包装路径。"
+
+#: src/findfmt/cli/_help_text.py:110
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr "终端超链接的 URI 协议（默认为 'file://'，例如 'vscode://file/'、'cursor://file/'、'subl://'）。"
+
+#: src/findfmt/cli/_help_text.py:114
+msgid ""
+"URI authority component for terminal hyperlinks (e.g. 'localhost' or "
+"remote hostname)."
+msgstr "终端超链接的 URI 授权组件（例如 'localhost' 或远程主机名）。"
+
+#: src/findfmt/cli/_help_text.py:116
+msgid "Send command output directly to a file rather than standard output."
+msgstr "将命令输出直接写入文件而非标准输出。"
+
+#: src/findfmt/cli/_help_text.py:118
+msgid ""
+"Render output in a hierarchical directory tree (equivalent to --format "
+"tree)."
+msgstr "以层级目录树形式渲染输出（等同于 --format tree）。"
+
+#: src/findfmt/cli/_help_text.py:121
+msgid ""
+"Border style for table, csv-table, or rst output (e.g. rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+msgstr "table、csv-table 或 rst 输出的边框样式（例如 rounded、simple、minimal、double、heavy、markdown、ascii、cp437、square、grid）。"
+
+#: src/findfmt/cli/_help_text.py:125
+msgid ""
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
+msgstr "在 CSV/TSV 单元格中的公式触发字符（=、+、-、@、TAB、CR）前添加单引号，以防止电子表格公式注入。"
+
+#: src/findfmt/cli/_help_text.py:128
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr "启用或禁用交互式分页（默认在 TTY 上自动分页）。"
+
+#: src/findfmt/cli/_help_text.py:130
+msgid ""
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
+msgstr "在树形格式中不打印缩进线，并在结构化格式中去除多余空白。"
+
+#: src/findfmt/cli/_help_text.py:133
+msgid ""
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
+msgstr "使用 ANSI/VT100 备用字符集线条绘制转义序列作为树形缩进线。"
+
+#: src/findfmt/cli/_help_text.py:136
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr "使用 CP437 (IBM-PC) 控制台图形字符作为树形缩进线。"
+
+#: src/findfmt/cli/_help_text.py:139
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection "
+"with NO_COLOR compliance)."
+msgstr "强制启用或禁用 ANSI 颜色输出（默认自动检测并遵循 NO_COLOR）。"
+
+#: src/findfmt/cli/_help_text.py:142
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "输出绝对路径，而不是相对于遍历根目录的路径。"
+
+#: src/findfmt/cli/_help_text.py:145
+msgid ""
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
+msgstr "在相对输出路径前保留输入的搜索路径前缀，而不是去除根目录前缀。"
+
+#: src/findfmt/cli/_help_text.py:147
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr "使用 NUL (\\0) 字符而非换行符分隔输出路径。"
+
+#: src/findfmt/cli/_help_text.py:148
+msgid "Display identified tags alongside each matched path."
+msgstr "在每个匹配路径旁显示识别出的标签。"
+
+#: src/findfmt/cli/_help_text.py:149
+msgid "Print summary match statistics to stderr."
+msgstr "将匹配汇总统计信息输出到 stderr。"
+
+#: src/findfmt/cli/_help_text.py:150
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "如果未找到匹配的文件，则以状态码 1 退出。"
+
+#: src/findfmt/cli/_help_text.py:152
+msgid ""
+"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
+"r--)."
+msgstr "以标准 ls -l 格式打印文件类型和权限（例如 -rw-r--r--）。"
+
+#: src/findfmt/cli/_help_text.py:155
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr "打印文件所有者的用户名；如果用户名不可用，则打印 UID。"
+
+#: src/findfmt/cli/_help_text.py:158
+msgid ""
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
+msgstr "打印文件所属组的组名；如果组名不可用，则打印 GID。"
+
+#: src/findfmt/cli/_help_text.py:160
+msgid "Print filesystem inode number (st_ino)."
+msgstr "打印文件系统 inode 编号（st_ino）。"
+
+#: src/findfmt/cli/_help_text.py:161
+msgid "Print filesystem device number (st_dev)."
+msgstr "打印文件系统设备编号（st_dev）。"
+
+#: src/findfmt/cli/_help_text.py:162
+msgid "Print file size in bytes."
+msgstr "以字节为单位打印文件大小。"
+
+#: src/findfmt/cli/_help_text.py:164
+msgid ""
+"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
+"2GiB)."
+msgstr "以人类可读的二进制格式打印文件大小（例如 1KiB、234MiB、2GiB）。"
+
+#: src/findfmt/cli/_help_text.py:167
+msgid ""
+"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
+"2GB)."
+msgstr "以人类可读的国际单位制十进制格式打印文件大小（例如 1kB、234MB、2GB）。"
+
+#: src/findfmt/cli/_help_text.py:170
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr "将目录大小报告为所有子文件和子目录大小的递归总和。"
+
+#: src/findfmt/cli/_help_text.py:172
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "打印最后修改日期和时间（st_mtime）。"
+
+#: src/findfmt/cli/_help_text.py:173
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "打印最后状态更改日期和时间（st_ctime）。"
+
+#: src/findfmt/cli/_help_text.py:175
+msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr "指定日期和时间输出格式字符串（strftime 语法；除非指定 --ctime，否则隐含 -D）。"
+
+#: src/findfmt/cli/_help_text.py:178
+msgid ""
+"Append file type indicator to filenames (* for executable, / for "
+"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr "在文件名后附加文件类型指示符（* 表示可执行文件，/ 表示目录，@ 表示符号链接，= 表示套接字，| 表示 FIFO，> 表示 door）。"
+
+#: src/findfmt/cli/_help_text.py:185
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr "不加掩码地以原始字节按原样打印不可打印的控制字符。"
+
+#: src/findfmt/cli/_help_text.py:188
+msgid ""
+"Enclose filenames in double quotes, escaping embedded quotes and "
+"backslashes."
+msgstr "用双引号括起文件名，并对内嵌引号和反斜杠进行转义。"
+
+#: src/findfmt/cli/_help_text.py:191
+msgid "List all known classification tags supported by the engine and exit."
+msgstr "列出引擎支持的所有已知分类标签并退出。"
+
+#: src/findfmt/cli/_help_text.py:193
+msgid "Include extended runtime diagnostics when used with --version."
+msgstr "与 --version 一起使用时包含扩展的运行时诊断信息。"
+
+#: src/findfmt/cli/_help_text.py:194
+msgid "Display runtime environment diagnostics and exit."
+msgstr "显示运行时环境诊断信息并退出。"
+
+#: src/findfmt/cli/_help_text.py:195
+msgid "Display the version of findfmt and exit."
+msgstr "显示 findfmt 的版本信息并退出。"
+
+#: src/findfmt/cli/_help_text.py:197
+msgid ""
+"Display comprehensive help reference including environment variables, "
+"exit codes, and examples."
+msgstr "显示完整帮助参考，包括环境变量、退出码和示例。"
+
+#: src/findfmt/cli/_help_text.py:199
+msgid "Path to custom configuration file overriding defaults."
+msgstr "覆盖默认设置的自定义配置文件路径。"
+
+#: src/findfmt/cli/_help_text.py:200
+msgid "Suppress loading any configuration file."
+msgstr "禁止加载任何配置文件。"
+
+#: src/findfmt/cli/_help_text.py:201
+msgid "Display resolved configuration settings and exit."
+msgstr "显示解析后的配置设置并退出。"
+
+#: src/findfmt/cli/_help_text.py:203
+msgid "Output an annotated reference TOML configuration to stdout and exit."
+msgstr "将带注释的参考 TOML 配置输出到标准输出并退出。"
+
+#: src/findfmt/cli/_help_text.py:206
+msgid ""
+"Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
+"'C')."
+msgstr "显式设置翻译与显示区域设置（例如 'en_US'、'es'、'zh_CN'、'C'）。"
+
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "帮助与诊断"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "标签过滤"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "遍历控制"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
+msgid "Output Formatting"
+msgstr "输出格式"
+
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"快捷包装命令：\n"
+"  findfiles [PATHS...]          等同于 findfmt --hidden\n"
+"  findfilemime [PATHS...]       等同于 findfmt --hidden --list-tags\n"
+"  findfilefmt [TAG] [PATHS...]  等同于 findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       等同于 findfmt --hidden --shebang INTERPRETER\n"
+"  findfmt0 [PATHS...]           等同于 findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        等同于 findfmt --hidden --summary"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"POSIX 双连字符 (--) 终止符：\n"
+"  '--' 之后的参数将严格作为位置路径处理：\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output "
+"(https://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"环境变量：\n"
+"  NO_COLOR                      设置后禁用彩色输出 (https://no-color.org)。\n"
+"  CLICOLOR                      设为 0 时禁用 ANSI 颜色；设为 1 时启用颜色。\n"
+"  CLICOLOR_FORCE                设为非零值时，即使通过管道输出也强制启用颜色。\n"
+"  FINDFMT_CONFIG                覆盖默认设置的自定义配置文件路径。"
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"退出码：\n"
+"  0                             成功，即使没有匹配到文件（参见 --exit-status）。\n"
+"  1                             运行时错误，或启用 --exit-status 时无匹配项。\n"
+"  2                             无效的命令行用法、选项或配置文件。\n"
+"  130                           被 SIGINT (Ctrl+C) 中断。"
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/"
+"\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden"
+" files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang"
+" scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths "
+"safely\n"
+"  $ findsummary                           # Print summary match "
+"statistics to stderr"
+msgstr ""
+"工作流示例：\n"
+"  $ findfmt -t python                     # 在当前仓库中查找 Python 文件\n"
+"  $ findfmt --shebang bash scripts/       # 在 scripts/ 中查找 bash 脚本\n"
+"  $ findfmt -t python -t executable --all-tags  # 同时要求两个标签\n"
+"  $ findfiles --no-hidden                 # 遍历文件并排除隐藏文件\n"
+"  $ findfilefmt json                      # 快捷方式：查找 JSON 文件\n"
+"  $ findshebang python                    # 快捷方式：查找 Python shebang 脚本\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # 安全地通过管道传递 NUL 分隔路径\n"
+"  $ findsummary                           # 将匹配汇总统计信息输出到 stderr"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "显示此帮助信息并退出。"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:71
+msgid "active"
+msgstr "已启用"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
+#, python-brace-format
+msgid "not compiled (enable Cargo feature '{feature}')"
+msgstr "未编译（请启用 Cargo 特性 '{feature}'）"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:48
+msgid "disabled (native extension inactive)"
+msgstr "已禁用（原生扩展未激活）"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:74
+msgid "active (Python magika fallback)"
+msgstr "已启用（Python magika 回退）"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:84
+#, python-brace-format
+msgid "active ({path})"
+msgstr "已启用（{path}）"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:87
+msgid "missing host shared-mime-info database"
+msgstr "缺少主机 shared-mime-info 数据库"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
+#: src/findfmt/cli/_tree_magic_diagnostics.py:154
+#, python-brace-format
+msgid "Cargo feature '{feature}' is not compiled in"
+msgstr "未编译 Cargo 特性 '{feature}'"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:157
+msgid "native Rust extension is inactive"
+msgstr "原生 Rust 扩展未激活"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:129
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "警告：分类器 '{backend}' 不可用（{reason}）；回退到 'identify'。"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:135
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr "警告：分类器 '{backend}' 不可用（{reason}）；跳过并尝试链中的下一个分类器。"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:153
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "未找到主机的 FreeDesktop shared-mime-info 数据库"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:162
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "警告：分类器 'tree_magic' 不可用（{reason}）；回退到 'identify'。"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:166
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
+" classifier in chain."
+msgstr "警告：分类器 'tree_magic' 不可用（{reason}）；跳过并尝试链中的下一个分类器。"
+
+#: src/findfmt/cli/_validation.py:35
+#, python-brace-format
+msgid "Error: Gitignore file '{path}' not found."
+msgstr "错误：未找到 Gitignore 文件 '{path}'。"
+
+#: src/findfmt/cli/_validation.py:36
+#, python-brace-format
+msgid "Error: Ignore file '{path}' not found."
+msgstr "错误：未找到忽略文件 '{path}'。"
+
+#: src/findfmt/cli/_validation.py:37
+#, python-brace-format
+msgid "Error: Intro file '{path}' not found."
+msgstr "错误：未找到前置文件 '{path}'。"
+
+#: src/findfmt/cli/_validation.py:38
+#, python-brace-format
+msgid "Error: Outro file '{path}' not found."
+msgstr "错误：未找到后置文件 '{path}'。"
+
+#: src/findfmt/cli/_validation.py:71
+#, python-brace-format
+msgid "Error: Cannot read '{path}' as UTF-8: {error}"
+msgstr "错误：无法以 UTF-8 读取 '{path}'：{error}"
+
+#: src/findfmt/cli/_validation.py:83
+#, python-brace-format
+msgid "Error: Conflicting format options: {options}."
+msgstr "错误：格式选项冲突：{options}。"
+
+#: src/findfmt/cli/_validation.py:164
+#, python-brace-format
+msgid "Error: Input file '{path}' not found."
+msgstr "错误：未找到输入文件 '{path}'。"
+
+#: src/findfmt/cli/_validation.py:207
+msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
+msgstr "错误：不能同时指定 --dirsfirst 和 --filesfirst。"
+
+#: src/findfmt/cli/config_schema.py:285
+#, python-brace-format
+msgid ""
+"Error: Conflicting configuration keys '{first}' and '{second}' in "
+"'{path}'."
+msgstr "错误：'{path}' 中的配置项 '{first}' 与 '{second}' 冲突。"
+
+#: src/findfmt/cli/config_template.py:24
+msgid "cli"
+msgstr "命令行"
+
+#: src/findfmt/cli/config_template.py:25
+msgid "config"
+msgstr "配置文件"
+
+#: src/findfmt/cli/config_template.py:26
+msgid "default"
+msgstr "默认值"
+
+#: src/findfmt/cli/config_template.py:27
+msgid "env"
+msgstr "环境变量"
+
+#: src/findfmt/cli/config_template.py:28
+msgid "project config"
+msgstr "项目配置"
+
+#: src/findfmt/cli/config_template.py:29
+msgid "user config"
+msgstr "用户配置"
+
+#: src/findfmt/cli/config_template.py:71
+msgid "(none)"
+msgstr "（无）"
+
+#: src/findfmt/cli/config_template.py:74
+#, python-brace-format
+msgid "Active configuration: {path} (using built-in defaults)"
+msgstr "当前配置：{path}（使用内置默认值）"
+
+#: src/findfmt/cli/config_template.py:83
+#, python-brace-format
+msgid "Active configuration: {path}"
+msgstr "当前配置：{path}"
+
+#: src/findfmt/cli/config_template.py:100
+msgid ""
+"Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+"or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml)."
+msgstr ""
+"findfmt 示例配置（保存到 ~/.config/findfmt/config.toml\n"
+"或 .findfmt.toml，或将 [tool.findfmt] 复制到 pyproject.toml 中）。"
+
+#: src/findfmt/cli/config_template.py:124
+msgid "findfmt Annotated Reference Configuration"
+msgstr "findfmt 带注释参考配置"
+
+#: src/findfmt/cli/config_template.py:126
+msgid "Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml"
+msgstr "生成命令：findfmt --generate-config > ~/.config/findfmt/config.toml"
+
+#: src/findfmt/cli/config_template.py:127
+msgid "Precedence:    user < project < wrapper < env < CLI"
+msgstr "优先级：       用户 < 项目 < 包装命令 < 环境变量 < CLI"
+
+#: src/findfmt/cli/config_template.py:128
+msgid "All default entries below are commented out; uncomment to customize."
+msgstr "以下所有默认条目均已注释；取消注释即可自定义。"
+
+#: src/findfmt/cli/diagnostics.py:41 src/findfmt/cli/diagnostics.py:46
+msgid "I/O error"
+msgstr "I/O 错误"
+
+#: src/findfmt/cli/diagnostics.py:52
+msgid "<unknown>"
+msgstr "<未知>"
+
+#: src/findfmt/cli/diagnostics.py:55
+#, python-brace-format
+msgid "findfmt: cannot open '{path}': {reason}"
+msgstr "findfmt：无法打开 '{path}'：{reason}"
+
+#: src/findfmt/cli/diagnostics.py:69
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "错误：{message}"
+
+#: src/findfmt/cli/entrypoints.py:129
+msgid ""
+"Find all files and directories, including hidden files respecting "
+".gitignore."
+msgstr "查找所有文件和目录，包括遵循 .gitignore 的隐藏文件。"
+
+#: src/findfmt/cli/entrypoints.py:148
+msgid ""
+"Find files and list detected format and MIME tags, including hidden files"
+" respecting .gitignore."
+msgstr "查找文件并列出检测到的格式与 MIME 标签，包括遵循 .gitignore 的隐藏文件。"
+
+#: src/findfmt/cli/entrypoints.py:175
+msgid ""
+"Find files by format tag, including hidden files respecting .gitignore.\n"
+"\n"
+"Optionally provide TAG as the first positional argument (e.g. "
+"'findfilefmt python')."
+msgstr ""
+"按格式标签查找文件，包括遵循 .gitignore 的隐藏文件。\n"
+"\n"
+"可选将 TAG 作为第一个位置参数提供（例如 'findfilefmt python'）。"
+
+#: src/findfmt/cli/entrypoints.py:202
+msgid ""
+"Find files by shebang interpreter pattern, including hidden files "
+"respecting .gitignore.\n"
+"\n"
+"Optionally provide INTERPRETER as the first positional argument (e.g. "
+"'findshebang bash')."
+msgstr ""
+"按 shebang 解释器模式查找文件，包括遵循 .gitignore 的隐藏文件。\n"
+"\n"
+"可选将 INTERPRETER 作为第一个位置参数提供（例如 'findshebang bash'）。"
+
+#: src/findfmt/cli/entrypoints.py:224
+msgid ""
+"Find files and output NUL-delimited paths (--print0), including hidden "
+"files respecting .gitignore."
+msgstr "查找文件并输出 NUL 分隔的路径 (--print0)，包括遵循 .gitignore 的隐藏文件。"
+
+#: src/findfmt/cli/entrypoints.py:244
+msgid ""
+"Find files and print summary statistics to stderr, including hidden files"
+" respecting .gitignore."
+msgstr "查找文件并将汇总统计信息输出到 stderr，包括遵循 .gitignore 的隐藏文件。"
+
+#: src/findfmt/cli/env_config.py:85
+msgid "environment"
+msgstr "环境变量"
+
+#: src/findfmt/cli/env_config.py:104 src/findfmt/cli/env_config.py:109
+msgid "invalid TOML list syntax"
+msgstr "无效的 TOML 列表语法"
+
+#: src/findfmt/cli/file_config.py:136
+msgid "Error: Configuration file path cannot be empty."
+msgstr "错误：配置文件路径不能为空。"
+
+#: src/findfmt/cli/file_config.py:212
+#, python-brace-format
+msgid "Error: Configuration file '{path}' not found."
+msgstr "错误：未找到配置文件 '{path}'。"
+
+#: src/findfmt/cli/file_config.py:231
+#, python-brace-format
+msgid "Error: Invalid TOML in configuration file '{path}': {error}"
+msgstr "错误：配置文件 '{path}' 中的 TOML 语法无效：{error}"
+
+#: src/findfmt/cli/file_config.py:240
+#, python-brace-format
+msgid "Error: Reading configuration file '{path}': {error}"
+msgstr "错误：读取配置文件 '{path}' 失败：{error}"
+
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <值>"
+
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description}（可选值：{choices}）"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}："
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - 完整 CLI 参考"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "用法：{prog_name} [选项] [路径]..."
+
+#: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
+#, python-brace-format
+msgid "Error: Opening output file '{path}': {error}"
+msgstr "错误：打开输出文件 '{path}' 失败：{error}"
+
+#: src/findfmt/cli/output_sink.py:184
+msgid "Refusing to follow dangling symlink output target"
+msgstr "拒绝跟随指向悬空符号链接的输出目标"
+
+#: src/findfmt/cli/output_sink.py:191
+msgid "Refusing to follow symlink output target outside destination directory"
+msgstr "拒绝跟随指向目标目录之外的符号链接输出目标"
+
+#: src/findfmt/cli/output_sink.py:200
+msgid "Refusing to follow symlink output target owned by another user"
+msgstr "拒绝跟随由其他用户拥有的符号链接输出目标"
+
+#: src/findfmt/formatters/_csv_table_helpers.py:48
+msgid "findfmt CSV Table"
+msgstr "findfmt CSV 表格"
+
+#: src/findfmt/formatters/_html_template.py:24
+msgid "Directory Tree"
+msgstr "目录树"
+
+#: src/findfmt/formatters/_html_template.py:144
+msgid "Invalid control character in base_href URI."
+msgstr "base_href URI 中包含无效的控制字符。"
+
+#: src/findfmt/formatters/_html_template.py:151
+#, python-brace-format
+msgid ""
+"Unsupported base_href URI scheme: '{scheme}'. Allowed schemes: http, "
+"https, file, or relative path."
+msgstr "不支持的 base_href URI 协议：'{scheme}'。允许的协议：http、https、file 或相对路径。"
+
+#: src/findfmt/formatters/_html_template.py:188
+#, python-brace-format
+msgid "Cannot read '{path}' as UTF-8: {error}"
+msgstr "无法以 UTF-8 读取 '{path}'：{error}"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:37
+msgid "findfmt File Discovery Report"
+msgstr "findfmt 文件发现报告"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:39
+msgid "Discovered files manifest generated by `findfmt`."
+msgstr "由 `findfmt` 生成的已发现文件清单。"
+
+#: src/findfmt/formatters/visual.py:65
+msgid "Matched file:"
+msgid_plural "Matched files:"
+msgstr[0] "匹配的文件："
+
+#: src/findfmt/formatters/visual.py:70
+msgid "Total size:"
+msgstr "总大小："
+
+#: src/findfmt/formatters/visual.py:74
+msgid "Top tags:"
+msgstr "热门标签："
+
+#: src/findfmt/formatters/visual.py:83
+msgid "--- findfmt summary ---"
+msgstr "--- findfmt 摘要 ---"
+
+#: src/findfmt/formatters/visual.py:171
+msgid "Inode"
+msgstr "Inode"
+
+#: src/findfmt/formatters/visual.py:174
+msgid "Device"
+msgstr "设备"
+
+#: src/findfmt/formatters/visual.py:177
+msgid "Permissions"
+msgstr "权限"
+
+#: src/findfmt/formatters/visual.py:180
+msgid "User"
+msgstr "用户"
+
+#: src/findfmt/formatters/visual.py:183
+msgid "Group"
+msgstr "用户组"
+
+#: src/findfmt/formatters/visual.py:186
+msgid "Modified"
+msgstr "修改时间"
+
+#: src/findfmt/formatters/visual.py:188
+msgid "Status Changed"
+msgstr "状态更改时间"
+
+#: src/findfmt/formatters/visual.py:190
+msgid "Path"
+msgstr "路径"
+
+#: src/findfmt/formatters/visual.py:191
+msgid "Tags"
+msgstr "标签"
+
+#: src/findfmt/formatters/visual.py:192
+msgid "MIME Type"
+msgstr "MIME 类型"
+
+#: src/findfmt/formatters/visual.py:193
+msgid "Size"
+msgstr "大小"
+
+#: src/findfmt/formatters/visual.py:194
+msgid "Executable"
+msgstr "可执行"
+
+#: src/findfmt/formatters/visual.py:195
+msgid "Symlink"
+msgstr "符号链接"
+
+#: src/findfmt/formatters/visual.py:196
+msgid "Shebang"
+msgstr "Shebang"
+
+#: src/findfmt/formatters/visual.py:230
+msgid "findfmt Files"
+msgstr "findfmt 文件"
+
+#: src/findfmt/parsers/_bounded_io.py:33
+#, python-brace-format
+msgid "Input from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "来自标准输入的输入超出最大大小限制 {limit} 字节"
+
+#: src/findfmt/parsers/_bounded_io.py:39
+#, python-brace-format
+msgid "Input from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "来自 '{path}' 的输入超出最大大小限制 {limit} 字节"
+
+#: src/findfmt/parsers/_bounded_io.py:51 src/findfmt/parsers/_bounded_io.py:61
+#: src/findfmt/parsers/_bounded_io.py:78
+#: src/findfmt/parsers/_input_reader.py:86
+#: src/findfmt/parsers/_input_reader.py:295
+#, python-brace-format
+msgid "Cannot read input from '{path}': {error}"
+msgstr "无法从 '{path}' 读取输入：{error}"
+
+#: src/findfmt/parsers/_bounded_io.py:69
+#, python-brace-format
+msgid "Cannot read input from '{path}': not a regular file"
+msgstr "无法从 '{path}' 读取输入：不是常规文件"
+
+#: src/findfmt/parsers/_input_reader.py:37
+#, python-brace-format
+msgid "Input record from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input record from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "来自标准输入的输入记录超出最大大小限制 {limit} 字节"
+
+#: src/findfmt/parsers/_input_reader.py:43
+#, python-brace-format
+msgid "Input record from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input record from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "来自 '{path}' 的输入记录超出最大大小限制 {limit} 字节"
+
+#: src/findfmt/parsers/_input_reader.py:74
+#: src/findfmt/parsers/_input_reader.py:238
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "无法从标准输入读取输入：{error}"
+
+#: src/findfmt/parsers/engine.py:198
+#, python-brace-format
+msgid "findfmt: warning: skipping path outside traversal root: '{path}'"
+msgstr "findfmt：警告：跳过位于遍历根目录之外的路径：'{path}'"
+
+#: src/findfmt/parsers/engine.py:241
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': embedded null character"
+msgstr "无法解析遍历根目录 '{path}'：包含嵌入的空字符"
+
+#: src/findfmt/parsers/engine.py:249
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "无法解析遍历根目录 '{path}'：{error}"

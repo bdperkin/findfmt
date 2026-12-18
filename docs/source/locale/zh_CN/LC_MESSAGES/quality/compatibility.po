@@ -1,0 +1,699 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 22:28-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/compatibility.md:1 4f8824a118fa4d7c92a2ef47abfb8649
+msgid "Python Compatibility & Runtime Matrix"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:3 ab32d8c195f64317bb28b21202d54d52
+msgid ""
+"This document defines the formal Python runtime compatibility matrix for "
+"`findfmt`, detailing verified runtimes, dependency constraints, language-"
+"level requirements, and technical justifications across Python 3.6 "
+"through 3.16."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:9 94eeac01537f41d8b8c30f43821cb7c7
+msgid "1. Compatibility Overview & Runtime Matrix"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:11 e8d88aa3241343b7996dac3f2b05af81
+msgid ""
+"`findfmt` enforces `requires-python = \">=3.11\"`. The runtime "
+"compatibility status across modern and legacy Python interpreters is "
+"summarized below:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 e7cd4d43b0eb4a79b34f3ed6acd58d11
+msgid "Python Version"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 08df2509ac5e4cb090b535f585ce1d6a
+msgid "Release / EOL Status"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 5bd4be55752142a59559258efbf974d0
+msgid "Tested on Fedora 44"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 5333d9d516dd43e09658672ae64d322b
+msgid "Build & CLI Execution"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 261203c1cba44388bb52f8d7f5514dc2
+msgid "Test Suite & 100% Coverage"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 9311dd7baabe444bbfbea0984639d847
+msgid "Compatibility Verdict & Primary Rationale"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:14 066f096a27d045efa466a1b12ba4f95a
+msgid "**3.6**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:16 ae54f206b3f54b5580ef42b5274990a6
+msgid "EOL (Dec 2021)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:16 85d8e8be0e214150956c833cc22b79e2
+msgid "Yes (3.6.15)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:16
+#: ../../source/quality/compatibility.md:17
+#: ../../source/quality/compatibility.md:18
+#: ../../source/quality/compatibility.md:19
+#: ../../source/quality/compatibility.md:20 08936df8342a4265ab36f580c514b263
+#: 43c50a3d8ee7473f8f14cccbd2d363e2 48d5bfafbe9e4af19d1753b29ab22b84
+#: a9f0e737cc6f48f087ca09eb2a3e0c67 d6f6e68b05c2422face164fa83390a26
+msgid "Blocked"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:16
+#: ../../source/quality/compatibility.md:17
+#: ../../source/quality/compatibility.md:18
+#: ../../source/quality/compatibility.md:19
+#: ../../source/quality/compatibility.md:20
+#: ../../source/quality/compatibility.md:26 0eefb201c9614814b75e755557781978
+#: 28573320e1b54319b7d3242418ade48a 44940656e9b94ba4b586d6d9130d7281
+#: 5d490383cf26439282fb91b3c0bedf4f 8e77d34aaf4f4ebfbe058d3d2006311f
+#: 9b20e536cbee4d9ea82b5f1c61793556 aab839e0177c4085aae93df00974789a
+#: b789490696f04c50b0ed424325b0c9d0 ee79d59aeeb842d9872e5ce4c2214cc0
+msgid "N/A"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:16 f0e5df096bdc484e994c60c53337c5b6
+msgid ""
+"**Unsupported**: Missing `@dataclass(slots=True)`; `identify>=2.6` and "
+"`typer>=0.12` drop 3.6; lacks runtime PEP 604 type support."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:16 01392a88d9a441df8e4ee2ba60ac5a87
+msgid "**3.7**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:17 8e35b945f2164b84a4961296a00a5a33
+msgid "EOL (Jun 2023)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:17 9d9a110f86274295acc051e4988f00f7
+msgid ""
+"**Unsupported**: Missing `@dataclass(slots=True)`; `identify>=2.6` and "
+"`typer>=0.12` drop 3.7."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:17 3d6cdbf3cc734e588dd8c0dab04f26e1
+msgid "**3.8**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:18 cf4f483279ff405b8d93a94cd4ac5e71
+msgid "EOL (Oct 2024)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:18 41632780c1f84a53b10e50a2bf55e28b
+msgid ""
+"**Unsupported**: Missing `@dataclass(slots=True)`; `identify>=2.6.2` "
+"drops 3.8; lacks standard library `typing.Annotated`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:18 140447b50c5f4b959d3d09756400ad11
+msgid "**3.9**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:19 3c9b3c4d8b66469c9346602ca0f92183
+msgid "EOL (Oct 2025)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:19 42f683af09714cf095435e1e443f9dd6
+msgid "Yes (3.9.25)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:19 3e6616f7670848da8d3cbf2daf4ec379
+msgid ""
+"**Unsupported**: `@dataclass(slots=True)` raises `TypeError`; "
+"`identify>=2.6.16` and `typer>=0.24` require `>=3.10`; runtime PEP 604 "
+"reflection fails."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:19 bf34e888dabc405ebf00236d5b659c90
+msgid "**3.10**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:20 4f7cf73a2f4a413c97cdbc9f4a9d1271
+msgid "EOL (Oct 2026)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:20 60c10d2c4f804897af78e95a02b83bc8
+msgid "Yes (3.10.21)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:20 f611a533df614a03b284ae4fb844b881
+msgid ""
+"**Unsupported**: Reached EOL on 2026-10-01; required the `tomli` and "
+"`typing_extensions.Self` shims; security fixes for dependencies such as "
+"`filelock` no longer support 3.10."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:20 e0a1bed880774acc9eea963cba09f5f4
+msgid "**3.11**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:21 47b12f7faaa44f1e8eb5894cbfbf417e
+msgid "Security (to Oct 2027)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:21 9f84857a598f4fe390c410cbcdc8bea7
+msgid "Yes (3.11.16)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:21
+#: ../../source/quality/compatibility.md:22
+#: ../../source/quality/compatibility.md:23
+#: ../../source/quality/compatibility.md:24
+#: ../../source/quality/compatibility.md:25 234095d3a6dd45259a4b0d03ed50c769
+#: 3d18ff0e95ce400ca9e0e1fcec3a8a56 3eeafd73b2a948568b46a9efe4f7b0cc
+#: 4596a279055a45389ea044ba2ddac62b 4fc34d4442174a63af837ff670be7f30
+#: a8407ab2fe7248d9980b97827bd7a55e bb552f46f37f43bf8f5c048d2594e2bb
+#: bc69f0109df6495fa715de33cbf3e8e4 f891d26a5ea44d649cbdbe39a277d03b
+#: ffdef9734be74512b88da3fc94d4e2eb
+msgid "**Passed**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:21 1f7a22eee342447292903f0d8ddc0706
+msgid ""
+"**Supported (Minimum)**: Baseline runtime and wheel smoke test; native "
+"`tomllib` (PEP 680) and `typing.Self` (PEP 673); `typing.override` (PEP "
+"698) still comes from `typing-extensions`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:21 7b15c7c5275f4c46b32fdfb04d0b45dc
+msgid "**3.12**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:22
+#: ../../source/quality/compatibility.md:23 235c32a135304161bf7af7d10b7cf211
+#: bae12c08dc8c47dcb8251da481c7c153
+msgid "Bugfix / Security"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:22 6f68498d0f924d25ae11052b028cfad1
+msgid "Yes (3.12.14)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:22
+#: ../../source/quality/compatibility.md:23 4aa227af33944be088fe257a6ce21527
+#: a97f640632b14a7cada66d578e737e12
+msgid ""
+"**Supported**: Full native support; gating CI on Linux (`abi3-py311` "
+"native extension)."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:22 363de8ae02d248cf9acd12a8304d9d21
+msgid "**3.13**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:23 54339c71b1f34aac98610b8ae148755c
+msgid "Yes (3.13.15)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:23 29c2d88656564962813805a38135c41c
+msgid "**3.14**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:24 a138c91dbef4467ca808ec33c4f63619
+msgid "Bugfix"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:24 97ff616ebe3942d4a99c500cda75330e
+msgid "Yes (3.14.8)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:24 6a094d17f72b4e4984411ef1475d6039
+msgid ""
+"**Supported**: Container image runtime (`python:3.14-slim-bookworm`); "
+"gating CI on Linux (`abi3-py311` native extension)."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:24 cea2fa10880440fa8ccdf630867263b9
+msgid "**3.15**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:25 e41892cb836646bbabe854633cf733e0
+msgid "Current (Bugfix)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:25 390be79b5bd840eaad7c2b68486d6e3f
+msgid "Yes (3.15.0)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:25 a1e7d8e7a0fb4ba696b5cf6030a70922
+msgid ""
+"**Supported (Maximum)**: Primary target for the CI quality gate, docs "
+"build, release, and wheel smoke test; gating CI on Linux, macOS, and "
+"Windows; PyPI Trove classifier active."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:25 d5dd776fefd64ed2b2fd1de25d0d4c2c
+msgid "**3.16**"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:26 123fd4895b0b45c2b77786e732e4aa1a
+msgid "Future (Oct 2027)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:26 2cd6bfbcfbfa4b2d9df660f577917239
+msgid "Non-gating CI"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:26 dcde09e487764146b0f7618e35412e72
+msgid ""
+"**Not advertised (Preview)**: Experimental `3.16-dev` CI job that never "
+"blocks a merge; no Trove classifier until 3.16.0 ships and is certified."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:30 7ec9270b0f9249ba9e148b413d2ae619
+msgid "2. Minimum Python Version Analysis (3.6 – 3.10)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:32 fa54ba4f056841bdaf33596f36213984
+msgid "2.1. Upstream Dependency Ecosystem Floors"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:34 5b08500883974dd5924764b6f144eba6
+msgid ""
+"A critical factor in determining the minimum supported runtime is the "
+"upstream dependency ecosystem:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:36 5ccfda57435443099825596cc2586cd7
+msgid "**`identify` (pre-commit team)**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:38 4ff6a8e412014148bb130e893c78eaaa
+msgid "`identify>=2.6.16` explicitly specifies `requires-python = \">=3.10\"`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:39 26f277f29dd940e58eff66a28befdf9e
+msgid "Versions `2.6.2` to `2.6.15` require `>=3.9`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:40 b36c2ae93bf34c7690249c29a1e7d036
+msgid "Versions `2.6.0` to `2.6.1` require `>=3.8`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:41 1768466d717a458abe0226d41a6818e6
+msgid ""
+"No version within the `identify>=2.6` range supports Python 3.6 or 3.7. "
+"Attempting to install dependencies on Python 3.6 fails immediately at the"
+" resolver stage."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:44 8f8ca0b770d348018b43b088781d9588
+msgid "**`typer` (CLI Framework)**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:46 218a82b1d1534425b7db9f778be887f1
+msgid "`typer>=0.24.0` specifies `requires-python = \">=3.10\"`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:47 f82891f6dadb44cb8fa9da0cba87b3ba
+msgid "`typer>=0.21.0` requires `>=3.9`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:48 172ba5e4e2cd4364aa88da81fadaf871
+msgid "`typer>=0.19.2` requires `>=3.8`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:49 8a638f1b34e44f49987a091d5e678a02
+msgid "Python 3.6 is unsupported by any modern Typer release."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:51 b3868af72b3c4f1ba7f6faeab73f21a5
+msgid "**`pathspec` & `rich`**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:53 8edced1bd2d446d4895cdbfd77d78b3c
+msgid "`pathspec>=0.12` requires Python `>=3.8`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:54 5322b0d10e2b495aa522c41abb05d738
+msgid ""
+"`rich` releases drop Python `<3.8` and leverage modern terminal and "
+"typing enhancements."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:56 32d7f1d106304d60b4b22647948efc6a
+msgid "2.2. Language Features and Runtime Typing Constraints"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:58 b0baa07a492e49218e792b187ef29f1b
+msgid "**`@dataclass(slots=True)` (PEP 557 / PEP 654)**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:60 7f61b19da5c642d6b4ffae460653b602
+msgid ""
+"`src/findfmt/models.py` defines core data structures (`FileInfo`, "
+"`TraversalConfig`) using `@dataclass(frozen=True, slots=True)` for high "
+"performance and reduced memory footprint."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:62 159230150baf4d919a77f9fdc0218d82
+msgid ""
+"The `slots` argument was introduced in Python 3.10. On Python 3.9 and "
+"earlier, invoking `@dataclass(slots=True)` raises `TypeError: dataclass()"
+" got an unexpected keyword argument 'slots'`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:65 ab557d0d348e44beb2d4b299b84bf8b3
+msgid "**PEP 604 Union Syntax (`str | None`, `Path | str`)**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:67 9795192e6637436b83468fb0c4a94543
+msgid ""
+"While `from __future__ import annotations` postpones evaluation of type "
+"annotations in standard code on Python 3.7+, frameworks like Typer and "
+"Click inspect type annotations at runtime to construct CLI options and "
+"type coercion logic."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:70 c134d95fa07248e7b7b18b7b1eecd3a5
+msgid ""
+"Evaluating union syntax (`str | None`) at runtime in Python 3.9 and "
+"earlier triggers `TypeError: unsupported operand type(s) for |: 'type' "
+"and 'type'`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:73 ce26b551423a47a7b435f953ed192c55
+msgid "**Standard Library Configuration Parsing**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:75 1f5751813dfd4a0695515fe947017fa6
+msgid ""
+"Python 3.11+ includes `tomllib` (PEP 680) in the standard library, so "
+"`findfmt` imports it directly. The `tomli` shim that Python 3.10 required"
+" has been removed."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:78 4a7fc707364b43199be94e2d2e4be5f1
+msgid "**`typing.Self` (PEP 673)**:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:80 26008a9b01dd4fe3834e4b51765cfe5a
+msgid ""
+"Python 3.11+ provides `typing.Self`, which `findfmt` uses for context-"
+"manager return types. The `typing_extensions.Self` fallback that Python "
+"3.10 required has been removed."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:82 544690499fd84e4f98212f7380a4a7d2
+msgid ""
+"`typing.override` (PEP 698) only arrived in Python 3.12, so `typing-"
+"extensions` remains a dependency on Python 3.11."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:85 147c9d4195dd424f9eca00c6f05a9eab
+msgid "2.3. Tooling and Linter Floors"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:87 4aa32850a264432eaaefcf32746bbd24
+msgid "The project's verification suite relies on modern developer tooling:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:89 1490398609834c6d8b942a2a59e31a61
+msgid "`sphinx>=8` requires Python `>=3.10`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:90 d884ad5205914a9592c71c64979d4492
+msgid "`deptry>=0.20` requires Python `>=3.10`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:91 fdac268f64dd430095fdf69555961016
+msgid ""
+"`ty>=0.0.80`, `radon`, `xenon`, and `vulture` require modern AST parsers "
+"and Python `>=3.10`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:93 76fe7384c91e457a9917044462a2a47c
+msgid "2.4. Maintenance Cost vs. Upstream EOL Status"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:95 8ed79db1206f4f42b771e2def4746297
+msgid "Python 3.6 reached End-of-Life (EOL) in December 2021."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:96 58e91df8ac734006be7dc2c63c13b266
+msgid "Python 3.7 reached EOL in June 2023."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:97 29d48129562f4920a1d2895942d05082
+msgid "Python 3.8 reached EOL in October 2024."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:98 49607fb696f949e7b01ea4be415064b1
+msgid "Python 3.9 reached EOL in October 2025."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:99 c72475e0a3f443d5b4704558885a9672
+msgid "Python 3.10 reached EOL on October 1, 2026."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:100 279df0e3734b4faf9d83bd10e6d3190c
+msgid ""
+"Python 3.11 is the oldest currently maintained Python version receiving "
+"security updates (through October 2027)."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:103 abe5d723d9344e10a2d8a88186400324
+msgid ""
+"Supporting Python < 3.10 would require downgrading data models, "
+"discarding `slots=True`, introducing verbose `typing.Union` constructs, "
+"and freezing dependencies to outdated versions with unpatched "
+"vulnerabilities. Python 3.10 itself no longer receives security fixes, "
+"and dependencies have started shipping security fixes only for Python "
+"3.11+ (for example, `filelock` 4.2.1). Supporting it would also keep the "
+"`tomli` and `typing_extensions.Self` shims alive. Therefore, `requires-"
+"python = \">=3.11\"` is technically sound and necessary."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:112 ced940c3e22748c28c93b76ac4fb8888
+msgid "3. Modern & Future Python Certification (3.15 – 3.16)"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:114 d5a29e111a434d0fbfa4eed3fa368c39
+msgid "3.1. Python 3.15 Certification"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:116 44f0884f01ba45db95ee8b1600623c72
+msgid ""
+"Python 3.15 is the maximum supported version and a certified tier-1 "
+"runtime:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:118 c26624a13bbf42f8bd334a8c0c430c4b
+msgid ""
+"**CI Quality Gate**: Serves as the Python version for the `quality-gate`,"
+" documentation build, and release verification and build jobs in GitHub "
+"Actions. The packaging smoke test installs the built wheel on both the "
+"minimum (3.11) and maximum (3.15) versions."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:121 be3e246e1a664f50b72ae93f45a55f40
+msgid ""
+"**CI Test Matrix**: Runs as a gating `python-version: '3.15'` job on "
+"`ubuntu-latest`, `macos-latest`, and `windows-latest`, and uploads "
+"coverage like the other supported versions."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:123 630d79ed36984b649a5513138532f733
+#, python-format
+msgid ""
+"**Local Testing**: Initial v1.1 certification verified under Fedora 44 "
+"with `CPython 3.15.0` (all 904 unit and integration tests at the time "
+"passed with 100.00% statement and branch coverage, including with "
+"`DeprecationWarning` treated as an error), and the expanded suite "
+"continues to pass 100.00% coverage, the full quality gate "
+"(`tools/verify_quality.py`), and the strict Sphinx build."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:127 e32bcee00ddd41edb8a3b7b8e780c6a9
+msgid ""
+"**Trove Classifier**: Officially published on PyPI as `Programming "
+"Language :: Python :: 3.15`, and `pyproject-fmt --max-supported-python` "
+"is set to `3.15`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:130 b9e39e646921464c9451afb15aab7de3
+msgid "3.2. Python 3.16 Preview"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:132 4438e3dae2b64ce2b52930a9e92387b2
+msgid ""
+"Python 3.16 (first release scheduled for October 2027) is tracked only as"
+" a preview that gives early warning:"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:134 84fae61092b842d1935cc917ea94e83a
+msgid ""
+"**CI Test Matrix**: Runs as an experimental `3.16-dev` job on `ubuntu-"
+"latest` that may use pre-release interpreters, never blocks a merge, and "
+"skips the Codecov upload. Until a 3.16 build is available on the runners,"
+" the job reports a warning and skips the test run."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:137 5b92e35ceefa4d7c8fcd33faad795f6a
+msgid ""
+"**Trove Classifier**: Not published until Python 3.16.0 is released and "
+"certified."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:141 8566fa27d4444ef8b8d7d52b84261b0c
+msgid "4. Multi-Platform CI Matrix"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:143 3f78944d296e4ced9be141b0dbd4c105
+msgid ""
+"Automated verification runs across all certified runtimes and operating "
+"systems. `ubuntu-latest` runs a gating job for every advertised Python "
+"version (3.11–3.15), while `macos-latest` and `windows-latest` gate the "
+"minimum and maximum supported versions (`3.11` and `3.15`, matching the "
+"`abi3-py311` wheel ABI and keeping macOS jobs within GitHub Actions "
+"concurrency limits). The next feature release runs as an experimental "
+"`3.16-dev` job on `ubuntu-latest`: it may use pre-release interpreters, "
+"never blocks a merge, skips the Codecov upload, and is not advertised "
+"with a Trove classifier. Until a 3.16 build is available on the runners, "
+"the job reports a warning and skips the test run instead of falling back "
+"to the runner's default Python."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:168 81d000605961499ab00a120ef2ac8e1e
+msgid "4.1. `CI Gate` Aggregation and Single-Tier Queue Policy"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:170 8dcb0b902ae74fb7b25171658af16c2a
+msgid ""
+"A terminal `ci-gate` (`CI Gate`) job in `.github/workflows/ci.yml` runs "
+"with `if: always()` and verifies that `quality-gate` and every reusable "
+"`workflow_call` suite (`packaging` in `_ci-packaging.yml`, `deps-"
+"container` in `_ci-deps-container.yml`, and `tests` in `_ci-tests.yml`) "
+"finish with `result == 'success'`. Both the `main` Repository Ruleset and"
+" `.github/mergify.yml` require `CI Gate` rather than individual per-OS or"
+" per-Python matrix cell names, preventing status-check drift when "
+"supported Python versions change."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:176 420217cfbadb47b8bedb8b27f0660d70
+msgid ""
+"Draft pull requests run `ubuntu-latest` cells only for fast iteration "
+"(`#730`), while marking a pull request ready for review triggers a full "
+"three-OS run (`ubuntu-latest`, `macos-latest`, and `windows-latest`) with"
+" at most four macOS jobs (`#729`). Ready-for-review pull requests execute"
+" `macos-latest` and `windows-latest` directly on the pull request branch "
+"rather than deferring non-Linux runners to a two-tier `mergify/merge-"
+"queue/*` tier (`#731`). Running the full matrix on ready-for-review pull "
+"requests surfaces platform-specific Rust and Python regressions during "
+"code review rather than evicting queued batches, and guarantees `macos-"
+"latest` and `windows-latest` pass before any commit lands on `main` "
+"whether merged via Mergify or `gh pr merge`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:187 946e7d0a82154e2a98cf01f81e6cdde6
+msgid "5. Python Version Support Lifecycle"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:189 5ce6af0be91940d394b40f09f9bbe2c4
+msgid ""
+"`findfmt` supports every CPython feature release from the oldest version "
+"still receiving security fixes to the newest stable release, and tests "
+"the next release early without advertising it. Each change below is "
+"guarded by `tests/unit/test_configs/test_python_support_policy.py`, so a "
+"partial update fails CI."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:193 3e900d5281414cf8a85aaebf1558e5e0
+msgid "5.1. When the Oldest Version Reaches End of Life"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:195 cd8079b4ac0f41a0b4d4418545ba27b5
+msgid ""
+"Raise `requires-python` in `pyproject.toml`, remove the old Trove "
+"classifier, and raise ruff's `target-version`. Re-lock with `uv lock` and"
+" regenerate `.clusterfuzzlite/requirements.txt`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:197 2876b45568cf472fb5788c1180ef69d5
+msgid ""
+"Remove the version from `test-matrix` in `.github/workflows/_ci-"
+"tests.yml` (updating `exclude` so `macos-latest` and `windows-latest` "
+"test the new minimum and maximum versions), and remove compatibility code"
+" that only the old version needed (`sys.version_info` guards and fallback"
+" imports). In `packaging-smoke-test` (`_ci-packaging.yml`) and "
+"`dependency-smoke-matrix` (`_ci-deps-container.yml`), raise the minimum "
+"`python-version` and the Python that `pip` must refuse. Because the "
+"`main` Repository Ruleset and `.github/mergify.yml` gate on `CI Gate` "
+"(`#731`), no manual check-name edits are needed in `.github/mergify.yml` "
+"or the Ruleset."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:204 549c4e5cd8034a36a3c13c37d000c3cc
+msgid ""
+"Update the supported range in this guide, `docs/source/quality/index.md`,"
+" `CONTRIBUTING.md`, `SECURITY.md`, and `assets/social-preview.svg` (then "
+"regenerate the PNG), regenerate the documentation catalogs (`make -C docs"
+" intl-update`), and record the change as breaking in the changelog. "
+"Python 3.10 was dropped this way in #441."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:209 47dec3582cf645bc8be246998090ca84
+msgid "5.2. When a New Version Is Released"
+msgstr ""
+
+#: ../../source/quality/compatibility.md:211 84bc4b2e7efc405d88738835e8118b0d
+msgid ""
+"Move the version from the experimental `<version>-dev` matrix entry into "
+"the gating `python-version` list (adding the previous maximum to "
+"`exclude` on `macos-latest` and `windows-latest`) and point the "
+"experimental entry at the next feature release. Because the `main` "
+"Repository Ruleset and `.github/mergify.yml` gate on `CI Gate` (`#731`), "
+"the updated matrix cells are enforced automatically without editing check"
+" lists."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:216 3c8353b3213946b489ae85f07a9099c2
+msgid ""
+"Add the new Trove classifier and raise `pyproject-fmt --max-supported-"
+"python` in `.pre-commit-config.yaml`."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:217 ab8963159d66472ba865ffd2c317f21c
+msgid ""
+"Move the single-interpreter jobs (quality gate, documentation, "
+"performance benchmarks, and release) and the maximum `python-version` of "
+"the packaging smoke test to the new version once the toolchain passes on "
+"it. Update the container image when matching `uv` builder and Python "
+"runtime images exist for the same Debian release."
+msgstr ""
+
+#: ../../source/quality/compatibility.md:221 0d3125e5a77b4b81bdda090bfe535e06
+msgid ""
+"Update the docs as in step 3 of §5.1. Python 3.15 was added this way in "
+"#335 and #440."
+msgstr ""

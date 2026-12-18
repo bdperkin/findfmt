@@ -20,7 +20,7 @@
       {% for code, label, flag in languages %}
         <li>
           <a href="{{ lang_base }}{{ code }}/{{ target_doc }}"
-             lang="{{ code }}"
+             lang="{{ code | replace('_', '-') }}"
              aria-label="{{ label }} ({{ code }})"
              {% if code == active_lang %}aria-current="true"{% endif %}>
             <img class="findfmt-language-flag"

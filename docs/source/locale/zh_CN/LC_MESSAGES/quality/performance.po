@@ -1,0 +1,1409 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 22:28-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_CN\n"
+"Language-Team: zh_CN <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/performance.md:1 a32f270a65a948e594f5c0c2ad3f1104
+msgid "Performance Architecture & Benchmarks"
+msgstr ""
+
+#: ../../performance.md:3 0019096f7f1d4cdbb1502c281afd9436
+msgid ""
+"This document outlines the performance characteristics, benchmarking "
+"architecture, and baseline performance metrics for `findfmt`."
+msgstr ""
+
+#: ../../performance.md:8 780caef6a103404ea02debcf410a2d08
+msgid "1. Performance Goals & Architecture"
+msgstr ""
+
+#: ../../performance.md:10 cd5f509282554c9b92008e196f176b79
+msgid ""
+"`findfmt` is engineered to deliver high-throughput filesystem traversal "
+"and intelligent content classification across large codebases and "
+"monorepos (>100,000 files)."
+msgstr ""
+
+#: ../../performance.md:13 b03e4141e9a746b09a0eb42723533794
+msgid "The performance model focuses on three primary metrics:"
+msgstr ""
+
+#: ../../performance.md:15 4b802a97a866413cbd9306d38b2b1ed6
+msgid ""
+"**Traversal Throughput (files/sec and dirs/sec)**: Maximizing file "
+"discovery and content inspection throughput across large repository "
+"hierarchies while pruning excluded trees early via `.gitignore` "
+"specifications."
+msgstr ""
+
+#: ../../performance.md:18 66cd2d48626049b7b5b4a6b2ece9cc99
+msgid ""
+"**Latency to First Yielded Result (TTFR)**: Measuring first-byte "
+"responsiveness (in milliseconds) from execution start until the first "
+"matching item is yielded. Low TTFR is critical for pipe streaming and "
+"interactive subshells."
+msgstr ""
+
+#: ../../performance.md:21 e77df403b33d4c0bbeb5ea613355ce18
+msgid ""
+"**Peak Heap Memory Footprint**: Tracking peak heap memory allocation "
+"using Python's `tracemalloc` standard library to ensure low, bounded "
+"memory usage during multi-level directory traversal."
+msgstr ""
+
+#: ../../performance.md:26 c5b0344f55614fa6868e515273af45d0
+msgid "2. Core Optimization Vectors"
+msgstr ""
+
+#: ../../performance.md:28 29e49974476246528fc31ee1288b12bb
+msgid ""
+"The traversal and classification pipeline incorporates several targeted "
+"optimizations to maximize throughput across large repository hierarchies:"
+msgstr ""
+
+#: ../../performance.md:31 f94666245ae24dc0ad3745203224727d
+msgid "2.1. Redundant Syscalls & `Path.resolve()` Elimination"
+msgstr ""
+
+#: ../../performance.md:33 540c2cb7a2354c72b69d94fa67fea873
+msgid ""
+"Earlier implementations resolved relative paths by invoking "
+"`Path.resolve()` on every discovered file. In deep directory structures, "
+"resolving paths generates tens of thousands of redundant `readlink` and "
+"`stat` system calls."
+msgstr ""
+
+#: ../../performance.md:37 d8c58e3d3cab4dc59836949266c8ce15
+msgid ""
+"`findfmt` optimizes this by computing directory-relative paths with "
+"`os.path.relpath()` and prefix operations derived from pre-computed root "
+"strings. File classification operates on the entry's original path "
+"without resolving symlinks for regular files, avoiding per-file link "
+"resolution overhead."
+msgstr ""
+
+#: ../../performance.md:41 618ac8b616564e8ca9d05db2b8586f85
+msgid "2.2. `DirEntry` Metadata Preservation & Single-Buffer Content Reads"
+msgstr ""
+
+#: ../../performance.md:43 b12a5ee4116143c3b1c166b49e5e9f70
+msgid ""
+"Python's `os.scandir()` yields `os.DirEntry` objects whose cached file "
+"type (`is_file`, `is_dir`, `is_symlink`) and `stat()` attributes are "
+"populated directly from the operating system's directory stream."
+msgstr ""
+
+#: ../../performance.md:46 4b23ece1b6f44065a1682c93479b9e45
+msgid ""
+"`findfmt` preserves and forwards `os.DirEntry` instances throughout "
+"traversal and classification:"
+msgstr ""
+
+#: ../../performance.md:48 c59cdce9510f4578b4c82e51797aa4f6
+msgid ""
+"**Zero-Stat Verification**: Avoids secondary `os.stat()` syscalls by "
+"reusing cached entry metadata."
+msgstr ""
+
+#: ../../performance.md:49 7a0733ad1c2e47e383281d8b1d3e135e
+msgid ""
+"**Single-Buffer Content Inspection**: When content inspection is required"
+" (for shebang or MIME detection), `findfmt` reads an initial buffer (the "
+"first 2,048 to 4,096 bytes) once into memory. This buffer is shared "
+"across shebang parsing, MIME type sniffing, and tag classification, "
+"eliminating duplicate `open()` and `read()` syscalls on candidate files."
+msgstr ""
+
+#: ../../performance.md:54 e4336bb46a2e4450a6e33abe8d502342
+msgid "2.3. Zero-Allocation Gitignore Rule Matching Hot Loop"
+msgstr ""
+
+#: ../../performance.md:56 0b809cccd05d4b739f3654f83598e97e
+msgid "In traversal loops evaluating multiple active `.gitignore` specifications:"
+msgstr ""
+
+#: ../../performance.md:58 27ba1e073fd543058bf64793b168bb49
+msgid ""
+"Path operations avoid redundant `Path.is_relative_to()` and "
+"`Path.relative_to()` allocations."
+msgstr ""
+
+#: ../../performance.md:59 dfcc9f395687409b887f76ec3c5b6e9d
+msgid ""
+"Relative path representations are passed as normalized strings, "
+"leveraging fast string prefix matching to evaluate directory boundaries "
+"and pruning rules."
+msgstr ""
+
+#: ../../performance.md:62 8173a65193694815bee2eb007cc4d097
+msgid "2.4. Fast-Path Filter Short-Circuiting"
+msgstr ""
+
+#: ../../performance.md:64 48dbc2e66e0b4ae99866059c70d2f29f
+msgid "When specific tags are requested (for example, `--tag python`):"
+msgstr ""
+
+#: ../../performance.md:66 9573a61d2d8b4f5f933833aca7372ad2
+msgid ""
+"`can_skip_file_by_tags()` inspects the filename extension before opening "
+"the file."
+msgstr ""
+
+#: ../../performance.md:67 9bee21eece25418d9876d99a3220ace6
+msgid ""
+"If an extension definitively excludes the requested tags and indicates no"
+" executable shebang is possible (such as known binary formats or fixed "
+"non-script extensions), the file read is bypassed entirely."
+msgstr ""
+
+#: ../../performance.md:72 6292e8f4587447a5ab5b41a8008228e9
+msgid "3. Parallel Batch Execution & Concurrency Analysis"
+msgstr ""
+
+#: ../../performance.md:74 631d541d73f8439a822e7ed61e4a5f0f
+msgid ""
+"Parallelizing the content-inspection phase using "
+"`concurrent.futures.ThreadPoolExecutor` was evaluated against the "
+"streaming generator architecture on modern multi-core NVMe systems."
+msgstr ""
+
+#: ../../performance.md:77 77532c1fe9a24dd896b0c25e76676805
+msgid "3.1. ThreadPoolExecutor vs. Streaming Generator Benchmarks"
+msgstr ""
+
+#: ../../performance.md:79 07d767f40c724384a1b7d4902f8efbdb
+msgid ""
+"Empirical profiling evaluated a 4-worker `ThreadPoolExecutor` against the"
+" sequential streaming generator across a test suite of 1,000 files:"
+msgstr ""
+
+#: ../../performance.md:82 7478a265fac24015a5d5e827a71990eb
+msgid ""
+"**Sequential Streaming Generator**: Processed 1,000 files in 0.0584 "
+"seconds (~17,131 files/second)."
+msgstr ""
+
+#: ../../performance.md:83 12987c479c5f40c6bd9436e7208e43c4
+msgid ""
+"**ThreadPoolExecutor (4 Workers)**: Processed 1,000 files in 0.1076 "
+"seconds (~9,295 files/second)."
+msgstr ""
+
+#: ../../performance.md:85 ab5a83d8cf3342fc9d37403f9ec7f0c0
+msgid ""
+"Multi-threading introduced an approximate 1.84x slowdown compared to the "
+"single-threaded implementation."
+msgstr ""
+
+#: ../../performance.md:87 7e7a884048d645dca46a7ba14805bdb7
+msgid "3.2. Concurrency Trade-Off Rationale"
+msgstr ""
+
+#: ../../performance.md:89 cbd2d0a6544e49e2ad7d79989bac9e4d
+msgid ""
+"Several architectural factors explain why single-threaded traversal "
+"outperforms thread pools for local filesystem inspection in Python:"
+msgstr ""
+
+#: ../../performance.md:92 399cbfc883564367a5c0900a9362192f
+msgid ""
+"**OS Page Cache & SSD Latency**: Reading initial file buffers (2 KB) from"
+" modern NVMe storage and operating system page caches executes in "
+"microseconds. I/O wait times are negligible compared to thread scheduling"
+" costs."
+msgstr ""
+
+#: ../../performance.md:95 9f68afacd9944c058ae55b2fd04abe0d
+msgid ""
+"**GIL Contention & Dispatch Overhead**: Submitting tasks to thread pools,"
+" queuing futures, context switching, and Global Interpreter Lock (GIL) "
+"contention in CPython introduce synchronization overhead that dwarfs the "
+"cost of reading small file headers sequentially."
+msgstr ""
+
+#: ../../performance.md:98 824fc6c46b1149158e69c452ec484dac
+msgid ""
+"**Time-to-First-Result (TTFR) Degradation**: Batch thread dispatching "
+"chunks results, delaying initial yields. The single-threaded generator "
+"yields matching entries immediately (sub-millisecond TTFR), which is "
+"essential for interactive subshells and piping into tools like `fzf` or "
+"`head`."
+msgstr ""
+
+#: ../../performance.md:101 c410f485f9d94176b6fd973dcd287b7c
+msgid ""
+"**Bounded Memory Guarantees**: A pure generator maintains constant "
+"memory, whereas parallel thread pools accumulate collections of pending "
+"futures and buffers."
+msgstr ""
+
+#: ../../performance.md:104 683ac5dc147844dab74327fd32ee6f28
+msgid ""
+"Based on these empirical results, `findfmt` retains its single-threaded "
+"streaming generator design as the optimal performance architecture."
+msgstr ""
+
+#: ../../performance.md:109 3f7d903d381747e9af612165ba586e1f
+msgid "4. Automated Benchmark Harness (`tools/benchmark.py`)"
+msgstr ""
+
+#: ../../performance.md:111 ef4318251a164558a1110260ea792031
+msgid ""
+"The repository includes a dedicated, automated benchmark suite at "
+"`tools/benchmark.py` that generates reproducible synthetic datasets and "
+"measures traversal performance across standard tiers."
+msgstr ""
+
+#: ../../performance.md:114 b1ae2fae70804214bff5627d7200081b
+msgid "4.1. Tiered Datasets"
+msgstr ""
+
+#: ../../performance.md:116 e7ee73cfc86c499bb7185ebc93c29ee8
+msgid ""
+"The harness supports three standardized dataset tiers alongside custom "
+"directory targeting:"
+msgstr ""
+
+#: ../../performance.md:118 7c85a89068464a66a8a2b180e1af304d
+msgid ""
+"**Small Tier (\\<1,000 files)**: Generates approximately 800 files across"
+" nested directories with `.gitignore` exclusion rules. Designed for fast "
+"local feedback (\\<1 second execution)."
+msgstr ""
+
+#: ../../performance.md:120 bf73962fd92c4eae94a8093abc533ac6
+msgid ""
+"**Medium Tier (10,000–50,000 files)**: Generates approximately 12,000 "
+"files across multiple package subtrees, simulating standard enterprise "
+"codebases."
+msgstr ""
+
+#: ../../performance.md:122 30dfeb26523540ce8a2abebafa872420
+msgid ""
+"**Monorepo Tier (>100,000 files)**: Stress test dataset simulating large "
+"monorepo structures with deep hierarchies and mixed file types."
+msgstr ""
+
+#: ../../performance.md:124 193be41850494f6389c45d4ee8064763
+msgid ""
+"**Custom Directory Target (`-d, --target-dir`)**: Benchmarks real-world "
+"directory trees directly, such as the `findfmt` repository or user-"
+"specified projects."
+msgstr ""
+
+#: ../../performance.md:127 a965f846568c464dbd61321ada5ada6c
+msgid "4.1.1. Deterministic Reproducibility"
+msgstr ""
+
+#: ../../performance.md:129 70d5e4cf2b334612aaf645bb93dd4656
+msgid ""
+"Synthetic trees are generated deterministically using a fixed random seed"
+" (`--seed 42` by default). The generator constructs realistic directory "
+"trees with diverse file extensions (`.py`, `.sh`, `.md`, `.json`, "
+"`.yaml`, `.txt`, `.bin`), executable scripts without extensions "
+"containing shebang headers, and root `.gitignore` exclusion "
+"specifications."
+msgstr ""
+
+#: ../../performance.md:134 521a6cc0a4814d058d8cb25da1ca6cea
+msgid "4.2. Filesystem Topologies"
+msgstr ""
+
+#: ../../performance.md:136 9769561d64054aeebaca62de0c8f84cf
+msgid ""
+"To model realistic disk structures, the benchmark harness supports "
+"representative topologies via `--topology` (`-T`):"
+msgstr ""
+
+#: ../../performance.md:139 7b0d679fe0644f49a5c2339dc5dc558a
+msgid ""
+"**Standard (`standard`)**: A balanced multi-tier package tree (60 "
+"directories) simulating a typical project directory hierarchy."
+msgstr ""
+
+#: ../../performance.md:141 395793b2a8584d50ab941e13037a5b57
+msgid ""
+"**Flat (`flat`)**: A single directory containing all generated files (for"
+" example, 10,000 files in one folder), isolating raw directory stream "
+"parsing throughput from recursive traversal overhead."
+msgstr ""
+
+#: ../../performance.md:143 bc47c0509dd647b2a9e8c56524261ac5
+msgid ""
+"**Deep (`deep`)**: A deeply nested hierarchy (20 levels of nesting with a"
+" branching factor of 2), testing recursion depth limits, call-stack "
+"efficiency, and path concatenation overhead."
+msgstr ""
+
+#: ../../performance.md:145 a3e0257a2ee74a2c83e0e63f0fb7114b
+msgid ""
+"**Real-World Monorepo (`real-world`)**: A realistic monorepo topology "
+"featuring multiple sub-projects alongside massive ignored directories "
+"(`node_modules/`, `.venv/`, `dist/`, `build/`) containing thousands of "
+"excluded files, verifying early `.gitignore` directory pruning efficiency"
+" in `O(1)` time."
+msgstr ""
+
+#: ../../performance.md:149 ebae413db11f4b0fbb400f5d6560e13b
+msgid "4.3. Output Formatters & Classification Modes"
+msgstr ""
+
+#: ../../performance.md:151 87eac95619bd462c9be649965a3ea874
+msgid ""
+"The harness benchmarks output formatting throughput, streaming "
+"efficiency, and Time-to-First-Result (TTFR) latency via `--format` (`-F`)"
+" and `--list-tags`:"
+msgstr ""
+
+#: ../../performance.md:154 02cf5c9311bb41de9b9556f2e47b122b
+msgid ""
+"**Streaming Formats (`text`, `jsonl`, `tsv`, `csv`)**: Streams entries "
+"lazily directly to the sink without buffering matching inventories into "
+"RAM, maintaining bounded `O(1)` heap overhead."
+msgstr ""
+
+#: ../../performance.md:156 a9c5485c51d040a8af0d1f81529467b3
+msgid ""
+"**Buffered Formats (`json`, `tree`, `table`)**: Ingests all matching "
+"records before building structured trees or serialized tabular "
+"representations."
+msgstr ""
+
+#: ../../performance.md:158 6dfee22db28a446a87d54798dff12d85
+msgid ""
+"**Tag & MIME Inspection (`--list-tags`)**: Measures content inspection "
+"overhead when resolving MIME classifications and tag metadata across "
+"discovered files."
+msgstr ""
+
+#: ../../performance.md:163 ec92d4dac9e44175bc8669d8d0834f31
+msgid "5. Command-Line Interface & Usage"
+msgstr ""
+
+#: ../../performance.md:165 084f5cbd01c543b091a57ec827290243
+msgid "5.1. Basic Execution"
+msgstr ""
+
+#: ../../performance.md:167 f40a7c4fa42b41bbab0364f85c7c4db3
+msgid "Execute the default benchmark suite on the small tier:"
+msgstr ""
+
+#: ../../performance.md:173 c3e6b7e61c4e49df937fced61f9b3289
+msgid "5.2. Tier Selection & File Overrides"
+msgstr ""
+
+#: ../../performance.md:175 67ffabb381814b279b3db31bbc65b84e
+msgid "Run specific or all dataset tiers:"
+msgstr ""
+
+#: ../../performance.md:188 b33bc017a9c94be7bbfd124c06893a07
+msgid "5.3. Topology Benchmarking"
+msgstr ""
+
+#: ../../performance.md:190 336b1b898f17437b86d49a80ed39bcaf
+msgid "Benchmark specific filesystem topologies:"
+msgstr ""
+
+#: ../../performance.md:206 2861fd96e9dc4d12a8b013b76c9b2cc2
+msgid "5.4. Formatter Comparison & Classification"
+msgstr ""
+
+#: ../../performance.md:208 3e3cc4ed50104e8d88d16497db6ef9f6
+msgid "Compare streaming vs buffered output formats:"
+msgstr ""
+
+#: ../../performance.md:218 9788686f285f4930ae728422d90efed4
+msgid "5.5. Benchmarking Existing Directories"
+msgstr ""
+
+#: ../../performance.md:220 4fdd5f5cfbfe4806bce597ef433033db
+msgid "Benchmark an existing repository or directory path:"
+msgstr ""
+
+#: ../../performance.md:226 9509e2d36b5246a69657e7f211318761
+msgid "5.6. Multiple Iterations & Warmup"
+msgstr ""
+
+#: ../../performance.md:228 9c31ca6b7f614ac7a104f0d6c56ebcec
+msgid "Execute multiple iterations with warmup runs to compute averaged metrics:"
+msgstr ""
+
+#: ../../performance.md:234 100a656e14ae42b3a61e74592a8cf9db
+msgid "5.7. Baseline Recording & Regression Tracking"
+msgstr ""
+
+#: ../../performance.md:236 68000d91bfbe44849a80d67eb63a66d8
+msgid "Save baseline metrics to a JSON report:"
+msgstr ""
+
+#: ../../performance.md:242 ab6b577c32694b38b5597a0bdd2c9d0c
+msgid "Compare current performance against a recorded baseline:"
+msgstr ""
+
+#: ../../performance.md:248 7f7fba7d20724907b86f2e8dfeee91f0
+msgid ""
+"Fail execution if throughput degrades beyond an allowable percentage "
+"threshold:"
+msgstr ""
+
+#: ../../performance.md:254 53c48c11f93a492097ad987eaf406525
+msgid "5.8. Machine-Readable JSON Output"
+msgstr ""
+
+#: ../../performance.md:256 62c39ed1899e4941bf330d4b70a4d2e3
+msgid ""
+"Emit JSON directly to stdout or export to a file for CI regression "
+"tracking:"
+msgstr ""
+
+#: ../../performance.md:266 e849a993c1fb4d4792617b93149b56b0
+msgid "5.9. Native Rust vs. Pure-Python Backend Comparison"
+msgstr ""
+
+#: ../../performance.md:268 61d6d10701c2423396abfae33de4a207
+msgid ""
+"Select an execution backend (`auto`, `rust`, `python`) or run subprocess-"
+"isolated side-by-side comparisons:"
+msgstr ""
+
+#: ../../performance.md:287 075f9923cbf84b99ac3b173c6ba19bc6
+msgid "6. Official v1.0.0 Baseline Performance Metrics"
+msgstr ""
+
+#: ../../performance.md:289 03669f9df6134d3fac46c2f7bc4855db
+msgid ""
+"The canonical v1.0.0 baselines were recorded on an x86_64 Linux "
+"environment (CPython 3.13.15, Linux 6.12+):"
+msgstr ""
+
+#: ../../performance.md:291 90669759e10d41a59d3b6ba48be3adec
+msgid "6.1. Filesystem Topology Baselines"
+msgstr ""
+
+#: ../../source/quality/performance.md:293 092db72b814e43f8a454d814e38a5bdf
+msgid "Topology / Benchmark Tier"
+msgstr ""
+
+#: ../../source/quality/performance.md:293
+#: ../../source/quality/performance.md:324
+#: ../../source/quality/performance.md:338
+#: ../../source/quality/performance.md:359 3d6b69023fbb48b597b22d63f05bc168
+#: 9f3781355653473a828af582b1f13360 a742ee3a32194c86ab3446effa1cd4b6
+#: e1ff46e37200463289e7b4da914ec832
+msgid "Matched Files"
+msgstr ""
+
+#: ../../source/quality/performance.md:293 751cff548df34b0399d8362917e96da7
+msgid "Traversed Directories"
+msgstr ""
+
+#: ../../source/quality/performance.md:293
+#: ../../source/quality/performance.md:307 6ee001545b55466297a6104d2b32804a
+#: e6572138c1244571b805daaa04b8e79e
+msgid "Duration (s)"
+msgstr ""
+
+#: ../../source/quality/performance.md:293
+#: ../../source/quality/performance.md:307
+#: ../../source/quality/performance.md:359 6e187a25d234414fba47c0b96460d75c
+#: ac2957239bea41bd927f05427f167383 be8a07754c5a4ee0a455fc4291f06101
+msgid "Throughput (files/s)"
+msgstr ""
+
+#: ../../source/quality/performance.md:293
+#: ../../source/quality/performance.md:307 87cdb0a30ee848b487a21c6f8ffc3afd
+#: f57208fcc4bc4a1baf73e818ea1c72ef
+msgid "TTFR Latency (ms)"
+msgstr ""
+
+#: ../../source/quality/performance.md:293
+#: ../../source/quality/performance.md:307 5f1353518bab4a669a8d2bf24ce4e115
+#: bc4d22b247824378bcdbb008b7fc96f2
+msgid "Peak Heap (MB)"
+msgstr ""
+
+#: ../../source/quality/performance.md:293
+#: ../../source/quality/performance.md:324 1dc05b1f4cd54252a9e7d35613a4aa15
+#: 8c73c361c998414084de8d8e7ec8cc77
+msgid "**Standard Small (800 files)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:295
+#: ../../source/quality/performance.md:326 48d594d6c9224a498484f225c1097da0
+#: 74f7dab1535d4998832e7513b6ed3ca5
+msgid "518"
+msgstr ""
+
+#: ../../source/quality/performance.md:295
+#: ../../source/quality/performance.md:296 248130eb4165403d8cedf49ded343b89
+#: 86c9a2ae60134e1199a102e685b9e52d
+msgid "60"
+msgstr ""
+
+#: ../../source/quality/performance.md:295 01c40dbcfa054164a928ee4247dda518
+msgid "0.1785 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:295 1ac49cf86fd54a9d8d0a3f204aad416e
+msgid "2,902.4 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:295 4bf8274e365c4eb8b267d8a4edcfcbf9
+msgid "3.87 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:295 14c2ce2da8524783ac1bd2227cc26ce4
+msgid "0.09 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:295 727e2bf9387a4c2bbfea7ea6751553bd
+msgid "**Standard Medium (12k files)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:296
+#: ../../source/quality/performance.md:327
+#: ../../source/quality/performance.md:340
+#: ../../source/quality/performance.md:341
+#: ../../source/quality/performance.md:342 07b97b6a09ec40fea04d97666f53343b
+#: 49bde21d2c5f4b6599360d28a93f82e2 58fa3449bbcd4c4b8e9d2a974988dc11
+#: 616e4278f79a44e09d4bcb717040f79b a5f9f755777f446492b2f9a63ac569a8
+msgid "7,901"
+msgstr ""
+
+#: ../../source/quality/performance.md:296 cc7fd6db94984b919f8194937f5595e1
+msgid "2.4989 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:296 c0e611a2809d4ba19e81765ce63d6fe1
+msgid "3,162.0 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:296 7bca918dd0cf40e1b1d4078546ac6820
+msgid "10.24 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:296 ad808fc3898548a2b9fc641d9c246914
+msgid "0.71 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:296
+#: ../../source/quality/performance.md:327 268214f78b1746bb8e3ebadd97b9303d
+#: a8cf97daac6049b7b80c7c4b9b108f97
+msgid "**Flat (10k files in 1 dir)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:297
+#: ../../source/quality/performance.md:328 08d5691bca6b4ee69d0e060fc9937002
+#: c8a596fc4e30430ca9c1f2cb054e4ee5
+msgid "8,261"
+msgstr ""
+
+#: ../../source/quality/performance.md:297 b9043096769144e58425584604e7985e
+msgid "0"
+msgstr ""
+
+#: ../../source/quality/performance.md:297 aa59b150d9d94837b9d09e33913b30e1
+msgid "2.3497 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:297 fecd2f48b94e4ab3b31096b05802e546
+msgid "3,522.9 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:297 64dfa639a26c48b78a59d5324c7471ee
+msgid "348.84 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:297 5412271db5224639b29c37dbb973efab
+msgid "11.94 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:297
+#: ../../source/quality/performance.md:328 7e44476130434a8fa50ddd8b79624ddc
+#: 86afd249231448d381a3f3c5234065a8
+msgid "**Deep (20 levels, 5k files)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:298
+#: ../../source/quality/performance.md:329 2288d0b1a8664988a37dcfe8846d1cb8
+#: 95dfc0c653f14387b59f46250597f782
+msgid "4,119"
+msgstr ""
+
+#: ../../source/quality/performance.md:298 2eead36928f34cedbede5f062d7d34cd
+msgid "286"
+msgstr ""
+
+#: ../../source/quality/performance.md:298 625048177c8f46f4ae531bb736688e6f
+msgid "3.4016 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:298 a56462f6da5d4763ad6c50032d648542
+msgid "1,211.8 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:298 e1601d66cfca42ab8c6f74091bf33f40
+msgid "3.68 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:298 7dcc6e0df2354d22b1733075a9a261e1
+msgid "0.57 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:298 f79fc5235631410d87398e8ee71f1354
+msgid "**Real-World Monorepo (Ignored)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 154555b34a7c4ff9beac3e63705146e0
+msgid "826"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 a921740585c2402f9e7169e3a2a89665
+msgid "35"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 d5655810b1304896a28bdac783c28c42
+msgid "0.3734 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 b1ffcd8d34f947c1b7d8c4f2b6e62a22
+msgid "2,213.1 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 2a163fec564244188dc19bf6283a7201
+msgid "5.93 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 c5b8cf72d946438fa835e63cb32f2b4f
+msgid "0.19 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:299 60881a2c3b834c20991005219c5462f7
+msgid "**findfmt Repository**"
+msgstr ""
+
+#: ../../source/quality/performance.md:300 16d5e51a65254f21a68ec2d24d741ece
+msgid "233"
+msgstr ""
+
+#: ../../source/quality/performance.md:300 4cb28743641f46f9bd98b0a2e944aece
+msgid "1,933"
+msgstr ""
+
+#: ../../source/quality/performance.md:300 9285e1a707fd489f9e3b924afd155bb6
+msgid "0.1575 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:300 f9a0b16ed95a43a7bffdc342a5cc0bc6
+msgid "1,480.3 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:300 229ff2660fa94864a40f539d71459927
+msgid "9.24 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:300 9a871612caaf42aa800abb7fa77a51e5
+msgid "0.13 MB"
+msgstr ""
+
+#: ../../performance.md:302 559e5f219f004647a098a2b3bcb6c973
+msgid ""
+"*Note: In the Real-World Monorepo benchmark, 5,000+ files located in "
+"`node_modules/` and `.venv/` were pruned in `O(1)` time at the directory "
+"root level, completing in 0.37 seconds.*"
+msgstr ""
+
+#: ../../performance.md:305 cf2bf413304c4078813948da60f28d16
+msgid ""
+"6.2. Output Formatter & Classification Performance (Medium Tier, 7,901 "
+"Files)"
+msgstr ""
+
+#: ../../source/quality/performance.md:307 3cdf4339bf534f9fba77b097e48c2bb9
+msgid "Formatter / Mode"
+msgstr ""
+
+#: ../../source/quality/performance.md:307 fd33958cb34a4eb882b5292d851abde1
+msgid "Category"
+msgstr ""
+
+#: ../../source/quality/performance.md:307 acd5452292814176bcc9b4497f3b81cd
+msgid "Memory Scaling"
+msgstr ""
+
+#: ../../source/quality/performance.md:307 25e739e74f3b461681f8b1926cc70295
+msgid "**Raw Traversal**"
+msgstr ""
+
+#: ../../source/quality/performance.md:309 8868f2aba24e4cd2a60ac25dead28a60
+msgid "Engine"
+msgstr ""
+
+#: ../../source/quality/performance.md:309 3bab5487bf7f4abd9f7f2a25bd397e05
+msgid "2.5437 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:309 e465ea60faba47a6ac1500ce9a3ef458
+msgid "3,106.1 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:309 192e1b5e56a04d6fb3fb19dcd53a723a
+msgid "24.75 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:309 d24bb07786b549d5ae3e5f2e12fe781f
+msgid "2.89 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:309
+#: ../../source/quality/performance.md:310
+#: ../../source/quality/performance.md:311
+#: ../../source/quality/performance.md:312
+#: ../../source/quality/performance.md:313
+#: ../../source/quality/performance.md:317 1316387413f643a0913af7ad328e974f
+#: 2860cfcf307f4253bf64431e4616f367 4ac240ef24f7485db9bff5faee87e292
+#: 8208286880ad41e89a9153a43c10d5f6 93023c91c02040c1b200167d5d4981e7
+#: b867b012489e491cb3334247b11d92a8
+msgid "`O(1)` Bounded"
+msgstr ""
+
+#: ../../source/quality/performance.md:309 0d21d2f18de24038817f438636de6abb
+msgid "**Text (`text`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:310
+#: ../../source/quality/performance.md:311
+#: ../../source/quality/performance.md:312
+#: ../../source/quality/performance.md:313 13aef7d241394da4811e837814bf8fea
+#: 7effb455a65a417d8cfe8198faf2eab2 a84bde0ff7474b1492a730f7e0827196
+#: be9b342f322741779f6bbe4f745d5e5f
+msgid "Streaming"
+msgstr ""
+
+#: ../../source/quality/performance.md:310 76d8fbdac8aa437cbdfdb652124486e1
+msgid "2.6332 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:310 f1745358ca384ea3a3fed59655d5d5d0
+msgid "3,000.6 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:310 829d3bc1f8c74c13ad22d5599ade9637
+msgid "11.07 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:310
+#: ../../source/quality/performance.md:311
+#: ../../source/quality/performance.md:312
+#: ../../source/quality/performance.md:317 0ecc565c77c747739c15462ae5bb9df6
+#: 85badeed628a41ceafcb2408ee08a761 9b506e6bbc5e4af6a138c1ffb8af67bb
+#: ed936ced9ffe40ef8e11e7f679417a2b
+msgid "0.72 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:310 2492e02190974c378afd396a40bcd02d
+msgid "**JSONL (`jsonl`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:311 e63227d720ed45a2843f27536968ea40
+msgid "3.1472 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:311 3174d54b1fe04cafb4e2e3995950d2a8
+msgid "2,510.4 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:311 0db7c68297cf4998b05572736917e50d
+msgid "10.43 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:311 e05f1551d9ff4d2aa9cdbc6dbd5ffc95
+msgid "**TSV (`tsv`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:312 a32b157cf4a64cb1ab88e36b357e78fa
+msgid "2.5570 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:312 342aedeaf03c499aa205c24f99cd9247
+msgid "3,089.9 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:312 021147208bdb4cd6b5ec76b3a8b2cf8f
+msgid "0.02 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:312 22441b76416d455887bf6a7b6fb87b2e
+msgid "**CSV (`csv`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:313 97717a646b704992a6ce514e0904a584
+msgid "2.5785 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:313 7458ec80c7b947b79f4fe413cfc65c19
+msgid "3,064.2 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:313 159c7494e6d74a76b2d0399dfb8e9592
+msgid "0.04 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:313 b5adaa2376a843ebb78712a23039aabb
+msgid "0.84 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:313 974b551badcc453ab5c155b1ba17b13d
+msgid "**JSON (`json`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:314
+#: ../../source/quality/performance.md:315
+#: ../../source/quality/performance.md:316 10c8c4b8022746cb97762f920567297c
+#: 1e9d69de77a246ad852461a712f0d4b3 563807e2b93a44b4a2f904f2cf529af5
+msgid "Buffered"
+msgstr ""
+
+#: ../../source/quality/performance.md:314 018f7501cacf49b5a54d698a4eea101e
+msgid "2.9981 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:314 6c5c776307f242828c5892ee89a05df0
+msgid "2,635.3 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:314 bb281682cd5546d78de01b6020fe347d
+msgid "2,997.77 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:314 27a81bf21df04ec7afa7c1b3c4c04668
+msgid "15.25 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:314
+#: ../../source/quality/performance.md:315
+#: ../../source/quality/performance.md:316 1d834001d6f04be8939571066adff4d8
+#: 3b50aacd3d304402b73d47bd2a7d137a fd1d1b8d93af473bb12bfa8f8e276441
+msgid "`O(N)` Linear"
+msgstr ""
+
+#: ../../source/quality/performance.md:314 5ccb73474a2b49e68b46b326c519a60a
+msgid "**Tree (`tree`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:315 40ca36c18ea14052a96d46dd7a64ceb7
+msgid "16.3280 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:315 00d21a81cb3f47ae83443874e16b78d4
+msgid "483.9 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:315 2dc145c9a1ea4042adddc69f12b7985f
+msgid "16,265.90 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:315 909685e1e30648ebbfe117b69525df8d
+msgid "36.30 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:315 772b504bfae04c39b673f0b611292e6c
+msgid "**Table (`table`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:316 ff96142d0b9249ccb76698b030a4dd6a
+msgid "57.7142 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:316 398141155fda44c3986c7ea3bd50aed2
+msgid "136.9 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:316 cfc610b57d1b4abda1c8a508b4d62744
+msgid "57,581.79 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:316 5515b339f76d4b9fb8665839aafab11c
+msgid "64.80 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:316 2cad55f6399c43fbb71d0e622f61c14c
+msgid "**Text + Tags**"
+msgstr ""
+
+#: ../../source/quality/performance.md:317 5f38b1e7226240cd83b76b5b97b8c5f4
+msgid "Classified"
+msgstr ""
+
+#: ../../source/quality/performance.md:317 c1bad6ff4db648c09c17f6533d38be4b
+msgid "3.5339 s"
+msgstr ""
+
+#: ../../source/quality/performance.md:317 461edfb7922743d4a860937b215771da
+msgid "2,235.8 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:317 21616ffb22284579af7babc4b433f8f0
+msgid "14.60 ms"
+msgstr ""
+
+#: ../../performance.md:319 8215a515d4bf421392a3c00fd9563875
+msgid "6.3. Native Rust vs. Pure-Python Backend Comparison (v1.4.1)"
+msgstr ""
+
+#: ../../performance.md:321 760f3070589a48bf89746fcf2b7dca31
+msgid ""
+"Subprocess-isolated release-profile measurements (`maturin develop "
+"--release`, CPython `3.14`, Linux `x86_64`) compare `findfmt._rust_ext` "
+"against `src/findfmt/_fallback.py`:"
+msgstr ""
+
+#: ../../source/quality/performance.md:324 7ab80327d3534f438e7c9228d15707b3
+msgid "Scenario / Topology"
+msgstr ""
+
+#: ../../source/quality/performance.md:324
+#: ../../source/quality/performance.md:338 cc92ea6427aa44b8b019bc909dcdb64c
+#: ecc71fab3a224875a8cd1f602116b2cb
+msgid "Python (files/s)"
+msgstr ""
+
+#: ../../source/quality/performance.md:324
+#: ../../source/quality/performance.md:338 1a23ebdb30f94cadbeb056a7d1d9c0f6
+#: 8e74e1bdb3004f84b4e24d604aa5142a
+msgid "Rust (files/s)"
+msgstr ""
+
+#: ../../source/quality/performance.md:324
+#: ../../source/quality/performance.md:338 44d81eac298e488ca4ccbea7a2bafdf2
+#: f56ebbf4979441faab615c6f474dc1b0
+msgid "Speedup"
+msgstr ""
+
+#: ../../source/quality/performance.md:324 232741a3675e4e65a016fe881a054dc1
+msgid "Python RSS"
+msgstr ""
+
+#: ../../source/quality/performance.md:324
+#: ../../source/quality/performance.md:338 02459e0e737746d9a847efd8f2765074
+#: 46458cdd84a54a67a8c729d206cb3cf4
+msgid "Rust RSS"
+msgstr ""
+
+#: ../../source/quality/performance.md:326 8c950e926f824552b6908212656e4be9
+msgid "8,240 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:326 ad99ca5ad673475faa76af3b67d54eb1
+msgid "33,900 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:326 85754be8b7564b98aafe3f74e8203b92
+msgid "**4.11x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:326 2902ed5f863e493d9d56c68e104b408c
+msgid "29.5 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:326
+#: ../../source/quality/performance.md:327
+#: ../../source/quality/performance.md:330 4220608d207a4d3288cf5fee9da39a01
+#: 4256d78f14624bd084acec771f877c47 cc51d9bea4bc444197c4378818c4d586
+msgid "30.3 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:326 14b75e80de4a47c1a862e8ef9cbab4f5
+msgid "**Standard Medium (12k)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:327 6c20deeb3dfe4fdc9481538aacac8bb7
+msgid "11,085 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:327 bcf113bf97204bc78d3eb8e85dd1f05c
+msgid "42,587 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:327 04737522a2734b00b59436aa23dd55c1
+msgid "**3.84x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:327
+#: ../../source/quality/performance.md:342 09262aa4376649c3867111e032b96dbc
+#: 6b679932074a4c61b444118823759e53
+msgid "30.2 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:328 d31128e1ff7c4f1fac09758ae5bf18e1
+msgid "12,213 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:328 533346559f6f4588843d29f8588e45e2
+msgid "46,195 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:328 c5ae530c2006492ba772502186724089
+msgid "**3.78x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:328 10868181544d4d219d0d140dba9e50c8
+msgid "64.5 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:328 0e8b772b66994055a4f0eb829c158c4d
+msgid "33.9 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:329 e53a87b8871f4dd2afa0054a5f3a9d51
+msgid "5,696 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:329 0609ba42c9c64dd2bf7002285afbbc1b
+msgid "34,010 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:329 341a2ca70d0149ff82d8a968798484bc
+msgid "**5.97x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:329 1ec06b4fc95c43b8a26a966391baa5cb
+msgid "29.8 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:329 21aadf37225b433c82f2f57f7b1d6002
+msgid "30.6 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:329 b6cd4054b42c4563ae2ab32e36ccac3a
+msgid "**Real-World Monorepo**"
+msgstr ""
+
+#: ../../source/quality/performance.md:330 4822e3f2f2c64a5bb45aa6d3a81a10bf
+msgid "663"
+msgstr ""
+
+#: ../../source/quality/performance.md:330 5e303b94e5b841dd86fe182683fc4624
+msgid "7,900 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:330 0a0435d75f0442e1b46c98335b72cdf8
+msgid "28,400 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:330 c69f4271a3fd4bbba505894181a7d8bf
+msgid "**3.60x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:330 ac1d5859e28441fd9d4f1544a6034905
+msgid "29.7 MB"
+msgstr ""
+
+#: ../../performance.md:332 10836b5a496547ccb4cd1979476ba33b
+msgid ""
+"6.4. Tier 1 Zero-I/O Extension Classifier Comparison (`identify` vs. "
+"`mimetypes` vs. `mime_guess`)"
+msgstr ""
+
+#: ../../performance.md:334 6d1dc4fd715a40a98d4f3ea0dae5d2ac
+msgid ""
+"Subprocess-isolated release-profile measurements on the Standard Medium "
+"tier (`12,000` generated files, `7,901` matched files, `--runs 3 --warmup"
+" 1`, CPython `3.14`, Linux `x86_64`) compare default content-aware "
+"`identify` against zero-content-I/O `mimetypes` (`#112`) and "
+"deterministic static Rust `mime_guess` (`#810`):"
+msgstr ""
+
+#: ../../source/quality/performance.md:338
+#: ../../source/quality/performance.md:359 2794e7ab65ea413fa6abaa977b729887
+#: fba967f0133446fe89596c730be3ba07
+msgid "Classifier (`--classifier`)"
+msgstr ""
+
+#: ../../source/quality/performance.md:338 b47367d3d5ca40e5ab271696c789a7e9
+msgid "Rust TTFR"
+msgstr ""
+
+#: ../../source/quality/performance.md:338
+#: ../../source/quality/performance.md:361 9333e666615147c5ad11ef149bcaf32f
+#: dd4514a0e93a46f984d5b58a99ca7400
+msgid "**`identify` (default)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:340 08bcebcff059471b956ab69ee5af33cc
+msgid "9,376 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:340 c2c6179051e6471ab2581d79bccf19a5
+msgid "41,494 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:340 04be9b317021494e8af5a7a9e51adf9a
+msgid "**4.43x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:340 32329499e1a14a0eaf21d785ba9470e7
+msgid "8.95 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:340
+#: ../../source/quality/performance.md:341 2307360eddbb458595aa36dabecce62f
+#: df32f555bbc741549f3297d80626cab6
+msgid "31.5 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:340 11014b36296b4024b906001ba993fc99
+msgid "**`mimetypes` (`#112`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:341 d9574ec8cf314c7eb890c0233bcdd205
+msgid "12,066 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:341 c778a55339b340119be2c4364d4c1b4c
+msgid "48,213 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:341 69e7596045eb4d3a991c18e31a905c5c
+msgid "**4.00x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:341 1bbdb6ce34534453b56c0d959cd8e393
+msgid "7.32 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:341 10ae5e5c3e204b7aa1375585eb3e4f11
+msgid "**`mime_guess` (`#810`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:342 454e3419e4a14fed961c39e629f1a131
+msgid "12,168 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:342 c234b11c90474ef9b7dc8d15acd41e17
+msgid "51,008 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:342 ba97433b4c604b3f9476b9f10a0b6880
+msgid "**4.19x**"
+msgstr ""
+
+#: ../../source/quality/performance.md:342 23538ead9caa4379af002037150b4609
+msgid "6.18 ms"
+msgstr ""
+
+#: ../../performance.md:344 c5a26c514f7b40ddbd630c5e74c38894
+msgid ""
+"*Note: Native `mime_guess` bypasses both file-content `open`/`read` "
+"syscalls and Python `mimetypes._db` dictionary snapshotting, delivering "
+"`22.9%` higher Rust throughput than `identify`, `5.8%` higher throughput "
+"than `mimetypes`, `1.3 MB` lower peak RSS, and deterministic `MIME` "
+"mappings across Linux, macOS, and Windows while falling back cleanly to "
+"`mimetypes` when `FINDFMT_NO_EXTENSIONS=1` is set.*"
+msgstr ""
+
+#: ../../performance.md:349 855d1018cc194d37a6112b078ba2bb20
+msgid ""
+"6.5. Tier 2 Magic-Number Header Classifier Comparison (`infer` vs. "
+"`filetype`)"
+msgstr ""
+
+#: ../../performance.md:351 1b9f65a1ebf6472aa6ee3b11042059b0
+msgid ""
+"Subprocess-isolated release-profile measurements on the Standard Medium "
+"tier (`generate_dataset(root, tier=\"medium\", topology=\"standard\", "
+"seed=42)` yielding `7,901` matched files across `pkg_00`–`pkg_59`) "
+"augmented with `200` valid `1x1` `PNG` files (`img_000.png`–`img_199.png`"
+" distributed evenly across `pkg_00`–`pkg_59`, `8,101` total matched "
+"files, measured via `uv run python tools/benchmark.py --target-dir <dir> "
+"--format text --list-tags --runs 5 --warmup 2` on CPython `3.14`, Linux "
+"`x86_64`) compare native Rust `infer` (`#811`) against pure-Python "
+"`filetype` (`#113`), default `identify`, and the three-tier "
+"`mime_guess,infer,identify` pipeline:"
+msgstr ""
+
+#: ../../source/quality/performance.md:359 95cac4b3d1d94e6e9c471b91a3e437c2
+msgid "Execution Backend"
+msgstr ""
+
+#: ../../source/quality/performance.md:359 b49b865f890143b2b247b0e96497807f
+msgid "Duration"
+msgstr ""
+
+#: ../../source/quality/performance.md:359 bad522d4f73e40eab44e7e99bfdf7972
+msgid "TTFR Latency"
+msgstr ""
+
+#: ../../source/quality/performance.md:359 0108f467e96f4b778298e9a3a8154cc6
+msgid "Peak RSS"
+msgstr ""
+
+#: ../../source/quality/performance.md:359 6e11dab1e665470c92eacc7dae66b55f
+msgid "**`filetype` (`#113`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:361 e72ad0fe25404b53887883973eb69b00
+msgid "Pure Python"
+msgstr ""
+
+#: ../../source/quality/performance.md:361
+#: ../../source/quality/performance.md:362
+#: ../../source/quality/performance.md:363
+#: ../../source/quality/performance.md:364 0c872d627ee04dcf8ac7bebf35b46c15
+#: 80e68c6e38d14706a8e928d855bba178 fa9987b936624a109c1758c989d836ee
+#: faf6b009600c498ba3abd5d7722fd413
+msgid "8,101"
+msgstr ""
+
+#: ../../source/quality/performance.md:361 7cfbf138f4c944d1a0985f365ec84364
+msgid "1,006.4 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:361 0f5f1f4247d849dcb958e5d0e0db3d41
+msgid "8,050 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:361 5d75cc1961bf4dc99f8c5dbf7dd035f5
+msgid "24.42 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:361 baf5102134e24e9d9188da15f81f13b2
+msgid "32.2 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:362
+#: ../../source/quality/performance.md:363
+#: ../../source/quality/performance.md:364 a8a493e5d831419eb3ad4dfcae94d864
+#: b0ebb333c84c4ef8af6eb687cfed97dd b3cbbdf468de4f849b28500f320a34c4
+msgid "Native Rust"
+msgstr ""
+
+#: ../../source/quality/performance.md:362 18b0286c62574c0cb57482e304c3ba15
+msgid "290.8 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:362 b4e41ed828dd4c1ab6312a10bf13b49f
+msgid "27,866 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:362 484a5248047342dfbe38eae379669dd9
+msgid "8.23 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:362
+#: ../../source/quality/performance.md:363 5e03b1e05b56453a8bd4aea52e267ae1
+#: c0a93ee453e149cb875c1c81f894541e
+msgid "31.7 MB"
+msgstr ""
+
+#: ../../source/quality/performance.md:362 838f8285658544dc91b0c1f744247af3
+msgid "**`mime_guess,infer,identify`**"
+msgstr ""
+
+#: ../../source/quality/performance.md:363 e066e2f52882412c8e0928aa609e2ba7
+msgid "258.9 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:363 689299457f33400dac31e9142b298fda
+msgid "31,289 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:363 2f663fba4d96436ea9983217cf51c057
+msgid "6.73 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:363 d6a48654d32f438085932967ce56add3
+msgid "**`infer` (`#811`)**"
+msgstr ""
+
+#: ../../source/quality/performance.md:364 07f5ca5ae08a4ba798e5c0f7bae89855
+msgid "253.0 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:364 47ecd7f7aabc40c896216fa454863a34
+msgid "32,028 f/s"
+msgstr ""
+
+#: ../../source/quality/performance.md:364 2fe2f6fb04814fbaa3267cf1847ee974
+msgid "8.11 ms"
+msgstr ""
+
+#: ../../source/quality/performance.md:364 08994808a0f84d999849144bee37baf3
+msgid "30.5 MB"
+msgstr ""
+
+#: ../../performance.md:366 23233c7d914540e28be14b83352ab53f
+msgid ""
+"*Note: Native Rust `infer` (`32,028 f/s`) delivers a **3.98x speedup** "
+"and `1.7 MB` lower peak RSS over pure-Python `filetype` (`8,050 f/s`) by "
+"reusing a single `GIL`-released non-blocking `O_NONBLOCK` + `fstat` "
+"header read (`8,192` bytes) inside `findfmt_rs` with zero `FFI` round-"
+"trips or Python `mimetypes._db` lookups, and shares that single cached "
+"read with `identify` when `infer` misses on plain-text files.*"
+msgstr ""
+
+#: ../../performance.md:373 aafd7506a5074fefa072c8fb4a723fb8
+msgid "7. Regression Testing in CI"
+msgstr ""
+
+#: ../../performance.md:375 b09486282a2547088c095bc44b7db011
+msgid ""
+"The benchmarking harness and automated test suite ensure continuous "
+"regression protection:"
+msgstr ""
+
+#: ../../performance.md:377 4f5368f46d884dfb98d8a957e0f8f589
+msgid ""
+"Canonical v1.0.0 baselines are committed and versioned at "
+"`tests/fixtures/v1_baseline.json`."
+msgstr ""
+
+#: ../../performance.md:378 f1eb539759d64e6d9e8788f142c41b9d
+msgid ""
+"Automated integration tests in "
+"`tests/integration/test_performance_baselines.py` continuously assert "
+"that:"
+msgstr ""
+
+#: ../../performance.md:379 e3b6a4e7a7c84939aa47fcb58503ba19
+msgid ""
+"Streaming formatters (`text`, `jsonl`, `tsv`, `csv`) maintain bounded "
+"`O(1)` heap memory."
+msgstr ""
+
+#: ../../performance.md:380 fd2cbb097a01460e9b4161fef8bdbe9d
+msgid ""
+"Early `.gitignore` pruning bounds traversal time and memory when skipping"
+" massive directory trees."
+msgstr ""
+
+#: ../../performance.md:381 8b4fe9ce8bde484c9c470f7d349f2261
+msgid "Continuous multi-run traversals exhibit zero unbounded memory leaks."
+msgstr ""
+
+#: ../../performance.md:382 aa64a0d6b52946e084f4ab57f2d14ec1
+msgid "Pull requests can execute regression checks via:"
+msgstr ""
+
+#: ../../performance.md:388 3ecff4f1182e44c59b8f8c077c1eee34
+msgid ""
+"If throughput degrades by more than the specified threshold percentage, "
+"the tool emits a comparison table and exits with non-zero status code "
+"`1`, halting the quality gate."
+msgstr ""
