@@ -86,7 +86,7 @@ parent epic:
 |    `en`     | English                    | Germanic           | [#197](https://github.com/bdperkin/findfmt/issues/197) | [#214](https://github.com/bdperkin/findfmt/issues/214) |  ~1.46 B |          Latin          |   LTR    |             2 (`n != 1`)             |                   Canonical Catalog Active                   |
 |    `de`     | German                     | Germanic           | [#197](https://github.com/bdperkin/findfmt/issues/197) | [#215](https://github.com/bdperkin/findfmt/issues/215) |   ~133 M |          Latin          |   LTR    |             2 (`n != 1`)             |                   Canonical Catalog Active                   |
 |   `zh_CN`   | Chinese (China / Mandarin) | Sino-Tibetan       | [#198](https://github.com/bdperkin/findfmt/issues/198) | [#216](https://github.com/bdperkin/findfmt/issues/216) |  ~1.14 B | Simplified Han (`Hans`) |   LTR    |               1 (`0`)                |                   Canonical Catalog Active                   |
-|    `hi`     | Hindi                      | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#217](https://github.com/bdperkin/findfmt/issues/217) |   ~610 M |       Devanagari        |   LTR    |             2 (`n != 1`)             | Issue [#217](https://github.com/bdperkin/findfmt/issues/217) |
+|    `hi`     | Hindi                      | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#217](https://github.com/bdperkin/findfmt/issues/217) |   ~610 M |       Devanagari        |   LTR    |             2 (`n > 1`)              |                   Canonical Catalog Active                   |
 |    `bn`     | Bengali                    | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#218](https://github.com/bdperkin/findfmt/issues/218) |   ~273 M |         Bengali         |   LTR    |             2 (`n != 1`)             | Issue [#218](https://github.com/bdperkin/findfmt/issues/218) |
 |    `ur`     | Urdu                       | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#219](https://github.com/bdperkin/findfmt/issues/219) |   ~232 M | Perso-Arabic (Nastaliq) | **RTL**  |             2 (`n != 1`)             | Issue [#219](https://github.com/bdperkin/findfmt/issues/219) |
 |    `pa`     | Punjabi                    | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#220](https://github.com/bdperkin/findfmt/issues/220) |   ~125 M |  Gurmukhi / Shahmukhi   |   LTR    |             2 (`n != 1`)             | Issue [#220](https://github.com/bdperkin/findfmt/issues/220) |
@@ -321,11 +321,11 @@ gettext standards:
   (`ko`), Indonesian (`id`), Malay (`ms`), Vietnamese (`vi`), Thai (`th`), Lao (`lo`), Burmese (`my`), Khmer
   (`km`), N'Ko (`nqo`).
 - **Two Forms (`nplurals=2; plural=(n != 1);`)**: Applicable to English (`en`, `en_GB`), German (`de`),
-  Spanish (`es`), Italian (`it`), Catalan (`ca`), Dutch (`nl`), Swedish (`sv`), Greek (`el`), Hindi (`hi`),
-  Bengali (`bn`), Urdu (`ur`), Punjabi (`pa`), Marathi (`mr`), Gujarati (`gu`), Odia (`or`), Telugu (`te`),
-  Tamil (`ta`), Kannada (`kn`), Malayalam (`ml`), Zulu (`zu`), Hungarian (`hu`).
-- **French & Brazilian Portuguese (`nplurals=2; plural=(n > 1);`)**: Applicable where 0 and 1 take the
-  singular form: French (`fr`), Brazilian Portuguese (`pt_BR`), Turkish (`tr`), Persian (`fa`), Amharic
+  Spanish (`es`), Italian (`it`), Catalan (`ca`), Dutch (`nl`), Swedish (`sv`), Greek (`el`), Bengali (`bn`),
+  Urdu (`ur`), Punjabi (`pa`), Marathi (`mr`), Gujarati (`gu`), Odia (`or`), Telugu (`te`), Tamil (`ta`),
+  Kannada (`kn`), Malayalam (`ml`), Zulu (`zu`), Hungarian (`hu`).
+- **Two Forms, Zero Singular (`nplurals=2; plural=(n > 1);`)**: Applicable where 0 and 1 take the singular
+  form: French (`fr`), Brazilian Portuguese (`pt_BR`), Hindi (`hi`), Turkish (`tr`), Persian (`fa`), Amharic
   (`am`).
 - **Slavic Three Forms
   (`nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);`)**:

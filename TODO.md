@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 351 Closed Issues | 90 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 352 Closed Issues | 89 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -72,7 +72,7 @@
 > `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, added Epic `#979` with
 > sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
 > `#983` under `#801`, closed epic `#801` in v1.5.6, released v1.5.6 and closed its milestone, and closed
-> `#448` under `#229` and `#216` under `#198` in v1.6.0)
+> `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199` in v1.6.0)
 
 ______________________________________________________________________
 
@@ -1117,6 +1117,8 @@ Note: Ordered chronologically by completion date.
   rendering strategy (implicit terminal vs python-bidi vs none) (Closed: 2026-12-17)
 - [x] **[#216](https://github.com/bdperkin/findfmt/issues/216)** - feat(i18n): add language support for
   Chinese - China / Mandarin (zh_CN) (~1.14 billion) (Closed: 2026-12-17)
+- [x] **[#217](https://github.com/bdperkin/findfmt/issues/217)** - feat(i18n): add language support for Hindi
+  (hi) (~610 million) (Closed: 2026-12-18)
 
 ______________________________________________________________________
 
@@ -1143,12 +1145,6 @@ when picking up work.
   to `vale.yml`/`labeler.yml`/`pr-title.yml`, and caps `retention-days` on workflow artifacts.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#217](https://github.com/bdperkin/findfmt/issues/217)** - feat(i18n): add language support for Hindi
-  (hi) (~610 million) *(Epic:
-  [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
-  Milestone: v1.6.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
-  Hindi (`hi`, ~610 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#218](https://github.com/bdperkin/findfmt/issues/218)** - feat(i18n): add language support for
   Bengali (bn) (~273 million) *(Epic:
@@ -1630,8 +1626,7 @@ natively on GitHub.
   [#237](https://github.com/bdperkin/findfmt/issues/237),
   [#238](https://github.com/bdperkin/findfmt/issues/238)
 - [ ] **[#199](https://github.com/bdperkin/findfmt/issues/199)** - [Epic] Add Language Support: Indo-Aryan
-  (~1.39 Billion) *(Milestone: Future Features | Open sub-issues: 11)* -
-  [#217](https://github.com/bdperkin/findfmt/issues/217),
+  (~1.39 Billion) *(Milestone: Future Features | Open sub-issues: 10)* -
   [#218](https://github.com/bdperkin/findfmt/issues/218),
   [#219](https://github.com/bdperkin/findfmt/issues/219),
   [#220](https://github.com/bdperkin/findfmt/issues/220),
@@ -1788,7 +1783,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 1           |
+| v1.6.0          | Tier 1 Localizations (zh_CN, hi) & BiDi Rendering Strategy                                    | 0           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |

@@ -246,6 +246,12 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
             "显示此帮助信息并退出。",
             "完整 CLI 参考",
         ),
+        (
+            "hi",
+            "टैग फ़िल्टरिंग",
+            "यह संदेश दिखाएँ और बाहर निकलें।",
+            "विस्तृत CLI संदर्भ",
+        ),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(

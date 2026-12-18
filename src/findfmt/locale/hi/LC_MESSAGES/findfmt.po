@@ -1,0 +1,1562 @@
+# Hindi translations for findfmt.
+# Copyright (C) 2026 Brandon Perkins
+# This file is distributed under the same license as the findfmt project.
+# Brandon Perkins <bdperkin@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.6.dev4+g20bad1d7a\n"
+"Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
+"POT-Creation-Date: 2026-12-16 21:00-0500\n"
+"PO-Revision-Date: 2026-12-18 10:33-0500\n"
+"Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/findfmt/exceptions.py:68
+#, python-brace-format
+msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
+msgstr "असमर्थित आउटपुट प्रारूप: '{format}'। इनमें से एक अपेक्षित था: {valid_formats}"
+
+#: src/findfmt/exceptions.py:92
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr "असमर्थित वर्गीकरण बैकएंड: '{classifier}'। इनमें से एक अपेक्षित था: {valid_classifiers}"
+
+#: src/findfmt/exceptions.py:116
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr "असमर्थित अनदेखा नियम स्रोत: '{source}'। इनमें से एक अपेक्षित था: {valid_sources}"
+
+#: src/findfmt/exceptions.py:143
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency "
+"'{package}'. Install it with: pip install 'findfmt[{extra}]'"
+msgstr "वर्गीकरण बैकएंड '{classifier}' के लिए वैकल्पिक निर्भरता '{package}' आवश्यक है। इसे इस कमांड से इंस्टॉल करें: pip install 'findfmt[{extra}]'"
+
+#: src/findfmt/exceptions.py:178
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires Python >={min_python} (running"
+" Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
+"instead."
+msgstr "वर्गीकरण बैकएंड '{classifier}' के लिए Python >={min_python} आवश्यक है (वर्तमान में Python {current_python} चल रहा है)। इसके बजाय 'identify', 'mimetypes', या 'filetype' का उपयोग करें।"
+
+#: src/findfmt/exceptions.py:201
+#, python-brace-format
+msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
+msgstr "असमर्थित RST तालिका शैली: '{style}'। 'grid' या 'simple' अपेक्षित था।"
+
+#: src/findfmt/exceptions.py:224
+#, python-brace-format
+msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
+msgstr "असमर्थित तालिका शैली: '{style}'। इनमें से एक अपेक्षित था: {valid_styles}"
+
+#: src/findfmt/exceptions.py:245
+#, python-brace-format
+msgid ""
+"Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
+"mtime, ctime, size, none."
+msgstr "अमान्य क्रमबद्धता मानदंड '{criteria}'। इनमें से चुनें: name, version, time, mtime, ctime, size, none।"
+
+#: src/findfmt/exceptions.py:274
+#, python-brace-format
+msgid "{field} must be non-negative, got {value}"
+msgstr "{field} गैर-ऋणात्मक होना चाहिए, प्राप्त मान: {value}"
+
+#: src/findfmt/exceptions.py:281
+#, python-brace-format
+msgid "{field} exceeds platform limit"
+msgstr "{field} प्लेटफ़ॉर्म सीमा से अधिक है"
+
+#: src/findfmt/exceptions.py:289
+#, python-brace-format
+msgid "Invalid glob pattern: '{pattern}'"
+msgstr "अमान्य glob पैटर्न: '{pattern}'"
+
+#: src/findfmt/models.py:317
+msgid "Cannot specify both dirs_first and files_first"
+msgstr "dirs_first और files_first दोनों को एक साथ निर्दिष्ट नहीं किया जा सकता"
+
+#: src/findfmt/sizes.py:27
+msgid "B"
+msgstr "B"
+
+#: src/findfmt/sizes.py:28
+msgid "KiB"
+msgstr "KiB"
+
+#: src/findfmt/sizes.py:29
+msgid "MiB"
+msgstr "MiB"
+
+#: src/findfmt/sizes.py:30
+msgid "GiB"
+msgstr "GiB"
+
+#: src/findfmt/sizes.py:31
+msgid "TiB"
+msgstr "TiB"
+
+#: src/findfmt/sizes.py:32
+msgid "PiB"
+msgstr "PiB"
+
+#: src/findfmt/sizes.py:33
+msgid "EiB"
+msgstr "EiB"
+
+#: src/findfmt/sizes.py:34
+msgid "kB"
+msgstr "kB"
+
+#: src/findfmt/sizes.py:35
+msgid "MB"
+msgstr "MB"
+
+#: src/findfmt/sizes.py:36
+msgid "GB"
+msgstr "GB"
+
+#: src/findfmt/sizes.py:37
+msgid "TB"
+msgstr "TB"
+
+#: src/findfmt/sizes.py:38
+msgid "PB"
+msgstr "PB"
+
+#: src/findfmt/sizes.py:39
+msgid "EB"
+msgstr "EB"
+
+#: src/findfmt/cli/_config_converters.py:34
+#, python-brace-format
+msgid "Error: Invalid value for '{key}' in '{path}': {error}"
+msgstr "त्रुटि: '{path}' में '{key}' का मान अमान्य है: {error}"
+
+#: src/findfmt/cli/_config_converters.py:47
+#, python-brace-format
+msgid ""
+"Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
+"removed in v2.0.0; use 'format = \"{fmt}\"' instead."
+msgstr "चेतावनी: '{path}' में कॉन्फ़िगरेशन कुंजी '{key}' पदावनत है और v2.0.0 में हटा दी जाएगी; इसके बजाय 'format = \"{fmt}\"' का उपयोग करें।"
+
+#: src/findfmt/cli/_config_converters.py:75
+#, python-brace-format
+msgid ""
+"Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
+"'{suggestion}'?"
+msgstr "त्रुटि: '{path}' में अज्ञात कॉन्फ़िगरेशन कुंजी '{key}'। क्या आपका आशय '{suggestion}' था?"
+
+#: src/findfmt/cli/_config_converters.py:82
+#, python-brace-format
+msgid "Error: Unknown configuration key '{key}' in '{path}'."
+msgstr "त्रुटि: '{path}' में अज्ञात कॉन्फ़िगरेशन कुंजी '{key}'।"
+
+#: src/findfmt/cli/_config_converters.py:94
+#, python-brace-format
+msgid "expected string format name, got {type_name}"
+msgstr "स्ट्रिंग प्रारूप नाम अपेक्षित था, प्राप्त प्रकार: {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:105
+#, python-brace-format
+msgid "unsupported format '{val}'. Valid options: {valid}"
+msgstr "असमर्थित प्रारूप '{val}'। वैध विकल्प: {valid}"
+
+#: src/findfmt/cli/_config_converters.py:131
+#, python-brace-format
+msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
+msgstr "'auto', 'always', 'never', या बूलियन अपेक्षित था, प्राप्त मान: '{val}'"
+
+#: src/findfmt/cli/_config_converters.py:146
+#, python-brace-format
+msgid "expected boolean (true/false), got {type_name}"
+msgstr "बूलियन (true/false) अपेक्षित था, प्राप्त प्रकार: {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:162
+#, python-brace-format
+msgid "expected string or list of strings, got {type_name}"
+msgstr "स्ट्रिंग या स्ट्रिंग सूची अपेक्षित थी, प्राप्त प्रकार: {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:171
+#, python-brace-format
+msgid "expected non-negative integer, got {val}"
+msgstr "गैर-ऋणात्मक पूर्णांक अपेक्षित था, प्राप्त मान: {val}"
+
+#: src/findfmt/cli/_config_converters.py:182
+#, python-brace-format
+msgid "expected string, got {type_name}"
+msgstr "स्ट्रिंग अपेक्षित थी, प्राप्त प्रकार: {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:201
+#: src/findfmt/cli/_config_converters.py:213
+msgid "expected non-empty path"
+msgstr "गैर-रिक्त पथ अपेक्षित था"
+
+#: src/findfmt/cli/_config_reference_sections.py:15
+msgid "1. Output Serialization & Styling"
+msgstr "1. आउटपुट क्रमबद्धीकरण एवं शैली"
+
+#: src/findfmt/cli/_config_reference_sections.py:21
+msgid ""
+"Output format (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, "
+"etc.)."
+msgstr "आउटपुट प्रारूप (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv आदि)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:27
+msgid ""
+"Table border style (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+msgstr "तालिका सीमा शैली (rounded, simple, minimal, double, heavy, markdown, ascii)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:33
+msgid "ANSI color policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "ANSI रंग नीति (\"auto\", \"always\", \"never\", या बूलियन)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:39
+msgid "Terminal paging policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "टर्मिनल पेजिंग नीति (\"auto\", \"always\", \"never\", या बूलियन)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:45
+msgid "Omit tree branch lines and strip whitespace in structured formats."
+msgstr "ट्री शाखा रेखाएँ छोड़ें और संरचित प्रारूपों में अतिरिक्त रिक्त स्थान हटाएँ।"
+
+#: src/findfmt/cli/_config_reference_sections.py:51
+msgid "Use ANSI/VT100 line-drawing escapes for tree indentation lines."
+msgstr "ट्री इंडेंटेशन रेखाओं के लिए ANSI/VT100 रेखा-चित्रण एस्केप अनुक्रमों का उपयोग करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:57
+msgid "Use CP437 console graphics characters for tree indentation lines."
+msgstr "ट्री इंडेंटेशन रेखाओं के लिए CP437 कंसोल ग्राफ़िक्स वर्णों का उपयोग करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:63
+msgid "Prefix formula triggers in CSV/TSV cells with a single quote."
+msgstr "CSV/TSV सेल में सूत्र ट्रिगर वर्णों से पहले एकल उद्धरण चिह्न जोड़ें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:69
+msgid "Render HTML5 output with hyperlinks prefixed by BASEHREF."
+msgstr "BASEHREF उपसर्ग वाले हाइपरलिंक के साथ HTML5 आउटपुट रेंडर करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:75
+msgid "Custom <title> and <h1> heading for HTML document output."
+msgstr "HTML दस्तावेज़ आउटपुट के लिए कस्टम <title> और <h1> शीर्षक।"
+
+#: src/findfmt/cli/_config_reference_sections.py:81
+msgid "Suppress hyperlink anchors in HTML output, rendering plain paths."
+msgstr "HTML आउटपुट में हाइपरलिंक एंकर बंद करें और सादे पथ रेंडर करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:87
+msgid "Wrap paths in OSC 8 clickable terminal hyperlink escape sequences."
+msgstr "पथों को OSC 8 क्लिक करने योग्य टर्मिनल हाइपरलिंक एस्केप अनुक्रमों में लपेटें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:93
+msgid "URI schema prefix for terminal hyperlinks (e.g. vscode://file/)."
+msgstr "टर्मिनल हाइपरलिंक के लिए URI स्कीमा उपसर्ग (जैसे vscode://file/)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:99
+msgid "Optional authority or hostname component for terminal hyperlinks."
+msgstr "टर्मिनल हाइपरलिंक के लिए वैकल्पिक प्राधिकरण या होस्टनाम घटक।"
+
+#: src/findfmt/cli/_config_reference_sections.py:104
+msgid "2. Traversal Scope & Boundaries"
+msgstr "2. ट्रैवर्सल क्षेत्र एवं सीमाएँ"
+
+#: src/findfmt/cli/_config_reference_sections.py:110
+msgid "Include dotfiles and hidden directories in traversal."
+msgstr "ट्रैवर्सल में डॉटफ़ाइलें और छिपी हुई निर्देशिकाएँ शामिल करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:116
+msgid "Respect .gitignore and global gitignore rules (false disables)."
+msgstr ".gitignore और वैश्विक gitignore नियमों का पालन करें (false करने पर निष्क्रिय)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:122
+msgid "External .gitignore file path applied across the traversal scope."
+msgstr "संपूर्ण ट्रैवर्सल क्षेत्र में लागू होने वाला बाहरी .gitignore फ़ाइल पथ।"
+
+#: src/findfmt/cli/_config_reference_sections.py:129
+msgid ""
+"Ignore source preset(s) to enable (e.g. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+msgstr "सक्रिय करने के लिए अनदेखा नियम स्रोत प्रीसेट (जैसे [\"docker\", \"eslint\", \"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:138
+msgid ""
+"External ignore file path(s) applied across the traversal scope (e.g. "
+"[\".dockerignore\"])."
+msgstr "संपूर्ण ट्रैवर्सल क्षेत्र में लागू होने वाले बाहरी अनदेखा फ़ाइल पथ (जैसे [\".dockerignore\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:141
+#: src/findfmt/cli/_help_text.py:59
+msgid "Follow symbolic links during traversal."
+msgstr "ट्रैवर्सल के दौरान प्रतीकात्मक लिंक का अनुसरण करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:146
+msgid "Emit directories only and suppress regular files."
+msgstr "केवल निर्देशिकाएँ आउटपुट करें और नियमित फ़ाइलें छुपाएँ।"
+
+#: src/findfmt/cli/_config_reference_sections.py:152
+msgid "Confine traversal to the starting directory filesystem device."
+msgstr "ट्रैवर्सल को प्रारंभिक निर्देशिका के फ़ाइल सिस्टम डिवाइस तक सीमित रखें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:158
+msgid "Maximum directory descent depth limit (non-negative integer)."
+msgstr "अधिकतम निर्देशिका गहराई सीमा (गैर-ऋणात्मक पूर्णांक)।"
+
+#: src/findfmt/cli/_config_reference_sections.py:164
+msgid "Skip directories containing more than this number of entries."
+msgstr "इस संख्या से अधिक प्रविष्टियों वाली निर्देशिकाओं को छोड़ें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:166
+msgid "Omit directories containing zero matching items."
+msgstr "शून्य मिलान आइटम वाली निर्देशिकाओं को छोड़ें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:171
+msgid "Allow --from-file paths that resolve outside the traversal root."
+msgstr "ट्रैवर्सल रूट के बाहर हल होने वाले --from-file पथों की अनुमति दें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:176
+msgid "3. Tag, Pattern & Shebang Filtering"
+msgstr "3. टैग, पैटर्न एवं Shebang फ़िल्टरिंग"
+
+#: src/findfmt/cli/_config_reference_sections.py:183
+msgid ""
+"Classification backend or priority chain (e.g. [\"mime_guess\", "
+"\"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", "
+"\"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+msgstr "वर्गीकरण बैकएंड या प्राथमिकता श्रृंखला (जैसे [\"mime_guess\", \"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", \"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:192
+msgid "Default classification tags to include (e.g. [\"python\"])."
+msgstr "शामिल करने के लिए डिफ़ॉल्ट वर्गीकरण टैग (जैसे [\"python\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:198
+msgid "Classification tags to exclude (e.g. [\"binary\"])."
+msgstr "बाहर रखने के लिए वर्गीकरण टैग (जैसे [\"binary\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:204
+msgid "Require matching files to have ALL specified tags instead of ANY."
+msgstr "मिलान फ़ाइलों में किसी एक के बजाय सभी निर्दिष्ट टैग आवश्यक करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:206
+msgid "Wildcard filename include patterns (e.g. [\"*.py\"])."
+msgstr "वाइल्डकार्ड फ़ाइलनाम समावेश पैटर्न (जैसे [\"*.py\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:211
+msgid "Wildcard filename exclude patterns (e.g. [\"*_pb2.py\"])."
+msgstr "वाइल्डकार्ड फ़ाइलनाम बहिष्करण पैटर्न (जैसे [\"*_pb2.py\"])।"
+
+#: src/findfmt/cli/_config_reference_sections.py:213
+msgid "Apply case-insensitive glob pattern matching."
+msgstr "केस-असंवेदनशील glob पैटर्न मिलान लागू करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:218
+msgid "Match directory names against patterns and inherit to children."
+msgstr "निर्देशिका नामों को पैटर्न से मिलाएँ और उप-आइटम पर लागू करें।"
+
+#: src/findfmt/cli/_config_reference_sections.py:224
+msgid "Filter files whose #! shebang contains this interpreter pattern."
+msgstr "उन फ़ाइलों को फ़िल्टर करें जिनका #! shebang इस इंटरप्रेटर पैटर्न को शामिल करता है।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:13
+msgid "4. Sorting & Entry Ordering"
+msgstr "4. क्रमबद्धता एवं प्रविष्टि अनुक्रम"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:19
+msgid ""
+"Sort criterion (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+msgstr "क्रमबद्धता मानदंड (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", \"none\")।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:25
+msgid "Yield entries in raw filesystem order without sorting."
+msgstr "बिना क्रमबद्ध किए कच्चे फ़ाइल सिस्टम क्रम में प्रविष्टियाँ आउटपुट करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:27
+msgid "Reverse the active sort order."
+msgstr "सक्रिय क्रमबद्धता क्रम को उलटें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:32
+msgid "Group directories before files within each level."
+msgstr "प्रत्येक स्तर पर फ़ाइलों से पहले निर्देशिकाओं को समूहित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:38
+msgid "Group files before directories within each level."
+msgstr "प्रत्येक स्तर पर निर्देशिकाओं से पहले फ़ाइलों को समूहित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:43
+msgid "5. Path Display, Metadata & Diagnostics"
+msgstr "5. पथ प्रदर्शन, मेटाडेटा एवं निदान"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:45
+msgid "Output absolute paths instead of relative paths."
+msgstr "सापेक्ष पथों के बजाय पूर्ण पथ आउटपुट करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:50
+msgid "Prepend input search path prefix to relative paths."
+msgstr "सापेक्ष पथों के पहले इनपुट खोज पथ उपसर्ग जोड़ें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:52
+msgid "Delimit paths with a NUL (\\0) byte for xargs -0."
+msgstr "xargs -0 के लिए पथों को NUL (\\0) बाइट से अलग करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:57
+msgid "Display identified classification tags alongside paths."
+msgstr "पथों के साथ पहचाने गए वर्गीकरण टैग प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:63
+msgid "Print match count and tag frequency statistics to stderr."
+msgstr "मिलान गणना और टैग आवृत्ति आँकड़े stderr पर प्रिंट करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:69
+msgid "Exit with status code 1 when zero files match."
+msgstr "जब कोई भी फ़ाइल मेल न खाए तो स्थिति कोड 1 के साथ बाहर निकलें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:75
+msgid "Display file type and permissions in ls -l style."
+msgstr "ls -l शैली में फ़ाइल प्रकार और अनुमतियाँ प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:77
+msgid "Display file owner username or numeric UID."
+msgstr "फ़ाइल स्वामी का उपयोगकर्ता नाम या संख्यात्मक UID प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:78
+msgid "Display file group name or numeric GID."
+msgstr "फ़ाइल समूह का नाम या संख्यात्मक GID प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:79
+msgid "Display filesystem inode number (st_ino)."
+msgstr "फ़ाइल सिस्टम inode संख्या (st_ino) प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:80
+msgid "Display filesystem device number (st_dev)."
+msgstr "फ़ाइल सिस्टम डिवाइस संख्या (st_dev) प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:81
+msgid "Display file size in bytes (st_size)."
+msgstr "फ़ाइल का आकार बाइट्स (st_size) में प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:86
+msgid "Format file sizes using binary units (KiB, MiB)."
+msgstr "बाइनरी इकाइयों (KiB, MiB) का उपयोग करके फ़ाइल आकार प्रारूपित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:88
+msgid "Format file sizes using SI metric units (kB, MB)."
+msgstr "SI मीट्रिक इकाइयों (kB, MB) का उपयोग करके फ़ाइल आकार प्रारूपित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:89
+msgid "Accumulate recursive directory disk usage."
+msgstr "निर्देशिकाओं का पुनरावर्ती डिस्क उपयोग संचित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:94
+msgid "Display file last modification timestamp (st_mtime)."
+msgstr "फ़ाइल के अंतिम संशोधन का समय-चिह्न (st_mtime) प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:96
+msgid "Display file status change timestamp (st_ctime)."
+msgstr "फ़ाइल की स्थिति परिवर्तन का समय-चिह्न (st_ctime) प्रदर्शित करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:101
+msgid "Custom strftime format string for timestamps."
+msgstr "समय-चिह्नों के लिए कस्टम strftime प्रारूप स्ट्रिंग।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:107
+msgid "Append file type indicator characters (/, *, @, =, |, >)."
+msgstr "फ़ाइलनाम के अंत में फ़ाइल प्रकार संकेतक वर्ण (/, *, @, =, |, >) जोड़ें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:113
+#: src/findfmt/cli/_help_text.py:182
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "फ़ाइलनामों में गैर-मुद्रण योग्य नियंत्रण वर्णों को '?' से बदलें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:115
+msgid "Print non-printable control characters literally."
+msgstr "गैर-मुद्रण योग्य नियंत्रण वर्णों को ज्यों का त्यों प्रिंट करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:116
+msgid "Enclose filenames in double quotes."
+msgstr "फ़ाइलनामों को दोहरे उद्धरण चिह्नों में बंद करें।"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:121
+msgid "Display and translation locale override (e.g. \"en_US\", \"de\", \"es\")."
+msgstr "प्रदर्शन और अनुवाद लोकेल ओवरराइड (जैसे \"en_US\", \"de\", \"es\", \"hi\")।"
+
+#: src/findfmt/cli/_config_trust.py:49 src/findfmt/cli/env_config.py:93
+#, python-brace-format
+msgid "exceeds maximum size of {limit} byte"
+msgid_plural "exceeds maximum size of {limit} bytes"
+msgstr[0] "अधिकतम आकार सीमा {limit} बाइट से अधिक है"
+msgstr[1] "अधिकतम आकार सीमा {limit} बाइट्स से अधिक है"
+
+#: src/findfmt/cli/_config_trust.py:178
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered"
+" project configuration '{path}'. Use '--config', user config, or CLI "
+"flags instead."
+msgstr "चेतावनी: स्वतः खोजे गए प्रोजेक्ट कॉन्फ़िगरेशन '{path}' में प्रतिबंधित कॉन्फ़िगरेशन कुंजी '{key}' को अनदेखा किया जा रहा है। इसके बजाय '--config', उपयोगकर्ता कॉन्फ़िग, या CLI फ़्लैग का उपयोग करें।"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:54
+msgid "not installed"
+msgstr "इंस्टॉल नहीं है"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:64
+#, python-brace-format
+msgid "requires Python >={min_python}"
+msgstr "Python >={min_python} आवश्यक है"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:86
+#, python-brace-format
+msgid "{path} (invalid)"
+msgstr "{path} (अमान्य)"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:88
+msgid "invalid"
+msgstr "अमान्य"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:91
+msgid "none"
+msgstr "कोई नहीं"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:109
+#, python-brace-format
+msgid "Backend: {backend}"
+msgstr "बैकएंड: {backend}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:120
+msgid "not found"
+msgstr "नहीं मिला"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:121
+#, python-brace-format
+msgid "Configuration: {status}"
+msgstr "कॉन्फ़िगरेशन: {status}"
+
+#: src/findfmt/cli/_help_text.py:9
+msgid ""
+"A .gitignore-aware file discovery and classification suite that locates "
+"files by content format, shebang, and MIME tag."
+msgstr "एक .gitignore-सचेत फ़ाइल खोज और वर्गीकरण सूट जो सामग्री प्रारूप, shebang, और MIME टैग के आधार पर फ़ाइलों का पता लगाता है।"
+
+#: src/findfmt/cli/_help_text.py:13
+msgid ""
+"Common Examples:\n"
+"  findfmt -t python                        # Find Python files\n"
+"  findfmt --shebang bash scripts/          # Find bash scripts in "
+"scripts/\n"
+"  findfmt -t python -t executable --all-tags # Files matching both tags\n"
+"  findfiles --no-hidden                    # Wrapper: exclude hidden "
+"files\n"
+"  findfmt -- -weird-name                   # Path starting with a dash\n"
+"\n"
+"Run 'findfmt --help-all' for the comprehensive manual, environment "
+"variables, and exit codes."
+msgstr ""
+"सामान्य उदाहरण:\n"
+"  findfmt -t python                        # Python फ़ाइलें खोजें\n"
+"  findfmt --shebang bash scripts/          # scripts/ में bash स्क्रिप्ट खोजें\n"
+"  findfmt -t python -t executable --all-tags # दोनों टैग से मेल खाने वाली फ़ाइलें\n"
+"  findfiles --no-hidden                    # रैपर: छिपी हुई फ़ाइलें बाहर रखें\n"
+"  findfmt -- -weird-name                   # डैश से शुरू होने वाला पथ\n"
+"\n"
+"विस्तृत मैनुअल, पर्यावरण चर, और निकास कोड के लिए 'findfmt --help-all' चलाएँ।"
+
+#: src/findfmt/cli/_help_text.py:23
+msgid ""
+"One or more directory or file paths to inspect (default: current "
+"directory)."
+msgstr "जाँच के लिए एक या अधिक निर्देशिका या फ़ाइल पथ (डिफ़ॉल्ट: वर्तमान निर्देशिका)।"
+
+#: src/findfmt/cli/_help_text.py:26
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr "मिलान करने के लिए टैग या अल्पविराम से अलग किए गए टैग (जैसे 'python', 'yaml,json', 'executable')।"
+
+#: src/findfmt/cli/_help_text.py:28
+msgid "Tag or comma-separated tags to exclude."
+msgstr "बाहर रखने के लिए टैग या अल्पविराम से अलग किए गए टैग।"
+
+#: src/findfmt/cli/_help_text.py:30
+msgid "Require matching files to have ALL specified tags rather than ANY tag."
+msgstr "मिलान फ़ाइलों में किसी एक के बजाय सभी निर्दिष्ट टैग होना आवश्यक करें।"
+
+#: src/findfmt/cli/_help_text.py:33
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. "
+"'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+msgstr "वर्गीकरण बैकएंड या अल्पविराम से अलग की गई प्राथमिकता श्रृंखला (जैसे 'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', 'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', 'mime_guess,infer,identify')।"
+
+#: src/findfmt/cli/_help_text.py:37
+msgid "Filter files whose shebang contains this interpreter or pattern."
+msgstr "उन फ़ाइलों को फ़िल्टर करें जिनका shebang इस इंटरप्रेटर या पैटर्न को शामिल करता है।"
+
+#: src/findfmt/cli/_help_text.py:38
+msgid "Do not respect .gitignore rules during traversal."
+msgstr "ट्रैवर्सल के दौरान .gitignore नियमों का पालन न करें।"
+
+#: src/findfmt/cli/_help_text.py:40
+msgid "Load and enforce an external gitignore file across the traversal scope."
+msgstr "संपूर्ण ट्रैवर्सल क्षेत्र में एक बाहरी gitignore फ़ाइल लोड और लागू करें।"
+
+#: src/findfmt/cli/_help_text.py:43
+msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
+msgstr "सक्रिय करने के लिए अनदेखा नियम स्रोत प्रीसेट (दोहराए जा सकते हैं या अल्पविराम से अलग: 'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', 'terraform', 'cf', या कस्टम)।"
+
+#: src/findfmt/cli/_help_text.py:47
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr "संपूर्ण ट्रैवर्सल क्षेत्र में एक बाहरी अनदेखा फ़ाइल लोड और लागू करें (दोहराया जा सकता है)।"
+
+#: src/findfmt/cli/_help_text.py:50
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr "फ़ाइल सिस्टम स्कैन करने के बजाय किसी फ़ाइल या मानक इनपुट ('-') से निर्देशिका सूची पढ़ें।"
+
+#: src/findfmt/cli/_help_text.py:53
+msgid ""
+"Enforce offline extension- and filename-only identification without disk "
+"IO."
+msgstr "डिस्क I/O के बिना केवल ऑफ़लाइन एक्सटेंशन और फ़ाइलनाम आधारित पहचान लागू करें।"
+
+#: src/findfmt/cli/_help_text.py:56
+msgid "Allow --from-file paths that resolve outside the traversal root directory."
+msgstr "ट्रैवर्सल रूट निर्देशिका के बाहर हल होने वाले --from-file पथों की अनुमति दें।"
+
+#: src/findfmt/cli/_help_text.py:58
+msgid "Include hidden files and directories."
+msgstr "छिपी हुई फ़ाइलें और निर्देशिकाएँ शामिल करें।"
+
+#: src/findfmt/cli/_help_text.py:60
+msgid "List directories only, suppressing regular file entries."
+msgstr "केवल निर्देशिकाएँ सूचीबद्ध करें और नियमित फ़ाइल प्रविष्टियाँ छुपाएँ।"
+
+#: src/findfmt/cli/_help_text.py:61
+msgid "Confine traversal to the root filesystem device."
+msgstr "ट्रैवर्सल को रूट फ़ाइल सिस्टम डिवाइस तक सीमित रखें।"
+
+#: src/findfmt/cli/_help_text.py:62
+msgid "Restrict descent to a maximum directory depth level."
+msgstr "अधिकतम निर्देशिका गहराई स्तर तक उतरना सीमित करें।"
+
+#: src/findfmt/cli/_help_text.py:63
+msgid "Skip directories exceeding this entry count threshold."
+msgstr "इस प्रविष्टि गणना सीमा से अधिक वाली निर्देशिकाओं को छोड़ें।"
+
+#: src/findfmt/cli/_help_text.py:64
+msgid "Omit empty directories and directories with zero matching files."
+msgstr "रिक्त निर्देशिकाओं और शून्य मिलान फ़ाइलों वाली निर्देशिकाओं को छोड़ें।"
+
+#: src/findfmt/cli/_help_text.py:66
+msgid ""
+"Include files matching wildcard or glob pattern (supports multiple -P and"
+" '|')."
+msgstr "वाइल्डकार्ड या glob पैटर्न से मेल खाने वाली फ़ाइलें शामिल करें (एकाधिक -P और '|' समर्थित)।"
+
+#: src/findfmt/cli/_help_text.py:69
+msgid ""
+"Exclude files matching wildcard or glob pattern (supports multiple -I and"
+" '|')."
+msgstr "वाइल्डकार्ड या glob पैटर्न से मेल खाने वाली फ़ाइलें बाहर रखें (एकाधिक -I और '|' समर्थित)।"
+
+#: src/findfmt/cli/_help_text.py:71
+msgid "Apply case-insensitive matching across -P and -I patterns."
+msgstr "-P और -I पैटर्न पर केस-असंवेदनशील मिलान लागू करें।"
+
+#: src/findfmt/cli/_help_text.py:73
+msgid "Match directory names against patterns; matched dirs inherit to children."
+msgstr "निर्देशिका नामों को पैटर्न से मिलाएँ; मिलान निर्देशिकाएँ उप-आइटम पर लागू होती हैं।"
+
+#: src/findfmt/cli/_help_text.py:75
+msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
+msgstr "मानदंड के अनुसार फ़ाइलें क्रमबद्ध करें: name, version, time (mtime), ctime, size, none।"
+
+#: src/findfmt/cli/_help_text.py:76
+msgid "Invert the active sort order."
+msgstr "सक्रिय क्रमबद्धता क्रम को उलटें।"
+
+#: src/findfmt/cli/_help_text.py:78
+msgid ""
+"Do not sort entries; yield files in raw filesystem order (equivalent to "
+"--sort=none)."
+msgstr "प्रविष्टियों को क्रमबद्ध न करें; फ़ाइलें कच्चे फ़ाइल सिस्टम क्रम में आउटपुट करें (--sort=none के समतुल्य)।"
+
+#: src/findfmt/cli/_help_text.py:80
+msgid "List directories before files within each directory level."
+msgstr "प्रत्येक निर्देशिका स्तर में फ़ाइलों से पहले निर्देशिकाएँ सूचीबद्ध करें।"
+
+#: src/findfmt/cli/_help_text.py:81
+msgid "List files before directories within each directory level."
+msgstr "प्रत्येक निर्देशिका स्तर में निर्देशिकाओं से पहले फ़ाइलें सूचीबद्ध करें।"
+
+#: src/findfmt/cli/_help_text.py:83
+msgid ""
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+msgstr "आउटपुट प्रारूप (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, markdown, md, rst, table, tree, xml, html, ndjson)।"
+
+#: src/findfmt/cli/_help_text.py:87
+msgid ""
+"Output structured JSON representation of the file tree and "
+"classifications (equivalent to --format json)."
+msgstr "फ़ाइल ट्री और वर्गीकरण का संरचित JSON प्रतिनिधित्व आउटपुट करें (--format json के समतुल्य)।"
+
+#: src/findfmt/cli/_help_text.py:90
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "निर्देशिका ट्री को XML दस्तावेज़ के रूप में आउटपुट करें (--format xml के समतुल्य)।"
+
+#: src/findfmt/cli/_help_text.py:92
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr "HTTP संदर्भ हाइपरलिंक के साथ निर्देशिका ट्री को HTML दस्तावेज़ के रूप में आउटपुट करें।"
+
+#: src/findfmt/cli/_help_text.py:95
+msgid ""
+"Read and insert contents of specified HTML fragment file prior to "
+"directory listing."
+msgstr "निर्दिष्ट HTML खंड फ़ाइल की सामग्री पढ़ें और निर्देशिका सूची से पहले सम्मिलित करें।"
+
+#: src/findfmt/cli/_help_text.py:98
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr "निर्दिष्ट HTML खंड फ़ाइल की सामग्री पढ़ें और निर्देशिका सूची के बाद सम्मिलित करें।"
+
+#: src/findfmt/cli/_help_text.py:101
+msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr "HTML दस्तावेज़ आउटपुट के लिए शीर्षक और <h1> हेडिंग सेट करें (डिफ़ॉल्ट: 'Directory Tree')।"
+
+#: src/findfmt/cli/_help_text.py:104
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr "HTML दस्तावेज़ आउटपुट में हाइपरलिंक एंकर बंद करें और सादे टेक्स्ट पथ रेंडर करें।"
+
+#: src/findfmt/cli/_help_text.py:107
+msgid ""
+"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
+"sequences."
+msgstr "पथों को मानक OSC 8 क्लिक करने योग्य टर्मिनल हाइपरलिंक एस्केप अनुक्रमों में लपेटें।"
+
+#: src/findfmt/cli/_help_text.py:110
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr "टर्मिनल हाइपरलिंक के लिए URI स्कीमा (डिफ़ॉल्ट 'file://', जैसे 'vscode://file/', 'cursor://file/', 'subl://')।"
+
+#: src/findfmt/cli/_help_text.py:114
+msgid ""
+"URI authority component for terminal hyperlinks (e.g. 'localhost' or "
+"remote hostname)."
+msgstr "टर्मिनल हाइपरलिंक के लिए URI प्राधिकरण घटक (जैसे 'localhost' या दूरस्थ होस्टनाम)।"
+
+#: src/findfmt/cli/_help_text.py:116
+msgid "Send command output directly to a file rather than standard output."
+msgstr "कमांड आउटपुट को मानक आउटपुट के बजाय सीधे किसी फ़ाइल में भेजें।"
+
+#: src/findfmt/cli/_help_text.py:118
+msgid ""
+"Render output in a hierarchical directory tree (equivalent to --format "
+"tree)."
+msgstr "आउटपुट को पदानुक्रमित निर्देशिका ट्री के रूप में रेंडर करें (--format tree के समतुल्य)।"
+
+#: src/findfmt/cli/_help_text.py:121
+msgid ""
+"Border style for table, csv-table, or rst output (e.g. rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+msgstr "table, csv-table, या rst आउटपुट के लिए सीमा शैली (जैसे rounded, simple, minimal, double, heavy, markdown, ascii, cp437, square, grid)।"
+
+#: src/findfmt/cli/_help_text.py:125
+msgid ""
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
+msgstr "स्प्रेडशीट सूत्र इंजेक्शन को रोकने के लिए CSV/TSV सेल में सूत्र ट्रिगर वर्णों (=, +, -, @, TAB, CR) से पहले एकल उद्धरण चिह्न जोड़ें।"
+
+#: src/findfmt/cli/_help_text.py:128
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr "इंटरैक्टिव पेजिंग सक्षम या अक्षम करें (TTY पर डिफ़ॉल्ट रूप से स्वतः-पेजिंग)।"
+
+#: src/findfmt/cli/_help_text.py:130
+msgid ""
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
+msgstr "ट्री प्रारूप में इंडेंटेशन रेखाएँ प्रिंट न करें और संरचित प्रारूपों में अतिरिक्त रिक्त स्थान हटाएँ।"
+
+#: src/findfmt/cli/_help_text.py:133
+msgid ""
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
+msgstr "ट्री इंडेंटेशन रेखाओं के लिए ANSI/VT100 वैकल्पिक वर्ण सेट रेखा-चित्रण एस्केप का उपयोग करें।"
+
+#: src/findfmt/cli/_help_text.py:136
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr "ट्री इंडेंटेशन रेखाओं के लिए CP437 (IBM-PC) कंसोल ग्राफ़िक्स वर्णों का उपयोग करें।"
+
+#: src/findfmt/cli/_help_text.py:139
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection "
+"with NO_COLOR compliance)."
+msgstr "ANSI रंग आउटपुट को बलपूर्वक सक्षम या अक्षम करें (NO_COLOR अनुपालन के साथ डिफ़ॉल्ट स्वतः-पहचान)।"
+
+#: src/findfmt/cli/_help_text.py:142
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "ट्रैवर्सल रूट के सापेक्ष पथों के बजाय पूर्ण पथ आउटपुट करें।"
+
+#: src/findfmt/cli/_help_text.py:145
+msgid ""
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
+msgstr "रूट हटाने के बजाय सापेक्ष आउटपुट पथों के आगे इनपुट खोज पथ उपसर्ग जोड़ें।"
+
+#: src/findfmt/cli/_help_text.py:147
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr "नई पंक्ति के बजाय NUL (\\0) वर्ण से पथ आउटपुट अलग करें।"
+
+#: src/findfmt/cli/_help_text.py:148
+msgid "Display identified tags alongside each matched path."
+msgstr "प्रत्येक मिलान पथ के साथ पहचाने गए टैग प्रदर्शित करें।"
+
+#: src/findfmt/cli/_help_text.py:149
+msgid "Print summary match statistics to stderr."
+msgstr "सारांश मिलान आँकड़े stderr पर प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:150
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "यदि कोई मिलान फ़ाइल न मिले तो स्थिति कोड 1 के साथ बाहर निकलें।"
+
+#: src/findfmt/cli/_help_text.py:152
+msgid ""
+"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
+"r--)."
+msgstr "मानक ls -l प्रारूप में फ़ाइल प्रकार और अनुमतियाँ प्रिंट करें (जैसे -rw-r--r--)।"
+
+#: src/findfmt/cli/_help_text.py:155
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr "फ़ाइल स्वामी का उपयोगकर्ता नाम प्रिंट करें, या उपयोगकर्ता नाम उपलब्ध न होने पर UID प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:158
+msgid ""
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
+msgstr "फ़ाइल समूह का नाम प्रिंट करें, या समूह नाम उपलब्ध न होने पर GID प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:160
+msgid "Print filesystem inode number (st_ino)."
+msgstr "फ़ाइल सिस्टम inode संख्या (st_ino) प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:161
+msgid "Print filesystem device number (st_dev)."
+msgstr "फ़ाइल सिस्टम डिवाइस संख्या (st_dev) प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:162
+msgid "Print file size in bytes."
+msgstr "फ़ाइल का आकार बाइट्स में प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:164
+msgid ""
+"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
+"2GiB)."
+msgstr "मानव-पठनीय बाइनरी प्रारूप में फ़ाइल आकार प्रिंट करें (जैसे 1KiB, 234MiB, 2GiB)।"
+
+#: src/findfmt/cli/_help_text.py:167
+msgid ""
+"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
+"2GB)."
+msgstr "मानव-पठनीय SI मीट्रिक प्रारूप में फ़ाइल आकार प्रिंट करें (जैसे 1kB, 234MB, 2GB)।"
+
+#: src/findfmt/cli/_help_text.py:170
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr "सभी उप-फ़ाइलों और उप-निर्देशिकाओं के पुनरावर्ती योग के रूप में निर्देशिका आकार रिपोर्ट करें।"
+
+#: src/findfmt/cli/_help_text.py:172
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "अंतिम संशोधन की तिथि और समय (st_mtime) प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:173
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "अंतिम स्थिति परिवर्तन की तिथि और समय (st_ctime) प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:175
+msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr "तिथि और समय आउटपुट प्रारूप स्ट्रिंग निर्दिष्ट करें (strftime सिंटैक्स; --ctime न होने पर -D स्वतः लागू)।"
+
+#: src/findfmt/cli/_help_text.py:178
+msgid ""
+"Append file type indicator to filenames (* for executable, / for "
+"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr "फ़ाइलनामों के अंत में फ़ाइल प्रकार संकेतक जोड़ें (* निष्पादन योग्य, / निर्देशिका, @ प्रतीकात्मक लिंक, = सॉकेट, | FIFO, > door के लिए)।"
+
+#: src/findfmt/cli/_help_text.py:185
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr "मास्किंग के बिना गैर-मुद्रण योग्य नियंत्रण वर्णों को कच्चे बाइट्स के रूप में ज्यों का त्यों प्रिंट करें।"
+
+#: src/findfmt/cli/_help_text.py:188
+msgid ""
+"Enclose filenames in double quotes, escaping embedded quotes and "
+"backslashes."
+msgstr "एम्बेडेड उद्धरण चिह्नों और बैकस्लैश को एस्केप करते हुए फ़ाइलनामों को दोहरे उद्धरण चिह्नों में बंद करें।"
+
+#: src/findfmt/cli/_help_text.py:191
+msgid "List all known classification tags supported by the engine and exit."
+msgstr "इंजन द्वारा समर्थित सभी ज्ञात वर्गीकरण टैग सूचीबद्ध करें और बाहर निकलें।"
+
+#: src/findfmt/cli/_help_text.py:193
+msgid "Include extended runtime diagnostics when used with --version."
+msgstr "--version के साथ उपयोग करने पर विस्तृत रनटाइम निदान शामिल करें।"
+
+#: src/findfmt/cli/_help_text.py:194
+msgid "Display runtime environment diagnostics and exit."
+msgstr "रनटाइम पर्यावरण निदान प्रदर्शित करें और बाहर निकलें।"
+
+#: src/findfmt/cli/_help_text.py:195
+msgid "Display the version of findfmt and exit."
+msgstr "findfmt का संस्करण प्रदर्शित करें और बाहर निकलें।"
+
+#: src/findfmt/cli/_help_text.py:197
+msgid ""
+"Display comprehensive help reference including environment variables, "
+"exit codes, and examples."
+msgstr "पर्यावरण चर, निकास कोड, और उदाहरणों सहित विस्तृत सहायता संदर्भ प्रदर्शित करें।"
+
+#: src/findfmt/cli/_help_text.py:199
+msgid "Path to custom configuration file overriding defaults."
+msgstr "डिफ़ॉल्ट को ओवरराइड करने वाली कस्टम कॉन्फ़िगरेशन फ़ाइल का पथ।"
+
+#: src/findfmt/cli/_help_text.py:200
+msgid "Suppress loading any configuration file."
+msgstr "किसी भी कॉन्फ़िगरेशन फ़ाइल को लोड करने से रोकें।"
+
+#: src/findfmt/cli/_help_text.py:201
+msgid "Display resolved configuration settings and exit."
+msgstr "समाधान की गई कॉन्फ़िगरेशन सेटिंग्स प्रदर्शित करें और बाहर निकलें।"
+
+#: src/findfmt/cli/_help_text.py:203
+msgid "Output an annotated reference TOML configuration to stdout and exit."
+msgstr "टिप्पणी सहित संदर्भ TOML कॉन्फ़िगरेशन stdout पर आउटपुट करें और बाहर निकलें।"
+
+#: src/findfmt/cli/_help_text.py:206
+msgid ""
+"Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
+"'C')."
+msgstr "अनुवाद और प्रदर्शन के लिए स्पष्ट रूप से लोकेल सेट करें (जैसे 'en_US', 'es', 'hi', 'C')।"
+
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "सहायता एवं निदान"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "टैग फ़िल्टरिंग"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "ट्रैवर्सल नियंत्रण"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
+msgid "Output Formatting"
+msgstr "आउटपुट प्रारूपण"
+
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"कमांड रैपर:\n"
+"  findfiles [PATHS...]          findfmt --hidden के समतुल्य\n"
+"  findfilemime [PATHS...]       findfmt --hidden --list-tags के समतुल्य\n"
+"  findfilefmt [TAG] [PATHS...]  findfmt --hidden --tag TAG के समतुल्य\n"
+"  findshebang [INTERP]...       findfmt --hidden --shebang INTERPRETER के समतुल्य\n"
+"  findfmt0 [PATHS...]           findfmt --hidden --print0 के समतुल्य\n"
+"  findsummary [PATHS...]        findfmt --hidden --summary के समतुल्य"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"POSIX डबल-डैश (--) टर्मिनेटर:\n"
+"  '--' के बाद आने वाले तर्कों को सख्ती से स्थितीय पथ माना जाता है:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output "
+"(https://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"पर्यावरण चर:\n"
+"  NO_COLOR                      सेट होने पर रंगीन आउटपुट बंद करता है (https://no-color.org)।\n"
+"  CLICOLOR                      0 पर ANSI रंग बंद; 1 पर रंग सक्रिय करता है।\n"
+"  CLICOLOR_FORCE                गैर-शून्य होने पर पाइप आउटपुट में भी रंग बाध्य करता है।\n"
+"  FINDFMT_CONFIG                डिफ़ॉल्ट ओवरराइड करने वाली कस्टम कॉन्फ़िगरेशन फ़ाइल का पथ।"
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"निकास कोड:\n"
+"  0                             सफलता, भले ही कोई फ़ाइल मेल न खाए (--exit-status देखें)।\n"
+"  1                             रनटाइम त्रुटि, या --exit-status के साथ कोई मिलान नहीं।\n"
+"  2                             अमान्य कमांड-लाइन उपयोग, विकल्प, या कॉन्फ़िग फ़ाइल।\n"
+"  130                           SIGINT (Ctrl+C) द्वारा बाधित।"
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/"
+"\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden"
+" files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang"
+" scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths "
+"safely\n"
+"  $ findsummary                           # Print summary match "
+"statistics to stderr"
+msgstr ""
+"वर्कफ़्लो उदाहरण:\n"
+"  $ findfmt -t python                     # वर्तमान रिपॉजिटरी में Python फ़ाइलें खोजें\n"
+"  $ findfmt --shebang bash scripts/       # scripts/ में bash स्क्रिप्ट खोजें\n"
+"  $ findfmt -t python -t executable --all-tags  # दोनों टैग आवश्यक करें\n"
+"  $ findfiles --no-hidden                 # छिपी फ़ाइलों के बिना फ़ाइलें ट्रैवर्स करें\n"
+"  $ findfilefmt json                      # शॉर्टकट: JSON फ़ाइलें खोजें\n"
+"  $ findshebang python                    # शॉर्टकट: Python shebang स्क्रिप्ट खोजें\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # NUL-विभाजित पथ सुरक्षित रूप से पाइप करें\n"
+"  $ findsummary                           # सारांश मिलान आँकड़े stderr पर प्रिंट करें"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "यह संदेश दिखाएँ और बाहर निकलें।"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:71
+msgid "active"
+msgstr "सक्रिय"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
+#, python-brace-format
+msgid "not compiled (enable Cargo feature '{feature}')"
+msgstr "संकलित नहीं है (Cargo सुविधा '{feature}' सक्षम करें)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:48
+msgid "disabled (native extension inactive)"
+msgstr "निष्क्रिय (नेटिव एक्सटेंशन निष्क्रिय है)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:74
+msgid "active (Python magika fallback)"
+msgstr "सक्रिय (Python magika फ़ॉलबैक)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:84
+#, python-brace-format
+msgid "active ({path})"
+msgstr "सक्रिय ({path})"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:87
+msgid "missing host shared-mime-info database"
+msgstr "होस्ट shared-mime-info डेटाबेस अनुपस्थित है"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
+#: src/findfmt/cli/_tree_magic_diagnostics.py:154
+#, python-brace-format
+msgid "Cargo feature '{feature}' is not compiled in"
+msgstr "Cargo सुविधा '{feature}' संकलित नहीं है"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:157
+msgid "native Rust extension is inactive"
+msgstr "नेटिव Rust एक्सटेंशन निष्क्रिय है"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:129
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "चेतावनी: वर्गीकरण बैकएंड '{backend}' अनुपलब्ध है ({reason}); 'identify' पर फ़ॉलबैक किया जा रहा है।"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:135
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr "चेतावनी: वर्गीकरण बैकएंड '{backend}' अनुपलब्ध है ({reason}); श्रृंखला में अगले वर्गीकरण पर जाया जा रहा है।"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:153
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "कोई होस्ट FreeDesktop shared-mime-info डेटाबेस नहीं मिला"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:162
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "चेतावनी: वर्गीकरण बैकएंड 'tree_magic' अनुपलब्ध है ({reason}); 'identify' पर फ़ॉलबैक किया जा रहा है।"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:166
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
+" classifier in chain."
+msgstr "चेतावनी: वर्गीकरण बैकएंड 'tree_magic' अनुपलब्ध है ({reason}); श्रृंखला में अगले वर्गीकरण पर जाया जा रहा है।"
+
+#: src/findfmt/cli/_validation.py:35
+#, python-brace-format
+msgid "Error: Gitignore file '{path}' not found."
+msgstr "त्रुटि: Gitignore फ़ाइल '{path}' नहीं मिली।"
+
+#: src/findfmt/cli/_validation.py:36
+#, python-brace-format
+msgid "Error: Ignore file '{path}' not found."
+msgstr "त्रुटि: अनदेखा फ़ाइल '{path}' नहीं मिली।"
+
+#: src/findfmt/cli/_validation.py:37
+#, python-brace-format
+msgid "Error: Intro file '{path}' not found."
+msgstr "त्रुटि: परिचय फ़ाइल '{path}' नहीं मिली।"
+
+#: src/findfmt/cli/_validation.py:38
+#, python-brace-format
+msgid "Error: Outro file '{path}' not found."
+msgstr "त्रुटि: समापन फ़ाइल '{path}' नहीं मिली।"
+
+#: src/findfmt/cli/_validation.py:71
+#, python-brace-format
+msgid "Error: Cannot read '{path}' as UTF-8: {error}"
+msgstr "त्रुटि: '{path}' को UTF-8 के रूप में नहीं पढ़ा जा सका: {error}"
+
+#: src/findfmt/cli/_validation.py:83
+#, python-brace-format
+msgid "Error: Conflicting format options: {options}."
+msgstr "त्रुटि: परस्पर विरोधी प्रारूप विकल्प: {options}।"
+
+#: src/findfmt/cli/_validation.py:164
+#, python-brace-format
+msgid "Error: Input file '{path}' not found."
+msgstr "त्रुटि: इनपुट फ़ाइल '{path}' नहीं मिली।"
+
+#: src/findfmt/cli/_validation.py:207
+msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
+msgstr "त्रुटि: --dirsfirst और --filesfirst दोनों को एक साथ निर्दिष्ट नहीं किया जा सकता।"
+
+#: src/findfmt/cli/config_schema.py:285
+#, python-brace-format
+msgid ""
+"Error: Conflicting configuration keys '{first}' and '{second}' in "
+"'{path}'."
+msgstr "त्रुटि: '{path}' में परस्पर विरोधी कॉन्फ़िगरेशन कुंजियाँ '{first}' और '{second}'।"
+
+#: src/findfmt/cli/config_template.py:24
+msgid "cli"
+msgstr "सीएलआई"
+
+#: src/findfmt/cli/config_template.py:25
+msgid "config"
+msgstr "कॉन्फ़िग"
+
+#: src/findfmt/cli/config_template.py:26
+msgid "default"
+msgstr "डिफ़ॉल्ट"
+
+#: src/findfmt/cli/config_template.py:27
+msgid "env"
+msgstr "पर्यावरण"
+
+#: src/findfmt/cli/config_template.py:28
+msgid "project config"
+msgstr "प्रोजेक्ट कॉन्फ़िग"
+
+#: src/findfmt/cli/config_template.py:29
+msgid "user config"
+msgstr "उपयोगकर्ता कॉन्फ़िग"
+
+#: src/findfmt/cli/config_template.py:71
+msgid "(none)"
+msgstr "(कोई नहीं)"
+
+#: src/findfmt/cli/config_template.py:74
+#, python-brace-format
+msgid "Active configuration: {path} (using built-in defaults)"
+msgstr "सक्रिय कॉन्फ़िगरेशन: {path} (अंतर्निहित डिफ़ॉल्ट का उपयोग)"
+
+#: src/findfmt/cli/config_template.py:83
+#, python-brace-format
+msgid "Active configuration: {path}"
+msgstr "सक्रिय कॉन्फ़िगरेशन: {path}"
+
+#: src/findfmt/cli/config_template.py:100
+msgid ""
+"Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+"or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml)."
+msgstr ""
+"findfmt नमूना कॉन्फ़िगरेशन (~/.config/findfmt/config.toml\n"
+"या .findfmt.toml में सहेजें, या [tool.findfmt] को pyproject.toml में कॉपी करें)।"
+
+#: src/findfmt/cli/config_template.py:124
+msgid "findfmt Annotated Reference Configuration"
+msgstr "findfmt टिप्पणी सहित संदर्भ कॉन्फ़िगरेशन"
+
+#: src/findfmt/cli/config_template.py:126
+msgid "Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml"
+msgstr "इस कमांड से बनाएँ: findfmt --generate-config > ~/.config/findfmt/config.toml"
+
+#: src/findfmt/cli/config_template.py:127
+msgid "Precedence:    user < project < wrapper < env < CLI"
+msgstr "प्राथमिकता:    उपयोगकर्ता < प्रोजेक्ट < रैपर < पर्यावरण < CLI"
+
+#: src/findfmt/cli/config_template.py:128
+msgid "All default entries below are commented out; uncomment to customize."
+msgstr "नीचे सभी डिफ़ॉल्ट प्रविष्टियाँ टिप्पणी के रूप में हैं; अनुकूलित करने के लिए टिप्पणी हटाएँ।"
+
+#: src/findfmt/cli/diagnostics.py:41 src/findfmt/cli/diagnostics.py:46
+msgid "I/O error"
+msgstr "I/O त्रुटि"
+
+#: src/findfmt/cli/diagnostics.py:52
+msgid "<unknown>"
+msgstr "<अज्ञात>"
+
+#: src/findfmt/cli/diagnostics.py:55
+#, python-brace-format
+msgid "findfmt: cannot open '{path}': {reason}"
+msgstr "findfmt: '{path}' नहीं खोला जा सका: {reason}"
+
+#: src/findfmt/cli/diagnostics.py:69
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "त्रुटि: {message}"
+
+#: src/findfmt/cli/entrypoints.py:129
+msgid ""
+"Find all files and directories, including hidden files respecting "
+".gitignore."
+msgstr ".gitignore का पालन करते हुए छिपी हुई फ़ाइलों सहित सभी फ़ाइलें और निर्देशिकाएँ खोजें।"
+
+#: src/findfmt/cli/entrypoints.py:148
+msgid ""
+"Find files and list detected format and MIME tags, including hidden files"
+" respecting .gitignore."
+msgstr ".gitignore का पालन करते हुए छिपी हुई फ़ाइलों सहित फ़ाइलें खोजें और पहचाने गए प्रारूप व MIME टैग सूचीबद्ध करें।"
+
+#: src/findfmt/cli/entrypoints.py:175
+msgid ""
+"Find files by format tag, including hidden files respecting .gitignore.\n"
+"\n"
+"Optionally provide TAG as the first positional argument (e.g. "
+"'findfilefmt python')."
+msgstr ""
+".gitignore का पालन करते हुए छिपी हुई फ़ाइलों सहित प्रारूप टैग के आधार पर फ़ाइलें खोजें।\n"
+"\n"
+"वैकल्पिक रूप से पहले स्थितीय तर्क के रूप में TAG प्रदान करें (जैसे 'findfilefmt python')।"
+
+#: src/findfmt/cli/entrypoints.py:202
+msgid ""
+"Find files by shebang interpreter pattern, including hidden files "
+"respecting .gitignore.\n"
+"\n"
+"Optionally provide INTERPRETER as the first positional argument (e.g. "
+"'findshebang bash')."
+msgstr ""
+".gitignore का पालन करते हुए छिपी हुई फ़ाइलों सहित shebang इंटरप्रेटर पैटर्न के आधार पर फ़ाइलें खोजें।\n"
+"\n"
+"वैकल्पिक रूप से पहले स्थितीय तर्क के रूप में INTERPRETER प्रदान करें (जैसे 'findshebang bash')।"
+
+#: src/findfmt/cli/entrypoints.py:224
+msgid ""
+"Find files and output NUL-delimited paths (--print0), including hidden "
+"files respecting .gitignore."
+msgstr ".gitignore का पालन करते हुए छिपी हुई फ़ाइलों सहित फ़ाइलें खोजें और NUL-विभाजित पथ (--print0) आउटपुट करें।"
+
+#: src/findfmt/cli/entrypoints.py:244
+msgid ""
+"Find files and print summary statistics to stderr, including hidden files"
+" respecting .gitignore."
+msgstr ".gitignore का पालन करते हुए छिपी हुई फ़ाइलों सहित फ़ाइलें खोजें और सारांश आँकड़े stderr पर प्रिंट करें।"
+
+#: src/findfmt/cli/env_config.py:85
+msgid "environment"
+msgstr "पर्यावरण"
+
+#: src/findfmt/cli/env_config.py:104 src/findfmt/cli/env_config.py:109
+msgid "invalid TOML list syntax"
+msgstr "अमान्य TOML सूची सिंटैक्स"
+
+#: src/findfmt/cli/file_config.py:136
+msgid "Error: Configuration file path cannot be empty."
+msgstr "त्रुटि: कॉन्फ़िगरेशन फ़ाइल पथ रिक्त नहीं हो सकता।"
+
+#: src/findfmt/cli/file_config.py:212
+#, python-brace-format
+msgid "Error: Configuration file '{path}' not found."
+msgstr "त्रुटि: कॉन्फ़िगरेशन फ़ाइल '{path}' नहीं मिली।"
+
+#: src/findfmt/cli/file_config.py:231
+#, python-brace-format
+msgid "Error: Invalid TOML in configuration file '{path}': {error}"
+msgstr "त्रुटि: कॉन्फ़िगरेशन फ़ाइल '{path}' में अमान्य TOML: {error}"
+
+#: src/findfmt/cli/file_config.py:240
+#, python-brace-format
+msgid "Error: Reading configuration file '{path}': {error}"
+msgstr "त्रुटि: कॉन्फ़िगरेशन फ़ाइल '{path}' पढ़ने में त्रुटि: {error}"
+
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <मान>"
+
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (विकल्प: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - विस्तृत CLI संदर्भ"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "उपयोग: {prog_name} [विकल्प] [पथ]..."
+
+#: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
+#, python-brace-format
+msgid "Error: Opening output file '{path}': {error}"
+msgstr "त्रुटि: आउटपुट फ़ाइल '{path}' खोलने में त्रुटि: {error}"
+
+#: src/findfmt/cli/output_sink.py:184
+msgid "Refusing to follow dangling symlink output target"
+msgstr "टूटे हुए प्रतीकात्मक लिंक आउटपुट लक्ष्य का अनुसरण करने से इनकार किया गया"
+
+#: src/findfmt/cli/output_sink.py:191
+msgid "Refusing to follow symlink output target outside destination directory"
+msgstr "गंतव्य निर्देशिका के बाहर प्रतीकात्मक लिंक आउटपुट लक्ष्य का अनुसरण करने से इनकार किया गया"
+
+#: src/findfmt/cli/output_sink.py:200
+msgid "Refusing to follow symlink output target owned by another user"
+msgstr "किसी अन्य उपयोगकर्ता के स्वामित्व वाले प्रतीकात्मक लिंक आउटपुट लक्ष्य का अनुसरण करने से इनकार किया गया"
+
+#: src/findfmt/formatters/_csv_table_helpers.py:48
+msgid "findfmt CSV Table"
+msgstr "findfmt CSV तालिका"
+
+#: src/findfmt/formatters/_html_template.py:24
+msgid "Directory Tree"
+msgstr "निर्देशिका ट्री"
+
+#: src/findfmt/formatters/_html_template.py:144
+msgid "Invalid control character in base_href URI."
+msgstr "base_href URI में अमान्य नियंत्रण वर्ण है।"
+
+#: src/findfmt/formatters/_html_template.py:151
+#, python-brace-format
+msgid ""
+"Unsupported base_href URI scheme: '{scheme}'. Allowed schemes: http, "
+"https, file, or relative path."
+msgstr "असमर्थित base_href URI स्कीमा: '{scheme}'। अनुमत स्कीमा: http, https, file, या सापेक्ष पथ।"
+
+#: src/findfmt/formatters/_html_template.py:188
+#, python-brace-format
+msgid "Cannot read '{path}' as UTF-8: {error}"
+msgstr "'{path}' को UTF-8 के रूप में नहीं पढ़ा जा सका: {error}"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:37
+msgid "findfmt File Discovery Report"
+msgstr "findfmt फ़ाइल खोज रिपोर्ट"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:39
+msgid "Discovered files manifest generated by `findfmt`."
+msgstr "`findfmt` द्वारा उत्पन्न खोजी गई फ़ाइलों की सूची।"
+
+#: src/findfmt/formatters/visual.py:65
+msgid "Matched file:"
+msgid_plural "Matched files:"
+msgstr[0] "मिलान फ़ाइल:"
+msgstr[1] "मिलान फ़ाइलें:"
+
+#: src/findfmt/formatters/visual.py:70
+msgid "Total size:"
+msgstr "कुल आकार:"
+
+#: src/findfmt/formatters/visual.py:74
+msgid "Top tags:"
+msgstr "शीर्ष टैग:"
+
+#: src/findfmt/formatters/visual.py:83
+msgid "--- findfmt summary ---"
+msgstr "--- findfmt सारांश ---"
+
+#: src/findfmt/formatters/visual.py:171
+msgid "Inode"
+msgstr "Inode"
+
+#: src/findfmt/formatters/visual.py:174
+msgid "Device"
+msgstr "डिवाइस"
+
+#: src/findfmt/formatters/visual.py:177
+msgid "Permissions"
+msgstr "अनुमतियाँ"
+
+#: src/findfmt/formatters/visual.py:180
+msgid "User"
+msgstr "उपयोगकर्ता"
+
+#: src/findfmt/formatters/visual.py:183
+msgid "Group"
+msgstr "समूह"
+
+#: src/findfmt/formatters/visual.py:186
+msgid "Modified"
+msgstr "संशोधित"
+
+#: src/findfmt/formatters/visual.py:188
+msgid "Status Changed"
+msgstr "स्थिति परिवर्तित"
+
+#: src/findfmt/formatters/visual.py:190
+msgid "Path"
+msgstr "पथ"
+
+#: src/findfmt/formatters/visual.py:191
+msgid "Tags"
+msgstr "टैग"
+
+#: src/findfmt/formatters/visual.py:192
+msgid "MIME Type"
+msgstr "MIME प्रकार"
+
+#: src/findfmt/formatters/visual.py:193
+msgid "Size"
+msgstr "आकार"
+
+#: src/findfmt/formatters/visual.py:194
+msgid "Executable"
+msgstr "निष्पादन योग्य"
+
+#: src/findfmt/formatters/visual.py:195
+msgid "Symlink"
+msgstr "प्रतीकात्मक लिंक"
+
+#: src/findfmt/formatters/visual.py:196
+msgid "Shebang"
+msgstr "Shebang"
+
+#: src/findfmt/formatters/visual.py:230
+msgid "findfmt Files"
+msgstr "findfmt फ़ाइलें"
+
+#: src/findfmt/parsers/_bounded_io.py:33
+#, python-brace-format
+msgid "Input from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "मानक इनपुट से प्राप्त इनपुट अधिकतम आकार सीमा {limit} बाइट से अधिक है"
+msgstr[1] "मानक इनपुट से प्राप्त इनपुट अधिकतम आकार सीमा {limit} बाइट्स से अधिक है"
+
+#: src/findfmt/parsers/_bounded_io.py:39
+#, python-brace-format
+msgid "Input from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "'{path}' से प्राप्त इनपुट अधिकतम आकार सीमा {limit} बाइट से अधिक है"
+msgstr[1] "'{path}' से प्राप्त इनपुट अधिकतम आकार सीमा {limit} बाइट्स से अधिक है"
+
+#: src/findfmt/parsers/_bounded_io.py:51 src/findfmt/parsers/_bounded_io.py:61
+#: src/findfmt/parsers/_bounded_io.py:78
+#: src/findfmt/parsers/_input_reader.py:86
+#: src/findfmt/parsers/_input_reader.py:295
+#, python-brace-format
+msgid "Cannot read input from '{path}': {error}"
+msgstr "'{path}' से इनपुट नहीं पढ़ा जा सका: {error}"
+
+#: src/findfmt/parsers/_bounded_io.py:69
+#, python-brace-format
+msgid "Cannot read input from '{path}': not a regular file"
+msgstr "'{path}' से इनपुट नहीं पढ़ा जा सका: यह नियमित फ़ाइल नहीं है"
+
+#: src/findfmt/parsers/_input_reader.py:37
+#, python-brace-format
+msgid "Input record from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input record from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "मानक इनपुट से प्राप्त इनपुट रिकॉर्ड अधिकतम आकार सीमा {limit} बाइट से अधिक है"
+msgstr[1] "मानक इनपुट से प्राप्त इनपुट रिकॉर्ड अधिकतम आकार सीमा {limit} बाइट्स से अधिक है"
+
+#: src/findfmt/parsers/_input_reader.py:43
+#, python-brace-format
+msgid "Input record from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input record from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "'{path}' से प्राप्त इनपुट रिकॉर्ड अधिकतम आकार सीमा {limit} बाइट से अधिक है"
+msgstr[1] "'{path}' से प्राप्त इनपुट रिकॉर्ड अधिकतम आकार सीमा {limit} बाइट्स से अधिक है"
+
+#: src/findfmt/parsers/_input_reader.py:74
+#: src/findfmt/parsers/_input_reader.py:238
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "मानक इनपुट से इनपुट नहीं पढ़ा जा सका: {error}"
+
+#: src/findfmt/parsers/engine.py:198
+#, python-brace-format
+msgid "findfmt: warning: skipping path outside traversal root: '{path}'"
+msgstr "findfmt: चेतावनी: ट्रैवर्सल रूट के बाहर का पथ छोड़ा जा रहा है: '{path}'"
+
+#: src/findfmt/parsers/engine.py:241
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': embedded null character"
+msgstr "ट्रैवर्सल रूट '{path}' हल नहीं हो सका: एम्बेडेड शून्य वर्ण मौजूद है"
+
+#: src/findfmt/parsers/engine.py:249
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "ट्रैवर्सल रूट '{path}' हल नहीं हो सका: {error}"
