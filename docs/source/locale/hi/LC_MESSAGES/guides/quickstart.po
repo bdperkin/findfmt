@@ -1,0 +1,464 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 10:37-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/quickstart.md:1 164457bbc2e44ec5a711300a7d136cc6
+msgid "Quickstart"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:3 a4d83fa1f13547d582e1a611e84f223d
+msgid ""
+"`findfmt` identifies files by format, shebang pattern, and MIME type "
+"rather than relying strictly on filename extensions. This guide "
+"demonstrates common discovery, filtering, and reporting workflows. It "
+"runs on Python 3.11 through 3.15; see [Installation](installation.md) for"
+" requirements."
+msgstr ""
+
+#: ../../source/guides/quickstart.md:7 06d4a33193db4b22ad4caa0484f180fc
+msgid "1. Installation & Direct Execution"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:9 136b6c1ec98f49548bd1203fa9481cbe
+msgid "1.1. Standalone Execution with `uvx`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:11 4239f0a70ab249d9982aedecb1ddb73c
+msgid ""
+"Execute `findfmt` immediately without an explicit installation step using"
+" `uvx`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:18 be853b42a7a04e02b5fc899b48f9e657
+msgid "1.2. Global User Tool Installation"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:20 bebdc84293984372b339d35784b97cc3
+msgid ""
+"Install `findfmt` globally into an isolated user environment using `uv "
+"tool install`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:26 13442993a10b49b98e6e5f3d51b0dd55
+msgid "Upgrade to the latest version at any time:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:32 4c57f4202ac1483d889b88d1259608c9
+msgid "1.3. Project Dependency"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:34 cb3328c7a94c4ad899e43bac55a5973d
+msgid "Add `findfmt` as a dependency to your managed Python project:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:44 d03d1087129c4774af9f7957c13712f9
+msgid "2. Basic File Discovery & Tag Matching"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:46 1f304076f85e47c0a98a836f493dcb70
+msgid "2.1. Single Tag Matching"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:48 2bb221677e684397b4060993a3b0c16e
+msgid "Discover files by format tag, honoring `.gitignore` rules automatically:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:59 86886efa6aab4e22934a0cb88984d9f8
+msgid "2.2. Multiple Tags (OR Condition)"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:61 32a2df013ede41799097d6e3f4090288
+msgid ""
+"Match files that contain *any* of the specified tags by providing "
+"multiple `-t` flags or a comma-separated list:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:70 dbe1ffddee684a97b14ebfed72e9c1a8
+msgid "2.3. Conjunction Matching (AND Condition)"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:72 b3f2cc978d7d46e6a02262653263b3fa
+msgid ""
+"Require matching files to satisfy *all* specified tags simultaneously "
+"using `--all-tags`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:79 886f583378af46249fa5559f77b531ba
+msgid "2.4. Tag Exclusion"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:81 041d9424c5844b2895e61a2de9407b54
+msgid "Exclude files containing specific tags using `-e` or `--exclude-tag`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:88 b8756369af49434ca8f46cd8e25995ec
+msgid "2.5. Listing Detected Tags"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:90 ab877536ebff4be082b790497a34e723
+msgid "Inspect the complete list of tags assigned to each file:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:96 03748068f98b4902940fc2b16957e997
+msgid "Sample output:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:103 643ae560533b4b72a8f3c4b2d458d8cf
+msgid "3. Shebang Detection & Interpreters"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:105 802fd228353c4cb1be90fcc1e41b8d7e
+msgid ""
+"`findfmt` inspects the initial line of executable files for `#!` shebang "
+"declarations. This enables discovering scripts that omit file extensions "
+"(such as `bin/deploy` or `scripts/runner`):"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:119 8d08d6c0fe35433baef8e4d08d56dfb4
+msgid "Use the `findshebang` command wrapper for convenient shebang queries:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:126 2ea15731c4744da2877e23fe09befd24
+msgid "4. MIME Tag Classification & Prefix Filtering"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:128 40e9800b4c594bf99129ae6c85ee7815
+msgid ""
+"Files analyzed by `findfmt` receive specific MIME classification tags "
+"prefixed with `mime:`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:137 21edbe4818ca43f3b2fdc46c98740f0d
+msgid ""
+"Use the `findfilemime` wrapper to display detected MIME tags for all "
+"files across the repository:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:143 5337c15a06b64cc692df62f5f6200de9
+msgid "4.1. Offline Mode"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:145 f12a9e9df9ce4c328aca7f38dcf59a50
+msgid ""
+"When running in environments where file contents cannot or should not be "
+"read from disk (e.g. analyzing remote directory manifests or when "
+"filesystem reads must be avoided), enable `--offline`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:152 fbb464efe4be4e55a6f6ea245313e28f
+msgid ""
+"Offline mode classifies files strictly through filename and extension "
+"heuristics."
+msgstr ""
+
+#: ../../source/guides/quickstart.md:154 526c50ddf157423483ea33e08ad7424c
+msgid "5. Wildcard, Pattern, and Traversal Controls"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:156 7feb299673d9441ab8b90f3ff4a4606d
+msgid "5.1. Glob Patterns and Alternations"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:158 cd25c24828dd4e39af7d20d8039605c5
+msgid ""
+"Filter files by filename pattern using `-P` (`--pattern`), supporting "
+"alternation via `|`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:171 c1fc9308d6874145ab137d7e183292fd
+msgid "5.2. Directory Inheritance & Filtering"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:173 29e75bd9b9dc44529095583b316d7667
+msgid ""
+"Match directory names and inherit matching status across child entries "
+"with `--match-dirs`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:180 0d9079ea99754890b0d59d4a3ec831f6
+msgid "Restrict traversal to directory entries only using `-d` (`--dirs-only`):"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:186 54acb0bd28e342cfb9caa561e0ed244f
+msgid "5.3. Maximum Traversal Depth"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:188 16f142025e4546c6937e325892a62521
+msgid "Limit directory descent level using `-L` (`--max-depth`):"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:195 116bb9e1fb314d61846dd0afb227da04
+msgid "5.4. Ignore Rules, Domain Presets & External Ignore Files"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:197 3043d16a13d54dff88f6fbb9e86a6ece
+msgid ""
+"By default, `findfmt` honors `.gitignore` and `.git/info/exclude`. You "
+"can layer built-in domain ignore presets (`--ignore-type`) or external "
+"rule files (`--ignore-file`, `--gitignore-file`) for container builds, "
+"linters, and package publishing:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:226 ecdaf00a4d64462a89fe1759cc751d44
+msgid "6. File Metadata & Attribute Inspection"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:228 e84d3fe9f14342e8a8f29c341127cb52
+msgid "Inspect detailed filesystem attributes alongside discovered files:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:247 59b6f9b5959549ee89b7596d7caaec2a
+msgid "6.1. Clickable Terminal Hyperlinks"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:249 d3cd03ec8aa24aceb11923af626dc3bf
+msgid ""
+"On modern terminal emulators supporting OSC 8 escape sequences (such as "
+"iTerm2, Windows Terminal, and VS Code), enable interactive click-to-open "
+"navigation:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:260 0efffc3712b44491884870ab15fc3533
+msgid "7. Directory Disk Usage & Tree View"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:262 658d04ae1e79434ab7cfd4195b514c86
+msgid "Render files in a visual hierarchy with disk usage accumulation:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:278 69adbe34a7204e0f9d564a57b704e9b9
+msgid "8. Multi-Format Serialization Suite"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:280 386271c78fb24479ba5daec4da244e44
+msgid ""
+"`findfmt` supports 14 output serialization formats for terminal "
+"visualization, documentation, and automation pipelines:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:283 a99d518f0c994f188174036425124fcc
+msgid "8.1. Line & Streaming Formats"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:285 5ed7f969b4e9423b85f8adabd0162887
+msgid "Stream paths and lightweight records for high-throughput Unix pipelines:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:295 85cb04102ea7483990d97f8a7e35d70b
+msgid "8.2. Structured Data Documents"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:297 8717fc914d0c453bb362c62a642645c3
+msgid ""
+"Generate structured documents for configuration, machine ingestion, and "
+"data analysis:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:310 936c834995f44eb48a5526a20139eb8e
+msgid "8.3. Delimited Tabular Formats"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:312 bdb64cdc42554aa6a852629fcb07e4ba
+msgid ""
+"Export delimited records for shell tools (`awk`, `cut`) and spreadsheet "
+"analysis:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:322 01e0ac11a9de49c0a8447ee44621e324
+msgid "8.4. Visual & Documentation Tables"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:324 ba1d0e94585b41f0991bb525f86aa05b
+msgid "Render formatted tables in terminals or generate documentation includes:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:340 cb971714ce074b95a2f81d4d1232a501
+msgid "8.5. Hierarchical Documents"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:342 243c22e243a04f8ebdc9af1d8408193e
+msgid "Represent project structures as trees and markup documents:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:355 6ddedac1fb77494da1fa6d8d5ce68f8f
+msgid "9. Pipelining & Automation"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:357 da6bde509d6045a1b2fff036af392d58
+msgid "`findfmt` integrates seamlessly into automated shell pipelines:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:359 9f44cfdbb6ea4e13a18f4e7864002fb8
+msgid "9.1. Pipe-Safe Execution with `xargs`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:361 47849f8baa924082954114d7db0058f9
+msgid ""
+"Safely handle filenames containing spaces, newlines, or quotes by "
+"delimiting paths with NUL bytes:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:371 48cee8faefbb477ebe0f78c8e0508fa9
+msgid ""
+"The `findfmt0` shortcut wrapper automatically enables `--print0` and "
+"includes hidden files:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:377 87d701f58c8e4e7cb8640c4989680763
+msgid "9.2. JSON Filtering with `jq`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:379 36dd23293f4e4bf782821d2d3d8d15b1
+msgid "Process deterministic metadata records using `jq`:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:389 feab9297f00f475381301146fb8a66de
+msgid "9.3. Match Summaries"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:391 a5127fa2639a472ca81c0cef98ff2f2b
+msgid ""
+"Print match statistics and tag frequency counts directly to standard "
+"error:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:397 6436d33594884cac899174201dfec89f
+msgid "Or use the `findsummary` wrapper shortcut:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:403 1a47faa1031e45aab98a4a856118ca29
+msgid "10. Programmatic Python Library Usage"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:405 9cdda4cd491148b48a5c1bdbb7b5b84d
+msgid ""
+"Integrate `findfmt` directly into Python tools, test suites, and "
+"automation scripts:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:407 6eb5172d9a704b8497cf91dae6237367
+msgid "10.1. Basic Discovery & FileInfo Inspection"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:409 cc2decb793bd4c1fb9c45de649658595
+msgid "Query files and inspect detected metadata attributes:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:432 eb672e501f3d4af0851ecfb1ef99dbe0
+msgid "10.2. Output Formatting with Built-In Serializers"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:434 d1c7649f4b6442ed8492eacee20655ea
+msgid "Render results programmatically into any supported format:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:447 5068ac6a30824deaa76374f11df93626
+msgid "11. Command Wrappers Reference"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:449 7d0daf5078a44c52bed857772ec4af1d
+msgid ""
+"The following specialized wrappers provide convenient shortcuts for "
+"common workflows:"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:451 96eac4570f494f92b4ae7b6f65e67554
+msgid "Wrapper Command"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:451 94c278dc420d4e20aee2597e1c0d2e5a
+msgid "Equivalent Invocation"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:451 aa4209c43659438080099291e118b6ef
+msgid "Primary Purpose"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:451 36964bc58a5746b6b09d6f09bf4fd262
+msgid "`findfiles [PATHS...]`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:453 73704e2344b0465ca05aa23d737d5042
+msgid "`findfmt --hidden`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:453 3f2c4fa82d77458c9dcbcaaa3faf8c19
+msgid "Discover all files including hidden files respecting `.gitignore`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:453 6800fa027e57464588788c5edff7b68a
+msgid "`findfilemime [PATHS...]`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:454 71ad0f7a52c64e93b09071e50caa039f
+msgid "`findfmt --hidden --list-tags`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:454 f4dbdf1f420241d98313c1539d526bde
+msgid "List files with detected format and MIME tags"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:454 792b30a21bdc41a38977bf3381306621
+msgid "`findfilefmt [TAG] [PATHS...]`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:455 ee486f9c7c44436291c3aef8a43205fa
+msgid "`findfmt --hidden --tag TAG`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:455 5716002c88fe469280c4b7163336e4eb
+msgid "Filter files by format tag"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:455 d9116b0e6f364241945dc79d960d84f2
+msgid "`findshebang [INTERP] [PATHS...]`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:456 98c6cc41ba934968b494f15ab526780e
+msgid "`findfmt --hidden --shebang INTERP`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:456 e3ec4df8151a41d08598cbaf55b8a56c
+msgid "Discover executable scripts by shebang pattern"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:456 cf947f23579e4504b1cccc9cd8e1bced
+msgid "`findfmt0 [PATHS...]`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:457 7b2a516b626f4c359b9776a038a1a432
+msgid "`findfmt --hidden --print0`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:457 0a4110b68c8f466bbbb70cb8e6007564
+msgid "Produce NUL-delimited paths for `xargs -0`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:457 b01e2abfb8ac4a49995f0413b1f25188
+msgid "`findsummary [PATHS...]`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:458 f0f28ad06d524b01a09e5a1f64dec3e7
+msgid "`findfmt --hidden --summary`"
+msgstr ""
+
+#: ../../source/guides/quickstart.md:458 59905f9b099e40ac89f526dde63d929b
+msgid "Print match frequencies and top tags to stderr"
+msgstr ""

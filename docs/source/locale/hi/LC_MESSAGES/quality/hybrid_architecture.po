@@ -1,0 +1,687 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 10:37-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/hybrid_architecture.md:1
+#: 7dd9d4d24aa04c30af74fe13ee953306
+msgid "Hybrid Python-Rust Architecture & Fallback FAQ"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:3
+#: 8bfe8c5ed84047e584efcfda2b827690
+msgid ""
+"This document describes the hybrid Python-Rust architecture introduced "
+"across Milestone `v1.4.0` (Epic "
+"[#576](https://github.com/bdperkin/findfmt/issues/576), Issues "
+"[#577](https://github.com/bdperkin/findfmt/issues/577)–[#580](https://github.com/bdperkin/findfmt/issues/580)),"
+" Milestone `v1.4.1` (Epic "
+"[#581](https://github.com/bdperkin/findfmt/issues/581), Issues "
+"[#582](https://github.com/bdperkin/findfmt/issues/582)–[#586](https://github.com/bdperkin/findfmt/issues/586)),"
+" and Milestone `v1.4.4` (Epic "
+"[#595](https://github.com/bdperkin/findfmt/issues/595), Issue "
+"[#598](https://github.com/bdperkin/findfmt/issues/598)), including the "
+"native traversal and classification engines, runtime dispatch gateway, "
+"pure-Python fallback guarantees, multi-platform wheel distribution, build"
+" and environment switches, parity verification, and contributor "
+"workflows."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:15
+#: c46a61dc37e4452ca971f9ececed8b64
+msgid "1. Architectural Motivation & Subsystem Layout"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:17
+#: 1cee9f194f414ad686f574866dec0f73
+msgid ""
+"Directory traversal, hierarchical `.gitignore` evaluation, shebang "
+"extraction, and magic-byte header inspection execute once per candidate "
+"filesystem entry. On large monorepos containing tens of thousands of "
+"files, Python object allocation and per-file I/O overhead dominate total "
+"wall-clock execution time. At the same time, `findfmt`'s command-line "
+"interface (`Typer` and `Rich`), 14 structured and visual output "
+"serializers, layered TOML/environment configuration, and GNU `gettext` "
+"localization benefit directly from Python's library ecosystem and PEP 561"
+" static typing."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:24
+#: ec9e9eff20d045c783819610526b6fbc
+msgid ""
+"To combine native I/O throughput with zero-regression portability, "
+"`findfmt` separates native acceleration, runtime dispatch, and pure-"
+"Python fallback across four explicit layers:"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:27
+#: 214918da692743198d326c8c398683e3
+msgid "Component"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:27
+#: 545e61ffaecf43cba8144a4c773d39d2
+msgid "Path"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:27
+#: 62abefb56cb34b2e996eca5d1d9cff80
+msgid "Responsibility"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:27
+#: 703179d121954ddfa740abd492be4c0f
+msgid "**PyO3 Native Crate**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:29
+#: f1ef7e1f34e44ed9956065ed1090703f
+msgid "`findfmt_rs/` (`Cargo.toml`, `src/lib.rs`, `deny.toml`, `about.toml`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:29
+#: 8f9c903bb2634c5992ff61615fd2baf1
+msgid ""
+"Rust 2024 edition (`>=1.93`) library (`cdylib` + `rlib`) compiled to "
+"`findfmt._rust_ext` with PyO3 `abi3-py311` stable ABI compatibility "
+"across Python `3.11+`."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:29
+#: 6935ad18cc02436abbbb57d4bf5a63aa
+msgid "**PEP 484 Type Stub**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:30
+#: 8a16dad3914346619d42c06811e8596f
+msgid "`src/findfmt/_rust_ext.pyi`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:30
+#: a715e008c804419890648f9e2c622e2f
+msgid ""
+"Declares static call signatures for symbols exported by "
+"`findfmt._rust_ext` so `ty` verifies Python-to-Rust call sites without "
+"runtime introspection."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:30
+#: 23b790ef091b488e863991e422ef9fa8
+msgid "**Runtime Dispatch Gateway**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:31
+#: 97a51ba1f49a4a7991f982cbbdc56c8d
+msgid "`src/findfmt/core.py`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:31
+#: 7e5e6463addb40d997f0e32691e26e98
+msgid ""
+"Loads `findfmt._rust_ext` (unless disabled via `FINDFMT_NO_EXTENSIONS`), "
+"inspects usable entrypoints, and wraps calls in "
+"`pyo3_runtime.PanicException` recovery."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:31
+#: 793af9c8d0f7432c84d10153c99c01b7
+msgid "**Pure-Python Fallback Engine**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:32
+#: 25d22e4233c84af2a11fae00ba87338b
+msgid "`src/findfmt/_fallback.py`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:32
+#: 6181e8f126d642d1aa8cd7aeb548f2d6
+msgid ""
+"Re-exports pure-Python `find_files` (`src/findfmt/traversal/engine.py`) "
+"and `classify_file` (`src/findfmt/classifier.py`) with 100% behavioral "
+"parity."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:36
+#: fb0c1f3178834ee896b7c116ae925b61
+msgid "2. Build-Time vs. Runtime Controls"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:38
+#: 55679285f0c0412d98c94bb9cfd5a6b7
+msgid ""
+"`findfmt` provides independent controls for package builders "
+"(`HATCH_MATURIN_DISABLE`) and end users or test suites "
+"(`FINDFMT_NO_EXTENSIONS`):"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:41
+#: 347c5d2d40a04493a4cac9471381228a
+msgid "Variable"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:41
+#: c66424dc3f4a48e08c9e7f7d8ee4216f
+msgid "Phase"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:41
+#: 4b10579c0de84e1aa02c107cbe829c63
+msgid "Accepted Enabling Values"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:41
+#: fc876bb2c6c246f8a3184af309056e19
+msgid "Effect"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:41
+#: 262106f4795a4069a748932ba26988f6
+msgid "`HATCH_MATURIN_DISABLE`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:43
+#: 6f9d4ce40c774f19813411a9b916b076
+msgid "Package build (`uv build`, Hatchling)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:43
+#: ../../source/quality/hybrid_architecture.md:44
+#: 399edfc7d4d64fd68de2d67a5049d939 97c9b3868b5e44129b94e6b57f0f9526
+msgid "`1`, `true`, `yes`, `on` (case-insensitive)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:43
+#: 0f6eddac60514719bb5eb611cebdc842
+msgid ""
+"Skips `MaturinBuildHook.initialize()` and `clean()` in "
+"`tools/hatch_build.py`, producing a Cargo-free `py3-none-any` wheel "
+"containing compiled `.mo` catalogs and `py.typed`."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:43
+#: d0122f554b5d4f7ba8961dcd1909d773
+msgid "`FINDFMT_NO_EXTENSIONS`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:44
+#: 3d5ec23ddad74246bd7aeb655f5074d7
+msgid "Runtime execution (CLI & Python API)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:44
+#: 3ddd0e06070d4b7d8e52bfc946567c3b
+msgid ""
+"Skips importing or dispatching to `findfmt._rust_ext` in "
+"`src/findfmt/core.py`, routing all operations to "
+"`src/findfmt/_fallback.py`."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:46
+#: 9426e0efffb4457ca1fc378bba46aade
+msgid "2.1. Runtime Inspection API & CLI Diagnostics"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:48
+#: 9ad1109410414537b984aa36a9c41851
+msgid ""
+"Callers can inspect extension availability and execution-backend "
+"selection from both the CLI and Python:"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:50
+#: 5e150e21faa4458ca312c492c5f5b1a3
+msgid ""
+"**CLI Diagnostics**: `findfmt --diagnostics` (and `findfmt --version "
+"--verbose`) prints `Backend: rust` when native gateway entrypoints are "
+"active or `Backend: python` when running via `src/findfmt/_fallback.py`."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:52
+#: 0e6fd7ba452b4e2e86166767e761e667
+msgid ""
+"**`findfmt.is_rust_extension_loaded() -> bool`**: Returns `True` when "
+"`findfmt._rust_ext` imported cleanly and `FINDFMT_NO_EXTENSIONS` is not "
+"enabled."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:54
+#: 0310ecb644bf462b9a0ed781ce8cb71a
+msgid ""
+"**`findfmt.is_rust_backend_active() -> bool`**: Returns `True` when "
+"`findfmt._rust_ext` is enabled and exposes callable gateway entrypoints "
+"(`find_files` or `classify_file`)."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:56
+#: 8a0dde3541664cd7bb16cf46c2cc1024
+msgid ""
+"**`findfmt.get_active_backend() -> Literal[\"rust\", \"python\"]`**: "
+"Returns `\"rust\"` when `is_rust_backend_active()` is `True`, or "
+"`\"python\"` otherwise."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:61
+#: 6586de12b9c14e7ca9c5ff0f0971ab22
+msgid "3. Architecture & Fallback FAQ"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:63
+#: faec8bcfd6864f1f90dc7dcf3e1d3f48
+msgid ""
+"3.1. What happens if no prebuilt binary wheel exists for a target "
+"platform?"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:65
+#: 4171d8a747af4804858f50ddda2d211e
+#, python-format
+msgid ""
+"`findfmt` remains 100% functional on every Python `>=3.11` platform "
+"without requiring a local Rust toolchain. Each release publishes eight "
+"Tier 1 native `cp311-abi3` wheels (`manylinux_2_17` and `musllinux_1_2` "
+"on Linux `x86_64` and `aarch64`, macOS `x86_64` and `arm64`, and Windows "
+"`amd64` and `arm64`) alongside a universal pure-Python "
+"`findfmt-<version>-py3-none-any.whl` fallback wheel and `sdist` "
+"([#598](https://github.com/bdperkin/findfmt/issues/598)). On Tier 2 "
+"architectures without a prebuilt binary wheel (such as `armv7l`, "
+"`ppc64le`, `s390x`, `riscv64`, or BSD platforms, tracked in "
+"[#838](https://github.com/bdperkin/findfmt/issues/838)) or on non-`abi3` "
+"Python runtimes, `uv`, `pip`, and `pipx` automatically select `py3-none-"
+"any.whl` rather than compiling from `sdist`, and `src/findfmt/core.py` "
+"delegates all `find_files()` and `classify_file()` calls to "
+"`src/findfmt/_fallback.py`. Cargo is only required when explicitly "
+"building from a source distribution (`sdist` / `--no-binary findfmt`) or "
+"a Git checkout; on hosts where PyPI provides a prebuilt `maturin` PEP 517"
+" build wheel, set `HATCH_MATURIN_DISABLE=1` to skip `findfmt_rs` Cargo "
+"compilation and build the pure-Python wheel directly."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:78
+#: fe652cf78d424fc39c043350f81a9da9
+msgid "3.2. Why does `findfmt_rs` use PyO3 `abi3-py311`?"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:80
+#: cc7060f86f814ae2843ef50fefa5496a
+msgid ""
+"Enabling `abi3-py311` targets CPython's Stable Limited API for Python "
+"`3.11` and newer. A single compiled wheel per OS/architecture "
+"(`cp311-abi3-*`) installs and runs across Python `3.11`, `3.12`, `3.13`, "
+"`3.14`, and `3.15+` without recompiling separate binaries per minor "
+"interpreter release."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:84
+#: 85155157d0d747538b6eb245e7720c67
+msgid "3.3. What happens if native Rust code panics during execution?"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:86
+#: a808c1f4e4a5447c8b5d126df213583e
+msgid ""
+"PyO3 converts Rust thread panics across FFI boundaries into "
+"`pyo3_runtime.PanicException`, which inherits directly from Python's "
+"`BaseException` (alongside `SystemExit` and `KeyboardInterrupt`). Both "
+"`classify_file()` and `find_files()` in `src/findfmt/core.py` intercept "
+"`pyo3_runtime.PanicException` while allowing all non-panic "
+"`BaseException` and `Exception` subclasses to propagate normally. During "
+"`find_files()` iteration, already-emitted `(path, relative_path)` "
+"occurrences are tracked with a multiplicity counter so fallback replay "
+"through `src/findfmt/_fallback.py` neither duplicates delivered records "
+"nor drops distinct entries from overlapping search roots."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:94
+#: 78eb53ae438d4a3d929f59b9f3bc67cf
+msgid ""
+"3.4. How is MIT license compliance enforced across Rust crate "
+"dependencies?"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:96
+#: a1da2b54b21542a4b63a96567326efd8
+msgid ""
+"Binary wheels bundle compiled code from `findfmt_rs` and its transitive "
+"Cargo dependencies. Every crate in `findfmt_rs/Cargo.lock` is audited by "
+"`cargo-deny` (`findfmt_rs/deny.toml`, with `all-features = true`) to "
+"permit only OSI-approved permissive licenses (`MIT`, `Apache-2.0`, "
+"`Apache-2.0 WITH LLVM-exception`, `BSD-2-Clause`, `BSD-3-Clause`, "
+"`Unicode-3.0`, `Zlib`), and full third-party attribution notices are "
+"generated into `THIRD_PARTY_LICENSES.md` via `cargo-about` and packaged "
+"under `.dist-info/licenses/`. For example, the optional `classifier-tree-"
+"magic` Cargo feature (`#813`) depends strictly on the `MIT`-licensed "
+"`tree_magic_mini` engine with `default-features = false` and never "
+"enables `tree_magic_mini/with-gpl-data` (`tree_magic_db`, `GPL-2.0-or-"
+"later`), loading host `FreeDesktop` `shared-mime-info` files at runtime "
+"instead so all official `findfmt` artifacts remain 100% `MIT`-compliant."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:108
+#: 3fe831e9c97e4a88b79f83a75ee8c778
+msgid "4. Local Developer Setup & Debugging Runbook"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:110
+#: 667b514232c044e199e76b58e51cb6b9
+msgid ""
+"Install `uv` alongside a stable Rust `>=1.93` toolchain via "
+"[`rustup`](https://rustup.rs/):"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:140
+#: f037911ebd894f1db996d4ae5c7a6e4f
+msgid "5. Native Engine Capabilities, Parity & Fuzzing Verification"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:142
+#: e50e357bea3c4c54b2bdb141c1ee9e96
+msgid ""
+"Milestone `v1.4.1` delivers the complete native execution pipeline in "
+"`findfmt_rs` (`#![forbid(unsafe_code)]`):"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:145
+#: bd7ea0780db24ea0839de23e83ce189a
+msgid ""
+"**Streaming Directory Walker (`find_files_rs` / `find_files`)**: Executes"
+" recursive traversal in Rust while releasing the Python `GIL` "
+"(`py.detach`). Supports hierarchical `.gitignore`, `.git/info/exclude` "
+"(including submodules and linked worktree `commondir` pointers), global "
+"ignore files, `--gitignore-file`, linear-time PEP 383 `surrogateescape` "
+"glob evaluation (`-P`, `-I`, `--ignore-case`, `--match-dirs`), depth and "
+"entry boundaries (`-L`, `--filelimit`), single-filesystem confinement "
+"(`-x`), symlink cycle detection (`-l`), resumable `--prune` discovery, "
+"`--du` disk-usage accumulation, and deterministic natural version "
+"sorting."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:151
+#: e7fcfe75da8f4e0ba4603ad433d50d60
+msgid ""
+"**File Classification (`classify_file_rs` / `classify_file` / "
+"`classify_batch_rs`)**: Supports configurable classifier priority chains "
+"(`identify`, `mime_guess`, `infer`, `mimetype_detector`, `file_format`, "
+"`tree_magic`, `magika`, `mimetypes`, `mime_guess,infer,identify`, "
+"`mimetype_detector,file_format,identify`, `tree_magic,infer,identify`, "
+"`mime_guess,infer,magika,identify`, `infer,identify`). In `identify` "
+"mode, opens regular files in `O_NONBLOCK` mode with `fstat` regular-file "
+"verification to prevent hangs on swapped `FIFO` pipes, extracts `#!` "
+"shebang tokens (including `env -S` and multiline `nix-shell -i` headers),"
+" sniffs text vs. binary magic bytes, and resolves `identify` format and "
+"`MIME` tags without holding the `GIL`. In `mime_guess` mode "
+"(`--classifier mime_guess` / `mime-guess`), resolves trailing extensions "
+"directly against the compile-time `mime_guess` table inside "
+"`GIL`-released Rust with zero file-content `I/O` and zero `FFI` calls to "
+"Python's `mimetypes._db`, falling back cleanly to Python stdlib "
+"`mimetypes` when `findfmt._rust_ext` is unavailable or disabled via "
+"`FINDFMT_NO_EXTENSIONS=1`. In native built-in `infer` chains "
+"(`--classifier infer`, `infer,identify`, or `mime_guess,infer,identify`),"
+" matches leading magic-byte signatures across a single bounded "
+"`8192`-byte `O_NONBLOCK` + `fstat` header read inside `GIL`-released Rust"
+" with zero `C` dependencies and zero `FFI` calls to `mimetypes._db` "
+"(reusing that single cached header read when falling through to "
+"`identify`, and falling back to optional `filetype` or `identify` / pass-"
+"through when `FINDFMT_NO_EXTENSIONS=1` is set). In native "
+"`mimetype_detector` (`--classifier mimetype_detector` / `mimetype-"
+"detector`, default Cargo feature `classifier-mimetype-detector`) and "
+"`file_format` (`--classifier file_format` / `file-format`, default Cargo "
+"feature `classifier-file-format`) modes (`#812`), pairs `3072`-byte "
+"bounded ~570-format `MIME`-tree inspection "
+"(`mimetype_detector_buffer_rs`) with random-access `O_NONBLOCK` + "
+"`fstat`-verified container analysis (`file_format_path_rs` / "
+"`file_format_buffer_rs`), delegating to optional Python `puremagic` "
+"(`#114`) on Python `>=3.12` (or degrading cleanly to `identify` / pass-"
+"through) when native extensions are disabled. In opt-in `tree_magic` mode"
+" (`--classifier tree_magic` / `tree_magic_mini`, compiled with "
+"`--features classifier-tree-magic`), walks the host `FreeDesktop` "
+"`shared-mime-info` `MIME` subclass graph (`TREE_MAGIC_DIR` or `XDG` data "
+"directories) across the same bounded `8192`-byte `O_NONBLOCK` + `fstat` "
+"header read inside `GIL`-released Rust to emit both specific subtype and "
+"ancestor `mime:<parent>` tags, degrading cleanly with localized "
+"diagnostics when the Cargo feature is disabled, `FINDFMT_NO_EXTENSIONS=1`"
+" is set, or no host `shared-mime-info` database is installed. In opt-in "
+"`magika` mode (`--classifier magika`, compiled with `--features "
+"classifier-magika`, `#814`), reuses pooled pure-Rust `tract` CPU "
+"`magika::Session` instances across `GIL`-released calls (`O_NONBLOCK` + "
+"`fstat` regular-file safety, zero `C++` `onnxruntime` or `libmagic` "
+"dependencies) and batches unresolved candidates via "
+"`Session::identify_features_batch` across `NativeWalker` directory "
+"batches and `classify_batch_rs` scans (`magika_buffer_rs`, "
+"`magika_path_rs`, `magika_batch_paths_rs`), resolving extensionless or "
+"ambiguous text and code formats (`JSON`, `YAML`, Python, Markdown, Shell)"
+" while treating generic catch-alls (`txt`, `unknown`, `empty`) as "
+"unmatched and delegating dynamically to Python's `magika` package (or "
+"degrading cleanly to `identify` / pass-through with localized "
+"diagnostics) when native `classifier-magika` is inactive. In `mimetypes` "
+"mode (`--classifier mimetypes`), snapshots Python's live `mimetypes._db` "
+"(preserving runtime `mimetypes.add_type()` overrides) and classifies by "
+"extension with zero file-content `open`/`read` syscalls, serving as the "
+"zero-dependency Tier 1 pure-Python fallback. When the optional pure-"
+"Python `filetype` (`pip install 'findfmt[filetype]'`, `--classifier "
+"filetype`) or `puremagic` (`pip install 'findfmt[puremagic]'` on Python "
+"`>=3.12`, `--classifier puremagic`) backends, Tier 4 custom Python "
+"classifiers registered via `register_classifier()`, or a "
+"`TraversalConfig(custom_classifier=hook)` callback are active, "
+"`src/findfmt/core.py` automatically routes classification through "
+"`src/findfmt/_fallback.py` (reading bounded headers in Python while "
+"delegating signature and extension lookups to `GIL`-released "
+"`infer_buffer_rs`, `mimetype_detector_buffer_rs`, `file_format_path_rs`, "
+"`tree_magic_buffer_rs`, `magika_path_rs` / `magika_buffer_rs`, and "
+"`guess_mime_rs` for mixed chains), preserving non-blocking `O_NONBLOCK` +"
+" `fstat` regular-file safety and reusing cached header probes when "
+"`infer`, `mimetype_detector`, `tree_magic`, `filetype`, or unmatched "
+"`puremagic` runs ahead of `identify`."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:199
+#: 72c88e5913e4405eab89814eb9b42c32
+#, python-format
+msgid ""
+"**Parity, Property Testing & Continuous Fuzzing**: `tests/test_parity.py`"
+" asserts 100% field-by-field `FileInfo` identity between "
+"`findfmt._rust_ext` and `src/findfmt/_fallback.py`. Property-based "
+"`proptest` suites (`findfmt_rs/tests/`), `cargo-fuzz` targets "
+"(`findfmt_rs/fuzz/`), and `ClusterFuzzLite` harnesses (`tests/fuzz/`) "
+"continuously stress-test arbitrary path bytes, malformed globs, shebang "
+"headers, and binary buffers against panics and memory leaks."
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:205
+#: 2cd7a6425f3e4be3b4e7dc5f3fb0357c
+msgid ""
+"5.1. Tier 2/3 Native Magic Evaluation, Container Accuracy & Benchmark "
+"Matrix (`#812`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:207
+#: 089c2d4b3a264cd8b8319b9bb3369e0f
+#, python-format
+msgid ""
+"Both `mimetype-detector` (`v0.3.14`) and `file-format` (`v0.29.0`) are "
+"pure-Rust (`MIT OR Apache-2.0`), 100% safe (`0` `unsafe` blocks), and "
+"carry **zero transitive Cargo dependencies**. Because they occupy "
+"complementary points on the `I/O` vs. deep-container spectrum, "
+"`findfmt_rs` exposes both as selectable and composable backends enabled "
+"in default `cp311-abi3` wheels (`990.4 KiB` total Linux `x86_64` wheel "
+"footprint including all Python modules, `.mo` catalogs, and native "
+"extensions). Because the first matched stage short-circuits a priority "
+"chain, place `file_format` ahead of `mimetype_detector` (`--classifier "
+"file_format,mimetype_detector,identify`) when deep container "
+"disambiguation of `>3 KiB` padded `.docx`/`.xlsx` archives is required, "
+"or use `--classifier mimetype_detector,identify` for bounded `3 KiB` "
+"header scanning with `mime:<parent>` lineage tags:"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:217
+#: a5b3c44ef158453cacb286ffae665368
+msgid "Dimension"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:217
+#: 8b946bab8ec640429802a5f93bf2536d
+msgid "`mimetype_detector` (`mimetype-detector v0.3.14`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:217
+#: 69fa888d935c4194b461cda515a0baba
+msgid "`file_format` (`file-format v0.29.0`, 8 `reader-*` features)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:217
+#: e92538eab80948bb841d58e7d5a64158
+msgid "`puremagic` (`#114`, Python `>=3.12` fallback)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:217
+#: 726f2c95922b4e9f81a695841a5c6e60
+msgid "**Inspection Window**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:219
+#: 85faed261a7d461380581181ebd68ea7
+msgid "Bounded `3072`-byte (`3 KiB`) single non-blocking header slice"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:219
+#: 9edefe023c474057adfca4cb721287ed
+msgid ""
+"`O_NONBLOCK` + `fstat`-verified random-access `Read + Seek` container "
+"readers"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:219
+#: d89ab0da68214c168a7757d52064905f
+msgid "Python `O_NONBLOCK` + `fstat` stream + `zipfile`/container deep-scan"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:219
+#: a562576fed2343c5843bbdc7fc3b0922
+msgid "**Hierarchy Tags**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:220
+#: 4392186c5f4d47a7acae7529c202c1f5
+msgid "Emits parent `mime:<parent>` lineage (`MimeType::parent()`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:220
+#: fbde219d46f1400e9da1925eade26af4
+msgid "Flat `IANA` / `vnd.*` / `x-*` media type + extension"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:220
+#: ce557937c1884cf89efe5af88155a266
+msgid "Flat media type + extension"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:220
+#: 7d8b983c809f43209f43c1ff87da4b92
+msgid "**`.docx` (`>3 KiB` padded `ZIP`)**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:221
+#: a2d1294f3e714bae838e8a4594e93196
+msgid "`application/zip` (`zip`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:221
+#: 5f03ab589d784601a6d15d3d033d3161 9011728bdd91444698e687e1a69c73fc
+msgid ""
+"`application/vnd.openxmlformats-officedocument.wordprocessingml.document`"
+" (`docx`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:221
+#: 3a96b45c615e472988f8483e38a46ede
+msgid "**Compact `.docx` / `.xlsx` / `.epub`**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:222
+#: de86ef22bf82480db42c498604e952bf
+msgid "Exact `OOXML` / `application/epub+zip` + `mime:application/zip`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:222
+#: 90cde7b7c34448e588d01bd56c52fa3d
+msgid "Exact `OOXML` (`docx` / `xlsx`) / `application/epub+zip` (`epub`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:222
+#: de97b2a60d2a45a8a9f9fe7304f21a32
+msgid "Exact `OOXML` / `application/epub+zip`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:222
+#: be64b9a8b58146bfa827d13a62886453
+msgid "**Legacy `CFB` `.doc` & `.xls`**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:223
+#: 90835cf961894275851eb77300c1a6a2
+msgid "`application/x-ole-storage` (`3 KiB` bound)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:223
+#: 43f7d6ad0087454b81442b561dcc7707
+msgid ""
+"`application/msword` (`doc`) & `application/vnd.ms-excel` (`xls`) via "
+"`CLSID`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:223
+#: 3b55b7c35b48432fb9f8ee420f92b4f2
+msgid "`application/msword` & `application/vnd.ms-excel`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:223
+#: 60aafed1427d4110861e83fd67f0519a
+msgid "**`.mkv` (`Matroska`), `.pdf`, `.zip`**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:224
+#: 90e301e4228f4248929f011e6546a7a3 cd5b26cf77944940afb6153ffa1e5b94
+msgid "`video/x-matroska`, `application/pdf`, `application/zip`"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:224
+#: 92e22605ea0f4438b10727dcf592d214
+msgid ""
+"`video/matroska` (`mkv`), `application/pdf` (`pdf`), `application/zip` "
+"(`zip`)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:224
+#: d2ac8e0e415e4f2490d0f8c6f2cd327a
+msgid "**`tools/benchmark.py` (`--tier small`)**"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:225
+#: 753daaa266fa4dfca0e39d280274aaa7
+msgid "`~7,480 files/s` (`0.72 MB` peak Python heap, **~6.2x** faster)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:225
+#: 9609c1065e304d12baad0d73a90cf557
+msgid "`~8,540 files/s` (`0.72 MB` peak Python heap, **~7.1x** faster)"
+msgstr ""
+
+#: ../../source/quality/hybrid_architecture.md:225
+#: 73c31292d57d47a69833df6b9e15bd80
+msgid "`~1,210 files/s` (`1.84 MB` peak Python heap, `1.0x` baseline)"
+msgstr ""

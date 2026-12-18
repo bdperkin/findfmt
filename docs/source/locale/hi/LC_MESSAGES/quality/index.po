@@ -1,0 +1,122 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 10:37-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/index.md:1 78c6dca85a774aa1887ef6dca893a9c3
+msgid "Quality Metrics & Architecture"
+msgstr ""
+
+#: ../../source/quality/index.md:3 4956d7ff92184e24a37b3003fb577086
+msgid "`findfmt` is engineered under the strictest software quality standards."
+msgstr ""
+
+#: ../../source/quality/index.md:5 8571644c9db14bcfb088072d47ab655b
+msgid "1. Code Quality Standards"
+msgstr ""
+
+#: ../../source/quality/index.md:7 c67404a32abe4cd99ce48de102bd0894
+msgid ""
+"**100% Code Coverage**: Enforced through `pytest-cov` and Codecov CI "
+"checks."
+msgstr ""
+
+#: ../../source/quality/index.md:8 6cdcb17af5e64fac8dd5cd98f93241e5
+msgid ""
+"**Strict Static Typing**: Verified with `ty` in pedantic mode (`all = "
+"\"error\"`) and `pyproject.toml` configuration."
+msgstr ""
+
+#: ../../source/quality/index.md:10 e1b271b7c58247a58839477555f9313f
+msgid ""
+"**Ruff Strictness**: Formatted and linted using `ruff` with `ALL` rules "
+"selected."
+msgstr ""
+
+#: ../../source/quality/index.md:11 2ac0b18f1b024005a3f5fe0eb1abd8b2
+msgid "**Cyclomatic Complexity**: Monitored using `radon` and capped via `xenon`."
+msgstr ""
+
+#: ../../source/quality/index.md:12 de913370365b4de09a8e6e7e3942ecc1
+#, python-format
+msgid ""
+"**Documentation Completeness**: Monitored via `interrogate` ensuring 100%"
+" docstring coverage."
+msgstr ""
+
+#: ../../source/quality/index.md:13 e31b1db8de444bf6a69e2a996d81481e
+msgid ""
+"**Prose & Style Linting**: Enforced on all Markdown documentation using "
+"Vale with Google and Proselint style standards (see [Pre-Commit Hooks vs."
+" Dedicated GitHub Actions ADR](pre_commit_actions.md) for the full CI "
+"hook orchestration analysis)."
+msgstr ""
+
+#: ../../source/quality/index.md:17 ea71852a6a7a463ba3c41a58cc5d4743
+msgid "2. Traversal Complexity Optimization & Performance Baselines"
+msgstr ""
+
+#: ../../source/quality/index.md:19 a3cea74b1195499aa12b56c2f7dda81a
+msgid ""
+"Repository traversal performs early pruning of `.gitignore` hierarchies "
+"to prevent recursing into expansive unneeded directory trees such as "
+"`node_modules`, `.venv`, or compilation artifact directories in `O(1)` "
+"time."
+msgstr ""
+
+#: ../../source/quality/index.md:22 f903fcc1cecf491183c9cbb47a624524
+msgid ""
+"Official v1.0.0 benchmarks establish traversal throughput exceeding 3,000"
+" files/second on standard hierarchies and confirm bounded `O(1)` memory "
+"usage across streaming output formatters (`text`, `jsonl`, `tsv`, `csv`)."
+" See [Performance Architecture & Benchmarks](performance.md) for full "
+"topology baselines and regression testing procedures."
+msgstr ""
+
+#: ../../source/quality/index.md:27 6b00667dd8f24bcbb3e16a2e32c04e67
+msgid "3. Hybrid Python-Rust Architecture & Fallback Guarantees"
+msgstr ""
+
+#: ../../source/quality/index.md:29 51b5d745338c4630970f1e8c1bc9ba19
+msgid ""
+"`findfmt` pairs its strictly typed Python CLI and serializer suite with "
+"the `findfmt_rs` PyO3 native extension (`findfmt._rust_ext`), coordinated"
+" by `src/findfmt/core.py` and backed by automatic `ImportError`, "
+"`FINDFMT_NO_EXTENSIONS=1`, and `pyo3_runtime.PanicException` fallback to "
+"`src/findfmt/_fallback.py` (see [Hybrid Python-Rust Architecture & "
+"Fallback FAQ](hybrid_architecture.md) and [Rust Code Quality & Dependency"
+" Hygiene ADR](rust_tooling.md))."
+msgstr ""
+
+#: ../../source/quality/index.md:35 2a291324405142199494db3c590fa95c
+msgid "4. Python Runtime Compatibility"
+msgstr ""
+
+#: ../../source/quality/index.md:37 96aefe2fceee48ed8d3cc74d14a38172
+msgid ""
+"`findfmt` officially supports Python 3.11 through 3.15, with automated CI"
+" matrices testing Ubuntu, macOS, and Windows. A non-gating `3.16-dev` job"
+" gives early warning for the next Python release. Direct and transitive "
+"dependency bounds in `pyproject.toml` are continuously verified across "
+"`uv` resolution strategies (`highest`, `lowest`, `lowest-direct`), pre-"
+"release modes, and fork strategies in CI and via "
+"`tools/verify_quality.py` (see [Dependency Resolution Matrix & "
+"Orchestration ADR](dependency_matrix.md)). See the complete analysis and "
+"version matrix:"
+msgstr ""

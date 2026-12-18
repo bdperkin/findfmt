@@ -1,0 +1,243 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 10:37-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/upgrading.md:1 c3addef61af24f748a42460f53019458
+msgid "Upgrading to findfmt 1.1"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:3 7ccd1159665e4823b0a63e25911be3d6
+msgid ""
+"`findfmt` 1.1 is a minor release with a few intentional, visible changes "
+"since 1.0.x. Most users only need to check the Python version they run "
+"on. If you parse `findfmt` output, call it from scripts, or use the "
+"Python API, read the sections that apply to you."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:7 04b626c4bb994aae806ffa7ce45690d5
+msgid "1. Summary of Changes"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:9 fafdcc7e8fb14d93a3b277f9f92b1aa2
+msgid "Change"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:9 7e84fdbe79af407c962f728b6a2c3844
+msgid "Who is affected"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:9 99e4599e081d407bb6fbf90ee1a102bf
+msgid "What to do"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:9 3c41be215ba04469a739ca1ae88a4d93
+msgid "Python 3.10 support dropped; the minimum is Python 3.11 (#441)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:9 8e2596c9fc234c90aadf467bf1dc0485
+msgid "Users and CI jobs on Python 3.10"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:9 57087fe2774e41be8195dfc1873781b6
+msgid "Upgrade Python, or pin `findfmt<1.1`"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:11 a012e940f0d94effb9d56683f1d2a0c7
+msgid "Human-readable sizes use IEC binary unit labels (`KiB`, `MiB`) (#352)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:12 35164225c3b84242a37898ca2c15f7a7
+msgid "Anyone parsing sizes from output"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:12 e75759cda9fb426892f53b9867982254
+msgid "Update parsers; the values are unchanged"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:12 096aa7406c4e48a1a63a722e9fca7bb4
+msgid ""
+"`SortKey` and `OutputFormat` render as their value in `str()` and "
+"f-strings (#441)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:13 b2813854351a415b82cc9e6f125fc746
+msgid "Python API users who turn these members into strings"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:13 17c186c078bf4103b26ccae7970dd8ff
+msgid "Use the member or `.value`; comparisons with strings still work"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:13 505b262942504fd98387e04377b64107
+msgid "Wrapper commands exit with status 1 when an error carries a message (#373)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:13 3d15f70e3c1447a1ad8ead611dc61e52
+msgid "Scripts that run the wrapper commands"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:13 10f3d0b6544b461896c1e81dddfe3f67
+msgid "Treat a non-zero status as failure"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:13 20ba9a8d312f46a9a748ba946d6146a0
+msgid "New `--exit-status` option: exit with status 1 when nothing matches (#367)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:15 080f5831a6174cf491d06a8f7d6f1df8
+msgid "Shell scripts (opt-in)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:15 6f2470e181e74f9b8f5355d11ca5e1c1
+msgid "Optional"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:15 df30de1c7dd943dba473b94425afea75
+msgid ""
+"Python 3.15 is supported and tested; the container image runs Python 3.14"
+" (#335, #440)"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:15 86a612be35d9459eb791b6da7421dbf8
+msgid "Everyone"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:15 57fe421e3f17487999f4283c3f674f71
+msgid "No action needed"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:18 fdef674e8b014a29b374e44a53cafa66
+msgid "2. Python 3.10 Is No Longer Supported"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:20 7c2b78f8110c40f8a429833369a20da6
+msgid ""
+"Python 3.10 reached end of life on 2026-10-01. `findfmt` 1.1 requires "
+"Python 3.11 or newer and is tested on Python 3.11 through 3.15 on Linux, "
+"macOS, and Windows (#441)."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:23 63d86950e0654eeea7350741b44a8aec
+msgid ""
+"On Python 3.10, installers keep selecting the latest compatible 1.0.x "
+"release, because 1.1 declares `requires-python = \">=3.11\"`. To make "
+"that explicit, pin the 1.0 series:"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:31 104a38143b664913bd2e0b2ef7317193
+msgid ""
+"Only the latest release receives fixes (see the [security "
+"policy](https://github.com/bdperkin/findfmt/blob/main/SECURITY.md)), so "
+"upgrade Python when you can. See the [compatibility "
+"guide](../quality/compatibility.md) for the full support policy."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:35 b3e75da01f6e4caf881d9e6ce0cec6f8
+msgid "3. Human-Readable Sizes Use IEC Binary Units"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:37 240ebb8cf1124aa7a41c9314b19fa01a
+msgid ""
+"Sizes are calculated in powers of 1024, and the labels now say so (#352)."
+" The numbers are unchanged; only the unit labels differ."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:40 55e9e4ca30194586a46e5c999e7168ce
+msgid ""
+"On the command line, `-h` / `--human-readable` output changes from "
+"single-letter units to IEC labels:"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:52 e16d9bbd595642248cccc11eb453d1d7
+msgid ""
+"In the Python API, `findfmt.sizes.format_size()` changes from `KB`/`MB` "
+"to `KiB`/`MiB`, matching `format_size_binary()`:"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:61 a6d2a96c13f74fc5858d8fd2db0f0f76
+msgid ""
+"If you parse sizes with a regular expression, accept the new labels, for "
+"example `(\\d+(?:\\.\\d+)?) ?([KMGTP]i?B?|B)`."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:64 e57aac0081994791b6e04af12d17e5d1
+msgid "4. `SortKey` and `OutputFormat` Render as Their Value"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:66 88913b7b92f9488e9dec9f9565f8027a
+#, python-format
+msgid ""
+"`findfmt.SortKey` and `findfmt.OutputFormat` are now `enum.StrEnum` "
+"subclasses (#441). As a result, `str()`, `format()`, f-strings, and `%s` "
+"formatting return the member's value instead of the class-qualified name:"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:76 bd8675a208624e8eb530a94dd51dbcf2
+#, python-brace-format
+msgid ""
+"Comparisons with strings, hashing, `repr()`, JSON output, CLI help, and "
+"configuration handling are unchanged, so `SortKey.SIZE == \"size\"` is "
+"still true. If you relied on the old text, build it explicitly: "
+"`f\"{type(member).__name__}.{member.name}\"`."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:80 7868a4ea2572480fbc5df4015e522543
+msgid "5. Wrapper Commands Exit Non-Zero on Errors"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:82 15505e26e27b4483b18c56b32250a5a6
+msgid ""
+"The wrapper commands (`findfiles`, `findfilefmt`, `findfilemime`, "
+"`findfmt0`, `findshebang`, and `findsummary`) now exit with status 1 when"
+" they stop with an error that carries a message instead of a numeric "
+"status (#373). Previously they exited with status 0 in that case, hiding "
+"the failure. The `findfmt` command itself is not affected, and normal "
+"runs still exit with status 0."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:87 75f5670868ed4737811c0363933533a3
+msgid ""
+"If a script ran a wrapper command and ignored its exit status, treat a "
+"non-zero status as a failure."
+msgstr ""
+
+#: ../../source/guides/upgrading.md:89 b88cc66b25ba43aba4649f18b72db588
+msgid "6. New: `--exit-status` for Scripts"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:91 101847cb69454ed0ad8779e9a17c7fdb
+msgid ""
+"`findfmt` still exits with status 0 when nothing matches. Pass the new "
+"`--exit-status` option to get `grep`-style behavior, where no matches "
+"means exit status 1 (#367):"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:100 86a7376a986546fc87acdf3f65cd51f4
+msgid "7. Platform Support"
+msgstr ""
+
+#: ../../source/guides/upgrading.md:102 67665a9ce4f94d728dd704291c985cbd
+msgid ""
+"Python 3.15 is now fully supported and required to pass CI on Linux, "
+"macOS, and Windows, and the container image (`ghcr.io/bdperkin/findfmt`) "
+"runs on Python 3.14 (#335, #440). No action is needed. For everything "
+"else in this release, see the "
+"[changelog](https://github.com/bdperkin/findfmt/blob/main/CHANGELOG.md)."
+msgstr ""

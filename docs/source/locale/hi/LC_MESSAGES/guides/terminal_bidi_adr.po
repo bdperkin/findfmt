@@ -1,0 +1,566 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 10:37-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/terminal_bidi_adr.md:1 2678205552374e9e8a11988e401bf206
+msgid "Terminal Bidirectional (BiDi) Rendering Strategy (ADR)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:3 b4aec6c4373f4bbab481f6b2b50b2e11
+msgid ""
+"As `findfmt` prepares to ship Right-to-Left (RTL) localization catalogs "
+"starting with Urdu (`ur`, "
+"[#219](https://github.com/bdperkin/findfmt/issues/219)) and Arabic (`ar`,"
+" [#225](https://github.com/bdperkin/findfmt/issues/225)) and extending to"
+" Persian (`fa`), Hebrew (`he`), Kurdish (`ku`), and N'Ko (`nqo`), this "
+"document compares terminal bidirectional rendering strategies, evaluates "
+"behavior across major terminal emulators, and records our Architecture "
+"Decision Record (ADR) for "
+"[#448](https://github.com/bdperkin/findfmt/issues/448) (Parent: "
+"[#229](https://github.com/bdperkin/findfmt/issues/229), Epic: "
+"[#276](https://github.com/bdperkin/findfmt/issues/276))."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:14 109fdc41bc204ba4a5ece11f012c9aeb
+msgid "1. Security Masking vs. RTL Layout Scope"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:16 8944ef735456418fa4e9c9919b82b7e8
+msgid ""
+"`findfmt` already defends against Trojan Source filename spoofing "
+"([#362](https://github.com/bdperkin/findfmt/issues/362) / "
+"[#403](https://github.com/bdperkin/findfmt/pull/403)) in "
+"`mask_control_characters()` (`src/findfmt/utils/strings.py`): in "
+"interactive TTY display modes, untrusted filesystem strings have all "
+"Unicode Format (`Cf`) control characters—including `U+202E` Right-to-Left"
+" Override (`RLO`), `U+2066`–`U+2069` BiDi isolates (`LRI`, `RLI`, `FSI`, "
+"`PDI`), and `U+200E`/`U+200F` directional marks—masked with `?`."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:23 31b597901c6440ac818a1ae30299f542
+msgid ""
+"That control is strictly a **security boundary** on untrusted input paths"
+" and filenames:"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:25 133447fcc0c545ccab4e1963c0e0796c
+msgid ""
+"Legitimate non-`Cf` RTL script characters (Arabic, Urdu, Persian, Hebrew,"
+" N'Ko letters and combining marks) pass through intact."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:27 3ab917670d9f46b2babba5891463b80a
+msgid ""
+"`#403` does **not** address visual RTL/BiDi layout, combining-mark cell "
+"width calculation, table border alignment, tree connector stability, or "
+"HTML document directionality (`dir=\"rtl\"`)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:30 6e809f02b0784233996bc6c3c76adf13
+msgid ""
+"Those presentation concerns are the scope of this ADR and its follow-up "
+"tasks ([#449](https://github.com/bdperkin/findfmt/issues/449) and "
+"[#450](https://github.com/bdperkin/findfmt/issues/450))."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:36 39bbad3c9dbe4965ac9997c86cafd519
+msgid "2. Terminal Compatibility Matrix"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:38 6b009920c21748b289474b9e932de8bc
+msgid ""
+"The table below summarizes how five widely deployed terminal "
+"emulators—plus non-TTY Unix pipelines, terminal screen readers, and web "
+"browsers (`--format html`)—handle **Option 1 (Logical Order / Implicit "
+"Terminal BiDi)** versus **Option 2 (Application-Side Visual Pre-"
+"Reordering via `python-bidi` + `arabic-reshaper`)**. Reference "
+"specification: the freedesktop.org Terminal BiDi specification (`UAX #9` "
+"implicit vs. explicit mode)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:44 22b7327c4ec4446f9a0b1135fb7a8376
+msgid "Target Environment"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:44 1890e9e288c14a6c89b7808329b84c75
+msgid "Implicit BiDi & Shaping Behavior"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:44 246423ed2b594340883e21a7a0fa7040
+msgid "Option 1: Logical Order (Implicit BiDi)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:44 b3c85bb7bb504bccad850d1f43951476
+msgid "Option 2: `python-bidi` Pre-Reordering"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:44 018bc9eb2eb7425f9fc717e930ec350f
+msgid "**GNOME Terminal / `VTE`**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:46 2317b63655d14ee79bf7907d1ede9713
+msgid ""
+"Full freedesktop.org BiDi spec (`VTE >= 0.58`); implicit `UAX #9` "
+"reordering + `HarfBuzz` Arabic shaping enabled by default"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:46 2e52e26226784f14b283041213298e36
+msgid "Native RTL order, Arabic shaping, intact copy/paste and buffer search"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:46 2c2a3199d2a64e638f232ea3186c208f
+msgid ""
+"**Broken (double reversal)** unless app emits non-portable `CSI 8 l` "
+"explicit-mode escapes that risk stuck TTY state"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:46 02e3c68202ce4825bde3b3abf5d20282
+msgid "**`Konsole` (KDE / Qt)**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:47 d544f4e7c3c64670956a324efd7bdf5d
+msgid ""
+"Built-in `UAX #9` BiDi reordering + `HarfBuzz` Arabic shaping enabled by "
+"default (`Konsole >= 21`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:47
+#: ../../source/guides/terminal_bidi_adr.md:48 55a7ce2b575a41bdb4c7bfe356438843
+#: e2179216a67547f380c976a2c569cc55
+msgid "Native RTL order, Arabic shaping, intact copy/paste and search"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:47
+#: ../../source/guides/terminal_bidi_adr.md:48 3f6a6c4a9678406f982aee8abfe50888
+#: e4bddb02f46b49d7a520238c6fb5c9d0
+msgid "**Broken (double reversal)**; garbled backwards RTL strings"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:47 3be485b569f84f4fa42de46cf7aebf31
+msgid "**`mlterm`**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:48 d8420d58a1f04a1b8f9716df8668165b
+msgid "Native `FriBidi` reordering + Arabic shaping enabled by default"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:48 fac487df130d40e6b39d2c24294c0d75
+msgid "**Windows Terminal**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:49 a857d4cba4234f9eadf254045fac7feb
+msgid ""
+"`DirectWrite` / `AtlasEngine` Arabic glyph shaping; implicit line-level "
+"`UAX #9` BiDi reordering tracked upstream (`#538`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:49 c8300becc08143408c4d507f34469fba
+msgid ""
+"Connected Arabic glyphs, exact copy/paste and search; RTL word order "
+"improves automatically as upstream ships `UAX #9`"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:49 4a4a2ed7750c4c5aa5e71df8e242b04e
+msgid ""
+"Temporary visual order on older builds, but breaks copy/paste, search, "
+"and **double-reverses** once upstream ships"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:49 f06a34a369c948b589ef2b3ae227a6cc
+msgid "**`iTerm2` (macOS)**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:50 9c1f047f90df47c88b0240d42d2dbadb
+msgid ""
+"`CoreText` renders Arabic/Hebrew glyphs without implicit line-level `UAX "
+"#9` reordering by default (`#2058` / `#7254`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:50 759ea152b96e42b18d649dccf11b89af
+msgid ""
+"Exact copy/paste, search, and `VoiceOver` speech; RTL runs display "
+"visually LTR until terminal BiDi lands"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:50 319b0d313d1a4d55a9ea6f64108c59f8
+msgid ""
+"Visual-only workaround that breaks copy/paste, terminal search, "
+"`VoiceOver`, and future terminal BiDi updates"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:50 3c94f4af8e62409cac283fb7b5d2a3d6
+msgid "**Pipes & Non-TTY Streams**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:51 511a31a05fea44db81ed0eeb07579664
+msgid ""
+"No terminal renderer (`xargs -0`, `grep`, `jq`, `csvcut`, redirected "
+"files, `--output`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:51 8e06c40299874fbe8bf2fe6bf156b0c2
+msgid "**Exact logical UTF-8** required by every downstream tool and script"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:51 69f390a467724654b3d60bd491d4f6d4
+msgid "**Corrupts data** unless strictly disabled on non-TTY streams"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:51 25be95c7515f4b55ad7258e616fc33eb
+msgid "**Screen Readers (`WCAG AA`)**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:52 fe6e2964995f45a3b1ae1391c963c760
+msgid ""
+"`Orca`, `NVDA`, `JAWS`, `VoiceOver` read terminal text buffers in logical"
+" order (`ACCESSIBILITY.md`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:52 182b012c7975470b8048b7ee516de415
+msgid "Correct natural pronunciation of Arabic, Urdu, Persian, and Hebrew text"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:52 2174b2b841374f1aaef8a895fe6ad45e
+msgid ""
+"**Breaks accessibility**: screen readers pronounce visually reversed "
+"words backwards"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:52 95ee3a68bcb8479ba9accfaa6af14458
+msgid "**HTML (`--format html`)**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:53 7b723e3a25d348a0a43e977417d9573e
+msgid ""
+"All browsers implement full `UAX #9` + shaping natively via `<html "
+"lang=\"...\" dir=\"...\">` and `<bdi>`"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:53 4979de31f74a4f7db72e3fff7aafbf7a
+msgid ""
+"Full native RTL layout when paired with `dir=\"rtl\"` and `<bdi>` path "
+"isolation (`#449`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:53 b2082caf100e440cbd6cc01701cbd571
+msgid "**Broken (double reversal)** in every browser"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:57 2992bb1a3ea54b5390de668845fc1cbc
+msgid "3. Options Evaluated"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:59 1066b69490ab4eac8a3ff4873ef44d0c
+msgid ""
+"3.1. Option 1: Implicit Terminal BiDi (Logical Order + Targeted "
+"Formatter/HTML Hardening)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:61 1e423b1778fb4d8f9391add4f59d3e4b
+msgid ""
+"Emit all terminal output in **logical Unicode order** with zero visual "
+"pre-reordering, relying on BiDi-aware terminals (`GNOME Terminal` / "
+"`VTE`, `Konsole`, `mlterm`) to apply `UAX #9` reordering and contextual "
+"shaping, while hardening `findfmt`'s own formatters in `#449`:"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:65
+#: ../../source/guides/terminal_bidi_adr.md:90 089d9e9e174f47be80ec74775f9ad296
+#: e0f9cf65a2f24b0682ab0377b171972f
+msgid "**Strengths:**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:66 9fe9af7bb2344f958f2d0eacccc94b06
+msgid ""
+"Zero risk of double reversal on BiDi-aware terminals (`VTE`, `Konsole`, "
+"`mlterm`) or future upgrades to `Windows Terminal` and `iTerm2`."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:68 87c1dcd7b0bd417693d2068eb24b5e7a
+msgid ""
+"Preserves logical copy/paste fidelity, terminal search, Unix pipe "
+"compatibility, and `WCAG 2.1 AA` screen reader speech order "
+"(`ACCESSIBILITY.md`). Note that in interactive TTY display mode, `#403` "
+"deliberately masks all Unicode `Cf` characters as `?`—including "
+"legitimate join-control characters such as Persian `U+200C` (Zero-Width "
+"Non-Joiner)—so copying a masked TTY filename will not reproduce stripped "
+"`Cf` code points (use piped output, `-N` / `--literal`, or `-0` / "
+"`--print0` when exact byte reproduction is required)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:74 479373668fa0494183e4452dae1d698c
+msgid ""
+"Adds **zero new runtime dependencies** (no `python-bidi` or `arabic-"
+"reshaper`, keeping pure-Python and native `cp311-abi3` wheels lean with "
+"minimal dependencies)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:76 21016d85afcd45399a28d2a94806d606
+msgid ""
+"Keeps `rich.cells.cell_len()` width math aligned with logical code points"
+" instead of diverging on `arabic-reshaper` presentation-form ligatures "
+"(such as `lam-alef`)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:78 24be705a8afe4325ad7a078dd2ec4365
+msgid "**Trade-Offs:**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:79 5a720d1ea6ce4cd995d93661c99e3ef9
+msgid ""
+"Legacy or non-BiDi terminals (`iTerm2`, older `Windows Terminal` builds, "
+"`xterm` without BiDi) display RTL runs visually left-to-right until those"
+" emulators enable implicit `UAX #9` support."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:81 4eced78dca9f4ecdb6181a52e20bb773
+msgid ""
+"Mixed-direction table cells and tree labels still require careful "
+"combining-mark cell-width verification and safe boundary handling in "
+"`#449` so table borders (`│`) and tree connectors (`├──`, `└──`) stay "
+"aligned."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:85 137b6a67c55a4dea9592a96bd5f5d295
+msgid ""
+"3.2. Option 2: Application-Side Visual Pre-Reordering (`python-bidi` + "
+"`arabic-reshaper`)"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:87 a12c3482b0414045bd82ef4f85127506
+msgid ""
+"Run `bidi.algorithm.get_display()` (and `arabic_reshaper.reshape()` for "
+"Arabic/Urdu/Persian) inside visual formatters before printing to a TTY."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:91 c960654b225647f6bd61d49f37d85dc6
+msgid ""
+"Forces right-to-left visual glyph ordering on non-BiDi terminals "
+"(`iTerm2`, legacy `xterm`)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:92 bda9fd530a0744d79ceb00292565467e
+msgid "**Drawbacks (Disqualifying):**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:93 63abdbf7862547edaf5a98d6f7f10b3f
+msgid ""
+"**Double Reversal on Modern Terminals:** Produces unreadable backwards "
+"text on `GNOME Terminal` / `VTE`, `Konsole`, and `mlterm` because no "
+"portable `terminfo` capability or environment variable reliably reports "
+"whether an emulator (or remote `SSH` / `tmux` / `screen` session) has "
+"implicit BiDi active."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:96 a69f3abc89794e9c8f8d4f7601eeb237
+msgid ""
+"**Accessibility & Data Corruption:** Reversed visual text breaks screen "
+"readers (`Orca`, `NVDA`, `VoiceOver`), breaks copy/paste of filenames and"
+" messages, and breaks terminal buffer search."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:98 63c16899d1b943ea9ea01b3a0556465d
+msgid ""
+"**Terminal State Hazard:** Emitting ECMA-48 `CSI 8 l` (explicit BiDi "
+"mode) to suppress terminal BiDi is unsupported across most non-`VTE` "
+"terminals and leaves the user's shell permanently corrupted if `findfmt` "
+"terminates via `SIGKILL` or an abrupt pipe close."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:101
+#: 161b03527c62417eb7ad4fb5d5495716
+msgid ""
+"**Dependency & Width Mismatch:** Introduces two runtime packages "
+"(`python-bidi` and `arabic-reshaper`) and converts Arabic code points "
+"into Presentation Forms-B (`U+FE70`–`U+FEFF`), breaking Unicode "
+"normalization and cell-width assumptions in `Rich`."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:105
+#: de14d0e6d3864c2f8289c0c83dabdd9a
+msgid "3.3. Option 3: No Reordering / No-Op"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:107
+#: 4c4086086eef499c873c3391caac0a71
+msgid "Emit logical order and make zero formatter, width, HTML, or test changes."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:109
+#: 82839fc7c83a4c0f880ee0ef4692a341
+msgid "**Drawbacks:**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:110
+#: 6e225940e2674d61978942025416111a
+msgid ""
+"Leaves real rendering defects unaddressed even on BiDi-aware terminals: "
+"zero-width combining marks (Arabic `harakat` `U+064B`–`U+065F`, Hebrew "
+"`niqqud` `U+0591`–`U+05C7`, Urdu diacritics) in `cell_width()` / "
+"`pad_to_cell_width()`, mixed RTL/LTR cell alignment and border bleed in "
+"`RichTableFormatter` / `RichTreeFormatter`, missing `dir=\"rtl\"` and "
+"`<bdi>` path isolation in `HtmlFormatter`, and zero automated RTL CI "
+"regression tests."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:118
+#: a4bca589292b4d038cdb2715bcc76837
+msgid "4. Architecture Decision Record (ADR): Terminal BiDi Rendering"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:120
+#: 740565f2e6ce42cfaf679d99524de7a0
+msgid "**Status:** Accepted"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:121
+#: 44a717c5024844fc93d4356c8ffaaf95
+msgid ""
+"**Issue:** [#448](https://github.com/bdperkin/findfmt/issues/448) "
+"(Parent: [#229](https://github.com/bdperkin/findfmt/issues/229), Epic: "
+"[#276](https://github.com/bdperkin/findfmt/issues/276))"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:125
+#: 83c44f3b6e38442c9e4fe3ab4afd5009
+msgid "4.1. Decision"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:127
+#: c09b97c64fb04e7c8406f9c6b8f29537
+msgid ""
+"We adopt **Option 1: Implicit Terminal BiDi (Logical Unicode Order + "
+"Targeted Formatter and HTML Hardening)** as `findfmt`'s terminal "
+"bidirectional rendering strategy."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:130
+#: 3a31950dd8be47adb3b83c4253b01d54
+msgid "Specifically:"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:132
+#: 04959dbb5a6d449fbe4cdc45028e2992
+msgid ""
+"**Logical Order Everywhere:** `findfmt` **must not** visually pre-reorder"
+" strings with `python-bidi` or reshape code points with `arabic-"
+"reshaper`, and **must not** emit ECMA-48 explicit-BiDi terminal mode "
+"escapes (`CSI 8 l`)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:135
+#: d489584d3a434019912bbbb22ce07cf2
+msgid ""
+"**Preserve `#403` Security Boundaries:** `mask_control_characters()` "
+"(`src/findfmt/utils/strings.py`) continues to mask all untrusted Unicode "
+"`Cf` format characters from filesystem paths and filenames in interactive"
+" TTY modes. Raw/piped and machine-readable outputs (`-0` / `--print0`, "
+"`-N` / `--literal`, `json`, `jsonl`, `yaml`, `csv`, `tsv`, `xml`) "
+"continue to emit unchanged logical strings with zero injected BiDi "
+"control characters."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:140
+#: eec74c7c54fb45e099dad84ecbe34ffb
+msgid ""
+"**Targeted Layout Hardening (`#449`):** Instead of visual reordering, "
+"`#449` focuses strictly on logical-order layout correctness:"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:142
+#: f20d3c91503d4091a5be276d740b36e1
+msgid ""
+"Verify and fix `cell_width()` / `pad_to_cell_width()` "
+"(`src/findfmt/utils/strings.py`) and `RichTableFormatter` / "
+"`RichTreeFormatter` (`visual.py`, `tree.py`, `_tree_helpers.py`) for RTL "
+"letters, zero-width combining marks (`harakat`, `niqqud`), and mixed RTL "
+"catalog text + LTR file paths/numbers so table borders and tree "
+"connectors stay aligned without ragged columns or directional bleed."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:146
+#: 0f255fb1295049f48fc11acbda136213
+#, python-brace-format
+msgid ""
+"Add locale- and script-aware `dir=\"rtl\"` on `<html>` alongside the "
+"existing `<html lang=\"{lang}\">` attribute for RTL locales and scripts "
+"(`ar`, `ur`, `fa`, `he`, `nqo`, and Perso-Arabic Kurdish `ku_Arab` / "
+"`ckb`, while keeping Latin-script Kurdish `ku` / `ku_Latn` as "
+"`dir=\"ltr\"`), and wrap file paths in `<bdi>` (using HTML's automatic "
+"first-strong directionality rather than forcing `dir=\"ltr\"` on RTL "
+"filenames) inside `HtmlFormatter` "
+"(`src/findfmt/formatters/_html_template.py`, `html_formatter.py`)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:151
+#: 543758370ccf45fa9e6b5b7228ce8691
+msgid ""
+"**Cross-Platform RTL Verification (`#450`):** Lock in logical-order "
+"invariants, combining-mark cell widths, border alignment, HTML "
+"`dir=\"rtl\"` / `<bdi>` output, and `#403` override masking across Linux,"
+" macOS, and Windows CI using deterministic Arabic (`ar`), Urdu (`ur`), "
+"Persian (`fa`), and Hebrew (`he`) fixtures."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:155
+#: 51a952128ebf4f798713b8b9f7129392
+msgid "4.2. Consequences & Follow-Up Issue Alignment"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:157
+#: 2ec8ee37e62845d98cef2fde3ac5c936
+msgid "**Dependencies:** Zero new runtime dependencies added to `pyproject.toml`."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:158
+#: d49d8a15001f49a4ac34e3e875b0df55
+msgid "**Follow-Up Issues Updated to Match This ADR:**"
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:159
+#: 8e5b809f45264b6f8fb9f640501ee20c
+msgid ""
+"**[#449](https://github.com/bdperkin/findfmt/issues/449) (`v1.6.1`):** "
+"Scoped to logical-order `RichTableFormatter` / `RichTreeFormatter` width,"
+" combining-mark, and mixed RTL/LTR cell alignment + `HtmlFormatter` "
+"script-aware `dir=\"rtl\"` and `<bdi>` path isolation (explicitly "
+"excluding `python-bidi` / `arabic-reshaper`)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:163
+#: 91ba21d1ee254259bd18e9d1ffb796c9
+msgid ""
+"**[#450](https://github.com/bdperkin/findfmt/issues/450) (`v1.6.1`):** "
+"Scoped to cross-OS RTL fixtures and logical-order snapshot/width-"
+"invariant tests across `table`, `tree`, `text`, and `html` formatters "
+"covering `ar`, `ur`, `fa`, and `he` (plus combining diacritics and `#403`"
+" BiDi-override adversarial filenames)."
+msgstr ""
+
+#: ../../source/guides/terminal_bidi_adr.md:167
+#: 40b93912966b49d1aa291215cd39742f
+msgid ""
+"**[#229](https://github.com/bdperkin/findfmt/issues/229) & "
+"[#276](https://github.com/bdperkin/findfmt/issues/276):** Parent tracking"
+" descriptions aligned with Option 1 (implicit terminal BiDi + logical-"
+"order formatter hardening) so future `v1.6.1`+ RTL catalog contributions "
+"(`#219` `ur`, `#225` `ar`, `#263` `fa`, `#264` `ku`, `#259` `nqo`) follow"
+" one consistent contract."
+msgstr ""
