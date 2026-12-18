@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 13:37-0500\n"
+"POT-Creation-Date: 2026-12-18 14:46-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -19,18 +19,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/accessibility.md:1 4b86ef6a0ad544808dc3eca590537d3e
+#: ../../source/accessibility.md:1 4225989ce7df42db8a51ab5b8946147a
 msgid "Accessibility Statement"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:3 95b5ae8b96464051b800df737e89ed32
+#: ../../../ACCESSIBILITY.md:3 29f7899d2d774368adad33d8f0d51c2c
 msgid ""
 "`findfmt` is committed to providing an accessible, inclusive experience "
 "for all users and contributors, regardless of ability or assistive "
 "technology."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:6 99e4e8177c554fd3b473ee8d49e889ea
+#: ../../../ACCESSIBILITY.md:6 74628c0c9d8e4376a2b1721e8467c55c
 msgid ""
 "We strive to align our command-line tools, documentation, and community "
 "workflows with the [Web Content Accessibility Guidelines (WCAG) 2.1 Level"
@@ -38,21 +38,21 @@ msgid ""
 "wherever applicable."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:12 4f3a8907cd50405788d49ac8d1534149
+#: ../../../ACCESSIBILITY.md:12 4effb1a717194073bc86d860710c0452
 msgid "1. Supported Environments & Assistive Technologies"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:14 a54d3fd8552d4a6f972284b8db996f97
+#: ../../../ACCESSIBILITY.md:14 d7534a5063a048cfa2c5445e0461aa37
 msgid "1.1. Command-Line Interface (CLI)"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:16 a508a3f16b7c4be69e8202a52f3591b8
+#: ../../../ACCESSIBILITY.md:16 2007b6fd67534742b986bfb303db360e
 msgid ""
 "The `findfmt` CLI is designed from the ground up for compatibility with "
 "terminal screen readers and assistive tooling:"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:19 ee225f0c08ac429dae065a8447af8631
+#: ../../../ACCESSIBILITY.md:19 e303e18363804bda869c77b1c9013eaa
 msgid ""
 "**Screen Reader Compatibility**: Verified for predictable speech output "
 "on standard terminal emulators across Linux "
@@ -62,7 +62,7 @@ msgid ""
 "/jaws-screen-reader-software/))."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:23 a9d66d015670434c85f8c90bc802d812
+#: ../../../ACCESSIBILITY.md:23 d4f4b0db1a874a4aa98fd45dd935530b
 msgid ""
 "**Stream-Oriented Plain Text**: CLI output emits linear, deterministic "
 "text streams to `stdout` and error diagnostics to `stderr` without ANSI "
@@ -70,14 +70,14 @@ msgid ""
 "modes."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:26 e9045ca254eb4aae951d25277c8512b0
+#: ../../../ACCESSIBILITY.md:26 92486dab48f84a9dbd0c387bfcdaa34f
 msgid ""
 "**Machine-Readable Delimiters**: Supports `-0` / `--print0` NUL-separated"
 " streaming for unambiguous parsing and programmatic integration with "
 "`xargs -0` and automated scripts."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:28 4586d276b4f340409af9df34f8e84d43
+#: ../../../ACCESSIBILITY.md:28 87d60fcc829f4f109947064c5779589a
 msgid ""
 "**Color Independence, `NO_COLOR`, `FORCE_COLOR`, & `TERM=dumb` Support**:"
 " No critical information is communicated exclusively through color. "
@@ -93,7 +93,7 @@ msgid ""
 "Python fallback (`findfmt._fallback`)."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:36 38f91645c51a49f8b1304d3d25929a03
+#: ../../../ACCESSIBILITY.md:36 a0b02e70bc4a44429f4b9df679e08519
 msgid ""
 "**Localized, Sanitized Diagnostics & Help Across Rust & Python**: "
 "Traversal I/O warnings, CLI diagnostics, and runtime `--help` / `--help-"
@@ -102,67 +102,67 @@ msgid ""
 "`src/findfmt/cli/diagnostics.py` and `src/findfmt/cli/help.py`, "
 "translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale"
 " <lang>` across shipped `en`, `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, "
-"and `hi` catalogs), and stripped of ANSI escape codes, C0/C1 control "
-"characters, Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8 "
-"surrogates before reaching `stdout` or `stderr`. HTML reports (`--format "
-"html`) emit the active BCP-47 `<html lang=\"...\">` attribute so web "
-"screen readers select the matching speech voice."
+"`zh_TW`, and `hi` catalogs), and stripped of ANSI escape codes, C0/C1 "
+"control characters, Unicode bidirectional (`BiDi`) overrides, and invalid"
+" UTF-8 surrogates before reaching `stdout` or `stderr`. HTML reports "
+"(`--format html`) emit the active BCP-47 `<html lang=\"...\">` attribute "
+"so web screen readers select the matching speech voice."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:45 c7f1837c12b94e9082a905a3b2104783
+#: ../../../ACCESSIBILITY.md:45 3a86d1c21ffb4a69a08191130b05ca19
 msgid "1.2. Project Documentation & Web Systems"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:47 52982d8261444e71864b83733fd35bec
+#: ../../../ACCESSIBILITY.md:47 4aa59377367b4690836b20e0607afde7
 msgid ""
 "Our web documentation (hosted via Sphinx and GitHub Pages) is configured "
 "to adhere to WCAG 2.1 Level AA standards:"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:50 f1708104f72340bf8b380bdaaca6fac4
+#: ../../../ACCESSIBILITY.md:50 7613ab8b11674b908729704803082084
 msgid ""
 "**Semantic Markup**: Uses structured HTML landmarks (`<nav>`, `<main>`, "
 "`<article>`, `<aside>`, `<header>`, `<footer>`) to facilitate smooth "
 "screen reader orientation."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:52 b7d7344818d04ab48ed23517f8e50e6b
+#: ../../../ACCESSIBILITY.md:52 2e351594ded84129b36d1337da5b0fec
 msgid ""
 "**Clear Heading Hierarchy**: Maintains sequential heading levels (`H1` "
 "through `H6`) to ensure reliable section jumping."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:54 6b0be114408349f7bdb23b73648298c2
+#: ../../../ACCESSIBILITY.md:54 035e24b6e0144138b1c21423f29f24e3
 msgid ""
 "**Contrast Ratios**: Ensures text-to-background contrast ratios exceed "
 "the 4.5:1 minimum threshold for normal body text and 3:1 for large "
 "headings."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:56 84d77471d4c94ecc86ea822f5ef5a335
+#: ../../../ACCESSIBILITY.md:56 34056bda286f48f9ad3482234559ea76
 msgid ""
 "**Keyboard Navigation**: All interactive elements (search modals, "
 "navigation sidebars, code-copy buttons) are fully operable via keyboard "
 "focus indicators without mouse interaction."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:58 781fbf9505a5483da0dbd0740a5b28b8
+#: ../../../ACCESSIBILITY.md:58 12464cf9b16d4ac5991d7825449b2589
 msgid ""
 "**Descriptive Alt Text**: Graphical assets, diagrams, and illustrations "
 "provide clear, contextual alternative text."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:63 beb0ecfe5b114652835226ca91f423d1
+#: ../../../ACCESSIBILITY.md:63 efbeb2fcc4aa4b28a7d1a2b47e628de9
 msgid "2. Known Limitations & Workarounds"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:65 0187e8ed338541548cfce44b7ccb4ac1
+#: ../../../ACCESSIBILITY.md:65 db236f4fcb314bcca72e9137bef8d0b0
 msgid ""
 "While we actively work to identify and eliminate barriers, some external "
 "environments may present constraints:"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:67 faea91050c994f5795a7f57778d363b7
+#: ../../../ACCESSIBILITY.md:67 947facc087704632a339716c0866109c
 msgid ""
 "**Terminal Emulator Color Schemes**: Highly customized terminal themes "
 "with non-standard contrast profiles may impact ANSI code readability. "
@@ -170,7 +170,7 @@ msgid ""
 "force monochrome output."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:70 9a73415a0db74ea19cbef503b3459239
+#: ../../../ACCESSIBILITY.md:70 a104424e51124e268516495377c12ac4
 msgid ""
 "**Wide Delimited Streams**: When inspecting verbose file lists with long "
 "absolute paths, terminal word-wrapping can impact speech cadence on "
@@ -178,7 +178,7 @@ msgid ""
 "default behavior) or pipe into a pager such as `less -R`."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:73 d3da57083fa24e0590b911a28e66bbc8
+#: ../../../ACCESSIBILITY.md:73 4b4a922b0b344ded959e1b4da4930aa3
 msgid ""
 "**Right-to-Left (RTL) Script Presentation**: While `findfmt` preserves "
 "legitimate Arabic and Hebrew text and masks dangerous Unicode `Cf` BiDi "
@@ -187,73 +187,97 @@ msgid ""
 "[Epic #276](https://github.com/bdperkin/findfmt/issues/276)."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:80 cccd533f6a434061b3f0f904c6eeab44
+#: ../../../ACCESSIBILITY.md:80 77fd12449b5e440888ff72bab647b25a
 msgid "3. Reporting Accessibility Barriers & Feedback"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:82 5777eb377ea44da6adc37961583b3f21
+#: ../../../ACCESSIBILITY.md:82 548b4a5304a046e788e4a408ebd036da
 msgid ""
 "We actively welcome feedback and bug reports from users who encounter "
 "barriers while interacting with `findfmt`."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:85 4b2add27b9874b889a5969a37603c70e
+#: ../../../ACCESSIBILITY.md:85 5ff41dc12bed491ea0046663505d2206
 msgid "3.1. Public Issue Tracker"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:87 9761ad9e1dc44fd4983cb9e565787162
+#: ../../../ACCESSIBILITY.md:87 6749e829a2724f448346722b97b8ad69
 msgid ""
 "If you encounter an accessibility barrier in the CLI, website, or "
 "documentation:"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:89 c67a641e648245d590a8eb4ddae72624
+#: ../../../ACCESSIBILITY.md:89 46123275c2254d889a7389c55f9ff839
 msgid "Visit our [GitHub Issues](https://github.com/bdperkin/findfmt/issues)."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:90 62e3e29540a042f3a65bdb23398c7092
+#: ../../../ACCESSIBILITY.md:90 4731af3d3a924c24a6f347633e88bdba
 msgid "Open a new issue detailing:"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:91 5a5401c0aaeb410993eecd44f86d72a5
+#: ../../../ACCESSIBILITY.md:91 5483db79d1494aa7b317b33d953e9934
 msgid ""
 "The assistive technology or environment used (screen reader, terminal "
 "emulator, operating system)."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:92 db8f8fac05f840caa2e92da457c4ec1b
+#: ../../../ACCESSIBILITY.md:92 c4f2d9b8065a476ab564716669a2991d
 msgid "The specific command or documentation URL where the barrier occurred."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:93 aa1b5d3822c54b26aabc64ffc1f34f6c
+#: ../../../ACCESSIBILITY.md:93 0709973aae68449482ff4ba59fbbbc53
 msgid "The expected versus actual behavior."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:94 b8806490fd3a43febaf6041db1dd73ca
+#: ../../../ACCESSIBILITY.md:94 9a8343358a014ef283d3f794da72bf54
 msgid "Label the issue with `accessibility`."
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:96 5c98219a28d547b2b40fb7f128a56a25
+#: ../../../ACCESSIBILITY.md:96 a218af24fe0748fca8105fe95c25d55e
 msgid "3.2. Confidential or Direct Inquiries"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:98 044ece2b94ac4681b39f98be68fcf88a
+#: ../../../ACCESSIBILITY.md:98 3bfb7727da554372a56e09f4e9d37f13
 msgid ""
 "For sensitive inquiries, private barrier reports, or direct consultation,"
 " please contact the maintainer directly:"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:101 b55c34744c1c416ba875433e38e6becd
+#: ../../../ACCESSIBILITY.md:101 df7e54d4a22f4b539dd33d3fc4ffca18
 msgid "**Contact**: Brandon Perkins"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:102 c8eebe5f6ee74f2e815fb07dfe821949
+#: ../../../ACCESSIBILITY.md:102 82e350df345f4f6eaf2fb95795cfbaee
 msgid "**Email**: [bdperkin@gmail.com](mailto:bdperkin@gmail.com)"
 msgstr ""
 
-#: ../../../ACCESSIBILITY.md:103 a1529f123f774326a4f3e6f8f10ea6e6
+#: ../../../ACCESSIBILITY.md:103 c11d5754311a4bce9f73a8fba06054ee
 msgid ""
 "**Response Commitment**: We commit to acknowledging all accessibility "
 "reports within **48–72 hours** and prioritizing remediations in upcoming "
 "releases."
 msgstr ""
+
+#~ msgid ""
+#~ "**Localized, Sanitized Diagnostics & Help "
+#~ "Across Rust & Python**: Traversal I/O"
+#~ " warnings, CLI diagnostics, and runtime "
+#~ "`--help` / `--help-all` / wrapper "
+#~ "help screens coming from either "
+#~ "`findfmt._rust_ext` or `findfmt._fallback` are "
+#~ "formatted through `src/findfmt/cli/diagnostics.py` "
+#~ "and `src/findfmt/cli/help.py`, translated at "
+#~ "runtime via GNU `gettext` (`findfmt.i18n`, "
+#~ "honors `--locale <lang>` across shipped "
+#~ "`en`, `en_GB`, `es`, `fr`, `de`, `ja`,"
+#~ " `zh_CN`, and `hi` catalogs), and "
+#~ "stripped of ANSI escape codes, C0/C1 "
+#~ "control characters, Unicode bidirectional "
+#~ "(`BiDi`) overrides, and invalid UTF-8 "
+#~ "surrogates before reaching `stdout` or "
+#~ "`stderr`. HTML reports (`--format html`) "
+#~ "emit the active BCP-47 `<html "
+#~ "lang=\"...\">` attribute so web screen "
+#~ "readers select the matching speech "
+#~ "voice."
+#~ msgstr ""
