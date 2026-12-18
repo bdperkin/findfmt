@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 353 Closed Issues | 88 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 354 Closed Issues | 87 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -72,8 +72,8 @@
 > `#801` in v1.5.6; 2026-12-17 closed `#804` and `#805` under `#801` in v1.5.6, added Epic `#979` with
 > sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
 > `#983` under `#801`, closed epic `#801` in v1.5.6, released v1.5.6 and closed its milestone, and closed
-> `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199` and `#234`
-> under `#197` in v1.6.0)
+> `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199`, `#234` under
+> `#197`, and `#238` under `#198` in v1.6.0)
 
 ______________________________________________________________________
 
@@ -1122,6 +1122,8 @@ Note: Ordered chronologically by completion date.
   (hi) (~610 million) (Closed: 2026-12-18)
 - [x] **[#234](https://github.com/bdperkin/findfmt/issues/234)** - feat(i18n): add language support for
   English - United Kingdom (en_GB) (~60 million) (Closed: 2026-12-18)
+- [x] **[#238](https://github.com/bdperkin/findfmt/issues/238)** - feat(i18n): add language support for
+  Chinese - Taiwan / Mandarin (zh_TW) (~23 million) (Closed: 2026-12-18)
 
 ______________________________________________________________________
 
@@ -1378,12 +1380,6 @@ when picking up work.
   [[Epic] Add Language Support: Sino-Tibetan (~1.42 Billion)](https://github.com/bdperkin/findfmt/issues/198)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
   catalog for Burmese (`my`, ~33 million); schedule once Tier 1-3 catalogs and AI tooling land.
-- [ ] **[#238](https://github.com/bdperkin/findfmt/issues/238)** - feat(i18n): add language support for
-  Chinese - Taiwan / Mandarin (zh_TW) (~23 million) *(Epic:
-  [[Epic] Add Language Support: Sino-Tibetan (~1.42 Billion)](https://github.com/bdperkin/findfmt/issues/198)
-  | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
-  catalog for Chinese - Taiwan / Mandarin (`zh_TW`, ~23 million); schedule once Tier 1-3 catalogs and AI
-  tooling land.
 - [ ] **[#239](https://github.com/bdperkin/findfmt/issues/239)** - feat(i18n): add language support for
   Marathi (mr) (~99 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
@@ -1617,9 +1613,8 @@ natively on GitHub.
   [#235](https://github.com/bdperkin/findfmt/issues/235),
   [#236](https://github.com/bdperkin/findfmt/issues/236)
 - [ ] **[#198](https://github.com/bdperkin/findfmt/issues/198)** - [Epic] Add Language Support: Sino-Tibetan
-  (~1.42 Billion) *(Milestone: Future Features | Open sub-issues: 2)* -
-  [#237](https://github.com/bdperkin/findfmt/issues/237),
-  [#238](https://github.com/bdperkin/findfmt/issues/238)
+  (~1.42 Billion) *(Milestone: Future Features | Open sub-issues: 1)* -
+  [#237](https://github.com/bdperkin/findfmt/issues/237)
 - [ ] **[#199](https://github.com/bdperkin/findfmt/issues/199)** - [Epic] Add Language Support: Indo-Aryan
   (~1.39 Billion) *(Milestone: Future Features | Open sub-issues: 10)* -
   [#218](https://github.com/bdperkin/findfmt/issues/218),
@@ -1778,7 +1773,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi, en_GB, zh_TW) & BiDi Rendering Strategy                      | 1           |
+| v1.6.0          | Tier 1 Localizations (zh_CN, hi, en_GB, zh_TW) & BiDi Rendering Strategy                      | 0           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |

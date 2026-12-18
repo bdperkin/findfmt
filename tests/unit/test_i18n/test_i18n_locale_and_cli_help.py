@@ -248,6 +248,12 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
             "完整 CLI 参考",
         ),
         (
+            "zh_TW",
+            "標籤篩選",
+            "顯示此說明訊息並結束。",
+            "完整 CLI 參考手冊",
+        ),
+        (
             "hi",
             "टैग फ़िल्टरिंग",
             "यह संदेश दिखाएँ और बाहर निकलें।",
