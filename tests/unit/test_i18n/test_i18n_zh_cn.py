@@ -114,8 +114,8 @@ def test_zh_cn_cjk_double_width_table_tree_and_html(tmp_path: Path) -> None:
         assert "路径" in table_output
         assert "标签" in table_output
         assert "大小" in table_output
-        assert "中文目录/示例脚本.py" in table_output
-        border_lines = [line for line in table_output.splitlines() if line.startswith(("╭", "╰"))]
+        assert str(Path("中文目录/示例脚本.py")) in table_output
+        border_lines = [line for line in table_output.splitlines() if line.startswith(("╭", "╰", "┌", "└"))]
         assert len(border_lines) == 2
         assert cell_width(border_lines[0]) == cell_width(border_lines[1])
 
