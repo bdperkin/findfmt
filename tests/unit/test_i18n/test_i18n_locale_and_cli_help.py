@@ -231,6 +231,7 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
     ("loc", "help_panel", "help_opt", "manual_header"),
     [
         ("en", "Tag Filtering", "Show this message and exit.", "Comprehensive CLI Reference"),
+        ("en_GB", "Tag Filtering", "Show this message and exit.", "Comprehensive CLI Reference"),
         ("es", "Filtrado de etiquetas", "Mostrar este mensaje y salir.", "Referencia completa de la CLI"),
         ("fr", "Filtrage par balises", "Afficher ce message et quitter.", "Référence complète de la CLI"),
         ("de", "Tag-Filterung", "Diese Meldung anzeigen und beenden.", "Umfassende CLI-Referenz"),

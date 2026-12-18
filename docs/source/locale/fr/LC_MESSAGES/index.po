@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 10:37-0500\n"
+"POT-Creation-Date: 2026-12-18 13:24-0500\n"
 "PO-Revision-Date: 2026-11-09 07:05-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: fr\n"
@@ -38,16 +38,16 @@ msgstr "Qualité et architecture"
 msgid "Community & Governance"
 msgstr "Communauté et gouvernance"
 
-#: ../../source/index.md:1 1c63f3de96714aa298a401c3fc8d9848
+#: ../../source/index.md:1 9e11f796a8f14c629ed9d6acf0c69007
 msgid "findfmt Documentation"
 msgstr "Documentation de findfmt"
 
 #: ../../source/index.md:4 ../../source/index.md:12
-#: 33be1746cefb4a5eb59365f6594c8c11 fc6be2698d274d2584b1888d6c0da199
+#: a6371651d75148f2ae583ae7b558beea d94a26e2367c4c398236036e8cf9c20c
 msgid "findfmt Logo"
 msgstr "Logo findfmt"
 
-#: ../../source/index.md:20 65cbe524623d4614817f335fd829a257
+#: ../../source/index.md:20 6832b6a2d95f433ab9bda722d96ce56c
 #, python-format
 msgid ""
 "[![PyPI "
@@ -75,47 +75,47 @@ msgid ""
 "orange?logo=python&logoColor=white)](https://hatch.pypa.io/)"
 msgstr ""
 
-#: ../../source/index.md:20 ee724beb126a4f5194be255c8cd62ec1
+#: ../../source/index.md:20 685b9ed512d946a988860d842a4ecfbf
 msgid "PyPI Version"
 msgstr ""
 
-#: ../../source/index.md:20 10bbd17b104a430789afd59cd59de710
+#: ../../source/index.md:20 331f296f33ec4c50bcf9523f50784cb6
 msgid "Python Versions"
 msgstr ""
 
-#: ../../source/index.md:20 be74b535ea174286b9d8011a98289263
+#: ../../source/index.md:20 76a29f73b5f64188b636dd1ea4ff4834
 msgid "Rust PyO3"
 msgstr ""
 
-#: ../../source/index.md:20 d5b0aa5a8fdb4889a6a5fa01ab148ea6
+#: ../../source/index.md:20 893ee3eb836d4cfeb8143fe034dabdb6
 msgid "PyPI Wheel"
 msgstr ""
 
-#: ../../source/index.md:20 1393fb6d5316414b94d45db38291d31a
+#: ../../source/index.md:20 34b276ea8e784e5dadab7b071cecc88e
 msgid "PyPI Status"
 msgstr ""
 
-#: ../../source/index.md:20 956043589e754c559d8d5f3748a27cde
+#: ../../source/index.md:20 4b5f4c9b8072441d8ce949c5e5563fde
 msgid "PyPI Downloads"
 msgstr ""
 
-#: ../../source/index.md:20 ec86fe0d58c94351b463e5b855cf0e32
+#: ../../source/index.md:20 c56196267c3a482eb03ec82e8d3ddf5e
 msgid "GitHub Release"
 msgstr ""
 
-#: ../../source/index.md:20 e7f6595d01c7498eaec2b949d6cca92d
+#: ../../source/index.md:20 70284905f7a84159829e8c5c7fc8946b
 msgid "GHCR Container"
 msgstr ""
 
-#: ../../source/index.md:20 d9f52a8f5d854638bbb73014b8aed273
+#: ../../source/index.md:20 c64afd14f1e949f28dc4977ea6fb13e1
 msgid "Platforms"
 msgstr ""
 
-#: ../../source/index.md:20 87e6865dc1be4ebc8a0457e2afc6e5f5
+#: ../../source/index.md:20 4dda8fa7c2594293be32a6dd67d3909c
 msgid "Hatch and Maturin"
 msgstr ""
 
-#: ../../source/index.md:31 28771e030da74771a2a4142a75ff79ff
+#: ../../source/index.md:31 35f4044e28a34b1ba0d3e97b492837ec
 #, python-format
 msgid ""
 "[![CI "
@@ -139,35 +139,35 @@ msgid ""
 "commit/bdperkin/findfmt/main?logo=git&logoColor=white)](https://github.com/bdperkin/findfmt/commits/main)"
 msgstr ""
 
-#: ../../source/index.md:31 ec0a0737961343559ce24842729d94d6
+#: ../../source/index.md:31 51027ce264a04307af612e80878dfc06
 msgid "CI Status"
 msgstr ""
 
-#: ../../source/index.md:31 3e44c406ff1849e0b37d31b1189fc5f5
+#: ../../source/index.md:31 8ecd26fed3f4437bb5a28f8edfb9265d
 msgid "Perf & Rust Fuzz"
 msgstr ""
 
-#: ../../source/index.md:31 661e301aa4f545a2a9e06f4ec6e253ca
+#: ../../source/index.md:31 9f739bc44e3d44fc993deaec0ada0eb4
 msgid "Dependency Matrix"
 msgstr ""
 
-#: ../../source/index.md:31 0ea6d043b9174cf2a1e8c9af6a3a842b
+#: ../../source/index.md:31 900ae3006782487b975be82dd32acbc1
 msgid "Docs Build"
 msgstr ""
 
-#: ../../source/index.md:31 61361eaecd364b96b71e13d3f32dd635
+#: ../../source/index.md:31 57eed461139340b092843e6fcf10a6d8
 msgid "Vale Prose Lint"
 msgstr ""
 
-#: ../../source/index.md:31 48882eda0ea343778b5a692695efba8b
+#: ../../source/index.md:31 6744430ee91c4401a108a4da272eea12
 msgid "pre-commit.ci status"
 msgstr ""
 
-#: ../../source/index.md:31 ac7ae916818b4844b4b41b9b7f3b7947
+#: ../../source/index.md:31 9d9727c534e94e22855132ae7f5f7244
 msgid "Last Commit"
 msgstr ""
 
-#: ../../source/index.md:39 4644e8f828cb4ed886ca73b6332959ff
+#: ../../source/index.md:39 6ec8a7e1948741f19703038f2793e8db
 #, python-format
 msgid ""
 "[![Coverage](https://codecov.io/gh/bdperkin/findfmt/branch/main/graph/badge.svg)](https://codecov.io/gh/bdperkin/findfmt)"
@@ -187,31 +187,31 @@ msgid ""
 "3776AB?logo=python&logoColor=white)](https://peps.python.org/pep-0561/)"
 msgstr ""
 
-#: ../../source/index.md:39 76fe4a29a6484e78b715c20586f54f52
+#: ../../source/index.md:39 0ab131ac9e4d457aa49f13af14025f23
 msgid "Coverage"
 msgstr ""
 
-#: ../../source/index.md:39 32b90ce0d2174a4994c246ca3949378c
+#: ../../source/index.md:39 8c4b4cc7003e40869a62f033e6090425
 msgid "uv"
 msgstr ""
 
-#: ../../source/index.md:39 bb53d686cd2842c9983648da06301b97
+#: ../../source/index.md:39 9363873a6ec840a4964ce1738000bc6d
 msgid "Ruff"
 msgstr ""
 
-#: ../../source/index.md:39 98dec51e2e0c43b381c8966a328a76b6
+#: ../../source/index.md:39 24273806a41f4ec8a394cdf1006c8dd5
 msgid "ty"
 msgstr ""
 
-#: ../../source/index.md:39 d28eddbc36b14a8f843d2e344d607843
+#: ../../source/index.md:39 70245396d35a4163b2c14c78ddf6e595
 msgid "Docstring Coverage: 100%"
 msgstr ""
 
-#: ../../source/index.md:39 567eae727fba45428ab281aca71585fd
+#: ../../source/index.md:39 74549092e2d84a838e52b50e62f325b9
 msgid "PEP 561 Typed"
 msgstr ""
 
-#: ../../source/index.md:46 9528f01c07b04415a81c8c4ea7632e24
+#: ../../source/index.md:46 18925c5e12134bfcb92f7800c4868d95
 msgid ""
 "[![CodeQL](https://img.shields.io/github/actions/workflow/status/bdperkin/findfmt/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/bdperkin/findfmt/actions/workflows/codeql.yml)"
 " "
@@ -237,58 +237,56 @@ msgid ""
 "blue?logo=github&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/SECURITY.md)"
 msgstr ""
 
-#: ../../source/index.md:46 3dc9865951c8499d919932c6b6b72b9e
+#: ../../source/index.md:46 94a6dedb4e3640c7a8e79e8a10c05fad
 msgid "CodeQL"
 msgstr ""
 
-#: ../../source/index.md:46 620acf43265b4003b74558707266ebb6
+#: ../../source/index.md:46 560f1240d9f04908829f60f20045f4bd
 msgid "Trivy"
 msgstr ""
 
-#: ../../source/index.md:46 da75eff3d7e04eaa8a4b9e48af1d3937
+#: ../../source/index.md:46 19570542e1e741119b535829d966ef8b
 msgid "zizmor"
 msgstr ""
 
-#: ../../source/index.md:46 f0ce5189c53e42c7877ca367018413df
+#: ../../source/index.md:46 168cf0c4dc644317859f1d7bcbe5f7f1
 msgid "ClusterFuzzLite"
 msgstr ""
 
-#: ../../source/index.md:46 14846225d1ae4716ad79aa0ff2711639
+#: ../../source/index.md:46 d6065e11ba3b47cb8972448ab8360c2f
 msgid "GitGuardian"
 msgstr ""
 
-#: ../../source/index.md:46 5d92490c99e848a187afd3bc8cf32e46
+#: ../../source/index.md:46 14b74533054a416aac026e6714c8537e
 msgid "Renovate"
 msgstr ""
 
-#: ../../source/index.md:46 484e1c4ae5a24be6a35473a5db761935
+#: ../../source/index.md:46 f23ebc97289b4abab3743453d1871e71
 msgid "Dependabot"
 msgstr ""
 
-#: ../../source/index.md:46 07f1f513bd834611bf3478303c672b22
+#: ../../source/index.md:46 753043c9880245f7a7e05c3cd9846a68
 msgid "OpenSSF Scorecard"
 msgstr ""
 
-#: ../../source/index.md:46 dcdd536bf1ac470b9955a6905bdd330f
+#: ../../source/index.md:46 dd82028ed69f4d31988277f5bbefcbc8
 msgid "OpenSSF Best Practices"
 msgstr ""
 
-#: ../../source/index.md:46 ca95daa55203465b895dcfe82eae4a23
+#: ../../source/index.md:46 443c680934cf4c9eaf1bf97dcd5b0ec6
 msgid "SLSA Provenance"
 msgstr ""
 
-#: ../../source/index.md:46 8d369d5fa9c146f6b27382e3d592f53e
+#: ../../source/index.md:46 96667da60abd49fcb4d0b878742ccc93
 msgid "Security Policy"
 msgstr ""
 
-#: ../../source/index.md:58 3c0366b443d84afaa095e847f55d49f0
-#, python-format
+#: ../../source/index.md:58 495c6ac0848b40b1a25d18112e85001d
 msgid ""
 "[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-"
 "blue?logo=sphinx&logoColor=white)](https://bdperkin.github.io/findfmt/) "
-"[![i18n Languages](https://img.shields.io/badge/i18n-"
-"en%20%C2%B7%20es%20%C2%B7%20fr%20%C2%B7%20de%20%C2%B7%20ja%20%C2%B7%20zh__CN%20%C2%B7"
-"%20hi-blue)](https://bdperkin.github.io/findfmt/) [![License: "
+"[![i18n Languages](https://img.shields.io/badge/i18n-8%20languages-"
+"blue)](https://bdperkin.github.io/findfmt/) [![License: "
 "MIT](https://img.shields.io/github/license/bdperkin/findfmt?color=blue&logo=opensourceinitiative&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/LICENSE)"
 " [![Semantic "
 "Versioning](https://img.shields.io/badge/semver-2.0.0-blue?logo=semver&logoColor=white)](https://semver.org/spec/v2.0.0.html)"
@@ -306,47 +304,47 @@ msgid ""
 "Stars](https://img.shields.io/github/stars/bdperkin/findfmt?style=flat&logo=github)](https://github.com/bdperkin/findfmt/stargazers)"
 msgstr ""
 
-#: ../../source/index.md:58 e637d6987606480487b855b908b7cea9
+#: ../../source/index.md:58 ad2c7ea57050439e918d481e0df424cd
 msgid "Documentation"
 msgstr "Documentation"
 
-#: ../../source/index.md:58 f844146105a5479aa5167336159117b0
+#: ../../source/index.md:58 1206d9b4a5f14c57af95799176a5db8f
 msgid "i18n Languages"
 msgstr ""
 
-#: ../../source/index.md:58 eccb882bd7ec4f26844668ceaf3b6c14
+#: ../../source/index.md:58 8280a5b9fc944f70bd3228f2b25cf654
 msgid "License: MIT"
 msgstr ""
 
-#: ../../source/index.md:58 c801e1b23a1d4722982383d6a0f4df85
+#: ../../source/index.md:58 efa5168ee22346b5abf0080856d54d84
 msgid "Semantic Versioning"
 msgstr ""
 
-#: ../../source/index.md:58 2598b85eba4c4441bb55dca84f4f8626
+#: ../../source/index.md:58 a02949d253824c5599b93e3aaa900c2b
 msgid "Conventional Commits"
 msgstr ""
 
-#: ../../source/index.md:58 66748c9dceae496f9c82575a1706b1b6
+#: ../../source/index.md:58 112cab995aad47aebdf4950cfe5d719d
 msgid "Keep a Changelog"
 msgstr ""
 
-#: ../../source/index.md:58 5b633399b4ec49238911dbc6c42f027d
+#: ../../source/index.md:58 422af8350c7041969cdba46445e59f86
 msgid "Accessibility WCAG 2.1 AA"
 msgstr ""
 
-#: ../../source/index.md:58 5e3904afdb674dfc93965b1a2e858357
+#: ../../source/index.md:58 b3355d71dc0741f198e26bf0e4082feb
 msgid "Pull Requests Welcome"
 msgstr ""
 
-#: ../../source/index.md:58 cca4472ae7b6499aaa79f5c635c31508
+#: ../../source/index.md:58 f6698a5f4af146229d6921fbfc3dae72
 msgid "GitHub Issues"
 msgstr ""
 
-#: ../../source/index.md:58 d56dcb163f8c48f7aedb82b8de3977f8
+#: ../../source/index.md:58 fe72a07c4c0348928d9dc6d40802ad1e
 msgid "GitHub Stars"
 msgstr ""
 
-#: ../../source/index.md:70 1db239200a3f4d97b06972edbef72b3a
+#: ../../source/index.md:70 8e6d433ebbb0422bb04a5d8ac5bf4f42
 msgid ""
 "**findfmt** is a high-performance, `.gitignore`-aware file discovery and "
 "classification suite. It locates files by content format, shebang, and "
@@ -357,11 +355,11 @@ msgstr ""
 "les fichiers selon leur format de contenu, leur shebang et leur balise "
 "MIME plutôt que de se fier uniquement aux extensions de fichiers."
 
-#: ../../source/index.md:73 e14c8fce59f44fa89fcf233ee956ca8d
+#: ../../source/index.md:73 a0fbe1e5b5084e57a1ab0cb72fc25d20
 msgid "1. Core Capabilities"
 msgstr "1. Fonctionnalités principales"
 
-#: ../../source/index.md:75 e50c62bb7adf4645b19a47b9725578b4
+#: ../../source/index.md:75 afed6da60b924e8e9bef20e01c78e923
 msgid ""
 "**Intelligent Classification**: Powered by the `identify` engine and "
 "content heuristics to identify file types (e.g. Python, Shell, YAML, "
@@ -372,7 +370,7 @@ msgstr ""
 " Python, Shell, YAML, JSON, exécutable) même lorsque les noms de fichiers"
 " n'ont pas d'extension."
 
-#: ../../source/index.md:77 fe70b0810cc34bdd9572d7744c089412
+#: ../../source/index.md:77 7cd08e3716b8435199548e3fd02113e1
 msgid ""
 "**Git-Aware Traversal**: Automatically prunes directories and files "
 "matched by `.gitignore` and `.git/info/exclude` rules early in traversal."
@@ -381,7 +379,7 @@ msgstr ""
 "parcours les répertoires et fichiers correspondant aux règles "
 "`.gitignore` et `.git/info/exclude`."
 
-#: ../../source/index.md:79 fbf31bde602e4499ad70545f1114ef9e
+#: ../../source/index.md:79 cf279f0901eb408ca0f085be154b039b
 msgid ""
 "**Deterministic Output**: Always produces clean, relative, alphabetically"
 " sorted file paths ready for Unix pipelines and `xargs`."
@@ -390,7 +388,7 @@ msgstr ""
 "propres, relatifs et triés par ordre alphabétique, prêts pour les "
 "pipelines Unix et `xargs`."
 
-#: ../../source/index.md:81 9d7c091ad42d44d885ce6a69abcc89a4
+#: ../../source/index.md:81 7a92c185de764a2ead8e8e5579573112
 msgid ""
 "**Hybrid Python-Rust Architecture**: Built with a strict `uv`-first "
 "methodology, PyO3 `abi3-py311` native extension support "
@@ -404,41 +402,41 @@ msgstr ""
 "(`FINDFMT_NO_EXTENSIONS=1`), couverture de tests à 100 % et typage "
 "statique strict."
 
-#: ../../source/index.md:85 22cebd76dffd452cbe7af0f20402a9b9
+#: ../../source/index.md:85 ddf2ee70c6b048e3992afb9df9930e42
 msgid "2. Quickstart"
 msgstr "2. Démarrage rapide"
 
-#: ../../source/index.md:87 f767104c5264447db002a96bfc5cfb77
+#: ../../source/index.md:87 68f338dc765845c59f83b9aabbb472d4
 msgid "2.1. Direct Execution & Installation"
 msgstr "2.1. Exécution directe et installation"
 
-#: ../../source/index.md:89 7a4b2069ae87424287c47b892a540c6e
+#: ../../source/index.md:89 8e4fc5bd979847c28554c51e2276a2b2
 msgid "Execute immediately with `uvx` without an explicit installation step:"
 msgstr "Exécutez immédiatement avec `uvx` sans étape d'installation explicite :"
 
-#: ../../source/index.md:96 09f35d17347641fdb8c8e6e6a400a3df
+#: ../../source/index.md:96 3108b34b9beb4f03968f56e76421eac7
 msgid "Install as an isolated user tool or project dependency:"
 msgstr "Installez comme outil utilisateur isolé ou dépendance de projet :"
 
-#: ../../source/index.md:109 3b404c06b13242a1810ed99d0d9bb8f1
+#: ../../source/index.md:109 19e676fe67be489da40ca64480245187
 msgid "2.2. Core Discovery Workflows"
 msgstr "2.2. Flux de découverte principaux"
 
-#: ../../source/index.md:128 34d5099c7aad41c2b888aa6f35f8e4f8
+#: ../../source/index.md:128 26f39670437e4ea88bbf6be9c47055c3
 msgid "2.3. Programmatic Python Library Usage"
 msgstr "2.3. Utilisation programmatique comme bibliothèque Python"
 
-#: ../../source/index.md:130 953c3502c7934df79857638382f83c14
+#: ../../source/index.md:130 c327c8c53eca459a848c5b5b32b946b3
 msgid "Integrate `findfmt` directly into Python scripts and automated pipelines:"
 msgstr ""
 "Intégrez `findfmt` directement dans vos scripts Python et pipelines "
 "automatisés :"
 
-#: ../../source/index.md:185 3900c61fe09345e2992b66fc67339b4e
+#: ../../source/index.md:185 bf80cc6e6b5243b3a70a848e031ecf59
 msgid "3. Community & Feedback"
 msgstr "3. Communauté et retours"
 
-#: ../../source/index.md:187 2ef04f6ee0a247bdacb31582e3b685c9
+#: ../../source/index.md:187 c5fdcdcf4ee34d0b85296a694da5029a
 msgid ""
 "**Source Code**: "
 "[github.com/bdperkin/findfmt](https://github.com/bdperkin/findfmt)"
@@ -446,7 +444,7 @@ msgstr ""
 "**Code source** : "
 "[github.com/bdperkin/findfmt](https://github.com/bdperkin/findfmt)"
 
-#: ../../source/index.md:188 8f091efdf0644f77845d4432f0272a78
+#: ../../source/index.md:188 9eb1fdb4afa14a5a9b1dc700a1604e22
 msgid ""
 "**Issue Tracker**: Report bugs, request formats, or propose features on "
 "[GitHub Issues](https://github.com/bdperkin/findfmt/issues)."
@@ -455,7 +453,7 @@ msgstr ""
 "proposez des fonctionnalités sur [GitHub "
 "Issues](https://github.com/bdperkin/findfmt/issues)."
 
-#: ../../source/index.md:190 b2a2490a159b4e5096000141303e9734
+#: ../../source/index.md:190 ad2ad21d02a94931bb42284f98b8025d
 msgid ""
 "**Contributing**: Review the [Contributing "
 "Guidelines](https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md)"
@@ -465,7 +463,7 @@ msgstr ""
 "contribution](https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md)"
 " pour démarrer le développement local."
 
-#: ../../source/index.md:193 2e8ba4b69f89415b804ebdbc205ca9af
+#: ../../source/index.md:193 63734cf63b0c4ddb91565a021bd8bc80
 msgid ""
 "**Accessibility**: See our [Accessibility Statement](accessibility.md) "
 "for supported assistive technologies and barrier reporting."
@@ -474,7 +472,7 @@ msgstr ""
 "d'accessibilité](accessibility.md) pour les technologies d'assistance "
 "prises en charge et le signalement des obstacles."
 
-#: ../../source/index.md:195 bac2742a72d34ff1a070e891c4f75347
+#: ../../source/index.md:195 872d724dcff542e5805ac37df6de3552
 msgid ""
 "**Security Policy**: See our [Security Policy](security.md) for reporting"
 " vulnerabilities and threat modeling details."

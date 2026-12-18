@@ -58,7 +58,8 @@ html_theme_options = {
 SIDEBAR_NAVIGATION_MAXDEPTH = 4
 html_context = {
     "languages": [
-        ("en", "English", "🇬🇧"),
+        ("en", "English (US)", "🇺🇸"),
+        ("en_GB", "English (UK)", "🇬🇧"),
         ("de", "Deutsch", "🇩🇪"),
         ("es", "Español", "🇪🇸"),
         ("fr", "Français", "🇫🇷"),

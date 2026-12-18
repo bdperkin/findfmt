@@ -22,6 +22,7 @@ _ASCII_CHUNK_RE = re.compile(r"[\x00-\x7f]+")
 DEFAULT_TIME_FORMAT = "%b %d %H:%M"
 _FALLBACK_TIME_FORMATS: dict[str, str] = {
     "de": "%d.%m.%Y %H:%M:%S",
+    "en_gb": "%d/%m/%Y %H:%M:%S",
     "es": "%d/%m/%Y %H:%M:%S",
     "fr": "%d/%m/%Y %H:%M:%S",
     "hi": "%d/%m/%Y %H:%M:%S",
@@ -86,8 +87,11 @@ def resolve_time_format(fmt: str | None = None) -> str:
 
     resolved = _resolve_nl_langinfo_format(curr, nl_langinfo, d_t_fmt) if synced else None
     if resolved is None:
-        _norm, prefix = locale_language_key(curr)
-        resolved = _FALLBACK_TIME_FORMATS.get(prefix, DEFAULT_TIME_FORMAT)
+        norm, prefix = locale_language_key(curr)
+        resolved = _FALLBACK_TIME_FORMATS.get(
+            norm,
+            _FALLBACK_TIME_FORMATS.get(prefix, DEFAULT_TIME_FORMAT),
+        )
 
     _TIME_FORMAT_CACHE[:] = [(cache_key, resolved)]
     return resolved

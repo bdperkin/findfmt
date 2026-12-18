@@ -171,7 +171,8 @@ def test_multilingual_sphinx_ci_and_language_switcher() -> None:
     )
     assert "-A in_lang_subdir=1" in helper_text
     expected_flags = {
-        "en": ("English", "🇬🇧"),
+        "en": ("English (US)", "🇺🇸"),
+        "en_GB": ("English (UK)", "🇬🇧"),
         "de": ("Deutsch", "🇩🇪"),
         "es": ("Español", "🇪🇸"),
         "fr": ("Français", "🇫🇷"),

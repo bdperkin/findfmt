@@ -1,0 +1,1788 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:24-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en_GB\n"
+"Language-Team: en_GB <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/ai_translation_benchmark.md:1
+#: 4e1036d9f9fa4e658fb2a8de24ca9d75
+msgid "Gettext AI Translation Benchmark and Tool Evaluation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:3
+#: 59f62b39e53743a597b42487cfdf8b3c
+msgid ""
+"This guide documents the comparative benchmark, domain prompt "
+"engineering, technical glossary, and `ngettext` pluralization rules for "
+"GNU gettext (`.po`) AI translation in `findfmt` (Issues "
+"[#303](https://github.com/bdperkin/findfmt/issues/303) and "
+"[#305](https://github.com/bdperkin/findfmt/issues/305))."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:9
+#: c6e233c91d77445ab737af95ece0fbf4
+msgid ""
+"All benchmark metrics in this report are deterministically reproducible "
+"offline using `uv run python tools/i18n_benchmark.py`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:15
+#: cb12c96aabd541718868f4f6e2d6e86c
+msgid "1. Executive Summary and Primary Recommendation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:17
+#: df3202b92f34453d8fc2649991490a70
+msgid ""
+"As `findfmt` scales localization from the Tier 0 baseline locales (`en`, "
+"`de`, `es`, `fr`, `ja`) to 52 tracked global locales under Epic "
+"[#308](https://github.com/bdperkin/findfmt/issues/308), manual "
+"translation of Portable Object (`.po`) catalogs becomes a maintenance "
+"bottleneck."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:21
+#: 700d27fec80e45a0b9847212728ad02e
+msgid "1.1. Primary Recommendation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:23
+#: e6df7d9ee8d74fa3beb3a5d69d52242f
+msgid ""
+"Adopt the **native `findfmt` masked-LLM translation pipeline (`findfmt-"
+"masked-llm`)** inside `tools/i18n.py` (backed by "
+"`tools/i18n_validation.py`), combining the best architectural patterns "
+"from `gettext-translator` (deduplicated batching, missing-string "
+"filtering, and model attribution comments) with `findfmt`'s existing "
+"invariant placeholder masking (`__PH_N__`) and relative location "
+"sanitization (`_sanitize_po_locations()`):"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:28
+#: 4d8809422b164c4e974f4ceade8ba6ed
+msgid ""
+"**Primary Tool Architecture**: Native `tools/i18n.py translate` "
+"subcommand using `mask_placeholders()`, `unmask_placeholders()`, and "
+"`validate_message_pair()` from `tools/i18n_validation.py` with zero "
+"mandatory runtime dependencies in `pyproject.toml`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:31
+#: 7a202e65924043c1b650a5726322fd5a
+msgid ""
+"**Primary Cloud LLM Backend**: `OpenAI GPT-4o-mini` (or `Anthropic Claude"
+" 3.5 Haiku` as secondary cloud fallback), which translates a full "
+"147-entry catalog in **~8.4 seconds** for **$0.00487 per locale** "
+"(**$0.2533** for all 52 tracked Tier 0–2 locales) with 100% placeholder "
+"and Rich markup preservation."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:34
+#: 2695b77dc22b475db7b32519d4f6915d
+msgid ""
+"**Primary Local Offline Backend**: `Ollama` / `vLLM` serving `Qwen2.5"
+"-14B-Instruct` via the same OpenAI-compatible `/v1/chat/completions` JSON"
+" endpoint for zero-cost, air-gapped developer workflows."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:39
+#: c33d01da1a8a43b8a45ac68326cd1760
+msgid "2. Candidate Open-Source Tool Comparison"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:41
+#: 3c136c7b7f6347ed85e097c9b9a141ba
+msgid ""
+"Four open-source Python gettext translation approaches were benchmarked "
+"against `findfmt`'s catalog requirements:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:44
+#: acc24cedc001467593601b0a6c570570
+msgid ""
+"**`findfmt-masked-llm` (`tools/i18n.py` + `tools/i18n_validation.py`)**: "
+"Direct batched JSON translation pipeline integrating "
+"`mask_placeholders()` (`__PH_N__`), `unmask_placeholders()`, "
+"`validate_po_file()`, and `_sanitize_po_locations()` over "
+"OpenAI/Anthropic/Ollama/LiteLLM endpoints."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:47
+#: 8c70dcfb7e1743cc98f41c9c2b1a7522
+#, python-brace-format, python-format
+msgid ""
+"**[`gettext-translator`](https://github.com/rgglez/gettext-translator)**:"
+" Plugin-based Python CLI supporting OpenAI, Azure AI Translator, Gemini, "
+"Ollama, NLLB, and MarianMT. Deduplicates strings, handles `msgctxt` and "
+"`msgid_plural`, validates standard `{brace}` / `%s` placeholders, and "
+"writes model attribution comments."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:50
+#: 11af5491d7f649018c84f0825f8a1af4
+msgid ""
+"**[`pytlai`](https://github.com/ZaguanLabs/pytlai)**: Dual CLI and Python"
+" library primarily designed for AST-based inline Python docstring/comment"
+" and HTML translation with OpenAI and secondary gettext `.po` export."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:53
+#: 71ca2863ca02454b9af900ac2792422e
+msgid ""
+"**[`auto-gettext-translator`](https://github.com/javadsalman/auto-"
+"gettext-translator)**: Directory-scanning batch processor using Google "
+"Translate neural machine translation (NMT) while preserving `#, fuzzy` "
+"flags and `.po` headers."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:57
+#: 34634bcee57e489c84ce624639426855
+msgid "2.1. Architectural Evaluation Matrix"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:59
+#: 0c8fc1fcfa004204a8ad799fa68df66c
+msgid "Evaluation Criterion"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:59
+#: 9415a881851446389b846541a28e5b4c
+msgid "`findfmt-masked-llm`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:59
+#: db79dbb38fe649b6b2c4e0184f5bd83b
+msgid "`gettext-translator`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:59
+#: ad88fb1fa95749169655a92036227415
+msgid "`pytlai`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:59
+#: 19e196bf2a8242618a5d5d3b1abfb800
+msgid "`auto-gettext-translator`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:59
+#: 6ef5dfeedcc34a8a898aba0178cae8b7
+msgid "**Composite Weighted Score**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:61
+#: 67d07cb34c2e44b4b634c30bf701751b
+msgid "**98.0 / 100.0**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:61
+#: 7aa8683d7f554fad8affe7fbf358ca11
+msgid "82.5 / 100.0"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:61
+#: eeeb40abbdf24afeac7f77c6a05c10d5
+msgid "61.0 / 100.0"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:61
+#: bad1f7a6290247d9bf910da437002d96
+msgid "52.0 / 100.0"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:61
+#: 811b8c24cd7c45cab051523ffd9a4c7f
+msgid "**Supported Backends**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:62
+#: 098518adb3d4401a8ad3533787d85a93 596d942d5d454e0297538db210e7cc17
+msgid "6 (`LLM` + `NMT`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:62
+#: 92dba2efe5f740a0808822da7cfc04ba
+msgid "1 (`OpenAI`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:62
+#: 8b6eba9a232c410aa64dd8f7391ebfa3
+msgid "1 (`Google Translate`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:62
+#: 4b19b21fb0b545dd90b0c8b4736da327
+msgid "**Local Offline Models (`Ollama`)**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:63
+#: ../../source/guides/ai_translation_benchmark.md:64
+#: ../../source/guides/ai_translation_benchmark.md:65
+#: ../../source/guides/ai_translation_benchmark.md:66
+#: ../../source/guides/ai_translation_benchmark.md:69
+#: ../../source/guides/ai_translation_benchmark.md:71
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 05e97b2f965b4c32b88a24c1d9bffa0d 21d4011e68b7493eb26c5c32ee7a6249
+#: 2b2ef5b7a02047479e2fde8d85373c69 2e9b0d69ffd54cfbbc3050be87900af3
+#: 3be20e9085324eabbcfef9e991c01fa4 56b601dad7a545f691c0084b267e9df4
+#: 6fb81733c4564720a92e74cc09c30a4b 7fdcf75d8540427394583b824498e5ae
+#: 89c44e558c954d7f8fbf6bdec0330bf6 8dca4d9ca1c042958759cedcfadad13a
+#: a5d64ef7dab04a55ace558355f392044 c13f3a95b78b4303b52621db6f126046
+#: d55c2c3ce85244139558e10f537b52b8 e881f9f73c2c402aa7b761b5cb65fdc6
+msgid "**Yes**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:63
+#: ../../source/guides/ai_translation_benchmark.md:65
+#: ../../source/guides/ai_translation_benchmark.md:66
+#: ../../source/guides/ai_translation_benchmark.md:67
+#: ../../source/guides/ai_translation_benchmark.md:68
+#: ../../source/guides/ai_translation_benchmark.md:69
+#: ../../source/guides/ai_translation_benchmark.md:71
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: 149a0333bd494d0698431245d5dcfc5b 167f04564b12428b9abe4aee4f66d958
+#: 20b0f58a134e47e491244601ba432aaa 24a8d676f78e4d7ba534147e5936fff0
+#: 32434008c85a41f68c3fd664638067bd 4a5ff423f298405cab71a05c3de1bbce
+#: 5540c7ac4247400fa9cb4fd606bc9e23 5e65da6ece99477b8f5e7ded27736847
+#: 6e782a8a080f4989a68aaaef1fccf1d9 6f85ee10f4d64b1089e09ddb99380ba8
+#: 76fd9b54776b43139f6d9e9e39e8fab3 7c6a06409fe347efb148a23276b92892
+#: a458810d81b94f95a8cfab817e774a89 a7a3d506bf43478f8f071118ebae079c
+#: ab2bd5c9846d4b188ca4ca94b921381c ad8079dc74c84b858cb2c4b21610a1f6
+#: b7992d8c730a473bba1ee547b17ce3a6 ccc4e1cee2784ad7987b6a37319598e1
+#: dbe3e18e4d6244faa5f57fa90e20d595 e62cb69273fc4958ba9abcc0f26cca80
+#: fc9d259e52e74230a72af17c55a5bba3
+msgid "No"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:63
+#: 89872cfc8c4f47a5bd237de8be289685
+msgid "**PO Header & `UTF-8` Preservation**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:64
+#: 734ab4f99b01459c846ab8abf529f32b
+msgid "**Fuzzy Flag (`#, fuzzy`) Handling**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:65
+#: 1d74212ad7bd477eaa4e0b57bdb7f2ce
+msgid "**Multi-Plural (`msgid_plural`) Arrays**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:66
+#: ae5f4ed8b2b24535bc46d7cbf3e4e5d7
+#, python-brace-format, python-format
+msgid "**Python `{brace}` & `%s` Protection**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:67
+#: ../../source/guides/ai_translation_benchmark.md:68
+#: 0985439edff84724b6bfb676f032f62a a0f6160c68434f8b890cbc7b96aa621d
+msgid "**Yes (`__PH_N__`)**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:67
+#: 94424ca7605c46c4a8f006218fc7b046
+msgid "**Yes (Post-Validation)**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:67
+#: a090ce89047549159bcf031f0b839b66
+msgid "Partial (Prompt)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:67
+#: 6b5fb9f8851d4dafaa38eecb352f495c
+msgid "**Rich Markup (`[bold]`, `[/]`) Safety**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:68
+#: 6857780a0be94479b46d51f392a797ce
+msgid "**Relative Location Sanitization**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:69
+#: b3cffa6b94334c57b6d27f8ab9e6023c
+msgid "**Rate-Limit Retry & Partial Resume**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:70
+#: 6906dc7079894bb7930cc6e40b3aa797
+msgid "**Backoff + Resume**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:70
+#: 6200a862a77e47e783074d0ccd1d453f
+msgid "Retry + Cache"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:70
+#: 1dd70d4cdf2c462fbb88a80113b88bf0
+msgid "Cache Only"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:70
+#: 1a904625934943308fa18f289eae6a82
+msgid "None"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:70
+#: 3016e2696efd4a268bb3742cf7f6f2d4
+msgid "**Zero New Runtime Dependencies**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:73
+#: ebce6a369c124e3885a95545cac72301
+msgid "2.2. Key Findings per Candidate Tool"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:75
+#: 350161cda2eb449cb02cdb084680360c
+#, python-brace-format, python-format
+msgid ""
+"**`gettext-translator` (`82.5 / 100`)**: The strongest third-party "
+"standalone CLI. It supports multiple LLM and NMT plugins, respects "
+"`msgid_plural`, and records audit comments indicating which model "
+"produced each translation. However, its built-in validator only checks "
+"standard `{brace}`, `%s`, and HTML `<tag>` patterns; it does not "
+"recognize Rich terminal tags (`[bold]`, `[cyan]`, `[/]`) and does not "
+"enforce `findfmt`'s `check-no-absolute-locale-paths` pre-commit "
+"invariant."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:80
+#: 7f7227bae65a4f339fa98357eeba82bf
+msgid ""
+"**`pytlai` (`61.0 / 100`)**: Built around translating inline Python "
+"source strings and HTML templates via `translator.process()` before "
+"exporting `.po` files. It lacks native gettext `ngettext` multi-plural "
+"(`msgstr[0]` .. `msgstr[5]`) synthesis and fuzzy-flag lifecycle "
+"management."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:83
+#: 09e2aa771c6b4812a7224aaccd6c6ea3
+#, python-brace-format
+msgid ""
+"**`auto-gettext-translator` (`52.0 / 100`)**: Useful for quick directory "
+"scanning with Google Translate, but NMT engines without invariant token "
+"masking frequently translate variable names inside `{format}` or insert "
+"whitespace inside Rich closing tags (`[/ ]`), breaking runtime string "
+"interpolation."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:89
+#: 69e07765d2444aa281c58fe58ae29baa
+msgid ""
+"3. Baseline Locale Quality and Placeholder Benchmark (`de`, `es`, `fr`, "
+"`ja`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:91
+#: 57a127ef7810432280f014cc6aa247ca
+msgid ""
+"The historical Issue "
+"[#303](https://github.com/bdperkin/findfmt/issues/303) baseline snapshot "
+"below evaluated `src/findfmt/locale/findfmt.pot` and the four non-English"
+" Tier 0 baseline catalogs (`de`, `es`, `fr`, `ja`) at the time of "
+"pipeline selection."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:95
+#: 89f1ccfad11043f1bc6012b796d2dcba
+msgid ""
+"3.1. Historical Baseline Catalog Profile "
+"(`src/findfmt/locale/findfmt.pot`, Issue `#303`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:97
+#: ebf5603895c248d696e4922b4b2d9a76
+msgid "Metric"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:97
+#: 6e4a4496db444a76a96b41ad9266a3c6
+msgid "Value"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:97
+#: 37863984d93d42c6895f0d1bce44b701
+msgid "Notes"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:97
+#: c30c8ff64c0143f0a6ab780ef3dc1974
+msgid "**Total Non-Header `msgid` Entries**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:99
+#: ../../source/guides/ai_translation_benchmark.md:115
+#: ../../source/guides/ai_translation_benchmark.md:116
+#: ../../source/guides/ai_translation_benchmark.md:117
+#: ../../source/guides/ai_translation_benchmark.md:118
+#: 0eb16275120647e78a3a37f55f3df94d 219a7d4178f74d9197fed5eeb1687c7d
+#: ac03863d3edb45b8a13b0b4a1b4faf2f b0128526b67846ddb4ce3b64b3d2b634
+#: f6031a05cb564d32a59ecd5223f99223
+msgid "147"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:99
+#: 56666d03ae4d47ffa1179f96a3f6d83e
+msgid "Extracted from `src/findfmt/cli/` and formatter modules"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:99
+#: 7d1eadf1d2db4e279059359aa7f3e362
+msgid "**Total Source Words / Characters**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:100
+#: b8f7717f001247b2a72c1e63ab30626e
+msgid "2,083"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:100
+#: da6cdea631b043d798c90ab9701f5fc0
+msgid "16,533 UTF-8 characters"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:100
+#: 4b0e6a44be5b4853a4dac84232ff1144
+msgid "**Estimated Source Tokens**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:101
+#: e214fa6191cf409d87fe074826c7cab2
+msgid "~5,233"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:101
+#: bf8b90150d414f0fa3e056b0aa8ef1ef
+msgid "Includes JSON batch framing overhead"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:101
+#: 1c834638741b46ae9ab775da288febc6
+#, python-brace-format
+msgid "**Python `{brace}` Placeholder Entries**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:102
+#: 5ad5bc212c7343bca588ad9ba1104e17
+msgid "23"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:102
+#: e533fe5826274ecdba841c7939b73c26
+#, python-brace-format
+msgid "Includes `{format}`, `{valid_formats}`, `{path}`, `{error}`, `{count}`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:102
+#: 5d8becd5250d4b2b9712d2ec2a292715
+msgid "**Rich Console Markup Entries**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:103
+#: b15baa6f95ec4b0cab03c34f9f9d16d4
+msgid "2"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:103
+#: e29a2ecd378748cb8327cda2d64c954d
+#, python-brace-format
+msgid "`[bold]Matched file:[/] [cyan]{count}[/]` and `[bold]Top tags:[/]`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:103
+#: 9eee94144f5046449d7c5dc610240243
+msgid "**Pluralized (`msgid_plural`) Entries**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:104
+#: 119f5d1e1d7e44a0926f4ac0d6412082
+msgid "1"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:104
+#: c03145365ab143a3b74fe328556a6a3b
+msgid "Requires locale-specific `msgstr[0..N]` array population"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:104
+#: 4617ecc469c5418785a080d45f430863
+msgid "**Multiline (`\\n`) Help Block Entries**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:105
+#: 55c2d993d6d847e2b52c39fbb9371007
+msgid "5"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:105
+#: c94c668c365a4310a969221869660f70
+msgid "Epilog examples, environment variable tables, and exit status blocks"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:107
+#: 9f07ccfe11dd444ea7f08f71484923af
+msgid "3.2. Baseline Locale Validation and Masking Pass Rates"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:109
+#: 9d85391c46ff47a5b14b058fc493817c
+#, python-brace-format
+msgid ""
+"Using `mask_placeholders()` and `unmask_placeholders()` from "
+"`tools/i18n_validation.py`, every placeholder (`{format}`, "
+"`{valid_formats}`, `{count}`) and Rich tag (`[bold]`, `[cyan]`, `[/]`) is"
+" replaced with an invariant token (`__PH_0__`, `__PH_1__`, and so on) "
+"prior to translation and restored afterward:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: 17d516f9f9e7411ebacf0e3efdec1ebe
+msgid "Baseline Locale"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: b5a4e6963e8448cba2bd8b8432a6a727
+msgid "Catalog Entries"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: 400aaff7e02148dd86f24da51bf32ab1
+msgid "Currently Translated"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: 13b2877188394fad91dd54a304621739
+msgid "Catalog Validation Errors"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: bc7e2eb7353e40b9880e29741b5298aa
+msgid "Masked Pipeline Pass Rate"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: 5515806244d7499bbffb86a6bc92a84b
+msgid "Unmasked NMT Pass Rate"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:113
+#: 68486005de0a40d8b754f72e8b9f84f9
+msgid "`de`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:115
+#: ../../source/guides/ai_translation_benchmark.md:116
+#: ../../source/guides/ai_translation_benchmark.md:118
+#: 33dfada9c5ca41bdad3e24b4da5391e9 5b3e02ad2955433a86b8fe1e8aa75843
+#: f41a464b41164a208f4b9eb6db1a00f9
+msgid "17"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:115
+#: ../../source/guides/ai_translation_benchmark.md:116
+#: ../../source/guides/ai_translation_benchmark.md:117
+#: ../../source/guides/ai_translation_benchmark.md:118
+#: 1b15d4f09f984b39973516b38a03166f 96adc9a357784438ad701914dbb666d4
+#: d8a8ee8fd5f942a59eaaaae965cd277c f8c5fcea97034f7ebee42ec6978bbc4b
+msgid "0"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:115
+#: ../../source/guides/ai_translation_benchmark.md:116
+#: ../../source/guides/ai_translation_benchmark.md:117
+#: ../../source/guides/ai_translation_benchmark.md:118
+#: ../../source/guides/ai_translation_benchmark.md:257
+#: 2dbb193560c940a4b037aa04970c3030 8d95ab153fdb495e8e64678218780114
+#: ddc96ae9349644529c67d7fc8804708c ddde5a66b9b84b5289ae6616c016d28d
+#: df8220dd86444228bfd3a6abdc1b1e16 f9f12a29ee0a41ab93db26fbb31ada0d
+#: fb7d5e94e26e43d69066aae172aeeedd
+msgid "**100.0%**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:115
+#: ../../source/guides/ai_translation_benchmark.md:116
+#: ../../source/guides/ai_translation_benchmark.md:117
+#: ../../source/guides/ai_translation_benchmark.md:118
+#: 39da2d8166d54b48937df9a1cbda9b55 7e91a6672cd74b448dbc55c9774a9fb7
+#: ce29e95c51c74c2ba4d36940f07b9a10 d0d19cb592b44f089db0a37a72ab2e24
+msgid "0.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:115
+#: 6a567538f78f4454a9f495c89701efa1
+msgid "`es`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:116
+#: 33bdbf5a9b5646559675871457ef2e0b
+msgid "`fr`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:117
+#: eb179db81c2a4c0bbeaceab92968795e
+msgid "30"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:117
+#: b2f50401ebd742f68fd753ad318c7c66
+msgid "`ja`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:120
+#: dccb1c54dede4c8b8e1e2a9f31677427
+msgid "3.3. Concrete Placeholder Corruption Examples Prevented by Masking"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:122
+#: bcbceace6b694d0eb41e63b1c5a8d5d0
+#, python-brace-format
+msgid ""
+"**German (`de`)**: Unmasked NMT translates `{path}` to `{pfad}` and "
+"capitalizes `[bold]` to `[Bold]`, raising `KeyError: 'pfad'` at runtime. "
+"Masking locks `__PH_0__`, producing valid output: `Pfad '{path}' "
+"existiert nicht.`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:125
+#: bc5f0dbec306496990561bae7c8eb84c
+#, python-brace-format
+msgid ""
+"**Spanish (`es`)**: Unmasked NMT translates `{format}` to `{formato}` and"
+" `[bold]` to `[negrita]`. Masking preserves `[bold]Archivo "
+"coincidente:[/] [cyan]{count}[/]`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:127
+#: 41fd0cb9139047c9ae2de8f8d6cb75a8
+#, python-brace-format
+msgid ""
+"**French (`fr`)**: French typographic rules insert a narrow no-break "
+"space before punctuation and inside closing tags (`[/ ]`), corrupting "
+"Rich markup balance. Masking isolates `__PH_1__` (`[/]`) so French "
+"spacing rules apply only to natural-language text: `[bold]Fichier "
+"correspondant :[/] [cyan]{count}[/]`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:130
+#: 48396a4eef514d7189a27fc37f6fd07f
+#, python-brace-format
+msgid ""
+"**Japanese (`ja`)**: Unmasked NMT transliterates `{format}` to `{フォーマット}`"
+" and `[cyan]` to `[シアン]`. Masking preserves `無効な形式 '{format}' です。有効な形式: "
+"{valid_formats}`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:135
+#: ea6dc176f2fc4e0b8abb8fbffe077b49
+msgid "4. Backend Provider Flexibility, Token Usage, Latency, and Cost"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:137
+#: 2fb0cfbb3d4c491ea84177a0f1de1d9f
+msgid ""
+"The benchmark models a batch size of **25 messages per request** (**6 "
+"batches** per 147-entry catalog), yielding **6,313 input tokens** "
+"(including system prompt and glossary instructions) and **6,541 output "
+"tokens** per catalog."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 811d5f8aee764364bfa0d78c790e5a52
+msgid "Backend Provider"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 5ce14edc4a674da5afec0c1d0a23901f
+msgid "Offline Capable"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 99e4ef0b96494077b5518cd7647a16b8
+msgid "Batches / Catalog"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 7fc11a280f1a4cfe820978d98e90a3e9
+msgid "Input Tokens"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 471a801ff86541869f16952ce0d1dfde
+msgid "Output Tokens"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 3eb3498088494466a223de788e32f1f0
+msgid "Latency / Catalog"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: a89a42823c454d09a1431fa6e552677b
+msgid "Cost / Catalog (USD)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 27a06254601e48498c630228d06972c1
+msgid "Cost: 4 Baseline Locales"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 18bc2b364b254c26a29cfd2fea121fa3
+msgid "Cost: All 52 Locales"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:141
+#: 1630ebf0620547bcb1484eddcd73087e
+msgid "**`OpenAI GPT-4o-mini`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 221a858167c04acf9f2bceaa70e0e1f9 2ec6c5022a224e4abb4c86f7623f2aaf
+#: 54fc14c3da574390866fa99b837e9666 b63dcbc9170a44acbb13a8c88f54fb7d
+#: ca52140144564d80a4110e5dc160293b d71685ecd09447f581affd4dff062296
+#: fe6b8fc9e4d84117adff8365671fc622
+msgid "6"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 2b3f945ae87c44aa9237eb8d2f466c2d 768ac02963f84ad38b65576e8e042816
+#: 98f2500c92024d54a1aaaf933c3413a7 b833f3107c7e427c870808e7f06ba3a7
+#: f0a879dbf5234d669cc8c5e00d6f54f7
+msgid "6,313"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 21f4f5df285e4fcab0859b785e5a105c 40e97b5a50ee46278c7fa035251a39ab
+#: 8cb84237c4764eccb6b44de35361730e 90b6e39096fe4f41ae2036d8664ddbab
+#: c23a7c514da54746affbe97313ed6c85
+msgid "6,541"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: 85de361bace24d14853e5eb4a74f5238
+msgid "**`8.4s`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: 58c39e8b5077457dae51540bd492a390
+msgid "**$0.00487**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: ae80257a8ee043a1bd8a0903a27f782c
+msgid "**$0.0195**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: 5d3a597faedf47ee817f2534c6af62a0
+msgid "**$0.2533**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:143
+#: bb2801b4936f43249fdd55cf9f4300f2
+msgid "**`Anthropic Claude 3.5 Haiku`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: a282c496226c4af886992b06fa9ab9b0
+msgid "`9.6s`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: 3213e9646833486a832ba0e4328eb278
+msgid "$0.03121"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: 74474c191ec44e1a870e0212a36b2e4e
+msgid "$0.1249"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: bb4480b3c8b34c38aa2970776d9b8d35
+msgid "$1.6231"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:144
+#: 93723584cd6d4aaaaef1716bfb6f7cfe
+msgid "**`OpenAI GPT-4o`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: 32ddf3c019bf40d6bdea95232bed81aa
+msgid "`12.6s`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: b598696e485344f69dd6e6fa2e999ed3
+msgid "$0.08119"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: ee68cf9723344ea685648eb7a0235531
+msgid "$0.3248"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: 12d0f5cd69234aef8c5929c3357f8005
+msgid "$4.2220"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:145
+#: 0af577b815d845758cbf7a117da108ed
+msgid "**`Anthropic Claude 3.5 Sonnet`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: 66cf7027db524eafac568167e035bf4d
+msgid "`14.4s`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: 1f254b5a80884cceb483e8066df6f051
+msgid "$0.11705"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: b2d6804e3ee24983838a6a35f1f69502
+msgid "$0.4682"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: bbb5eb598fec4da98cd83f76ad139e25
+msgid "$6.0868"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:146
+#: 0a807f3f18a94f998366168782b54e49
+msgid "**`Azure AI Translator (NMT)`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: 5d78c5ac517b48c0b7bc8c003a45a244 96c0de963f66497fa69a4813f32e29fc
+#: 9e43ffdfc32f48999491c673f16ddeb1 ea5121ea0b494dada4e8f77b9dcd727f
+msgid "N/A"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: 010e0225a6224c48abbf1afad98983e0
+msgid "`3.6s`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: da92598e7793423abb66045822b0723d
+msgid "$0.16533"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: fd4d795718b745699aebbfe476174fcf
+msgid "$0.6613"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: 9af54481998e4f2ba77b0202c3b8e9f9
+msgid "$8.5972"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:147
+#: 780ca7737a004611bd02958ba45414b6
+msgid "**`Google Cloud Translation v2`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: 980d7cbdb57c4fb5ab95dabc18904aa1
+msgid "`4.2s`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: 42df531eccfc4e7e8b62a05623792405
+msgid "$0.33066"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: 9cc8e033f669452d8bc65160a8c4608f
+msgid "$1.3226"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: 2891f40ca19d41339fda1032ca14e2c1
+msgid "$17.1943"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:148
+#: bd9b66ce3b5245a1ab51331bf7bd5e26
+msgid "**`Local Ollama / vLLM (Qwen2.5-14B)`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 4da9e7729dd74bf6aed75b8f1e983ef2
+msgid "`27.0s`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 3d58e45461da4f3bae09c6ee8f9ee20e
+msgid "**$0.00000**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:149
+#: 2f6215ce8de54d36af93eeba106c1d2b 86a6fb6788274a239848be58f52b645b
+msgid "**$0.0000**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:152
+#: c4fb9a7ed3b647bba50f093cd09529ca
+msgid ""
+"Modern small instruction-tuned LLMs (`GPT-4o-mini` and `Claude 3.5 "
+"Haiku`) are both **33x–67x cheaper** than per-character NMT APIs (`Azure "
+"AI Translator`, `Google Cloud Translation v2`) for CLI catalog workloads "
+"and significantly more accurate on technical CLI terminology and multi-"
+"plural inflection."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:160
+#: d72e8061acc84fc3967291b9a88e6b11
+msgid "5. PO Syntax, Header, Charset, and Fuzzy Flag Preservation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:162
+#: 8306b33915e748b1905dc14670f3defd
+msgid ""
+"To ensure `msgfmt`, `pybabel`, and Hatchling packaging "
+"(`tools/hatch_build.py`) never fail during wheel or sdist builds, the "
+"translation workflow enforces five `.po` syntax invariants:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:165
+#: 9d255f09c2bb438c9e41fb271994e33a
+msgid ""
+"**Header Metadata & `UTF-8` Charset Declaration**: The root `msgid \"\"` "
+"header block (`Project-Id-Version`, `MIME-Version: 1.0`, `Content-Type: "
+"text/plain; charset=utf-8`, `Content-Transfer-Encoding: 8bit`) is parsed "
+"separately and never sent to the translation backend."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:168
+#: f511140e940a448092b6ce1967a6c21f
+msgid ""
+"**Plural-Forms Header Expression Awareness**: The translator reads the "
+"target locale's `nplurals=N` header (for example, `nplurals=1` for `ja`, "
+"`nplurals=2` for `de`/`es`/`fr`, `nplurals=3` for `ru`/`pl`, and "
+"`nplurals=6` for `ar`) and requests exactly `N` plural forms for every "
+"`msgid_plural` entry."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:171
+#: 6e4823096a254accb210219188a76311
+msgid ""
+"**Multiline String Wrapping**: Multiline `msgid` blocks (such as CLI "
+"`Examples:` and `Environment Variables:` help sections) preserve exact "
+"`\\n` line-break counts and column indentation."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:173
+#: ba41cf805f574f06aaa7788553d48680
+msgid ""
+"**Fuzzy Flag (`#, fuzzy`) Lifecycle**: Entries marked `#, fuzzy` by "
+"`msgmerge` / `pybabel update` can be targeted for re-translation; once "
+"validated by `validate_message_pair()`, the `#, fuzzy` flag is cleared "
+"and an attribution comment (`# AI-translated: <model>`) is recorded."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:176
+#: 4ad28c78ca164b2eb1f3df44464f93a0
+msgid ""
+"**Relative Source Location Hygiene**: Every catalog write invokes "
+"`_sanitize_po_locations()` from `tools/i18n.py` so `#: src/findfmt/...` "
+"comments never leak absolute developer filesystem paths."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:181
+#: 3e4a8d533fb9407292fb996f07ee0f28
+msgid "6. Failure Modes, Rate Limiting, and Partial Batch Resume"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:183
+#: 12c07cf5a6024f6f911a1bdac07ac07c
+msgid "Failure Mode"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:183
+#: f499bbe8df9d4d1281b4936da6eaee0b
+msgid "Mitigation Strategy in `findfmt` Translation Pipeline"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:183
+#: e9a087f925d845ff9feaced008cfc2c5
+msgid "**HTTP `429` Rate Limiting / `5xx` Timeouts**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:185
+#: 137925929095402492868d27f3908c3c
+msgid ""
+"Exponential backoff with jitter (`base=1.5s`, `max_retries=4`, respecting"
+" `Retry-After` headers)."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:185
+#: 550aedd0b9654bd6820d156f5a8ee60d
+msgid "**Mid-Catalog Network Interruption**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:186
+#: 67fdd98dafbd423f8db78561bfc93433
+msgid ""
+"Deterministic batch checkpointing: each completed batch of 25 strings is "
+"flushed to disk or cache so re-running resumes only untranslated items."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:186
+#: 769be276d78c4108b0981cff71882831
+msgid "**Dropped or Mutated `__PH_N__` Token**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:187
+#: a1715c7249d7497e8c8d9c9f99eada67
+msgid ""
+"`unmask_placeholders()` raises `ValueError` immediately; the single "
+"offending entry is retried in isolation or left untranslated with a "
+"warning."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:187
+#: 4569b9d9a17d430badb5669608b3932a
+msgid "**Malformed Plural Array Length**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:188
+#: b9acffe7a7aa418682d466cbd997b324
+msgid ""
+"Verified against `nplurals` in the `.po` header before writing "
+"`msgstr[0..N-1]`."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:188
+#: 659e60ab180d4bdaad68050f03209968
+msgid "**Compile-Time Gate (`tools/i18n.py`)**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:189
+#: 8d582f324a3649bd8ca3495c00d2deac
+msgid ""
+"`tools/i18n.py validate` and `tools/i18n.py compile` block `.mo` "
+"compilation if any entry fails placeholder or Rich markup parity checks."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:193
+#: 0eb4129f6eff42a6bbcd33d144751475
+msgid "7. Domain Prompt Engineering, Technical Glossary, and Pluralization Rules"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:195
+#: dfe6cdd4609240c384a88376d9a3428e
+msgid ""
+"Generic machine translation often mistranslates specialized CLI terms "
+"(`shebang`, `pruning`, `glob`, `symlink`, `MIME tag`, `pager`) or "
+"corrupts CLI flags (`--format`, `-t`). `tools/i18n_prompts.py` defines "
+"the reusable prompt templates, authoritative terminology glossary, and "
+"`ngettext` pluralization rules consumed by the translation pipeline "
+"(Issue [#305](https://github.com/bdperkin/findfmt/issues/305))."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:200
+#: c17867da301143ebbcaf7901ada2ea66
+msgid "7.1. Authoritative Technical Terminology Glossary (`CLI_GLOSSARY`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: 1d4d04444f2e4955a03f3b35f0311a77
+msgid "Term"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: 3181f69130e047759847709f2ba4f197
+msgid "Category"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: b39f785e80c5457ea960eeff921e3461
+msgid "Translation Directive"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: 7fd40ea1e4fd4368bf3eb9597d70bab3
+msgid "German (`de`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: d65631a7ce194cfd81a8752bcf8dc5e4
+msgid "Spanish (`es`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: e046e07b50c64a7e897882d3d62372a0
+msgid "French (`fr`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: 9633a64def2a42af8fd24fc0d8241b91
+msgid "Japanese (`ja`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:202
+#: ../../source/guides/ai_translation_benchmark.md:204
+#: 313be69554f5474397e606b25584b678 5d2d297a01604237b7c91393f157ae27
+#: eaec260c4d1c436e92dfeef0e551dd2a
+msgid "`shebang`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:204
+#: ../../source/guides/ai_translation_benchmark.md:206
+#: 411c419e64ff4976b4ed9e8eb97d5012 56cf3a7ce7bb4a5cbe46cf6a884135ca
+msgid "`loanword`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:204
+#: 467147bc2916446ba9fb317a6f719929
+msgid "Keep `shebang` (`#!`) untranslated or paired with native qualifier."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:204
+#: d3417b1e1bc640cfb1f9039f6a7bd81d
+msgid "`Shebang`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:204
+#: 470555dcaed8426b9e5bd2b314aa8e89
+msgid "`シェバン (shebang)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:204
+#: b304406fe4aa4175a87134db0308d019
+msgid "`MIME tag`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: ../../source/guides/ai_translation_benchmark.md:213
+#: 1eb16945f68f4dc09993c47ef5720fa4 31f587bb8671409abadd4d0691d98d77
+#: 3f07b0761cce439c87bd294f203576f2 4429b1d130fc46c5a13877e8bc807748
+#: 99038f3699564a33a7470cf9d66a1731 cdb43c82d4434f2689c5bf9d045308c3
+#: d71ab6fdb51b48f598252b6a413709a0 f0082408308f4bdc93a3d69012042fbf
+msgid "`domain`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: 2f050712e62d4d86a4fa0da27587b02d
+msgid "Keep `MIME` uppercase; translate `tag` using standard technical noun."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: bfabb8c6c92746f3baffc1d52d5f00b0
+msgid "`MIME-Tag`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: 5e8862adc47046dd8c0f8bd4e39ddfcc
+msgid "`etiqueta MIME`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: 48f38c99f6864102b3749bc70194b1e1
+msgid "`balise MIME`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: e6594ec2ebaa40e2b9a689a7fe099e55
+msgid "`MIMEタグ`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:205
+#: ../../source/guides/ai_translation_benchmark.md:206
+#: 204299af24c644bea16c60a4dd2447a1 6654441cf91740dc850a55312a1ed523
+#: 7af3c11968eb453f99d7fb537132d6e4 9a8b1e001e7f48ddb48849c32f03c31a
+#: ba122d6274e7419397841f64eede0fc7
+msgid "`POSIX`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:206
+#: 86709b20d10b4243909fab161751a116
+msgid "Keep `POSIX` uppercase and untranslated."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:206
+#: f77d33a9d0f14af4a7306fe25b03649d
+msgid "`regex`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: 3a69268df40e41678bb55b8abc51acd5
+msgid "Keep `regex` or translate as standard regular expression."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: 2323da03d56f4c7dbe723570355beceb
+msgid "`regulärer Ausdruck (Regex)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: 86c30e33b420448fba5e54321688058c
+msgid "`expresión regular (regex)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: 8db7df0b76aa4c0899072e1f52dd24ad
+msgid "`expression régulière (regex)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: 7ae0b0c2f22f4c9a82212a555db60ce9
+msgid "`正規表現 (regex)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:207
+#: 307d531592504409a5eb6305f3bc3e3f
+msgid "`glob`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: 3f2694ef9f374b8e8a369f48eb2995bf
+msgid "Keep `glob` as technical pattern term or qualify as glob pattern."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: 7b5672b9356c493a9f3f9ab1b210c383
+msgid "`Glob-Muster`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: 28443ea5ace84bd3ad9def09990e6dc5
+msgid "`patrón glob`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: 10f9cb4e513d462689557edc6aebd8cc
+msgid "`motif glob`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: 5a4b957113924fdf894e91595b3cc3e5
+msgid "`globパターン`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:208
+#: 6307b85a2c2c4437a8e30912581a9d9f
+msgid "`symlink`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: 7159ad3270944cfd8810d044df6538d9
+msgid "Translate as symbolic link using the target operating system CLI standard."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: b8de285917364563b8e4b511d4e8a76a
+msgid "`symbolischer Link (Symlink)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: 2fe36c2d08e14e3cade2565e9370f8ee
+msgid "`enlace simbólico`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: ae07ae187d01427f95ab9c1f66518c60
+msgid "`lien symbolique`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: 38970e90bf2b4bf3aad1d250bf49a483
+msgid "`シンボリックリンク`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:209
+#: 1f50ebf40ebd421fb3c9dc2173834c08
+msgid "`traversal`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: 74d98468048c4eeeae91bfc18acb38fd
+msgid "Translate as directory tree traversal or walk (never physical travel)."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: d1cb0ee8afc046ebbdaa762d503df1cf
+msgid "`Verzeichnisdurchlauf`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: 6db22c2070c44d4395bf6ef8f9474ac0
+msgid "`recorrido de directorios`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: 12f018c085b74f9c87b659b8c3437e1f
+msgid "`parcours de répertoires`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: 48eb6b69c33c47e4b21bc86894f1c177
+msgid "`ディレクトリ走査`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:210
+#: 3b9633cc8e9443988c8c2b44fb36f856
+msgid "`pruning`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: 93f38b98e7004d2ca92bb91b637fa3b5
+msgid "Translate as subtree exclusion or pruning (never agricultural pruning)."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: 558a8f75c87446d39bee75bf7176c39a
+msgid "`Verzeichnis-Pruning`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: 7b4a6f7331674ff782561dd22103b5c0
+msgid "`poda de subdirectorios`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: 4f17466cdc8e482ab9eaffaf5273fe79
+msgid "`élagage de sous-répertoires`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: bf11f69ddd364a9697ffddf7b61d3826
+msgid "`サブツリー除外`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:211
+#: 37dcef178c7040bf9000e46053355831
+msgid "`hidden files`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: 74a47e4ce84c42159b06ca965a091785
+msgid "Translate using standard filesystem terminology for dot files."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: 314b8ba116254b279d2800d09e601f44
+msgid "`versteckte Dateien`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: 82365d93827348ab8aaa1462a539bfb4
+msgid "`archivos ocultos`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: e36651f0dc1443d5b4094ba9f1b5562b
+msgid "`fichiers cachés`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: b8d7227767e843cfadd87573590893c1
+msgid "`隠しファイル`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:212
+#: 55d403b3f6074ad984b87767c0c85820
+msgid "`pager`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:213
+#: 50a71f4191c44368aae2d6471233780d
+msgid "Keep `pager` or translate as terminal output pager (such as `less`)."
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:213
+#: 75ccdad2090b496eb69ca40479f2895a
+msgid "`Terminal-Pager`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:213
+#: 5f952373acc6483cad4610988b59622a
+msgid "`paginador de terminal`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:213
+#: a3ced1ad511541c9b0190f85e9dfdf96
+msgid "`afficheur page par page (pager)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:213
+#: dcace6ebf6e24bd2bb6e54429d3b2078
+msgid "`ページャ (pager)`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:215
+#: 36e0afc8e0844bda953507264dc93328
+msgid "7.2. Domain Context System Prompt (`build_system_prompt`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:217
+#: 0c8ea8cedd9a4a3898de76c9e8007100
+msgid ""
+"`build_system_prompt(locale)` in `tools/i18n_prompts.py` generates the "
+"system instruction attached to every translation batch:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:234
+#: 640ca588295e463f9b8a9fa0536932ec
+msgid ""
+"7.3. Multi-Form `ngettext` Pluralization Prompt Rules "
+"(`build_plural_prompt`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:236
+#: ea750c319620426b87d908ae515cc485
+msgid ""
+"`parse_plural_forms_header()` and `get_plural_rule_spec()` inspect the "
+"target `.po` header's `Plural-Forms:` declaration and construct a locale-"
+"specific `ngettext` prompt requesting a JSON array of exact length "
+"`nplurals`:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:240
+#: 2d1993c8057049959c7636a10552ed55
+msgid "Plural Rule Family"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:240
+#: 898a5a1cec854c8696cf5dc83b338762
+msgid "`nplurals`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:240
+#: ebaf05a3c6e34a1daa709a99a5d8ea4d
+msgid "Representative Locales"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:240
+#: 2feb5cc9680f4d7c88602e0c3114a29f
+msgid "Required `msgstr[0..N-1]` Array Slots"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:240
+#: 0216809a740a4a9b8dbace82503266a2
+msgid "`one-form`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:242
+#: 89a14ff9ad554d97a943dca5d63e7ae2
+msgid "`1`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:242
+#: b6ab269198c840f98b95dd8b17a80c70
+msgid "`zh`, `zh_CN`, `zh_TW`, `ja`, `ko`, `id`, `vi`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:242
+#: e29efd7f76c04cca95abdea99b1790ca
+msgid "`msgstr[0]`: universal count form (`n >= 0`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:242
+#: 2e09b5b382054b8ea25729526c64cf1a
+msgid "`two-form-standard`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:243
+#: ../../source/guides/ai_translation_benchmark.md:244
+#: 1510d7671a954e9b81039cc1db549dee 1e3979b58d7d48f2b180ef70cfa20840
+msgid "`2`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:243
+#: 17565bdfc08549c8bf1dc23693802848
+msgid "`en`, `de`, `es`, `it`, `pt`, `nl`, `sv`, `hi`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:243
+#: e672e807f0eb4190b02debd408bf29d3
+msgid "`msgstr[0]`: singular (`n == 1`); `msgstr[1]`: plural (`n != 1`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:243
+#: 27885f65d27f426e854230bdb154cf15
+msgid "`two-form-zero-singular`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:244
+#: dc9a995210ee40088f240ba1b5d921f4
+msgid "`fr`, `pt_BR`, `tr`, `fa`, `am`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:244
+#: eb63aaac3a8e41819c1603c4cdd10c9c
+msgid ""
+"`msgstr[0]`: singular (`n == 0` or `n == 1`); `msgstr[1]`: plural (`n > "
+"1`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:244
+#: 626efe49225347d1871e274581dbfb10
+msgid "`three-form-slavic`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:245
+#: ../../source/guides/ai_translation_benchmark.md:246
+#: 9232ce407fca44958fc8f5346ed94263 eeb3e9caa99b4f119711979bd6591207
+msgid "`3`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:245
+#: dfe56ac9c2024882a120aba23ab874cd
+msgid "`ru`, `uk`, `be`, `sr`, `hr`, `bs`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:245
+#: e9576555e3af4f429859b76cff8ba70f
+msgid ""
+"`msgstr[0]`: singular (`1, 21, 31..`); `msgstr[1]`: few (`2..4`); "
+"`msgstr[2]`: plural (`0, 5..20..`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:245
+#: 99bac71e51af47a4a9f06f326396583e
+msgid "`three-form-polish`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:246
+#: bea993124fa94259be2d2cd1f9d6bb75
+msgid "`pl`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:246
+#: f72d0cc5c0e7418fa6f4082de7654fd1
+msgid ""
+"`msgstr[0]`: singular (`n == 1`); `msgstr[1]`: few (`2..4`, except "
+"`12..14`); `msgstr[2]`: plural (`other`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:246
+#: 25175d7be4d04062885124bf506ecd4d
+msgid "`six-form-arabic`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:247
+#: 6d943ad426b842d3ab9cfdae1a69db16
+msgid "`6`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:247
+#: 35cdcc112cf0437d953d0361b09c7635
+msgid "`ar`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:247
+#: 8463e169c5a84ceba666bf7962cb37aa
+msgid ""
+"`msgstr[0]`: zero (`0`); `[1]`: one (`1`); `[2]`: dual (`2`); `[3]`: few "
+"(`3..10`); `[4]`: many (`11..99`); `[5]`: other (`100+`)"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:249
+#: b7823137916a43438490b5df3bc50766
+msgid "7.4. Temperature & Prompt Token Overhead Evaluation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:251
+#: 2463e167441e45a68311fe3a89c9345b
+msgid ""
+"`evaluate_temperature_profiles()` and `estimate_prompt_token_overhead()` "
+"measure the token overhead of the domain system prompt + glossary (~490 "
+"tokens per 25-entry batch, or ~2,940 tokens across a 6-batch catalog) and"
+" compare sampling temperatures:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: 607775702132496fab9b0e4868da2567
+msgid "Sampling Temperature"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: 5a86bb8113304bdabe9c7cbf13b5e608
+msgid "Determinism Score"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: 9bfc16c1cf0c45c4b8f6f7f09f078921
+msgid "CLI Flag Preservation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: 3741ea5cd1b742789915321e2e613a3d
+msgid "Glossary Adherence"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: 1210103be9c448179e00b8752135c000
+msgid "Batch Token Overhead"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: 50b2b3c2195e4042906c66f77fad84cd
+msgid "Recommendation"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:255
+#: b8b91303a0a443febeec97229f76d1c3
+msgid "**`T = 0.0`**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:257
+#: ../../source/guides/ai_translation_benchmark.md:258
+#: ../../source/guides/ai_translation_benchmark.md:259
+#: ../../source/guides/ai_translation_benchmark.md:260
+#: 21f36e93b5da493a8fcf334410353a53 ab71c0d999564b6d954a58e09522e865
+#: b30065d3e99d4c588ad9c165062432c7 be5e7eafc3904f54bbfb583c038192d8
+msgid "~490 tokens"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:257
+#: 737ec61a2b1b477383140cecfcab30a4
+msgid "**Selected**"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:257
+#: a1253ca0346d4bdc907c0c04a82b2247
+msgid "`T = 0.2`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:258
+#: a15246d2bb3b4f85b9bb71b725ce2ada
+msgid "98.5%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:258
+#: 1574973bcefe48db8a17b05d33b15ba7
+msgid "100.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:258
+#: 1a0f0560ee4c412f9571c62de9b95426
+msgid "99.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:258
+#: b7b6be9de983453da25c82d85cae3ed6
+msgid "Fallback"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:258
+#: 5d03b88aed784ff2ba9ac1eb674d614d
+msgid "`T = 0.5`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:259
+#: ae296b61a33c4ff0b4b346a3af4bda64
+msgid "91.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:259
+#: 220850e9e7dc4971a7f42d4bc73a9629
+msgid "98.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:259
+#: e65f42d360d341af8dc4edd7c8f18cee
+msgid "94.5%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:259
+#: ../../source/guides/ai_translation_benchmark.md:260
+#: 88a36c539afc45daa80fecc780d29bb7 a5e3ccca97664c0f9e63ea35137e028a
+msgid "Not advised"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:259
+#: 9ec431504d844f578df6a0431e3ea6fe
+msgid "`T = 0.7`"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:260
+#: cab9ca8eecf5409da7e8ce0f6811dd2c
+msgid "82.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:260
+#: 9afa756dffd047b59813ed4cf2ed5d8b
+msgid "94.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:260
+#: 6c69d931942e4132a68502764eddcd5d
+msgid "88.0%"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:264
+#: 1e1b4597929b4bfdb4e07ae0a8950e74
+msgid "8. Running the Benchmark Utility"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:266
+#: 0a5b5d779d1844d8a749fce9f7649d3f
+msgid ""
+"Run the deterministic benchmark CLI to inspect catalog metrics, tool "
+"rankings, and provider cost tables:"
+msgstr ""
+
+#: ../../source/guides/ai_translation_benchmark.md:276
+#: 15ff7c4c448b49ab9fb0cc525b78d7c4
+msgid ""
+"For a comparison of managed cloud localization platforms (POEditor, "
+"Crowdin, Localazy) against `tools/i18n.py translate`, see [Managed "
+"Localization Platforms vs. Local CI Automation "
+"(ADR)](localization_platforms.md)."
+msgstr ""

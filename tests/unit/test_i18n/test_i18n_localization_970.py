@@ -254,7 +254,7 @@ def test_shipped_catalogs_clean_headers_and_prose_invariants() -> None:
     assert "Brandon Perkins" in pot_text
     assert "[bold]" not in pot_text
 
-    for loc in ("en", "es", "fr", "de", "ja", "zh_CN", "hi"):
+    for loc in ("en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "hi"):
         po_text = (locale_dir / loc / "LC_MESSAGES" / "findfmt.po").read_text(encoding="utf-8")
         assert "ORGANIZATION" not in po_text
         assert "findfmt 0.8.0" not in po_text
