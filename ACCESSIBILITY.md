@@ -39,8 +39,10 @@ tooling:
   translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale <lang>` across shipped `en`,
   `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, `zh_TW`, and `hi` catalogs), and stripped of ANSI escape codes,
   C0/C1 control characters, Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8 surrogates before
-  reaching `stdout` or `stderr`. HTML reports (`--format html`) emit the active BCP-47 `<html lang="...">`
-  attribute so web screen readers select the matching speech voice.
+  reaching `stdout` or `stderr`. HTML reports (`--format html`) emit the active BCP-47
+  `<html lang="..." dir="...">` attributes (with script-aware `dir="rtl"` for RTL locales and scripts) and
+  wrap path segments in `<bdi>` so web browsers and screen readers select the matching speech voice and text
+  direction.
 
 ### 1.2. Project Documentation & Web Systems
 
@@ -70,10 +72,16 @@ While we actively work to identify and eliminate barriers, some external environ
 - **Wide Delimited Streams**: When inspecting verbose file lists with long absolute paths, terminal
   word-wrapping can impact speech cadence on certain screen readers. **Workaround**: Use relative path
   traversal (the default behavior) or pipe into a pager such as `less -R`.
-- **Right-to-Left (RTL) Script Presentation**: While `findfmt` preserves legitimate Arabic and Hebrew text and
-  masks dangerous Unicode `Cf` BiDi overrides in interactive terminals, full RTL localization catalogs and
-  bidirectional terminal layout ergonomics are tracked for `v1.6.x` under
-  [Epic #276](https://github.com/bdperkin/findfmt/issues/276).
+- **Right-to-Left (RTL) Script Presentation**: `findfmt` emits terminal output in logical Unicode order (per
+  `docs/source/guides/terminal_bidi_adr.md`, [#448](https://github.com/bdperkin/findfmt/issues/448) /
+  [#229](https://github.com/bdperkin/findfmt/issues/229)) with balanced zero-width `FSI`/`PDI` cell isolation
+  in visual tables and trees ([#449](https://github.com/bdperkin/findfmt/issues/449)), preserving natural
+  screen-reader pronunciation and avoiding double reversal on BiDi-aware terminals (`GNOME Terminal` / `VTE`,
+  `Konsole`, `mlterm`) while masking untrusted `Cf` overrides
+  ([#403](https://github.com/bdperkin/findfmt/pull/403)). Legacy or non-BiDi terminals (`iTerm2`, older
+  `Windows Terminal` builds) still render RTL runs visually left-to-right until upstream `UAX #9` support is
+  enabled; full RTL message catalogs (`ur`, `ar`, `fa`) are rolling out across `v1.6.1`–`v1.7.2`, with
+  additional RTL languages (such as `ku` and `nqo`) tracked as future catalogs.
 
 ______________________________________________________________________
 
