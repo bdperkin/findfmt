@@ -191,7 +191,7 @@ def test_tools_i18n_main_cli(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
-    """Verify that all shipped catalogs (en, en_GB, es, fr, de, ja, zh_CN, zh_TW, hi) exist and function."""
+    """Verify all shipped catalogs (en, en_GB, es, fr, de, ja, zh_CN, zh_TW, hi, bn) exist and function."""
     src_locale_dir = PROJECT_ROOT / "src" / "findfmt" / "locale"
     assert (src_locale_dir / "findfmt.pot").is_file()
     locale_dir = tmp_path / "locale"
@@ -208,6 +208,7 @@ def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
         "zh_CN": ("not installed", "未安装"),
         "zh_TW": ("not installed", "未安裝"),
         "hi": ("not installed", "इंस्टॉल नहीं है"),
+        "bn": ("not installed", "ইনস্টল করা নেই"),
     }
     for lang, (msgid, expected_msgstr) in expected_translations.items():
         po_path = locale_dir / lang / "LC_MESSAGES" / "findfmt.po"
@@ -222,7 +223,7 @@ def test_sphinx_intl_configuration() -> None:
     """Verify sphinx-intl configuration in docs/source/locale."""
     docs_locale = PROJECT_ROOT / "docs" / "source" / "locale"
     assert docs_locale.is_dir()
-    for lang in ("en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "zh_TW", "hi"):
+    for lang in ("en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "zh_TW", "hi", "bn"):
         lang_dir = docs_locale / lang / "LC_MESSAGES"
         assert lang_dir.is_dir(), f"Missing Sphinx docs locale for {lang}"
         po_files = list(lang_dir.glob("*.po"))
@@ -278,7 +279,7 @@ def test_no_absolute_paths_in_tracked_locale_catalogs() -> None:
     pot_file = locale_dir / "findfmt.pot"
     assert pot_file.is_file()
     catalogs = [pot_file, *list(locale_dir.glob("*/LC_MESSAGES/*.po"))]
-    assert len(catalogs) >= 10  # pot + 9 languages (en, en_GB, es, fr, de, ja, zh_CN, zh_TW, hi)
+    assert len(catalogs) >= 11  # pot + 10 languages (en, en_GB, es, fr, de, ja, zh_CN, zh_TW, hi, bn)
     for catalog in catalogs:
         lines = catalog.read_text(encoding="utf-8").splitlines()
         for idx, line in enumerate(lines, start=1):

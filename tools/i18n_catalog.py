@@ -43,7 +43,7 @@ DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 DEFAULT_POT_FILE = DEFAULT_LOCALE_DIR / f"{DEFAULT_DOMAIN}.pot"
 BUGS_ADDRESS = "https://github.com/bdperkin/findfmt/issues"
 COPYRIGHT_HOLDER = "Brandon Perkins"
-DEFAULT_LANGUAGES = ["en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "zh_TW", "hi"]
+DEFAULT_LANGUAGES = ["en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "zh_TW", "hi", "bn"]
 _sanitize_po_locations = sanitize_po_locations
 
 
