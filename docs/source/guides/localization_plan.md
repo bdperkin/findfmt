@@ -53,26 +53,28 @@ ______________________________________________________________________
 ## 3. Infrastructure & Architecture Issues
 
 To support global scripts, bidirectional rendering, and regional standards, five foundational infrastructure
-issues have been established:
+issues tracked under [Epic #276](https://github.com/bdperkin/findfmt/issues/276) have been completed:
 
 - **[#229: feat(i18n): implement right-to-left (RTL) and bidirectional (BiDi) terminal formatting support](https://github.com/bdperkin/findfmt/issues/229)**
-  Adopts **implicit terminal BiDi (logical Unicode order)** without application-side `python-bidi` visual
-  pre-reordering—see [Terminal Bidirectional (BiDi) Rendering Strategy (ADR)](terminal_bidi_adr.md)
+  *(Completed)* — Adopts **implicit terminal BiDi (logical Unicode order)** without application-side
+  `python-bidi` visual pre-reordering—see
+  [Terminal Bidirectional (BiDi) Rendering Strategy (ADR)](terminal_bidi_adr.md)
   ([#448](https://github.com/bdperkin/findfmt/issues/448))—and hardens `RichTableFormatter`,
   `RichTreeFormatter`, and `HtmlFormatter` (`#449`, `#450`) for Arabic (`ar`), Urdu (`ur`), Persian (`fa`),
   Hebrew (`he`), and Kurdish (`ku`).
 - **[#230: fix(format): audit and enforce cell-width alignment for CJK double-width characters across formatters](https://github.com/bdperkin/findfmt/issues/230)**
-  Audits terminal column calculation to ensure full-width East Asian glyphs (Chinese `zh_CN`/`zh_TW`, Japanese
-  `ja`, Korean `ko`) occupy two terminal cells using `wcwidth`/`cell_len` instead of string length.
+  *(Completed)* — Audits terminal column calculation to ensure full-width East Asian glyphs (Chinese
+  `zh_CN`/`zh_TW`, Japanese `ja`, Korean `ko`) occupy two terminal cells using `wcwidth`/`cell_len` instead of
+  string length.
 - **[#231: feat(i18n): localize file sizes, numeric separators, and timestamps per regional locale standards](https://github.com/bdperkin/findfmt/issues/231)**
-  Adapts decimal separators (`12.4 MB` vs `12,4 MB`), thousands separators, and date-time formats according to
-  active `LC_NUMERIC` and `LC_TIME` settings.
+  *(Completed)* — Adapts decimal separators (`12.4 MB` vs `12,4 MB`), thousands separators, and date-time
+  formats according to active `LC_NUMERIC` and `LC_TIME` settings.
 - **[#232: test(i18n): create automated verification suite for complex multi-tier gettext pluralization rules](https://github.com/bdperkin/findfmt/issues/232)**
-  Provides automated test fixtures verifying plural mapping for single-form, two-form, three-form Slavic,
-  three-form Polish, and six-form Arabic rules in `findfmt.i18n.ngettext`.
+  *(Completed)* — Provides automated test fixtures verifying plural mapping for single-form, two-form,
+  three-form Slavic, three-form Polish, and six-form Arabic rules in `findfmt.i18n.ngettext`.
 - **[#233: ci(docs): configure automated multilingual Sphinx documentation builds in CI pipeline](https://github.com/bdperkin/findfmt/issues/233)**
-  Configures `.github/workflows/docs.yml` to compile and publish multilingual Sphinx documentation
-  subdirectories (`docs/<locale>/`).
+  *(Completed)* — Configures `.github/workflows/docs.yml` to compile and publish multilingual Sphinx
+  documentation subdirectories (`docs/<locale>/`).
 
 ______________________________________________________________________
 
