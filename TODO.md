@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 356 Closed Issues | 85 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 357 Closed Issues | 85 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -75,7 +75,7 @@
 > `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199`, `#234` under
 > `#197`, and `#238` under `#198` in v1.6.0, released v1.6.0 and closed its milestone, and created milestones
 > `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
-> (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449` and `#450` under `#229` in v1.6.1)
+> (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449`, `#450`, and `#229` in v1.6.1)
 
 ______________________________________________________________________
 
@@ -1130,6 +1130,8 @@ Note: Ordered chronologically by completion date.
   width and alignment for mixed RTL/LTR cell content (Closed: 2026-12-19)
 - [x] **[#450](https://github.com/bdperkin/findfmt/issues/450)** - test(i18n): add RTL rendering fixtures and
   snapshot tests for ar, he, and fa (Closed: 2026-12-19)
+- [x] **[#229](https://github.com/bdperkin/findfmt/issues/229)** - feat(i18n): implement right-to-left (RTL)
+  and bidirectional (BiDi) terminal formatting support (Closed: 2026-12-19 via `#448`, `#449`, `#450`)
 
 ______________________________________________________________________
 
@@ -1562,10 +1564,7 @@ ______________________________________________________________________
 Note: Oversized issues split into sub-issues during the 2026-10-21 audit; each closes when all of its
 sub-issues close.
 
-- [ ] **[#229](https://github.com/bdperkin/findfmt/issues/229)** - feat(i18n): implement right-to-left (RTL)
-  and bidirectional (BiDi) terminal formatting support *(Epic:
-  [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
-  | Milestone: v1.6.1)* - **Open sub-issues:** none (all sub-issues closed; ready to close)
+None — all decomposed tracking issues have been completed.
 
 ______________________________________________________________________
 
@@ -1575,8 +1574,8 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#276](https://github.com/bdperkin/findfmt/issues/276)** - [Epic] i18n Platform Infrastructure:
-  RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 1)* -
-  [#229](https://github.com/bdperkin/findfmt/issues/229)
+  RTL/BiDi Rendering & Multilingual Documentation Builds *(Milestone: v1.6.1 | Open sub-issues: 0 — ready to
+  close)*
 - [ ] **[#205](https://github.com/bdperkin/findfmt/issues/205)** - [Epic] Add Language Support: Japonic &
   Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 1)* -
   [#258](https://github.com/bdperkin/findfmt/issues/258)
@@ -1762,7 +1761,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 5           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 4           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |

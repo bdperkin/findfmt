@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- *(i18n)* Complete foundational **Right-to-Left (RTL) & Bidirectional (BiDi)** terminal and HTML formatting
+  infrastructure following the **Option 1: Implicit Terminal BiDi** ADR (`#448`, `#229`), backed by 16
+  cross-OS golden RTL snapshots (`tests/fixtures/rtl_snapshots.json`) and width/logical-order/`#403`/HTML
+  invariant suites covering `ar`, `ur`, `fa`, and `he` (`#450`, `#1001`).
+- *(format)* Emit script-aware `<html lang="..." dir="rtl|ltr">` (supporting `ar`, `ur`, `fa`, `he`, `nqo`,
+  and `ku_Arab`/`ckb` RTL vs. Latin `ku`/`ku_Latn` LTR), `<bdi>` path isolation, CSS logical margins, and
+  LTR-isolated `<pre class="tree">` blocks in `HtmlFormatter` (`#449`, `#1000`).
+
+### Fixed
+
+- *(format)* Isolate strong-RTL cells, headers, titles, badges, summary labels, and tree nodes with balanced
+  zero-width Unicode `FSI`/`PDI` (`\u2068`–`\u2069`) after `#403` `Cf` masking in `RichTableFormatter`,
+  `RichTreeFormatter`, `CsvTableFormatter`, `format_tag_badge()`, and `format_summary_panel()` without
+  `python-bidi` or `CSI 8 l`, keeping borders and connectors aligned while leaving LTR/CJK and piped outputs
+  byte-identical (`#449`, `#1000`).
+
 ## [1.6.0] - 2026-12-18
 
 ### Added
