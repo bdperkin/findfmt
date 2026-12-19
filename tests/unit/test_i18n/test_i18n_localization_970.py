@@ -163,12 +163,12 @@ def test_formatters_html_lang_rich_titles_and_ipynb_localized(tmp_path: Path) ->
         fmt = HtmlFormatter()
         assert fmt.title == "Verzeichnisbaum"
         html_out = fmt.format([sample])
-        assert '<html lang="de">' in html_out
+        assert '<html lang="de" dir="ltr">' in html_out
         assert "<title>Verzeichnisbaum</title>" in html_out
 
         stream_buf = io.StringIO()
         fmt.stream([sample], stream_buf)
-        assert '<html lang="de">' in stream_buf.getvalue()
+        assert '<html lang="de" dir="ltr">' in stream_buf.getvalue()
 
         with pytest.raises(FindFmtError, match="Ungültiges Steuerzeichen"):
             validate_base_href("http://example.com/\x01")

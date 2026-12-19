@@ -109,7 +109,7 @@ def test_en_gb_cli_html_and_flag_swap(tmp_path: Path) -> None:
                 ),
             ],
         )
-        assert '<html lang="en-GB">' in html_output
+        assert '<html lang="en-GB" dir="ltr">' in html_output
 
     flags_dir = REPO_ROOT / "docs" / "source" / "_static" / "flags"
     us_svg = (flags_dir / "en.svg").read_text(encoding="utf-8")

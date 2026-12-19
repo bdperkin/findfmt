@@ -123,8 +123,9 @@ def _get_cell_len() -> Callable[[str], int]:
 def cell_width(text: str) -> int:
     """Calculate the terminal monospace cell display width of a string.
 
-    Accounts for ANSI escape sequences (which occupy 0 display cells) and
-    East Asian full-width/double-width characters (which occupy 2 display cells).
+    Accounts for ANSI escape sequences, zero-width combining marks (such as Arabic
+    harakat, Hebrew niqqud, and diacritics), and Unicode BiDi isolates (0 cells),
+    as well as East Asian full-width/double-width characters (2 cells).
 
     Args:
         text: String whose display width is to be measured.
@@ -145,7 +146,7 @@ def pad_to_cell_width(
     align: str = "left",
     fillchar: str = " ",
 ) -> str:
-    """Pad a string to target cell width respecting double-width CJK characters.
+    """Pad a string to target cell width respecting CJK wide chars and zero-width marks.
 
     Args:
         text: Input string to pad.

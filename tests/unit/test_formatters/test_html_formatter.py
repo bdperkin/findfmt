@@ -35,10 +35,10 @@ def test_html_formatter_hyperlinks_and_base_href(sample_files: list[FileInfo]) -
     """Verify HtmlFormatter constructs clickable hyperlinks with base HREF prefix."""
     fmt = HtmlFormatter(base_href="http://localhost:8000")
     out = fmt.format(sample_files)
-    assert '<a href="http://localhost:8000" class="dir">.</a>' in out
-    assert '<a href="http://localhost:8000/main.py" class="file">main.py</a>' in out
-    assert '<a href="http://localhost:8000/pkg/module.py" class="file">module.py</a>' in out
-    assert '<a href="http://localhost:8000/pkg/link.txt" class="symlink">link.txt</a>' in out
+    assert '<a href="http://localhost:8000" class="dir"><bdi>.</bdi></a>' in out
+    assert '<a href="http://localhost:8000/main.py" class="file"><bdi>main.py</bdi></a>' in out
+    assert '<a href="http://localhost:8000/pkg/module.py" class="file"><bdi>module.py</bdi></a>' in out
+    assert '<a href="http://localhost:8000/pkg/link.txt" class="symlink"><bdi>link.txt</bdi></a>' in out
 
 
 def test_html_formatter_base_href_trailing_slash(sample_files: list[FileInfo]) -> None:
@@ -54,9 +54,9 @@ def test_html_formatter_no_links(sample_files: list[FileInfo]) -> None:
     fmt = HtmlFormatter(no_links=True)
     out = fmt.format(sample_files)
     assert "<a href=" not in out
-    assert '<span class="dir">.</span>' in out
-    assert '<span class="file">main.py</span>' in out
-    assert '<span class="symlink">link.txt</span>' in out
+    assert '<span class="dir"><bdi>.</bdi></span>' in out
+    assert '<span class="file"><bdi>main.py</bdi></span>' in out
+    assert '<span class="symlink"><bdi>link.txt</bdi></span>' in out
 
 
 def test_html_formatter_title_customization(sample_files: list[FileInfo]) -> None:
@@ -149,7 +149,7 @@ def test_html_formatter_absolute(sample_files: list[FileInfo]) -> None:
     """Verify HtmlFormatter handles absolute root paths."""
     fmt = HtmlFormatter(absolute=True)
     out = fmt.format(sample_files)
-    assert 'class="dir">/</a>' in out
+    assert 'class="dir"><bdi>/</bdi></a>' in out
 
 
 def test_html_formatter_empty_tags_with_mime() -> None:

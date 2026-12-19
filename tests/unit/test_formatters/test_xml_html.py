@@ -251,7 +251,7 @@ def test_duplicate_directory_entries() -> None:
     xml_out = XmlFormatter().format([dir_info, dir_info])
     assert '<directory name="subdir"' in xml_out
     html_out = HtmlFormatter().format([dir_info, dir_info])
-    assert 'class="dir">subdir</a>' in html_out
+    assert 'class="dir"><bdi>subdir</bdi></a>' in html_out
 
 
 @pytest.mark.parametrize(

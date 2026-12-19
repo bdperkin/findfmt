@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import urllib.parse
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from findfmt._i18n_locale import is_posix_c_locale
 from findfmt.exceptions import FindFmtError
@@ -17,6 +17,7 @@ __all__ = [
     "DEFAULT_TITLE",
     "HTML_TEMPLATE",
     "build_href",
+    "get_html_dir",
     "get_html_lang",
     "read_utf8_fragment",
     "validate_base_href",
@@ -30,9 +31,16 @@ _ALLOWED_BASE_HREF_SCHEMES: frozenset[str] = frozenset({"", "http", "https", "fi
 _MIN_PRINTABLE_ASCII = 32
 _DEL_ASCII = 127
 _BCP47_REGION_LEN = 2
+_BCP47_EXTLANG_LEN = 3
 _BCP47_SCRIPT_LEN = 4
+_RTL_LANGS: frozenset[str] = frozenset(
+    {"ar", "ckb", "dv", "fa", "he", "iw", "nqo", "ps", "sd", "ug", "ur", "yi"},
+)
+_RTL_SCRIPTS: frozenset[str] = frozenset(
+    {"adlm", "arab", "hebr", "mand", "mend", "nkoo", "rohg", "samr", "syrc", "thaa"},
+)
 HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="{lang}">
+<html lang="{lang}" dir="{dir}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,6 +68,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .tree {{
       line-height: 1.6;
       font-size: 0.95rem;
+      direction: ltr;
+      unicode-bidi: isolate;
     }}
     .tree a {{
       text-decoration: none;
@@ -80,15 +90,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }}
     .tree .meta {{
       color: #57606a;
-      margin-right: 0.5rem;
+      margin-inline-end: 0.5rem;
     }}
     .tree .size {{
       color: #1a7f37;
-      margin-left: 0.5rem;
+      margin-inline-start: 0.5rem;
     }}
     .tree .mime {{
       color: #6e7781;
-      margin-left: 0.5rem;
+      margin-inline-start: 0.5rem;
       font-style: italic;
     }}
     .tree .badge {{
@@ -100,7 +110,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       background-color: #f6f8fa;
       border: 1px solid #d0d7de;
       color: #24292f;
-      margin-left: 0.25rem;
+      margin-inline-start: 0.25rem;
     }}
   </style>
 </head>
@@ -135,6 +145,41 @@ def get_html_lang(locale_name: str | None = None) -> str:
         return "en"
 
     return "-".join([raw_parts[0].lower(), *(_format_bcp47_subtag(p) for p in raw_parts[1:])])
+
+
+def _resolve_script_dir(subtags: list[str], modifier: str) -> Literal["ltr", "rtl"] | None:
+    """Resolve explicit direction from a BCP-47 script subtag or ``@modifier``, if present."""
+    idx = 0
+    while idx < len(subtags) and len(subtags[idx]) == _BCP47_EXTLANG_LEN and subtags[idx].isalpha():
+        idx += 1
+
+    if idx < len(subtags) and len(subtags[idx]) == _BCP47_SCRIPT_LEN and subtags[idx].isalpha():
+        return "rtl" if subtags[idx].lower() in _RTL_SCRIPTS else "ltr"
+
+    mod_lower = modifier.strip().lower()
+    if mod_lower in _RTL_SCRIPTS:
+        return "rtl"
+
+    return "ltr" if mod_lower in {"latin", "latn"} else None
+
+
+def get_html_dir(locale_name: str | None = None) -> Literal["ltr", "rtl"]:
+    """Return script-aware HTML ``dir`` attribute (``'rtl'`` or ``'ltr'``) for the active locale."""
+    raw = get_current_locale() if locale_name is None else locale_name
+    if not raw or is_posix_c_locale(raw):
+        return "ltr"
+
+    before_mod, _, modifier = raw.strip().partition("@")
+    base = before_mod.split(".", maxsplit=1)[0]
+    raw_parts = [part for part in base.replace("_", "-").split("-") if part.isalnum()]
+    if not raw_parts:
+        return "ltr"
+
+    explicit = _resolve_script_dir(raw_parts[1:], modifier)
+    if explicit is not None:
+        return explicit
+
+    return "rtl" if raw_parts[0].lower() in _RTL_LANGS else "ltr"
 
 
 def validate_base_href(base_href: str | None) -> str | None:

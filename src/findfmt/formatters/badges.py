@@ -6,6 +6,7 @@ import functools
 
 import rich.markup
 
+from findfmt.utils._bidi import isolate_bidi_text
 from findfmt.utils.strings import _sanitize_terminal_text
 
 __all__ = ["TAG_COLOR_MAP", "format_tag_badge"]
@@ -29,5 +30,5 @@ def format_tag_badge(tag: str) -> str:
     """Render a colorful tag pill badge in Rich markup format."""
     clean_tag = _sanitize_terminal_text(tag)
     color = TAG_COLOR_MAP.get(clean_tag.lower(), "cyan")
-    escaped_tag = rich.markup.escape(clean_tag)
+    escaped_tag = isolate_bidi_text(rich.markup.escape(clean_tag))
     return f"[black on {color}] {escaped_tag} [/]"

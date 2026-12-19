@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from findfmt.formatters.badges import format_tag_badge
 from findfmt.metadata import format_metadata_parts
 from findfmt.sizes import format_size
+from findfmt.utils._bidi import isolate_bidi_text
 from findfmt.utils.hyperlinks import build_file_uri
 from findfmt.utils.strings import _sanitize_rich_text, format_display_path
 
@@ -61,7 +62,7 @@ def format_file_label(  # noqa: PLR0913 - wide CLI/config signature
         show_ctime=show_ctime,
         time_format=time_format,
     )
-    escaped_meta = _sanitize_rich_text(f"[{' '.join(meta_parts)}]") if meta_parts else ""
+    escaped_meta = isolate_bidi_text(_sanitize_rich_text(f"[{' '.join(meta_parts)}]")) if meta_parts else ""
     prefix = f"[cyan]{escaped_meta}[/] " if escaped_meta else ""
     indicator = file_info.indicator if classify else None
     uri = (
@@ -73,26 +74,30 @@ def format_file_label(  # noqa: PLR0913 - wide CLI/config signature
         if hyperlink
         else None
     )
-    display_name = format_display_path(
-        filename,
-        quote_name=quote_name,
-        hide_control_chars=hide_control_chars,
-        literal=literal,
-        indicator=indicator,
-        hyperlink=hyperlink,
-        uri=uri,
-        escape_markup=True,
+    display_name = isolate_bidi_text(
+        format_display_path(
+            filename,
+            quote_name=quote_name,
+            hide_control_chars=hide_control_chars,
+            literal=literal,
+            indicator=indicator,
+            hyperlink=hyperlink,
+            uri=uri,
+            escape_markup=True,
+        ),
     )
     tags_list = " ".join(format_tag_badge(t) for t in sorted(file_info.tags))
     tags_part = f" {tags_list}" if file_info.tags else ""
-    formatted_sz = format_size(
-        file_info.size_bytes,
-        human_readable=human_readable,
-        si=show_si,
-        exact=show_size,
+    formatted_sz = isolate_bidi_text(
+        format_size(
+            file_info.size_bytes,
+            human_readable=human_readable,
+            si=show_si,
+            exact=show_size,
+        ),
     )
     size_part = f" [green]{formatted_sz}[/]"
-    mime_val = _sanitize_rich_text(file_info.mime_type or "")
+    mime_val = isolate_bidi_text(_sanitize_rich_text(file_info.mime_type or ""))
     mime_part = f" [dim]{mime_val}[/]" if mime_val else ""
     return f"{prefix}📄 {display_name}{size_part}{tags_part}{mime_part}"
 
@@ -130,7 +135,9 @@ def _build_dir_node_label(  # noqa: PLR0913 - wide CLI/config signature
 ) -> str:
     """Format Rich label markup for a single intermediate directory tree node."""
     size_suffix = (
-        f" [green]{dir_sizes[sub_tuple]}[/]" if dir_sizes is not None and sub_tuple in dir_sizes else ""
+        f" [green]{isolate_bidi_text(dir_sizes[sub_tuple])}[/]"
+        if dir_sizes is not None and sub_tuple in dir_sizes
+        else ""
     )
     indicator = "/" if classify else None
     dir_uri = (
@@ -142,15 +149,17 @@ def _build_dir_node_label(  # noqa: PLR0913 - wide CLI/config signature
         if (hyperlink and dir_disk_paths is not None and sub_tuple in dir_disk_paths)
         else None
     )
-    display_dir_name = format_display_path(
-        raw_dir_name,
-        quote_name=quote_name,
-        hide_control_chars=hide_control_chars,
-        literal=literal,
-        indicator=indicator,
-        hyperlink=hyperlink,
-        uri=dir_uri,
-        escape_markup=True,
+    display_dir_name = isolate_bidi_text(
+        format_display_path(
+            raw_dir_name,
+            quote_name=quote_name,
+            hide_control_chars=hide_control_chars,
+            literal=literal,
+            indicator=indicator,
+            hyperlink=hyperlink,
+            uri=dir_uri,
+            escape_markup=True,
+        ),
     )
     return f"[bold blue]📁 {display_dir_name}[/]{size_suffix}"
 

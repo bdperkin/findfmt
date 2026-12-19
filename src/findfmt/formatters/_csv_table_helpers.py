@@ -12,6 +12,7 @@ from findfmt.exceptions import UnsupportedBoxStyleError
 from findfmt.formatters.base import TABLE_FIELD_NAMES
 from findfmt.formatters.visual import RICH_BOX_STYLES
 from findfmt.i18n import _
+from findfmt.utils._bidi import isolate_bidi_text
 from findfmt.utils.strings import _sanitize_rich_text
 
 if TYPE_CHECKING:
@@ -45,7 +46,7 @@ def build_csv_rich_table(
         box=box_style,
         show_header=True,
         header_style="bold cyan",
-        title=_("findfmt CSV Table"),
+        title=isolate_bidi_text(_("findfmt CSV Table")),
     )
     for field_name in TABLE_FIELD_NAMES:
         table.add_column(
@@ -55,7 +56,7 @@ def build_csv_rich_table(
 
     for file_info in files:
         rec = record_builder(file_info)
-        table.add_row(*(_sanitize_rich_text(c) for c in rec))
+        table.add_row(*(isolate_bidi_text(_sanitize_rich_text(c)) for c in rec))
 
     return table
 
