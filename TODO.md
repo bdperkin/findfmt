@@ -73,7 +73,7 @@
 > sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
 > `#983` under `#801`, closed epic `#801` in v1.5.6, released v1.5.6 and closed its milestone, and closed
 > `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199`, `#234` under
-> `#197`, and `#238` under `#198` in v1.6.0)
+> `#197`, and `#238` under `#198` in v1.6.0, and released v1.6.0 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1773,7 +1773,6 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.0          | Tier 1 Localizations (zh_CN, hi, en_GB, zh_TW) & BiDi Rendering Strategy                      | 0           |
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
