@@ -254,7 +254,7 @@ def render_rtl_snapshot_bundle(
             force_color=False,
             show_user=True,
             show_size=True,
-            table_style="rounded",
+            table_style="square",
         ).format(files)
         tree_out = RichTreeFormatter(
             console_width=120,
@@ -315,7 +315,7 @@ def test_rtl_formatter_streaming_matches_format_snapshots(tmp_path: Path, locale
                 force_color=False,
                 show_user=True,
                 show_size=True,
-                table_style="rounded",
+                table_style="square",
             ),
             "tree": RichTreeFormatter(
                 console_width=120,
