@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 354 Closed Issues | 87 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 355 Closed Issues | 86 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -75,7 +75,7 @@
 > `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199`, `#234` under
 > `#197`, and `#238` under `#198` in v1.6.0, released v1.6.0 and closed its milestone, and created milestones
 > `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
-> (`#239`, `#254`, `#255`, `#263`, `#268`))
+> (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449` under `#229` in v1.6.1)
 
 ______________________________________________________________________
 
@@ -1126,6 +1126,8 @@ Note: Ordered chronologically by completion date.
   English - United Kingdom (en_GB) (~60 million) (Closed: 2026-12-18)
 - [x] **[#238](https://github.com/bdperkin/findfmt/issues/238)** - feat(i18n): add language support for
   Chinese - Taiwan / Mandarin (zh_TW) (~23 million) (Closed: 2026-12-18)
+- [x] **[#449](https://github.com/bdperkin/findfmt/issues/449)** - fix(format): correct Rich table and tree
+  width and alignment for mixed RTL/LTR cell content (Closed: 2026-12-19)
 
 ______________________________________________________________________
 
@@ -1143,7 +1145,7 @@ when picking up work.
   snapshot tests for ar, he, and fa *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
   | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.1)* - **Value:** Medium |
-  **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases. Blocked by
+  **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases; unblocked by
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#986](https://github.com/bdperkin/findfmt/issues/986)** - ci(actions): add PR cache cleanup workflow,
@@ -1163,7 +1165,7 @@ when picking up work.
   (ur) (~232 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
   Milestone: v1.6.1)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
-  Urdu (`ur`, ~232 million); extends reach of the CLI to a large speaker base. Blocked by
+  Urdu (`ur`, ~232 million); extends reach of the CLI to a large speaker base; unblocked by
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#223](https://github.com/bdperkin/findfmt/issues/223)** - feat(i18n): add language support for
@@ -1172,18 +1174,11 @@ when picking up work.
   Milestone: v1.6.1)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
   Portuguese (`pt`, ~264 million); extends reach of the CLI to a large speaker base.
 
-- [ ] **[#449](https://github.com/bdperkin/findfmt/issues/449)** - fix(format): correct Rich table and tree
-  width and alignment for mixed RTL/LTR cell content *(Epic:
-  [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
-  | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.1)* - **Value:** Medium |
-  **Effort:** M - **Rationale:** Required before RTL catalogs (ur, ar) ship; unblocked by ADR
-  [#448](https://github.com/bdperkin/findfmt/issues/448).
-
 - [ ] **[#225](https://github.com/bdperkin/findfmt/issues/225)** - feat(i18n): add language support for Arabic
   (ar) (~370 million) *(Epic:
   [[Epic] Add Language Support: Afroasiatic (~480 Million)](https://github.com/bdperkin/findfmt/issues/201) |
   Milestone: v1.6.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
-  Arabic (`ar`, ~370 million); extends reach of the CLI to a large speaker base. Blocked by
+  Arabic (`ar`, ~370 million); extends reach of the CLI to a large speaker base; unblocked by
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#226](https://github.com/bdperkin/findfmt/issues/226)** - feat(i18n): add language support for
@@ -1477,8 +1472,7 @@ when picking up work.
   Manding (nqo) (~40 million) *(Epic:
   [[Epic] Add Language Support: Niger–Congo (~210 Million)](https://github.com/bdperkin/findfmt/issues/206) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for N'Ko / Manding (`nqo`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land. Blocked by
-  [#449](https://github.com/bdperkin/findfmt/issues/449).
+  for N'Ko / Manding (`nqo`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#260](https://github.com/bdperkin/findfmt/issues/260)** - feat(i18n): add language support for Zulu
   (zu) (~14 million) *(Epic:
   [[Epic] Add Language Support: Niger–Congo (~210 Million)](https://github.com/bdperkin/findfmt/issues/206) |
@@ -1493,14 +1487,12 @@ when picking up work.
   Persian (fa) (~79 million) *(Epic:
   [[Epic] Add Language Support: Other Indo-European (~124 Million)](https://github.com/bdperkin/findfmt/issues/208)
   | Milestone: v1.7.2)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 high-reach RTL localization
-  for Persian (`fa`, ~79 million); builds on `v1.6.1` RTL pipeline. Blocked by
-  [#449](https://github.com/bdperkin/findfmt/issues/449).
+  for Persian (`fa`, ~79 million); builds on `v1.6.1` RTL pipeline.
 - [ ] **[#264](https://github.com/bdperkin/findfmt/issues/264)** - feat(i18n): add language support for
   Kurdish (ku) (~30 million) *(Epic:
   [[Epic] Add Language Support: Other Indo-European (~124 Million)](https://github.com/bdperkin/findfmt/issues/208)
   | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
-  catalog for Kurdish (`ku`, ~30 million); schedule once Tier 1-3 catalogs and AI tooling land. Blocked by
-  [#449](https://github.com/bdperkin/findfmt/issues/449).
+  catalog for Kurdish (`ku`, ~30 million); schedule once Tier 1-3 catalogs and AI tooling land.
 - [ ] **[#265](https://github.com/bdperkin/findfmt/issues/265)** - feat(i18n): add language support for
   Hungarian (hu) (~13 million) *(Epic:
   [[Epic] Add Language Support: Uralic (~18 Million)](https://github.com/bdperkin/findfmt/issues/209) |
@@ -1578,8 +1570,7 @@ sub-issues close.
 - [ ] **[#229](https://github.com/bdperkin/findfmt/issues/229)** - feat(i18n): implement right-to-left (RTL)
   and bidirectional (BiDi) terminal formatting support *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
-  | Milestone: v1.6.1)* - **Open sub-issues:** [#449](https://github.com/bdperkin/findfmt/issues/449),
-  [#450](https://github.com/bdperkin/findfmt/issues/450)
+  | Milestone: v1.6.1)* - **Open sub-issues:** [#450](https://github.com/bdperkin/findfmt/issues/450)
 
 ______________________________________________________________________
 
@@ -1776,7 +1767,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 5           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |

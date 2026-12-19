@@ -124,7 +124,7 @@ def test_zh_cn_cjk_double_width_table_tree_and_html(tmp_path: Path) -> None:
         assert "示例脚本.py" in tree_output
 
         html_output = HtmlFormatter(base_href="https://example.com/repo").format(files)
-        assert '<html lang="zh-CN">' in html_output
+        assert '<html lang="zh-CN" dir="ltr">' in html_output
         assert "<title>目录树</title>" in html_output
         assert "<h1>目录树</h1>" in html_output
         assert "示例脚本.py" in html_output

@@ -22,6 +22,7 @@ from findfmt.formatters._html_template import (
     DEFAULT_TITLE,
     HTML_TEMPLATE,
     build_href,
+    get_html_dir,
     get_html_lang,
     read_utf8_fragment,
     validate_base_href,
@@ -186,10 +187,10 @@ class HtmlFormatter(_MetadataFormatterBase):
             cls = "file"
 
         if self.no_links:
-            return f'<span class="{cls}">{escaped_name}</span>'
+            return f'<span class="{cls}"><bdi>{escaped_name}</bdi></span>'
 
         href = build_href(self.base_href, node.path)
-        return f'<a href="{html.escape(href)}" class="{cls}">{escaped_name}</a>'
+        return f'<a href="{html.escape(href)}" class="{cls}"><bdi>{escaped_name}</bdi></a>'
 
     def _format_size_part(
         self,
@@ -289,6 +290,7 @@ class HtmlFormatter(_MetadataFormatterBase):
         csp_part = "" if (intro_part or outro_part) else DEFAULT_CSP_META
         return HTML_TEMPLATE.format(
             lang=get_html_lang(),
+            dir=get_html_dir(),
             csp=csp_part,
             title=_escape_html_text(self.title),
             intro=intro_part,
@@ -313,6 +315,7 @@ class HtmlFormatter(_MetadataFormatterBase):
             stream,
             _HTML_HEAD_TEMPLATE.format(
                 lang=get_html_lang(),
+                dir=get_html_dir(),
                 csp=csp_part,
                 title=_escape_html_text(self.title),
                 intro=intro_part,

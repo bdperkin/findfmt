@@ -23,6 +23,7 @@ from findfmt.formatters.glyphs import CP437_BOX
 from findfmt.formatters.tree import RichTreeFormatter
 from findfmt.i18n import _, format_integer, ngettext
 from findfmt.sizes import format_size
+from findfmt.utils._bidi import isolate_bidi_text
 from findfmt.utils.strings import _sanitize_rich_text
 
 if TYPE_CHECKING:
@@ -62,16 +63,18 @@ def format_summary_panel(
 ) -> Panel:
     """Format execution statistics into a styled Rich Panel."""
     count_str = format_integer(match_count, grouping=True)
-    matched_prefix = ngettext("Matched file:", "Matched files:", match_count)
+    matched_prefix = isolate_bidi_text(ngettext("Matched file:", "Matched files:", match_count))
     matched_label = f"[bold]{matched_prefix}[/] [cyan]{count_str}[/]"
     body_lines = [matched_label]
     if total_bytes is not None:
-        size_str = format_size(total_bytes)
-        body_lines.append(f"[bold]{_('Total size:')}[/] [cyan]{size_str}[/]")
+        size_str = isolate_bidi_text(format_size(total_bytes))
+        total_label = isolate_bidi_text(_("Total size:"))
+        body_lines.append(f"[bold]{total_label}[/] [cyan]{size_str}[/]")
 
     if tag_counter:
         body_lines.append("")
-        body_lines.append(f"[bold]{_('Top tags:')}[/]")
+        top_tags_label = isolate_bidi_text(_("Top tags:"))
+        body_lines.append(f"[bold]{top_tags_label}[/]")
         top_tags = sorted(tag_counter.items(), key=lambda item: (-item[1], item[0]))[:10]
         for tag, count in top_tags:
             badge = format_tag_badge(tag)
@@ -80,7 +83,7 @@ def format_summary_panel(
 
     return Panel(
         "\n".join(body_lines),
-        title=_("--- findfmt summary ---"),
+        title=isolate_bidi_text(_("--- findfmt summary ---")),
         border_style="blue",
         expand=False,
     )
@@ -168,46 +171,50 @@ class RichTableFormatter(_MetadataFormatterBase):
     def _setup_columns(self, table: Table) -> None:
         """Configure table columns including optional metadata columns."""
         if self.show_inodes:
-            table.add_column(_("Inode"), justify="right")
+            table.add_column(isolate_bidi_text(_("Inode")), justify="right")
 
         if self.show_device:
-            table.add_column(_("Device"), justify="right")
+            table.add_column(isolate_bidi_text(_("Device")), justify="right")
 
         if self.show_permissions:
-            table.add_column(_("Permissions"), style="dim")
+            table.add_column(isolate_bidi_text(_("Permissions")), style="dim")
 
         if self.show_user:
-            table.add_column(_("User"))
+            table.add_column(isolate_bidi_text(_("User")))
 
         if self.show_group:
-            table.add_column(_("Group"))
+            table.add_column(isolate_bidi_text(_("Group")))
 
         if self.show_mtime:
-            table.add_column(_("Modified"), style="blue")
+            table.add_column(isolate_bidi_text(_("Modified")), style="blue")
         elif self.show_ctime:
-            table.add_column(_("Status Changed"), style="blue")
+            table.add_column(isolate_bidi_text(_("Status Changed")), style="blue")
 
-        table.add_column(_("Path"), style="cyan", no_wrap=True)
-        table.add_column(_("Tags"), no_wrap=False)
-        table.add_column(_("MIME Type"), style="magenta")
-        table.add_column(_("Size"), justify="right", style="green")
-        table.add_column(_("Executable"), justify="center")
-        table.add_column(_("Symlink"), justify="center")
-        table.add_column(_("Shebang"), style="dim")
+        table.add_column(isolate_bidi_text(_("Path")), style="cyan", no_wrap=True)
+        table.add_column(isolate_bidi_text(_("Tags")), no_wrap=False)
+        table.add_column(isolate_bidi_text(_("MIME Type")), style="magenta")
+        table.add_column(isolate_bidi_text(_("Size")), justify="right", style="green")
+        table.add_column(isolate_bidi_text(_("Executable")), justify="center")
+        table.add_column(isolate_bidi_text(_("Symlink")), justify="center")
+        table.add_column(isolate_bidi_text(_("Shebang")), style="dim")
 
     def _format_row(self, file_info: FileInfo) -> list[str]:
         """Format an individual file record as a table row sequence."""
         row = self._format_stat_parts(file_info)
-        formatted_sz = format_size(
-            file_info.size_bytes,
-            human_readable=self.human_readable,
-            si=self.show_si,
-            exact=self.show_size,
+        formatted_sz = isolate_bidi_text(
+            format_size(
+                file_info.size_bytes,
+                human_readable=self.human_readable,
+                si=self.show_si,
+                exact=self.show_size,
+            ),
         )
-        display_path = self._format_file_display_path(file_info, escape_markup=True)
-        row = [_sanitize_rich_text(c) for c in row]
-        mime_val = _sanitize_rich_text(file_info.mime_type or "")
-        shebang_val = _sanitize_rich_text(file_info.shebang or "")
+        display_path = isolate_bidi_text(
+            self._format_file_display_path(file_info, escape_markup=True),
+        )
+        row = [isolate_bidi_text(_sanitize_rich_text(c)) for c in row]
+        mime_val = isolate_bidi_text(_sanitize_rich_text(file_info.mime_type or ""))
+        shebang_val = isolate_bidi_text(_sanitize_rich_text(file_info.shebang or ""))
         row.extend(
             [
                 display_path,
@@ -227,7 +234,7 @@ class RichTableFormatter(_MetadataFormatterBase):
             box=self.box_style,
             show_header=True,
             header_style="bold cyan",
-            title=_("findfmt Files"),
+            title=isolate_bidi_text(_("findfmt Files")),
         )
         self._setup_columns(table)
         for file_info in files:

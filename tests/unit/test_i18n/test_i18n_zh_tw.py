@@ -126,7 +126,7 @@ def test_zh_tw_cjk_double_width_table_tree_and_html(tmp_path: Path) -> None:
         assert "範例程式.py" in tree_output
 
         html_output = HtmlFormatter(base_href="https://example.com/repo").format(files)
-        assert '<html lang="zh-TW">' in html_output
+        assert '<html lang="zh-TW" dir="ltr">' in html_output
         assert "<title>目錄樹</title>" in html_output
         assert "<h1>目錄樹</h1>" in html_output
         assert "範例程式.py" in html_output
