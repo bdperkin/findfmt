@@ -1,0 +1,851 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.6.1.dev0+gabe4826fb.d20261219\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 16:43-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ur\n"
+"Language-Team: ur <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/dependency_matrix.md:1 8aebc6a06d95491a81ad1d4a7bdbcb51
+msgid "Dependency Resolution Matrix & Orchestration ADR"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:3 dbb27cdb2b024980b79c6ba0d1ed8549
+msgid ""
+"This document records the Architecture Decision Record (ADR) and "
+"technical specification for multi-dimensional dependency resolution and "
+"Python interpreter matrix testing in `findfmt` (Issues "
+"[#426](https://github.com/bdperkin/findfmt/issues/426), "
+"[#425](https://github.com/bdperkin/findfmt/issues/425), and "
+"[#349](https://github.com/bdperkin/findfmt/issues/349))."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:11
+#: 9dcbe2dc0a744fd2832133b05eb78557
+msgid "1. Context, Problem Statement & Architecture Decision"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:13
+#: 1a3106e684f44fcfbe735d326fdf7575
+msgid "1.1. Context & Problem Statement"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:15
+#: b1bc2949e9ce4e1faeba5ef0a450750a
+msgid ""
+"`findfmt` uses `hatchling` as its PEP 517 build backend in "
+"`pyproject.toml` and relies on `uv` for virtual environment creation, "
+"lock file synchronization (`uv.lock`), and test execution. Standard CI "
+"jobs execute `uv sync --locked --all-groups`, which validates only a "
+"single resolution point: `--resolution highest --prerelease disallow "
+"--fork-strategy fewest`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:20
+#: 964b4ab9834949a5b16bde5767310a1c
+msgid ""
+"Relying solely on the default lock file leaves three failure modes "
+"untested:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:22
+#: 63a4603671b1433aa43c554353f9b8fa
+msgid ""
+"**Lower-Bound Drift**: Direct dependency floors declared in "
+"`pyproject.toml` (`identify>=2.6`, `pathspec>=1.0.1`, `pyyaml>=6.0.1`, "
+"`rich>=13.8`, `typer>=0.16`, `typing-extensions>=4.4`) can silently bit-"
+"rot when new code relies on features added in later minor releases."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:25
+#: 39f3795f96d6444b810c95ef7c53111c
+msgid ""
+"**Upstream Pre-Release Breakages**: Upcoming alpha, beta, or release-"
+"candidate versions of direct or transitive dependencies (`click`, `rich`,"
+" `typer`, `pathspec`, `pytest`) can introduce breaking API changes before"
+" stable publication."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:28
+#: c7c5ea933a214e438e9229f2710cfb14
+msgid ""
+"**Multi-Interpreter & Fork-Strategy Divergence**: Marker evaluation "
+"across supported Python interpreters (`3.11` through `3.15`) and `uv` "
+"resolver fork strategies can yield distinct package selections on minimum"
+" versus maximum runtimes."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:32
+#: 0207c4911e604cdba80db718eeb7becd
+msgid "1.2. Architecture Decision Summary"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:34
+#: 8488b5e230f149eaa75848572df72f81
+msgid ""
+"**Status**: Accepted (Milestone `v1.1.2`, Issue "
+"[#426](https://github.com/bdperkin/findfmt/issues/426))."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:35
+#: 8ff95b89b3f04f17afc8c85b44083fa5
+msgid ""
+"**CI Orchestrator**: Use native GitHub Actions `strategy.matrix` (`fail-"
+"fast: false`) for parallel cloud execution:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:37
+#: b07535c14bb144728f3b5a3bb3c72e19
+msgid ""
+"**PR Smoke Gate**: 2-cell `dependency-smoke-matrix` job in "
+"`.github/workflows/_ci-deps-container.yml` (orchestrated by "
+"`.github/workflows/ci.yml`: `lowest-direct` + `disallow` and `highest` + "
+"`allow`)."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:39
+#: 9c94ee0891dd4cb79e03d8ed421d6de0
+msgid ""
+"**Scheduled Exhaustive Matrix**: 6-cell pruned matrix in "
+"`.github/workflows/dependency-matrix.yml` triggered nightly via "
+"`schedule` and on-demand via `workflow_dispatch` (Issue "
+"[#429](https://github.com/bdperkin/findfmt/issues/429))."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:42
+#: 3d009aaa676b4e6eafbd6530ae55a389
+msgid ""
+"**Local Orchestrator**: Extend `tools/verify_quality.py` with native `uv`"
+" process orchestration covering both the dependency resolution axis "
+"(Issue [#427](https://github.com/bdperkin/findfmt/issues/427)) and the "
+"multi-Python interpreter axis (Issue "
+"[#349](https://github.com/bdperkin/findfmt/issues/349)), adding zero "
+"external task-runner dependencies or secondary configuration files."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:49
+#: 9e178766358d4f93b58b6a0973bea964
+msgid "2. Orchestration Tooling Assessment"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:51
+#: 34f6332a7f614786a6f7fd92553f847f
+msgid ""
+"Five orchestration mechanisms were evaluated across both the dependency "
+"resolution axis (`--resolution`, `--prerelease`, `--fork-strategy`) and "
+"the Python interpreter axis (`3.11`–`3.15`):"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: b4ec9d3361254dafabbdb264aededa15
+msgid "Orchestrator Candidate"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: 29e168ddf6bf421989cbe237448908ae
+msgid "Configuration Surface"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: d44358aad0194676b95960be8333efcc
+msgid "CI Integration & Parallelism"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: 2db58722567a488db73812bc4c73a83e
+msgid "Local Ergonomics & Caching"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: e2d25dd4089242079f7f79af287b59a8
+msgid "Dependency & Config Overhead"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: 9b07a3324ce645f4a0c0617829174ec7
+msgid "Verdict"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:54
+#: 4979281217a04527bbd10fa12b8a71f1
+msgid "**GitHub Actions `strategy.matrix`**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:56
+#: f74665f935f74ec18c40238f1fbb698a
+msgid "`.github/workflows/*.yml`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:56
+#: 0a41ae33d0dc40e88271baf19d323d74
+msgid ""
+"**Native**: parallel virtual machines, step summaries, and `setup-uv` "
+"cache reuse."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:56
+#: 02bf921aa8494302b7304ba228bf5891
+msgid "Not runnable locally without external container emulation."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:56
+#: 8b963483349545f0ba38581bcf4faea1
+msgid "**Zero** extra packages; standard workflow YAML."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:56
+#: c4853447db88467bae0b7357fca3b624
+msgid "**Selected (CI)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:56
+#: c95d9025a0264c8daea7ed60a4083ae4
+msgid "**Native `uv` in `tools/verify_quality.py`**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:57
+#: d5775b8214304029aa868b479522b799
+msgid "`tools/verify_quality.py` + `pyproject.toml`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:57
+#: 423be11787d443b9b40e227f42be843d
+msgid "Invoked directly by CI quality gate and smoke steps."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:57
+#: de2b8df26e1b49b1b65484027b71c64d
+msgid ""
+"**High**: reuses local `uv` wheel cache and auto-skips or provisions "
+"missing interpreters."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:57
+#: 7bd8511420cf4ba6bf8f48cd063bf1f1
+msgid "**Zero** new dependencies or config files."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:57
+#: 38afabfe1d09496fa0751d205c203b98
+msgid "**Selected (Local)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:57
+#: 98906715cbc04baa9a6ea0c95e2b19db
+msgid "**Hatch Matrix (`[tool.hatch.envs]`)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:58
+#: 21f3d390d25a423a80ebbf233f1fdb83
+msgid "`pyproject.toml` (`[tool.hatch.envs.test.matrix]`)"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:58
+#: d37e8dc74258419088a2e8680a0b8fb1
+msgid ""
+"Requires separate GHA matrix mapping to avoid serial execution on one "
+"runner."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:58
+#: a38c091e6b224040991e17711fce6510
+msgid ""
+"Requires global `hatch` CLI (only `hatchling` is installed in `dev` "
+"group)."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:58
+#: 747db8ef444d4eb5b452ae5f87cae814
+msgid "Adds `hatch` CLI requirement and custom `uv pip` override scripts."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:58
+#: ../../source/quality/dependency_matrix.md:59
+#: ../../source/quality/dependency_matrix.md:60
+#: ../../source/quality/dependency_matrix.md:61
+#: 072b7f176fa74b50a1e47cf4076408e8 29b96f9552114bb2be2e076326d81953
+#: 4359f68fcbe74afc852b9eb50e1dab45 8912b787cc2b4a0ba0c748e268c6cc8b
+msgid "**Rejected**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:58
+#: 2f0daef5bef644d7875db49915e788df
+msgid "**`nox` (`noxfile.py` with `uv` backend)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:59
+#: 77f1d70d077e4fe4864384d98f104925
+msgid "`noxfile.py`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:59
+#: 03d3d5628a434a128ee77ea3f6154eeb
+msgid "Requires `nox-to-gha` action or duplicate matrix definitions in YAML."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:59
+#: f259d2aed0314339915cda713e797355
+msgid "Good imperative matrix generation via `@nox.parametrize`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:59
+#: d07b5b6202624f32b0c57658d5dca28a
+msgid "Adds `nox` dependency and a new top-level `noxfile.py`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:59
+#: ef42c97beb52496aa2eb58f2d47d35a8
+msgid "**`tox` + `tox-uv` (`[tool.tox]`)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:60
+#: 2d0298670088406990ba0a0752c2f0fe
+msgid "`pyproject.toml` or `tox.ini`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:60
+#: e4d258217b60471e80efb8d562807bef
+msgid "Requires `tox-gh-actions` plugin to map factors to GHA jobs."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:60
+#: 040ac3c90b7045e4813262b4617a4cfb
+msgid ""
+"Fast virtualenv creation via `tox-uv`, but awkward factor syntax for `uv`"
+" flags."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:60
+#: cae310ec47784e4198077c3724e82673
+msgid "Adds `tox` and `tox-uv` dependencies; duplicates version lists."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:60
+#: 3296fd8845c84e3e9d516ac7bd4aa340
+msgid "**Command Runners (`Make`, `just`, `invoke`)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:61
+#: 6767cd8513bb44e9a75dd13e14b2a489
+msgid "`Makefile` / `justfile` / `tasks.py`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:61
+#: 3dfc340d5fee45f1bd704d7a9aafbf28
+msgid "No native environment or matrix lifecycle management."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:61
+#: ee681193d301453fa5fa37570173320c
+msgid "Shell aliases only; must still delegate to `uv` or Python scripts."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:61
+#: 655d647cbf4c493598859c21b0fbe95b
+msgid "Adds non-Python binary or task file without solving isolation."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:63
+#: 02cf25c284d24b55984e7a646f2b08ca
+msgid "2.1. Rationale for Hybrid GitHub Actions + `tools/verify_quality.py`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:65
+#: 97929297947f420ea023dbb912e8c4b0
+msgid ""
+"**Single Resolver & Zero Lock Drift**: `uv` is the sole environment "
+"manager and package resolver. Driving ephemeral virtual environments (`uv"
+" venv` + `uv pip install`) directly from `tools/verify_quality.py` "
+"locally and `strategy.matrix` in GitHub Actions guarantees identical "
+"resolver semantics without translating flags through `tox` or `hatch` "
+"wrapper layers."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:69
+#: 1acde561c5b54439a891a283165e2e95
+msgid ""
+"**Single Source of Truth for Python Versions**: `tools/verify_quality.py`"
+" reads the supported interpreter list (`3.11`, `3.12`, `3.13`, `3.14`, "
+"`3.15`) directly from the `Programming Language :: Python :: 3.X` Trove "
+"classifiers in `pyproject.toml`, preventing drift between "
+"`pyproject.toml`, `.github/workflows/_ci-tests.yml`, and local runner "
+"definitions."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:73
+#: 72cca2eb6cea43f7af6f726af6d86035
+msgid ""
+"**Minimal Dependency Surface**: Keeping orchestration inside "
+"`tools/verify_quality.py` avoids adding `nox`, `tox`, `tox-uv`, or the "
+"full `hatch` CLI to `[dependency-groups].dev`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:78
+#: d77bffdaecd947ada11606ebb18fd4b0
+msgid "3. Combinatorial Space & Matrix Pruning Analysis"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:80
+#: 69330bbc5dc7468289271a1fa7750dd0
+msgid "3.1. Raw Combinatorial Space (30 Permutations)"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:82
+#: 5c34bce9e5854ed395fe70df188abe2f
+msgid "`uv` exposes three primary resolution control dimensions:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:84
+#: 356d29f5c5ea4fb29dc512ccb244e893
+msgid "**`--resolution`** (3 values): `highest`, `lowest`, `lowest-direct`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:85
+#: 69f0998edb6b4ceabee261cd968270a4
+msgid ""
+"**`--prerelease`** (5 values): `disallow`, `allow`, `if-necessary`, "
+"`explicit`, `if-necessary-or-explicit`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:86
+#: 2d2d816eb7064b4f91bcac1d3b128c64
+msgid "**`--fork-strategy`** (2 values): `fewest`, `requires-python`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:88
+#: 4823847d095d4085ad509414c0dee165
+msgid ""
+"The full Cartesian product yields `3 × 5 × 2 = 30` permutations per "
+"Python interpreter (150 combinations across all 5 supported Python "
+"versions)."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:91
+#: 05d4e67a4f5e42b9af5eeadcf1b3f2d6
+msgid "3.2. Pruning `--prerelease` Permutations"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:93
+#: 47d5571d3f014778923d05503787c06a
+msgid ""
+"Inspecting `[project].dependencies` and `[dependency-groups].test` in "
+"`pyproject.toml` shows that every dependency specifier uses a stable "
+"lower bound (`>=X.Y` or `>=X.Y.Z`) with zero explicit pre-release "
+"specifiers (such as `>=1.0a1` or `>=2.0.0rc1`):"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:97
+#: c9a8b95740c1424dbfa8df98d2557991
+msgid ""
+"**Eliminate `explicit` and `if-necessary-or-explicit` (-12 "
+"combinations)**: Because no specifier in `pyproject.toml` opts into an "
+"explicit pre-release tag, `--prerelease explicit` is mathematically "
+"identical to `--prerelease disallow`, and `--prerelease if-necessary-or-"
+"explicit` is identical to `--prerelease if-necessary` across all "
+"resolutions and fork strategies."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:101
+#: b1b5f33b27024cf4a3e5a320adfc7ca6
+msgid ""
+"**Eliminate `if-necessary` under `highest` and `lowest-direct` (-4 "
+"combinations)**: Every direct and transitive dependency of `findfmt` has "
+"published stable wheels satisfying `>=3.11`. Under `highest` and `lowest-"
+"direct`, the solver never lacks a stable candidate, so `if-necessary` "
+"produces the same resolution graph as `disallow`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:105
+#: 226d2dcdbc8f48438aff4a7bb60f420a
+msgid ""
+"**Retain `(lowest, if-necessary, fewest)` and eliminate `(lowest, "
+"disallow, *)` / `(lowest, allow, *)` (-5 combinations)**: Full transitive"
+" `--resolution lowest` attempts to pick the oldest historical release of "
+"every transitive package (`click`, `pygments`, `markdown-it-py`, `mdurl`,"
+" `packaging`). Using `if-necessary` allows the solver to fall back only "
+"when an ancient transitive sdist lacks metadata, whereas `lowest` + "
+"`allow` selects broken historical alpha tags from transitive dependencies"
+" that are unrelated to `findfmt`'s own version bounds."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:112
+#: bb4028f493794a15bd41904e68428552
+msgid "3.3. Pruning `--fork-strategy` Permutations"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:114
+#: 008b523eaa8842bb8e857de2801e96b7
+msgid ""
+"`uv`'s `--fork-strategy` flag (`fewest` versus `requires-python`) "
+"controls how the universal resolver splits resolution forks across "
+"disjoint Python version ranges:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:117
+#: 2a106946f4064c35b523b9365e63129c
+msgid ""
+"When resolving into a single target interpreter environment (`uv pip "
+"install --python <env>`), environment markers (`python_version < '3.12'` "
+"for `typing-extensions>=4.4`) evaluate to a fixed boolean for that "
+"interpreter."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:120
+#: 051b8eeb326e469c909bca6902b40d19
+msgid ""
+"Consequently, varying `--fork-strategy` across all `lowest-direct` and "
+"`allow` permutations produces identical per-interpreter package sets (-8 "
+"combinations)."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:122
+#: 89e306b32a684ee5bde28e1ddb8ed4ee
+msgid ""
+"Retaining a single `(highest, disallow, requires-python)` cell verifies "
+"that `--fork-strategy requires-python` succeeds cleanly against "
+"`findfmt`'s `requires-python = \">=3.11\"` metadata."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:126
+#: 4da7287fc6cf4c04a8498702416ce80d
+msgid "3.4. Formal Pruned Matrix Specification"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:128
+#: 8c13c8bc0f7e4e198fea20bbbbccf7e1
+msgid ""
+"Pruning reduces the 30 raw combinations by **80%** to **6 canonical non-"
+"redundant cells** for the exhaustive matrix and **2 cells** for the fast "
+"PR smoke gate:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: b1aeb0ad59c3447ab9bcb43ed56f0349
+msgid "Cell ID"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: 75f7fb23242d4ac49037809959e65951
+msgid "`--resolution`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: d036b28efacf45f4bc1c971fa4c0eefe
+msgid "`--prerelease`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: 9f27396cacf94513aadf1e0df19cfd7b
+msgid "`--fork-strategy`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: 54caf142dfcb41babb1d7b3383805556
+msgid "Execution Tier"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: c6ebfa763d07425f9e2bc08ed45d74f2
+msgid "Primary Verification Target"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:131
+#: 6fdc015897d64e4eab8d2a1b25dec43e
+msgid "**M1**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:133
+#: ../../source/quality/dependency_matrix.md:136
+#: 466b2e36eb9b45f6898da277267e2893 8da7975b7d604179841ca6a938c7c0b2
+msgid "`lowest-direct`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:133
+#: ../../source/quality/dependency_matrix.md:135
+#: ../../source/quality/dependency_matrix.md:138
+#: 0bc50e8b632f41ae822406e994ef42be 9044edb060c64a03b552e2b7e04c1e54
+#: b63b236baf7e4653887de1fa78dc8e40
+msgid "`disallow`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:133
+#: ../../source/quality/dependency_matrix.md:134
+#: ../../source/quality/dependency_matrix.md:135
+#: ../../source/quality/dependency_matrix.md:136
+#: ../../source/quality/dependency_matrix.md:137
+#: 06e07766e32b442d8b3ea248755f6320 8cc095a2df0649a29a969ed7256614ba
+#: a54ab96d6af345999813ba3e86e2210f ad49605b9fea418e888eacf6ba27ad64
+#: f0a6dbb8d9ec4c9c915b3197091cfcdc
+msgid "`fewest`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:133
+#: ../../source/quality/dependency_matrix.md:134
+#: 48330581821e49b5a8edbd7f822967d4 80907a71f2c444509f874b793a495bf5
+msgid "**PR Smoke** & **Full**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:133
+#: 104cacee56164c23986a7d1e7d6cd6b5
+msgid ""
+"Verifies declared direct minimum bounds in `pyproject.toml` against "
+"stable transitive packages."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:133
+#: cae526e1c6b34237b072e963a64d087e
+msgid "**M2**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:134
+#: ../../source/quality/dependency_matrix.md:135
+#: ../../source/quality/dependency_matrix.md:138
+#: b945209d193645a5b868a53fd0c12e6d c8b2292113ba4f89872548aeb1f6f1dd
+#: e62c951906f846a7b5cb00eb35482d15
+msgid "`highest`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:134
+#: ../../source/quality/dependency_matrix.md:136
+#: 338dc53d2ef84cabbe1584eaef11a8ab 6610d8954e224028ae586a9e514e051f
+msgid "`allow`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:134
+#: 673f786088aa49f4b32189d93a92691d
+msgid ""
+"Detects breaking changes in upstream alpha, beta, and release-candidate "
+"releases early."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:134
+#: d491e24a86b34001805ff0692418a42c
+msgid "**M3**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:135
+#: ../../source/quality/dependency_matrix.md:136
+#: ../../source/quality/dependency_matrix.md:137
+#: ../../source/quality/dependency_matrix.md:138
+#: 017ce79aaeac4015bf62c4e54e4503f5 0368c4c8950e4600afd2f76a9d493bcb
+#: 07b3fbf21da7487ebb3576d7547917a6 2aafea61144c49788c205ca145a13125
+msgid "**Full (Nightly)**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:135
+#: 1251f389db5d4081820ca4636a5832f7
+msgid "Validates the latest stable upstream releases unpinned from `uv.lock`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:135
+#: 150a980fe2f84a2fb842f09685ad147a
+msgid "**M4**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:136
+#: 1d16b7c30e9749db9b8503c0bbbc3095
+msgid ""
+"Verifies direct dependency floors when paired with pre-release transitive"
+" dependencies."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:136
+#: 6556a4c7cb2d48d3b630d319fe2cb17c
+msgid "**M5**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:137
+#: 2cee697ec30a4286a9db465dca054449
+msgid "`lowest`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:137
+#: 724ab89b3aae4554b4e90de4a6ee33b9
+msgid "`if-necessary`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:137
+#: b7e1746c0fc24933bacaa7ba26700755
+msgid ""
+"Stress-tests full transitive dependency floors across the entire "
+"dependency graph."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:137
+#: 7be16de2d7b0491b9b473e3dcfbcf912
+msgid "**M6**"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:138
+#: 40e40cb783164444b90555873eea7d43
+msgid "`requires-python`"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:138
+#: 6254bd464b2f499daa2e518163ded5e2
+msgid "Validates `requires-python` marker fork-strategy resolution semantics."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:142
+#: b8a8cc3cb7f94cdda33fa173b024da40
+msgid "4. Failure Diagnostic Architecture"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:144
+#: ff4e99a926564a6ebed922c4b279fec5
+msgid ""
+"When any resolution or `pytest` step fails in CI or local matrix "
+"execution, the runner executes a three-stage diagnostic pipeline:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:147
+#: 1776aaab4e1c43748efda2e6c35f10f1
+msgid "4.1. Stage 1 — Ephemeral Dependency Tree Capture"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:149
+#: 1991dda1145149f59120c6d03f0251d2
+msgid ""
+"Immediately upon resolution or test failure (`if: failure()` in GitHub "
+"Actions or non-zero exit code in `tools/verify_quality.py`), the runner "
+"captures the resolved dependency graph from the isolated environment:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:156
+#: 0f90aa133eeb4493a396bec44618aeaf
+msgid ""
+"In GitHub Actions, this output is appended as a fenced Markdown block to "
+"`$GITHUB_STEP_SUMMARY` under the failing cell heading (`### Dependency "
+"Tree (<resolution> / <prerelease> / <fork-strategy>)`)."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:159
+#: 82783c5740a64183b33c76712873ff50
+msgid "4.2. Stage 2 — Baseline Lock File Version Diffing"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:161
+#: f8b98beda1bf463da26b38dc3cadf8d0
+msgid ""
+"To isolate which package version triggered the regression, the runner "
+"compares the failing environment's installed package list (`uv pip list "
+"--format json --python <env_path>`) against the pinned versions in "
+"`uv.lock`, reporting a concise delta table of downgraded or pre-release "
+"packages."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:165
+#: 8b709f66154643438aea22922ae6b50f
+msgid "4.3. Stage 3 — Offending Bound Pinpointing & Remediation"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:167
+#: 60c0fdc38aca445a8f9592d07725d79d
+msgid ""
+"The diagnostic reporter cross-references installed direct package "
+"versions against the specifiers in `pyproject.toml` "
+"(`[project].dependencies` and `[dependency-groups].test`):"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:170
+#: c675179d935b4e52b5a16fcbc1c1fbac
+msgid ""
+"If a failure occurs under `lowest-direct` (`M1` or `M4`), the report "
+"identifies the direct dependencies pinned at their floor versions and "
+"outputs the exact `pyproject.toml` lower bound that requires bumping."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:172
+#: c2f10e8eb6b94e81ac07455ddb8d215e
+msgid ""
+"If a failure occurs under `prerelease=allow` (`M2` or `M4`), the report "
+"highlights every installed package whose version matches a pre-release "
+"segment (`a`, `b`, `rc`, `dev`) so maintainers can file upstream reports "
+"or add temporary upper-bound exclusions."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:178
+#: 2536734513ee48db9d86821a23dc70af
+msgid "5. Local Execution & Bound Troubleshooting Playbook"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:180
+#: 1361627a4f84447880fdc57ce412a4d2
+msgid ""
+"Contributors can run the dependency resolution matrix locally using "
+"`tools/verify_quality.py` (also documented in `CONTRIBUTING.md` under "
+"*Dependency Resolution Testing*):"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:198
+#: 9789124042c64b348e7a5d0819af8637
+msgid "5.1. Troubleshooting Lower-Bound & Pre-Release Failures"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:200
+#: e837ef5ee0174368bd7b15191352407a
+msgid ""
+"**Read the Three-Stage Diagnostic Report**: When `uv pip install` or "
+"`pytest` exits non-zero, check **Stage 1** (`uv pip tree`), **Stage 2** "
+"(installed version deltas compared to `uv.lock`), and **Stage 3** "
+"(actionable `pyproject.toml` remediation lines)."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:203
+#: 0e7c558c39ab4d148edf2dd5de88a05a
+msgid "**Bisect Minimum Floor Regressions (`M1`, `M4`, `M5`)**:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:204
+#: 3ed7e9303f0847f5875741b79db0bce3
+msgid ""
+"Create a temporary environment (`uv venv --python 3.11 /tmp/dep-bisect`) "
+"and install the failing combination."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:206
+#: dd987aa35e3048e2b8a319476a791a8d
+#, python-format
+msgid ""
+"Upgrade the implicated package (`uv pip install --python /tmp/dep-bisect "
+"\"<pkg>==<version>\"`) until `/tmp/dep-bisect/bin/pytest` passes with "
+"100% coverage."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:208
+#: 09078e9f4b6741a9a119ecbc7bc15cbb
+msgid ""
+"Raise the floor specifier in `pyproject.toml` (`[project].dependencies` "
+"or `[dependency-groups].test`) and refresh `uv.lock` via `uv lock`."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:210
+#: 50ac6274c05d4dce86eb77f8b7c93740
+msgid "**Triage Upstream Pre-Release Regressions (`M2`, `M4`)**:"
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:211
+#: cab16e0cf51f4b97a71b2d1c4678cb14
+msgid "Inspect the pre-release package flagged in **Stage 3**."
+msgstr ""
+
+#: ../../source/quality/dependency_matrix.md:212
+#: 3268ba3f96424823b538789afe9df617
+msgid ""
+"Update internal call sites if an upstream API deprecation was finalized, "
+"or add a documented temporary upper bound in `pyproject.toml` while "
+"reporting the issue upstream."
+msgstr ""

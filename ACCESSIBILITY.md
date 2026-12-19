@@ -37,9 +37,9 @@ tooling:
   and runtime `--help` / `--help-all` / wrapper help screens coming from either `findfmt._rust_ext` or
   `findfmt._fallback` are formatted through `src/findfmt/cli/diagnostics.py` and `src/findfmt/cli/help.py`,
   translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale <lang>` across shipped `en`,
-  `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, `zh_TW`, `hi`, and `bn` catalogs), and stripped of ANSI escape
-  codes, C0/C1 control characters, Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8 surrogates
-  before reaching `stdout` or `stderr`. HTML reports (`--format html`) emit the active BCP-47
+  `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, `zh_TW`, `hi`, `bn`, and `ur` catalogs), and stripped of ANSI
+  escape codes, C0/C1 control characters, Unicode bidirectional (`BiDi`) overrides, and invalid UTF-8
+  surrogates before reaching `stdout` or `stderr`. HTML reports (`--format html`) emit the active BCP-47
   `<html lang="..." dir="...">` attributes (with script-aware `dir="rtl"` for RTL locales and scripts) and
   wrap path segments in `<bdi>` so web browsers and screen readers select the matching speech voice and text
   direction.
@@ -80,8 +80,8 @@ While we actively work to identify and eliminate barriers, some external environ
   `Konsole`, `mlterm`) while masking untrusted `Cf` overrides
   ([#403](https://github.com/bdperkin/findfmt/pull/403)). Legacy or non-BiDi terminals (`iTerm2`, older
   `Windows Terminal` builds) still render RTL runs visually left-to-right until upstream `UAX #9` support is
-  enabled; full RTL message catalogs (`ur`, `ar`, `fa`) are rolling out across `v1.6.1`–`v1.7.2`, with
-  additional RTL languages (such as `ku` and `nqo`) tracked as future catalogs.
+  enabled; Urdu (`ur`) ships as the first full RTL message catalog, with `ar` and `fa` scheduled across
+  `v1.6.2`–`v1.7.2` and additional RTL languages (such as `ku` and `nqo`) tracked as future catalogs.
 
 ______________________________________________________________________
 

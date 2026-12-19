@@ -28,6 +28,7 @@ _FALLBACK_TIME_FORMATS: dict[str, str] = {
     "fr": "%d/%m/%Y %H:%M:%S",
     "hi": "%d/%m/%Y %H:%M:%S",
     "ja": "%Y年%m月%d日 %H時%M分%S秒",
+    "ur": "%d/%m/%Y %H:%M:%S",
     "zh": "%Y年%m月%d日 %H:%M:%S",
 }
 _TIME_FORMAT_CACHE: list[tuple[tuple[str, int, bool, object, object], str]] = []

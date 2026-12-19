@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.5.7.dev0+g9ebd43f3c.d20261218\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:55-0500\n"
+"POT-Creation-Date: 2026-12-19 17:34-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh_CN\n"
@@ -535,6 +535,7 @@ msgstr ""
 #: ../../source/guides/localization_plan.md:90
 #: ../../source/guides/localization_plan.md:91
 #: ../../source/guides/localization_plan.md:92
+#: ../../source/guides/localization_plan.md:93
 #: ../../source/guides/localization_plan.md:95
 #: ../../source/guides/localization_plan.md:96
 #: ../../source/guides/localization_plan.md:102
@@ -542,6 +543,7 @@ msgstr ""
 #: 3bc0673fc31549248274648ff9876ef0 7cf7c5c81b7d411eaf1e4acdb1a54fa3
 #: 99cb107fcbf1490b9be33af3147d6b65 a3f1d2e957944f879cb42eaf9d5f0aef
 #: a820f20572ad4b7293bd706c0daf0418 e87a3b48c8524af38c87843d78c27204
+#: fe85fbff1daa4010b8aa633b74928830
 msgid "Canonical Catalog Active"
 msgstr ""
 
@@ -740,10 +742,6 @@ msgstr ""
 #: 81bdb407d3c24e258664dcd354859621 8de8165fcaa245a59524320f5c051823
 #: d15e01b76bd5438aa07936676005a071 e7ad97b4110f4628800b0d91852617cd
 msgid "**RTL**"
-msgstr ""
-
-#: ../../source/guides/localization_plan.md:93 5e6d50c6b97444a28ea4b85378b20268
-msgid "Issue [#219](https://github.com/bdperkin/findfmt/issues/219)"
 msgstr ""
 
 #: ../../source/guides/localization_plan.md:93 20252e15187f46e187823a67cc81bc29
@@ -2144,4 +2142,7 @@ msgstr ""
 #~ "French (`fr`), Brazilian Portuguese (`pt_BR`),"
 #~ " Hindi (`hi`), Turkish (`tr`), Persian "
 #~ "(`fa`), Amharic (`am`)."
+#~ msgstr ""
+
+#~ msgid "Issue [#219](https://github.com/bdperkin/findfmt/issues/219)"
 #~ msgstr ""
