@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 355 Closed Issues | 86 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
+> **Tracking:** 356 Closed Issues | 85 Actionable Open Tasks | 23 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -75,7 +75,7 @@
 > `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199`, `#234` under
 > `#197`, and `#238` under `#198` in v1.6.0, released v1.6.0 and closed its milestone, and created milestones
 > `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
-> (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449` under `#229` in v1.6.1)
+> (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449` and `#450` under `#229` in v1.6.1)
 
 ______________________________________________________________________
 
@@ -1128,6 +1128,8 @@ Note: Ordered chronologically by completion date.
   Chinese - Taiwan / Mandarin (zh_TW) (~23 million) (Closed: 2026-12-18)
 - [x] **[#449](https://github.com/bdperkin/findfmt/issues/449)** - fix(format): correct Rich table and tree
   width and alignment for mixed RTL/LTR cell content (Closed: 2026-12-19)
+- [x] **[#450](https://github.com/bdperkin/findfmt/issues/450)** - test(i18n): add RTL rendering fixtures and
+  snapshot tests for ar, he, and fa (Closed: 2026-12-19)
 
 ______________________________________________________________________
 
@@ -1140,13 +1142,6 @@ tracking issues are listed in Section 3 and are delivered through their sub-issu
 when picking up work.
 
 ### 2.1. High Priority / Quick Wins
-
-- [ ] **[#450](https://github.com/bdperkin/findfmt/issues/450)** - test(i18n): add RTL rendering fixtures and
-  snapshot tests for ar, he, and fa *(Epic:
-  [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
-  | Parent: [#229](https://github.com/bdperkin/findfmt/issues/229) | Milestone: v1.6.1)* - **Value:** Medium |
-  **Effort:** S - **Rationale:** Locks in RTL behaviour cheaply; guards the Urdu/Arabic releases; unblocked by
-  [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#986](https://github.com/bdperkin/findfmt/issues/986)** - ci(actions): add PR cache cleanup workflow,
   PR concurrency cancellation, and artifact retention hygiene *(Milestone: v1.8.1)* - **Value:** Medium |
@@ -1570,7 +1565,7 @@ sub-issues close.
 - [ ] **[#229](https://github.com/bdperkin/findfmt/issues/229)** - feat(i18n): implement right-to-left (RTL)
   and bidirectional (BiDi) terminal formatting support *(Epic:
   [[Epic] i18n Platform Infrastructure: RTL/BiDi Rendering & Multilingual Documentation Builds](https://github.com/bdperkin/findfmt/issues/276)
-  | Milestone: v1.6.1)* - **Open sub-issues:** [#450](https://github.com/bdperkin/findfmt/issues/450)
+  | Milestone: v1.6.1)* - **Open sub-issues:** none (all sub-issues closed; ready to close)
 
 ______________________________________________________________________
 
