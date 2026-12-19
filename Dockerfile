@@ -51,7 +51,7 @@ ARG FINDFMT_VERSION=""
 RUN /src/tools/container_install_wheel.sh
 
 # Runtime Stage
-FROM python:3.14-slim-bookworm@sha256:3fe1a0b6c2d6b2ebb572906cdabeca75aeb558c0c17db5ffefbcf8094871c32b AS runtime
+FROM python:3.14-slim-bookworm@sha256:b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7 AS runtime
 
 LABEL org.opencontainers.image.title="findfmt" \
       org.opencontainers.image.description="A .gitignore-aware file discovery and classification suite" \
