@@ -73,7 +73,9 @@
 > sub-issues `#980`-`#982` plus `#984` and `#986` in v1.8.1 and `#985` in Future Features, added and closed
 > `#983` under `#801`, closed epic `#801` in v1.5.6, released v1.5.6 and closed its milestone, and closed
 > `#448` under `#229` and `#216` under `#198` in v1.6.0; 2026-12-18 closed `#217` under `#199`, `#234` under
-> `#197`, and `#238` under `#198` in v1.6.0, and released v1.6.0 and closed its milestone)
+> `#197`, and `#238` under `#198` in v1.6.0, released v1.6.0 and closed its milestone, and created milestones
+> `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
+> (`#239`, `#254`, `#255`, `#263`, `#268`))
 
 ______________________________________________________________________
 
@@ -1368,13 +1370,13 @@ when picking up work.
 - [ ] **[#235](https://github.com/bdperkin/findfmt/issues/235)** - feat(i18n): add language support for Dutch
   (nl) (~24 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Dutch (`nl`, ~24 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.1)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 European developer localization
+  for Dutch (`nl`, ~24 million); completes Epic `#197` (Germanic) alongside `#236`.
 - [ ] **[#236](https://github.com/bdperkin/findfmt/issues/236)** - feat(i18n): add language support for
   Swedish (sv) (~10 million) *(Epic:
   [[Epic] Add Language Support: Germanic (~1.83 Billion)](https://github.com/bdperkin/findfmt/issues/197) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Swedish (`sv`, ~10 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.1)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 European developer localization
+  for Swedish (`sv`, ~10 million); completes Epic `#197` (Germanic) alongside `#235`.
 - [ ] **[#237](https://github.com/bdperkin/findfmt/issues/237)** - feat(i18n): add language support for
   Burmese (my) (~33 million) *(Epic:
   [[Epic] Add Language Support: Sino-Tibetan (~1.42 Billion)](https://github.com/bdperkin/findfmt/issues/198)
@@ -1383,8 +1385,9 @@ when picking up work.
 - [ ] **[#239](https://github.com/bdperkin/findfmt/issues/239)** - feat(i18n): add language support for
   Marathi (mr) (~99 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Marathi (`mr`, ~99 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.2)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 high-reach localization for
+  Marathi (`mr`, ~99 million); largest remaining backlog language reusing Devanagari/South-Asian support from
+  `hi`.
 - [ ] **[#240](https://github.com/bdperkin/findfmt/issues/240)** - feat(i18n): add language support for
   Gujarati (gu) (~62 million) *(Epic:
   [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
@@ -1433,18 +1436,18 @@ when picking up work.
 - [ ] **[#250](https://github.com/bdperkin/findfmt/issues/250)** - feat(i18n): add language support for Polish
   (pl) (~40 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Polish (`pl`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.1)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 European developer localization
+  for Polish (`pl`, ~40 million); exercises three-form Polish plurals and helps complete Epic `#202` (Slavic).
 - [ ] **[#251](https://github.com/bdperkin/findfmt/issues/251)** - feat(i18n): add language support for
   Ukrainian (uk) (~40 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Ukrainian (`uk`, ~40 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.1)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 European developer localization
+  for Ukrainian (`uk`, ~40 million); exercises three-form Slavic plurals and helps complete Epic `#202`.
 - [ ] **[#252](https://github.com/bdperkin/findfmt/issues/252)** - feat(i18n): add language support for Czech
   (cs) (~10.7 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Czech (`cs`, ~10.7 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.1)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 European developer localization
+  for Czech (`cs`, ~10.7 million); exercises three-form Czech plurals and completes Epic `#202` (Slavic).
 - [ ] **[#253](https://github.com/bdperkin/findfmt/issues/253)** - feat(i18n): add language support for Malay
   (ms) (~30 million) *(Epic:
   [[Epic] Add Language Support: Austronesian (~295 Million)](https://github.com/bdperkin/findfmt/issues/203) |
@@ -1453,13 +1456,13 @@ when picking up work.
 - [ ] **[#254](https://github.com/bdperkin/findfmt/issues/254)** - feat(i18n): add language support for Telugu
   (te) (~96 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Telugu (`te`, ~96 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.2)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 high-reach localization for
+  Telugu (`te`, ~96 million); launches Dravidian language family support alongside `#255`.
 - [ ] **[#255](https://github.com/bdperkin/findfmt/issues/255)** - feat(i18n): add language support for Tamil
   (ta) (~87 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Tamil (`ta`, ~87 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.2)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 high-reach localization for
+  Tamil (`ta`, ~87 million); launches Dravidian language family support alongside `#254`.
 - [ ] **[#256](https://github.com/bdperkin/findfmt/issues/256)** - feat(i18n): add language support for
   Kannada (kn) (~59 million) *(Epic:
   [[Epic] Add Language Support: Dravidian (~270 Million)](https://github.com/bdperkin/findfmt/issues/204) |
@@ -1489,8 +1492,8 @@ when picking up work.
 - [ ] **[#263](https://github.com/bdperkin/findfmt/issues/263)** - feat(i18n): add language support for
   Persian (fa) (~79 million) *(Epic:
   [[Epic] Add Language Support: Other Indo-European (~124 Million)](https://github.com/bdperkin/findfmt/issues/208)
-  | Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization
-  catalog for Persian (`fa`, ~79 million); schedule once Tier 1-3 catalogs and AI tooling land. Blocked by
+  | Milestone: v1.7.2)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 high-reach RTL localization
+  for Persian (`fa`, ~79 million); builds on `v1.6.1` RTL pipeline. Blocked by
   [#449](https://github.com/bdperkin/findfmt/issues/449).
 - [ ] **[#264](https://github.com/bdperkin/findfmt/issues/264)** - feat(i18n): add language support for
   Kurdish (ku) (~30 million) *(Epic:
@@ -1511,8 +1514,8 @@ when picking up work.
 - [ ] **[#268](https://github.com/bdperkin/findfmt/issues/268)** - feat(i18n): add language support for Thai
   (th) (~61 million) *(Epic:
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
-  Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
-  for Thai (`th`, ~61 million); schedule once Tier 1-3 catalogs and AI tooling land.
+  Milestone: v1.7.2)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 high-reach Southeast Asian
+  localization for Thai (`th`, ~61 million).
 - [ ] **[#269](https://github.com/bdperkin/findfmt/issues/269)** - feat(i18n): add language support for Lao
   (lo) (~30 million) *(Epic:
   [[Epic] Add Language Support: All Other (~200 Million)](https://github.com/bdperkin/findfmt/issues/211) |
@@ -1609,7 +1612,7 @@ natively on GitHub.
   [#951](https://github.com/bdperkin/findfmt/issues/951),
   [#952](https://github.com/bdperkin/findfmt/issues/952)
 - [ ] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
-  (~1.83 Billion) *(Milestone: Future Features | Open sub-issues: 2)* -
+  (~1.83 Billion) *(Milestone: v1.7.1 | Open sub-issues: 2)* -
   [#235](https://github.com/bdperkin/findfmt/issues/235),
   [#236](https://github.com/bdperkin/findfmt/issues/236)
 - [ ] **[#198](https://github.com/bdperkin/findfmt/issues/198)** - [Epic] Add Language Support: Sino-Tibetan
@@ -1639,7 +1642,7 @@ natively on GitHub.
   [#225](https://github.com/bdperkin/findfmt/issues/225),
   [#249](https://github.com/bdperkin/findfmt/issues/249)
 - [ ] **[#202](https://github.com/bdperkin/findfmt/issues/202)** - [Epic] Add Language Support: Slavic (~415
-  Million) *(Milestone: Future Features | Open sub-issues: 4)* -
+  Million) *(Milestone: v1.7.1 | Open sub-issues: 4)* -
   [#226](https://github.com/bdperkin/findfmt/issues/226),
   [#250](https://github.com/bdperkin/findfmt/issues/250),
   [#251](https://github.com/bdperkin/findfmt/issues/251),
@@ -1776,7 +1779,9 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 | v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 6           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
+| v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |
+| v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |
 | v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 10          |
 | v2.0.0          | Major Release: Breaking CLI Flag, Entry-Point, Config-Key & Keyword-Only API Cleanups         | 7           |
-| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 57          |
+| Future Features | Future feature enhancements and unplanned capabilities deferred beyond the scheduled roadmap. | 45          |
