@@ -21,6 +21,7 @@ __all__ = [
 _ASCII_CHUNK_RE = re.compile(r"[\x00-\x7f]+")
 DEFAULT_TIME_FORMAT = "%b %d %H:%M"
 _FALLBACK_TIME_FORMATS: dict[str, str] = {
+    "bn": "%d/%m/%Y %H:%M:%S",
     "de": "%d.%m.%Y %H:%M:%S",
     "en_gb": "%d/%m/%Y %H:%M:%S",
     "es": "%d/%m/%Y %H:%M:%S",

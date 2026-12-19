@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.0.3.dev20+g4c93cc2a7.d20261024\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 10:50-0500\n"
+"POT-Creation-Date: 2026-12-19 16:55-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -19,36 +19,36 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: ../../source/guides/localization_plan.md:1 06efe880448148169fa40a8eab3a256c
+#: ../../source/guides/localization_plan.md:1 3f6e5d64aabb427f9b74332b0729add6
 msgid "Translation and Localization Plan (i18n & l10n)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:3 eb97671c1c764f76a29afd2d5fc8016e
+#: ../../source/guides/localization_plan.md:3 ca99b1b9666e4a8b90ef2589ecebf97e
 msgid ""
 "This document establishes the architecture, linguistic metadata, phased "
 "roadmap, and contribution workflow for internationalization (i18n) and "
 "localization (l10n) across `findfmt`."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:7 7a6ddd163d6d4badbfdf41c901b7da5e
+#: ../../source/guides/localization_plan.md:7 37db00c01a6d427e9b94e52a80d3834d
 msgid ""
 "All translation issues are aligned with the **Future Features** "
 "milestone. Active tracking issues and parent epics are cross-linked "
 "below."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:12 030c3d819b19448ebc434bcd8323476d
+#: ../../source/guides/localization_plan.md:12 c01bb8b2dc2a4c00b4e3c0cac9c00a4f
 msgid "1. Core Architecture"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:14 22f2fe7c0a5a432fae44db6f28efc15a
+#: ../../source/guides/localization_plan.md:14 063ec2174fa64240aadfa90558f60411
 msgid ""
 "The `findfmt` internationalization architecture uses standard GNU gettext"
 " runtime protocols combined with custom Hatchling build hooks and Sphinx "
 "documentation tooling:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:17 8a91bb9bedcb4d2aae362e88e8c7e28d
+#: ../../source/guides/localization_plan.md:17 1977148e35ec463ba96b1b666749e1e6
 msgid ""
 "**Runtime Engine (`src/findfmt/i18n.py`)**: Wraps `gettext.translation()`"
 " with hierarchical fallback order: `LANGUAGE` → `LC_ALL` → `LC_MESSAGES` "
@@ -57,7 +57,7 @@ msgid ""
 "`--locale <locale>` and `--lang <locale>`."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:21 c928e9bb84d54ce499b2a0de2877cb37
+#: ../../source/guides/localization_plan.md:21 707e9b8a613d465881b861a0c7daa135
 msgid ""
 "**Maintenance Tooling (`tools/i18n.py`)**: Automates message extraction "
 "(`extract`), catalog initialization (`init <locale>`), updates "
@@ -66,7 +66,7 @@ msgid ""
 "`_sanitize_po_locations()` to ensure local build paths are never exposed."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:25 7777dfcfc66346088bdae46f64089b32
+#: ../../source/guides/localization_plan.md:25 7c12248648b84d1c8648729395482757
 msgid ""
 "**AI Translation Benchmark & Validation (`tools/i18n_validation.py`, "
 "`tools/i18n_benchmark.py`)**: Provides invariant `__PH_N__` placeholder "
@@ -76,21 +76,21 @@ msgid ""
 "Benchmark](ai_translation_benchmark.md))."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:29 379dd446dfd245c4b031d0315bbb4d7b
+#: ../../source/guides/localization_plan.md:29 f3dba5fb0b0446a49f49e2d054c0c17e
 msgid ""
 "**Packaging Build Hook (`tools/hatch_build.py`)**: Compiles `.po` message"
 " catalogs under `src/findfmt/locale/*/LC_MESSAGES/*.po` into binary `.mo`"
 " catalogs during wheel and sdist packaging."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:31 c13c3c89925a4c82b70f5907e3faa060
+#: ../../source/guides/localization_plan.md:31 5d1071321ce544b0b53cec88a9e8ce32
 msgid ""
 "**Documentation Localization (`docs/source/locale/`)**: Integrates with "
 "Sphinx `gettext` and `sphinx-intl` to generate localized HTML sites and "
 "man pages."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:33 2680898a344c49dbba3dc31dd8e3dbd7
+#: ../../source/guides/localization_plan.md:33 4819101a8f4d4b1194270f4b6413e021
 #, python-format
 msgid ""
 "**Security & Quality Gates**: The pre-commit hook `check-no-absolute-"
@@ -98,331 +98,333 @@ msgid ""
 " Test suites enforce 100% statement and branch coverage."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:38 0fbb19012e9241ba913147d11b991e37
+#: ../../source/guides/localization_plan.md:38 da2a00ccedf44b31847e11addfc8d7e3
 msgid "2. Implementation Phasing"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:40 7840e62d298b41f9bf695ca301fad203
+#: ../../source/guides/localization_plan.md:40 0b0abedc2e8a4034af8cc8133a2bf935
 msgid ""
 "Languages are organized into five strategic tiers based on speaker "
 "population, linguistic diversity, and script complexity:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:43 8db8b66706084df8aa0b8095d54dd313
+#: ../../source/guides/localization_plan.md:43 c5849ab32b744b2f8feb24a796006193
 msgid "Tier"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:43 2ce8d03d92d84693b86b6c486946de0c
+#: ../../source/guides/localization_plan.md:43 0da267559fdd470092ee5783083a3599
 msgid "Speaker Threshold"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:43 03d378ef64c747a58b12b0a7cabb5152
+#: ../../source/guides/localization_plan.md:43 05535523ee154cf580fc0c5c168af0c8
 msgid "Scope & Objective"
 msgstr ""
 
 #: ../../source/guides/localization_plan.md:43
-#: ../../source/guides/localization_plan.md:84 e6955824b3fc4486bb979121d61d12c3
-#: fe79782195964694936658715f65b2e7
+#: ../../source/guides/localization_plan.md:86 152d27e419ab4be788773dfeb96c2eed
+#: 466c8eb333454c999a20d7f17e90a56b
 msgid "Status"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:43 d4d560eb4296405d87b8f0ef23f3e733
+#: ../../source/guides/localization_plan.md:43 6fd955eb0816490485c8f5ac50c850a0
 msgid "**Tier 0: Baseline**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:45 82bcb6c2059d4b3f892fb1d14b6a2bd0
+#: ../../source/guides/localization_plan.md:45 b70f6129857e432197d27f7f72ebe5bc
 msgid "Core Starters"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:45 377bd90420424fb29f8538568dd2ccff
+#: ../../source/guides/localization_plan.md:45 eaa302ca35804b0cadfacee777ab9e6f
 msgid ""
 "English (`en`), German (`de`), Spanish (`es`), French (`fr`), Japanese "
 "(`ja`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:45 4fc68c692762436fa7df3849a5b95f81
+#: ../../source/guides/localization_plan.md:45 8f32637bf8cf40e6bb16729c4193cab4
 msgid "**Active / Initial Catalogs**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:45 0a36cf0f3f414fb981d20f2b6a744a8b
+#: ../../source/guides/localization_plan.md:45 b02ece9a8be74004ad80e045a7627e38
 msgid "**Tier 1: High Reach**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:46 452d45172f1c473e94570550cba6b89e
+#: ../../source/guides/localization_plan.md:46 7bb4726fba2b46ca8db75505b53dc7f6
 msgid "≥ 120 Million"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:46 41cab02f70c64c6a909d24119cf13c0c
+#: ../../source/guides/localization_plan.md:46 675e4f79359a46dc9070ad39135952b2
 msgid "15 major global languages covering >6.5 billion aggregate speakers."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:46 f24c963d84604d699f0163f21d99892d
+#: ../../source/guides/localization_plan.md:46 9ec23f1e109f4c1eb171cfe962fba5e3
 msgid ""
 "**Tracked "
 "([#214](https://github.com/bdperkin/findfmt/issues/214)–[#228](https://github.com/bdperkin/findfmt/issues/228))**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:46 59cf42622fea453693be882a90185c7c
+#: ../../source/guides/localization_plan.md:46 6b106427eba14534b892da7b5ff7d1f4
 msgid "**Tier 2: Medium Reach**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:47 56193c4c834d4c99a9690e6645347e6a
+#: ../../source/guides/localization_plan.md:47 f38fb372a8e24d30946629182ccd23bc
 msgid "10M – 120 Million"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:47 51c6e05e0903484babed039ed65821d7
+#: ../../source/guides/localization_plan.md:47 ec8a4ea7ed824fa4afbe38a857e8fceb
 msgid "37 prominent national and regional languages across all global families."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:47 165a345e98c14e1c9b7c20bd1d0baade
+#: ../../source/guides/localization_plan.md:47 e6b4d5bb193440f59e8512908b209933
 msgid ""
 "**Tracked "
 "([#234](https://github.com/bdperkin/findfmt/issues/234)–[#270](https://github.com/bdperkin/findfmt/issues/270))**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:47 b1f35e1b4a7441ce9920f4c72ffd6d80
+#: ../../source/guides/localization_plan.md:47 1f8a4f6564e4456493d7551cf470dded
 msgid "**Tier 3: Regional & Niche**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:48 f40d60483f9a4f7f9802f8bba79776c9
+#: ../../source/guides/localization_plan.md:48 18babea1501d4d16b272fde0140f416d
 msgid "< 10 Million"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:48 1320ec4a2f1f41f1a7941854e5d5c1d2
+#: ../../source/guides/localization_plan.md:48 0493ee904fc340d4b9710a654fa66d40
 msgid "Minority languages, regional dialects, and indigenous scripts."
 msgstr ""
 
 #: ../../source/guides/localization_plan.md:48
-#: ../../source/guides/localization_plan.md:49 194b9db851ab41b79be8f5575ea4d684
-#: 89fd31ff54fb48b7a19b7909e8c8ed21
+#: ../../source/guides/localization_plan.md:49 29bfa640199943bfafe7cd6951f913fa
+#: 4dc14521dd5340e7b81ba31bc38bc6cf
 msgid "**Planned under Epics**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:48 7a31527dcd6a4599b6db41f0817bbe1a
+#: ../../source/guides/localization_plan.md:48 004e022bfc894a568ef2d4c647f3c94f
 msgid "**Tier 4: Special**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:49 86770031cc404ab181df174a428d6ad3
+#: ../../source/guides/localization_plan.md:49 95b825e729d944d1978c0f0a335ca3f5
 msgid "Constructed & Extinct"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:49 ce67676068504046beb1a65debd05e8d
+#: ../../source/guides/localization_plan.md:49 4ce2e15449c1421289fa286deb7bfe6f
 msgid ""
 "International auxiliary languages (Esperanto, Interlingua) and historical"
 " languages (Gothic)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:53 357f8e07fbd3467583e841eb81861623
+#: ../../source/guides/localization_plan.md:53 e1d9e87ff35d4a338eac87cc63c8ba09
 msgid "3. Infrastructure & Architecture Issues"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:55 a62331bf15f645fd999ba1eeaeb6cafd
+#: ../../source/guides/localization_plan.md:55 3cf5cc8db40e4dc793bca28b3186840f
 msgid ""
 "To support global scripts, bidirectional rendering, and regional "
-"standards, five foundational infrastructure issues have been established:"
+"standards, five foundational infrastructure issues tracked under [Epic "
+"#276](https://github.com/bdperkin/findfmt/issues/276) have been "
+"completed:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:58 e30393b7a6b9423f8ec6fb2acf08acfb
+#: ../../source/guides/localization_plan.md:58 aebf71d761f34782a8896df0b7c45f3d
 msgid ""
 "**[#229: feat(i18n): implement right-to-left (RTL) and bidirectional "
 "(BiDi) terminal formatting "
-"support](https://github.com/bdperkin/findfmt/issues/229)** Adopts "
-"**implicit terminal BiDi (logical Unicode order)** without application-"
-"side `python-bidi` visual pre-reordering—see [Terminal Bidirectional "
-"(BiDi) Rendering Strategy (ADR)](terminal_bidi_adr.md) "
+"support](https://github.com/bdperkin/findfmt/issues/229)** *(Completed)* "
+"— Adopts **implicit terminal BiDi (logical Unicode order)** without "
+"application-side `python-bidi` visual pre-reordering—see [Terminal "
+"Bidirectional (BiDi) Rendering Strategy (ADR)](terminal_bidi_adr.md) "
 "([#448](https://github.com/bdperkin/findfmt/issues/448))—and hardens "
 "`RichTableFormatter`, `RichTreeFormatter`, and `HtmlFormatter` (`#449`, "
 "`#450`) for Arabic (`ar`), Urdu (`ur`), Persian (`fa`), Hebrew (`he`), "
 "and Kurdish (`ku`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:64 ba8371895ca740139e6bba781443cddb
+#: ../../source/guides/localization_plan.md:65 e009bff3a26d4f189286b18e2581bd08
 msgid ""
 "**[#230: fix(format): audit and enforce cell-width alignment for CJK "
 "double-width characters across "
-"formatters](https://github.com/bdperkin/findfmt/issues/230)** Audits "
-"terminal column calculation to ensure full-width East Asian glyphs "
-"(Chinese `zh_CN`/`zh_TW`, Japanese `ja`, Korean `ko`) occupy two terminal"
-" cells using `wcwidth`/`cell_len` instead of string length."
+"formatters](https://github.com/bdperkin/findfmt/issues/230)** "
+"*(Completed)* — Audits terminal column calculation to ensure full-width "
+"East Asian glyphs (Chinese `zh_CN`/`zh_TW`, Japanese `ja`, Korean `ko`) "
+"occupy two terminal cells using `wcwidth`/`cell_len` instead of string "
+"length."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:67 c0d73a0797ad489b92462ffe1f62250d
+#: ../../source/guides/localization_plan.md:69 820c74f190cd42b3a54f4888813908f3
 msgid ""
 "**[#231: feat(i18n): localize file sizes, numeric separators, and "
 "timestamps per regional locale "
-"standards](https://github.com/bdperkin/findfmt/issues/231)** Adapts "
-"decimal separators (`12.4 MB` vs `12,4 MB`), thousands separators, and "
-"date-time formats according to active `LC_NUMERIC` and `LC_TIME` "
-"settings."
+"standards](https://github.com/bdperkin/findfmt/issues/231)** "
+"*(Completed)* — Adapts decimal separators (`12.4 MB` vs `12,4 MB`), "
+"thousands separators, and date-time formats according to active "
+"`LC_NUMERIC` and `LC_TIME` settings."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:70 1783f11c3faf4953b979c36d24b42ebe
+#: ../../source/guides/localization_plan.md:72 48d3153de112471ab332ffa718da2aee
 msgid ""
 "**[#232: test(i18n): create automated verification suite for complex "
 "multi-tier gettext pluralization "
-"rules](https://github.com/bdperkin/findfmt/issues/232)** Provides "
-"automated test fixtures verifying plural mapping for single-form, two-"
-"form, three-form Slavic, three-form Polish, and six-form Arabic rules in "
-"`findfmt.i18n.ngettext`."
+"rules](https://github.com/bdperkin/findfmt/issues/232)** *(Completed)* — "
+"Provides automated test fixtures verifying plural mapping for single-"
+"form, two-form, three-form Slavic, three-form Polish, and six-form Arabic"
+" rules in `findfmt.i18n.ngettext`."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:73 df58baaf25ce4d0bbccf2eabe31cab33
+#: ../../source/guides/localization_plan.md:75 2862227cb3cd41a5a46e4561978c8eba
 msgid ""
 "**[#233: ci(docs): configure automated multilingual Sphinx documentation "
 "builds in CI pipeline](https://github.com/bdperkin/findfmt/issues/233)** "
-"Configures `.github/workflows/docs.yml` to compile and publish "
-"multilingual Sphinx documentation subdirectories (`docs/<locale>/`)."
+"*(Completed)* — Configures `.github/workflows/docs.yml` to compile and "
+"publish multilingual Sphinx documentation subdirectories "
+"(`docs/<locale>/`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:79 2d4423cd01684e8885c8384e4ece7d69
+#: ../../source/guides/localization_plan.md:81 9d416a7b53434433ad0e041af6a85872
 msgid "4. Tier 1 Tracking Matrix (≥ 120M Speakers)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:81 1b3825b0c9ab437da85ad6f0be8ddb31
+#: ../../source/guides/localization_plan.md:83 a8bab9f8e5654b4ab2c93fab83626ae3
 msgid ""
 "Each Tier 1 language has an active GitHub sub-issue under the **Future "
 "Features** milestone attached to its parent epic:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 7c5acde0ded54861ae7ed73fb83ecb52 bc457336a3284e0c8ae45bc780fd1da4
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 296cda01a0e64d9297c71c9078a3f7d9 7cc0e8eaf7df4af0af99d6bb6a49fc3a
 msgid "Locale Code"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 59ebabc2e57c41278578641cae119124 9b32578c59b84de7a4e201d64381261a
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 334ac94f88f6472592d3ea9a7ec97de6 baab330137a7419f968aced9881c973e
 msgid "Language Name"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 0643c8702c274d85b968cd1a8e108b45 39e1d8d8bb054887ab9752b6a89aeb21
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: a51e5771e32349ee8261a4f852941675 fd041d0bb0a241eab9eaecb7f2ca0a0a
 msgid "Language Family"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 7b14207373b542eb87512b7377f90fd7 dfd8ad35bf8b4f44aa66c87fd44bf97d
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 4cc99929f6cb4e0a937d0c5d2b065e4f 9a15e814351746aeb695fdd0fc03aa6b
 msgid "Parent Epic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: b6d690730a934ef998828b4ac8303f81 bda036093d9b479d85a8cda24c5da05b
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 8e967e5d113e401cb63f5037180d581f c6cf2b6366464c5b96c7390e932e61b2
 msgid "Sub-Issue"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 91676eebdc514a41b8386d2aee01065d f2f1f0e437884a1ba9c541858431cfe4
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 314de29724ae4dd49607fb9dfa9528ef fdaf29d969c54e5eba792db1570f1df2
 msgid "Speakers"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 1ff691d94dd14ba194aa57d7d9458172 d8bfa47d47c048d18dae39d6217a11a6
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: aad65ea90e214e0b9db8af97ffe7953b d8122892cfeb4e7c8c746b8ab5eeaaca
 msgid "Script"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 0779fa7877e944078ecdc74e0a7b4615 78900daef3ab4bd691c0aa2ef7400d72
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 368a5a7bd9104538a7e802eaedc86d64 88aba569b83140d89a6aff32ea067365
 msgid "Text Dir"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84
-#: ../../source/guides/localization_plan.md:109
-#: 1109e165958a42c19edfcbe12df76a4b 92de565bc25d47e8accae793ab84e08b
+#: ../../source/guides/localization_plan.md:86
+#: ../../source/guides/localization_plan.md:111
+#: 0df18d35b1b54232ae7f0b270ee70432 8631f8ba3a2946ebb8c905398b4417f3
 msgid "Plural Forms (`nplurals`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:84 99f1963a3c1548fb8a1fb0754d2d1739
+#: ../../source/guides/localization_plan.md:86 5cedc649c0e74eb5bd313a3197c670d9
 msgid "`en`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86 98ce5c3945274f90adb9855ea3fd378a
+#: ../../source/guides/localization_plan.md:88 75bcc7036f0b47858cc26dfac9ebaae5
 msgid "English"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86
-#: ../../source/guides/localization_plan.md:87
-#: ../../source/guides/localization_plan.md:111
-#: ../../source/guides/localization_plan.md:112
+#: ../../source/guides/localization_plan.md:88
+#: ../../source/guides/localization_plan.md:89
 #: ../../source/guides/localization_plan.md:113
-#: 191126f4f82645f3b0f57e6680933c48 7529705341934bc489ed5e8405b898b8
-#: 83fe4c22f28e470aa900b255f81f5e37 99e102d630f24e3f8ffa79a54b41e6da
-#: aff30a571dbb41e08850fe0477524a5b
+#: ../../source/guides/localization_plan.md:114
+#: ../../source/guides/localization_plan.md:115
+#: 19922d8e89044b3a8e0b7980a064ca6b 1da9061cb6cc4b12ad6917f37d1528a1
+#: 45b72705c398447cbf73c5349a5d9a11 b20434c3e0dd407d855d4d3d3a6b0bab
+#: e8f962e5532f46c28486aa33bb8b67a9
 msgid "Germanic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86
-#: ../../source/guides/localization_plan.md:87
-#: ../../source/guides/localization_plan.md:111
-#: ../../source/guides/localization_plan.md:112
+#: ../../source/guides/localization_plan.md:88
+#: ../../source/guides/localization_plan.md:89
 #: ../../source/guides/localization_plan.md:113
-#: 45b84596d7034a33ab9f95c130876b3f 5b7a95e988134f349dcc29af34ab74c6
-#: 68e3ff84821b43a99a90252c24fdf7df d43bb0966975467fa4df7b0cadf65f6b
-#: fd65c463d370414e84c65f7f8630f08b
+#: ../../source/guides/localization_plan.md:114
+#: ../../source/guides/localization_plan.md:115
+#: 0ac48707a49d45c4aa6e0f82c335560b 1666693c046c477383b22db0fff9b46e
+#: 57ba1bd1ef04427c8b0510e1f15de3b6 5da836ff6f1b4418a6721fa5dfba6dbf
+#: 800f203337dc4249a6f9ffc4129c17cf
 msgid "[#197](https://github.com/bdperkin/findfmt/issues/197)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86 4027975565244311812be4d290647576
+#: ../../source/guides/localization_plan.md:88 b7db1f073ae444ffaaf910f5452afd4e
 msgid "[#214](https://github.com/bdperkin/findfmt/issues/214)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86 0ee498d7b28940ffbcae2b9458180184
+#: ../../source/guides/localization_plan.md:88 13d2cd613db24406a863d9d7ee1a9df6
 msgid "~1.46 B"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86
-#: ../../source/guides/localization_plan.md:87
-#: ../../source/guides/localization_plan.md:93
-#: ../../source/guides/localization_plan.md:94
+#: ../../source/guides/localization_plan.md:88
+#: ../../source/guides/localization_plan.md:89
 #: ../../source/guides/localization_plan.md:95
 #: ../../source/guides/localization_plan.md:96
-#: ../../source/guides/localization_plan.md:99
-#: ../../source/guides/localization_plan.md:111
-#: ../../source/guides/localization_plan.md:112
+#: ../../source/guides/localization_plan.md:97
+#: ../../source/guides/localization_plan.md:98
+#: ../../source/guides/localization_plan.md:101
 #: ../../source/guides/localization_plan.md:113
-#: ../../source/guides/localization_plan.md:123
-#: ../../source/guides/localization_plan.md:124
+#: ../../source/guides/localization_plan.md:114
+#: ../../source/guides/localization_plan.md:115
 #: ../../source/guides/localization_plan.md:125
+#: ../../source/guides/localization_plan.md:126
 #: ../../source/guides/localization_plan.md:127
 #: ../../source/guides/localization_plan.md:129
-#: ../../source/guides/localization_plan.md:130
-#: ../../source/guides/localization_plan.md:137
-#: ../../source/guides/localization_plan.md:138
-#: ../../source/guides/localization_plan.md:142
-#: 026bfe0075244443999ab2dae6e548b5 02c0598c6d7e442a8b58918bb3c2040b
-#: 05e06b27882e49649f16a2698b5a858d 15915f9f36f940fca73cf4dd745c01bb
-#: 1df72b27252f4f98a10dc13cd8a437c3 27aff8d237bf41c5907f9a11e59a9274
-#: 314bb0d25594466081e77ad1355355fa 3f062a4fb79742d68199c74fe53984b0
-#: 4c1622c3b0f84caf9be4c36afc3e052d 4fdcc6ba27e04a55872a0857da6f4f4d
-#: 4ff5d7540fb649f5a863b04f9bfca3ee 65141ad4267947ceb4ef0c0c5dd4fa8e
-#: 6a47c43395104e30974f842448d69850 a068c821a66d4693b9f6ef764e7f873f
-#: a939fcb889af41359b966c5ca44e7409 d0fff83462444f999661e0bd54ba1bf5
-#: d973ca9de4e64e63ae9baad6bc825534 e07e811828304db7a28114abb55c78d0
-#: f5d00bf21ba3421aa4b0929ca4374ca0
+#: ../../source/guides/localization_plan.md:131
+#: ../../source/guides/localization_plan.md:132
+#: ../../source/guides/localization_plan.md:139
+#: ../../source/guides/localization_plan.md:140
+#: ../../source/guides/localization_plan.md:144
+#: 01511f73db304cb18cd0baada25424aa 249c959e012c43b28611bf2a02cf41ea
+#: 25da949cdcf3467ca047f6df856195bd 320cbc4e6c55401ca02e8ddf61179e13
+#: 44fe73daf6f842019578d2322d31aa1a 698936531a154a5cb5c78ae618073d31
+#: 73db2d55a2a94765a2402f064d40d9a7 8cf0751a24934be68f78f5edbfd1b88a
+#: 8fb5cc10b57a44db80ab681c4e54aef4 b7597600360348b2ad43c733689f8a0a
+#: bd68d802db46430bafbfb4f4cdb07b03 bf2e5174d6fd4e84a47171ad5260fcc9
+#: bfb7647065a6452984f4cbd0110362d6 c31fa29f3b2f419789b9893a91cf0e8b
+#: d6970b7d3de94aec81bce633a77a8689 f0271490df2c498fa16308b2f879fa32
+#: f1fb67447fc9456b9dfdd49be55268af fb9014817e0f49b7ab6d7a33737bc248
+#: ff736774b32a4ec58a250007f1c41308
 msgid "Latin"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86
-#: ../../source/guides/localization_plan.md:87
 #: ../../source/guides/localization_plan.md:88
 #: ../../source/guides/localization_plan.md:89
 #: ../../source/guides/localization_plan.md:90
+#: ../../source/guides/localization_plan.md:91
 #: ../../source/guides/localization_plan.md:92
-#: ../../source/guides/localization_plan.md:93
 #: ../../source/guides/localization_plan.md:94
 #: ../../source/guides/localization_plan.md:95
 #: ../../source/guides/localization_plan.md:96
+#: ../../source/guides/localization_plan.md:97
 #: ../../source/guides/localization_plan.md:98
-#: ../../source/guides/localization_plan.md:99
 #: ../../source/guides/localization_plan.md:100
-#: ../../source/guides/localization_plan.md:111
-#: ../../source/guides/localization_plan.md:112
+#: ../../source/guides/localization_plan.md:101
+#: ../../source/guides/localization_plan.md:102
 #: ../../source/guides/localization_plan.md:113
 #: ../../source/guides/localization_plan.md:114
 #: ../../source/guides/localization_plan.md:115
@@ -446,1523 +448,1533 @@ msgstr ""
 #: ../../source/guides/localization_plan.md:133
 #: ../../source/guides/localization_plan.md:134
 #: ../../source/guides/localization_plan.md:135
+#: ../../source/guides/localization_plan.md:136
 #: ../../source/guides/localization_plan.md:137
-#: ../../source/guides/localization_plan.md:138
 #: ../../source/guides/localization_plan.md:139
-#: ../../source/guides/localization_plan.md:142
-#: ../../source/guides/localization_plan.md:143
+#: ../../source/guides/localization_plan.md:140
+#: ../../source/guides/localization_plan.md:141
 #: ../../source/guides/localization_plan.md:144
 #: ../../source/guides/localization_plan.md:145
 #: ../../source/guides/localization_plan.md:146
 #: ../../source/guides/localization_plan.md:147
-#: 009c7667407c47c7bb0a6054ca231b2b 06c11b7fbc9744eba57a9879da13dddc
-#: 0fa3e39f3fba421b96bac8db485a3f5d 295022bdae3747f39f1c456855ff8b1e
-#: 3213781bc6dd490290b18ef22df38c14 379c6d960c7540a18262de3881b4e632
-#: 5906cb21c3874444acdfeeb25add544a 5c344ac0638d4d33bb858d13ae10dee9
-#: 6047f47bac884624abc921cc8ac0b24e 6c6ea0b4a0644afcb09e8b190edcd1a8
-#: 6cd47c6c3d3e48bebd16ee05f206e0d2 6d2dc9f18c984a229b67c80370b21497
-#: 7d730b093e5244ed8a0ac2fc99863447 8971c44422874150a92b36bb62bedf59
-#: 8c4b62976f444e6aa28bbcac5f825f40 8e1283f9a4984dd39b93fa54eef1a101
-#: 90690fa48a9d4afbb3e8925e278b5a61 990110facbcd4c8ab7e21426a09c6688
-#: 9fcc5cc8ca29455fb96dac98be1415c9 a1a8d9450a1c4c3b9429e6b86cce6d7e
-#: a1c56d5a39b14377a568912aa52b51dd ab66630fcb7e4b98b0641fff59eec4d6
-#: ab8f2ab9ae1e4a358836bb09b7a515ec affd342ad1f641cea014e734ea6f6c0c
-#: b08451dec2a842b5b85f6ed8961ab93b b5b490dd80284ae59f0c27a959b4f48a
-#: b7e16f884f194a5ea4a2109112966395 bb58aa92cbe34517ad8429f2657ccd1a
-#: c1bd6210a1b3482da724617a31efb15a c6aa51a245124682bb04dd5a25267604
-#: c7d3391e17de4dfa91d2b5d7f5e911a8 d185e1d627b147538f211aac8f973672
-#: d2409b29da8d4708a159fe4a106be72d d57b54c3d5ad4f2183d6df909076570e
-#: d8879d0624ed499caacc19094cc6d0e1 dd067693f937494a81924e571fa987b7
-#: de573a3f5c204148ac7b842945686a15 e4812fa9ccc24ecfab4fccb2e76cf432
-#: e8c360fd37b94814a38617780011eaec edbe7cd48294403e8e681749b2ca7c31
-#: f12aa2353af14585a2f96a4cd181e8b6 f511e6e6cb3849efa027cece402a659e
-#: f59edc3418314bb8910474f14c088244 f7ac96261ec64ed1923f0805b59bc9e9
-#: f984f15b75ed4b379ba3842b6b639cff f9eb3c676cc0434586c57b626cfa094c
-#: ff998ee82b1c42a48a6e3b6d784d90d3
+#: ../../source/guides/localization_plan.md:148
+#: ../../source/guides/localization_plan.md:149
+#: 01e9a28f0d94447491bf3d0543c0df26 03d2f5a2384c4c5cb597cb12495ca634
+#: 128f2d5db0174f4183e3f79a4b7e3748 20449b80c6124420af69f919319fd4b3
+#: 209274f19b394211847d66f6d7049dba 28cde48d487a4a2fb8d2a3daeb6b4dfc
+#: 2bb704c997b14a7f91e7b062ddb99293 2ec5867ae30d43bd900b5a28148a4eea
+#: 3dbc3e10e27e4c058596f45af2da1345 404603c44aca4ce4a29e55773c59d1bb
+#: 4a9eda4f0e7d46cba3d12cb3891e8b1b 5a1b8876413c461e8cf3c8cf2b0cd7aa
+#: 5a8675bde60247e392b7ab231bf331c4 61908037b230461db1818894c4c5908f
+#: 63ab71be2b754a469676fe2938e3e59e 709f739db4984a9087a56a58cc95d9f7
+#: 72579f29219e41c2993a71b6ac66b184 7b5fe27c197a4b4b9b39f55ac2c0486f
+#: 7f717761a617481bab85daa3ae4492ac 902ed89f40f7438891ad9a5138bfbdac
+#: 98f697172e284d4b97bedbb66ea2a71e 9fc02fa9a9ac4e0d9c079b81aa9f9175
+#: a306f7b9d0624eac9ed19ddb4c1435ae a88d491f9a1f40738ba85ae31504ceae
+#: a8bd07b408d34e32a072ef1d23e05a18 b24e5a60ad834cfa8f823eb30f3bf80d
+#: b36ba9fe04fc45dea5f275ac48abb3d6 ba75ec418c134791ad224d5162ab48f5
+#: bad3fe8502f04fe4822b1eee4acdcb70 bb487ec492ca418c8aff9f6b8d5acb22
+#: c3e0edd502cd4db38b00043f44fbe05c ce69656231cc40c88c0e3f70dd8416af
+#: d05a7dc781d843659634bb3d999bc8e8 d30f45eacf714134a9316aab0d543021
+#: d6a0f82137ca4bd3a47422df877ac8f8 d7d212b4af74464e8ae42fe54175c25a
+#: dec31d80170b416c9989765f76307d21 df2559460e0b4bccb9bcaefca51c330e
+#: e43d2c29b8a94ab0897de1bfe9291ce3 e4672076845e4e1db442ac6c6497628e
+#: e548b1d7e6d942b1a8f90e5abd2be4cd e56b641121a24b9eb6a2a9dbb89f2250
+#: e79eb69bad9645dba23afc64957c5d4a ed305608941d452896a334f2fde09589
+#: f88a348221c14f58936f2b0382c03844 fb9096e8850145448f1652547c41acbf
+#: fef300ffd78a493f9412b7c80c18c2f7
 msgid "LTR"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86
-#: ../../source/guides/localization_plan.md:87
-#: ../../source/guides/localization_plan.md:90
-#: ../../source/guides/localization_plan.md:91
-#: ../../source/guides/localization_plan.md:92
+#: ../../source/guides/localization_plan.md:88
+#: ../../source/guides/localization_plan.md:89
 #: ../../source/guides/localization_plan.md:93
+#: ../../source/guides/localization_plan.md:94
 #: ../../source/guides/localization_plan.md:95
-#: ../../source/guides/localization_plan.md:111
-#: ../../source/guides/localization_plan.md:112
+#: ../../source/guides/localization_plan.md:97
 #: ../../source/guides/localization_plan.md:113
-#: ../../source/guides/localization_plan.md:116
-#: ../../source/guides/localization_plan.md:117
+#: ../../source/guides/localization_plan.md:114
+#: ../../source/guides/localization_plan.md:115
 #: ../../source/guides/localization_plan.md:118
 #: ../../source/guides/localization_plan.md:119
 #: ../../source/guides/localization_plan.md:120
 #: ../../source/guides/localization_plan.md:121
 #: ../../source/guides/localization_plan.md:122
 #: ../../source/guides/localization_plan.md:123
+#: ../../source/guides/localization_plan.md:124
 #: ../../source/guides/localization_plan.md:125
-#: ../../source/guides/localization_plan.md:131
-#: ../../source/guides/localization_plan.md:132
+#: ../../source/guides/localization_plan.md:127
 #: ../../source/guides/localization_plan.md:133
 #: ../../source/guides/localization_plan.md:134
-#: ../../source/guides/localization_plan.md:137
+#: ../../source/guides/localization_plan.md:135
+#: ../../source/guides/localization_plan.md:136
 #: ../../source/guides/localization_plan.md:139
 #: ../../source/guides/localization_plan.md:141
-#: ../../source/guides/localization_plan.md:142
 #: ../../source/guides/localization_plan.md:143
-#: 0a92189ad866458db11428833c6a6bb1 1f2d1a52b58b439cb637c51b72693155
-#: 1fc05a0c7e9c4bafafe2d77036c3b43f 20a20b6b53af4d0db6e7b865d49d093b
-#: 2c7b9ea9ea4749188b941c5cbce67e62 309c62cb070a473eaaa9381115377b11
-#: 39a2cac217764b70aca20ece97d9d94d 3d6688c2fcab4cb496b20b72c04932b3
-#: 420c290fdd324dc4aeffae9e9d21eea2 4563a3c7e850465ba555093b8915e49d
-#: 47b1b104251643f698cc13f6bb2b5adc 564b6993355d4e27add381510dfc954c
-#: 6bee63b9d84b431fb52aa7aa3f4d0de0 8022c14d530546cf9933b1fed19ab35d
-#: 8838910c47a149fcb9450e52b0811dd3 97a89a8854ca4fd3b0a2fa73d490df67
-#: a0eff4bc7dac43a8b57ec725f261a612 ac40bb9e290f4107a88d587ee986d8dc
-#: b87223280c2547d19329115b7ce1825b b9accad9d849489691e13f11bf6517ca
-#: d1c8d090a4474264b7df9a2bedd4aa0c ddfa33c57ff94f9796dd47dc82403fb9
-#: e6a4d519e9e6412a945b6a0ff49ea0aa ef033ea48b1e4999ac4d39741d346d57
-#: f3b7d4ce13184247a094ba70eaa31a68 f5870f3f29b54b38908cb79190246657
-#: f5bbf77e583f47a3950fb396c9736b3b f88c8b8b1240425e8210677485717ded
+#: ../../source/guides/localization_plan.md:144
+#: ../../source/guides/localization_plan.md:145
+#: 0c6e18b1c020495f9d1fe8e78b414c9e 0dc457c4fa42499fbe190078eb633ebf
+#: 0e51fa724a3643f38d2be13a8eb17ab8 12826748386a4b1d8c2c69b87ff58354
+#: 2e008f1c123a4b05a0e81905bda619ae 38975cb65a60457a84524320a48516f9
+#: 3eb22b82c5e3427db8e81e0878c58a1e 475150bc7a8b42738790423f5e0b212a
+#: 52d70dff4eb548b591488240fa7d1d8d 5834731e18d1478083afc1c66ea477c5
+#: 5886b798096241b0aa33bbb315affe65 6c5ba35da1cc42c798c90b61c76b0aaf
+#: 7f502454851540019223ad87cbe9ef24 827c642c58414b37821ecbafbfb68ae5
+#: 8b2c7ce27ae348b2ba04c6933b7fee4a 92bdf81fa068468e9e498db133930794
+#: 953a828a84384a0b9c82e888288e29d4 983e7acbce7e4c7e996ac52ced6e68ab
+#: a8b08b92cabe455d9fad402c704bb423 acd3e351ef464f04a35e7f1b98ae234e
+#: b38d157002764d908423243c47e8e134 b39f7082c90046eb925ac4dee25d4931
+#: bbb0692f11794a58a7739313344e3ab6 bdcad5d2e6bf498584511d8273f40918
+#: c2168f0c794a4749926d95edb741d3c0 e8b553ad45b74380817a4b124e0a3361
+#: fcdcc54459df43409ee2c0e5fc036090
 msgid "2 (`n != 1`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86
-#: ../../source/guides/localization_plan.md:87
 #: ../../source/guides/localization_plan.md:88
 #: ../../source/guides/localization_plan.md:89
-#: ../../source/guides/localization_plan.md:93
-#: ../../source/guides/localization_plan.md:94
-#: ../../source/guides/localization_plan.md:100
-#: 076eddfde22a4f63902cc5e1a0839017 6daf146a5aa94e94b6ad90c1146f7bb0
-#: 79cd731bc0b142bcb6f82aafebd9eed5 877df30a3cf24fa8b71a33d33d67fab5
-#: 92c59f537c4e4782aae722604d89c205 eecea0eeb9e8427a9306ffc36ce64251
-#: f4c9fcb6372244b5b90261d85c11d1e3
+#: ../../source/guides/localization_plan.md:90
+#: ../../source/guides/localization_plan.md:91
+#: ../../source/guides/localization_plan.md:92
+#: ../../source/guides/localization_plan.md:95
+#: ../../source/guides/localization_plan.md:96
+#: ../../source/guides/localization_plan.md:102
+#: 0d2295590bd645fcb9e97b464bcf9db5 2063223c1d8e4e589fe984ae9124317f
+#: 3bc0673fc31549248274648ff9876ef0 7cf7c5c81b7d411eaf1e4acdb1a54fa3
+#: 99cb107fcbf1490b9be33af3147d6b65 a3f1d2e957944f879cb42eaf9d5f0aef
+#: a820f20572ad4b7293bd706c0daf0418 e87a3b48c8524af38c87843d78c27204
 msgid "Canonical Catalog Active"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:86 7b61167133fe4ee587f001e9803d47d2
+#: ../../source/guides/localization_plan.md:88 49622b5d936b4720a827246bf26f2665
 msgid "`de`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:87 6147733e705c4672b5aea4e0a290d1ee
+#: ../../source/guides/localization_plan.md:89 bb92b9d68f6f447991f848f3265a0794
 msgid "German"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:87 169998f618224841bb6fa62fe351a55a
+#: ../../source/guides/localization_plan.md:89 0bed4eef7829464584a052ef7e472d73
 msgid "[#215](https://github.com/bdperkin/findfmt/issues/215)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:87 6ad3010f61f94da1a81b511708e336ec
+#: ../../source/guides/localization_plan.md:89 a924219c5672491c973a006fde2705ef
 msgid "~133 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:87 4e98b551ea2d4d0bb378ad275ee8692d
+#: ../../source/guides/localization_plan.md:89 944b80f88ca24f4e8c8ffb958645cf6a
 msgid "`zh_CN`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88 3959b1c7c2cd475dadf807b71cc1a755
+#: ../../source/guides/localization_plan.md:90 d15ab8dcb5324ad0aa0c12520c0bd231
 msgid "Chinese (China / Mandarin)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88
-#: ../../source/guides/localization_plan.md:114
-#: ../../source/guides/localization_plan.md:115
-#: 3f46eb4d58d542f3a2605fc653f2216d 4eb133db3fe14cc495fe6ab5772fb375
-#: 85e5a03523df401589ef01c44eb09cca
+#: ../../source/guides/localization_plan.md:90
+#: ../../source/guides/localization_plan.md:116
+#: ../../source/guides/localization_plan.md:117
+#: 32ed84c866a947fdb0b60ac0571642f9 d7bd11930dbf47f38db5db6cc419992a
+#: f492b0446922447480f0a9ee3551a95a
 msgid "Sino-Tibetan"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88
-#: ../../source/guides/localization_plan.md:114
-#: ../../source/guides/localization_plan.md:115
-#: 9d592e4089c144149ce4eecf98c72c76 d8dbd8aa19604c3f9ccd380366c1b416
-#: effb5fc6128947b5a48d51eab87bcf1f
+#: ../../source/guides/localization_plan.md:90
+#: ../../source/guides/localization_plan.md:116
+#: ../../source/guides/localization_plan.md:117
+#: 110246b521f84e9ea532e1b63babb5f5 a385b3a9d202429fa92b77c31ae2e032
+#: d5a25fa443d849b6bcedda6bb2f33fcb
 msgid "[#198](https://github.com/bdperkin/findfmt/issues/198)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88 41d4bf0e043d41c0b42b2a6c35b4acfd
+#: ../../source/guides/localization_plan.md:90 89fa766d056d48edae3d21c0078baba7
 msgid "[#216](https://github.com/bdperkin/findfmt/issues/216)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88 357bd497345d4dd8bbc6adc3090cf911
+#: ../../source/guides/localization_plan.md:90 319e2648abfa4aaf81a0a1f90e911ad9
 msgid "~1.14 B"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88 56a64ab696754e83b3664b23d996b53a
+#: ../../source/guides/localization_plan.md:90 4ac4091cb6a64e16a3b7036c36330776
 msgid "Simplified Han (`Hans`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88
-#: ../../source/guides/localization_plan.md:99
-#: ../../source/guides/localization_plan.md:100
-#: ../../source/guides/localization_plan.md:114
-#: ../../source/guides/localization_plan.md:115
-#: ../../source/guides/localization_plan.md:130
-#: ../../source/guides/localization_plan.md:135
-#: ../../source/guides/localization_plan.md:136
-#: ../../source/guides/localization_plan.md:144
-#: ../../source/guides/localization_plan.md:145
+#: ../../source/guides/localization_plan.md:90
+#: ../../source/guides/localization_plan.md:101
+#: ../../source/guides/localization_plan.md:102
+#: ../../source/guides/localization_plan.md:116
+#: ../../source/guides/localization_plan.md:117
+#: ../../source/guides/localization_plan.md:132
+#: ../../source/guides/localization_plan.md:137
+#: ../../source/guides/localization_plan.md:138
 #: ../../source/guides/localization_plan.md:146
 #: ../../source/guides/localization_plan.md:147
-#: 516fb637965b445398f4e336cf109c2f 649350967e14448aac88621c80492789
-#: 7d2ac9929c2347d3941bb3d1b4539e6d 7df554c966b5426fae0f4ccce7b5b121
-#: 864d3eca92694766a3383f665ed3d470 971084a8698f4d91b7b554fb2cd6786e
-#: 99a5da5d22404305b87a2d1531d29aa9 a76e41c113c040a2b5e3d5832b2c3d29
-#: abf159edb4b245cda1735f7a4d317982 d97ad409348e47829cb4a8dbffd32806
-#: e76b251629ba41f98e542e36a271304f eb554795844d4a308ef86f8b7c7a83ea
+#: ../../source/guides/localization_plan.md:148
+#: ../../source/guides/localization_plan.md:149
+#: 0d6fa4bf22d349c8be584be627b19faf 11098326e13c434eb719cb9f9dbcef79
+#: 18ec1f15e3ab4113b89fbd8712e30b6e 297aa6975a1d4153ac7709468f42fbe7
+#: 48d5ae6943b9442392a9f5efcd7da560 7bc427d0410247f1bcb9f331099f3dba
+#: 899afcdcc31d4543a6710d4d92de5e67 9d4f1069bf6d41339bd869cbfc867dfd
+#: b2a31186273b4e25adce2d50dc99bca9 b3df23824743406fbeac8dcf860e6618
+#: b4034e1b7b2b4a7ebbae0bee7e777c13 c177de93e5dd4bf78be7b5a7169ed116
 msgid "1 (`0`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:88 370fba59e4ca41e4ba2d1bd3f1f191de
+#: ../../source/guides/localization_plan.md:90 99fce6c0ff2d468e98388646a19f44af
 msgid "`hi`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89 054f9942b4884bfc90b60a96e72a6b47
+#: ../../source/guides/localization_plan.md:91 27528721819742849cb305bf995980d9
 msgid "Hindi"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89
-#: ../../source/guides/localization_plan.md:90
 #: ../../source/guides/localization_plan.md:91
 #: ../../source/guides/localization_plan.md:92
-#: ../../source/guides/localization_plan.md:116
-#: ../../source/guides/localization_plan.md:117
+#: ../../source/guides/localization_plan.md:93
+#: ../../source/guides/localization_plan.md:94
 #: ../../source/guides/localization_plan.md:118
 #: ../../source/guides/localization_plan.md:119
 #: ../../source/guides/localization_plan.md:120
 #: ../../source/guides/localization_plan.md:121
 #: ../../source/guides/localization_plan.md:122
-#: 07a86125d7b34dd2a929d7a542a1765b 44867e8722014a2c851d1aaa785f19ff
-#: 48a73fb0f81f44f5a8852ebd71e4a357 588f28934d5c40e390aff927fa85619b
-#: 5e372e7f5d2441f78c44944ff760c4b9 5fc248a4367d4a6fa2c223f2e2dc42c1
-#: 75916b617007422ca125fb21a1341c9e 96bfce80957f43e1b06580eb0a5219a2
-#: cd62af12d5134f11a97a58b457c73d90 ce3d92f08e0c403880ffd6a853bcb64e
-#: d0aabb3f3b2f4ca584b32524754cfed8
+#: ../../source/guides/localization_plan.md:123
+#: ../../source/guides/localization_plan.md:124
+#: 13d03afd80ee4cd7926ae1bc778d7874 1deb9116b61145d0ba1887098af35716
+#: 2e4986287feb4e83bca1ac6e21396759 31a863d735f74b60a1f4fa15b2881ebd
+#: 3f06fe866b6d41afb9021328e4b61db9 8e86477847b74d1fbca27fcabe45c276
+#: 9f9434037acc45ef8c485601956ee5cc c11f928082d543c1aced1e4c665062cc
+#: dd38e8753e074ac7b4caf0e88bfe7935 e753a411ea8048bf9eca5cf4eee14764
+#: f96adea5feb645d7966a371ebf01b88f
 msgid "Indo-Aryan"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89
-#: ../../source/guides/localization_plan.md:90
 #: ../../source/guides/localization_plan.md:91
 #: ../../source/guides/localization_plan.md:92
-#: ../../source/guides/localization_plan.md:116
-#: ../../source/guides/localization_plan.md:117
+#: ../../source/guides/localization_plan.md:93
+#: ../../source/guides/localization_plan.md:94
 #: ../../source/guides/localization_plan.md:118
 #: ../../source/guides/localization_plan.md:119
 #: ../../source/guides/localization_plan.md:120
 #: ../../source/guides/localization_plan.md:121
 #: ../../source/guides/localization_plan.md:122
-#: 1bcf5de2a9e4426d9ea1c1fe21d0d2aa 39914759e56f4b8f9ef43d2b437964e0
-#: 3a1e838260ba47208ab5eee1f1b3aa70 4aa5c51ec6ba4f00b8b31a7bc71be50f
-#: ab1cb893c8644245aaf0edc460b15429 b31f4f04b796480b90e00eaf88650485
-#: c724603d362746b6a3041916680bd18b c7eb4f5a511146e499198dfb6c0d8ed9
-#: de472d85d205403f86c68943f5012d16 e061187bd6b14a4ab279f4ab8bf40d98
-#: e6b9ac99507c4715b6fba19e3aedb61e
+#: ../../source/guides/localization_plan.md:123
+#: ../../source/guides/localization_plan.md:124
+#: 0be72c7d0e0b455bbea27e4d4259d80c 1f4f3ae91a2443c08b9cc925dd2609e4
+#: 618c0d17aa99452bb47fa3d698d9ffbc 7b26b9d00de54d51b18cd1105f1805c1
+#: 83e4927046694a19a8ebc15c5c86d639 974028a00d484aec81334b879db379ac
+#: a35f119523f34f17b52b8fd4fa1827f9 b590ddffd5f649158cf392ab45006f83
+#: c95b25ed33d84fbc9afd98c52362c3cf cb36c096eba848c09b6112a71fab548b
+#: cc8b4c19144c44f6a93042b4772ac453
 msgid "[#199](https://github.com/bdperkin/findfmt/issues/199)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89 b92ae13706254c5bb44ec09082ccbff3
+#: ../../source/guides/localization_plan.md:91 3183ac0d75f94020a07eed9cd21d4b25
 msgid "[#217](https://github.com/bdperkin/findfmt/issues/217)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89 4720da5148f346969b53d901bed3a59a
+#: ../../source/guides/localization_plan.md:91 0cc3446d0de249fab015fbd0a283932e
 msgid "~610 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89
-#: ../../source/guides/localization_plan.md:116
-#: ../../source/guides/localization_plan.md:122
-#: 07cc4cd7ddba4e9cb737e4eb694e3346 68470452b23543c8926c4ed37033d808
-#: 9af118aa7b274816b110826a545c8530
+#: ../../source/guides/localization_plan.md:91
+#: ../../source/guides/localization_plan.md:118
+#: ../../source/guides/localization_plan.md:124
+#: 55c4a2a2fd864d54a2c8bf909b436ff6 ea9f54d548064dd283c10762d3687de7
+#: f5a8f2ba9fc748c993d72078432c545b
 msgid "Devanagari"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89
-#: ../../source/guides/localization_plan.md:94
+#: ../../source/guides/localization_plan.md:91
+#: ../../source/guides/localization_plan.md:92
 #: ../../source/guides/localization_plan.md:96
-#: ../../source/guides/localization_plan.md:126
-#: ../../source/guides/localization_plan.md:138
+#: ../../source/guides/localization_plan.md:98
+#: ../../source/guides/localization_plan.md:128
 #: ../../source/guides/localization_plan.md:140
-#: 13de33fc728b43098b4749e0fb27bb5f 47b55ab1c25c4ac2b03982b4995c0ead
-#: 47d809c8d5a64e598faa1341bbbc5e98 5b91480650fe4a9d985ea2d7c0472fb9
-#: 81243702099d465cb3a131541cffae26 d62416a9c3434714b7f1cda1a38fc784
+#: ../../source/guides/localization_plan.md:142
+#: 13ec4d1a2e984504879d6bdb34d18a7c 15e4fe6424744084adc27ad836fde8f6
+#: 236fae9461324acdb8a918391d673cf1 994eaf32cd8f435b9adde614f4c5f7ea
+#: 9d6e8e574eee4464b426b82644974f4e a7517c9fe9e04d68aa75576156da5002
+#: f5401dd98c2e4ac1bdaa62dbd98342e7
 msgid "2 (`n > 1`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:89 c1a9439fb3c04d398cc4825330a0248d
+#: ../../source/guides/localization_plan.md:91 0f9ad9b32d1b4573982c338235243cd6
 msgid "`bn`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:90 0902c5093e114c27a9cb1bac50a26884
-#: 36661bf650524f5bac8c98d687139c9a
+#: ../../source/guides/localization_plan.md:92 935ab88e7177401bbc5cb73f98a3d2fa
+#: fbd18b2dd9db45a7ba4b04194ecdcdbb
 msgid "Bengali"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:90 ad0720387da04e9fafd0a2dbf76418ad
+#: ../../source/guides/localization_plan.md:92 61be7d6db07242dbbc7b11c735b536ab
 msgid "[#218](https://github.com/bdperkin/findfmt/issues/218)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:90 af9efbc3217c41a9bafa66333a7c99fb
+#: ../../source/guides/localization_plan.md:92 0177aae774bd420797a9f7ed63697165
 msgid "~273 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:90 bdfc1d479735478bbd0cbdf712ec8aed
-msgid "Issue [#218](https://github.com/bdperkin/findfmt/issues/218)"
-msgstr ""
-
-#: ../../source/guides/localization_plan.md:90 51fe631929cb4ecfa0a4f342711b5e14
+#: ../../source/guides/localization_plan.md:92 91c850e39ff94f919edef28e283c9bef
 msgid "`ur`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91 e5035abb67eb468ca238b27f470fcc38
+#: ../../source/guides/localization_plan.md:93 d794755832f14d159874b6c56c4d7bd3
 msgid "Urdu"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91 dd06e5a922f345a9aa616e2102f03c0f
+#: ../../source/guides/localization_plan.md:93 9491bd4e3317487b871862a4f52cf53b
 msgid "[#219](https://github.com/bdperkin/findfmt/issues/219)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91 a1b34871c13d4e8caf801ffadebc64dd
+#: ../../source/guides/localization_plan.md:93 96dcabb133424129be65091ebc1670d8
 msgid "~232 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91 14eb1a1f84fd4208bcd360a8ac792ef3
+#: ../../source/guides/localization_plan.md:93 933e93cfd3d1445b9a5cc270c074a751
 msgid "Perso-Arabic (Nastaliq)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91
-#: ../../source/guides/localization_plan.md:97
-#: ../../source/guides/localization_plan.md:136
-#: ../../source/guides/localization_plan.md:140
-#: 0f1152e68e21449b8494f104edb71f8a 0fc0f7a7dc994ddab292416c928eeb71
-#: 6be42d82d9db40088ee198ec1d1a7f1b d0d641e5dcaf409db54b6895c620638d
+#: ../../source/guides/localization_plan.md:93
+#: ../../source/guides/localization_plan.md:99
+#: ../../source/guides/localization_plan.md:138
+#: ../../source/guides/localization_plan.md:142
+#: 81bdb407d3c24e258664dcd354859621 8de8165fcaa245a59524320f5c051823
+#: d15e01b76bd5438aa07936676005a071 e7ad97b4110f4628800b0d91852617cd
 msgid "**RTL**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91 a98dd1d90d904900ac62ad25ca8771dc
+#: ../../source/guides/localization_plan.md:93 5e6d50c6b97444a28ea4b85378b20268
 msgid "Issue [#219](https://github.com/bdperkin/findfmt/issues/219)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:91 299896dbfc2a4f80b307f2cb4665e32b
+#: ../../source/guides/localization_plan.md:93 20252e15187f46e187823a67cc81bc29
 msgid "`pa`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:92 7943168e497e43389753b8c4bbb07678
+#: ../../source/guides/localization_plan.md:94 9f753d4eeee04afa9cbb613bcb43211d
 msgid "Punjabi"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:92 3735e32b0a21423db550a181217b49e8
+#: ../../source/guides/localization_plan.md:94 2e6ebdeb42084b1589fd444b496863d7
 msgid "[#220](https://github.com/bdperkin/findfmt/issues/220)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:92 7bec8a57f5384b7faf98ccf1314f0e10
+#: ../../source/guides/localization_plan.md:94 7ab268f094b8406ebc28dc6d4bbe763b
 msgid "~125 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:92 51ba5501569c4859acd5536a774b0184
+#: ../../source/guides/localization_plan.md:94 4e741a03fb4244b1bfc6d33c88afdd9a
 msgid "Gurmukhi / Shahmukhi"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:92 18af672bac524eafb7d612ad0da31877
+#: ../../source/guides/localization_plan.md:94 d131cb5f0823436c8077d0da5d477b0b
 msgid "Issue [#220](https://github.com/bdperkin/findfmt/issues/220)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:92 49178512d09f4b369ff2ba88fde66cc0
+#: ../../source/guides/localization_plan.md:94 9340d1b7202d44b3b2ec42d8c862ea2c
 msgid "`es`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:93 b00ecb15de06441dbc00af2361e2b84d
+#: ../../source/guides/localization_plan.md:95 85966cfeb31347629b908b27453bc7ed
 msgid "Spanish"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:93
-#: ../../source/guides/localization_plan.md:94
 #: ../../source/guides/localization_plan.md:95
 #: ../../source/guides/localization_plan.md:96
-#: ../../source/guides/localization_plan.md:123
-#: ../../source/guides/localization_plan.md:124
+#: ../../source/guides/localization_plan.md:97
+#: ../../source/guides/localization_plan.md:98
 #: ../../source/guides/localization_plan.md:125
-#: 2c9f5c56a0ce45c8ac45f439aea6a7c9 2fc12de9962443e4aa058a253482c8ee
-#: 3d643658412943b1b493f4e8df3cb8f1 6dc32ad8d2ff4a2b8269e9c1be56981f
-#: a6f504ffda8849fbb6ff7a36c08a7810 c9daf95f30354b6199d9d26a35713277
-#: d145beb969a74aeeabe0f20acfd077b9
+#: ../../source/guides/localization_plan.md:126
+#: ../../source/guides/localization_plan.md:127
+#: 2f7f457cf6ff49e7adfc3dca64b0fd81 44c83de04c0a4b62994a604c97cb8541
+#: 7f40e6e32db244daa03e0a3a7acadcce 934b0e0b628542799365a5fee45a0634
+#: a0b87b644a4b4a809c952537111ad0df c0eaa4acb5c843ffb1725474874ce2de
+#: ec9c09d542244dbaac29d9b62b0800c8
 msgid "Romance"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:93
-#: ../../source/guides/localization_plan.md:94
 #: ../../source/guides/localization_plan.md:95
 #: ../../source/guides/localization_plan.md:96
-#: ../../source/guides/localization_plan.md:123
-#: ../../source/guides/localization_plan.md:124
+#: ../../source/guides/localization_plan.md:97
+#: ../../source/guides/localization_plan.md:98
 #: ../../source/guides/localization_plan.md:125
-#: 6b52739e20f0421d89964bfc53d9fedd 7f69335bac7a45c58af856996a133865
-#: 8625a1fd48ff43f5b9882cffa707082f a4d14e3045a64e1588eb818d21f49b16
-#: d0383f5126cd40089385988ea4ec8fbf e3aa732f6d174f0e852909e96d23b7ec
-#: fa25c5c47f464db390de2b8debcde8d8
+#: ../../source/guides/localization_plan.md:126
+#: ../../source/guides/localization_plan.md:127
+#: 26486cada6894dcc92cd760d9efd6b6a 31c52a1b353a4b7385963a6ba0f2f43f
+#: 580bb3bccab04d49a1a1ec3bd465aee4 6ec07b4efc314b7094ef62dbee17a076
+#: 7ea91005914f44ef816dd429b2be7f0c f02c8d0ed00345f4bb0e9bf79d975bd9
+#: f1c082dddda748b8963020ac59519057
 msgid "[#200](https://github.com/bdperkin/findfmt/issues/200)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:93 4d22fc206e7c4031813440e27ac8d6c1
+#: ../../source/guides/localization_plan.md:95 b047d285383a4a5b92acc7b54ad76b5f
 msgid "[#221](https://github.com/bdperkin/findfmt/issues/221)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:93 8469f90a5aac4a799c296d1b8dbb5a9d
+#: ../../source/guides/localization_plan.md:95 2e04bb24aa0047bf9d543a1643a5fbe8
 msgid "~559 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:93 ab4e8a85744b4729946121caf99b76c0
+#: ../../source/guides/localization_plan.md:95 995b605a95ac42c9b7c73a2e0565906a
 msgid "`fr`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:94 53363094339e41698febdfa46c8470e2
+#: ../../source/guides/localization_plan.md:96 2b090113c16d4963bd1536962d083eb1
 msgid "French"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:94 6305c2caf3bd47fa9857eb8b9d63af39
+#: ../../source/guides/localization_plan.md:96 4c49af074e9846419193fe90ccc95397
 msgid "[#222](https://github.com/bdperkin/findfmt/issues/222)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:94 99d030f684b34e05b5e7dfeb5b4d849c
+#: ../../source/guides/localization_plan.md:96 adb83931d7854de7a5bc0365d777da8d
 msgid "~310 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:94 6f7673c5d6b2412eb70de6b9915d4dbe
+#: ../../source/guides/localization_plan.md:96 3809d609dde94e9b996f884ada9d5099
 msgid "`pt`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:95 8d8faf1316374c0e990decf3b1d3e6ed
+#: ../../source/guides/localization_plan.md:97 90310f82ea194f59be029b77df485e7c
 msgid "Portuguese (European)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:95 04f7e17c27c84c9881bb1bb947787786
+#: ../../source/guides/localization_plan.md:97 17197b9ea85d4d91932ea60f2413f6c4
 msgid "[#223](https://github.com/bdperkin/findfmt/issues/223)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:95 a277cedb83d64e01891323bdd95cab79
+#: ../../source/guides/localization_plan.md:97 d11b752734324c1e984204805edc6936
 msgid "~264 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:95 3356d74849304fe38c8a1b428295173b
+#: ../../source/guides/localization_plan.md:97 a9c49a4beb124fbe9371a84085205087
 msgid "Issue [#223](https://github.com/bdperkin/findfmt/issues/223)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:95 af470e9cbd4f40cbb3fa24aa4ee434d8
+#: ../../source/guides/localization_plan.md:97 f594ea81f6444399a047881191be2495
 msgid "`pt_BR`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:96 94b18a0694a2423293061298fc707c46
+#: ../../source/guides/localization_plan.md:98 0db2ec6ad1dd4a6eb381e51f828f95cc
 msgid "Portuguese (Brazil)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:96 a31f555ff42543628c2cad872f1f83dd
+#: ../../source/guides/localization_plan.md:98 9f0b0a72da4e4330bc1a06f4515bc7ae
 msgid "[#224](https://github.com/bdperkin/findfmt/issues/224)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:96 87d2e50acd174fa491cee1cc6ddd1115
+#: ../../source/guides/localization_plan.md:98 9d5e056423a543d3a416901aa67d8d85
 msgid "~208 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:96 524cdbbd9f354cecba221227e8110aa7
+#: ../../source/guides/localization_plan.md:98 277d4fb4a1364355882992e25d58aba6
 msgid "Issue [#224](https://github.com/bdperkin/findfmt/issues/224)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:96 9af882eaa8d646ccabbb7b9ca25e0f20
+#: ../../source/guides/localization_plan.md:98 20e3b28cf2124c44a8c8ca158e4a0aa0
 msgid "`ar`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97 06f3be896d0b412ba27521c1e78d24b6
-#: 890beb33be26442380ec2b4e26865139
+#: ../../source/guides/localization_plan.md:99 690a293829d24a32983bc2602bed87ca
+#: 81eaca3a957c471d84f5630907f5e856
 msgid "Arabic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97
-#: ../../source/guides/localization_plan.md:126
-#: 741e90d9ff5b4ccda7b3400e76852bd1 db0372653bd14c7481538e1170d97cf2
+#: ../../source/guides/localization_plan.md:99
+#: ../../source/guides/localization_plan.md:128
+#: 1742d9da627b4161b43105401780819c 4a255f2361674b0a92a484069ec1767e
 msgid "Afroasiatic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97
-#: ../../source/guides/localization_plan.md:126
-#: 4000accf99c14eea859571f48ad6f914 bde3ff0f0b67450a8302fbbbd61ea13b
+#: ../../source/guides/localization_plan.md:99
+#: ../../source/guides/localization_plan.md:128
+#: 145d1bae635d4c99852384bbb992ff69 6f41ccb996b541eda0e6f29fc42b2757
 msgid "[#201](https://github.com/bdperkin/findfmt/issues/201)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97 654b74bfc5c9499aa016f11a5964018f
+#: ../../source/guides/localization_plan.md:99 288f28830fad484dae606198873478e7
 msgid "[#225](https://github.com/bdperkin/findfmt/issues/225)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97 d63fcab0e49b4b9bbff42d8e71c2356f
+#: ../../source/guides/localization_plan.md:99 e4fcbb6c397043e68d36f5f63b3b097c
 msgid "~370 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97 37ae56b69d5848418d58772b423e40fb
+#: ../../source/guides/localization_plan.md:99 ea4c272e2f154c428ca70b60c3fe8c10
 msgid "6 (zero, one, two, few, many, other)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97 a92cfc8ea96a4e2e82b37d44e463bd12
+#: ../../source/guides/localization_plan.md:99 aaa1aa8c613b4f91b761aae999dfb319
 msgid "Issue [#225](https://github.com/bdperkin/findfmt/issues/225)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:97 bf1f78d55cb842f0bb63edbca21a16dc
+#: ../../source/guides/localization_plan.md:99 30ea9b02912a4ab39cc4a9f410fb8eaf
 msgid "`ru`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98 1d466a3ed02b49ec9b57e624fd005c01
+#: ../../source/guides/localization_plan.md:100
+#: e4fdfa983a5640849d04a5cf14437abe
 msgid "Russian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98
-#: ../../source/guides/localization_plan.md:127
-#: ../../source/guides/localization_plan.md:128
+#: ../../source/guides/localization_plan.md:100
 #: ../../source/guides/localization_plan.md:129
-#: 399217065ce94db7a13aa7e5b6ebd6a8 74a5ea32f87940b2816b366b1d91d67c
-#: b4edb8dabb204d2f8048055e67e628ff ebe959364e79495c9afd4407507efcec
+#: ../../source/guides/localization_plan.md:130
+#: ../../source/guides/localization_plan.md:131
+#: 0d8f12d4a0494cca9a6addd721be122d 4588a5da8b494301b3059dfac1313160
+#: a1d61d9089ff48c891f402a413cd307d d4be63e99b0346a1b150a2b4cfb0d485
 msgid "Slavic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98
-#: ../../source/guides/localization_plan.md:127
-#: ../../source/guides/localization_plan.md:128
+#: ../../source/guides/localization_plan.md:100
 #: ../../source/guides/localization_plan.md:129
-#: 457fd64c95a746269e643e1861c59d3f 8758954befe14f0081820ed6df9e49d9
-#: dbe5acbf256c4bafb4ea88460acd8e86 e970e79e434f400e97f5e68819695333
+#: ../../source/guides/localization_plan.md:130
+#: ../../source/guides/localization_plan.md:131
+#: 20e7142936254d7e91aa8b4f2cdc54fa 2d664d574dba49df83242fff412db950
+#: 7dab189ab9f542508c0494c9f99cc29c e2af0db3815340359e50fed5f7a97400
 msgid "[#202](https://github.com/bdperkin/findfmt/issues/202)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98 b5b0208ccc104ded9c916be1853480dd
+#: ../../source/guides/localization_plan.md:100
+#: 2c6556616a0a4288affcbc51a8424ea8
 msgid "[#226](https://github.com/bdperkin/findfmt/issues/226)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98 43eb3d3c27e244bc9626850dc1a813eb
+#: ../../source/guides/localization_plan.md:100
+#: 67ff038efbe2432fa01802f136f15ba5
 msgid "~255 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98
-#: ../../source/guides/localization_plan.md:128
-#: 45578629938d4ea3900c923d1099d260 a889b153a63e40f2ab5a252d519eb998
+#: ../../source/guides/localization_plan.md:100
+#: ../../source/guides/localization_plan.md:130
+#: 1ec9895240424409b2e4094ae09b44db 79d8bb5c2f3e49e49e256d799b2b17f2
 msgid "Cyrillic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98
-#: ../../source/guides/localization_plan.md:128
-#: 8807a672b455449abd859711a4cafcac 9f752bdcf2a14c7e93ed2242f69f99dd
+#: ../../source/guides/localization_plan.md:100
+#: ../../source/guides/localization_plan.md:130
+#: 633c8004dba3490b8f8673ff4d7d12c6 a32c6262a4c141919c2fe37ce857765d
 msgid "3 (`Slavic`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98 6c884a04c0df44a2bd8361b1a84b11e5
+#: ../../source/guides/localization_plan.md:100
+#: e0bdc38205c94e7fb0c562d7b2c27007
 msgid "Issue [#226](https://github.com/bdperkin/findfmt/issues/226)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:98 857b0aca1e8f47a8934f0a7847852867
+#: ../../source/guides/localization_plan.md:100
+#: 199d45bb0c9048d8bda7d4a7e0209f8b
 msgid "`id`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99 80bc43accfd849a48dc63fff3ba56e98
+#: ../../source/guides/localization_plan.md:101
+#: e6e710eec03e4fd695f59bcac7dc4e5f
 msgid "Indonesian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99
-#: ../../source/guides/localization_plan.md:130
-#: 7ad46998f2bf4cee9df88de8489e0b0d ca43905913914739a53162cb567d3db0
+#: ../../source/guides/localization_plan.md:101
+#: ../../source/guides/localization_plan.md:132
+#: 4209a9bc6b924efe9bae6cea40646b36 b63b532350f2454ca27e27bb303f64e0
 msgid "Austronesian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99
-#: ../../source/guides/localization_plan.md:130
-#: 663f264ecc994257a6a89a8551168093 c375adb544864711ab6205f3c04413cd
+#: ../../source/guides/localization_plan.md:101
+#: ../../source/guides/localization_plan.md:132
+#: b4e07d3913ed4c5cb7c61e6f3468b43d fad8260478b0457abbdf0679d1a85aa8
 msgid "[#203](https://github.com/bdperkin/findfmt/issues/203)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99 d7f3b9f4359642e294820a465c63cfc7
+#: ../../source/guides/localization_plan.md:101
+#: 095affcc985e4046b20002c2e1ba675b
 msgid "[#227](https://github.com/bdperkin/findfmt/issues/227)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99 176e475662704ea0be8d16f6f3294865
+#: ../../source/guides/localization_plan.md:101
+#: 7cbd795b9f394f879427b698d8cac777
 msgid "~199 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99 d158857320de4563bb2b205bd39e9fc5
+#: ../../source/guides/localization_plan.md:101
+#: c0c7403576154a4f8721aa4088fecfa5
 msgid "Issue [#227](https://github.com/bdperkin/findfmt/issues/227)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:99 901bcf927c394650bce945858c170c0b
+#: ../../source/guides/localization_plan.md:101
+#: d0da616d585b4e75ac2a77c9918faf22
 msgid "`ja`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:100
-#: cea0164ab90a4a9989ace7a49570b92b
+#: ../../source/guides/localization_plan.md:102
+#: 2784c3562a044aeaaf8292ec7971557d
 msgid "Japanese"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:100
-#: ../../source/guides/localization_plan.md:135
-#: 3ead30d82a624d89a4299e4309b30a0b 428d1b20a9bc445a8e54a0f914a553ed
+#: ../../source/guides/localization_plan.md:102
+#: ../../source/guides/localization_plan.md:137
+#: 03410fd871f8401fa640e3d575dc29bd 16d57779d018498ba0d6a3dfc5502e67
 msgid "Japonic & Koreanic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:100
-#: ../../source/guides/localization_plan.md:135
-#: 1bbcd3d456874b04ac74e8c9771eb76d 9f66112d9cda45e88fff4cb37d9cdf34
+#: ../../source/guides/localization_plan.md:102
+#: ../../source/guides/localization_plan.md:137
+#: 28d31cdc3b73417ba2cab56656847179 a8db42063b6d4d10bde3c3c42c636404
 msgid "[#205](https://github.com/bdperkin/findfmt/issues/205)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:100
-#: 3eecb13faea94f3e90caa6731ed3508c
+#: ../../source/guides/localization_plan.md:102
+#: 94ea234171704876a6ebef62a5661350
 msgid "[#228](https://github.com/bdperkin/findfmt/issues/228)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:100
-#: 1c3fe6afb3f54383a92816526a32a491
+#: ../../source/guides/localization_plan.md:102
+#: ded570c8b87e431e909928a89a6e2433
 msgid "~123 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:100
-#: cf944ae38e7546a38e58c68fdf941baa
+#: ../../source/guides/localization_plan.md:102
+#: 8e26f5bd17f24e03b1696917831cbfd0
 msgid "Kanji / Kana"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:104
-#: c94a5bddddcb4ca2ba77f841c76b1ae7
+#: ../../source/guides/localization_plan.md:106
+#: da7fcc5fc5c7495baf5b95d98a046e40
 msgid "5. Tier 2 Tracking Matrix (10M – 120M Speakers)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:106
-#: 5693af05d3714409b65b17864eff404d
+#: ../../source/guides/localization_plan.md:108
+#: 1aec08b3f6394128851e5b844a880e66
 msgid ""
 "Each Tier 2 language has an active GitHub sub-issue under the **Future "
 "Features** milestone attached to its parent epic:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:109
-#: 544b9df4468d42e280456a8a93523b9a
+#: ../../source/guides/localization_plan.md:111
+#: 04efd214f85b4b7f8e9fef81bae91337
 msgid "`en_GB`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:111
-#: d6c2f4e0f2f145daa0ff8790bcafc478
+#: ../../source/guides/localization_plan.md:113
+#: a8f7f93d98224168b1b75757f6f57c95
 msgid "English (United Kingdom)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:111
-#: b64324262b784bb7a87266f0df9bdd69
+#: ../../source/guides/localization_plan.md:113
+#: 16f3701293a241cebadcc564160da060
 msgid "[#234](https://github.com/bdperkin/findfmt/issues/234)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:111
-#: c156ac641e344a599a38ed4002d459be
+#: ../../source/guides/localization_plan.md:113
+#: 59652fc3c0c74cf189fee8730cd3fad3
 msgid "~60 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:111
-#: 59202b553e344449b2936da914ffd71a
+#: ../../source/guides/localization_plan.md:113
+#: 5fde5552e2e2457fb0da1da30b34565c
 msgid "`nl`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:112
-#: a1f93be7d939471da32842da8e4355bf
+#: ../../source/guides/localization_plan.md:114
+#: 0bb8013bf92f4b48a6a7ffbc0bf58ad1
 msgid "Dutch"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:112
-#: b0d424524f874811b9f0f7d3591353d3
+#: ../../source/guides/localization_plan.md:114
+#: e82fee393adc44d5ad0ad7d322a944a2
 msgid "[#235](https://github.com/bdperkin/findfmt/issues/235)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:112
-#: ../../source/guides/localization_plan.md:124
-#: 563d374cf5384074a425570fc21741cc 8bd66afeebd949f1bbd175d7b25e526a
+#: ../../source/guides/localization_plan.md:114
+#: ../../source/guides/localization_plan.md:126
+#: b561e9283c6b4eabb51ca136347101a4 bf44fad9a5c54597b0f6dccfc1839570
 msgid "~24 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:112
-#: 3fa478d94a224cffb020ba06208e5a6c
+#: ../../source/guides/localization_plan.md:114
+#: 8a7b89fa40d148aaa9f86fce479fc2ab
 msgid "`sv`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:113
-#: 590b58ce2e374eda86fc1183c449d4b7
+#: ../../source/guides/localization_plan.md:115
+#: 967da2ec0cff4b40849c3486098a1908
 msgid "Swedish"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:113
-#: 18e4f7d986b54d0a93e6bdeeb8274d9e
+#: ../../source/guides/localization_plan.md:115
+#: 20ef26364e72494c8fe7efab95f96004
 msgid "[#236](https://github.com/bdperkin/findfmt/issues/236)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:113
-#: ../../source/guides/localization_plan.md:125
-#: 79bf5f2078e146ddab3831f911aeb804 c434630e9d5b4370a3057e4475b7a51a
+#: ../../source/guides/localization_plan.md:115
+#: ../../source/guides/localization_plan.md:127
+#: 2285ba3a45ec46898028b723b5956c56 fe261f4ef608434f9a797d48a4468846
 msgid "~10 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:113
-#: f32194d8c1414aabae6c92d1b6f5380d
+#: ../../source/guides/localization_plan.md:115
+#: a50865c7fb02446db5c07f45a76347a0
 msgid "`my`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:114
-#: f726791d4f734273879ea218a11f3297
+#: ../../source/guides/localization_plan.md:116
+#: 78a698b082934e6bb14794a7331616c2
 msgid "Burmese"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:114
-#: 36fa3aa1791e4c32bcff4a345bd25e34
+#: ../../source/guides/localization_plan.md:116
+#: f4c86aa606584777a94b029c9e9982ca
 msgid "[#237](https://github.com/bdperkin/findfmt/issues/237)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:114
-#: be766a3ef39741df845688eba8398e53
+#: ../../source/guides/localization_plan.md:116
+#: 3efb9ac68379400197fafc6aef7cdc97
 msgid "~33 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:114
-#: 9ed48e7dc8d3496b81c23c3dedd54004
+#: ../../source/guides/localization_plan.md:116
+#: 018c6e8b840a4873ad042513981c7166
 msgid "Myanmar"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:114
-#: 3c0d0ea086f74f759e8eaba01f2ffc55
+#: ../../source/guides/localization_plan.md:116
+#: 96d28206e52b4b4e9139ec4a6d256cbb
 msgid "`zh_TW`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:115
-#: 780bdc55fecf466fb50f8c8d6fca4ece
+#: ../../source/guides/localization_plan.md:117
+#: 02f96a2771ab433d9d96e54757f3b557
 msgid "Chinese (Taiwan / Traditional)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:115
-#: 90e3702cf942402d9f3111733ea510f9
+#: ../../source/guides/localization_plan.md:117
+#: 94b90cd7f46c476daaf29fe66320c033
 msgid "[#238](https://github.com/bdperkin/findfmt/issues/238)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:115
-#: 05a5a526bc1242b380f08e25a6b19d7b
+#: ../../source/guides/localization_plan.md:117
+#: cb578031088f4a99abda19609e22c376
 msgid "~23 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:115
-#: d302299d6ecf4d37ae524d8e79fe81c3
+#: ../../source/guides/localization_plan.md:117
+#: 1c7b7f8a9d1f43e181245e4928bdb3db
 msgid "Traditional Han (`Hant`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:115
-#: b3e8dd3132b34876a7dd05a68c1b9539
+#: ../../source/guides/localization_plan.md:117
+#: 471816a12ec145b6b8e7ab81796c5abf
 msgid "`mr`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:116
-#: 81fcec96fa2c4eb2954db9a711917358
+#: ../../source/guides/localization_plan.md:118
+#: b36cd2a364da4a9e8a8f0c947961bc8f
 msgid "Marathi"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:116
-#: bcb20805521f4a0d85a073f72d0283e9
+#: ../../source/guides/localization_plan.md:118
+#: 3f631e3561314020a0ce58b01e279c0f
 msgid "[#239](https://github.com/bdperkin/findfmt/issues/239)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:116
-#: acf1d7b57099416eb99a7d4a63c61428
+#: ../../source/guides/localization_plan.md:118
+#: c0d27595a22b43f591f440ca523e017f
 msgid "~99 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:116
-#: b395aa3d82f8422cbec8b8780453a0c4
+#: ../../source/guides/localization_plan.md:118
+#: e6126f7cffc74c9685a2ffa2373882d9
 msgid "`gu`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:117
-#: 98cdd4d8717b4771a67eb78a93e7039d b049f278561146999258c7dbc1918398
+#: ../../source/guides/localization_plan.md:119
+#: 05ada4f7886a4cfc8c5f71574c3dbb80 2e6e6af467e24bd2a95dce1b6f0d13ca
 msgid "Gujarati"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:117
-#: c8ffe5fb7de9474c8dde67cc508b225e
+#: ../../source/guides/localization_plan.md:119
+#: 3db3a9f4f3c94c2fb05003b90a4e3d3e
 msgid "[#240](https://github.com/bdperkin/findfmt/issues/240)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:117
-#: c949cdc917e24bc888cee153c5bf6420
+#: ../../source/guides/localization_plan.md:119
+#: 56c9f1934d8c4776836b7f034de93c8f
 msgid "~62 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:117
-#: 9de89981e5da45dbaa27809e27ff737d
+#: ../../source/guides/localization_plan.md:119
+#: 9c6df9b5385e4141b39954e5365e3052
 msgid "`or`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:118
-#: b6a0e726b1384cfa990a1d10f9a3fe94 faa8b852f93c40c0b899b017c280570d
+#: ../../source/guides/localization_plan.md:120
+#: 0ec87c2b233f4fc6b4aa2603c93df4e2 2691802df70c46978e5d7a8a2bf7fd12
 msgid "Odia"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:118
-#: a4dd4a21f54a427da35a0a068324b0f6
+#: ../../source/guides/localization_plan.md:120
+#: aa1b39732f234e6482c96da4df3fb7fe
 msgid "[#241](https://github.com/bdperkin/findfmt/issues/241)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:118
-#: 1a845889bb5e463aa8489de929a93f0b
+#: ../../source/guides/localization_plan.md:120
+#: 2dde8c08b8ef4d5ea3655d029330599c
 msgid "~35 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:118
-#: 0cdcb0ed3a9e437cb94fb92ce119920b
+#: ../../source/guides/localization_plan.md:120
+#: b24c9c8cbfbd4f4cad42adefeb0ec78c
 msgid "`mai`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:119
-#: 2d79c8cc66fd42e48869db4af36a04e5
+#: ../../source/guides/localization_plan.md:121
+#: 56925fd226e34aea8bd2c83d178613c0
 msgid "Maithili"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:119
-#: 79a01c875b7b42c696a8d6be661f7480
+#: ../../source/guides/localization_plan.md:121
+#: a0fedd3d5bf54014be689f92b9f4164c
 msgid "[#242](https://github.com/bdperkin/findfmt/issues/242)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:119
-#: f861c7c562214dbdbe15312f968fb99d
+#: ../../source/guides/localization_plan.md:121
+#: d150e710af1a42a79f664b510b9988e5
 msgid "~34 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:119
-#: a795ff5c6a5841fd93614287427d86de
+#: ../../source/guides/localization_plan.md:121
+#: 716885feedcc40ec9257b2127d22a51c
 msgid "Devanagari / Mithilakshar"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:119
-#: 33033ca5be6644029fdc87013c6164b3
+#: ../../source/guides/localization_plan.md:121
+#: ca27c56b60f64186898d70627d8e801c
 msgid "`as`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:120
-#: f3a6c9d99d004aeaa8b0c1b58080c5c9
+#: ../../source/guides/localization_plan.md:122
+#: 26fa8e82c50d43dd8ea29dce9d70d3c1
 msgid "Assamese"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:120
-#: e842d6fe11de4d26af769d7ac8fb68da
+#: ../../source/guides/localization_plan.md:122
+#: c0831820ca4b4959b3fb078a80075349
 msgid "[#243](https://github.com/bdperkin/findfmt/issues/243)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:120
-#: ../../source/guides/localization_plan.md:139
-#: 5934b4843ec04fe9bc998a745eb8cbeb 78d9ef6caff142f2ad85a1a3daa4b8eb
+#: ../../source/guides/localization_plan.md:122
+#: ../../source/guides/localization_plan.md:141
+#: c4669ff5faa742728a983ceb049756be f99b37d4a2434b75a559868440cf3fd4
 msgid "~15 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:120
-#: c544cbbb3fc1481bb70c30dca19e3230
+#: ../../source/guides/localization_plan.md:122
+#: ca2d569a542e448996c6ce165eb39578
 msgid "Bengali-Assamese"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:120
-#: 0ea789c3fbd24da293fc5e21ee665286
+#: ../../source/guides/localization_plan.md:122
+#: c0cc820e93454ca3b07257e58720a74f
 msgid "`si`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:121
-#: 549d485e2d0e441082f51c1edd096da5 ff1a7065a1974ca4892c3e9f3e3031bb
+#: ../../source/guides/localization_plan.md:123
+#: 7196714ac54b420fae7d7d042fd2d712 f367c2d173a046bb8eb4f068fb76ddfd
 msgid "Sinhala"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:121
-#: 85ae519a25bb42248eeb9013d46e20ea
+#: ../../source/guides/localization_plan.md:123
+#: 494816b18d474b1b895fa25c8f16c633
 msgid "[#244](https://github.com/bdperkin/findfmt/issues/244)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:121
-#: 8520573dac8143a29dcd262aca79f0c2
+#: ../../source/guides/localization_plan.md:123
+#: 97f2cf146b7a4f2cb66b3917d66ad0d4
 msgid "~17 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:121
-#: bc7bd5284ca346a5bb5e58834e31a21f
+#: ../../source/guides/localization_plan.md:123
+#: e3da664eb6f54b59bbd5e157145dc424
 msgid "`ne`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:122
-#: de779a160ade4c92b8527ad437c312d9
+#: ../../source/guides/localization_plan.md:124
+#: 02d05c99f4e948edbd4ac1071294f53b
 msgid "Nepali"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:122
-#: 279761c58dba4cc3916e4d5568395e02
+#: ../../source/guides/localization_plan.md:124
+#: 595bb3cc9c7546779cb4e2880ff5522f
 msgid "[#245](https://github.com/bdperkin/findfmt/issues/245)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:122
-#: ../../source/guides/localization_plan.md:147
-#: 09a96849d2cc478f932dae195595bb8a acbe3e83c27043daad6d7ae8cdc5f8a9
+#: ../../source/guides/localization_plan.md:124
+#: ../../source/guides/localization_plan.md:149
+#: 49650a24129044149de344a542e1cb7b e8d7520ca7e145e99803b305f446c9ad
 msgid "~16 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:122
-#: 5d5cc61d4ce94a3780b580a5335c4c51
+#: ../../source/guides/localization_plan.md:124
+#: 307deda8c43249ff9665d736685b7f17
 msgid "`it`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:123
-#: f595eac31e61451085feb68e0d12c770
+#: ../../source/guides/localization_plan.md:125
+#: 4b24afb2c927408d81cec22000b33aa2
 msgid "Italian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:123
-#: e6b732c3b29c413480d14cbb9d40695c
+#: ../../source/guides/localization_plan.md:125
+#: 59930f442af04733a0049200686f484a
 msgid "[#246](https://github.com/bdperkin/findfmt/issues/246)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:123
-#: b3d4117c6aca488689a02543fba836da
+#: ../../source/guides/localization_plan.md:125
+#: ab4fa9daf30b4d36812ad4bc1673019f
 msgid "~68 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:123
-#: c950743237ce44f680be20edb02e2c4d
+#: ../../source/guides/localization_plan.md:125
+#: f44e70697d3c40d795489158239ad5a8
 msgid "`ro`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:124
-#: d5007d41baf54b8dadb04e93fd0e65a6
+#: ../../source/guides/localization_plan.md:126
+#: 793e2e605c18467e9594df65953e5641
 msgid "Romanian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:124
-#: eeb535fab0c147f99d958c537f5719e3
+#: ../../source/guides/localization_plan.md:126
+#: db75208bdd954cd691225ed56b0fa6a7
 msgid "[#247](https://github.com/bdperkin/findfmt/issues/247)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:124
-#: 39e80acd98e8400ba99e789ca67649c2
+#: ../../source/guides/localization_plan.md:126
+#: 176bf860bdca40869d20e7e2aab6fd2f
 msgid "3 (`n==1?0:(((n%100>19)|(n%100==0&&n!=0))?2:1))`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:124
-#: 79d8b34fd02747b082c06acd6e4bdce8
+#: ../../source/guides/localization_plan.md:126
+#: 02ad87da753d469198539f532b647a5a
 msgid "`ca`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:125
-#: 5a1f08f12190438faad9c55b7c7f0719
+#: ../../source/guides/localization_plan.md:127
+#: 4d1f1c42c756441cb8f9f1d92124e4fd
 msgid "Catalan"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:125
-#: a07dc33d2dab44e4aea0438ea88ef58c
+#: ../../source/guides/localization_plan.md:127
+#: d7060a52fdb346648167392988cba321
 msgid "[#248](https://github.com/bdperkin/findfmt/issues/248)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:125
-#: 13cc0b84c4914f5a8185c9f02435a42b
+#: ../../source/guides/localization_plan.md:127
+#: 3b9ce642d17a4c23b280da1ed9063029
 msgid "`am`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:126
-#: 839939578c60467da7540335d928c18a
+#: ../../source/guides/localization_plan.md:128
+#: f4154f4b4f8848618fa07e1379bffb17
 msgid "Amharic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:126
-#: b017558605fd4d18bfb52ffd1df54621
+#: ../../source/guides/localization_plan.md:128
+#: c7f8b934d4ac40b680d005c465a230b9
 msgid "[#249](https://github.com/bdperkin/findfmt/issues/249)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:126
-#: 7076fd2c90b84d4dadc8e82420b119e1
+#: ../../source/guides/localization_plan.md:128
+#: e852fa277c4d460892ce259510d9b8a2
 msgid "~58 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:126
-#: e2da48989c7e42858947c14b8846d5c5
+#: ../../source/guides/localization_plan.md:128
+#: 9c4dbd8ed66348c0903c195f0d598934
 msgid "Ge'ez (Ethiopic)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:126
-#: 55ab9f5e12004c5cbf813b7af4bdb85e
+#: ../../source/guides/localization_plan.md:128
+#: 22005ef0c3c545cf81e68bbf80682c1a
 msgid "`pl`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:127
-#: d59a179f0db247fc861e3a845be8e755
+#: ../../source/guides/localization_plan.md:129
+#: 7919776f0993486e812860095f623eda
 msgid "Polish"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:127
-#: 2c421cc4847e43ad81a0129ef5a32e7f
+#: ../../source/guides/localization_plan.md:129
+#: 5c2d7105cbbd4be6a6fee2110ccf3500
 msgid "[#250](https://github.com/bdperkin/findfmt/issues/250)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:127
-#: ../../source/guides/localization_plan.md:128
-#: ../../source/guides/localization_plan.md:136
-#: bce6d283ef4e45e281ed74acb17eb7be cfac8b0f962148d6aaacbec1d190cc37
-#: dc48e5d39ae6454eab8f03bad0256863
+#: ../../source/guides/localization_plan.md:129
+#: ../../source/guides/localization_plan.md:130
+#: ../../source/guides/localization_plan.md:138
+#: 4a60e7bc5b234e0baae2f88ca43bca69 94ca5471913a4e4e87e6c21d6e824f5f
+#: a36a6df43a384e339bf56b0663938196
 msgid "~40 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:127
-#: d4b2c54e1a6847efb9517120c76a903a
+#: ../../source/guides/localization_plan.md:129
+#: 61e1d0671cea47a7a75883df69cd68c6
 msgid "3 (`Polish`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:127
-#: 1c100a1fb2bb44d7b41fc86ae562ac7c
+#: ../../source/guides/localization_plan.md:129
+#: f455b8469a4e4eb69e0f7db60edff07d
 msgid "`uk`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:128
-#: d3d1f04baeb84f4e97c997ab355e6efa
+#: ../../source/guides/localization_plan.md:130
+#: 1bdd6df021e74601875125d3b5585bb8
 msgid "Ukrainian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:128
-#: 771362d3a8ad4b07a63d0ae701f9f8bd
+#: ../../source/guides/localization_plan.md:130
+#: 1035655941534fa38d56a811b30a7848
 msgid "[#251](https://github.com/bdperkin/findfmt/issues/251)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:128
-#: a5db745fa458445fa219ad0e0fb1649e
+#: ../../source/guides/localization_plan.md:130
+#: a5d7afa4ca5443278d74d2127cd7443a
 msgid "`cs`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:129
-#: f3ea43303f704578b614997528531bcf
+#: ../../source/guides/localization_plan.md:131
+#: 3f5629fdbcbf4b8d98dcb7348821b6a3
 msgid "Czech"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:129
-#: 6aea803755b94b1eb26e8eb8e19fd412
+#: ../../source/guides/localization_plan.md:131
+#: f3e96da7b5f34d4781a9e41dfaafd868
 msgid "[#252](https://github.com/bdperkin/findfmt/issues/252)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:129
-#: 535e6fe2a9ff4b4eb259a93a95b10031
+#: ../../source/guides/localization_plan.md:131
+#: ff6e4845cac64189839653781ee8047c
 msgid "~10.7 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:129
-#: e341d7c122dd4dc5aa493e02aa7aa21e
+#: ../../source/guides/localization_plan.md:131
+#: 78e445a3164e4777a420a59f3e5385d8
 msgid "3 (`Czech`)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:129
-#: c3672ea90d284859912b62e00870f2d4
+#: ../../source/guides/localization_plan.md:131
+#: d5815e1c99954b4d838ef03aa69cc64b
 msgid "`ms`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:130
-#: eacdba31407e44b3ac42537e8894b3fa
+#: ../../source/guides/localization_plan.md:132
+#: b0e24a6805a14f799cdce2b4006562a2
 msgid "Malay"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:130
-#: c65821c9773e4f2d999039b9380070cc
+#: ../../source/guides/localization_plan.md:132
+#: d7c4e29ba74e415993ee9a3ce056cf6b
 msgid "[#253](https://github.com/bdperkin/findfmt/issues/253)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:130
-#: ../../source/guides/localization_plan.md:141
-#: ../../source/guides/localization_plan.md:146
-#: 1364875fc1b8428c8058bcf768c399a0 d505ff1aafc341bbab947ddc375685b3
-#: d93c85c6584b434eb4bce82390961907
+#: ../../source/guides/localization_plan.md:132
+#: ../../source/guides/localization_plan.md:143
+#: ../../source/guides/localization_plan.md:148
+#: 22ae6aab6aeb4909acb9414a2ba5bb6f 5572ae91bd634ee291c92a1cedfae817
+#: d53871936eb443beb92d02b1c52647ef
 msgid "~30 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:130
-#: c66db829ad7b490bb662d9c1f3e86549
+#: ../../source/guides/localization_plan.md:132
+#: 4f70ab7dd7744cc1b22e919050c1f92f
 msgid "`te`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:131
-#: 99d3b4c413054c8aa29e1c8a3b9c0873 ff6526e28d944a0c998c624f96a36c73
+#: ../../source/guides/localization_plan.md:133
+#: 1deb0d86873848158875818b0f5e5b72 a962d163ad7a458288307a5d536bb9f5
 msgid "Telugu"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:131
-#: ../../source/guides/localization_plan.md:132
 #: ../../source/guides/localization_plan.md:133
 #: ../../source/guides/localization_plan.md:134
-#: 042f8ba05f8746a9891a2d5b969bf73d 06f37f5a77314d028185c7eb0679ad3b
-#: aa4abf41c50a4152a9bfaab17feee46f ff986aa86d3d4dffa08de9cc8ef5785d
+#: ../../source/guides/localization_plan.md:135
+#: ../../source/guides/localization_plan.md:136
+#: 19f7cb453cfc4abd933dad0bc1e40f4b 3b3acac4ff2f4bc09dd199faf55407fa
+#: 432a89e3c513464cb18e922988c1f438 b8ceace169a74ebeacae339b8e8fd6ca
 msgid "Dravidian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:131
-#: ../../source/guides/localization_plan.md:132
 #: ../../source/guides/localization_plan.md:133
 #: ../../source/guides/localization_plan.md:134
-#: 9cdb43e67aaf488699ee613981efb296 aad150a82c3a49ab9e20fc11674dbfaf
-#: bb7424ad81934bb9a5dae4236526ee01 fd0e13b775e64503baa69f668f97ec0a
+#: ../../source/guides/localization_plan.md:135
+#: ../../source/guides/localization_plan.md:136
+#: 5f2c579805bd4d55a6d34e1ee9ef4580 655cd356165846f593676d1e8189abf6
+#: de98afeeb6aa43ee9b63e3fa07a350bf fb901e6beb2e4fc5a2f132b4c4443733
 msgid "[#204](https://github.com/bdperkin/findfmt/issues/204)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:131
-#: e51239a8ea7140608f68f49dcb87b3fe
+#: ../../source/guides/localization_plan.md:133
+#: 187f9d852e24427d865075b94a9e4d03
 msgid "[#254](https://github.com/bdperkin/findfmt/issues/254)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:131
-#: 052e72d4597f45ee93e3af5279464f32
+#: ../../source/guides/localization_plan.md:133
+#: 1a3b51a0a4274b878623e64742ed487d
 msgid "~96 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:131
-#: 298ab8c034e742109f37cb82fdcc8b17
+#: ../../source/guides/localization_plan.md:133
+#: 85e5a7ec91b142cc8ea8da638f4c7e18
 msgid "`ta`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:132
-#: 1b9538c67fc34f2ab81af34c71761ace fddf85bb54b24179aabf02f184a6c3d9
+#: ../../source/guides/localization_plan.md:134
+#: 3c73f21fa14047e2b5aa525aab10eb7b 8330ac73a07b47489cd96138e8668d4f
 msgid "Tamil"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:132
-#: e71cd69b1f3b4536ae1aea74d4b89fab
+#: ../../source/guides/localization_plan.md:134
+#: e5d2b2e8f7a14e8fb4c457d1c1ad2e20
 msgid "[#255](https://github.com/bdperkin/findfmt/issues/255)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:132
-#: 316db937ac444751aa939caf047c3e46
+#: ../../source/guides/localization_plan.md:134
+#: b43bb89cd4f44b95a5669ad30a34f6a2
 msgid "~87 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:132
-#: 2f67801be1c44be6842977d7df428b4b
+#: ../../source/guides/localization_plan.md:134
+#: df12fe172f2e41b7800ed07c9b9e2293
 msgid "`kn`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:133
-#: 5c9db5d5ac4e4b659cfb1b57ecb61cad c0dc88fd6908462e8eb3b7e16762303d
+#: ../../source/guides/localization_plan.md:135
+#: 2db73a0e5b19409aa85c1385edc030da 6642d2aeb26549e4a17954b1a40340b6
 msgid "Kannada"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:133
-#: e0629801b06f4abdbb7b390bab79422f
+#: ../../source/guides/localization_plan.md:135
+#: 6284231d539b479aaf3c75407fba7a89
 msgid "[#256](https://github.com/bdperkin/findfmt/issues/256)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:133
-#: be452f7d9d4a4cbfa3085e9a1de94320
+#: ../../source/guides/localization_plan.md:135
+#: 4523cf34acfb415f8304de1e73bd854e
 msgid "~59 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:133
-#: 5ac61bc257e9468fa5e0f587256548c4
+#: ../../source/guides/localization_plan.md:135
+#: 34b8a964a17547a79230230142cdb417
 msgid "`ml`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:134
-#: 076cadbfd7414782a233904df233ba71 efc5db46642d4b61af1449147589500e
+#: ../../source/guides/localization_plan.md:136
+#: 563de95880864548988d0c69b7161dc8 807f8288b52142659fee97182c3904d2
 msgid "Malayalam"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:134
-#: c970e897a982402582e10bfd7f29be89
+#: ../../source/guides/localization_plan.md:136
+#: 96bcad1808184c55b6faa04788ebb920
 msgid "[#257](https://github.com/bdperkin/findfmt/issues/257)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:134
-#: be496489908b4ffc9bacb33761e2a372
+#: ../../source/guides/localization_plan.md:136
+#: 62d96cfd56f548dea8ef2211c0e286d5
 msgid "~38 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:134
-#: 681e7edcecbb4426948c9801fb764477
+#: ../../source/guides/localization_plan.md:136
+#: 4531334496f44a6dabb235edb49ff2f0
 msgid "`ko`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:135
-#: e7ba902b3c064b9d9ac901b56c1542f5
+#: ../../source/guides/localization_plan.md:137
+#: 4e5d1ee9506849508557430282a4a72e
 msgid "Korean"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:135
-#: 6f86d3bb95fe410db98eb89d059adac7
+#: ../../source/guides/localization_plan.md:137
+#: fd580e58e0b644fe9e92a5844e5deb45
 msgid "[#258](https://github.com/bdperkin/findfmt/issues/258)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:135
-#: 1fec4a20685147cca9f7ba586f573e40
+#: ../../source/guides/localization_plan.md:137
+#: b02b51e9a98a41f896e7dba913a1e1f6
 msgid "~82 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:135
-#: e952a4d8a3bd47caae6a5cc6a4e8f47b
+#: ../../source/guides/localization_plan.md:137
+#: e82ab9feb3304b8e9d259bf33971e954
 msgid "Hangul"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:135
-#: bb0dbd836bd54c6bbd407aee4430e1b2
+#: ../../source/guides/localization_plan.md:137
+#: b136de1b813a4f0b87f3fd46bfac6745
 msgid "`nqo`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:136
-#: 0a3c0967523a4ecd9cb227d2f9567fbe
+#: ../../source/guides/localization_plan.md:138
+#: 63f0bc197ec847f08f3d464f4f872cc8
 msgid "N'Ko / Manding"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:136
-#: ../../source/guides/localization_plan.md:137
-#: 15b9e7935218459e9f547746eab688a7 3002cf5c0e1642d38910cf8b262759ee
+#: ../../source/guides/localization_plan.md:138
+#: ../../source/guides/localization_plan.md:139
+#: 83fa67d760c9440dae0fbb180e4f7f0d b6e6655b17b3450f8ed29df0673f21c8
 msgid "Niger–Congo"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:136
-#: ../../source/guides/localization_plan.md:137
-#: 8d12fcc5fd52429ca1a991cc59304a53 b2ab17d8428e4e24ae6faee9e7b3ac61
+#: ../../source/guides/localization_plan.md:138
+#: ../../source/guides/localization_plan.md:139
+#: 131c5852975e476fb7996f716787b244 1832a85548cf4774a1549d32ea62e1dd
 msgid "[#206](https://github.com/bdperkin/findfmt/issues/206)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:136
-#: 416b3ee97f9c4e859701f0e5c63ccae3
+#: ../../source/guides/localization_plan.md:138
+#: d88e6b537b494d2ba184a311fb491b4c
 msgid "[#259](https://github.com/bdperkin/findfmt/issues/259)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:136
-#: 90e40beabbc144c98ed4cf6115fcbe88
+#: ../../source/guides/localization_plan.md:138
+#: c2367190e4f242659dad9266b4153d15
 msgid "N'Ko"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:136
-#: f87d0a49964e4c318ebc9f9ceb483763
+#: ../../source/guides/localization_plan.md:138
+#: 8d8fb9a7652546699fbdf71fadb08403
 msgid "`zu`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:137
-#: 51b7c8c478bb40598053ae89db687f5a
+#: ../../source/guides/localization_plan.md:139
+#: 132e8a463b454586a45cbf7a2d972aeb
 msgid "Zulu"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:137
-#: e61954ade5f44a3d9198f9714973a070
+#: ../../source/guides/localization_plan.md:139
+#: a2f8732374d74d8483d6b0a0814bbc94
 msgid "[#260](https://github.com/bdperkin/findfmt/issues/260)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:137
-#: 389e74b0f45e4a8faa550718039bd783
+#: ../../source/guides/localization_plan.md:139
+#: 7986ea812f074282806b7e6bdedccedd
 msgid "~14 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:137
-#: 09a2a197187d44c2b37ef207c21d7700
+#: ../../source/guides/localization_plan.md:139
+#: 24463bc3164545e997a020442de6136c
 msgid "`tr`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:138
-#: dc5801254c8e4abbb1735f95dd94c6a2
+#: ../../source/guides/localization_plan.md:140
+#: 0ee9a1bff9ef4c2181d30d11c7f3243c
 msgid "Turkish"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:138
-#: ../../source/guides/localization_plan.md:139
-#: 31a42c02fbd549cb9b66e8056d976c61 a02cfe26ebf44b71bf2aae0a1dead11b
+#: ../../source/guides/localization_plan.md:140
+#: ../../source/guides/localization_plan.md:141
+#: 0ca6997fc4b64f2e8edf48af418a7ca4 7d4df1292e084ed695bfa076e7b5d3cb
 msgid "Turkic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:138
-#: ../../source/guides/localization_plan.md:139
-#: e563f2488a7a4a31893ad3d8aef4957b ea232b7f868b42a1a1ff55428bfe150a
+#: ../../source/guides/localization_plan.md:140
+#: ../../source/guides/localization_plan.md:141
+#: 37e9b2439b9a4e989a0a9117f6246b96 dfc8362623984b1e80d55dcd923718b0
 msgid "[#207](https://github.com/bdperkin/findfmt/issues/207)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:138
-#: aa0303d24df0436b8296223a0085ac03
+#: ../../source/guides/localization_plan.md:140
+#: 5d4f3384ddf248108f75b56bf41fe1ad
 msgid "[#261](https://github.com/bdperkin/findfmt/issues/261)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:138
-#: d11a967d1f514d6ea4ea69106421687d
+#: ../../source/guides/localization_plan.md:140
+#: af5d16d4b7e847d3aeb91a36e3477c80
 msgid "~90 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:138
-#: 6a82291c7337466fa1f41535dd7914a0
+#: ../../source/guides/localization_plan.md:140
+#: aade54175a3943edb53e970a1b837e19
 msgid "`kk`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:139
-#: d926cf0168994d8caa7665e33131e60f
+#: ../../source/guides/localization_plan.md:141
+#: 295f34b6aaac4badbfa428b083550c27
 msgid "Kazakh"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:139
-#: 8441c4eac93c4599a44a60aadc90e422
+#: ../../source/guides/localization_plan.md:141
+#: 3f4302f516d94deb982b283769691d7b
 msgid "[#262](https://github.com/bdperkin/findfmt/issues/262)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:139
-#: e93e408b842344a8a713987afd012de2
+#: ../../source/guides/localization_plan.md:141
+#: 124b01d6d27c4090bc0a3224dc530039
 msgid "Cyrillic / Latin"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:139
-#: ba2211674aea40d99abc83b3a9bf80fc
+#: ../../source/guides/localization_plan.md:141
+#: 05a61fbf410b4183b85bfebf09acd3af
 msgid "`fa`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: e624552eeb994c9ba3260fc7043642a0
+#: ../../source/guides/localization_plan.md:142
+#: 0c9ab23d05b3421eac80fb75a63cb27c
 msgid "Persian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: ../../source/guides/localization_plan.md:141
-#: 86e28194c44643cfaba70d18029c6be0 b97f6e3a5ad2464fb2c1e06fd6c444ca
+#: ../../source/guides/localization_plan.md:142
+#: ../../source/guides/localization_plan.md:143
+#: 24bd652dc0294d178bccd6ff8cddd473 d5ec06995906424fb24f1405ed6137bd
 msgid "Other Indo-European"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: ../../source/guides/localization_plan.md:141
-#: 6e69f2241593478c99bf39d12e1a6e26 b7fbf86f613a4643a19a77e8710e15b4
+#: ../../source/guides/localization_plan.md:142
+#: ../../source/guides/localization_plan.md:143
+#: 7e9c7b109bcf467cb1c30fe0b149f286 a136ce365adb4d34a10466b39aab76e9
 msgid "[#208](https://github.com/bdperkin/findfmt/issues/208)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: 372905463b5747fe950a49042da8f403
+#: ../../source/guides/localization_plan.md:142
+#: 0b1d092f974f44a7939d873790e7ae31
 msgid "[#263](https://github.com/bdperkin/findfmt/issues/263)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: f380320804694966bd6482f0c463c1cd
+#: ../../source/guides/localization_plan.md:142
+#: e0bc5e8c5b7a4f649bedca3c37e9eda3
 msgid "~79 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: c086af420ae74cacb91fdabca39231a4
+#: ../../source/guides/localization_plan.md:142
+#: ea88e8111f734aedb664b3abfd751032
 msgid "Perso-Arabic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:140
-#: a1108ddfaf2d46bfacfcf57c90b8f970
+#: ../../source/guides/localization_plan.md:142
+#: e3fc157a936044438a1105205ee3feff
 msgid "`ku`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:141
-#: 7bdafc98ddb143adb97927daa467b246
+#: ../../source/guides/localization_plan.md:143
+#: ed920156d1be4bfd96bcabaaa8a45931
 msgid "Kurdish"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:141
-#: dc64b6d9c21f46a699e892b92781e759
+#: ../../source/guides/localization_plan.md:143
+#: 327f6e51a828433b98946c2edfe1d946
 msgid "[#264](https://github.com/bdperkin/findfmt/issues/264)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:141
-#: 91788c0c751240a7b8df63d85deef4a4
+#: ../../source/guides/localization_plan.md:143
+#: a5d93bed2545479686d3002a17dcbdcb
 msgid "Latin / Perso-Arabic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:141
-#: f0c91c0e175c4493a6218ec05e4b4098
+#: ../../source/guides/localization_plan.md:143
+#: 6849dfc980a44a819102f540d2d09aee
 msgid "LTR / **RTL**"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:141
-#: 38ffc330f9cb4e749ccd3870f35b0474
+#: ../../source/guides/localization_plan.md:143
+#: edaaeb0643d7411e905537a5c92954f3
 msgid "`hu`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:142
-#: 122c9693dd7541108cef4793c846c12c
+#: ../../source/guides/localization_plan.md:144
+#: 82465105d414482fb24df8dcc929fa3f
 msgid "Hungarian"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:142
-#: 560e0afa83934f7f9f0059cf30e8574d
+#: ../../source/guides/localization_plan.md:144
+#: 827a8a0a81f144c4b336064d23d08a8a
 msgid "Uralic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:142
-#: 9dfc90a92f86456cadd3bbefc63985b5
+#: ../../source/guides/localization_plan.md:144
+#: 05f44840e0334c268208b5ecdf856628
 msgid "[#209](https://github.com/bdperkin/findfmt/issues/209)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:142
-#: db4f8ca4e7b946758a6dc2d9e34599e2
+#: ../../source/guides/localization_plan.md:144
+#: 898ab38cd89f44b799c57d37d641da09
 msgid "[#265](https://github.com/bdperkin/findfmt/issues/265)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:142
-#: ../../source/guides/localization_plan.md:143
-#: 48f30d85e64846fd9531da7ce288290e d967812246ab41b3bfb790ac01723b4b
+#: ../../source/guides/localization_plan.md:144
+#: ../../source/guides/localization_plan.md:145
+#: d4cf6f48958f44f08296d2ec038c3064 ed8d0a3ff76b4db9b84503e52a4ea94d
 msgid "~13 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:142
-#: ff4002fe313d4fcf9eb1ccc4f276e72a
+#: ../../source/guides/localization_plan.md:144
+#: dae505d2d20542fbb887817cbcceec6b
 msgid "`el`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:143
-#: 5013e7539b0b407cbd14ea993997a549 a84b2246cbed49798e6f0ae527c5c428
+#: ../../source/guides/localization_plan.md:145
+#: 76cdedaa4e2e46e79c284db4c2024821 d0cb835d11df456eae5bef2e04100d64
 msgid "Greek"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:143
-#: 1425bf6b45754dc080dd7cb36ad8b5a8
+#: ../../source/guides/localization_plan.md:145
+#: 295e8a4db52840a8804d983f3299fcc9
 msgid "Hellenic"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:143
-#: 20ed1512bf864bd8a8108d1d7d9cf86c
+#: ../../source/guides/localization_plan.md:145
+#: 8f0eeb23a9bf41e4bf7053528673b2b8
 msgid "[#210](https://github.com/bdperkin/findfmt/issues/210)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:143
-#: 2b8f452c8a6644cfb7d33e8df9ec8dbb
+#: ../../source/guides/localization_plan.md:145
+#: 3735bd77130f4648b7e4e882d31502f3
 msgid "[#266](https://github.com/bdperkin/findfmt/issues/266)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:143
-#: 9d8e4e7c505a47f0b6a7ad92b8d619de
+#: ../../source/guides/localization_plan.md:145
+#: 605607d80b3a4e83bb4fa176ff6c2e5b
 msgid "`vi`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: 8b9465a3eae94176838fa52aae8696f1
+#: ../../source/guides/localization_plan.md:146
+#: 00852af464d9433bbd1f519488a13671
 msgid "Vietnamese"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: ../../source/guides/localization_plan.md:145
 #: ../../source/guides/localization_plan.md:146
 #: ../../source/guides/localization_plan.md:147
-#: 1790d6910139478aabf19e6da1cccaaf 48a4d48716aa4f5b8cb0c3e864e3a9ba
-#: 6832ee718c8449f2993742a25a5f0ca2 b35eaf3aee974a00aee79639195dd179
+#: ../../source/guides/localization_plan.md:148
+#: ../../source/guides/localization_plan.md:149
+#: 2a5c408e1c904b11a04a2a53b97ed3f6 569243c2f6d34222976ffecf35b61b58
+#: 7059e89b7ee141829621e4aed8500e24 7a2e70660cfe471caa50c46403a757c3
 msgid "All Other"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: ../../source/guides/localization_plan.md:145
 #: ../../source/guides/localization_plan.md:146
 #: ../../source/guides/localization_plan.md:147
-#: 2336e1d4a1c1457ba5b70ca467bc242f 35934f3cb2464132858002c3c8f6329d
-#: 5bd36a41a74a4c769c025ee6830ca77e 849b89e831d647eeba0f2661bddb64e5
+#: ../../source/guides/localization_plan.md:148
+#: ../../source/guides/localization_plan.md:149
+#: 130346f1ca704191a7c8d30831c198fd 390d66aa6de84313988c328739683407
+#: 4b06334f7f514833bbb9a49c9f032073 c9121fc0f4f04b3fb98edfab0267e416
 msgid "[#211](https://github.com/bdperkin/findfmt/issues/211)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: 551cc803856742b6b7280132d4f70d76
+#: ../../source/guides/localization_plan.md:146
+#: f0b73a894bc14cbaac133e3ef93fd143
 msgid "[#267](https://github.com/bdperkin/findfmt/issues/267)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: b9867a3800ad436e932abbd3e413bfd3
+#: ../../source/guides/localization_plan.md:146
+#: 682ce95d0edc40ef850a4e908d366d36
 msgid "~86 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: e29fa2d19c3b4f5097bdfff6aca630f6
+#: ../../source/guides/localization_plan.md:146
+#: fcab98ccaf2b43d29f74dd72875d879e
 msgid "Latin (Quốc ngữ)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:144
-#: 9f54661053224a46a1ba0715fc2e43f1
+#: ../../source/guides/localization_plan.md:146
+#: be5e9806a32547449a64e99ca47f57b5
 msgid "`th`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:145
-#: 489106a99d764e91b901721fb55f8951 c555f1f907ad4d208961685706632589
+#: ../../source/guides/localization_plan.md:147
+#: 0bbbc36f4c674520b0e5b024a586cdc2 d1b18d83b66c4a77953f10be3bc3936a
 msgid "Thai"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:145
-#: 6ab7377b4b594a8d9ab637114cced807
+#: ../../source/guides/localization_plan.md:147
+#: e470e7f0ce7c439fa8fe9f5c1f586c3c
 msgid "[#268](https://github.com/bdperkin/findfmt/issues/268)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:145
-#: 5c487118abd94362afc2d8a7110e2e7a
+#: ../../source/guides/localization_plan.md:147
+#: c945897705024a8a9b4452dd250967de
 msgid "~61 M"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:145
-#: 6e29cfcb258b476ab7a3b6b77528bcd3
+#: ../../source/guides/localization_plan.md:147
+#: 2baa33a9b52545bbbc3cea24b70208dc
 msgid "`lo`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:146
-#: 256bb66cf9424e129323427f27b3767b 7ed8ab31ef5844af8cb72b94f9aeb693
+#: ../../source/guides/localization_plan.md:148
+#: 03a50424bf214d53b189ac0c89ce50c2 e043104f9e8f43f98b855242b9ef4f63
 msgid "Lao"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:146
-#: 0f4b102866c44615888471089ff5f99b
+#: ../../source/guides/localization_plan.md:148
+#: 093ffed6685c4759948db64e9d193ea8
 msgid "[#269](https://github.com/bdperkin/findfmt/issues/269)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:146
-#: 6b63103f97ec4fa4a1700bc02c38efcb
+#: ../../source/guides/localization_plan.md:148
+#: a008af5fbe9f436da3c4f1e7249d3411
 msgid "`km`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:147
-#: 37d4c22315564825840112c1d729aaca f471fcf30cb54b0da14f5ca89c636607
+#: ../../source/guides/localization_plan.md:149
+#: 7434d1cede7547f59aa6b7f7d970c217 d77a17439fa14b308e6731dd8ff8722b
 msgid "Khmer"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:147
-#: c69ca0e53cc14774a8dd3849a5975795
+#: ../../source/guides/localization_plan.md:149
+#: bed0c57bcdf141f08184d56b820f639b
 msgid "[#270](https://github.com/bdperkin/findfmt/issues/270)"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:151
-#: 34d9560e91a044e09c3454aa013882be
+#: ../../source/guides/localization_plan.md:153
+#: d9b38fb2862a42c1a2f03bb33625e4ae
 msgid "6. Language Family Catalog & Hierarchy"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:153
-#: d7b1285809cb46c386687bd0cb02d582
+#: ../../source/guides/localization_plan.md:155
+#: a1cade5163034b4fa4d0ef4f10090440
 msgid ""
 "The 17 GitHub Epics organize all 52 active language sub-issues and "
 "subsequent phases:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:294
-#: 568662cb6d824f279ecc82dca391235b
+#: ../../source/guides/localization_plan.md:296
+#: 232683015650479d81a9cb94bc711139
 msgid "7. Developer Implementation Workflow"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:296
-#: 9351f81574a647ec9f5d2bca5da36098
+#: ../../source/guides/localization_plan.md:298
+#: 6d35e890a2de45c792700f60a1a1c2c1
 msgid ""
 "Follow these steps when implementing support for a target locale "
 "`<locale>`:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:298
-#: 64b4259fb28c4ae3bf78fe1effa00de1
+#: ../../source/guides/localization_plan.md:300
+#: 88b7117f819b4d9aba51642abe702755
 msgid "7.1. Step 1: Initialize or Update Message Catalog"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:300
-#: c78b6c4c0134459685082950b2f550bb
+#: ../../source/guides/localization_plan.md:302
+#: dbc59294ce0a4b4d98e5bc6322a8b451
 msgid "Extract translatable strings and initialize the catalog:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:313
-#: a5fdb639148b4cd38ed7f5396e3c9b99
+#: ../../source/guides/localization_plan.md:315
+#: 91c7a34c5b524fb894b19605e39f505d
 msgid ""
 "The catalog is created or updated at: "
 "`src/findfmt/locale/<locale>/LC_MESSAGES/findfmt.po`"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:315
-#: f4b7a5280d5e4399a4c36217d47909f2
+#: ../../source/guides/localization_plan.md:317
+#: 759072dce6844d2a92e30a168accf0b1
 msgid "7.2. Step 2: Configure the Plural-Forms Header"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:317
-#: babd8ee6a08e4e0b8ab533bd47bd8ecd
+#: ../../source/guides/localization_plan.md:319
+#: 8226e1a7883d4aac85b6d8ec3c51246b
 msgid ""
 "Edit `src/findfmt/locale/<locale>/LC_MESSAGES/findfmt.po` and set the "
 "`Plural-Forms` header according to gettext standards:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:320
-#: f2f94e928c6c4079a3946f277d102796
+#: ../../source/guides/localization_plan.md:322
+#: 81802f4d51ae4cb2ab19ed9e68f56a44
 msgid ""
 "**Single Form (`nplurals=1; plural=0;`)**: Applicable to Chinese "
 "(`zh_CN`, `zh_TW`), Japanese (`ja`), Korean (`ko`), Indonesian (`id`), "
@@ -1970,27 +1982,28 @@ msgid ""
 " Khmer (`km`), N'Ko (`nqo`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:323
-#: f2626097f9094f71bb606f2983c8c99f
+#: ../../source/guides/localization_plan.md:325
+#: 57e793ff6d1544448b7dd893089bc571
 msgid ""
 "**Two Forms (`nplurals=2; plural=(n != 1);`)**: Applicable to English "
 "(`en`, `en_GB`), German (`de`), Spanish (`es`), Italian (`it`), Catalan "
-"(`ca`), Dutch (`nl`), Swedish (`sv`), Greek (`el`), Bengali (`bn`), Urdu "
-"(`ur`), Punjabi (`pa`), Marathi (`mr`), Gujarati (`gu`), Odia (`or`), "
-"Telugu (`te`), Tamil (`ta`), Kannada (`kn`), Malayalam (`ml`), Zulu "
-"(`zu`), Hungarian (`hu`)."
+"(`ca`), Dutch (`nl`), Swedish (`sv`), Greek (`el`), Urdu (`ur`), Punjabi "
+"(`pa`), Marathi (`mr`), Gujarati (`gu`), Odia (`or`), Telugu (`te`), "
+"Tamil (`ta`), Kannada (`kn`), Malayalam (`ml`), Zulu (`zu`), Hungarian "
+"(`hu`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:327
-#: 69ab222647f441b79cc69dacb5dd88fb
+#: ../../source/guides/localization_plan.md:329
+#: a1b23f35563d44e8898ea846964853e8
 msgid ""
 "**Two Forms, Zero Singular (`nplurals=2; plural=(n > 1);`)**: Applicable "
 "where 0 and 1 take the singular form: French (`fr`), Brazilian Portuguese"
-" (`pt_BR`), Hindi (`hi`), Turkish (`tr`), Persian (`fa`), Amharic (`am`)."
+" (`pt_BR`), Hindi (`hi`), Bengali (`bn`), Turkish (`tr`), Persian (`fa`),"
+" Amharic (`am`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:330
-#: 65fceb4043474dd29c0c400b14b312d7
+#: ../../source/guides/localization_plan.md:332
+#: e4f5efd14cf440e78f6c8f8da87f0731
 msgid ""
 "**Slavic Three Forms (`nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : "
 "n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);`)**: Applicable "
@@ -1998,43 +2011,43 @@ msgid ""
 "Croatian (`hr`), Bosnian (`bs`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:334
-#: 7512c9fb7c87402f8a153ac8041f70e8
+#: ../../source/guides/localization_plan.md:336
+#: febe5cd89c7d47f1b410119ee13ba13d
 msgid ""
 "**Polish Three Forms (`nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 "
 "&& (n%100<12 || n%100>14) ? 1 : 2);`)**: Applicable to Polish (`pl`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:337
-#: 39736c8aa21844e7b788143a36b93a4f
+#: ../../source/guides/localization_plan.md:339
+#: cf23582222c849dbab10fd7df70c6068
 msgid ""
 "**Czech Three Forms (`nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 "
 ": 2;`)**: Applicable to Czech (`cs`), Slovak (`sk`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:339
-#: 3bc4a44047894ab4ade377f8ab0d34db
+#: ../../source/guides/localization_plan.md:341
+#: a891b64c0b70453d85e14ff724c1471f
 msgid ""
 "**Romanian Three Forms (`nplurals=3; "
 "plural=(n==1?0:(((n%100>19)||(n%100==0&&n!=0))?2:1));`)**: Applicable to "
 "Romanian (`ro`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:341
-#: 9082aa541ea54753a6045806df332ebc
+#: ../../source/guides/localization_plan.md:343
+#: c3f25c616b944c0ba95c585e68551cc4
 msgid ""
 "**Arabic Six Forms (`nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 :"
 " n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);`)**: "
 "Applicable to Arabic (`ar`)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:345
-#: 06e5ef15e1e54647838eb28a7a30bd6d
+#: ../../source/guides/localization_plan.md:347
+#: 010ce91d82994f61859536b0a2505dd5
 msgid "7.3. Step 3: Translate Strings & Validate Format Placeholders"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:347
-#: 61d211f9dc244921b8c1b8a563fc971f
+#: ../../source/guides/localization_plan.md:349
+#: f6c6c75133924db88a3f1e58b111b40a
 msgid ""
 "Run `uv run python -m tools.i18n translate <locale>` (or populate "
 "`msgstr` / `msgstr[N]` entries directly; see [Managed Localization "
@@ -2042,8 +2055,8 @@ msgid ""
 "provider setup and runtime convention registration)."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:350
-#: 566e41bebf194a8d86c3b93ce6ade0f1
+#: ../../source/guides/localization_plan.md:352
+#: 55903535ee484c29a9a5a102fae7beb2
 #, python-brace-format, python-format
 msgid ""
 "Ensure formatting placeholders (`{count}`, `{path}`, `%s`), Rich tags "
@@ -2051,62 +2064,84 @@ msgid ""
 "preserved verbatim in UTF-8 without BOM."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:353
-#: f634a310b95d4a088bd48fd05f8eae87
+#: ../../source/guides/localization_plan.md:355
+#: b45cecb177c6405f97d20672352f72ef
 msgid "7.4. Step 4: Compile Catalogs and Test Packaging"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:355
-#: 4d8e41e3b3b34eee8563372cd3e8a607
+#: ../../source/guides/localization_plan.md:357
+#: f36c47ba609f480c9cbede5ae7cace8c
 msgid "Compile `.po` files to binary `.mo` format and verify wheel packaging:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:368
-#: 0d393f23bfec41b0a288156de8e41ca9
+#: ../../source/guides/localization_plan.md:370
+#: 9f8119bc99a848cdab6b03a8d9eb943e
 msgid "7.5. Step 5: Add Unit & Integration Tests"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:370
-#: d2a143525684443989337c2db9b21de7
+#: ../../source/guides/localization_plan.md:372
+#: 0f1d7549ba794bf4a9e4f49b88d51679
 msgid "Add test cases to `tests/unit/test_i18n/test_i18n_runtime.py` verifying:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:372
-#: f05e29c3ee714a37ad82536b7de9a895
+#: ../../source/guides/localization_plan.md:374
+#: 86bfa65c97b84d61b954d2884f68c04b
 msgid "Catalog loading via `override_locale(\"<locale>\")`."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:373
-#: ae90243ddc7a4665b6eba2468e570be6
+#: ../../source/guides/localization_plan.md:375
+#: e0c46a8b35d1418684d9fa73c6113393
 msgid "Execution of the CLI with `--locale <locale>` or `--lang <locale>`."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:374
-#: 2d0cc8c3c7fc4a25918ea7e5ab8732eb
+#: ../../source/guides/localization_plan.md:376
+#: 08d48740d90f4e67a9d565cff35066ea
 msgid "Boundary testing of singular and plural numbers."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:375
-#: 19373072cd8c4d8880f8d30998643b43
+#: ../../source/guides/localization_plan.md:377
+#: fd9c5883e5074de0888479989a471d65
 msgid "Clean rendering without mojibake or string interpolation errors."
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:377
-#: 0cfeaeb365bc420bb067aad3647fd5a0
+#: ../../source/guides/localization_plan.md:379
+#: ed9e58d9fe2d4e4497dcac0674d71468
 msgid "7.6. Step 6: Sphinx Documentation Localization"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:379
-#: 76d39c22bd1b49148e71903c33c71cee
+#: ../../source/guides/localization_plan.md:381
+#: 4553661ddf084289b1c6d1ca2d0cc58c
 msgid "Extract documentation strings and update language catalogs for Sphinx:"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:389
-#: f15f86340b5744118ac373cff7aa6b7c
+#: ../../source/guides/localization_plan.md:391
+#: bd3bad771f8c465c8d87bd36256ed366
 msgid "7.7. Step 7: Quality Verification Gates"
 msgstr ""
 
-#: ../../source/guides/localization_plan.md:391
-#: 5726585c1a7f46c99e1e057ae3dc9071
+#: ../../source/guides/localization_plan.md:393
+#: 6f9f991b255245bf85c7086eb5a110c5
 msgid "Run the automated verification suite:"
 msgstr ""
+
+#~ msgid ""
+#~ "**Two Forms (`nplurals=2; plural=(n != "
+#~ "1);`)**: Applicable to English (`en`, "
+#~ "`en_GB`), German (`de`), Spanish (`es`), "
+#~ "Italian (`it`), Catalan (`ca`), Dutch "
+#~ "(`nl`), Swedish (`sv`), Greek (`el`), "
+#~ "Bengali (`bn`), Urdu (`ur`), Punjabi "
+#~ "(`pa`), Marathi (`mr`), Gujarati (`gu`), "
+#~ "Odia (`or`), Telugu (`te`), Tamil "
+#~ "(`ta`), Kannada (`kn`), Malayalam (`ml`), "
+#~ "Zulu (`zu`), Hungarian (`hu`)."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Two Forms, Zero Singular (`nplurals=2; "
+#~ "plural=(n > 1);`)**: Applicable where 0"
+#~ " and 1 take the singular form: "
+#~ "French (`fr`), Brazilian Portuguese (`pt_BR`),"
+#~ " Hindi (`hi`), Turkish (`tr`), Persian "
+#~ "(`fa`), Amharic (`am`)."
+#~ msgstr ""
