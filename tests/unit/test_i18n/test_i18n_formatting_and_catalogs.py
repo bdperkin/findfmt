@@ -74,6 +74,7 @@ def test_pluralization_logic() -> None:
         ("ur", "مماثل فائل:", "مماثل فائلیں:"),
         ("pt", "Ficheiro correspondente:", "Ficheiros correspondentes:"),
         ("ar", "ملف مطابق:", "ملفان مطابقان:"),
+        ("ru", "Совпавший файл:", "Совпавших файла:"),
     ]
     for lang, singular_text, plural_text in cases:
         with override_locale(lang):
@@ -141,6 +142,7 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
         ("ur", "findfmt خلاصہ"),
         ("pt", "resumo findfmt"),
         ("ar", "ملخص findfmt"),
+        ("ru", "сводка findfmt"),
         ("en_GB", "findfmt summary"),
         ("C", "findfmt summary"),
     ],
@@ -257,7 +259,22 @@ def test_resolve_time_format_exceptions_and_value_error(
 
 @pytest.mark.parametrize(
     "lang",
-    ["en", "en_GB", "es", "fr", "de", "ja", "zh_CN", "zh_TW", "hi", "bn", "ur", "pt", "ar"],
+    [
+        "en",
+        "en_GB",
+        "es",
+        "fr",
+        "de",
+        "ja",
+        "zh_CN",
+        "zh_TW",
+        "hi",
+        "bn",
+        "ur",
+        "pt",
+        "ar",
+        "ru",
+    ],
 )
 def test_catalog_entries_placeholder_parity_and_runtime_formatting(lang: str) -> None:
     """Verify every catalog entry in every locale preserves placeholders and formats cleanly."""

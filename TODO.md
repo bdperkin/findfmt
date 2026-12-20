@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 362 Closed Issues | 81 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
+> **Tracking:** 363 Closed Issues | 80 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -77,7 +77,7 @@
 > `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
 > (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449`, `#450`, `#229`, epic `#276`, `#218` and
 > `#219` under `#199`, and `#223` under `#200` in v1.6.1, and released v1.6.1 and closed its milestone;
-> 2026-12-20 closed `#225` under `#201` in v1.6.2)
+> 2026-12-20 closed `#225` under `#201` and `#226` under `#202` in v1.6.2)
 
 ______________________________________________________________________
 
@@ -1144,6 +1144,8 @@ Note: Ordered chronologically by completion date.
   Portuguese (pt) (~264 million) (Closed: 2026-12-19)
 - [x] **[#225](https://github.com/bdperkin/findfmt/issues/225)** - feat(i18n): add language support for Arabic
   (ar) (~370 million) (Closed: 2026-12-20)
+- [x] **[#226](https://github.com/bdperkin/findfmt/issues/226)** - feat(i18n): add language support for
+  Russian (ru) (~255 million) (Closed: 2026-12-20)
 
 ______________________________________________________________________
 
@@ -1163,12 +1165,6 @@ when picking up work.
   to `vale.yml`/`labeler.yml`/`pr-title.yml`, and caps `retention-days` on workflow artifacts.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#226](https://github.com/bdperkin/findfmt/issues/226)** - feat(i18n): add language support for
-  Russian (ru) (~255 million) *(Epic:
-  [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
-  Milestone: v1.6.2)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
-  Russian (`ru`, ~255 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#227](https://github.com/bdperkin/findfmt/issues/227)** - feat(i18n): add language support for
   Indonesian (id) (~199 million) *(Epic:
@@ -1606,8 +1602,7 @@ natively on GitHub.
   (~480 Million) *(Milestone: Future Features | Open sub-issues: 1)* -
   [#249](https://github.com/bdperkin/findfmt/issues/249)
 - [ ] **[#202](https://github.com/bdperkin/findfmt/issues/202)** - [Epic] Add Language Support: Slavic (~415
-  Million) *(Milestone: v1.7.1 | Open sub-issues: 4)* -
-  [#226](https://github.com/bdperkin/findfmt/issues/226),
+  Million) *(Milestone: v1.7.1 | Open sub-issues: 3)* -
   [#250](https://github.com/bdperkin/findfmt/issues/250),
   [#251](https://github.com/bdperkin/findfmt/issues/251),
   [#252](https://github.com/bdperkin/findfmt/issues/252)
@@ -1740,7 +1735,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 2           |
+| v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 1           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |
 | v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
