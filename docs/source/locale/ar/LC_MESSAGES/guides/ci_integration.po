@@ -1,0 +1,168 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.6.1.dev10+g0942bfb50\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 12:06-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : "
+"n % 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 && n % 100 <= 99 ? 4 : "
+"5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/guides/ci_integration.md:1 94551705468f4287a819e639ee0f58d6
+msgid "CI/CD Integration"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:3 b7ad0e149ef147b4b46a520ea8ed365f
+msgid ""
+"`findfmt` streamlines continuous integration pipelines by providing "
+"dynamic, content-aware file discovery. Rather than maintaining brittle, "
+"hard-coded file lists across configuration files, CI jobs can locate "
+"target files on the fly while respecting `.gitignore` rules."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:7 7d3f462ce7c443499aa591691356eae8
+msgid "1. CI/CD Design Principles with `findfmt`"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:9 f193d34cbbf747aab451b976b7ab823c
+msgid ""
+"When integrating `findfmt` into automated workflows, adhere to the "
+"following best practices:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:11 54a53c55afc44c06bdcd14ae022ecbb0
+msgid ""
+"**Use Pipe-Safe NUL Delimiters (`-0` or `findfmt0`)**: Filesystems may "
+"contain files with spaces, hyphens, or special characters. Always pair "
+"`-0` with `xargs -0` or `xargs -r -0` to prevent argument splitting and "
+"injection issues."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:14 f656baca669542339cd9e4173e316b60
+msgid ""
+"**Leverage Ephemeral Execution via `uvx`**: Tools can run instantly in CI"
+" runners without a separate virtual environment setup step using `uvx "
+"findfmt`."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:16 44afbde808b44c3f9839ce6a04cfb85f
+msgid ""
+"**Mount Workspaces as Read-Only**: When running containerized jobs, mount"
+" project directories with `:ro` to ensure discovery operations cannot "
+"inadvertently modify source trees."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:19 29be4e659ffa4e2cafa9f8684952b7c0
+msgid "2. GitHub Actions Workflows"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:21 00ed3f4562724ac18be32b700347cdd0
+msgid "2.1. Dynamic Shell Script Linting with ShellCheck"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:23 f33ec20fe5224efa9760482716d35396
+msgid ""
+"The following workflow discovers all shell scripts—including scripts "
+"without file extensions that invoke bash or sh shebangs—and verifies them"
+" with `shellcheck`:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:55 a3399615ff114821a92d17af203326cd
+msgid "2.2. Multi-Format Static Analysis Pipeline"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:57 5088d93cc61b49788a0de7f71b0b091d
+msgid ""
+"Validate Python, YAML, and Markdown files in parallel using dynamic "
+"discovery:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:86 9ba0405c366f4eec86c0dc51c28dc736
+msgid "2.3. Generating Repository Inventory Artifacts"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:88 c05cbf3eced6423ca1dfef66493466a3
+msgid ""
+"Generate a comprehensive JSON inventory of repository files and upload it"
+" as a build artifact:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:102 94c36f86f5854db7ad1355c39bfeedc2
+msgid "2.4. Container Build-Context & Linter-Conscious Pipelines"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:104 6a4949f23a6344d4b4b5ed0c4b402a61
+msgid ""
+"Pair `--ignore-type` presets with `--no-ignore` or `-0` to audit Docker "
+"build contexts and feed domain-filtered source lists directly to frontend"
+" linters and package scanners:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:123 06e16beabece493e8c5b4225a2de72e0
+msgid "3. GitLab CI Pipelines"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:125 011ecc83c524464a84b4eb86c8ecbd0b
+msgid ""
+"In GitLab CI, `findfmt` can be executed within a Python container or "
+"using the pre-built `findfmt` container image."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:128 68baac9b1762495289741f638077a1bc
+msgid "3.1. Using the `uv` Python Image"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:157 f958f543e57b465593f576eedcd90c24
+msgid "3.2. Using the Dedicated `findfmt` Container Image"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:174 623ddc453c3043baa3fbb657d5a5cb0a
+msgid "4. Pre-commit Hooks Integration"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:176 2c34382785a7481b94b3cdd5b14ba3e1
+msgid ""
+"Integrate `findfmt` directly into local developer workflows using `.pre-"
+"commit-config.yaml`."
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:178 4876f714c9b249a3b697137e3a82882d
+msgid "4.1. Local Repository Hook"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:180 45ff6ef613a6490493665321621626e3
+msgid ""
+"Configure `findfmt` as a local hook to enforce that all Python files are "
+"formatted with Ruff:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:194 7d2abbd8221142b6a13269b03c63c401
+msgid "4.2. File Inventory Check"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:196 592d2c423ea44e7eacfcdb01b53a1693
+msgid "Ensure an up-to-date repository inventory document is maintained:"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:207 16a6f4bdbf1348f18f53a4f962e1a3de
+msgid "5. Docker & Containerized CI Workflows"
+msgstr ""
+
+#: ../../source/guides/ci_integration.md:209 8aa74fa6f8b54fcfb8192671ef6879d1
+msgid ""
+"For generic container platforms (Jenkins, CircleCI, Argo Workflows), "
+"execute `findfmt` as a containerized command:"
+msgstr ""

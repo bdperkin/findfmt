@@ -1,0 +1,1671 @@
+# Arabic translations for findfmt.
+# Copyright (C) 2026 Brandon Perkins
+# This file is distributed under the same license as the findfmt project.
+# Brandon Perkins <bdperkin@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.6.dev4+g20bad1d7a\n"
+"Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
+"POT-Creation-Date: 2026-12-16 21:00-0500\n"
+"PO-Revision-Date: 2026-12-20 12:04-0500\n"
+"Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n "
+"% 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 && n % 100 <= 99 ? 4 : 5);"
+"\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/findfmt/exceptions.py:68
+#, python-brace-format
+msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
+msgstr ""
+"تنسيق إخراج غير مدعوم: '{format}'. المتوقع أحد التنسيقات التالية: "
+"{valid_formats}"
+
+#: src/findfmt/exceptions.py:92
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr ""
+"محرك تصنيف غير مدعوم: '{classifier}'. المتوقع أحد المحركات التالية: "
+"{valid_classifiers}"
+
+#: src/findfmt/exceptions.py:116
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr ""
+"مصدر تجاهل غير مدعوم: '{source}'. المتوقع أحد المصادر التالية: "
+"{valid_sources}"
+
+#: src/findfmt/exceptions.py:143
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency '{package}'."
+" Install it with: pip install 'findfmt[{extra}]'"
+msgstr ""
+"يتطلب محرك التصنيف '{classifier}' الاعتمادية الاختيارية '{package}'. قم "
+"بتثبيتها باستخدام: pip install 'findfmt[{extra}]'"
+
+#: src/findfmt/exceptions.py:178
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires Python >={min_python} (running "
+"Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
+"instead."
+msgstr ""
+"يتطلب محرك التصنيف '{classifier}' إصدار Python >={min_python} (الإصدار "
+"الحالي Python {current_python}). استخدم 'identify' أو 'mimetypes' أو "
+"'filetype' بدلًا من ذلك."
+
+#: src/findfmt/exceptions.py:201
+#, python-brace-format
+msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
+msgstr "نمط جدول RST غير مدعوم: '{style}'. المتوقع 'grid' أو 'simple'."
+
+#: src/findfmt/exceptions.py:224
+#, python-brace-format
+msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
+msgstr "نمط جدول غير مدعوم: '{style}'. المتوقع أحد الأنماط التالية: {valid_styles}"
+
+#: src/findfmt/exceptions.py:245
+#, python-brace-format
+msgid ""
+"Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
+"mtime, ctime, size, none."
+msgstr ""
+"معيار فرز غير صالح '{criteria}'. اختر من: name, version, time, mtime, "
+"ctime, size, none."
+
+#: src/findfmt/exceptions.py:274
+#, python-brace-format
+msgid "{field} must be non-negative, got {value}"
+msgstr "يجب أن يكون {field} غير سالب، تم استلام {value}"
+
+#: src/findfmt/exceptions.py:281
+#, python-brace-format
+msgid "{field} exceeds platform limit"
+msgstr "يتجاوز {field} حد النظام الأساسي"
+
+#: src/findfmt/exceptions.py:289
+#, python-brace-format
+msgid "Invalid glob pattern: '{pattern}'"
+msgstr "نمط glob غير صالح: '{pattern}'"
+
+#: src/findfmt/models.py:317
+msgid "Cannot specify both dirs_first and files_first"
+msgstr "لا يمكن تحديد dirs_first و files_first معًا"
+
+#: src/findfmt/sizes.py:27
+msgid "B"
+msgstr "B"
+
+#: src/findfmt/sizes.py:28
+msgid "KiB"
+msgstr "KiB"
+
+#: src/findfmt/sizes.py:29
+msgid "MiB"
+msgstr "MiB"
+
+#: src/findfmt/sizes.py:30
+msgid "GiB"
+msgstr "GiB"
+
+#: src/findfmt/sizes.py:31
+msgid "TiB"
+msgstr "TiB"
+
+#: src/findfmt/sizes.py:32
+msgid "PiB"
+msgstr "PiB"
+
+#: src/findfmt/sizes.py:33
+msgid "EiB"
+msgstr "EiB"
+
+#: src/findfmt/sizes.py:34
+msgid "kB"
+msgstr "kB"
+
+#: src/findfmt/sizes.py:35
+msgid "MB"
+msgstr "MB"
+
+#: src/findfmt/sizes.py:36
+msgid "GB"
+msgstr "GB"
+
+#: src/findfmt/sizes.py:37
+msgid "TB"
+msgstr "TB"
+
+#: src/findfmt/sizes.py:38
+msgid "PB"
+msgstr "PB"
+
+#: src/findfmt/sizes.py:39
+msgid "EB"
+msgstr "EB"
+
+#: src/findfmt/cli/_config_converters.py:34
+#, python-brace-format
+msgid "Error: Invalid value for '{key}' in '{path}': {error}"
+msgstr "خطأ: قيمة غير صالحة للمفتاح '{key}' في '{path}': {error}"
+
+#: src/findfmt/cli/_config_converters.py:47
+#, python-brace-format
+msgid ""
+"Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
+"removed in v2.0.0; use 'format = \"{fmt}\"' instead."
+msgstr ""
+"تحذير: مفتاح التكوين '{key}' في '{path}' مهمل وسيُزال في v2.0.0؛ استخدم "
+"'format = \"{fmt}\"' بدلًا من ذلك."
+
+#: src/findfmt/cli/_config_converters.py:75
+#, python-brace-format
+msgid ""
+"Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
+"'{suggestion}'?"
+msgstr "خطأ: مفتاح تكوين غير معروف '{key}' في '{path}'. هل قصدت '{suggestion}'؟"
+
+#: src/findfmt/cli/_config_converters.py:82
+#, python-brace-format
+msgid "Error: Unknown configuration key '{key}' in '{path}'."
+msgstr "خطأ: مفتاح تكوين غير معروف '{key}' في '{path}'."
+
+#: src/findfmt/cli/_config_converters.py:94
+#, python-brace-format
+msgid "expected string format name, got {type_name}"
+msgstr "متوقع اسم تنسيق نصي، تم استلام {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:105
+#, python-brace-format
+msgid "unsupported format '{val}'. Valid options: {valid}"
+msgstr "تنسيق غير مدعوم '{val}'. الخيارات الصالحة: {valid}"
+
+#: src/findfmt/cli/_config_converters.py:131
+#, python-brace-format
+msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
+msgstr "متوقع 'auto' أو 'always' أو 'never' أو قيمة منطقية، تم استلام '{val}'"
+
+#: src/findfmt/cli/_config_converters.py:146
+#, python-brace-format
+msgid "expected boolean (true/false), got {type_name}"
+msgstr "متوقع قيمة منطقية (true/false)، تم استلام {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:162
+#, python-brace-format
+msgid "expected string or list of strings, got {type_name}"
+msgstr "متوقع نص أو قائمة نصوص، تم استلام {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:171
+#, python-brace-format
+msgid "expected non-negative integer, got {val}"
+msgstr "متوقع عدد صحيح غير سالب، تم استلام {val}"
+
+#: src/findfmt/cli/_config_converters.py:182
+#, python-brace-format
+msgid "expected string, got {type_name}"
+msgstr "متوقع نص، تم استلام {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:201
+#: src/findfmt/cli/_config_converters.py:213
+msgid "expected non-empty path"
+msgstr "متوقع مسار غير فارغ"
+
+#: src/findfmt/cli/_config_reference_sections.py:15
+msgid "1. Output Serialization & Styling"
+msgstr "1. تنسيق الإخراج والمظهر"
+
+#: src/findfmt/cli/_config_reference_sections.py:21
+msgid "Output format (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, etc.)."
+msgstr ""
+"تنسيق الإخراج (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv "
+"وغيرها)."
+
+#: src/findfmt/cli/_config_reference_sections.py:27
+msgid ""
+"Table border style (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+msgstr "نمط حدود الجدول (rounded, simple, minimal, double, heavy, markdown, ascii)."
+
+#: src/findfmt/cli/_config_reference_sections.py:33
+msgid "ANSI color policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "سياسة ألوان ANSI (\"auto\" أو \"always\" أو \"never\" أو قيمة منطقية)."
+
+#: src/findfmt/cli/_config_reference_sections.py:39
+msgid "Terminal paging policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr ""
+"سياسة التصفح في الطرفية (\"auto\" أو \"always\" أو \"never\" أو قيمة "
+"منطقية)."
+
+#: src/findfmt/cli/_config_reference_sections.py:45
+msgid "Omit tree branch lines and strip whitespace in structured formats."
+msgstr "حذف خطوط فروع الشجرة وإزالة المسافات البيضاء الزائدة في التنسيقات المهيكلة."
+
+#: src/findfmt/cli/_config_reference_sections.py:51
+msgid "Use ANSI/VT100 line-drawing escapes for tree indentation lines."
+msgstr "استخدام تسلسلات هروب ANSI/VT100 لرسم خطوط المسافة البادئة للشجرة."
+
+#: src/findfmt/cli/_config_reference_sections.py:57
+msgid "Use CP437 console graphics characters for tree indentation lines."
+msgstr "استخدام محارف رسوم وحدة التحكم CP437 لخطوط المسافة البادئة للشجرة."
+
+#: src/findfmt/cli/_config_reference_sections.py:63
+msgid "Prefix formula triggers in CSV/TSV cells with a single quote."
+msgstr "إضافة علامة اقتباس مفردة قبل محفزات الصيغ في خلايا CSV/TSV."
+
+#: src/findfmt/cli/_config_reference_sections.py:69
+msgid "Render HTML5 output with hyperlinks prefixed by BASEHREF."
+msgstr "توليد إخراج HTML5 مع روابط تشعبية تبدأ بالبادئة BASEHREF."
+
+#: src/findfmt/cli/_config_reference_sections.py:75
+msgid "Custom <title> and <h1> heading for HTML document output."
+msgstr "عنوان <title> وترويسة <h1> مخصصة لإخراج مستند HTML."
+
+#: src/findfmt/cli/_config_reference_sections.py:81
+msgid "Suppress hyperlink anchors in HTML output, rendering plain paths."
+msgstr "تعطيل الروابط التشعبية في إخراج HTML وعرض مسارات نصية عادية."
+
+#: src/findfmt/cli/_config_reference_sections.py:87
+msgid "Wrap paths in OSC 8 clickable terminal hyperlink escape sequences."
+msgstr "إحاطة المسارات بتسلسلات هروب OSC 8 للروابط القابلة للنقر في الطرفية."
+
+#: src/findfmt/cli/_config_reference_sections.py:93
+msgid "URI schema prefix for terminal hyperlinks (e.g. vscode://file/)."
+msgstr "بادئة مخطط URI للروابط التشعبية في الطرفية (مثل vscode://file/)."
+
+#: src/findfmt/cli/_config_reference_sections.py:99
+msgid "Optional authority or hostname component for terminal hyperlinks."
+msgstr "مكون السلطة أو اسم المضيف الاختياري للروابط التشعبية في الطرفية."
+
+#: src/findfmt/cli/_config_reference_sections.py:104
+msgid "2. Traversal Scope & Boundaries"
+msgstr "2. نطاق الاجتياز والحدود"
+
+#: src/findfmt/cli/_config_reference_sections.py:110
+msgid "Include dotfiles and hidden directories in traversal."
+msgstr "تضمين الملفات النقطية والأدلة المخفية أثناء الاجتياز."
+
+#: src/findfmt/cli/_config_reference_sections.py:116
+msgid "Respect .gitignore and global gitignore rules (false disables)."
+msgstr "احترام قواعد .gitignore و gitignore العامة (القيمة false تعطل ذلك)."
+
+#: src/findfmt/cli/_config_reference_sections.py:122
+msgid "External .gitignore file path applied across the traversal scope."
+msgstr "مسار ملف .gitignore خارجي يُطبق على كامل نطاق الاجتياز."
+
+#: src/findfmt/cli/_config_reference_sections.py:129
+msgid ""
+"Ignore source preset(s) to enable (e.g. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+msgstr ""
+"إعدادات مصادر التجاهل المسبقة المراد تفعيلها (مثل [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:138
+msgid ""
+"External ignore file path(s) applied across the traversal scope (e.g. "
+"[\".dockerignore\"])."
+msgstr ""
+"مسارات ملفات التجاهل الخارجية المطبقة على كامل نطاق الاجتياز (مثل "
+"[\".dockerignore\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:141
+#: src/findfmt/cli/_help_text.py:59
+msgid "Follow symbolic links during traversal."
+msgstr "اتباع الروابط الرمزية أثناء الاجتياز."
+
+#: src/findfmt/cli/_config_reference_sections.py:146
+msgid "Emit directories only and suppress regular files."
+msgstr "إظهار الأدلة فقط وإخفاء الملفات العادية."
+
+#: src/findfmt/cli/_config_reference_sections.py:152
+msgid "Confine traversal to the starting directory filesystem device."
+msgstr "قصر الاجتياز على جهاز نظام الملفات الخاص بدليل البداية."
+
+#: src/findfmt/cli/_config_reference_sections.py:158
+msgid "Maximum directory descent depth limit (non-negative integer)."
+msgstr "الحد الأقصى لعمق التفرع في الأدلة (عدد صحيح غير سالب)."
+
+#: src/findfmt/cli/_config_reference_sections.py:164
+msgid "Skip directories containing more than this number of entries."
+msgstr "تخطي الأدلة التي تحتوي على أكثر من هذا العدد من العناصر."
+
+#: src/findfmt/cli/_config_reference_sections.py:166
+msgid "Omit directories containing zero matching items."
+msgstr "استبعاد الأدلة التي لا تحتوي على أي عناصر مطابقة."
+
+#: src/findfmt/cli/_config_reference_sections.py:171
+msgid "Allow --from-file paths that resolve outside the traversal root."
+msgstr "السماح لمسارات --from-file التي تشير إلى خارج جذر الاجتياز."
+
+#: src/findfmt/cli/_config_reference_sections.py:176
+msgid "3. Tag, Pattern & Shebang Filtering"
+msgstr "3. تصفية الوسوم والأنماط و Shebang"
+
+#: src/findfmt/cli/_config_reference_sections.py:183
+msgid ""
+"Classification backend or priority chain (e.g. [\"mime_guess\", \"infer\", "
+"\"mimetype_detector\", \"file_format\", \"tree_magic\", \"magika\", "
+"\"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+msgstr ""
+"محرك التصنيف أو سلسلة الأولوية (مثل [\"mime_guess\", \"infer\", "
+"\"mimetype_detector\", \"file_format\", \"tree_magic\", \"magika\", "
+"\"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:192
+msgid "Default classification tags to include (e.g. [\"python\"])."
+msgstr "وسوم التصنيف الافتراضية المراد تضمينها (مثل [\"python\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:198
+msgid "Classification tags to exclude (e.g. [\"binary\"])."
+msgstr "وسوم التصنيف المراد استبعادها (مثل [\"binary\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:204
+msgid "Require matching files to have ALL specified tags instead of ANY."
+msgstr "اشتراط أن تحتوي الملفات المطابقة على جميع الوسوم المحددة بدلًا من أي وسم."
+
+#: src/findfmt/cli/_config_reference_sections.py:206
+msgid "Wildcard filename include patterns (e.g. [\"*.py\"])."
+msgstr "أنماط التضمين لأسماء الملفات (مثل [\"*.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:211
+msgid "Wildcard filename exclude patterns (e.g. [\"*_pb2.py\"])."
+msgstr "أنماط الاستبعاد لأسماء الملفات (مثل [\"*_pb2.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:213
+msgid "Apply case-insensitive glob pattern matching."
+msgstr "تطبيق مطابقة أنماط glob دون حساسية لحالة الأحرف."
+
+#: src/findfmt/cli/_config_reference_sections.py:218
+msgid "Match directory names against patterns and inherit to children."
+msgstr "مطابقة أسماء الأدلة مع الأنماط وتوريث المطابقة للعناصر الفرعية."
+
+#: src/findfmt/cli/_config_reference_sections.py:224
+msgid "Filter files whose #! shebang contains this interpreter pattern."
+msgstr "تصفية الملفات التي يحتوي سطر #! shebang فيها على نمط المفسر هذا."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:13
+msgid "4. Sorting & Entry Ordering"
+msgstr "4. الفرز وترتيب العناصر"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:19
+msgid ""
+"Sort criterion (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+msgstr ""
+"معيار الفرز (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:25
+msgid "Yield entries in raw filesystem order without sorting."
+msgstr "عرض العناصر بترتيب نظام الملفات الخام دون فرز."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:27
+msgid "Reverse the active sort order."
+msgstr "عكس ترتيب الفرز النشط."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:32
+msgid "Group directories before files within each level."
+msgstr "تجميع الأدلة قبل الملفات ضمن كل مستوى."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:38
+msgid "Group files before directories within each level."
+msgstr "تجميع الملفات قبل الأدلة ضمن كل مستوى."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:43
+msgid "5. Path Display, Metadata & Diagnostics"
+msgstr "5. عرض المسارات والبيانات الوصفية والتشخيص"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:45
+msgid "Output absolute paths instead of relative paths."
+msgstr "إخراج المسارات المطلقة بدلًا من المسارات النسبية."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:50
+msgid "Prepend input search path prefix to relative paths."
+msgstr "إضافة بادئة مسار البحث المدخل قبل المسارات النسبية."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:52
+msgid "Delimit paths with a NUL (\\0) byte for xargs -0."
+msgstr "فصل المسارات ببايت NUL (\\0) للاستخدام مع xargs -0."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:57
+msgid "Display identified classification tags alongside paths."
+msgstr "عرض وسوم التصنيف المكتشفة بجانب المسارات."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:63
+msgid "Print match count and tag frequency statistics to stderr."
+msgstr "طباعة عدد المطابقات وإحصاءات تكرار الوسوم إلى stderr."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:69
+msgid "Exit with status code 1 when zero files match."
+msgstr "الخروج برمز الحالة 1 عند عدم مطابقة أي ملفات."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:75
+msgid "Display file type and permissions in ls -l style."
+msgstr "عرض نوع الملف والأذونات بنمط ls -l."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:77
+msgid "Display file owner username or numeric UID."
+msgstr "عرض اسم مستخدم مالك الملف أو معرف UID الرقمي."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:78
+msgid "Display file group name or numeric GID."
+msgstr "عرض اسم مجموعة الملف أو معرف GID الرقمي."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:79
+msgid "Display filesystem inode number (st_ino)."
+msgstr "عرض رقم عقدة نظام الملفات inode (st_ino)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:80
+msgid "Display filesystem device number (st_dev)."
+msgstr "عرض رقم جهاز نظام الملفات (st_dev)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:81
+msgid "Display file size in bytes (st_size)."
+msgstr "عرض حجم الملف بالبايت (st_size)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:86
+msgid "Format file sizes using binary units (KiB, MiB)."
+msgstr "تنسيق أحجام الملفات باستخدام الوحدات الثنائية (KiB, MiB)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:88
+msgid "Format file sizes using SI metric units (kB, MB)."
+msgstr "تنسيق أحجام الملفات باستخدام الوحدات المترية SI (kB, MB)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:89
+msgid "Accumulate recursive directory disk usage."
+msgstr "تجميع مساحة القرص المستخدمة للأدلة بشكل متكرر."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:94
+msgid "Display file last modification timestamp (st_mtime)."
+msgstr "عرض الطابع الزمني لآخر تعديل للملف (st_mtime)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:96
+msgid "Display file status change timestamp (st_ctime)."
+msgstr "عرض الطابع الزمني لتغيير حالة الملف (st_ctime)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:101
+msgid "Custom strftime format string for timestamps."
+msgstr "سلسلة تنسيق strftime مخصصة للطوابع الزمنية."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:107
+msgid "Append file type indicator characters (/, *, @, =, |, >)."
+msgstr "إلحاق محارف مؤشر نوع الملف (/, *, @, =, |, >)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:113
+#: src/findfmt/cli/_help_text.py:182
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "استبدال محارف التحكم غير القابلة للطباعة في أسماء الملفات بـ '?'."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:115
+msgid "Print non-printable control characters literally."
+msgstr "طباعة محارف التحكم غير القابلة للطباعة حرفيًا."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:116
+msgid "Enclose filenames in double quotes."
+msgstr "إحاطة أسماء الملفات بعلامتي اقتباس مزدوجتين."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:121
+msgid "Display and translation locale override (e.g. \"en_US\", \"de\", \"es\")."
+msgstr "تحديد لغة العرض والترجمة يدويًا (مثل \"en_US\", \"de\", \"es\")."
+
+#: src/findfmt/cli/_config_trust.py:49 src/findfmt/cli/env_config.py:93
+#, python-brace-format
+msgid "exceeds maximum size of {limit} byte"
+msgid_plural "exceeds maximum size of {limit} bytes"
+msgstr[0] "يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+msgstr[1] "يتجاوز الحد الأقصى للحجم وهو {limit} بايت واحد"
+msgstr[2] "يتجاوز الحد الأقصى للحجم وهو {limit} بايتين"
+msgstr[3] "يتجاوز الحد الأقصى للحجم وهو {limit} بايتات"
+msgstr[4] "يتجاوز الحد الأقصى للحجم وهو {limit} بايتًا"
+msgstr[5] "يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+
+#: src/findfmt/cli/_config_trust.py:178
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered "
+"project configuration '{path}'. Use '--config', user config, or CLI flags "
+"instead."
+msgstr ""
+"تحذير: يتم تجاهل مفتاح التكوين المقيد '{key}' في تكوين المشروع المكتشف "
+"تلقائيًا '{path}'. استخدم '--config' أو تكوين المستخدم أو خيارات سطر "
+"الأوامر بدلًا من ذلك."
+
+#: src/findfmt/cli/_diagnostics_runtime.py:54
+msgid "not installed"
+msgstr "غير مثبت"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:64
+#, python-brace-format
+msgid "requires Python >={min_python}"
+msgstr "يتطلب Python >={min_python}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:86
+#, python-brace-format
+msgid "{path} (invalid)"
+msgstr "{path} (غير صالح)"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:88
+msgid "invalid"
+msgstr "غير صالح"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:91
+msgid "none"
+msgstr "لا شيء"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:109
+#, python-brace-format
+msgid "Backend: {backend}"
+msgstr "المحرك: {backend}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:120
+msgid "not found"
+msgstr "غير موجود"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:121
+#, python-brace-format
+msgid "Configuration: {status}"
+msgstr "التكوين: {status}"
+
+#: src/findfmt/cli/_help_text.py:9
+msgid ""
+"A .gitignore-aware file discovery and classification suite that locates "
+"files by content format, shebang, and MIME tag."
+msgstr ""
+"أداة لاكتشاف الملفات وتصنيفها مع احترام .gitignore، تعثر على الملفات حسب "
+"تنسيق المحتوى و shebang ووسم MIME."
+
+#: src/findfmt/cli/_help_text.py:13
+msgid ""
+"Common Examples:\n"
+"  findfmt -t python                        # Find Python files\n"
+"  findfmt --shebang bash scripts/          # Find bash scripts in scripts/\n"
+"  findfmt -t python -t executable --all-tags # Files matching both tags\n"
+"  findfiles --no-hidden                    # Wrapper: exclude hidden files\n"
+"  findfmt -- -weird-name                   # Path starting with a dash\n"
+"\n"
+"Run 'findfmt --help-all' for the comprehensive manual, environment "
+"variables, and exit codes."
+msgstr ""
+"أمثلة شائعة:\n"
+"  findfmt -t python                        # البحث عن ملفات Python\n"
+"  findfmt --shebang bash scripts/          # البحث عن سكربتات bash في "
+"scripts/\n"
+"  findfmt -t python -t executable --all-tags # ملفات تطابق كلا الوسمين\n"
+"  findfiles --no-hidden                    # أمر مختصر: استبعاد الملفات "
+"المخفية\n"
+"  findfmt -- -weird-name                   # مسار يبدأ بشرطة\n"
+"\n"
+"شغّل 'findfmt --help-all' للاطلاع على الدليل الشامل ومتغيرات البيئة ورموز "
+"الخروج."
+
+#: src/findfmt/cli/_help_text.py:23
+msgid "One or more directory or file paths to inspect (default: current directory)."
+msgstr "مسار دليل أو ملف واحد أو أكثر للفحص (الافتراضي: الدليل الحالي)."
+
+#: src/findfmt/cli/_help_text.py:26
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr ""
+"وسم أو وسوم مفصولة بفواصل للمطابقة (مثل 'python', 'yaml,json', "
+"'executable')."
+
+#: src/findfmt/cli/_help_text.py:28
+msgid "Tag or comma-separated tags to exclude."
+msgstr "وسم أو وسوم مفصولة بفواصل للاستبعاد."
+
+#: src/findfmt/cli/_help_text.py:30
+msgid "Require matching files to have ALL specified tags rather than ANY tag."
+msgstr "اشتراط أن تحتوي الملفات المطابقة على جميع الوسوم المحددة بدلًا من أي وسم."
+
+#: src/findfmt/cli/_help_text.py:33
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. 'identify', "
+"'mime_guess', 'infer', 'mimetype_detector', 'file_format', 'tree_magic', "
+"'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+msgstr ""
+"محرك التصنيف أو سلسلة أولوية مفصولة بفواصل (مثل 'identify', 'mime_guess', "
+"'infer', 'mimetype_detector', 'file_format', 'tree_magic', 'magika', "
+"'mimetypes', 'filetype', 'puremagic', 'mime_guess,infer,identify')."
+
+#: src/findfmt/cli/_help_text.py:37
+msgid "Filter files whose shebang contains this interpreter or pattern."
+msgstr "تصفية الملفات التي يحتوي سطر shebang فيها على هذا المفسر أو النمط."
+
+#: src/findfmt/cli/_help_text.py:38
+msgid "Do not respect .gitignore rules during traversal."
+msgstr "عدم احترام قواعد .gitignore أثناء الاجتياز."
+
+#: src/findfmt/cli/_help_text.py:40
+msgid "Load and enforce an external gitignore file across the traversal scope."
+msgstr "تحميل وتطبيق ملف gitignore خارجي على كامل نطاق الاجتياز."
+
+#: src/findfmt/cli/_help_text.py:43
+msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
+msgstr ""
+"إعدادات مصادر التجاهل المسبقة المراد تفعيلها (قابلة للتكرار أو مفصولة "
+"بفواصل: 'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', "
+"'helm', 'terraform', 'cf' أو مخصصة)."
+
+#: src/findfmt/cli/_help_text.py:47
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr "تحميل وتطبيق ملف تجاهل خارجي على كامل نطاق الاجتياز (قابل للتكرار)."
+
+#: src/findfmt/cli/_help_text.py:50
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr ""
+"قراءة قائمة الأدلة من ملف أو من الدخل القياسي ('-') بدلًا من مسح نظام "
+"الملفات."
+
+#: src/findfmt/cli/_help_text.py:53
+msgid "Enforce offline extension- and filename-only identification without disk IO."
+msgstr ""
+"فرض التعرف دون اتصال بالاعتماد على الامتداد واسم الملف فقط دون قراءة من "
+"القرص."
+
+#: src/findfmt/cli/_help_text.py:56
+msgid "Allow --from-file paths that resolve outside the traversal root directory."
+msgstr "السماح لمسارات --from-file التي تشير إلى خارج دليل جذر الاجتياز."
+
+#: src/findfmt/cli/_help_text.py:58
+msgid "Include hidden files and directories."
+msgstr "تضمين الملفات والأدلة المخفية."
+
+#: src/findfmt/cli/_help_text.py:60
+msgid "List directories only, suppressing regular file entries."
+msgstr "سرد الأدلة فقط وإخفاء عناصر الملفات العادية."
+
+#: src/findfmt/cli/_help_text.py:61
+msgid "Confine traversal to the root filesystem device."
+msgstr "قصر الاجتياز على جهاز نظام الملفات الجذري."
+
+#: src/findfmt/cli/_help_text.py:62
+msgid "Restrict descent to a maximum directory depth level."
+msgstr "تقييد التفرع إلى مستوى عمق أقصى للأدلة."
+
+#: src/findfmt/cli/_help_text.py:63
+msgid "Skip directories exceeding this entry count threshold."
+msgstr "تخطي الأدلة التي تتجاوز عتبة عدد العناصر هذه."
+
+#: src/findfmt/cli/_help_text.py:64
+msgid "Omit empty directories and directories with zero matching files."
+msgstr "استبعاد الأدلة الفارغة والأدلة التي لا تحتوي على ملفات مطابقة."
+
+#: src/findfmt/cli/_help_text.py:66
+msgid ""
+"Include files matching wildcard or glob pattern (supports multiple -P and "
+"'|')."
+msgstr "تضمين الملفات المطابقة لنمط البدل أو glob (يدعم تكرار -P والفاصل '|')."
+
+#: src/findfmt/cli/_help_text.py:69
+msgid ""
+"Exclude files matching wildcard or glob pattern (supports multiple -I and "
+"'|')."
+msgstr "استبعاد الملفات المطابقة لنمط البدل أو glob (يدعم تكرار -I والفاصل '|')."
+
+#: src/findfmt/cli/_help_text.py:71
+msgid "Apply case-insensitive matching across -P and -I patterns."
+msgstr "تطبيق المطابقة دون حساسية لحالة الأحرف عبر أنماط -P و -I."
+
+#: src/findfmt/cli/_help_text.py:73
+msgid "Match directory names against patterns; matched dirs inherit to children."
+msgstr "مطابقة أسماء الأدلة مع الأنماط؛ ترث العناصر الفرعية مطابقة الدليل."
+
+#: src/findfmt/cli/_help_text.py:75
+msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
+msgstr "فرز الملفات وفق المعيار: name, version, time (mtime), ctime, size, none."
+
+#: src/findfmt/cli/_help_text.py:76
+msgid "Invert the active sort order."
+msgstr "عكس ترتيب الفرز النشط."
+
+#: src/findfmt/cli/_help_text.py:78
+msgid ""
+"Do not sort entries; yield files in raw filesystem order (equivalent to "
+"--sort=none)."
+msgstr ""
+"عدم فرز العناصر؛ عرض الملفات بترتيب نظام الملفات الخام (مكافئ للخيار "
+"--sort=none)."
+
+#: src/findfmt/cli/_help_text.py:80
+msgid "List directories before files within each directory level."
+msgstr "سرد الأدلة قبل الملفات ضمن كل مستوى دليل."
+
+#: src/findfmt/cli/_help_text.py:81
+msgid "List files before directories within each directory level."
+msgstr "سرد الملفات قبل الأدلة ضمن كل مستوى دليل."
+
+#: src/findfmt/cli/_help_text.py:83
+msgid ""
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+msgstr ""
+"تنسيق الإخراج (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+
+#: src/findfmt/cli/_help_text.py:87
+msgid ""
+"Output structured JSON representation of the file tree and classifications "
+"(equivalent to --format json)."
+msgstr ""
+"إخراج تمثيل JSON مهيكل لشجرة الملفات والتصنيفات (مكافئ للخيار --format "
+"json)."
+
+#: src/findfmt/cli/_help_text.py:90
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "إخراج شجرة الأدلة كمستند XML (مكافئ للخيار --format xml)."
+
+#: src/findfmt/cli/_help_text.py:92
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr "إخراج شجرة الأدلة كمستند HTML مع روابط تشعبية مرجعية عبر HTTP."
+
+#: src/findfmt/cli/_help_text.py:95
+msgid ""
+"Read and insert contents of specified HTML fragment file prior to directory"
+" listing."
+msgstr "قراءة وإدراج محتوى ملف مقطع HTML المحدد قبل قائمة الأدلة."
+
+#: src/findfmt/cli/_help_text.py:98
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr "قراءة وإدراج محتوى ملف مقطع HTML المحدد بعد قائمة الأدلة."
+
+#: src/findfmt/cli/_help_text.py:101
+msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr "تعيين العنوان وترويسة <h1> لإخراج مستند HTML (الافتراضي: 'Directory Tree')."
+
+#: src/findfmt/cli/_help_text.py:104
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr "تعطيل الروابط التشعبية في إخراج مستند HTML وعرض المسارات كنص عادي."
+
+#: src/findfmt/cli/_help_text.py:107
+msgid "Wrap paths in standard OSC 8 clickable terminal hyperlink escape sequences."
+msgstr ""
+"إحاطة المسارات بتسلسلات هروب OSC 8 القياسية للروابط القابلة للنقر في "
+"الطرفية."
+
+#: src/findfmt/cli/_help_text.py:110
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr ""
+"مخطط URI للروابط التشعبية في الطرفية (الافتراضي 'file://'، مثل "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+
+#: src/findfmt/cli/_help_text.py:114
+msgid ""
+"URI authority component for terminal hyperlinks (e.g. 'localhost' or remote"
+" hostname)."
+msgstr ""
+"مكون سلطة URI للروابط التشعبية في الطرفية (مثل 'localhost' أو اسم مضيف "
+"بعيد)."
+
+#: src/findfmt/cli/_help_text.py:116
+msgid "Send command output directly to a file rather than standard output."
+msgstr "إرسال مخرجات الأمر مباشرة إلى ملف بدلًا من الإخراج القياسي."
+
+#: src/findfmt/cli/_help_text.py:118
+msgid ""
+"Render output in a hierarchical directory tree (equivalent to --format "
+"tree)."
+msgstr "عرض الإخراج على شكل شجرة أدلة هرمية (مكافئ للخيار --format tree)."
+
+#: src/findfmt/cli/_help_text.py:121
+msgid ""
+"Border style for table, csv-table, or rst output (e.g. rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+msgstr ""
+"نمط الحدود لإخراج table أو csv-table أو rst (مثل rounded, simple, minimal, "
+"double, heavy, markdown, ascii, cp437, square, grid)."
+
+#: src/findfmt/cli/_help_text.py:125
+msgid ""
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
+msgstr ""
+"إضافة علامة اقتباس مفردة قبل محارف بدء الصيغ (=, +, -, @, TAB, CR) في خلايا"
+" CSV/TSV لمنع حقن الصيغ في جداول البيانات."
+
+#: src/findfmt/cli/_help_text.py:128
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr "تفعيل أو تعطيل التصفح التفاعلي (الافتراضي: تصفح تلقائي على TTY)."
+
+#: src/findfmt/cli/_help_text.py:130
+msgid ""
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
+msgstr ""
+"عدم طباعة خطوط المسافة البادئة في تنسيق الشجرة وإزالة المسافات الزائدة في "
+"التنسيقات المهيكلة."
+
+#: src/findfmt/cli/_help_text.py:133
+msgid ""
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
+msgstr ""
+"استخدام تسلسلات هروب مجموعة المحارف البديلة ANSI/VT100 لرسم خطوط المسافة "
+"البادئة للشجرة."
+
+#: src/findfmt/cli/_help_text.py:136
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr "استخدام محارف رسوم وحدة التحكم CP437 (IBM-PC) لخطوط المسافة البادئة للشجرة."
+
+#: src/findfmt/cli/_help_text.py:139
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection with "
+"NO_COLOR compliance)."
+msgstr ""
+"فرض تفعيل أو تعطيل ألوان ANSI (الافتراضي: اكتشاف تلقائي مع الالتزام بمتغير "
+"NO_COLOR)."
+
+#: src/findfmt/cli/_help_text.py:142
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "إخراج المسارات المطلقة بدلًا من المسارات النسبية إلى جذر الاجتياز."
+
+#: src/findfmt/cli/_help_text.py:145
+msgid ""
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
+msgstr "إضافة بادئة مسار البحث المدخل قبل مسارات الإخراج النسبية بدلًا من حذف الجذر."
+
+#: src/findfmt/cli/_help_text.py:147
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr "فصل مسارات الإخراج بمحرف NUL (\\0) بدلًا من سطر جديد."
+
+#: src/findfmt/cli/_help_text.py:148
+msgid "Display identified tags alongside each matched path."
+msgstr "عرض الوسوم المكتشفة بجانب كل مسار مطابق."
+
+#: src/findfmt/cli/_help_text.py:149
+msgid "Print summary match statistics to stderr."
+msgstr "طباعة إحصاءات ملخص المطابقات إلى stderr."
+
+#: src/findfmt/cli/_help_text.py:150
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "الخروج برمز الحالة 1 إذا لم يُعثر على أي ملفات مطابقة."
+
+#: src/findfmt/cli/_help_text.py:152
+msgid "Print file type and permissions in standard ls -l format (e.g. -rw-r--r--)."
+msgstr "طباعة نوع الملف والأذونات بتنسيق ls -l القياسي (مثل -rw-r--r--)."
+
+#: src/findfmt/cli/_help_text.py:155
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr "طباعة اسم المستخدم أو UID عند تعذر توفر الاسم لمالك الملف."
+
+#: src/findfmt/cli/_help_text.py:158
+msgid ""
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
+msgstr "طباعة اسم المجموعة أو GID عند تعذر توفر الاسم لمجموعة الملف."
+
+#: src/findfmt/cli/_help_text.py:160
+msgid "Print filesystem inode number (st_ino)."
+msgstr "طباعة رقم عقدة نظام الملفات inode (st_ino)."
+
+#: src/findfmt/cli/_help_text.py:161
+msgid "Print filesystem device number (st_dev)."
+msgstr "طباعة رقم جهاز نظام الملفات (st_dev)."
+
+#: src/findfmt/cli/_help_text.py:162
+msgid "Print file size in bytes."
+msgstr "طباعة حجم الملف بالبايت."
+
+#: src/findfmt/cli/_help_text.py:164
+msgid "Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, 2GiB)."
+msgstr "طباعة أحجام الملفات بتنسيق ثنائي مقروء (مثل 1KiB, 234MiB, 2GiB)."
+
+#: src/findfmt/cli/_help_text.py:167
+msgid "Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, 2GB)."
+msgstr "طباعة أحجام الملفات بتنسيق متري SI مقروء (مثل 1kB, 234MB, 2GB)."
+
+#: src/findfmt/cli/_help_text.py:170
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr "عرض حجم الدليل كمجموع متكرر لجميع الملفات والأدلة الفرعية."
+
+#: src/findfmt/cli/_help_text.py:172
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "طباعة تاريخ ووقت آخر تعديل (st_mtime)."
+
+#: src/findfmt/cli/_help_text.py:173
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "طباعة تاريخ ووقت آخر تغيير للحالة (st_ctime)."
+
+#: src/findfmt/cli/_help_text.py:175
+msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr ""
+"تحديد سلسلة تنسيق التاريخ والوقت (صيغة strftime؛ يتضمن -D ما لم يُستخدم "
+"--ctime)."
+
+#: src/findfmt/cli/_help_text.py:178
+msgid ""
+"Append file type indicator to filenames (* for executable, / for directory,"
+" @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr ""
+"إلحاق مؤشر نوع الملف بأسماء الملفات (* للتنفيذي، / للدليل، @ للرابط الرمزي،"
+" = للمقبس، | للأنبوب FIFO، > للبوابة door)."
+
+#: src/findfmt/cli/_help_text.py:185
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr "طباعة محارف التحكم غير القابلة للطباعة حرفيًا كبايتات خام دون إخفاء."
+
+#: src/findfmt/cli/_help_text.py:188
+msgid ""
+"Enclose filenames in double quotes, escaping embedded quotes and "
+"backslashes."
+msgstr ""
+"إحاطة أسماء الملفات بعلامتي اقتباس مزدوجتين مع تهريب الاقتباسات المضمنة "
+"والشرطات المائلة العكسية."
+
+#: src/findfmt/cli/_help_text.py:191
+msgid "List all known classification tags supported by the engine and exit."
+msgstr "سرد جميع وسوم التصنيف المعروفة التي يدعمها المحرك والخروج."
+
+#: src/findfmt/cli/_help_text.py:193
+msgid "Include extended runtime diagnostics when used with --version."
+msgstr "تضمين تشخيصات التشغيل الموسعة عند الاستخدام مع --version."
+
+#: src/findfmt/cli/_help_text.py:194
+msgid "Display runtime environment diagnostics and exit."
+msgstr "عرض تشخيصات بيئة التشغيل والخروج."
+
+#: src/findfmt/cli/_help_text.py:195
+msgid "Display the version of findfmt and exit."
+msgstr "عرض إصدار findfmt والخروج."
+
+#: src/findfmt/cli/_help_text.py:197
+msgid ""
+"Display comprehensive help reference including environment variables, exit "
+"codes, and examples."
+msgstr "عرض المرجع الشامل للمساعدة بما في ذلك متغيرات البيئة ورموز الخروج والأمثلة."
+
+#: src/findfmt/cli/_help_text.py:199
+msgid "Path to custom configuration file overriding defaults."
+msgstr "مسار ملف تكوين مخصص يتجاوز الإعدادات الافتراضية."
+
+#: src/findfmt/cli/_help_text.py:200
+msgid "Suppress loading any configuration file."
+msgstr "منع تحميل أي ملف تكوين."
+
+#: src/findfmt/cli/_help_text.py:201
+msgid "Display resolved configuration settings and exit."
+msgstr "عرض إعدادات التكوين النهائية والخروج."
+
+#: src/findfmt/cli/_help_text.py:203
+msgid "Output an annotated reference TOML configuration to stdout and exit."
+msgstr "إخراج ملف تكوين TOML مرجعي مشروح إلى stdout والخروج."
+
+#: src/findfmt/cli/_help_text.py:206
+msgid ""
+"Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
+"'C')."
+msgstr "تعيين اللغة للترجمات والعرض صراحةً (مثل 'en_US', 'es', 'C')."
+
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "المساعدة والتشخيص"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "تصفية الوسوم"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "ضوابط الاجتياز"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
+msgid "Output Formatting"
+msgstr "تنسيق الإخراج"
+
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"الأوامر المختصرة:\n"
+"  findfiles [PATHS...]          مكافئ للأمر findfmt --hidden\n"
+"  findfilemime [PATHS...]       مكافئ للأمر findfmt --hidden --list-tags\n"
+"  findfilefmt [TAG] [PATHS...]  مكافئ للأمر findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       مكافئ للأمر findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           مكافئ للأمر findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        مكافئ للأمر findfmt --hidden --summary"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"فاصل الشرطتين المزدوج POSIX (--):\n"
+"  تُعامل المعاملات بعد '--' كمسارات موضعية فقط:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output (https"
+"://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"متغيرات البيئة:\n"
+"  NO_COLOR                      عند تعيينه يعطل الإخراج الملون (https://no-"
+"color.org).\n"
+"  CLICOLOR                      عند تعيينه إلى 0 يعطل ألوان ANSI؛ و 1 "
+"يفعّلها.\n"
+"  CLICOLOR_FORCE                عندما يكون غير صفري يفرض الألوان حتى عند "
+"التوجيه عبر أنبوب.\n"
+"  FINDFMT_CONFIG                مسار ملف تكوين مخصص يتجاوز الإعدادات "
+"الافتراضية."
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"رموز الخروج:\n"
+"  0                             نجاح، حتى عند عدم مطابقة أي ملفات (راجع "
+"--exit-status).\n"
+"  1                             خطأ في التشغيل، أو عدم وجود مطابقات مع "
+"--exit-status.\n"
+"  2                             استخدام أو خيارات أو ملف تكوين غير صالح.\n"
+"  130                           مقاطعة عبر SIGINT (Ctrl+C)."
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden "
+"files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang "
+"scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths safely"
+"\n"
+"  $ findsummary                           # Print summary match statistics "
+"to stderr"
+msgstr ""
+"أمثلة على سير العمل:\n"
+"  $ findfmt -t python                     # البحث عن ملفات Python في "
+"المستودع الحالي\n"
+"  $ findfmt --shebang bash scripts/       # البحث عن سكربتات bash في "
+"scripts/\n"
+"  $ findfmt -t python -t executable --all-tags  # اشتراط كلا الوسمين\n"
+"  $ findfiles --no-hidden                 # مسح الملفات دون الملفات المخفية"
+"\n"
+"  $ findfilefmt json                      # اختصار: البحث عن ملفات JSON\n"
+"  $ findshebang python                    # اختصار: البحث عن سكربتات Python"
+" عبر shebang\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # تمرير مسارات مفصولة ببايت NUL "
+"بأمان\n"
+"  $ findsummary                           # طباعة إحصاءات الملخص إلى stderr"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "عرض هذه الرسالة والخروج."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:71
+msgid "active"
+msgstr "نشط"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
+#, python-brace-format
+msgid "not compiled (enable Cargo feature '{feature}')"
+msgstr "غير مجمّع (فعّل ميزة Cargo '{feature}')"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:48
+msgid "disabled (native extension inactive)"
+msgstr "معطل (الامتداد الأصلي غير نشط)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:74
+msgid "active (Python magika fallback)"
+msgstr "نشط (البديل الاحتياطي Python magika)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:84
+#, python-brace-format
+msgid "active ({path})"
+msgstr "نشط ({path})"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:87
+msgid "missing host shared-mime-info database"
+msgstr "قاعدة بيانات shared-mime-info مفقودة على النظام المضيف"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
+#: src/findfmt/cli/_tree_magic_diagnostics.py:154
+#, python-brace-format
+msgid "Cargo feature '{feature}' is not compiled in"
+msgstr "ميزة Cargo '{feature}' غير مجمّعة في الحزمة"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:157
+msgid "native Rust extension is inactive"
+msgstr "امتداد Rust الأصلي غير نشط"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:129
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "تحذير: المصنّف '{backend}' غير متاح ({reason})؛ يتم الرجوع إلى 'identify'."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:135
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr ""
+"تحذير: المصنّف '{backend}' غير متاح ({reason})؛ يتم الانتقال إلى المصنّف "
+"التالي في السلسلة."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:153
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "لم يُعثر على قاعدة بيانات FreeDesktop shared-mime-info على النظام المضيف"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:162
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "تحذير: المصنّف 'tree_magic' غير متاح ({reason})؛ يتم الرجوع إلى 'identify'."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:166
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr ""
+"تحذير: المصنّف 'tree_magic' غير متاح ({reason})؛ يتم الانتقال إلى المصنّف "
+"التالي في السلسلة."
+
+#: src/findfmt/cli/_validation.py:35
+#, python-brace-format
+msgid "Error: Gitignore file '{path}' not found."
+msgstr "خطأ: ملف gitignore '{path}' غير موجود."
+
+#: src/findfmt/cli/_validation.py:36
+#, python-brace-format
+msgid "Error: Ignore file '{path}' not found."
+msgstr "خطأ: ملف التجاهل '{path}' غير موجود."
+
+#: src/findfmt/cli/_validation.py:37
+#, python-brace-format
+msgid "Error: Intro file '{path}' not found."
+msgstr "خطأ: ملف المقدمة '{path}' غير موجود."
+
+#: src/findfmt/cli/_validation.py:38
+#, python-brace-format
+msgid "Error: Outro file '{path}' not found."
+msgstr "خطأ: ملف الخاتمة '{path}' غير موجود."
+
+#: src/findfmt/cli/_validation.py:71
+#, python-brace-format
+msgid "Error: Cannot read '{path}' as UTF-8: {error}"
+msgstr "خطأ: تعذرت قراءة '{path}' بترميز UTF-8: {error}"
+
+#: src/findfmt/cli/_validation.py:83
+#, python-brace-format
+msgid "Error: Conflicting format options: {options}."
+msgstr "خطأ: خيارات تنسيق متعارضة: {options}."
+
+#: src/findfmt/cli/_validation.py:164
+#, python-brace-format
+msgid "Error: Input file '{path}' not found."
+msgstr "خطأ: ملف الإدخال '{path}' غير موجود."
+
+#: src/findfmt/cli/_validation.py:207
+msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
+msgstr "خطأ: لا يمكن تحديد --dirsfirst و --filesfirst معًا."
+
+#: src/findfmt/cli/config_schema.py:285
+#, python-brace-format
+msgid "Error: Conflicting configuration keys '{first}' and '{second}' in '{path}'."
+msgstr "خطأ: مفتاحا تكوين متعارضان '{first}' و '{second}' في '{path}'."
+
+#: src/findfmt/cli/config_template.py:24
+msgid "cli"
+msgstr "سطر الأوامر"
+
+#: src/findfmt/cli/config_template.py:25
+msgid "config"
+msgstr "التكوين"
+
+#: src/findfmt/cli/config_template.py:26
+msgid "default"
+msgstr "افتراضي"
+
+#: src/findfmt/cli/config_template.py:27
+msgid "env"
+msgstr "البيئة"
+
+#: src/findfmt/cli/config_template.py:28
+msgid "project config"
+msgstr "تكوين المشروع"
+
+#: src/findfmt/cli/config_template.py:29
+msgid "user config"
+msgstr "تكوين المستخدم"
+
+#: src/findfmt/cli/config_template.py:71
+msgid "(none)"
+msgstr "(لا شيء)"
+
+#: src/findfmt/cli/config_template.py:74
+#, python-brace-format
+msgid "Active configuration: {path} (using built-in defaults)"
+msgstr "التكوين النشط: {path} (باستخدام الإعدادات الافتراضية المضمنة)"
+
+#: src/findfmt/cli/config_template.py:83
+#, python-brace-format
+msgid "Active configuration: {path}"
+msgstr "التكوين النشط: {path}"
+
+#: src/findfmt/cli/config_template.py:100
+msgid ""
+"Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+"or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml)."
+msgstr ""
+"نموذج تكوين findfmt (احفظه في ~/.config/findfmt/config.toml\n"
+"أو .findfmt.toml، أو انسخ [tool.findfmt] إلى pyproject.toml)."
+
+#: src/findfmt/cli/config_template.py:124
+msgid "findfmt Annotated Reference Configuration"
+msgstr "التكوين المرجعي المشروح لأداة findfmt"
+
+#: src/findfmt/cli/config_template.py:126
+msgid "Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml"
+msgstr "أنشئه عبر: findfmt --generate-config > ~/.config/findfmt/config.toml"
+
+#: src/findfmt/cli/config_template.py:127
+msgid "Precedence:    user < project < wrapper < env < CLI"
+msgstr "الأولوية:      المستخدم < المشروع < الأمر المختصر < البيئة < سطر الأوامر"
+
+#: src/findfmt/cli/config_template.py:128
+msgid "All default entries below are commented out; uncomment to customize."
+msgstr "جميع القيم الافتراضية أدناه معلّقة؛ أزل التعليق لتخصيصها."
+
+#: src/findfmt/cli/diagnostics.py:41 src/findfmt/cli/diagnostics.py:46
+msgid "I/O error"
+msgstr "خطأ في الإدخال/الإخراج"
+
+#: src/findfmt/cli/diagnostics.py:52
+msgid "<unknown>"
+msgstr "<غير معروف>"
+
+#: src/findfmt/cli/diagnostics.py:55
+#, python-brace-format
+msgid "findfmt: cannot open '{path}': {reason}"
+msgstr "findfmt: تعذر فتح '{path}': {reason}"
+
+#: src/findfmt/cli/diagnostics.py:69
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "خطأ: {message}"
+
+#: src/findfmt/cli/entrypoints.py:129
+msgid ""
+"Find all files and directories, including hidden files respecting "
+".gitignore."
+msgstr ""
+"البحث عن جميع الملفات والأدلة، بما في ذلك الملفات المخفية مع احترام "
+".gitignore."
+
+#: src/findfmt/cli/entrypoints.py:148
+msgid ""
+"Find files and list detected format and MIME tags, including hidden files "
+"respecting .gitignore."
+msgstr ""
+"البحث عن الملفات وسرد وسوم التنسيق و MIME المكتشفة، بما في ذلك الملفات "
+"المخفية مع احترام .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:175
+msgid ""
+"Find files by format tag, including hidden files respecting .gitignore.\n"
+"\n"
+"Optionally provide TAG as the first positional argument (e.g. 'findfilefmt "
+"python')."
+msgstr ""
+"البحث عن الملفات حسب وسم التنسيق، بما في ذلك الملفات المخفية مع احترام "
+".gitignore.\n"
+"\n"
+"يمكنك اختياريًا تمرير TAG كأول معامل موضعي (مثل 'findfilefmt python')."
+
+#: src/findfmt/cli/entrypoints.py:202
+msgid ""
+"Find files by shebang interpreter pattern, including hidden files "
+"respecting .gitignore.\n"
+"\n"
+"Optionally provide INTERPRETER as the first positional argument (e.g. "
+"'findshebang bash')."
+msgstr ""
+"البحث عن الملفات حسب نمط مفسر shebang، بما في ذلك الملفات المخفية مع احترام"
+" .gitignore.\n"
+"\n"
+"يمكنك اختياريًا تمرير INTERPRETER كأول معامل موضعي (مثل 'findshebang bash')."
+
+#: src/findfmt/cli/entrypoints.py:224
+msgid ""
+"Find files and output NUL-delimited paths (--print0), including hidden "
+"files respecting .gitignore."
+msgstr ""
+"البحث عن الملفات وإخراج مسارات مفصولة ببايت NUL (--print0)، بما في ذلك "
+"الملفات المخفية مع احترام .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:244
+msgid ""
+"Find files and print summary statistics to stderr, including hidden files "
+"respecting .gitignore."
+msgstr ""
+"البحث عن الملفات وطباعة إحصاءات الملخص إلى stderr، بما في ذلك الملفات "
+"المخفية مع احترام .gitignore."
+
+#: src/findfmt/cli/env_config.py:85
+msgid "environment"
+msgstr "البيئة"
+
+#: src/findfmt/cli/env_config.py:104 src/findfmt/cli/env_config.py:109
+msgid "invalid TOML list syntax"
+msgstr "صيغة قائمة TOML غير صالحة"
+
+#: src/findfmt/cli/file_config.py:136
+msgid "Error: Configuration file path cannot be empty."
+msgstr "خطأ: لا يمكن أن يكون مسار ملف التكوين فارغًا."
+
+#: src/findfmt/cli/file_config.py:212
+#, python-brace-format
+msgid "Error: Configuration file '{path}' not found."
+msgstr "خطأ: ملف التكوين '{path}' غير موجود."
+
+#: src/findfmt/cli/file_config.py:231
+#, python-brace-format
+msgid "Error: Invalid TOML in configuration file '{path}': {error}"
+msgstr "خطأ: صيغة TOML غير صالحة في ملف التكوين '{path}': {error}"
+
+#: src/findfmt/cli/file_config.py:240
+#, python-brace-format
+msgid "Error: Reading configuration file '{path}': {error}"
+msgstr "خطأ: تعذرت قراءة ملف التكوين '{path}': {error}"
+
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <قيمة>"
+
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (الخيارات: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - الدليل الشامل لواجهة سطر الأوامر"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "الاستخدام: {prog_name} [خيارات] [مسارات]..."
+
+#: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
+#, python-brace-format
+msgid "Error: Opening output file '{path}': {error}"
+msgstr "خطأ: تعذر فتح ملف الإخراج '{path}': {error}"
+
+#: src/findfmt/cli/output_sink.py:184
+msgid "Refusing to follow dangling symlink output target"
+msgstr "تم رفض اتباع هدف إخراج لرابط رمزي مقطوع"
+
+#: src/findfmt/cli/output_sink.py:191
+msgid "Refusing to follow symlink output target outside destination directory"
+msgstr "تم رفض اتباع هدف إخراج لرابط رمزي خارج دليل الوجهة"
+
+#: src/findfmt/cli/output_sink.py:200
+msgid "Refusing to follow symlink output target owned by another user"
+msgstr "تم رفض اتباع هدف إخراج لرابط رمزي مملوك لمستخدم آخر"
+
+#: src/findfmt/formatters/_csv_table_helpers.py:48
+msgid "findfmt CSV Table"
+msgstr "جدول CSV لأداة findfmt"
+
+#: src/findfmt/formatters/_html_template.py:24
+msgid "Directory Tree"
+msgstr "شجرة الأدلة"
+
+#: src/findfmt/formatters/_html_template.py:144
+msgid "Invalid control character in base_href URI."
+msgstr "محرف تحكم غير صالح في عنوان URI لـ base_href."
+
+#: src/findfmt/formatters/_html_template.py:151
+#, python-brace-format
+msgid ""
+"Unsupported base_href URI scheme: '{scheme}'. Allowed schemes: http, https,"
+" file, or relative path."
+msgstr ""
+"مخطط URI غير مدعوم لـ base_href: '{scheme}'. المخططات المسموح بها: http, "
+"https, file أو مسار نسبي."
+
+#: src/findfmt/formatters/_html_template.py:188
+#, python-brace-format
+msgid "Cannot read '{path}' as UTF-8: {error}"
+msgstr "تعذرت قراءة '{path}' بترميز UTF-8: {error}"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:37
+msgid "findfmt File Discovery Report"
+msgstr "تقرير اكتشاف الملفات لأداة findfmt"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:39
+msgid "Discovered files manifest generated by `findfmt`."
+msgstr "بيان الملفات المكتشفة المنشأ بواسطة `findfmt`."
+
+#: src/findfmt/formatters/visual.py:65
+msgid "Matched file:"
+msgid_plural "Matched files:"
+msgstr[0] "لا توجد ملفات مطابقة:"
+msgstr[1] "ملف مطابق:"
+msgstr[2] "ملفان مطابقان:"
+msgstr[3] "ملفات مطابقة:"
+msgstr[4] "ملفًا مطابقًا:"
+msgstr[5] "ملف مطابق:"
+
+#: src/findfmt/formatters/visual.py:70
+msgid "Total size:"
+msgstr "الحجم الإجمالي:"
+
+#: src/findfmt/formatters/visual.py:74
+msgid "Top tags:"
+msgstr "أكثر الوسوم شيوعًا:"
+
+#: src/findfmt/formatters/visual.py:83
+msgid "--- findfmt summary ---"
+msgstr "--- ملخص findfmt ---"
+
+#: src/findfmt/formatters/visual.py:171
+msgid "Inode"
+msgstr "العقدة (Inode)"
+
+#: src/findfmt/formatters/visual.py:174
+msgid "Device"
+msgstr "الجهاز"
+
+#: src/findfmt/formatters/visual.py:177
+msgid "Permissions"
+msgstr "الأذونات"
+
+#: src/findfmt/formatters/visual.py:180
+msgid "User"
+msgstr "المستخدم"
+
+#: src/findfmt/formatters/visual.py:183
+msgid "Group"
+msgstr "المجموعة"
+
+#: src/findfmt/formatters/visual.py:186
+msgid "Modified"
+msgstr "تاريخ التعديل"
+
+#: src/findfmt/formatters/visual.py:188
+msgid "Status Changed"
+msgstr "تغيير الحالة"
+
+#: src/findfmt/formatters/visual.py:190
+msgid "Path"
+msgstr "المسار"
+
+#: src/findfmt/formatters/visual.py:191
+msgid "Tags"
+msgstr "الوسوم"
+
+#: src/findfmt/formatters/visual.py:192
+msgid "MIME Type"
+msgstr "نوع MIME"
+
+#: src/findfmt/formatters/visual.py:193
+msgid "Size"
+msgstr "الحجم"
+
+#: src/findfmt/formatters/visual.py:194
+msgid "Executable"
+msgstr "قابل للتنفيذ"
+
+#: src/findfmt/formatters/visual.py:195
+msgid "Symlink"
+msgstr "رابط رمزي"
+
+#: src/findfmt/formatters/visual.py:196
+msgid "Shebang"
+msgstr "Shebang"
+
+#: src/findfmt/formatters/visual.py:230
+msgid "findfmt Files"
+msgstr "ملفات findfmt"
+
+#: src/findfmt/parsers/_bounded_io.py:33
+#, python-brace-format
+msgid "Input from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+msgstr[1] "الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايت واحد"
+msgstr[2] "الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايتين"
+msgstr[3] "الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايتات"
+msgstr[4] "الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايتًا"
+msgstr[5] "الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+
+#: src/findfmt/parsers/_bounded_io.py:39
+#, python-brace-format
+msgid "Input from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+msgstr[1] "الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايت واحد"
+msgstr[2] "الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايتين"
+msgstr[3] "الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايتات"
+msgstr[4] "الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايتًا"
+msgstr[5] "الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+
+#: src/findfmt/parsers/_bounded_io.py:51 src/findfmt/parsers/_bounded_io.py:61
+#: src/findfmt/parsers/_bounded_io.py:78 src/findfmt/parsers/_input_reader.py:86
+#: src/findfmt/parsers/_input_reader.py:295
+#, python-brace-format
+msgid "Cannot read input from '{path}': {error}"
+msgstr "تعذرت قراءة الإدخال من '{path}': {error}"
+
+#: src/findfmt/parsers/_bounded_io.py:69
+#, python-brace-format
+msgid "Cannot read input from '{path}': not a regular file"
+msgstr "تعذرت قراءة الإدخال من '{path}': ليس ملفًا عاديًا"
+
+#: src/findfmt/parsers/_input_reader.py:37
+#, python-brace-format
+msgid "Input record from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input record from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "سجل الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+msgstr[1] "سجل الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايت واحد"
+msgstr[2] "سجل الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايتين"
+msgstr[3] "سجل الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايتات"
+msgstr[4] "سجل الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايتًا"
+msgstr[5] "سجل الإدخال من الدخل القياسي يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+
+#: src/findfmt/parsers/_input_reader.py:43
+#, python-brace-format
+msgid "Input record from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input record from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "سجل الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+msgstr[1] "سجل الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايت واحد"
+msgstr[2] "سجل الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايتين"
+msgstr[3] "سجل الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايتات"
+msgstr[4] "سجل الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايتًا"
+msgstr[5] "سجل الإدخال من '{path}' يتجاوز الحد الأقصى للحجم وهو {limit} بايت"
+
+#: src/findfmt/parsers/_input_reader.py:74
+#: src/findfmt/parsers/_input_reader.py:238
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "تعذرت قراءة الإدخال من الدخل القياسي: {error}"
+
+#: src/findfmt/parsers/engine.py:198
+#, python-brace-format
+msgid "findfmt: warning: skipping path outside traversal root: '{path}'"
+msgstr "findfmt: تحذير: يتم تخطي مسار خارج جذر الاجتياز: '{path}'"
+
+#: src/findfmt/parsers/engine.py:241
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': embedded null character"
+msgstr "تعذر تحليل جذر الاجتياز '{path}': يحتوي على محرف فارغ (null) مضمّن"
+
+#: src/findfmt/parsers/engine.py:249
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "تعذر تحليل جذر الاجتياز '{path}': {error}"

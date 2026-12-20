@@ -67,6 +67,7 @@ def test_find_fuzzy_entries() -> None:
 def test_shipped_catalogs_pass_completeness_and_sync() -> None:
     """Verify shipped catalogs pass AST source sync and COMPLETE_LOCALES checks."""
     assert COMPLETE_LOCALES == (
+        "ar",
         "bn",
         "de",
         "en",
