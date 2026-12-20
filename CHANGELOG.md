@@ -7,8 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-19
+
 ### Added
 
+- *(i18n)* Add full **Bengali (`bn`)** GNU `gettext` catalog (303/303 entries, CLDR two-form zero-singular
+  `nplurals=2; plural=(n > 1);`), Bengali script conjunct and South Asian lakh/crore (`[3, 2, 0]`) grouping
+  tests, `DD/MM/YYYY` timestamp fallback, and Sphinx localized documentation catalogs and Bangladesh flag
+  (`docs/source/_static/flags/bn.svg`) (`#218`, `#1004`).
+- *(i18n)* Add full **Urdu (`ur`)** GNU `gettext` catalog (303/303 entries, `nplurals=2; plural=(n != 1);`) as
+  the first shipped Right-to-Left (RTL) message catalog, with Perso-Arabic RTL `FSI`/`PDI` cell-isolation and
+  `<html lang="ur" dir="rtl">` + `<bdi>` verification, `DD/MM/YYYY` timestamp fallback, and Sphinx localized
+  documentation catalogs and Pakistan flag (`docs/source/_static/flags/ur.svg`) (`#219`, `#1005`).
+- *(i18n)* Add full **European Portuguese (`pt`)** GNU `gettext` catalog (303/303 entries using PT-PT
+  terminology, `nplurals=2; plural=(n != 1);`), comma decimal / dot thousands formatting and `DD/MM/YYYY`
+  timestamp fallback, and Sphinx localized documentation catalogs and Portugal flag
+  (`docs/source/_static/flags/pt.svg`), bringing shipped localization support to **12 languages** (`#223`,
+  `#1006`).
 - *(i18n)* Complete foundational **Right-to-Left (RTL) & Bidirectional (BiDi)** terminal and HTML formatting
   infrastructure following the **Option 1: Implicit Terminal BiDi** ADR (`#448`, `#229`), backed by 16
   cross-OS golden RTL snapshots (`tests/fixtures/rtl_snapshots.json`) and width/logical-order/`#403`/HTML
@@ -24,6 +39,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `RichTreeFormatter`, `CsvTableFormatter`, `format_tag_badge()`, and `format_summary_panel()` without
   `python-bidi` or `CSI 8 l`, keeping borders and connectors aligned while leaving LTR/CJK and piped outputs
   byte-identical (`#449`, `#1000`).
+
+### Documentation
+
+- *(i18n)* Close out RTL/BiDi formatting support (`#229`, `#1002`) and the i18n Platform Infrastructure epic
+  (`#276`, `#1003`), update the `i18n` badge to `12 languages` across `README.md` and `docs/source/index.md`,
+  and synchronize `ACCESSIBILITY.md` and `docs/source/guides/localization_plan.md` (`#218`, `#219`, `#223`,
+  `#1004`, `#1005`, `#1006`).
+
+### Maintenance
+
+- *(roadmap)* Record the `v1.6.0` release and milestone closure (`#998`) and add Tier 4 localization
+  milestones `v1.7.1` and `v1.7.2` in `TODO.md` (`#999`).
 
 ## [1.6.0] - 2026-12-18
 
@@ -1407,4 +1434,5 @@ future 1.x releases.
 [1.5.5]: https://github.com/bdperkin/findfmt/compare/v1.5.4...v1.5.5
 [1.5.6]: https://github.com/bdperkin/findfmt/compare/v1.5.5...v1.5.6
 [1.6.0]: https://github.com/bdperkin/findfmt/compare/v1.5.6...v1.6.0
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.6.0...HEAD
+[1.6.1]: https://github.com/bdperkin/findfmt/compare/v1.6.0...v1.6.1
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.6.1...HEAD
