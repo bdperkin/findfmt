@@ -263,6 +263,7 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
         ("ur", "ٹیگ فلٹرنگ", "یہ پیغام دکھائیں اور باہر نکلیں\u06d4", "مکمل CLI رہنما"),
         ("pt", "Filtragem por Etiquetas", "Mostrar esta mensagem e sair.", "Referência Completa da CLI"),
         ("ar", "تصفية الوسوم", "عرض هذه الرسالة والخروج.", "الدليل الشامل لواجهة سطر الأوامر"),
+        ("ru", "Фильтрация по тегам", "Показать это сообщение и выйти.", "Полное руководство по CLI"),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.6.1.dev10+g0942bfb50\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 12:06-0500\n"
+"POT-Creation-Date: 2026-12-20 15:43-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -542,13 +542,14 @@ msgstr ""
 #: ../../source/guides/localization_plan.md:96
 #: ../../source/guides/localization_plan.md:97
 #: ../../source/guides/localization_plan.md:99
+#: ../../source/guides/localization_plan.md:100
 #: ../../source/guides/localization_plan.md:102
 #: 0d2295590bd645fcb9e97b464bcf9db5 2063223c1d8e4e589fe984ae9124317f
-#: 3bc0673fc31549248274648ff9876ef0 7cf7c5c81b7d411eaf1e4acdb1a54fa3
-#: 99cb107fcbf1490b9be33af3147d6b65 a3f1d2e957944f879cb42eaf9d5f0aef
-#: a820f20572ad4b7293bd706c0daf0418 e87a3b48c8524af38c87843d78c27204
-#: e96897e14f314275b7a2ddfa5fb2f8c6 ec1b91529c0042b0a3c4b7185515b92b
-#: fe85fbff1daa4010b8aa633b74928830
+#: 387d12b5219b405ea0545a66567ce290 3bc0673fc31549248274648ff9876ef0
+#: 7cf7c5c81b7d411eaf1e4acdb1a54fa3 99cb107fcbf1490b9be33af3147d6b65
+#: a3f1d2e957944f879cb42eaf9d5f0aef a820f20572ad4b7293bd706c0daf0418
+#: e87a3b48c8524af38c87843d78c27204 e96897e14f314275b7a2ddfa5fb2f8c6
+#: ec1b91529c0042b0a3c4b7185515b92b fe85fbff1daa4010b8aa633b74928830
 msgid "Canonical Catalog Active"
 msgstr ""
 
@@ -949,11 +950,6 @@ msgstr ""
 #: ../../source/guides/localization_plan.md:130
 #: 633c8004dba3490b8f8673ff4d7d12c6 a32c6262a4c141919c2fe37ce857765d
 msgid "3 (`Slavic`)"
-msgstr ""
-
-#: ../../source/guides/localization_plan.md:100
-#: e0bdc38205c94e7fb0c562d7b2c27007
-msgid "Issue [#226](https://github.com/bdperkin/findfmt/issues/226)"
 msgstr ""
 
 #: ../../source/guides/localization_plan.md:100

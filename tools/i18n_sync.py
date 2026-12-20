@@ -65,6 +65,7 @@ COMPLETE_LOCALES: tuple[str, ...] = (
     "hi",
     "ja",
     "pt",
+    "ru",
     "ur",
     "zh_CN",
     "zh_TW",
