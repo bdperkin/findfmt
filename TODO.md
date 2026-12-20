@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 359 Closed Issues | 84 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
+> **Tracking:** 360 Closed Issues | 83 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -76,7 +76,7 @@
 > `#197`, and `#238` under `#198` in v1.6.0, released v1.6.0 and closed its milestone, and created milestones
 > `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
 > (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449`, `#450`, `#229`, epic `#276`, and `#218`
-> under `#199` in v1.6.1)
+> and `#219` under `#199` in v1.6.1)
 
 ______________________________________________________________________
 
@@ -1137,6 +1137,8 @@ Note: Ordered chronologically by completion date.
   RTL/BiDi Rendering & Multilingual Documentation Builds (Closed: 2026-12-19)
 - [x] **[#218](https://github.com/bdperkin/findfmt/issues/218)** - feat(i18n): add language support for
   Bengali (bn) (~273 million) (Closed: 2026-12-19)
+- [x] **[#219](https://github.com/bdperkin/findfmt/issues/219)** - feat(i18n): add language support for Urdu
+  (ur) (~232 million) (Closed: 2026-12-19)
 
 ______________________________________________________________________
 
@@ -1156,13 +1158,6 @@ when picking up work.
   to `vale.yml`/`labeler.yml`/`pr-title.yml`, and caps `retention-days` on workflow artifacts.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#219](https://github.com/bdperkin/findfmt/issues/219)** - feat(i18n): add language support for Urdu
-  (ur) (~232 million) *(Epic:
-  [[Epic] Add Language Support: Indo-Aryan (~1.39 Billion)](https://github.com/bdperkin/findfmt/issues/199) |
-  Milestone: v1.6.1)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
-  Urdu (`ur`, ~232 million); extends reach of the CLI to a large speaker base; unblocked by
-  [#449](https://github.com/bdperkin/findfmt/issues/449).
 
 - [ ] **[#223](https://github.com/bdperkin/findfmt/issues/223)** - feat(i18n): add language support for
   Portuguese (pt) (~264 million) *(Epic:
@@ -1600,8 +1595,7 @@ natively on GitHub.
   (~1.42 Billion) *(Milestone: Future Features | Open sub-issues: 1)* -
   [#237](https://github.com/bdperkin/findfmt/issues/237)
 - [ ] **[#199](https://github.com/bdperkin/findfmt/issues/199)** - [Epic] Add Language Support: Indo-Aryan
-  (~1.39 Billion) *(Milestone: Future Features | Open sub-issues: 9)* -
-  [#219](https://github.com/bdperkin/findfmt/issues/219),
+  (~1.39 Billion) *(Milestone: Future Features | Open sub-issues: 8)* -
   [#220](https://github.com/bdperkin/findfmt/issues/220),
   [#239](https://github.com/bdperkin/findfmt/issues/239),
   [#240](https://github.com/bdperkin/findfmt/issues/240),
@@ -1756,7 +1750,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 2           |
+| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 1           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |

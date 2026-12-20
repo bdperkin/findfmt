@@ -260,6 +260,7 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
             "विस्तृत CLI संदर्भ",
         ),
         ("bn", "ট্যাগ ফিল্টারিং", "এই বার্তাটি দেখান এবং প্রস্থান করুন।", "বিস্তারিত CLI নির্দেশিকা"),
+        ("ur", "ٹیگ فلٹرنگ", "یہ پیغام دکھائیں اور باہر نکلیں\u06d4", "مکمل CLI رہنما"),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(
