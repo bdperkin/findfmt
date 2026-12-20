@@ -7,6 +7,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-20
+
+### Added
+
+- *(i18n)* Add full **Arabic (`ar`)** GNU `gettext` catalog (303/303 entries, CLDR six-form pluralization
+  `zero`/`one`/`two`/`few`/`many`/`other`), RTL `FSI`/`PDI` cell-isolation and `<html lang="ar" dir="rtl">` +
+  `<bdi>` verification with `harakat` combining marks, Western ASCII numerals and `DD/MM/YYYY` timestamp
+  fallback, and Sphinx localized documentation catalogs and Saudi Arabia flag
+  (`docs/source/_static/flags/ar.svg`) (`#225`, `#1009`).
+- *(i18n)* Add full **Russian (`ru`)** GNU `gettext` catalog (303/303 entries, first Cyrillic script catalog
+  and first shipped three-form Slavic pluralization `1`, `2–4`, `5–0` / teens `11–14`), non-breaking space
+  (`\u00a0`) thousands grouping / comma decimal and `DD.MM.YYYY` timestamp fallback, and Sphinx localized
+  documentation catalogs and Russia flag (`docs/source/_static/flags/ru.svg`) (`#226`, `#1010`).
+- *(i18n)* Add full **Indonesian (`id`)** GNU `gettext` catalog (303/303 entries, first Austronesian catalog
+  with single-form pluralization `nplurals=1; plural=0;`), dot thousands / comma decimal and `DD/MM/YYYY`
+  timestamp fallback, and Sphinx localized documentation catalogs and Indonesia flag
+  (`docs/source/_static/flags/id.svg`), bringing shipped localization support to **15 languages** and
+  completing the Tier 2 localizations milestone (`#227`, `#1011`).
+
 ## [1.6.1] - 2026-12-19
 
 ### Added
@@ -1435,4 +1454,5 @@ future 1.x releases.
 [1.5.6]: https://github.com/bdperkin/findfmt/compare/v1.5.5...v1.5.6
 [1.6.0]: https://github.com/bdperkin/findfmt/compare/v1.5.6...v1.6.0
 [1.6.1]: https://github.com/bdperkin/findfmt/compare/v1.6.0...v1.6.1
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.6.1...HEAD
+[1.6.2]: https://github.com/bdperkin/findfmt/compare/v1.6.1...v1.6.2
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.6.2...HEAD
