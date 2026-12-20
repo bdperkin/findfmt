@@ -76,7 +76,7 @@
 > `#197`, and `#238` under `#198` in v1.6.0, released v1.6.0 and closed its milestone, and created milestones
 > `v1.7.1` (`#235`, `#236`, `#250`, `#251`, `#252` plus completing epics `#197` and `#202`) and `v1.7.2`
 > (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449`, `#450`, `#229`, epic `#276`, `#218` and
-> `#219` under `#199`, and `#223` under `#200` in v1.6.1)
+> `#219` under `#199`, and `#223` under `#200` in v1.6.1, and released v1.6.1 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1745,7 +1745,6 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.6.1          | Tier 2 Localizations (bn, ur, pt) & RTL Table/Tree Rendering                                  | 0           |
 | v1.6.2          | Tier 2 Localizations (ar, ru, id)                                                             | 3           |
 | v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 6           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |
