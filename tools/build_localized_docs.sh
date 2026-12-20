@@ -2,7 +2,7 @@
 # Build localized Sphinx HTML subdirectories for Read the Docs and `make -C docs html-all` (#807).
 set -eu
 
-LANGUAGES="${LANGUAGES:-en es fr de ja zh_CN hi en_GB zh_TW bn ur pt}"
+LANGUAGES="${LANGUAGES:-en es fr de ja zh_CN hi en_GB zh_TW bn ur pt ar}"
 SOURCEDIR="${SOURCEDIR:-docs/source}"
 DOCTREEDIR="${DOCTREEDIR:-docs/_build/doctrees}"
 HTMLDIR="${HTMLDIR:-${READTHEDOCS_OUTPUT:-docs/_build}/html}"

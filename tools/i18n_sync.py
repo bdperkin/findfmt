@@ -55,6 +55,7 @@ DEFAULT_DOMAIN = "findfmt"
 DEFAULT_SOURCE_DIR = PROJECT_ROOT / "src" / "findfmt"
 DEFAULT_LOCALE_DIR = PROJECT_ROOT / "src" / "findfmt" / "locale"
 COMPLETE_LOCALES: tuple[str, ...] = (
+    "ar",
     "bn",
     "de",
     "en",
