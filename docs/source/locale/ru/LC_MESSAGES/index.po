@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.6.1.dev10+g0942bfb50\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:43-0500\n"
+"POT-Creation-Date: 2026-12-20 16:32-0500\n"
 "PO-Revision-Date: 2026-12-20 15:45-0500\n"
 "Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
 "Language: ru\n"
@@ -286,7 +286,7 @@ msgstr ""
 msgid ""
 "[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-"
 "blue?logo=sphinx&logoColor=white)](https://bdperkin.github.io/findfmt/) "
-"[![i18n Languages](https://img.shields.io/badge/i18n-14%20languages-"
+"[![i18n Languages](https://img.shields.io/badge/i18n-15%20languages-"
 "blue)](https://bdperkin.github.io/findfmt/) [![License: "
 "MIT](https://img.shields.io/github/license/bdperkin/findfmt?color=blue&logo=opensourceinitiative&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/LICENSE)"
 " [![Semantic "
@@ -399,9 +399,9 @@ msgid ""
 msgstr ""
 "**Гибридная архитектура Python-Rust**: создана по строгой методологии "
 "`uv`-first с поддержкой нативного расширения PyO3 `abi3-py311` "
-"(`findfmt._rust_ext`), гарантированным резервным режимом на чистом Python "
-"(`FINDFMT_NO_EXTENSIONS=1`), 100% покрытием тестами и строгой статической "
-"проверкой типов."
+"(`findfmt._rust_ext`), гарантированным резервным режимом на чистом Python"
+" (`FINDFMT_NO_EXTENSIONS=1`), 100% покрытием тестами и строгой "
+"статической проверкой типов."
 
 #: ../../source/index.md:85 b5306a2b3d3f41d195c8fd602054178d
 msgid "2. Quickstart"
@@ -417,7 +417,9 @@ msgstr "Запустите сразу с помощью `uvx` без предв�
 
 #: ../../source/index.md:96 08a5ff0bf9bf4e17b8f49a15f2233590
 msgid "Install as an isolated user tool or project dependency:"
-msgstr "Установите как изолированный пользовательский инструмент или зависимость проекта:"
+msgstr ""
+"Установите как изолированный пользовательский инструмент или зависимость "
+"проекта:"
 
 #: ../../source/index.md:109 2dac915b99dc4743b3f5f3024af61f04
 msgid "2.2. Core Discovery Workflows"
@@ -429,7 +431,9 @@ msgstr "2.3. Программное использование библиоте�
 
 #: ../../source/index.md:130 94ef648e3fd0425eb6ac455ce1c54e0c
 msgid "Integrate `findfmt` directly into Python scripts and automated pipelines:"
-msgstr "Интегрируйте `findfmt` напрямую в скрипты Python и автоматизированные конвейеры:"
+msgstr ""
+"Интегрируйте `findfmt` напрямую в скрипты Python и автоматизированные "
+"конвейеры:"
 
 #: ../../source/index.md:185 af48bccf47ad478493a960edd8801fb3
 msgid "3. Community & Feedback"
@@ -449,7 +453,8 @@ msgid ""
 "[GitHub Issues](https://github.com/bdperkin/findfmt/issues)."
 msgstr ""
 "**Трекер задач**: сообщайте об ошибках, запрашивайте форматы или "
-"предлагайте функции в [GitHub Issues](https://github.com/bdperkin/findfmt/issues)."
+"предлагайте функции в [GitHub "
+"Issues](https://github.com/bdperkin/findfmt/issues)."
 
 #: ../../source/index.md:190 e4585f81d51f42709a1430d5067d9e94
 msgid ""
@@ -457,17 +462,17 @@ msgid ""
 "Guidelines](https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md)"
 " to get started with local development."
 msgstr ""
-"**Участие в разработке**: ознакомьтесь с [Руководством для участников]"
-"(https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md), чтобы "
-"начать локальную разработку."
+"**Участие в разработке**: ознакомьтесь с [Руководством для "
+"участников](https://github.com/bdperkin/findfmt/blob/main/CONTRIBUTING.md),"
+" чтобы начать локальную разработку."
 
 #: ../../source/index.md:193 a356a52ad478415782692342ee27ac81
 msgid ""
 "**Accessibility**: See our [Accessibility Statement](accessibility.md) "
 "for supported assistive technologies and barrier reporting."
 msgstr ""
-"**Доступность**: см. наше [Заявление о доступности](accessibility.md) "
-"для получения сведений о поддерживаемых вспомогательных технологиях и "
+"**Доступность**: см. наше [Заявление о доступности](accessibility.md) для"
+" получения сведений о поддерживаемых вспомогательных технологиях и "
 "сообщении о барьерах."
 
 #: ../../source/index.md:195 fae5e268053a4ed2babb70518d2ef212

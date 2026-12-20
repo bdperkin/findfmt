@@ -9,7 +9,7 @@ DOCTREEDIR_GETTEXT ?= $(BUILDDIR)/doctrees-gettext
 
 SPHINXINTL   ?= uv run sphinx-intl
 LOCALEDIR    = $(SOURCEDIR)/locale
-LANGUAGES    ?= en es fr de ja zh_CN hi en_GB zh_TW bn ur pt ar ru
+LANGUAGES    ?= en es fr de ja zh_CN hi en_GB zh_TW bn ur pt ar ru id
 
 .PHONY: help Makefile html dirhtml singlehtml epub man latex latexpdf text texinfo htmlhelp qthelp devhelp json pickle xml pseudoxml linkcheck gettext changes intl-update intl-build html-all clean
 

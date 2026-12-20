@@ -75,6 +75,7 @@ def test_pluralization_logic() -> None:
         ("pt", "Ficheiro correspondente:", "Ficheiros correspondentes:"),
         ("ar", "ملف مطابق:", "ملفان مطابقان:"),
         ("ru", "Совпавший файл:", "Совпавших файла:"),
+        ("id", "Berkas yang cocok:", "Berkas yang cocok:"),
     ]
     for lang, singular_text, plural_text in cases:
         with override_locale(lang):
@@ -143,6 +144,7 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
         ("pt", "resumo findfmt"),
         ("ar", "ملخص findfmt"),
         ("ru", "сводка findfmt"),
+        ("id", "ringkasan findfmt"),
         ("en_GB", "findfmt summary"),
         ("C", "findfmt summary"),
     ],
@@ -274,6 +276,7 @@ def test_resolve_time_format_exceptions_and_value_error(
         "pt",
         "ar",
         "ru",
+        "id",
     ],
 )
 def test_catalog_entries_placeholder_parity_and_runtime_formatting(lang: str) -> None:

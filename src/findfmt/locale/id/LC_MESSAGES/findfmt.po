@@ -1,0 +1,1716 @@
+# Indonesian translations for findfmt.
+# Copyright (C) 2026 Brandon Perkins
+# This file is distributed under the same license as the findfmt project.
+# Brandon Perkins <bdperkin@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.6.dev4+g20bad1d7a\n"
+"Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
+"POT-Creation-Date: 2026-12-16 21:00-0500\n"
+"PO-Revision-Date: 2026-12-20 16:29-0500\n"
+"Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
+"Language: id\n"
+"Language-Team: id <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/findfmt/exceptions.py:68
+#, python-brace-format
+msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
+msgstr ""
+"Format keluaran tidak didukung: '{format}'. Harus salah satu dari: "
+"{valid_formats}"
+
+#: src/findfmt/exceptions.py:92
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr ""
+"Backend pengklasifikasi tidak didukung: '{classifier}'. Harus salah satu "
+"dari: {valid_classifiers}"
+
+#: src/findfmt/exceptions.py:116
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr ""
+"Sumber pengabaian tidak didukung: '{source}'. Harus salah satu dari: "
+"{valid_sources}"
+
+#: src/findfmt/exceptions.py:143
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency '{package}'."
+" Install it with: pip install 'findfmt[{extra}]'"
+msgstr ""
+"Backend pengklasifikasi '{classifier}' memerlukan dependensi opsional "
+"'{package}'. Pasang dengan perintah: pip install 'findfmt[{extra}]'"
+
+#: src/findfmt/exceptions.py:178
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires Python >={min_python} (running "
+"Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
+"instead."
+msgstr ""
+"Backend pengklasifikasi '{classifier}' memerlukan Python >={min_python} "
+"(saat ini menjalankan Python {current_python}). Gunakan 'identify', "
+"'mimetypes', atau 'filetype' sebagai gantinya."
+
+#: src/findfmt/exceptions.py:201
+#, python-brace-format
+msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
+msgstr "Gaya tabel RST tidak didukung: '{style}'. Harus 'grid' atau 'simple'."
+
+#: src/findfmt/exceptions.py:224
+#, python-brace-format
+msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
+msgstr "Gaya tabel tidak didukung: '{style}'. Harus salah satu dari: {valid_styles}"
+
+#: src/findfmt/exceptions.py:245
+#, python-brace-format
+msgid ""
+"Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
+"mtime, ctime, size, none."
+msgstr ""
+"Kriteria pengurutan tidak valid '{criteria}'. Pilih dari: name, version, "
+"time, mtime, ctime, size, none."
+
+#: src/findfmt/exceptions.py:274
+#, python-brace-format
+msgid "{field} must be non-negative, got {value}"
+msgstr "{field} harus bernilai non-negatif, diterima {value}"
+
+#: src/findfmt/exceptions.py:281
+#, python-brace-format
+msgid "{field} exceeds platform limit"
+msgstr "{field} melebihi batas platform"
+
+#: src/findfmt/exceptions.py:289
+#, python-brace-format
+msgid "Invalid glob pattern: '{pattern}'"
+msgstr "Pola glob tidak valid: '{pattern}'"
+
+#: src/findfmt/models.py:317
+msgid "Cannot specify both dirs_first and files_first"
+msgstr "Tidak dapat menentukan dirs_first dan files_first secara bersamaan"
+
+#: src/findfmt/sizes.py:27
+msgid "B"
+msgstr "B"
+
+#: src/findfmt/sizes.py:28
+msgid "KiB"
+msgstr "KiB"
+
+#: src/findfmt/sizes.py:29
+msgid "MiB"
+msgstr "MiB"
+
+#: src/findfmt/sizes.py:30
+msgid "GiB"
+msgstr "GiB"
+
+#: src/findfmt/sizes.py:31
+msgid "TiB"
+msgstr "TiB"
+
+#: src/findfmt/sizes.py:32
+msgid "PiB"
+msgstr "PiB"
+
+#: src/findfmt/sizes.py:33
+msgid "EiB"
+msgstr "EiB"
+
+#: src/findfmt/sizes.py:34
+msgid "kB"
+msgstr "kB"
+
+#: src/findfmt/sizes.py:35
+msgid "MB"
+msgstr "MB"
+
+#: src/findfmt/sizes.py:36
+msgid "GB"
+msgstr "GB"
+
+#: src/findfmt/sizes.py:37
+msgid "TB"
+msgstr "TB"
+
+#: src/findfmt/sizes.py:38
+msgid "PB"
+msgstr "PB"
+
+#: src/findfmt/sizes.py:39
+msgid "EB"
+msgstr "EB"
+
+#: src/findfmt/cli/_config_converters.py:34
+#, python-brace-format
+msgid "Error: Invalid value for '{key}' in '{path}': {error}"
+msgstr "Kesalahan: Nilai tidak valid untuk '{key}' dalam '{path}': {error}"
+
+#: src/findfmt/cli/_config_converters.py:47
+#, python-brace-format
+msgid ""
+"Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
+"removed in v2.0.0; use 'format = \"{fmt}\"' instead."
+msgstr ""
+"Peringatan: Kunci konfigurasi '{key}' dalam '{path}' sudah usang dan akan "
+"dihapus pada v2.0.0; gunakan 'format = \"{fmt}\"' sebagai gantinya."
+
+#: src/findfmt/cli/_config_converters.py:75
+#, python-brace-format
+msgid ""
+"Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
+"'{suggestion}'?"
+msgstr ""
+"Kesalahan: Kunci konfigurasi tidak dikenal '{key}' dalam '{path}'. Apakah "
+"maksud Anda '{suggestion}'?"
+
+#: src/findfmt/cli/_config_converters.py:82
+#, python-brace-format
+msgid "Error: Unknown configuration key '{key}' in '{path}'."
+msgstr "Kesalahan: Kunci konfigurasi tidak dikenal '{key}' dalam '{path}'."
+
+#: src/findfmt/cli/_config_converters.py:94
+#, python-brace-format
+msgid "expected string format name, got {type_name}"
+msgstr "mengharapkan nama format bertipe string, diterima {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:105
+#, python-brace-format
+msgid "unsupported format '{val}'. Valid options: {valid}"
+msgstr "format tidak didukung '{val}'. Opsi yang valid: {valid}"
+
+#: src/findfmt/cli/_config_converters.py:131
+#, python-brace-format
+msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
+msgstr "mengharapkan 'auto', 'always', 'never', atau boolean, diterima '{val}'"
+
+#: src/findfmt/cli/_config_converters.py:146
+#, python-brace-format
+msgid "expected boolean (true/false), got {type_name}"
+msgstr "mengharapkan boolean (true/false), diterima {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:162
+#, python-brace-format
+msgid "expected string or list of strings, got {type_name}"
+msgstr "mengharapkan string atau daftar string, diterima {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:171
+#, python-brace-format
+msgid "expected non-negative integer, got {val}"
+msgstr "mengharapkan bilangan bulat non-negatif, diterima {val}"
+
+#: src/findfmt/cli/_config_converters.py:182
+#, python-brace-format
+msgid "expected string, got {type_name}"
+msgstr "mengharapkan string, diterima {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:201
+#: src/findfmt/cli/_config_converters.py:213
+msgid "expected non-empty path"
+msgstr "mengharapkan jalur yang tidak kosong"
+
+#: src/findfmt/cli/_config_reference_sections.py:15
+msgid "1. Output Serialization & Styling"
+msgstr "1. Serialisasi & Gaya Keluaran"
+
+#: src/findfmt/cli/_config_reference_sections.py:21
+msgid "Output format (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, etc.)."
+msgstr ""
+"Format keluaran (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, "
+"dll.)."
+
+#: src/findfmt/cli/_config_reference_sections.py:27
+msgid ""
+"Table border style (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+msgstr ""
+"Gaya bingkai tabel (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+
+#: src/findfmt/cli/_config_reference_sections.py:33
+msgid "ANSI color policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "Kebijakan warna ANSI (\"auto\", \"always\", \"never\", atau boolean)."
+
+#: src/findfmt/cli/_config_reference_sections.py:39
+msgid "Terminal paging policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "Kebijakan pager terminal (\"auto\", \"always\", \"never\", atau boolean)."
+
+#: src/findfmt/cli/_config_reference_sections.py:45
+msgid "Omit tree branch lines and strip whitespace in structured formats."
+msgstr ""
+"Hilangkan garis cabang pohon dan hapus spasi berlebih pada format "
+"terstruktur."
+
+#: src/findfmt/cli/_config_reference_sections.py:51
+msgid "Use ANSI/VT100 line-drawing escapes for tree indentation lines."
+msgstr "Gunakan urutan escape gambar garis ANSI/VT100 untuk garis indentasi pohon."
+
+#: src/findfmt/cli/_config_reference_sections.py:57
+msgid "Use CP437 console graphics characters for tree indentation lines."
+msgstr "Gunakan karakter grafis konsol CP437 untuk garis indentasi pohon."
+
+#: src/findfmt/cli/_config_reference_sections.py:63
+msgid "Prefix formula triggers in CSV/TSV cells with a single quote."
+msgstr "Awali pemicu rumus dalam sel CSV/TSV dengan tanda kutip tunggal."
+
+#: src/findfmt/cli/_config_reference_sections.py:69
+msgid "Render HTML5 output with hyperlinks prefixed by BASEHREF."
+msgstr "Hasilkan keluaran HTML5 dengan hipertautan berawalan BASEHREF."
+
+#: src/findfmt/cli/_config_reference_sections.py:75
+msgid "Custom <title> and <h1> heading for HTML document output."
+msgstr "Judul <title> dan tajuk <h1> kustom untuk keluaran dokumen HTML."
+
+#: src/findfmt/cli/_config_reference_sections.py:81
+msgid "Suppress hyperlink anchors in HTML output, rendering plain paths."
+msgstr ""
+"Nonaktifkan jangkar hipertautan pada keluaran HTML dan tampilkan jalur "
+"biasa."
+
+#: src/findfmt/cli/_config_reference_sections.py:87
+msgid "Wrap paths in OSC 8 clickable terminal hyperlink escape sequences."
+msgstr ""
+"Bungkus jalur dengan urutan escape hipertautan terminal OSC 8 yang dapat "
+"diklik."
+
+#: src/findfmt/cli/_config_reference_sections.py:93
+msgid "URI schema prefix for terminal hyperlinks (e.g. vscode://file/)."
+msgstr "Awalan skema URI untuk hipertautan terminal (mis. vscode://file/)."
+
+#: src/findfmt/cli/_config_reference_sections.py:99
+msgid "Optional authority or hostname component for terminal hyperlinks."
+msgstr "Komponen otoritas atau nama host opsional untuk hipertautan terminal."
+
+#: src/findfmt/cli/_config_reference_sections.py:104
+msgid "2. Traversal Scope & Boundaries"
+msgstr "2. Cakupan & Batas Penelusuran"
+
+#: src/findfmt/cli/_config_reference_sections.py:110
+msgid "Include dotfiles and hidden directories in traversal."
+msgstr "Sertakan berkas bertitik dan direktori tersembunyi dalam penelusuran."
+
+#: src/findfmt/cli/_config_reference_sections.py:116
+msgid "Respect .gitignore and global gitignore rules (false disables)."
+msgstr "Patuhi aturan .gitignore dan gitignore global (false menonaktifkan)."
+
+#: src/findfmt/cli/_config_reference_sections.py:122
+msgid "External .gitignore file path applied across the traversal scope."
+msgstr ""
+"Jalur berkas .gitignore eksternal yang diterapkan pada seluruh cakupan "
+"penelusuran."
+
+#: src/findfmt/cli/_config_reference_sections.py:129
+msgid ""
+"Ignore source preset(s) to enable (e.g. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+msgstr ""
+"Preset sumber pengabaian yang diaktifkan (mis. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:138
+msgid ""
+"External ignore file path(s) applied across the traversal scope (e.g. "
+"[\".dockerignore\"])."
+msgstr ""
+"Jalur berkas pengabaian eksternal yang diterapkan pada seluruh cakupan "
+"penelusuran (mis. [\".dockerignore\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:141
+#: src/findfmt/cli/_help_text.py:59
+msgid "Follow symbolic links during traversal."
+msgstr "Ikuti tautan simbolis selama penelusuran."
+
+#: src/findfmt/cli/_config_reference_sections.py:146
+msgid "Emit directories only and suppress regular files."
+msgstr "Tampilkan direktori saja dan sembunyikan berkas biasa."
+
+#: src/findfmt/cli/_config_reference_sections.py:152
+msgid "Confine traversal to the starting directory filesystem device."
+msgstr "Batasi penelusuran pada perangkat sistem berkas direktori awal."
+
+#: src/findfmt/cli/_config_reference_sections.py:158
+msgid "Maximum directory descent depth limit (non-negative integer)."
+msgstr "Batas kedalaman maksimum penelusuran direktori (bilangan bulat non-negatif)."
+
+#: src/findfmt/cli/_config_reference_sections.py:164
+msgid "Skip directories containing more than this number of entries."
+msgstr "Lewati direktori yang berisi lebih dari jumlah entri ini."
+
+#: src/findfmt/cli/_config_reference_sections.py:166
+msgid "Omit directories containing zero matching items."
+msgstr "Abaikan direktori yang tidak memiliki item yang cocok."
+
+#: src/findfmt/cli/_config_reference_sections.py:171
+msgid "Allow --from-file paths that resolve outside the traversal root."
+msgstr "Izinkan jalur --from-file yang mengarah keluar dari akar penelusuran."
+
+#: src/findfmt/cli/_config_reference_sections.py:176
+msgid "3. Tag, Pattern & Shebang Filtering"
+msgstr "3. Penyaringan Tag, Pola & Shebang"
+
+#: src/findfmt/cli/_config_reference_sections.py:183
+msgid ""
+"Classification backend or priority chain (e.g. [\"mime_guess\", \"infer\", "
+"\"mimetype_detector\", \"file_format\", \"tree_magic\", \"magika\", "
+"\"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+msgstr ""
+"Backend pengklasifikasi atau rantai prioritas (mis. [\"mime_guess\", "
+"\"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", "
+"\"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:192
+msgid "Default classification tags to include (e.g. [\"python\"])."
+msgstr "Tag klasifikasi bawaan yang disertakan (mis. [\"python\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:198
+msgid "Classification tags to exclude (e.g. [\"binary\"])."
+msgstr "Tag klasifikasi yang dikecualikan (mis. [\"binary\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:204
+msgid "Require matching files to have ALL specified tags instead of ANY."
+msgstr ""
+"Wajibkan berkas yang cocok memiliki SEMUA tag yang ditentukan, bukan SALAH "
+"SATU."
+
+#: src/findfmt/cli/_config_reference_sections.py:206
+msgid "Wildcard filename include patterns (e.g. [\"*.py\"])."
+msgstr "Pola wildcard nama berkas yang disertakan (mis. [\"*.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:211
+msgid "Wildcard filename exclude patterns (e.g. [\"*_pb2.py\"])."
+msgstr "Pola wildcard nama berkas yang dikecualikan (mis. [\"*_pb2.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:213
+msgid "Apply case-insensitive glob pattern matching."
+msgstr "Terapkan pencocokan pola glob yang tidak peka huruf besar/kecil."
+
+#: src/findfmt/cli/_config_reference_sections.py:218
+msgid "Match directory names against patterns and inherit to children."
+msgstr "Cocokkan nama direktori dengan pola dan wariskan ke direktori anak."
+
+#: src/findfmt/cli/_config_reference_sections.py:224
+msgid "Filter files whose #! shebang contains this interpreter pattern."
+msgstr "Saring berkas yang baris #! shebang-nya memuat pola interpreter ini."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:13
+msgid "4. Sorting & Entry Ordering"
+msgstr "4. Pengurutan & Urutan Entri"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:19
+msgid ""
+"Sort criterion (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+msgstr ""
+"Kriteria pengurutan (\"name\", \"size\", \"mtime\", \"ctime\", \"version\","
+" \"none\")."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:25
+msgid "Yield entries in raw filesystem order without sorting."
+msgstr "Tampilkan entri sesuai urutan mentah sistem berkas tanpa pengurutan."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:27
+msgid "Reverse the active sort order."
+msgstr "Balikkan urutan pengurutan yang aktif."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:32
+msgid "Group directories before files within each level."
+msgstr "Kelompokkan direktori sebelum berkas pada setiap tingkat."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:38
+msgid "Group files before directories within each level."
+msgstr "Kelompokkan berkas sebelum direktori pada setiap tingkat."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:43
+msgid "5. Path Display, Metadata & Diagnostics"
+msgstr "5. Tampilan Jalur, Metadata & Diagnostik"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:45
+msgid "Output absolute paths instead of relative paths."
+msgstr "Tampilkan jalur absolut sebagai pengganti jalur relatif."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:50
+msgid "Prepend input search path prefix to relative paths."
+msgstr "Tambahkan awalan jalur pencarian masukan ke jalur relatif."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:52
+msgid "Delimit paths with a NUL (\\0) byte for xargs -0."
+msgstr "Pisahkan jalur dengan bita NUL (\\0) untuk xargs -0."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:57
+msgid "Display identified classification tags alongside paths."
+msgstr "Tampilkan tag klasifikasi yang teridentifikasi di samping jalur."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:63
+msgid "Print match count and tag frequency statistics to stderr."
+msgstr "Cetak jumlah kecocokan dan statistik frekuensi tag ke stderr."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:69
+msgid "Exit with status code 1 when zero files match."
+msgstr "Keluar dengan kode status 1 jika tidak ada berkas yang cocok."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:75
+msgid "Display file type and permissions in ls -l style."
+msgstr "Tampilkan jenis berkas dan izin dalam gaya ls -l."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:77
+msgid "Display file owner username or numeric UID."
+msgstr "Tampilkan nama pengguna pemilik berkas atau UID numerik."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:78
+msgid "Display file group name or numeric GID."
+msgstr "Tampilkan nama grup berkas atau GID numerik."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:79
+msgid "Display filesystem inode number (st_ino)."
+msgstr "Tampilkan nomor inode sistem berkas (st_ino)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:80
+msgid "Display filesystem device number (st_dev)."
+msgstr "Tampilkan nomor perangkat sistem berkas (st_dev)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:81
+msgid "Display file size in bytes (st_size)."
+msgstr "Tampilkan ukuran berkas dalam bita (st_size)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:86
+msgid "Format file sizes using binary units (KiB, MiB)."
+msgstr "Format ukuran berkas menggunakan satuan biner (KiB, MiB)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:88
+msgid "Format file sizes using SI metric units (kB, MB)."
+msgstr "Format ukuran berkas menggunakan satuan metrik SI (kB, MB)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:89
+msgid "Accumulate recursive directory disk usage."
+msgstr "Akumulasikan penggunaan disk direktori secara rekursif."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:94
+msgid "Display file last modification timestamp (st_mtime)."
+msgstr "Tampilkan stempel waktu modifikasi terakhir berkas (st_mtime)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:96
+msgid "Display file status change timestamp (st_ctime)."
+msgstr "Tampilkan stempel waktu perubahan status berkas (st_ctime)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:101
+msgid "Custom strftime format string for timestamps."
+msgstr "String format strftime kustom untuk stempel waktu."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:107
+msgid "Append file type indicator characters (/, *, @, =, |, >)."
+msgstr "Tambahkan karakter indikator jenis berkas (/, *, @, =, |, >)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:113
+#: src/findfmt/cli/_help_text.py:182
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "Ganti karakter kontrol yang tidak dapat dicetak pada nama berkas dengan '?'."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:115
+msgid "Print non-printable control characters literally."
+msgstr "Cetak karakter kontrol yang tidak dapat dicetak secara harfiah."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:116
+msgid "Enclose filenames in double quotes."
+msgstr "Apit nama berkas dengan tanda kutip ganda."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:121
+msgid "Display and translation locale override (e.g. \"en_US\", \"de\", \"es\")."
+msgstr "Penimpaan lokal tampilan dan terjemahan (mis. \"en_US\", \"de\", \"es\")."
+
+#: src/findfmt/cli/_config_trust.py:49 src/findfmt/cli/env_config.py:93
+#, python-brace-format
+msgid "exceeds maximum size of {limit} byte"
+msgid_plural "exceeds maximum size of {limit} bytes"
+msgstr[0] "melebihi ukuran maksimum {limit} bita"
+
+#: src/findfmt/cli/_config_trust.py:178
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered "
+"project configuration '{path}'. Use '--config', user config, or CLI flags "
+"instead."
+msgstr ""
+"Peringatan: Mengabaikan kunci konfigurasi terbatas '{key}' dalam "
+"konfigurasi proyek yang ditemukan otomatis '{path}'. Gunakan '--config', "
+"konfigurasi pengguna, atau opsi CLI sebagai gantinya."
+
+#: src/findfmt/cli/_diagnostics_runtime.py:54
+msgid "not installed"
+msgstr "tidak terpasang"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:64
+#, python-brace-format
+msgid "requires Python >={min_python}"
+msgstr "memerlukan Python >={min_python}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:86
+#, python-brace-format
+msgid "{path} (invalid)"
+msgstr "{path} (tidak valid)"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:88
+msgid "invalid"
+msgstr "tidak valid"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:91
+msgid "none"
+msgstr "tidak ada"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:109
+#, python-brace-format
+msgid "Backend: {backend}"
+msgstr "Backend: {backend}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:120
+msgid "not found"
+msgstr "tidak ditemukan"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:121
+#, python-brace-format
+msgid "Configuration: {status}"
+msgstr "Konfigurasi: {status}"
+
+#: src/findfmt/cli/_help_text.py:9
+msgid ""
+"A .gitignore-aware file discovery and classification suite that locates "
+"files by content format, shebang, and MIME tag."
+msgstr ""
+"Rangkaian alat penemuan dan klasifikasi berkas yang mendukung .gitignore "
+"untuk menemukan berkas berdasarkan format konten, shebang, dan tag MIME."
+
+#: src/findfmt/cli/_help_text.py:13
+msgid ""
+"Common Examples:\n"
+"  findfmt -t python                        # Find Python files\n"
+"  findfmt --shebang bash scripts/          # Find bash scripts in scripts/\n"
+"  findfmt -t python -t executable --all-tags # Files matching both tags\n"
+"  findfiles --no-hidden                    # Wrapper: exclude hidden files\n"
+"  findfmt -- -weird-name                   # Path starting with a dash\n"
+"\n"
+"Run 'findfmt --help-all' for the comprehensive manual, environment "
+"variables, and exit codes."
+msgstr ""
+"Contoh Umum:\n"
+"  findfmt -t python                        # Temukan berkas Python\n"
+"  findfmt --shebang bash scripts/          # Temukan skrip bash di scripts/"
+"\n"
+"  findfmt -t python -t executable --all-tags # Berkas yang cocok dengan "
+"kedua tag\n"
+"  findfiles --no-hidden                    # Pembungkus: kecualikan berkas "
+"tersembunyi\n"
+"  findfmt -- -weird-name                   # Jalur yang diawali tanda "
+"hubung\n"
+"\n"
+"Jalankan 'findfmt --help-all' untuk panduan lengkap, variabel lingkungan, "
+"dan kode keluar."
+
+#: src/findfmt/cli/_help_text.py:23
+msgid "One or more directory or file paths to inspect (default: current directory)."
+msgstr ""
+"Satu atau lebih jalur direktori atau berkas yang akan diperiksa (bawaan: "
+"direktori saat ini)."
+
+#: src/findfmt/cli/_help_text.py:26
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr ""
+"Tag atau daftar tag dipisahkan koma untuk dicocokkan (mis. 'python', "
+"'yaml,json', 'executable')."
+
+#: src/findfmt/cli/_help_text.py:28
+msgid "Tag or comma-separated tags to exclude."
+msgstr "Tag atau daftar tag dipisahkan koma untuk dikecualikan."
+
+#: src/findfmt/cli/_help_text.py:30
+msgid "Require matching files to have ALL specified tags rather than ANY tag."
+msgstr ""
+"Wajibkan berkas yang cocok memiliki SEMUA tag yang ditentukan, bukan SALAH "
+"SATU tag."
+
+#: src/findfmt/cli/_help_text.py:33
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. 'identify', "
+"'mime_guess', 'infer', 'mimetype_detector', 'file_format', 'tree_magic', "
+"'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+msgstr ""
+"Backend pengklasifikasi atau rantai prioritas dipisahkan koma (mis. "
+"'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+
+#: src/findfmt/cli/_help_text.py:37
+msgid "Filter files whose shebang contains this interpreter or pattern."
+msgstr "Saring berkas yang shebang-nya memuat interpreter atau pola ini."
+
+#: src/findfmt/cli/_help_text.py:38
+msgid "Do not respect .gitignore rules during traversal."
+msgstr "Jangan patuhi aturan .gitignore selama penelusuran."
+
+#: src/findfmt/cli/_help_text.py:40
+msgid "Load and enforce an external gitignore file across the traversal scope."
+msgstr ""
+"Muat dan terapkan berkas gitignore eksternal pada seluruh cakupan "
+"penelusuran."
+
+#: src/findfmt/cli/_help_text.py:43
+msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
+msgstr ""
+"Preset sumber pengabaian yang diaktifkan (dapat diulang atau dipisahkan "
+"koma: 'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', "
+"'helm', 'terraform', 'cf', atau kustom)."
+
+#: src/findfmt/cli/_help_text.py:47
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr ""
+"Muat dan terapkan berkas pengabaian eksternal pada seluruh cakupan "
+"penelusuran (dapat diulang)."
+
+#: src/findfmt/cli/_help_text.py:50
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr ""
+"Baca daftar direktori dari berkas atau masukan standar ('-') alih-alih "
+"memindai sistem berkas."
+
+#: src/findfmt/cli/_help_text.py:53
+msgid "Enforce offline extension- and filename-only identification without disk IO."
+msgstr ""
+"Terapkan identifikasi luring hanya berdasarkan ekstensi dan nama berkas "
+"tanpa I/O disk."
+
+#: src/findfmt/cli/_help_text.py:56
+msgid "Allow --from-file paths that resolve outside the traversal root directory."
+msgstr ""
+"Izinkan jalur --from-file yang mengarah keluar dari direktori akar "
+"penelusuran."
+
+#: src/findfmt/cli/_help_text.py:58
+msgid "Include hidden files and directories."
+msgstr "Sertakan berkas dan direktori tersembunyi."
+
+#: src/findfmt/cli/_help_text.py:60
+msgid "List directories only, suppressing regular file entries."
+msgstr "Tampilkan direktori saja dan sembunyikan entri berkas biasa."
+
+#: src/findfmt/cli/_help_text.py:61
+msgid "Confine traversal to the root filesystem device."
+msgstr "Batasi penelusuran pada perangkat sistem berkas akar."
+
+#: src/findfmt/cli/_help_text.py:62
+msgid "Restrict descent to a maximum directory depth level."
+msgstr "Batasi penelusuran hingga tingkat kedalaman direktori maksimum."
+
+#: src/findfmt/cli/_help_text.py:63
+msgid "Skip directories exceeding this entry count threshold."
+msgstr "Lewati direktori yang melebihi ambang batas jumlah entri ini."
+
+#: src/findfmt/cli/_help_text.py:64
+msgid "Omit empty directories and directories with zero matching files."
+msgstr "Abaikan direktori kosong dan direktori tanpa berkas yang cocok."
+
+#: src/findfmt/cli/_help_text.py:66
+msgid ""
+"Include files matching wildcard or glob pattern (supports multiple -P and "
+"'|')."
+msgstr ""
+"Sertakan berkas yang cocok dengan wildcard atau pola glob (mendukung banyak"
+" -P dan '|')."
+
+#: src/findfmt/cli/_help_text.py:69
+msgid ""
+"Exclude files matching wildcard or glob pattern (supports multiple -I and "
+"'|')."
+msgstr ""
+"Kecualikan berkas yang cocok dengan wildcard atau pola glob (mendukung "
+"banyak -I dan '|')."
+
+#: src/findfmt/cli/_help_text.py:71
+msgid "Apply case-insensitive matching across -P and -I patterns."
+msgstr "Terapkan pencocokan tidak peka huruf besar/kecil pada pola -P dan -I."
+
+#: src/findfmt/cli/_help_text.py:73
+msgid "Match directory names against patterns; matched dirs inherit to children."
+msgstr ""
+"Cocokkan nama direktori dengan pola; direktori yang cocok mewariskan ke "
+"turunannya."
+
+#: src/findfmt/cli/_help_text.py:75
+msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
+msgstr ""
+"Urutkan berkas berdasarkan kriteria: name, version, time (mtime), ctime, "
+"size, none."
+
+#: src/findfmt/cli/_help_text.py:76
+msgid "Invert the active sort order."
+msgstr "Balikkan urutan pengurutan aktif."
+
+#: src/findfmt/cli/_help_text.py:78
+msgid ""
+"Do not sort entries; yield files in raw filesystem order (equivalent to "
+"--sort=none)."
+msgstr ""
+"Jangan urutkan entri; tampilkan berkas sesuai urutan mentah sistem berkas "
+"(setara --sort=none)."
+
+#: src/findfmt/cli/_help_text.py:80
+msgid "List directories before files within each directory level."
+msgstr "Tampilkan direktori sebelum berkas pada setiap tingkat direktori."
+
+#: src/findfmt/cli/_help_text.py:81
+msgid "List files before directories within each directory level."
+msgstr "Tampilkan berkas sebelum direktori pada setiap tingkat direktori."
+
+#: src/findfmt/cli/_help_text.py:83
+msgid ""
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+msgstr ""
+"Format keluaran (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+
+#: src/findfmt/cli/_help_text.py:87
+msgid ""
+"Output structured JSON representation of the file tree and classifications "
+"(equivalent to --format json)."
+msgstr ""
+"Tampilkan representasi JSON terstruktur dari pohon berkas dan klasifikasi "
+"(setara --format json)."
+
+#: src/findfmt/cli/_help_text.py:90
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "Tampilkan pohon direktori sebagai dokumen XML (setara --format xml)."
+
+#: src/findfmt/cli/_help_text.py:92
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr ""
+"Tampilkan pohon direktori sebagai dokumen HTML dengan hipertautan referensi"
+" HTTP."
+
+#: src/findfmt/cli/_help_text.py:95
+msgid ""
+"Read and insert contents of specified HTML fragment file prior to directory"
+" listing."
+msgstr ""
+"Baca dan sisipkan isi berkas fragmen HTML yang ditentukan sebelum daftar "
+"direktori."
+
+#: src/findfmt/cli/_help_text.py:98
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr ""
+"Baca dan sisipkan isi berkas fragmen HTML yang ditentukan setelah daftar "
+"direktori."
+
+#: src/findfmt/cli/_help_text.py:101
+msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr ""
+"Atur judul dan tajuk <h1> untuk keluaran dokumen HTML (bawaan: 'Directory "
+"Tree')."
+
+#: src/findfmt/cli/_help_text.py:104
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr ""
+"Nonaktifkan jangkar hipertautan pada keluaran dokumen HTML, tampilkan jalur"
+" teks biasa."
+
+#: src/findfmt/cli/_help_text.py:107
+msgid "Wrap paths in standard OSC 8 clickable terminal hyperlink escape sequences."
+msgstr ""
+"Bungkus jalur dengan urutan escape hipertautan terminal OSC 8 standar yang "
+"dapat diklik."
+
+#: src/findfmt/cli/_help_text.py:110
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr ""
+"Skema URI untuk hipertautan terminal (bawaan 'file://', mis. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+
+#: src/findfmt/cli/_help_text.py:114
+msgid ""
+"URI authority component for terminal hyperlinks (e.g. 'localhost' or remote"
+" hostname)."
+msgstr ""
+"Komponen otoritas URI untuk hipertautan terminal (mis. 'localhost' atau "
+"nama host jarak jauh)."
+
+#: src/findfmt/cli/_help_text.py:116
+msgid "Send command output directly to a file rather than standard output."
+msgstr "Kirim keluaran perintah langsung ke berkas alih-alih keluaran standar."
+
+#: src/findfmt/cli/_help_text.py:118
+msgid ""
+"Render output in a hierarchical directory tree (equivalent to --format "
+"tree)."
+msgstr "Tampilkan keluaran dalam pohon direktori hierarkis (setara --format tree)."
+
+#: src/findfmt/cli/_help_text.py:121
+msgid ""
+"Border style for table, csv-table, or rst output (e.g. rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+msgstr ""
+"Gaya bingkai untuk keluaran table, csv-table, atau rst (mis. rounded, "
+"simple, minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+
+#: src/findfmt/cli/_help_text.py:125
+msgid ""
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
+msgstr ""
+"Awali karakter pemicu rumus (=, +, -, @, TAB, CR) dalam sel CSV/TSV dengan "
+"tanda kutip tunggal untuk mencegah injeksi rumus lembar kerja."
+
+#: src/findfmt/cli/_help_text.py:128
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr ""
+"Aktifkan atau nonaktifkan pager interaktif (bawaan pager otomatis pada "
+"TTY)."
+
+#: src/findfmt/cli/_help_text.py:130
+msgid ""
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
+msgstr ""
+"Jangan cetak garis indentasi pada format pohon dan hapus spasi berlebih "
+"pada format terstruktur."
+
+#: src/findfmt/cli/_help_text.py:133
+msgid ""
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
+msgstr ""
+"Gunakan escape gambar garis set karakter alternatif ANSI/VT100 untuk garis "
+"indentasi pohon."
+
+#: src/findfmt/cli/_help_text.py:136
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr "Gunakan karakter grafis konsol CP437 (IBM-PC) untuk garis indentasi pohon."
+
+#: src/findfmt/cli/_help_text.py:139
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection with "
+"NO_COLOR compliance)."
+msgstr ""
+"Paksa aktifkan atau nonaktifkan keluaran warna ANSI (bawaan deteksi "
+"otomatis dengan kepatuhan NO_COLOR)."
+
+#: src/findfmt/cli/_help_text.py:142
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "Tampilkan jalur absolut alih-alih jalur relatif terhadap akar penelusuran."
+
+#: src/findfmt/cli/_help_text.py:145
+msgid ""
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
+msgstr ""
+"Tambahkan awalan jalur pencarian masukan ke jalur keluaran relatif alih-"
+"alih menghapus akar."
+
+#: src/findfmt/cli/_help_text.py:147
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr "Pisahkan keluaran jalur dengan karakter NUL (\\0) alih-alih baris baru."
+
+#: src/findfmt/cli/_help_text.py:148
+msgid "Display identified tags alongside each matched path."
+msgstr "Tampilkan tag yang teridentifikasi di samping setiap jalur yang cocok."
+
+#: src/findfmt/cli/_help_text.py:149
+msgid "Print summary match statistics to stderr."
+msgstr "Cetak statistik ringkasan kecocokan ke stderr."
+
+#: src/findfmt/cli/_help_text.py:150
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "Keluar dengan kode status 1 jika tidak ada berkas yang cocok ditemukan."
+
+#: src/findfmt/cli/_help_text.py:152
+msgid "Print file type and permissions in standard ls -l format (e.g. -rw-r--r--)."
+msgstr "Cetak jenis berkas dan izin dalam format standar ls -l (mis. -rw-r--r--)."
+
+#: src/findfmt/cli/_help_text.py:155
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr ""
+"Cetak nama pengguna pemilik berkas, atau UID jika nama pengguna tidak "
+"tersedia."
+
+#: src/findfmt/cli/_help_text.py:158
+msgid ""
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
+msgstr "Cetak nama grup berkas, atau GID jika nama grup tidak tersedia."
+
+#: src/findfmt/cli/_help_text.py:160
+msgid "Print filesystem inode number (st_ino)."
+msgstr "Cetak nomor inode sistem berkas (st_ino)."
+
+#: src/findfmt/cli/_help_text.py:161
+msgid "Print filesystem device number (st_dev)."
+msgstr "Cetak nomor perangkat sistem berkas (st_dev)."
+
+#: src/findfmt/cli/_help_text.py:162
+msgid "Print file size in bytes."
+msgstr "Cetak ukuran berkas dalam bita."
+
+#: src/findfmt/cli/_help_text.py:164
+msgid "Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, 2GiB)."
+msgstr ""
+"Cetak ukuran berkas dalam format biner yang mudah dibaca (mis. 1KiB, "
+"234MiB, 2GiB)."
+
+#: src/findfmt/cli/_help_text.py:167
+msgid "Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, 2GB)."
+msgstr ""
+"Cetak ukuran berkas dalam format metrik SI yang mudah dibaca (mis. 1kB, "
+"234MB, 2GB)."
+
+#: src/findfmt/cli/_help_text.py:170
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr ""
+"Laporkan ukuran direktori sebagai jumlah rekursif seluruh berkas dan "
+"subdirektori anak."
+
+#: src/findfmt/cli/_help_text.py:172
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "Cetak tanggal dan waktu modifikasi terakhir (st_mtime)."
+
+#: src/findfmt/cli/_help_text.py:173
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "Cetak tanggal dan waktu perubahan status terakhir (st_ctime)."
+
+#: src/findfmt/cli/_help_text.py:175
+msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr ""
+"Tentukan string format keluaran tanggal dan waktu (sintaks strftime; "
+"menyiratkan -D kecuali --ctime)."
+
+#: src/findfmt/cli/_help_text.py:178
+msgid ""
+"Append file type indicator to filenames (* for executable, / for directory,"
+" @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr ""
+"Tambahkan indikator jenis berkas ke nama berkas (* untuk eksekusi, / untuk "
+"direktori, @ untuk tautan simbolis, = untuk soket, | untuk FIFO, > untuk "
+"door)."
+
+#: src/findfmt/cli/_help_text.py:185
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr ""
+"Cetak karakter kontrol yang tidak dapat dicetak secara harfiah sebagai bita"
+" mentah tanpa penyamaran."
+
+#: src/findfmt/cli/_help_text.py:188
+msgid ""
+"Enclose filenames in double quotes, escaping embedded quotes and "
+"backslashes."
+msgstr ""
+"Apit nama berkas dengan tanda kutip ganda, sambil meng-escape tanda kutip "
+"dan garis miring terbalik di dalamnya."
+
+#: src/findfmt/cli/_help_text.py:191
+msgid "List all known classification tags supported by the engine and exit."
+msgstr "Tampilkan semua tag klasifikasi yang didukung oleh mesin lalu keluar."
+
+#: src/findfmt/cli/_help_text.py:193
+msgid "Include extended runtime diagnostics when used with --version."
+msgstr "Sertakan diagnostik runtime tambahan saat digunakan bersama --version."
+
+#: src/findfmt/cli/_help_text.py:194
+msgid "Display runtime environment diagnostics and exit."
+msgstr "Tampilkan diagnostik lingkungan runtime lalu keluar."
+
+#: src/findfmt/cli/_help_text.py:195
+msgid "Display the version of findfmt and exit."
+msgstr "Tampilkan versi findfmt lalu keluar."
+
+#: src/findfmt/cli/_help_text.py:197
+msgid ""
+"Display comprehensive help reference including environment variables, exit "
+"codes, and examples."
+msgstr ""
+"Tampilkan referensi bantuan lengkap termasuk variabel lingkungan, kode "
+"keluar, dan contoh."
+
+#: src/findfmt/cli/_help_text.py:199
+msgid "Path to custom configuration file overriding defaults."
+msgstr "Jalur ke berkas konfigurasi kustom yang menimpa pengaturan bawaan."
+
+#: src/findfmt/cli/_help_text.py:200
+msgid "Suppress loading any configuration file."
+msgstr "Nonaktifkan pemuatan berkas konfigurasi apa pun."
+
+#: src/findfmt/cli/_help_text.py:201
+msgid "Display resolved configuration settings and exit."
+msgstr "Tampilkan pengaturan konfigurasi akhir lalu keluar."
+
+#: src/findfmt/cli/_help_text.py:203
+msgid "Output an annotated reference TOML configuration to stdout and exit."
+msgstr "Tampilkan konfigurasi referensi TOML beranotasi ke stdout lalu keluar."
+
+#: src/findfmt/cli/_help_text.py:206
+msgid ""
+"Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
+"'C')."
+msgstr ""
+"Atur lokal secara eksplisit untuk terjemahan dan tampilan (mis. 'en_US', "
+"'es', 'C')."
+
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "Bantuan & Diagnostik"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "Penyaringan Tag"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "Kontrol Penelusuran"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
+msgid "Output Formatting"
+msgstr "Pemformatan Keluaran"
+
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"Perintah Pembungkus:\n"
+"  findfiles [PATHS...]          Setara dengan findfmt --hidden\n"
+"  findfilemime [PATHS...]       Setara dengan findfmt --hidden --list-tags\n"
+"  findfilefmt [TAG] [PATHS...]  Setara dengan findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Setara dengan findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Setara dengan findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Setara dengan findfmt --hidden --summary"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"Pemisah Tanda Hubung Ganda POSIX (--):\n"
+"  Argumen setelah '--' diperlakukan sepenuhnya sebagai jalur posisional:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output (https"
+"://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"Variabel Lingkungan:\n"
+"  NO_COLOR                      Jika diatur, menonaktifkan keluaran "
+"berwarna (https://no-color.org).\n"
+"  CLICOLOR                      Jika bernilai 0, menonaktifkan warna ANSI; "
+"1 mengaktifkan warna.\n"
+"  CLICOLOR_FORCE                Jika bukan nol, memaksa warna meskipun "
+"dialirkan lewat pipa.\n"
+"  FINDFMT_CONFIG                Jalur ke berkas konfigurasi kustom yang "
+"menimpa bawaan."
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"Kode Keluar:\n"
+"  0                             Berhasil, meskipun tidak ada berkas yang "
+"cocok (lihat --exit-status).\n"
+"  1                             Kesalahan runtime, atau tidak ada kecocokan"
+" dengan --exit-status.\n"
+"  2                             Penggunaan baris perintah, opsi, atau "
+"berkas konfigurasi tidak valid.\n"
+"  130                           Dihentikan oleh SIGINT (Ctrl+C)."
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden "
+"files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang "
+"scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths safely"
+"\n"
+"  $ findsummary                           # Print summary match statistics "
+"to stderr"
+msgstr ""
+"Contoh Alur Kerja:\n"
+"  $ findfmt -t python                     # Temukan berkas Python di "
+"repositori saat ini\n"
+"  $ findfmt --shebang bash scripts/       # Temukan skrip bash di scripts/\n"
+"  $ findfmt -t python -t executable --all-tags  # Wajibkan KEDUA tag\n"
+"  $ findfiles --no-hidden                 # Telusuri berkas tanpa berkas "
+"tersembunyi\n"
+"  $ findfilefmt json                      # Pintasan: temukan berkas JSON\n"
+"  $ findshebang python                    # Pintasan: temukan skrip shebang"
+" Python\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Alirkan jalur berpemisah NUL "
+"dengan aman\n"
+"  $ findsummary                           # Cetak statistik ringkasan "
+"kecocokan ke stderr"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "Tampilkan pesan ini dan keluar."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:71
+msgid "active"
+msgstr "aktif"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
+#, python-brace-format
+msgid "not compiled (enable Cargo feature '{feature}')"
+msgstr "tidak dikompilasi (aktifkan fitur Cargo '{feature}')"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:48
+msgid "disabled (native extension inactive)"
+msgstr "dinonaktifkan (ekstensi asli tidak aktif)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:74
+msgid "active (Python magika fallback)"
+msgstr "aktif (cadangan magika Python)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:84
+#, python-brace-format
+msgid "active ({path})"
+msgstr "aktif ({path})"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:87
+msgid "missing host shared-mime-info database"
+msgstr "basis data shared-mime-info host tidak ditemukan"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
+#: src/findfmt/cli/_tree_magic_diagnostics.py:154
+#, python-brace-format
+msgid "Cargo feature '{feature}' is not compiled in"
+msgstr "fitur Cargo '{feature}' tidak ikut dikompilasi"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:157
+msgid "native Rust extension is inactive"
+msgstr "ekstensi asli Rust tidak aktif"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:129
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr ""
+"Peringatan: pengklasifikasi '{backend}' tidak tersedia ({reason}); beralih "
+"ke 'identify'."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:135
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr ""
+"Peringatan: pengklasifikasi '{backend}' tidak tersedia ({reason}); beralih "
+"ke pengklasifikasi berikutnya dalam rantai."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:153
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "basis data FreeDesktop shared-mime-info host tidak ditemukan"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:162
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr ""
+"Peringatan: pengklasifikasi 'tree_magic' tidak tersedia ({reason}); beralih"
+" ke 'identify'."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:166
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr ""
+"Peringatan: pengklasifikasi 'tree_magic' tidak tersedia ({reason}); beralih"
+" ke pengklasifikasi berikutnya dalam rantai."
+
+#: src/findfmt/cli/_validation.py:35
+#, python-brace-format
+msgid "Error: Gitignore file '{path}' not found."
+msgstr "Kesalahan: Berkas gitignore '{path}' tidak ditemukan."
+
+#: src/findfmt/cli/_validation.py:36
+#, python-brace-format
+msgid "Error: Ignore file '{path}' not found."
+msgstr "Kesalahan: Berkas pengabaian '{path}' tidak ditemukan."
+
+#: src/findfmt/cli/_validation.py:37
+#, python-brace-format
+msgid "Error: Intro file '{path}' not found."
+msgstr "Kesalahan: Berkas pembuka '{path}' tidak ditemukan."
+
+#: src/findfmt/cli/_validation.py:38
+#, python-brace-format
+msgid "Error: Outro file '{path}' not found."
+msgstr "Kesalahan: Berkas penutup '{path}' tidak ditemukan."
+
+#: src/findfmt/cli/_validation.py:71
+#, python-brace-format
+msgid "Error: Cannot read '{path}' as UTF-8: {error}"
+msgstr "Kesalahan: Tidak dapat membaca '{path}' sebagai UTF-8: {error}"
+
+#: src/findfmt/cli/_validation.py:83
+#, python-brace-format
+msgid "Error: Conflicting format options: {options}."
+msgstr "Kesalahan: Opsi format saling bertentangan: {options}."
+
+#: src/findfmt/cli/_validation.py:164
+#, python-brace-format
+msgid "Error: Input file '{path}' not found."
+msgstr "Kesalahan: Berkas masukan '{path}' tidak ditemukan."
+
+#: src/findfmt/cli/_validation.py:207
+msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
+msgstr ""
+"Kesalahan: Tidak dapat menentukan --dirsfirst dan --filesfirst secara "
+"bersamaan."
+
+#: src/findfmt/cli/config_schema.py:285
+#, python-brace-format
+msgid "Error: Conflicting configuration keys '{first}' and '{second}' in '{path}'."
+msgstr ""
+"Kesalahan: Kunci konfigurasi '{first}' dan '{second}' saling bertentangan "
+"dalam '{path}'."
+
+#: src/findfmt/cli/config_template.py:24
+msgid "cli"
+msgstr "cli"
+
+#: src/findfmt/cli/config_template.py:25
+msgid "config"
+msgstr "konfigurasi"
+
+#: src/findfmt/cli/config_template.py:26
+msgid "default"
+msgstr "bawaan"
+
+#: src/findfmt/cli/config_template.py:27
+msgid "env"
+msgstr "lingkungan"
+
+#: src/findfmt/cli/config_template.py:28
+msgid "project config"
+msgstr "konfigurasi proyek"
+
+#: src/findfmt/cli/config_template.py:29
+msgid "user config"
+msgstr "konfigurasi pengguna"
+
+#: src/findfmt/cli/config_template.py:71
+msgid "(none)"
+msgstr "(tidak ada)"
+
+#: src/findfmt/cli/config_template.py:74
+#, python-brace-format
+msgid "Active configuration: {path} (using built-in defaults)"
+msgstr "Konfigurasi aktif: {path} (menggunakan pengaturan bawaan)"
+
+#: src/findfmt/cli/config_template.py:83
+#, python-brace-format
+msgid "Active configuration: {path}"
+msgstr "Konfigurasi aktif: {path}"
+
+#: src/findfmt/cli/config_template.py:100
+msgid ""
+"Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+"or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml)."
+msgstr ""
+"Contoh konfigurasi findfmt (simpan ke ~/.config/findfmt/config.toml\n"
+"atau .findfmt.toml, atau salin [tool.findfmt] ke dalam pyproject.toml)."
+
+#: src/findfmt/cli/config_template.py:124
+msgid "findfmt Annotated Reference Configuration"
+msgstr "Konfigurasi Referensi Beranotasi findfmt"
+
+#: src/findfmt/cli/config_template.py:126
+msgid "Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml"
+msgstr "Buat dengan: findfmt --generate-config > ~/.config/findfmt/config.toml"
+
+#: src/findfmt/cli/config_template.py:127
+msgid "Precedence:    user < project < wrapper < env < CLI"
+msgstr "Prioritas:     pengguna < proyek < pembungkus < lingkungan < CLI"
+
+#: src/findfmt/cli/config_template.py:128
+msgid "All default entries below are commented out; uncomment to customize."
+msgstr ""
+"Semua entri bawaan di bawah ini diberi tanda komentar; hapus komentar untuk"
+" menyesuaikan."
+
+#: src/findfmt/cli/diagnostics.py:41 src/findfmt/cli/diagnostics.py:46
+msgid "I/O error"
+msgstr "kesalahan I/O"
+
+#: src/findfmt/cli/diagnostics.py:52
+msgid "<unknown>"
+msgstr "<tidak diketahui>"
+
+#: src/findfmt/cli/diagnostics.py:55
+#, python-brace-format
+msgid "findfmt: cannot open '{path}': {reason}"
+msgstr "findfmt: tidak dapat membuka '{path}': {reason}"
+
+#: src/findfmt/cli/diagnostics.py:69
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "Kesalahan: {message}"
+
+#: src/findfmt/cli/entrypoints.py:129
+msgid ""
+"Find all files and directories, including hidden files respecting "
+".gitignore."
+msgstr ""
+"Temukan semua berkas dan direktori, termasuk berkas tersembunyi dengan "
+"mematuhi .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:148
+msgid ""
+"Find files and list detected format and MIME tags, including hidden files "
+"respecting .gitignore."
+msgstr ""
+"Temukan berkas dan tampilkan tag format serta MIME yang terdeteksi, "
+"termasuk berkas tersembunyi dengan mematuhi .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:175
+msgid ""
+"Find files by format tag, including hidden files respecting .gitignore.\n"
+"\n"
+"Optionally provide TAG as the first positional argument (e.g. 'findfilefmt "
+"python')."
+msgstr ""
+"Temukan berkas berdasarkan tag format, termasuk berkas tersembunyi dengan "
+"mematuhi .gitignore.\n"
+"\n"
+"Opsional: berikan TAG sebagai argumen posisional pertama (mis. 'findfilefmt"
+" python')."
+
+#: src/findfmt/cli/entrypoints.py:202
+msgid ""
+"Find files by shebang interpreter pattern, including hidden files "
+"respecting .gitignore.\n"
+"\n"
+"Optionally provide INTERPRETER as the first positional argument (e.g. "
+"'findshebang bash')."
+msgstr ""
+"Temukan berkas berdasarkan pola interpreter shebang, termasuk berkas "
+"tersembunyi dengan mematuhi .gitignore.\n"
+"\n"
+"Opsional: berikan INTERPRETER sebagai argumen posisional pertama (mis. "
+"'findshebang bash')."
+
+#: src/findfmt/cli/entrypoints.py:224
+msgid ""
+"Find files and output NUL-delimited paths (--print0), including hidden "
+"files respecting .gitignore."
+msgstr ""
+"Temukan berkas dan tampilkan jalur berpemisah NUL (--print0), termasuk "
+"berkas tersembunyi dengan mematuhi .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:244
+msgid ""
+"Find files and print summary statistics to stderr, including hidden files "
+"respecting .gitignore."
+msgstr ""
+"Temukan berkas dan cetak statistik ringkasan ke stderr, termasuk berkas "
+"tersembunyi dengan mematuhi .gitignore."
+
+#: src/findfmt/cli/env_config.py:85
+msgid "environment"
+msgstr "lingkungan"
+
+#: src/findfmt/cli/env_config.py:104 src/findfmt/cli/env_config.py:109
+msgid "invalid TOML list syntax"
+msgstr "sintaks daftar TOML tidak valid"
+
+#: src/findfmt/cli/file_config.py:136
+msgid "Error: Configuration file path cannot be empty."
+msgstr "Kesalahan: Jalur berkas konfigurasi tidak boleh kosong."
+
+#: src/findfmt/cli/file_config.py:212
+#, python-brace-format
+msgid "Error: Configuration file '{path}' not found."
+msgstr "Kesalahan: Berkas konfigurasi '{path}' tidak ditemukan."
+
+#: src/findfmt/cli/file_config.py:231
+#, python-brace-format
+msgid "Error: Invalid TOML in configuration file '{path}': {error}"
+msgstr "Kesalahan: TOML tidak valid dalam berkas konfigurasi '{path}': {error}"
+
+#: src/findfmt/cli/file_config.py:240
+#, python-brace-format
+msgid "Error: Reading configuration file '{path}': {error}"
+msgstr "Kesalahan: Gagal membaca berkas konfigurasi '{path}': {error}"
+
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <nilai>"
+
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (pilihan: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - Referensi CLI Lengkap"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "Penggunaan: {prog_name} [OPSI] [jalur]..."
+
+#: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
+#, python-brace-format
+msgid "Error: Opening output file '{path}': {error}"
+msgstr "Kesalahan: Gagal membuka berkas keluaran '{path}': {error}"
+
+#: src/findfmt/cli/output_sink.py:184
+msgid "Refusing to follow dangling symlink output target"
+msgstr "Menolak mengikuti target keluaran tautan simbolis yang rusak"
+
+#: src/findfmt/cli/output_sink.py:191
+msgid "Refusing to follow symlink output target outside destination directory"
+msgstr "Menolak mengikuti target keluaran tautan simbolis di luar direktori tujuan"
+
+#: src/findfmt/cli/output_sink.py:200
+msgid "Refusing to follow symlink output target owned by another user"
+msgstr "Menolak mengikuti target keluaran tautan simbolis milik pengguna lain"
+
+#: src/findfmt/formatters/_csv_table_helpers.py:48
+msgid "findfmt CSV Table"
+msgstr "Tabel CSV findfmt"
+
+#: src/findfmt/formatters/_html_template.py:24
+msgid "Directory Tree"
+msgstr "Pohon Direktori"
+
+#: src/findfmt/formatters/_html_template.py:144
+msgid "Invalid control character in base_href URI."
+msgstr "Karakter kontrol tidak valid dalam URI base_href."
+
+#: src/findfmt/formatters/_html_template.py:151
+#, python-brace-format
+msgid ""
+"Unsupported base_href URI scheme: '{scheme}'. Allowed schemes: http, https,"
+" file, or relative path."
+msgstr ""
+"Skema URI base_href tidak didukung: '{scheme}'. Skema yang diizinkan: http,"
+" https, file, atau jalur relatif."
+
+#: src/findfmt/formatters/_html_template.py:188
+#, python-brace-format
+msgid "Cannot read '{path}' as UTF-8: {error}"
+msgstr "Tidak dapat membaca '{path}' sebagai UTF-8: {error}"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:37
+msgid "findfmt File Discovery Report"
+msgstr "Laporan Penemuan Berkas findfmt"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:39
+msgid "Discovered files manifest generated by `findfmt`."
+msgstr "Manifes berkas yang ditemukan dihasilkan oleh `findfmt`."
+
+#: src/findfmt/formatters/visual.py:65
+msgid "Matched file:"
+msgid_plural "Matched files:"
+msgstr[0] "Berkas yang cocok:"
+
+#: src/findfmt/formatters/visual.py:70
+msgid "Total size:"
+msgstr "Ukuran total:"
+
+#: src/findfmt/formatters/visual.py:74
+msgid "Top tags:"
+msgstr "Tag teratas:"
+
+#: src/findfmt/formatters/visual.py:83
+msgid "--- findfmt summary ---"
+msgstr "--- ringkasan findfmt ---"
+
+#: src/findfmt/formatters/visual.py:171
+msgid "Inode"
+msgstr "Inode"
+
+#: src/findfmt/formatters/visual.py:174
+msgid "Device"
+msgstr "Perangkat"
+
+#: src/findfmt/formatters/visual.py:177
+msgid "Permissions"
+msgstr "Izin"
+
+#: src/findfmt/formatters/visual.py:180
+msgid "User"
+msgstr "Pengguna"
+
+#: src/findfmt/formatters/visual.py:183
+msgid "Group"
+msgstr "Grup"
+
+#: src/findfmt/formatters/visual.py:186
+msgid "Modified"
+msgstr "Diubah"
+
+#: src/findfmt/formatters/visual.py:188
+msgid "Status Changed"
+msgstr "Status Diubah"
+
+#: src/findfmt/formatters/visual.py:190
+msgid "Path"
+msgstr "Jalur"
+
+#: src/findfmt/formatters/visual.py:191
+msgid "Tags"
+msgstr "Tag"
+
+#: src/findfmt/formatters/visual.py:192
+msgid "MIME Type"
+msgstr "Tipe MIME"
+
+#: src/findfmt/formatters/visual.py:193
+msgid "Size"
+msgstr "Ukuran"
+
+#: src/findfmt/formatters/visual.py:194
+msgid "Executable"
+msgstr "Dapat Dieksekusi"
+
+#: src/findfmt/formatters/visual.py:195
+msgid "Symlink"
+msgstr "Tautan Simbolis"
+
+#: src/findfmt/formatters/visual.py:196
+msgid "Shebang"
+msgstr "Shebang"
+
+#: src/findfmt/formatters/visual.py:230
+msgid "findfmt Files"
+msgstr "Berkas findfmt"
+
+#: src/findfmt/parsers/_bounded_io.py:33
+#, python-brace-format
+msgid "Input from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "Masukan dari masukan standar melebihi ukuran maksimum {limit} bita"
+
+#: src/findfmt/parsers/_bounded_io.py:39
+#, python-brace-format
+msgid "Input from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "Masukan dari '{path}' melebihi ukuran maksimum {limit} bita"
+
+#: src/findfmt/parsers/_bounded_io.py:51 src/findfmt/parsers/_bounded_io.py:61
+#: src/findfmt/parsers/_bounded_io.py:78 src/findfmt/parsers/_input_reader.py:86
+#: src/findfmt/parsers/_input_reader.py:295
+#, python-brace-format
+msgid "Cannot read input from '{path}': {error}"
+msgstr "Tidak dapat membaca masukan dari '{path}': {error}"
+
+#: src/findfmt/parsers/_bounded_io.py:69
+#, python-brace-format
+msgid "Cannot read input from '{path}': not a regular file"
+msgstr "Tidak dapat membaca masukan dari '{path}': bukan berkas biasa"
+
+#: src/findfmt/parsers/_input_reader.py:37
+#, python-brace-format
+msgid "Input record from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input record from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "Rekaman masukan dari masukan standar melebihi ukuran maksimum {limit} bita"
+
+#: src/findfmt/parsers/_input_reader.py:43
+#, python-brace-format
+msgid "Input record from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input record from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "Rekaman masukan dari '{path}' melebihi ukuran maksimum {limit} bita"
+
+#: src/findfmt/parsers/_input_reader.py:74
+#: src/findfmt/parsers/_input_reader.py:238
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "Tidak dapat membaca masukan dari masukan standar: {error}"
+
+#: src/findfmt/parsers/engine.py:198
+#, python-brace-format
+msgid "findfmt: warning: skipping path outside traversal root: '{path}'"
+msgstr "findfmt: peringatan: melewati jalur di luar akar penelusuran: '{path}'"
+
+#: src/findfmt/parsers/engine.py:241
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': embedded null character"
+msgstr ""
+"Tidak dapat menyelesaikan akar penelusuran '{path}': terdapat karakter nol "
+"tertanam"
+
+#: src/findfmt/parsers/engine.py:249
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "Tidak dapat menyelesaikan akar penelusuran '{path}': {error}"

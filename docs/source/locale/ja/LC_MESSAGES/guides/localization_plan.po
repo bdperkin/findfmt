@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.0.3.dev20+g4c93cc2a7.d20261024\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 15:43-0500\n"
+"POT-Creation-Date: 2026-12-20 16:32-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ja\n"
@@ -541,13 +541,15 @@ msgstr ""
 #: ../../source/guides/localization_plan.md:97
 #: ../../source/guides/localization_plan.md:99
 #: ../../source/guides/localization_plan.md:100
+#: ../../source/guides/localization_plan.md:101
 #: ../../source/guides/localization_plan.md:102
 #: 0d2295590bd645fcb9e97b464bcf9db5 2063223c1d8e4e589fe984ae9124317f
 #: 387d12b5219b405ea0545a66567ce290 3bc0673fc31549248274648ff9876ef0
-#: 7cf7c5c81b7d411eaf1e4acdb1a54fa3 99cb107fcbf1490b9be33af3147d6b65
-#: a3f1d2e957944f879cb42eaf9d5f0aef a820f20572ad4b7293bd706c0daf0418
-#: e87a3b48c8524af38c87843d78c27204 e96897e14f314275b7a2ddfa5fb2f8c6
-#: ec1b91529c0042b0a3c4b7185515b92b fe85fbff1daa4010b8aa633b74928830
+#: 6f20d468cdf44d5d9a7216cc397fb10c 7cf7c5c81b7d411eaf1e4acdb1a54fa3
+#: 99cb107fcbf1490b9be33af3147d6b65 a3f1d2e957944f879cb42eaf9d5f0aef
+#: a820f20572ad4b7293bd706c0daf0418 e87a3b48c8524af38c87843d78c27204
+#: e96897e14f314275b7a2ddfa5fb2f8c6 ec1b91529c0042b0a3c4b7185515b92b
+#: fe85fbff1daa4010b8aa633b74928830
 msgid "Canonical Catalog Active"
 msgstr ""
 
@@ -980,11 +982,6 @@ msgstr ""
 #: ../../source/guides/localization_plan.md:101
 #: 7cbd795b9f394f879427b698d8cac777
 msgid "~199 M"
-msgstr ""
-
-#: ../../source/guides/localization_plan.md:101
-#: c0c7403576154a4f8721aa4088fecfa5
-msgid "Issue [#227](https://github.com/bdperkin/findfmt/issues/227)"
 msgstr ""
 
 #: ../../source/guides/localization_plan.md:101
