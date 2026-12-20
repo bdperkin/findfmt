@@ -58,6 +58,7 @@ DEFAULT_LANGUAGES = [
     "pt",
     "ar",
     "ru",
+    "id",
 ]
 _sanitize_po_locations = sanitize_po_locations
 
