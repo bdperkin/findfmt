@@ -48,7 +48,7 @@ def test_mergify_and_ruleset_governance_alignment() -> None:
     mergify = yaml.safe_load((REPO_ROOT / ".github" / "mergify.yml").read_text(encoding="utf-8"))
     default_queue = next(q for q in mergify["queue_rules"] if q["name"] == "default")
     assert default_queue["merge_method"] == "squash"
-    assert default_queue["update_method"] == "rebase"
+    assert default_queue["update_method"] == "merge"
     assert "check-success = CI Gate" in default_queue["queue_conditions"]
     assert "check-success = CI Gate" in default_queue["merge_conditions"]
     assert "#review-threads-unresolved = 0" in default_queue["merge_conditions"]

@@ -168,7 +168,7 @@ def test_mergify_queue_and_pull_request_rules() -> None:
     } == {
         "name": "default",
         "merge_method": "squash",
-        "update_method": "rebase",
+        "update_method": "merge",
         "batch_size": 1,
         "max_checks_retries": 0,
     }
