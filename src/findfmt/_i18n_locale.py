@@ -30,6 +30,7 @@ _LANG_TO_TERRITORY: dict[str, str] = {
     "ja": "JP",
     "ko": "KR",
     "nb": "NO",
+    "pa": "IN",
     "sv": "SE",
     "uk": "UA",
     "ur": "PK",

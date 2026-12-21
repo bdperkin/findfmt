@@ -91,7 +91,7 @@ parent epic:
 |    `hi`     | Hindi                      | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#217](https://github.com/bdperkin/findfmt/issues/217) |   ~610 M |       Devanagari        |   LTR    |             2 (`n > 1`)              |                   Canonical Catalog Active                   |
 |    `bn`     | Bengali                    | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#218](https://github.com/bdperkin/findfmt/issues/218) |   ~273 M |         Bengali         |   LTR    |             2 (`n > 1`)              |                   Canonical Catalog Active                   |
 |    `ur`     | Urdu                       | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#219](https://github.com/bdperkin/findfmt/issues/219) |   ~232 M | Perso-Arabic (Nastaliq) | **RTL**  |             2 (`n != 1`)             |                   Canonical Catalog Active                   |
-|    `pa`     | Punjabi                    | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#220](https://github.com/bdperkin/findfmt/issues/220) |   ~125 M |  Gurmukhi / Shahmukhi   |   LTR    |             2 (`n != 1`)             | Issue [#220](https://github.com/bdperkin/findfmt/issues/220) |
+|    `pa`     | Punjabi                    | Indo-Aryan         | [#199](https://github.com/bdperkin/findfmt/issues/199) | [#220](https://github.com/bdperkin/findfmt/issues/220) |   ~125 M |  Gurmukhi / Shahmukhi   |   LTR    |             2 (`n > 1`)              |                   Canonical Catalog Active                   |
 |    `es`     | Spanish                    | Romance            | [#200](https://github.com/bdperkin/findfmt/issues/200) | [#221](https://github.com/bdperkin/findfmt/issues/221) |   ~559 M |          Latin          |   LTR    |             2 (`n != 1`)             |                   Canonical Catalog Active                   |
 |    `fr`     | French                     | Romance            | [#200](https://github.com/bdperkin/findfmt/issues/200) | [#222](https://github.com/bdperkin/findfmt/issues/222) |   ~310 M |          Latin          |   LTR    |             2 (`n > 1`)              |                   Canonical Catalog Active                   |
 |    `pt`     | Portuguese (European)      | Romance            | [#200](https://github.com/bdperkin/findfmt/issues/200) | [#223](https://github.com/bdperkin/findfmt/issues/223) |   ~264 M |          Latin          |   LTR    |             2 (`n != 1`)             |                   Canonical Catalog Active                   |
@@ -324,11 +324,11 @@ gettext standards:
   (`km`), N'Ko (`nqo`).
 - **Two Forms (`nplurals=2; plural=(n != 1);`)**: Applicable to English (`en`, `en_GB`), German (`de`),
   Spanish (`es`), Italian (`it`), Catalan (`ca`), Dutch (`nl`), Swedish (`sv`), Greek (`el`), Urdu (`ur`),
-  Punjabi (`pa`), Marathi (`mr`), Gujarati (`gu`), Odia (`or`), Telugu (`te`), Tamil (`ta`), Kannada (`kn`),
-  Malayalam (`ml`), Zulu (`zu`), Hungarian (`hu`).
+  Marathi (`mr`), Gujarati (`gu`), Odia (`or`), Telugu (`te`), Tamil (`ta`), Kannada (`kn`), Malayalam (`ml`),
+  Zulu (`zu`), Hungarian (`hu`).
 - **Two Forms, Zero Singular (`nplurals=2; plural=(n > 1);`)**: Applicable where 0 and 1 take the singular
-  form: French (`fr`), Brazilian Portuguese (`pt_BR`), Hindi (`hi`), Bengali (`bn`), Turkish (`tr`), Persian
-  (`fa`), Amharic (`am`).
+  form: French (`fr`), Brazilian Portuguese (`pt_BR`), Hindi (`hi`), Bengali (`bn`), Punjabi (`pa`), Turkish
+  (`tr`), Persian (`fa`), Amharic (`am`).
 - **Slavic Three Forms
   (`nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);`)**:
   Applicable to Russian (`ru`), Ukrainian (`uk`), Belarusian (`be`), Serbian (`sr`), Croatian (`hr`), Bosnian
