@@ -32,7 +32,7 @@ jobs:
             .github/styles/models
           key: vale-styles-v3.31.0-${{ hashFiles('.vale.ini') }}
       - name: Run Vale Prose Linter
-        uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff  # v3.0.0
+        uses: vale-cli/vale-action@c8d0903ea2284a85b26b152d5527817dab41f796  # v3.0.1
         with:
           version: 3.31.0
           files: all
