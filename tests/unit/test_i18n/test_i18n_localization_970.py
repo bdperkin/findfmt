@@ -271,6 +271,7 @@ def test_shipped_catalogs_clean_headers_and_prose_invariants() -> None:
         "ru",
         "id",
         "pa",
+        "pt_BR",
     ):
         po_text = (locale_dir / loc / "LC_MESSAGES" / "findfmt.po").read_text(encoding="utf-8")
         assert "ORGANIZATION" not in po_text

@@ -266,6 +266,7 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
         ("ru", "Фильтрация по тегам", "Показать это сообщение и выйти.", "Полное руководство по CLI"),
         ("id", "Penyaringan Tag", "Tampilkan pesan ini dan keluar.", "Referensi CLI Lengkap"),
         ("pa", "ਟੈਗ ਫਿਲਟਰਿੰਗ", "ਇਹ ਸੁਨੇਹਾ ਦਿਖਾਓ ਅਤੇ ਬਾਹਰ ਨਿਕਲੋ।", "ਵਿਆਪਕ CLI ਹਵਾਲਾ"),
+        ("pt_BR", "Filtragem por Tags", "Mostrar esta mensagem e sair.", "Referência Completa da CLI"),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(
