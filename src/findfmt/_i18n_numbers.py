@@ -41,6 +41,7 @@ _REGIONAL_DEFAULTS: Mapping[str, tuple[str, str, list[int]]] = {
     "ja": (".", ",", [3, 3, 0]),
     "ko": (".", ",", [3, 3, 0]),
     "nl": (",", ".", [3, 3, 0]),
+    "pa": (".", ",", [3, 3, 0]),
     "pl": (",", "\u00a0", [3, 3, 0]),
     "pt": (",", ".", [3, 3, 0]),
     "ru": (",", "\u00a0", [3, 3, 0]),
@@ -112,7 +113,7 @@ def _compute_numeric_conventions(
         grp = list[int]()
 
     # South Asian numbering system (India, Bangladesh, Nepal) uses lakh/crore [3, 2, 0]
-    if prefix in ("hi", "bn") or curr.endswith(("_in", "_bd")):
+    if prefix in ("hi", "bn") or curr == "pa" or curr.endswith(("_in", "_bd")):
         return dec_pt, th_sep or ",", [3, 2, 0]
 
     if grp and th_sep:

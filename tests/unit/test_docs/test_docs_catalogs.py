@@ -186,6 +186,7 @@ def test_multilingual_sphinx_ci_and_language_switcher() -> None:
         "ar": ("العربية", "🇸🇦"),
         "ru": ("Русский", "🇷🇺"),
         "id": ("Bahasa Indonesia", "🇮🇩"),
+        "pa": ("ਪੰਜਾਬੀ", "🇮🇳"),
     }
     conf_text = (SOURCE / "conf.py").read_text(encoding="utf-8")
     assert 'templates_path = ["_templates"]' in conf_text
