@@ -38,7 +38,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "pyproject-fmt==2.31.4",
+            "pyproject-fmt==2.31.6",
             "pyproject-fmt",
             "--check",
             "--max-supported-python",
@@ -97,7 +97,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "djlint==1.54.8",
+            "djlint==1.54.9",
             "djlint",
             "--profile=jinja",
             "--check",
@@ -109,7 +109,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "djlint==1.54.8",
+            "djlint==1.54.9",
             "djlint",
             "--profile=jinja",
             "--lint",
@@ -122,7 +122,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "pymarkdownlnt==0.9.42",
+            "pymarkdownlnt==0.9.43",
             "pymarkdown",
             "scan",
             "--recurse",
@@ -131,7 +131,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "ShellCheck Static Analysis",
-        ("uvx", "--from", "shellcheck-py==0.11.0.1", "shellcheck", *SHELL_TARGETS),
+        ("uvx", "--from", "shellcheck-py==0.12.0.1", "shellcheck", *SHELL_TARGETS),
     ),
     (
         "Zizmor Workflow & Pre-Commit Security",
@@ -152,7 +152,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "--python",
             ">=3.11,<3.15",
             "--from",
-            "semgrep==1.188.0",
+            "semgrep==1.190.0",
             "semgrep",
             "--config",
             ".semgrep.yml",
