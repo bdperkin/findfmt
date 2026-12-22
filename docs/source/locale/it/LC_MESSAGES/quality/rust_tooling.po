@@ -1,0 +1,394 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) Brandon Perkins
+# This file is distributed under the same license as the findfmt package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.6.2.dev5+g74e318616\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 12:03-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: it\n"
+"Language-Team: it <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../source/quality/rust_tooling.md:1 45653aec553f49f7a86a48cac80ae778
+msgid "Rust Code Quality & Dependency Hygiene ADR"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:3 d0aecc189354479ca8eb263163211a77
+msgid ""
+"This document records the Architecture Decision Record (ADR) and "
+"evaluation matrix for Rust-native formatting, compiler lints, complexity "
+"thresholds, manifest hygiene, and dependency checks in `findfmt` (Issue "
+"[#761](https://github.com/bdperkin/findfmt/issues/761), Parent Epic "
+"[#587](https://github.com/bdperkin/findfmt/issues/587))."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:10 9e42afe809a0459ca544bb00211a87e3
+msgid "1. Context & Evaluation Criteria"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:12 f4bf6958cb484721b8a991b7cb0ae3ac
+msgid ""
+"`findfmt` ships the `findfmt_rs` native extension crate "
+"(`findfmt._rust_ext`) alongside the pure-Python package in "
+"`src/findfmt/`. To match the Python quality suite (`ruff`, `ty`, "
+"`vulture`, `xenon`, `interrogate`, and `suppression_auditor.py`), the "
+"project evaluated 11 Rust tooling candidates across four criteria:"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:16 67e86058864245d289a8d17962c94bf3
+msgid ""
+"**Signal-to-Noise Ratio**: Does the check catch real defects, visibility "
+"leaks, complexity spikes, or dead dependencies without noisy false "
+"positives on `PyO3` `cdylib` bindings?"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:18 68551dfe597e4f79ae0ff20a3cf324eb
+msgid ""
+"**Toolchain Requirements**: Does the check run on stable Rust (`channel ="
+" \"stable\"`, `MSRV` `1.93`), or does it require a nightly compiler?"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:20 77a2a25e18f8429eb7cadae0d5d4bf3f
+msgid ""
+"**CI & Local Speed**: Can contributors run the check locally inside `pre-"
+"commit` or `tools/verify_quality.py` and in CI via prebuilt binaries "
+"(`taiki-e/install-action`) without compiling heavy Cargo subcommands from"
+" source?"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:23 de6cc872c16f4d4c8c4c907c676dbe3d
+msgid ""
+"**Configuration Surface**: Does configuration live cleanly inside `rust-"
+"toolchain.toml` or `findfmt_rs/` without duplicating rules across Python "
+"and Rust?"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:28 ef5d0654da584bd0a0c28bc0f566ce43
+msgid "2. Evaluation Matrix (11 Candidates)"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:30 8ae6c6ccd6fd4155a121d34cba68591b
+msgid "Candidate"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:30 e145d112a7b843ae96f505653eb5b008
+msgid "Toolchain & Speed"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:30 3401f835638249d29d2df0ed8c6b7fe0
+msgid "Config Surface"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:30 4116808413c94d5ea2766cfc16014000
+msgid "Decision"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:30 d95ce4f9929d43c3a9e4405809caa5d2
+msgid "Rationale"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:32 a031834363fa4ecb9b2c4b0b4cab4628
+msgid "**`rustup` & `cargo`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:32 60228d4381ae434587bda46437fb702b
+msgid "Stable (`MSRV` `1.93`), `0s`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:32 f5ed136686aa45bb91ecaaf3029ab342
+msgid "`rust-toolchain.toml`, `Cargo.toml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:32
+#: ../../source/quality/rust_tooling.md:34
+#: ../../source/quality/rust_tooling.md:35
+#: ../../source/quality/rust_tooling.md:36
+#: ../../source/quality/rust_tooling.md:37
+#: ../../source/quality/rust_tooling.md:38 0c1d1d1b601149ee944a8576ef62cf8f
+#: 3dff06ec52354edd9d8a8a46601194d7 472606251c9b49399c8e861768696ea5
+#: 59410307e2464158bb5af4bd8fa84e29 7503166bc57b43fb8690da3d0846e45b
+#: cb71a59cd8af45958f5ad8e0058de871
+msgid "**Adopt**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:32 7fd7696797404a729ffad1062456709e
+msgid ""
+"Pins `stable` (`rustfmt`, `clippy`, `llvm-tools-preview`) while "
+"preserving `rust-version = \"1.93\"`."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:33 c5c8d93f3382424588c8f32076b39ea0
+msgid "**`rustfmt` (`cargo fmt`)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:33 95337a72901e4316842eb4d4dbe7cad0
+msgid "Stable (`style_edition = \"2024\"`), `< 0.2s`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:33 1fe5976c4f2644a69dcf3cea440adcf5
+msgid "`findfmt_rs/rustfmt.toml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:33 6197ac5f06234c8f99301107dddd8b60
+msgid "**Adopt (stable) / Skip (nightly)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:33 340232f4aeda491fa0ed6834cc02d64a
+msgid ""
+"Enforces `max_width = 100`, `reorder_imports`, and `2024` vertical "
+"trailing commas; skips nightly `imports_granularity`."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:34 a0311a2a2094464490b7d5f1c3fff8d6
+msgid "**`rustc` unused & visibility**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:34
+#: ../../source/quality/rust_tooling.md:35 b09f57a6e3c24eb998036ca0d5114442
+#: d124263ed28848a89dbc0fb234b8f24f
+msgid "Stable, bundled with `cargo check`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:34
+#: ../../source/quality/rust_tooling.md:35
+#: ../../source/quality/rust_tooling.md:36
+#: ../../source/quality/rust_tooling.md:37
+#: ../../source/quality/rust_tooling.md:42 1dc3c19a5aaa4eddb8d19d17d65e97b5
+#: 5c56fcc9da8849fcb9bc59a138d87e67 b1870c163de04af088f23e3c5d7086b8
+#: be967b648b024725b2088fc8a3530cdb f3642b4109784d37ae49c2eeb2d2de0d
+msgid "`findfmt_rs/Cargo.toml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:34 3f80d95e8e4940569e78e295fa097487
+msgid ""
+"Denies `unused`, `unused_qualifications`, `unreachable_pub`, and "
+"`unsafe_code` in `[lints.rust]`."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:35 a3cd40ed82bd47f09165ab7b1df4915f
+msgid "**`rustc` `missing_docs`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:35 1f6ebde7118846b498666be281873975
+msgid ""
+"Sets `missing_docs = \"deny\"` on public crate items, matching "
+"`interrogate` `100%` docstring coverage."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:36 e18da6d1fb9d402986e4ab7c2de8373e
+msgid "**`clippy` (`cargo clippy`)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:36 dfbdd1e5348342f0a7952a441b312b89
+msgid "Stable, `~1s` incremental"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:36 c773afe45cfc4e1ab19214c2085c020d
+msgid ""
+"Enforces `-D warnings` across `--lib`, `--no-default-features --all-"
+"targets`, and optional feature `--lib`, plus `dbg_macro`/`unwrap_used` "
+"denials."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:37 4c2cae2b463c463e9250ede2c2cf6a83
+msgid "**`clippy::pedantic`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:37
+#: ../../source/quality/rust_tooling.md:38 4197c21708b545219021344f712f15bc
+#: 895424a4936e490d96c11c882e766007
+msgid "Stable, bundled with `clippy`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:37 4cd3380ea3f34c7bb3510e1ef3eb4c15
+msgid ""
+"Enables `pedantic` (`warn` escalated via `-D warnings`) with five narrow "
+"`PyO3` `too_many_arguments` exceptions "
+"([#594](https://github.com/bdperkin/findfmt/issues/594))."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:38 edb6223963d74a86ac0ffba7e5acf396
+msgid "**`clippy::cognitive_complexity`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:38 64a22a09d16f41fbbedfc8a3742accea
+msgid "`findfmt_rs/clippy.toml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:38 ec98dfab3f34403c88971ccbe3459d96
+msgid ""
+"Caps cognitive complexity at `15` across library and test targets, "
+"matching the Python `xenon` Grade B ceiling."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:39 bf57bd645a624c32a9d0d59f62115544
+msgid "**`cargo-sort` vs. `taplo`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:39 9801c07380044624b0ea0f5f6ae3955f
+msgid "Prebuilt `taplo`, `< 0.1s`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:39 ed3f01f954a1487cbdfdf337156fc3ca
+msgid "`taplo.toml`, `.pre-commit-config.yaml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:39 b747d624fbfe4153863acb62787e136e
+msgid "**Adopt (`taplo`) / Skip (`cargo-sort`)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:39 ff42995f0250499596c110f0a3c61140
+msgid ""
+"`taplo` formats and lints `pyproject.toml`, `rust-toolchain.toml`, and "
+"`findfmt_rs/**/*.toml` without dual-formatter drift "
+"([#742](https://github.com/bdperkin/findfmt/issues/742))."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:40 b6fa6d62422d4bc3a5b059cd8d7db540
+msgid "**`cargo-deny`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:40 5e2928186e6041b7bb61274d6fa0ea6c
+msgid "Stable prebuilt, `< 0.2s` offline"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:40 b8fb8d2cc3394ccba3f4237aaa27699d
+msgid "`findfmt_rs/deny.toml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:40 61fd700b04eb40a6b6c121beb96bdfda
+msgid "**Adopt (offline + CI advisories)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:40 7c13b7756ec1468bbbb3d738f8ea68e1
+msgid ""
+"Runs `--offline check licenses bans sources` in `verify_quality.py`, "
+"while `tools/workflows/ci_security_audit.sh` runs `cargo audit` and "
+"`cargo deny check`."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:41 b6c7b41c002644a18de5ab24ccadfe2a
+msgid "**`cargo-machete` vs. `cargo-udeps`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:41 d66ef8f59faa4ac5bc65fa9d083d7c6a
+msgid "Stable (`machete`, `< 0.05s`) vs. Nightly (`udeps`)"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:41 5285600bcc454b1795eec518d6a224a2
+msgid "`Cargo.toml`, `fuzz/Cargo.toml`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:41 8984dd05761e4e279178f378b4002c87
+msgid "**Adopt (`cargo-machete`) / Skip (`cargo-udeps`)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:41 7cd559bf52bb4af78c8b5d9a896dffd7
+msgid ""
+"`cargo-machete` scans crates on stable Rust in milliseconds without per-"
+"test-target false positives; `cargo-udeps` requires nightly."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:42 b891f285ebcb4a81897735cd8038eed1
+msgid "**`clippy::cargo` & `cargo package`**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:42 c9fc0f18764c4f7da2597b47f6798f70
+msgid "Stable, `< 0.2s`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:42 3aa4bf52c65e44348a3f151562fd064e
+msgid "**Adopt (`cargo` + `package --list`) / Skip (`publish`)**"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:42 f745d1d1c0044a8b9ebf849ca35e2c17
+msgid ""
+"`publish = false` bundles `findfmt_rs` into Python wheels and `sdist` "
+"archives; `clippy::cargo` and `cargo package --list` validate manifests."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:46 ac1c5f9575e041fb8bc8a87a8a84f24b
+msgid "3. Architectural Rationale & Edge Cases"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:48 d2eea1d1c879492484092d51c63a3c31
+msgid "3.1. Split `cargo clippy` Target Invocations for `PyO3`"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:50 648877484f354ad7a69751c28ae92221
+msgid ""
+"Enabling `pyo3/extension-module` (the default feature on `findfmt_rs`) "
+"instructs Cargo to leave `libpython` C API symbols unresolved at link "
+"time so the host Python interpreter resolves them dynamically on import. "
+"Linking standalone Rust unit-test and `proptest` executables under "
+"`--all-targets --all-features` therefore fails at the system linker. "
+"`tools/quality_steps.py` and `.pre-commit-config.yaml` instead run three "
+"complementary `clippy` passes:"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:68 50e8e0fffa9149e9b3f6e670f9471213
+msgid "3.2. Stable `rustfmt` vs. Nightly Import Grouping"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:70 af4c8348a199430ba07cf711e6c2885b
+msgid ""
+"`rustfmt` reserves `imports_granularity`, `group_imports`, and explicit "
+"`trailing_comma` configuration keys for the nightly compiler channel, "
+"emitting unstable-option warnings on stable Rust. Setting `edition = "
+"\"2024\"` and `style_edition = \"2024\"` in `findfmt_rs/rustfmt.toml` "
+"provides stable vertical trailing commas, deterministic `use` sorting "
+"(`reorder_imports = true`), module sorting (`reorder_modules = true`), "
+"and shorthand idioms (`use_field_init_shorthand = true`, "
+"`use_try_shorthand = true`) with zero nightly coupling."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:76 0a57145701e64c6ea16b29a3bb51fabc
+msgid "3.3. Surfaced Findings & Follow-Up Tracking"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:78 b08d43b3c80b4dbdb2f13688870114e6
+msgid ""
+"Evaluating the codebase against the stricter lint and dependency suite "
+"surfaced four concrete cleanup items:"
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:80 d54f7256039a4235a182b716bd08efa4
+msgid ""
+"**Internal Crate Visibility (`unreachable_pub`)**: Narrowed `63` internal"
+" `pub` items across submodule boundaries to `pub(crate)`, leaving only "
+"the intentional `findfmt_rs` public API surface exported."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:82 5f6ac4af289942e5a7c0cedfb853bf9c
+msgid ""
+"**Redundant Path Qualifications (`unused_qualifications`)**: Removed "
+"redundant module prefixes across library and test targets."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:84 9bf4f73808204267a2c76de6ffd2db52
+msgid ""
+"**Test Cognitive Complexity (`> 15`)**: Decomposed seven monolithic Rust "
+"test functions (previously scoring `17`–`20`) into focused scenario tests"
+" so both production and test code satisfy `<= 15`."
+msgstr ""
+
+#: ../../source/quality/rust_tooling.md:86 cf9b3f3033964d44b5c1610b236264e0
+msgid ""
+"**Unused `ignore` Crate Dependency**: `findfmt_rs/Cargo.toml` retained a "
+"placeholder `ignore = \"0.4\"` entry (`use ignore as _;` in "
+"`findfmt_rs/src/lib.rs`) from the initial workspace bootstrap before "
+"`#582` built `gitignore.rs` on `globset`. Issue "
+"[#773](https://github.com/bdperkin/findfmt/issues/773) removed `ignore = "
+"\"0.4\"` and regenerated `THIRD_PARTY_LICENSES.md` via `cargo-about`."
+msgstr ""
