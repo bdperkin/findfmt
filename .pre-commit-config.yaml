@@ -155,7 +155,7 @@ repos:
 
   # Audit Python package metadata completeness and PyPI compliance score
   - repo: https://github.com/regebro/pyroma
-    rev: 5.1b1
+    rev: 5.0.1
     hooks:
       - id: pyroma
         args:
@@ -542,7 +542,7 @@ repos:
       - id: vale
         alias: vale-sync
         name: vale-sync (download prose styles & grammars)
-        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.31.0 vale "$@"' --
+        entry: sh -c 'VALE_GRAMMARS_URL=https://github.com/vale-cli/vale/releases/download/v3.32.0 vale "$@"' --
         args:
           - sync
         stages:  # Manual bootstrap for gitignored .github/styles/Google & grammar assets
