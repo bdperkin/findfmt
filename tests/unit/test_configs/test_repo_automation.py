@@ -156,7 +156,7 @@ def test_mergify_queue_and_pull_request_rules() -> None:
     raw = (_repo_root() / ".github" / "mergify.yml").read_text(encoding="utf-8")
     assert "https://docs.mergify.com/mergify-configuration-schema.json" in raw
     cfg = _load_mergify_config()
-    assert cfg.get("merge_queue") == {"max_parallel_checks": 1, "mode": "serial"}
+    assert cfg.get("merge_queue") == {"max_parallel_checks": 1}
     queue_rules = cfg.get("queue_rules")
     assert isinstance(queue_rules, list)
     assert len(queue_rules) >= 1
