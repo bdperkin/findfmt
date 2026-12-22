@@ -37,12 +37,12 @@ tooling:
   and runtime `--help` / `--help-all` / wrapper help screens coming from either `findfmt._rust_ext` or
   `findfmt._fallback` are formatted through `src/findfmt/cli/diagnostics.py` and `src/findfmt/cli/help.py`,
   translated at runtime via GNU `gettext` (`findfmt.i18n`, honors `--locale <lang>` across shipped `en`,
-  `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, `zh_TW`, `hi`, `bn`, `ur`, `pt`, `pt_BR`, `ar`, `ru`, `id`, and
-  `pa` catalogs), and stripped of ANSI escape codes, C0/C1 control characters, Unicode bidirectional (`BiDi`)
-  overrides, and invalid UTF-8 surrogates before reaching `stdout` or `stderr`. HTML reports (`--format html`)
-  emit the active BCP-47 `<html lang="..." dir="...">` attributes (with script-aware `dir="rtl"` for RTL
-  locales and scripts) and wrap path segments in `<bdi>` so web browsers and screen readers select the
-  matching speech voice and text direction.
+  `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`, `zh_TW`, `hi`, `bn`, `ur`, `pt`, `pt_BR`, `ar`, `ru`, `id`, `pa`,
+  and `it` catalogs), and stripped of ANSI escape codes, C0/C1 control characters, Unicode bidirectional
+  (`BiDi`) overrides, and invalid UTF-8 surrogates before reaching `stdout` or `stderr`. HTML reports
+  (`--format html`) emit the active BCP-47 `<html lang="..." dir="...">` attributes (with script-aware
+  `dir="rtl"` for RTL locales and scripts) and wrap path segments in `<bdi>` so web browsers and screen
+  readers select the matching speech voice and text direction.
 
 ### 1.2. Project Documentation & Web Systems
 

@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 366 Closed Issues | 77 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
+> **Tracking:** 367 Closed Issues | 76 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -78,7 +78,8 @@
 > (`#239`, `#254`, `#255`, `#263`, `#268`); 2026-12-19 closed `#449`, `#450`, `#229`, epic `#276`, `#218` and
 > `#219` under `#199`, and `#223` under `#200` in v1.6.1, and released v1.6.1 and closed its milestone;
 > 2026-12-20 closed `#225` under `#201`, `#226` under `#202`, and `#227` under `#203` in v1.6.2, and released
-> v1.6.2 and closed its milestone; 2026-12-21 closed `#220` under `#199` and `#224` under `#200` in v1.7.0)
+> v1.6.2 and closed its milestone; 2026-12-21 closed `#220` under `#199` and `#224` and `#246` under `#200` in
+> v1.7.0)
 
 ______________________________________________________________________
 
@@ -1153,6 +1154,8 @@ Note: Ordered chronologically by completion date.
   Punjabi (pa) (~125 million) (Closed: 2026-12-21)
 - [x] **[#224](https://github.com/bdperkin/findfmt/issues/224)** - feat(i18n): add language support for
   Portuguese - Brazil (pt_BR) (~208 million (subset of total Portuguese)) (Closed: 2026-12-21)
+- [x] **[#246](https://github.com/bdperkin/findfmt/issues/246)** - feat(i18n): add language support for
+  Italian (it) (~68 million) (Closed: 2026-12-21)
 
 ______________________________________________________________________
 
@@ -1172,12 +1175,6 @@ when picking up work.
   to `vale.yml`/`labeler.yml`/`pr-title.yml`, and caps `retention-days` on workflow artifacts.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#246](https://github.com/bdperkin/findfmt/issues/246)** - feat(i18n): add language support for
-  Italian (it) (~68 million) *(Epic:
-  [[Epic] Add Language Support: Romance (~1.25 Billion)](https://github.com/bdperkin/findfmt/issues/200) |
-  Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog for
-  Italian (`it`, ~68 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#258](https://github.com/bdperkin/findfmt/issues/258)** - feat(i18n): add language support for Korean
   (ko) (~82 million) *(Epic:
@@ -1580,8 +1577,7 @@ natively on GitHub.
   [#244](https://github.com/bdperkin/findfmt/issues/244),
   [#245](https://github.com/bdperkin/findfmt/issues/245)
 - [ ] **[#200](https://github.com/bdperkin/findfmt/issues/200)** - [Epic] Add Language Support: Romance (~1.25
-  Billion) *(Milestone: Future Features | Open sub-issues: 3)* -
-  [#246](https://github.com/bdperkin/findfmt/issues/246),
+  Billion) *(Milestone: Future Features | Open sub-issues: 2)* -
   [#247](https://github.com/bdperkin/findfmt/issues/247),
   [#248](https://github.com/bdperkin/findfmt/issues/248)
 - [ ] **[#201](https://github.com/bdperkin/findfmt/issues/201)** - [Epic] Add Language Support: Afroasiatic
@@ -1720,7 +1716,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 4           |
+| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 3           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |
 | v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |

@@ -174,7 +174,7 @@ def build_parser() -> argparse.ArgumentParser:
         "locale",
         help=(
             "Locale code (e.g. en, en_GB, es, fr, de, ja, zh_CN, zh_TW, hi, bn, ur, pt, pt_BR, ar, ru, id,"
-            " pa)."
+            " pa, it)."
         ),
     )
     subparsers.add_parser(

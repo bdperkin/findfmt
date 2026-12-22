@@ -104,6 +104,7 @@ def test_readthedocs_post_build_languages_and_fail_fast(tmp_path: Path) -> None:
         "id",
         "pa",
         "pt_BR",
+        "it",
     }
     assert rtd_langs == conf_langs
     assert "-A in_lang_subdir=1" in script_text
