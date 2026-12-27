@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 367 Closed Issues | 76 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
+> **Tracking:** 368 Closed Issues | 75 Actionable Open Tasks | 22 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -79,7 +79,7 @@
 > `#219` under `#199`, and `#223` under `#200` in v1.6.1, and released v1.6.1 and closed its milestone;
 > 2026-12-20 closed `#225` under `#201`, `#226` under `#202`, and `#227` under `#203` in v1.6.2, and released
 > v1.6.2 and closed its milestone; 2026-12-21 closed `#220` under `#199` and `#224` and `#246` under `#200` in
-> v1.7.0)
+> v1.7.0; 2026-12-23 closed `#258` under `#205` in v1.7.0)
 
 ______________________________________________________________________
 
@@ -1156,6 +1156,8 @@ Note: Ordered chronologically by completion date.
   Portuguese - Brazil (pt_BR) (~208 million (subset of total Portuguese)) (Closed: 2026-12-21)
 - [x] **[#246](https://github.com/bdperkin/findfmt/issues/246)** - feat(i18n): add language support for
   Italian (it) (~68 million) (Closed: 2026-12-21)
+- [x] **[#258](https://github.com/bdperkin/findfmt/issues/258)** - feat(i18n): add language support for Korean
+  (ko) (~82 million) (Closed: 2026-12-23)
 
 ______________________________________________________________________
 
@@ -1175,12 +1177,6 @@ when picking up work.
   to `vale.yml`/`labeler.yml`/`pr-title.yml`, and caps `retention-days` on workflow artifacts.
 
 ### 2.2. Medium Priority / Core Deliverables
-
-- [ ] **[#258](https://github.com/bdperkin/findfmt/issues/258)** - feat(i18n): add language support for Korean
-  (ko) (~82 million) *(Epic:
-  [[Epic] Add Language Support: Japonic & Koreanic (~205 Million)](https://github.com/bdperkin/findfmt/issues/205)
-  | Milestone: v1.7.0)* - **Value:** Medium | **Effort:** M - **Rationale:** Scheduled localization catalog
-  for Korean (`ko`, ~82 million); extends reach of the CLI to a large speaker base.
 
 - [ ] **[#261](https://github.com/bdperkin/findfmt/issues/261)** - feat(i18n): add language support for
   Turkish (tr) (~90 million) *(Epic:
@@ -1541,8 +1537,7 @@ Note: Each epic's milestone equals the latest milestone among its open sub-issue
 natively on GitHub.
 
 - [ ] **[#205](https://github.com/bdperkin/findfmt/issues/205)** - [Epic] Add Language Support: Japonic &
-  Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 1)* -
-  [#258](https://github.com/bdperkin/findfmt/issues/258)
+  Koreanic (~205 Million) *(Milestone: v1.7.0 | Open sub-issues: 0 — ready to close)*
 - [ ] **[#979](https://github.com/bdperkin/findfmt/issues/979)** - [Epic] Pre-Release Python "Second Opinion"
   Audit Config & Advisory CI Workflow *(Milestone: v1.8.1 | Open sub-issues: 3)* -
   [#980](https://github.com/bdperkin/findfmt/issues/980),
@@ -1716,7 +1711,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 3           |
+| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 2           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |
 | v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |

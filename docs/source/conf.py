@@ -76,6 +76,7 @@ html_context = {
         ("id", "Bahasa Indonesia", "🇮🇩"),
         ("pa", "ਪੰਜਾਬੀ", "🇮🇳"),
         ("it", "Italiano", "🇮🇹"),
+        ("ko", "한국어", "🇰🇷"),
     ],
 }
 # Man page output

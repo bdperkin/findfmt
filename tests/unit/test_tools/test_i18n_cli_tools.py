@@ -217,6 +217,7 @@ def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
         "id": ("not installed", "tidak terpasang"),
         "pa": ("not installed", "ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ"),
         "it": ("not installed", "non installato"),
+        "ko": ("not installed", "설치되지 않음"),
     }
     for lang, (msgid, expected_msgstr) in expected_translations.items():
         po_path = locale_dir / lang / "LC_MESSAGES" / "findfmt.po"
@@ -250,6 +251,7 @@ def test_sphinx_intl_configuration() -> None:
         "pa",
         "pt_BR",
         "it",
+        "ko",
     ):
         lang_dir = docs_locale / lang / "LC_MESSAGES"
         assert lang_dir.is_dir(), f"Missing Sphinx docs locale for {lang}"
