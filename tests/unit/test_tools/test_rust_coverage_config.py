@@ -148,6 +148,14 @@ def test_ci_test_matrix_integrates_cross_os_dual_python_and_rust_coverage() -> N
     assert tr_upload["with"]["name"] == "${{ matrix.os }}-py${{ matrix.python-version }}-tests"
 
 
+def test_ci_rust_cache_scopes_llvm_cov_by_python_version() -> None:
+    """Verify _ci-tests.yml isolates llvm-cov Rust caches per Python version to avoid libpython mismatch."""
+    ci_tests = _load_yaml(".github/workflows/_ci-tests.yml")
+    steps = ci_tests["jobs"]["test-matrix"]["steps"]
+    rust_cache = next(s for s in steps if s.get("name") == "Cache Rust dependencies")
+    assert rust_cache["with"]["shared-key"] == "llvm-cov-py${{ matrix.python-version }}"
+
+
 def test_default_ignore_regex_keeps_fuzz_entrypoints_and_skips_tests() -> None:
     """Verify DEFAULT_IGNORE_REGEX excludes tests/fuzz/inline _tests.rs while keeping fuzz_entrypoints.rs."""
     pattern = re.compile(DEFAULT_IGNORE_REGEX)

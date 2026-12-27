@@ -91,7 +91,7 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
         with:
           workspaces: findfmt_rs
-          shared-key: llvm-cov
+          shared-key: llvm-cov-py${{ matrix.python-version }}
         continue-on-error: ${{ matrix.experimental || false }}
       - name: Install cargo-llvm-cov
         if: ${{ steps.setup-python.outcome == 'success' }}
