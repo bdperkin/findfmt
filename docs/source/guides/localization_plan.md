@@ -105,8 +105,9 @@ ______________________________________________________________________
 
 ## 5. Tier 2 Tracking Matrix (10M – 120M Speakers)
 
-Each Tier 2 language has an active GitHub sub-issue under the **Future Features** milestone attached to its
-parent epic:
+Each Tier 2 language has a GitHub sub-issue attached to its parent epic. Shipped canonical catalogs include
+`en_GB` (`#234`), `zh_TW` (`#238`), `it` (`#246`), and `ko` (`#258`). Together with `ja` (`#228`), `ko`
+(`#258`) completes [Epic #205](https://github.com/bdperkin/findfmt/issues/205) (Japonic & Koreanic):
 
 | Locale Code | Language Name                  | Language Family     |                      Parent Epic                       |                       Sub-Issue                        | Speakers |          Script           |   Text Dir    |             Plural Forms (`nplurals`)              |
 | :---------: | ------------------------------ | ------------------- | :----------------------------------------------------: | :----------------------------------------------------: | -------: | :-----------------------: | :-----------: | :------------------------------------------------: |
@@ -234,9 +235,9 @@ The 17 GitHub Epics organize all 52 active language sub-issues and subsequent ph
 ├── [x] #256: kn (Kannada - ~59M)
 └── [x] #257: ml (Malayalam - ~38M)
 
-[Epic #205] Japonic & Koreanic (~205M)
-├── [x] #228: ja (Japanese - ~123M)
-└── [x] #258: ko (Korean - ~82M)
+[Epic #205] Japonic & Koreanic (~205M) [Completed]
+├── [x] #228: ja (Japanese - ~123M) — Canonical Catalog Active
+└── [x] #258: ko (Korean - ~82M) — Canonical Catalog Active
 
 [Epic #206] Niger–Congo (~210M)
 ├── [x] #259: nqo (N'Ko / Manding - ~40M)
