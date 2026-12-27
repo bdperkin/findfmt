@@ -268,6 +268,7 @@ def test_extract_locale_arg_and_command_localization_helpers() -> None:
         ("pa", "ਟੈਗ ਫਿਲਟਰਿੰਗ", "ਇਹ ਸੁਨੇਹਾ ਦਿਖਾਓ ਅਤੇ ਬਾਹਰ ਨਿਕਲੋ।", "ਵਿਆਪਕ CLI ਹਵਾਲਾ"),
         ("pt_BR", "Filtragem por Tags", "Mostrar esta mensagem e sair.", "Referência Completa da CLI"),
         ("it", "Filtro per Tag", "Mostra questo messaggio ed esci.", "Riferimento Completo della CLI"),
+        ("ko", "태그 필터링", "이 메시지를 표시하고 종료합니다.", "전체 CLI 레퍼런스"),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(

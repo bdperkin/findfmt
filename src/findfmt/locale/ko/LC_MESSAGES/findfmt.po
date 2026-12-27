@@ -1,0 +1,1589 @@
+# Korean translations for findfmt.
+# Copyright (C) 2026 Brandon Perkins
+# This file is distributed under the same license as the findfmt project.
+# Brandon Perkins <bdperkin@gmail.com>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.6.dev4+g20bad1d7a\n"
+"Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
+"POT-Creation-Date: 2026-12-16 21:00-0500\n"
+"PO-Revision-Date: 2026-12-23 10:06-0500\n"
+"Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
+"Language: ko\n"
+"Language-Team: ko <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/findfmt/exceptions.py:68
+#, python-brace-format
+msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
+msgstr "지원하지 않는 출력 형식입니다: '{format}'. 사용 가능한 형식: {valid_formats}"
+
+#: src/findfmt/exceptions.py:92
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr "지원하지 않는 분류기 백엔드입니다: '{classifier}'. 사용 가능한 백엔드: {valid_classifiers}"
+
+#: src/findfmt/exceptions.py:116
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr "지원하지 않는 무시 규칙 소스입니다: '{source}'. 사용 가능한 소스: {valid_sources}"
+
+#: src/findfmt/exceptions.py:143
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency "
+"'{package}'. Install it with: pip install 'findfmt[{extra}]'"
+msgstr ""
+"'{classifier}' 분류기 백엔드를 사용하려면 선택적 의존성 '{package}' 패키지가 필요합니다. 다음 명령으로 "
+"설치하세요: pip install 'findfmt[{extra}]'"
+
+#: src/findfmt/exceptions.py:178
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires Python >={min_python} (running"
+" Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
+"instead."
+msgstr ""
+"'{classifier}' 분류기 백엔드는 Python >={min_python} 버전이 필요합니다 (현재 실행 중인 버전: "
+"Python {current_python}). 대신 'identify', 'mimetypes', 또는 'filetype' 백엔드를 "
+"사용하세요."
+
+#: src/findfmt/exceptions.py:201
+#, python-brace-format
+msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
+msgstr "지원하지 않는 RST 표 스타일입니다: '{style}'. 'grid' 또는 'simple' 중 하나를 지정하세요."
+
+#: src/findfmt/exceptions.py:224
+#, python-brace-format
+msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
+msgstr "지원하지 않는 표 스타일입니다: '{style}'. 사용 가능한 스타일: {valid_styles}"
+
+#: src/findfmt/exceptions.py:245
+#, python-brace-format
+msgid ""
+"Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
+"mtime, ctime, size, none."
+msgstr ""
+"잘못된 정렬 기준입니다: '{criteria}'. name, version, time, mtime, ctime, size, none"
+" 중에서 선택하세요."
+
+#: src/findfmt/exceptions.py:274
+#, python-brace-format
+msgid "{field} must be non-negative, got {value}"
+msgstr "{field} 값은 음수가 아니어야 합니다 (입력값: {value})"
+
+#: src/findfmt/exceptions.py:281
+#, python-brace-format
+msgid "{field} exceeds platform limit"
+msgstr "{field} 값이 플랫폼 한도를 초과했습니다"
+
+#: src/findfmt/exceptions.py:289
+#, python-brace-format
+msgid "Invalid glob pattern: '{pattern}'"
+msgstr "잘못된 glob 패턴입니다: '{pattern}'"
+
+#: src/findfmt/models.py:317
+msgid "Cannot specify both dirs_first and files_first"
+msgstr "dirs_first와 files_first는 동시에 지정할 수 없습니다"
+
+#: src/findfmt/sizes.py:27
+msgid "B"
+msgstr "B"
+
+#: src/findfmt/sizes.py:28
+msgid "KiB"
+msgstr "KiB"
+
+#: src/findfmt/sizes.py:29
+msgid "MiB"
+msgstr "MiB"
+
+#: src/findfmt/sizes.py:30
+msgid "GiB"
+msgstr "GiB"
+
+#: src/findfmt/sizes.py:31
+msgid "TiB"
+msgstr "TiB"
+
+#: src/findfmt/sizes.py:32
+msgid "PiB"
+msgstr "PiB"
+
+#: src/findfmt/sizes.py:33
+msgid "EiB"
+msgstr "EiB"
+
+#: src/findfmt/sizes.py:34
+msgid "kB"
+msgstr "kB"
+
+#: src/findfmt/sizes.py:35
+msgid "MB"
+msgstr "MB"
+
+#: src/findfmt/sizes.py:36
+msgid "GB"
+msgstr "GB"
+
+#: src/findfmt/sizes.py:37
+msgid "TB"
+msgstr "TB"
+
+#: src/findfmt/sizes.py:38
+msgid "PB"
+msgstr "PB"
+
+#: src/findfmt/sizes.py:39
+msgid "EB"
+msgstr "EB"
+
+#: src/findfmt/cli/_config_converters.py:34
+#, python-brace-format
+msgid "Error: Invalid value for '{key}' in '{path}': {error}"
+msgstr "오류: '{path}' 파일의 '{key}' 키 값이 올바르지 않습니다: {error}"
+
+#: src/findfmt/cli/_config_converters.py:47
+#, python-brace-format
+msgid ""
+"Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
+"removed in v2.0.0; use 'format = \"{fmt}\"' instead."
+msgstr ""
+"경고: '{path}' 파일의 '{key}' 구성 키는 더 이상 사용되지 않으며 v2.0.0에서 제거될 예정입니다. 대신 "
+"'format = \"{fmt}\"' 설정을 사용하세요."
+
+#: src/findfmt/cli/_config_converters.py:75
+#, python-brace-format
+msgid ""
+"Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
+"'{suggestion}'?"
+msgstr "오류: '{path}' 파일에 알 수 없는 구성 키 '{key}'이(가) 있습니다. '{suggestion}' 키를 의도하셨나요?"
+
+#: src/findfmt/cli/_config_converters.py:82
+#, python-brace-format
+msgid "Error: Unknown configuration key '{key}' in '{path}'."
+msgstr "오류: '{path}' 파일에 알 수 없는 구성 키 '{key}'이(가) 있습니다."
+
+#: src/findfmt/cli/_config_converters.py:94
+#, python-brace-format
+msgid "expected string format name, got {type_name}"
+msgstr "문자열 형식 이름이 필요하지만 {type_name} 타입을 받았습니다"
+
+#: src/findfmt/cli/_config_converters.py:105
+#, python-brace-format
+msgid "unsupported format '{val}'. Valid options: {valid}"
+msgstr "지원하지 않는 형식 '{val}'입니다. 사용 가능한 옵션: {valid}"
+
+#: src/findfmt/cli/_config_converters.py:131
+#, python-brace-format
+msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
+msgstr "'auto', 'always', 'never' 또는 불리언 값이 필요하지만 '{val}' 값을 받았습니다"
+
+#: src/findfmt/cli/_config_converters.py:146
+#, python-brace-format
+msgid "expected boolean (true/false), got {type_name}"
+msgstr "불리언(true/false) 값이 필요하지만 {type_name} 타입을 받았습니다"
+
+#: src/findfmt/cli/_config_converters.py:162
+#, python-brace-format
+msgid "expected string or list of strings, got {type_name}"
+msgstr "문자열 또는 문자열 목록이 필요하지만 {type_name} 타입을 받았습니다"
+
+#: src/findfmt/cli/_config_converters.py:171
+#, python-brace-format
+msgid "expected non-negative integer, got {val}"
+msgstr "음수가 아닌 정수가 필요하지만 {val} 값을 받았습니다"
+
+#: src/findfmt/cli/_config_converters.py:182
+#, python-brace-format
+msgid "expected string, got {type_name}"
+msgstr "문자열이 필요하지만 {type_name} 타입을 받았습니다"
+
+#: src/findfmt/cli/_config_converters.py:201
+#: src/findfmt/cli/_config_converters.py:213
+msgid "expected non-empty path"
+msgstr "비어 있지 않은 경로가 필요합니다"
+
+#: src/findfmt/cli/_config_reference_sections.py:15
+msgid "1. Output Serialization & Styling"
+msgstr "1. 출력 직렬화 및 스타일"
+
+#: src/findfmt/cli/_config_reference_sections.py:21
+msgid ""
+"Output format (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, "
+"etc.)."
+msgstr "출력 형식(text, table, tree, json, jsonl, yaml, ipynb, csv, tsv 등)."
+
+#: src/findfmt/cli/_config_reference_sections.py:27
+msgid ""
+"Table border style (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+msgstr "표 테두리 스타일(rounded, simple, minimal, double, heavy, markdown, ascii)."
+
+#: src/findfmt/cli/_config_reference_sections.py:33
+msgid "ANSI color policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "ANSI 색상 정책(\"auto\", \"always\", \"never\" 또는 불리언)."
+
+#: src/findfmt/cli/_config_reference_sections.py:39
+msgid "Terminal paging policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "터미널 페이징 정책(\"auto\", \"always\", \"never\" 또는 불리언)."
+
+#: src/findfmt/cli/_config_reference_sections.py:45
+msgid "Omit tree branch lines and strip whitespace in structured formats."
+msgstr "트리 가지 선을 생략하고 구조화 형식의 불필요한 공백을 제거합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:51
+msgid "Use ANSI/VT100 line-drawing escapes for tree indentation lines."
+msgstr "트리 들여쓰기 선에 ANSI/VT100 선 그리기 이스케이프를 사용합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:57
+msgid "Use CP437 console graphics characters for tree indentation lines."
+msgstr "트리 들여쓰기 선에 CP437 콘솔 그래픽 문자를 사용합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:63
+msgid "Prefix formula triggers in CSV/TSV cells with a single quote."
+msgstr "CSV/TSV 셀의 수식 트리거 문자 앞에 작은따옴표를 붙입니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:69
+msgid "Render HTML5 output with hyperlinks prefixed by BASEHREF."
+msgstr "BASEHREF 접두사가 붙은 하이퍼링크로 HTML5 출력을 렌더링합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:75
+msgid "Custom <title> and <h1> heading for HTML document output."
+msgstr "HTML 문서 출력용 사용자 지정 <title> 및 <h1> 제목."
+
+#: src/findfmt/cli/_config_reference_sections.py:81
+msgid "Suppress hyperlink anchors in HTML output, rendering plain paths."
+msgstr "HTML 출력에서 하이퍼링크 앵커를 생략하고 일반 경로로 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:87
+msgid "Wrap paths in OSC 8 clickable terminal hyperlink escape sequences."
+msgstr "경로를 클릭 가능한 OSC 8 터미널 하이퍼링크 이스케이프 시퀀스로 감쌉니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:93
+msgid "URI schema prefix for terminal hyperlinks (e.g. vscode://file/)."
+msgstr "터미널 하이퍼링크용 URI 스키마 접두사(예: vscode://file/)."
+
+#: src/findfmt/cli/_config_reference_sections.py:99
+msgid "Optional authority or hostname component for terminal hyperlinks."
+msgstr "터미널 하이퍼링크의 선택적 권한(authority) 또는 호스트 이름 구성 요소."
+
+#: src/findfmt/cli/_config_reference_sections.py:104
+msgid "2. Traversal Scope & Boundaries"
+msgstr "2. 탐색 범위 및 경계"
+
+#: src/findfmt/cli/_config_reference_sections.py:110
+msgid "Include dotfiles and hidden directories in traversal."
+msgstr "탐색 시 숨김 파일(점 파일)과 숨김 디렉터리를 포함합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:116
+msgid "Respect .gitignore and global gitignore rules (false disables)."
+msgstr ".gitignore 및 전역 gitignore 규칙을 준수합니다(false 지정 시 비활성화)."
+
+#: src/findfmt/cli/_config_reference_sections.py:122
+msgid "External .gitignore file path applied across the traversal scope."
+msgstr "전체 탐색 범위에 적용할 외부 .gitignore 파일 경로."
+
+#: src/findfmt/cli/_config_reference_sections.py:129
+msgid ""
+"Ignore source preset(s) to enable (e.g. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+msgstr ""
+"활성화할 무시 규칙 프리셋(예: [\"docker\", \"eslint\", \"prettier\", \"npm\", "
+"\"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:138
+msgid ""
+"External ignore file path(s) applied across the traversal scope (e.g. "
+"[\".dockerignore\"])."
+msgstr "전체 탐색 범위에 적용할 외부 무시 파일 경로(예: [\".dockerignore\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:141
+#: src/findfmt/cli/_help_text.py:59
+msgid "Follow symbolic links during traversal."
+msgstr "탐색 중 심볼릭 링크를 따라갑니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:146
+msgid "Emit directories only and suppress regular files."
+msgstr "디렉터리만 출력하고 일반 파일은 제외합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:152
+msgid "Confine traversal to the starting directory filesystem device."
+msgstr "시작 디렉터리가 속한 파일시스템 장치 내부로 탐색을 제한합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:158
+msgid "Maximum directory descent depth limit (non-negative integer)."
+msgstr "최대 디렉터리 탐색 깊이 제한(음수가 아닌 정수)."
+
+#: src/findfmt/cli/_config_reference_sections.py:164
+msgid "Skip directories containing more than this number of entries."
+msgstr "이 개수를 초과하는 항목이 들어 있는 디렉터리를 건너뜁니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:166
+msgid "Omit directories containing zero matching items."
+msgstr "일치하는 항목이 없는 디렉터리를 생략합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:171
+msgid "Allow --from-file paths that resolve outside the traversal root."
+msgstr "탐색 루트 밖으로 해석되는 --from-file 경로를 허용합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:176
+msgid "3. Tag, Pattern & Shebang Filtering"
+msgstr "3. 태그, 패턴 및 셔뱅 필터링"
+
+#: src/findfmt/cli/_config_reference_sections.py:183
+msgid ""
+"Classification backend or priority chain (e.g. [\"mime_guess\", "
+"\"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", "
+"\"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+msgstr ""
+"분류 백엔드 또는 우선순위 체인(예: [\"mime_guess\", \"infer\", \"mimetype_detector\", "
+"\"file_format\", \"tree_magic\", \"magika\", \"mimetypes\", \"filetype\","
+" \"puremagic\", \"identify\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:192
+msgid "Default classification tags to include (e.g. [\"python\"])."
+msgstr "포함할 기본 분류 태그(예: [\"python\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:198
+msgid "Classification tags to exclude (e.g. [\"binary\"])."
+msgstr "제외할 분류 태그(예: [\"binary\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:204
+msgid "Require matching files to have ALL specified tags instead of ANY."
+msgstr "지정한 태그 중 하나가 아니라 모든 태그를 가진 파일만 일치시킵니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:206
+msgid "Wildcard filename include patterns (e.g. [\"*.py\"])."
+msgstr "와일드카드 파일 이름 포함 패턴(예: [\"*.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:211
+msgid "Wildcard filename exclude patterns (e.g. [\"*_pb2.py\"])."
+msgstr "와일드카드 파일 이름 제외 패턴(예: [\"*_pb2.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:213
+msgid "Apply case-insensitive glob pattern matching."
+msgstr "대소문자를 구분하지 않는 glob 패턴 일치를 적용합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:218
+msgid "Match directory names against patterns and inherit to children."
+msgstr "디렉터리 이름을 패턴과 일치시키고 하위 항목으로 상속합니다."
+
+#: src/findfmt/cli/_config_reference_sections.py:224
+msgid "Filter files whose #! shebang contains this interpreter pattern."
+msgstr "#! 셔뱅에 이 인터프리터 패턴이 포함된 파일만 필터링합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:13
+msgid "4. Sorting & Entry Ordering"
+msgstr "4. 정렬 및 항목 순서"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:19
+msgid ""
+"Sort criterion (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+msgstr "정렬 기준(\"name\", \"size\", \"mtime\", \"ctime\", \"version\", \"none\")."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:25
+msgid "Yield entries in raw filesystem order without sorting."
+msgstr "정렬하지 않고 파일시스템의 원본 순서대로 항목을 출력합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:27
+msgid "Reverse the active sort order."
+msgstr "활성화된 정렬 순서를 반전합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:32
+msgid "Group directories before files within each level."
+msgstr "각 디렉터리 수준에서 파일보다 디렉터리를 먼저 나열합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:38
+msgid "Group files before directories within each level."
+msgstr "각 디렉터리 수준에서 디렉터리보다 파일을 먼저 나열합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:43
+msgid "5. Path Display, Metadata & Diagnostics"
+msgstr "5. 경로 표시, 메타데이터 및 진단"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:45
+msgid "Output absolute paths instead of relative paths."
+msgstr "상대 경로 대신 절대 경로를 출력합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:50
+msgid "Prepend input search path prefix to relative paths."
+msgstr "상대 경로 앞에 입력 검색 경로 접두사를 붙입니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:52
+msgid "Delimit paths with a NUL (\\0) byte for xargs -0."
+msgstr "xargs -0과 호환되도록 경로를 NUL(\\0) 바이트로 구분합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:57
+msgid "Display identified classification tags alongside paths."
+msgstr "경로와 함께 식별된 분류 태그를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:63
+msgid "Print match count and tag frequency statistics to stderr."
+msgstr "일치 개수와 태그 빈도 통계를 표준 오류(stderr)로 출력합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:69
+msgid "Exit with status code 1 when zero files match."
+msgstr "일치하는 파일이 없으면 종료 코드 1로 종료합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:75
+msgid "Display file type and permissions in ls -l style."
+msgstr "파일 유형과 권한을 ls -l 형식으로 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:77
+msgid "Display file owner username or numeric UID."
+msgstr "파일 소유자의 사용자 이름 또는 숫자 UID를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:78
+msgid "Display file group name or numeric GID."
+msgstr "파일 그룹 이름 또는 숫자 GID를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:79
+msgid "Display filesystem inode number (st_ino)."
+msgstr "파일시스템 아이노드 번호(st_ino)를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:80
+msgid "Display filesystem device number (st_dev)."
+msgstr "파일시스템 장치 번호(st_dev)를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:81
+msgid "Display file size in bytes (st_size)."
+msgstr "파일 크기를 바이트 단위(st_size)로 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:86
+msgid "Format file sizes using binary units (KiB, MiB)."
+msgstr "이진 단위(KiB, MiB)를 사용하여 파일 크기를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:88
+msgid "Format file sizes using SI metric units (kB, MB)."
+msgstr "SI 미터법 단위(kB, MB)를 사용하여 파일 크기를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:89
+msgid "Accumulate recursive directory disk usage."
+msgstr "하위 항목을 포함한 디렉터리 디스크 사용량을 합산합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:94
+msgid "Display file last modification timestamp (st_mtime)."
+msgstr "파일의 마지막 수정 타임스탬프(st_mtime)를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:96
+msgid "Display file status change timestamp (st_ctime)."
+msgstr "파일의 상태 변경 타임스탬프(st_ctime)를 표시합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:101
+msgid "Custom strftime format string for timestamps."
+msgstr "타임스탬프용 사용자 지정 strftime 형식 문자열."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:107
+msgid "Append file type indicator characters (/, *, @, =, |, >)."
+msgstr "파일 유형 표시 문자(/, *, @, =, |, >)를 뒤에 붙입니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:113
+#: src/findfmt/cli/_help_text.py:182
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "파일 이름의 출력 불가능한 제어 문자를 '?'로 대체합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:115
+msgid "Print non-printable control characters literally."
+msgstr "출력 불가능한 제어 문자를 그대로 출력합니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:116
+msgid "Enclose filenames in double quotes."
+msgstr "파일 이름을 큰따옴표로 감쌉니다."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:121
+msgid "Display and translation locale override (e.g. \"en_US\", \"de\", \"es\")."
+msgstr "표시 및 번역 로캘 재정의(예: \"en_US\", \"de\", \"es\")."
+
+#: src/findfmt/cli/_config_trust.py:49 src/findfmt/cli/env_config.py:93
+#, python-brace-format
+msgid "exceeds maximum size of {limit} byte"
+msgid_plural "exceeds maximum size of {limit} bytes"
+msgstr[0] "최대 크기({limit}바이트)를 초과했습니다"
+
+#: src/findfmt/cli/_config_trust.py:178
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered"
+" project configuration '{path}'. Use '--config', user config, or CLI "
+"flags instead."
+msgstr ""
+"경고: 자동 검색된 프로젝트 구성 파일 '{path}'의 제한된 구성 키 '{key}'을(를) 무시합니다. 대신 '--"
+"config', 사용자 구성 파일 또는 CLI 플래그를 사용하세요."
+
+#: src/findfmt/cli/_diagnostics_runtime.py:54
+msgid "not installed"
+msgstr "설치되지 않음"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:64
+#, python-brace-format
+msgid "requires Python >={min_python}"
+msgstr "Python >={min_python} 필요"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:86
+#, python-brace-format
+msgid "{path} (invalid)"
+msgstr "{path} (올바르지 않음)"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:88
+msgid "invalid"
+msgstr "올바르지 않음"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:91
+msgid "none"
+msgstr "없음"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:109
+#, python-brace-format
+msgid "Backend: {backend}"
+msgstr "백엔드: {backend}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:120
+msgid "not found"
+msgstr "찾을 수 없음"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:121
+#, python-brace-format
+msgid "Configuration: {status}"
+msgstr "구성: {status}"
+
+#: src/findfmt/cli/_help_text.py:9
+msgid ""
+"A .gitignore-aware file discovery and classification suite that locates "
+"files by content format, shebang, and MIME tag."
+msgstr "콘텐츠 형식, 셔뱅 및 MIME 태그를 기준으로 파일을 찾으며 .gitignore를 지원하는 파일 검색 및 분류 도구 모음입니다."
+
+#: src/findfmt/cli/_help_text.py:13
+msgid ""
+"Common Examples:\n"
+"  findfmt -t python                        # Find Python files\n"
+"  findfmt --shebang bash scripts/          # Find bash scripts in "
+"scripts/\n"
+"  findfmt -t python -t executable --all-tags # Files matching both tags\n"
+"  findfiles --no-hidden                    # Wrapper: exclude hidden "
+"files\n"
+"  findfmt -- -weird-name                   # Path starting with a dash\n"
+"\n"
+"Run 'findfmt --help-all' for the comprehensive manual, environment "
+"variables, and exit codes."
+msgstr ""
+"주요 사용 예시:\n"
+"  findfmt -t python                        # Python 파일 찾기\n"
+"  findfmt --shebang bash scripts/          # scripts/ 디렉터리에서 bash 스크립트 찾기"
+"\n"
+"  findfmt -t python -t executable --all-tags # 두 태그를 모두 가진 파일 찾기\n"
+"  findfiles --no-hidden                    # 래퍼 명령: 숨김 파일 제외\n"
+"  findfmt -- -weird-name                   # 하이픈으로 시작하는 경로 지정\n"
+"\n"
+"전체 매뉴얼, 환경 변수 및 종료 코드를 보려면 'findfmt --help-all'을 실행하세요."
+
+#: src/findfmt/cli/_help_text.py:23
+msgid ""
+"One or more directory or file paths to inspect (default: current "
+"directory)."
+msgstr "검사할 하나 이상의 디렉터리 또는 파일 경로(기본값: 현재 디렉터리)."
+
+#: src/findfmt/cli/_help_text.py:26
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr "일치시킬 태그 또는 쉼표로 구분된 태그 목록(예: 'python', 'yaml,json', 'executable')."
+
+#: src/findfmt/cli/_help_text.py:28
+msgid "Tag or comma-separated tags to exclude."
+msgstr "제외할 태그 또는 쉼표로 구분된 태그 목록."
+
+#: src/findfmt/cli/_help_text.py:30
+msgid "Require matching files to have ALL specified tags rather than ANY tag."
+msgstr "지정한 태그 중 하나가 아니라 모든 태그를 가진 파일만 일치시킵니다."
+
+#: src/findfmt/cli/_help_text.py:33
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. "
+"'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+msgstr ""
+"분류 백엔드 또는 쉼표로 구분된 우선순위 체인(예: 'identify', 'mime_guess', 'infer', "
+"'mimetype_detector', 'file_format', 'tree_magic', 'magika', 'mimetypes', "
+"'filetype', 'puremagic', 'mime_guess,infer,identify')."
+
+#: src/findfmt/cli/_help_text.py:37
+msgid "Filter files whose shebang contains this interpreter or pattern."
+msgstr "셔뱅에 이 인터프리터 또는 패턴이 포함된 파일만 필터링합니다."
+
+#: src/findfmt/cli/_help_text.py:38
+msgid "Do not respect .gitignore rules during traversal."
+msgstr "탐색 중 .gitignore 규칙을 적용하지 않습니다."
+
+#: src/findfmt/cli/_help_text.py:40
+msgid "Load and enforce an external gitignore file across the traversal scope."
+msgstr "외부 gitignore 파일을 불러와 전체 탐색 범위에 적용합니다."
+
+#: src/findfmt/cli/_help_text.py:43
+msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
+msgstr ""
+"활성화할 무시 규칙 프리셋(반복 지정 또는 쉼표 구분 가능: 'gitignore', 'docker', 'eslint', "
+"'prettier', 'npm', 'stylelint', 'helm', 'terraform', 'cf' 또는 사용자 지정)."
+
+#: src/findfmt/cli/_help_text.py:47
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr "외부 무시 파일을 불러와 전체 탐색 범위에 적용합니다(반복 지정 가능)."
+
+#: src/findfmt/cli/_help_text.py:50
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr "파일시스템을 스캔하는 대신 파일 또는 표준 입력('-')에서 디렉터리 목록을 읽습니다."
+
+#: src/findfmt/cli/_help_text.py:53
+msgid ""
+"Enforce offline extension- and filename-only identification without disk "
+"IO."
+msgstr "디스크 I/O 없이 확장자와 파일 이름만으로 오프라인 식별을 수행합니다."
+
+#: src/findfmt/cli/_help_text.py:56
+msgid "Allow --from-file paths that resolve outside the traversal root directory."
+msgstr "탐색 루트 디렉터리 밖으로 해석되는 --from-file 경로를 허용합니다."
+
+#: src/findfmt/cli/_help_text.py:58
+msgid "Include hidden files and directories."
+msgstr "숨김 파일과 숨김 디렉터리를 포함합니다."
+
+#: src/findfmt/cli/_help_text.py:60
+msgid "List directories only, suppressing regular file entries."
+msgstr "일반 파일 항목을 제외하고 디렉터리만 나열합니다."
+
+#: src/findfmt/cli/_help_text.py:61
+msgid "Confine traversal to the root filesystem device."
+msgstr "탐색 시작 디렉터리가 속한 파일시스템 장치 내부로 탐색을 제한합니다."
+
+#: src/findfmt/cli/_help_text.py:62
+msgid "Restrict descent to a maximum directory depth level."
+msgstr "탐색할 최대 디렉터리 깊이를 제한합니다."
+
+#: src/findfmt/cli/_help_text.py:63
+msgid "Skip directories exceeding this entry count threshold."
+msgstr "항목 수가 이 임곗값을 초과하는 디렉터리를 건너뜁니다."
+
+#: src/findfmt/cli/_help_text.py:64
+msgid "Omit empty directories and directories with zero matching files."
+msgstr "빈 디렉터리와 일치하는 파일이 없는 디렉터리를 생략합니다."
+
+#: src/findfmt/cli/_help_text.py:66
+msgid ""
+"Include files matching wildcard or glob pattern (supports multiple -P and"
+" '|')."
+msgstr "와일드카드 또는 glob 패턴과 일치하는 파일을 포함합니다(여러 -P 및 '|' 지원)."
+
+#: src/findfmt/cli/_help_text.py:69
+msgid ""
+"Exclude files matching wildcard or glob pattern (supports multiple -I and"
+" '|')."
+msgstr "와일드카드 또는 glob 패턴과 일치하는 파일을 제외합니다(여러 -I 및 '|' 지원)."
+
+#: src/findfmt/cli/_help_text.py:71
+msgid "Apply case-insensitive matching across -P and -I patterns."
+msgstr "-P 및 -I 패턴 전반에 대소문자 구분 없는 일치를 적용합니다."
+
+#: src/findfmt/cli/_help_text.py:73
+msgid "Match directory names against patterns; matched dirs inherit to children."
+msgstr "디렉터리 이름을 패턴과 일치시키며 일치한 디렉터리는 하위 항목에 상속됩니다."
+
+#: src/findfmt/cli/_help_text.py:75
+msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
+msgstr "파일 정렬 기준 지정: name, version, time(mtime), ctime, size, none."
+
+#: src/findfmt/cli/_help_text.py:76
+msgid "Invert the active sort order."
+msgstr "현재 정렬 순서를 역순으로 뒤집습니다."
+
+#: src/findfmt/cli/_help_text.py:78
+msgid ""
+"Do not sort entries; yield files in raw filesystem order (equivalent to "
+"--sort=none)."
+msgstr "항목을 정렬하지 않고 원본 파일시스템 순서대로 출력합니다(--sort=none과 동일)."
+
+#: src/findfmt/cli/_help_text.py:80
+msgid "List directories before files within each directory level."
+msgstr "각 디렉터리 수준에서 파일보다 디렉터리를 먼저 나열합니다."
+
+#: src/findfmt/cli/_help_text.py:81
+msgid "List files before directories within each directory level."
+msgstr "각 디렉터리 수준에서 디렉터리보다 파일을 먼저 나열합니다."
+
+#: src/findfmt/cli/_help_text.py:83
+msgid ""
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+msgstr ""
+"출력 형식(text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, markdown, md, "
+"rst, table, tree, xml, html, ndjson)."
+
+#: src/findfmt/cli/_help_text.py:87
+msgid ""
+"Output structured JSON representation of the file tree and "
+"classifications (equivalent to --format json)."
+msgstr "파일 트리와 분류 결과를 구조화된 JSON 형식으로 출력합니다(--format json과 동일)."
+
+#: src/findfmt/cli/_help_text.py:90
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "디렉터리 트리를 XML 문서로 출력합니다(--format xml과 동일)."
+
+#: src/findfmt/cli/_help_text.py:92
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr "HTTP 참조 하이퍼링크가 포함된 HTML 문서로 디렉터리 트리를 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:95
+msgid ""
+"Read and insert contents of specified HTML fragment file prior to "
+"directory listing."
+msgstr "지정한 HTML 조각 파일을 읽어 디렉터리 목록 앞에 삽입합니다."
+
+#: src/findfmt/cli/_help_text.py:98
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr "지정한 HTML 조각 파일을 읽어 디렉터리 목록 뒤에 삽입합니다."
+
+#: src/findfmt/cli/_help_text.py:101
+msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr "HTML 문서 출력의 제목과 <h1> 머리글을 설정합니다(기본값: 'Directory Tree')."
+
+#: src/findfmt/cli/_help_text.py:104
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr "HTML 문서 출력에서 하이퍼링크 앵커를 생략하고 일반 텍스트 경로로 표시합니다."
+
+#: src/findfmt/cli/_help_text.py:107
+msgid ""
+"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
+"sequences."
+msgstr "경로를 표준 OSC 8 클릭 가능한 터미널 하이퍼링크 이스케이프 시퀀스로 감쌉니다."
+
+#: src/findfmt/cli/_help_text.py:110
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr ""
+"터미널 하이퍼링크용 URI 스키마(기본값: 'file://', 예: 'vscode://file/', 'cursor://file/',"
+" 'subl://')."
+
+#: src/findfmt/cli/_help_text.py:114
+msgid ""
+"URI authority component for terminal hyperlinks (e.g. 'localhost' or "
+"remote hostname)."
+msgstr "터미널 하이퍼링크의 URI 권한 구성 요소(예: 'localhost' 또는 원격 호스트 이름)."
+
+#: src/findfmt/cli/_help_text.py:116
+msgid "Send command output directly to a file rather than standard output."
+msgstr "명령 출력을 표준 출력 대신 지정한 파일로 직접 기록합니다."
+
+#: src/findfmt/cli/_help_text.py:118
+msgid ""
+"Render output in a hierarchical directory tree (equivalent to --format "
+"tree)."
+msgstr "출력을 계층적 디렉터리 트리 형태로 렌더링합니다(--format tree와 동일)."
+
+#: src/findfmt/cli/_help_text.py:121
+msgid ""
+"Border style for table, csv-table, or rst output (e.g. rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+msgstr ""
+"table, csv-table 또는 rst 출력용 테두리 스타일(예: rounded, simple, minimal, double, "
+"heavy, markdown, ascii, cp437, square, grid)."
+
+#: src/findfmt/cli/_help_text.py:125
+msgid ""
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
+msgstr ""
+"스프레드시트 수식 인젝션을 방지하기 위해 CSV/TSV 셀의 수식 트리거 문자(=, +, -, @, TAB, CR) 앞에 "
+"작은따옴표를 붙입니다."
+
+#: src/findfmt/cli/_help_text.py:128
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr "대화형 페이징을 활성화하거나 비활성화합니다(기본값: TTY에서 자동 페이징)."
+
+#: src/findfmt/cli/_help_text.py:130
+msgid ""
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
+msgstr "트리 형식에서 들여쓰기 선을 출력하지 않고 구조화 형식의 불필요한 공백을 제거합니다."
+
+#: src/findfmt/cli/_help_text.py:133
+msgid ""
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
+msgstr "트리 들여쓰기 선에 ANSI/VT100 대체 문자 집합 선 그리기 이스케이프를 사용합니다."
+
+#: src/findfmt/cli/_help_text.py:136
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr "트리 들여쓰기 선에 CP437(IBM-PC) 콘솔 그래픽 문자를 사용합니다."
+
+#: src/findfmt/cli/_help_text.py:139
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection "
+"with NO_COLOR compliance)."
+msgstr "ANSI 색상 출력을 강제로 활성화하거나 비활성화합니다(기본값: NO_COLOR 준수 자동 감지)."
+
+#: src/findfmt/cli/_help_text.py:142
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "탐색 루트 기준 상대 경로 대신 절대 경로를 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:145
+msgid ""
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
+msgstr "루트를 제거하지 않고 상대 출력 경로 앞에 입력 검색 경로 접두사를 붙입니다."
+
+#: src/findfmt/cli/_help_text.py:147
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr "경로 출력을 줄 바꿈 대신 NUL(\\0) 문자로 구분합니다."
+
+#: src/findfmt/cli/_help_text.py:148
+msgid "Display identified tags alongside each matched path."
+msgstr "일치한 각 경로 옆에 식별된 태그를 표시합니다."
+
+#: src/findfmt/cli/_help_text.py:149
+msgid "Print summary match statistics to stderr."
+msgstr "일치 요약 통계를 표준 오류(stderr)로 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:150
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "일치하는 파일을 찾지 못하면 종료 코드 1로 종료합니다."
+
+#: src/findfmt/cli/_help_text.py:152
+msgid ""
+"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
+"r--)."
+msgstr "파일 유형과 권한을 표준 ls -l 형식(예: -rw-r--r--)으로 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:155
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr "파일 소유자의 사용자 이름(확인 불가 시 UID)을 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:158
+msgid ""
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
+msgstr "파일 그룹 이름(확인 불가 시 GID)을 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:160
+msgid "Print filesystem inode number (st_ino)."
+msgstr "파일시스템 아이노드 번호(st_ino)를 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:161
+msgid "Print filesystem device number (st_dev)."
+msgstr "파일시스템 장치 번호(st_dev)를 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:162
+msgid "Print file size in bytes."
+msgstr "파일 크기를 바이트 단위로 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:164
+msgid ""
+"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
+"2GiB)."
+msgstr "사람이 읽기 쉬운 이진 형식(예: 1KiB, 234MiB, 2GiB)으로 파일 크기를 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:167
+msgid ""
+"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
+"2GB)."
+msgstr "사람이 읽기 쉬운 SI 미터법 형식(예: 1kB, 234MB, 2GB)으로 파일 크기를 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:170
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr "모든 하위 파일과 하위 디렉터리의 크기를 재귀적으로 합산하여 디렉터리 크기를 표시합니다."
+
+#: src/findfmt/cli/_help_text.py:172
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "마지막 수정 날짜와 시간(st_mtime)을 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:173
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "마지막 상태 변경 날짜와 시간(st_ctime)을 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:175
+msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr "날짜 및 시간 출력 형식 문자열을 지정합니다(strftime 구문, --ctime 미지정 시 -D 암시)."
+
+#: src/findfmt/cli/_help_text.py:178
+msgid ""
+"Append file type indicator to filenames (* for executable, / for "
+"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr "파일 이름 끝에 파일 유형 표시자를 붙입니다(실행 파일 *, 디렉터리 /, 심볼릭 링크 @, 소켓 =, FIFO |, 도어 >)."
+
+#: src/findfmt/cli/_help_text.py:185
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr "출력 불가능한 제어 문자를 마스킹하지 않고 원본 바이트 그대로 출력합니다."
+
+#: src/findfmt/cli/_help_text.py:188
+msgid ""
+"Enclose filenames in double quotes, escaping embedded quotes and "
+"backslashes."
+msgstr "파일 이름을 큰따옴표로 감싸고 내부의 따옴표와 백슬래시를 이스케이프합니다."
+
+#: src/findfmt/cli/_help_text.py:191
+msgid "List all known classification tags supported by the engine and exit."
+msgstr "엔진이 지원하는 모든 분류 태그 목록을 출력하고 종료합니다."
+
+#: src/findfmt/cli/_help_text.py:193
+msgid "Include extended runtime diagnostics when used with --version."
+msgstr "--version과 함께 사용 시 확장 런타임 진단 정보를 포함합니다."
+
+#: src/findfmt/cli/_help_text.py:194
+msgid "Display runtime environment diagnostics and exit."
+msgstr "런타임 환경 진단 정보를 표시하고 종료합니다."
+
+#: src/findfmt/cli/_help_text.py:195
+msgid "Display the version of findfmt and exit."
+msgstr "findfmt 버전을 표시하고 종료합니다."
+
+#: src/findfmt/cli/_help_text.py:197
+msgid ""
+"Display comprehensive help reference including environment variables, "
+"exit codes, and examples."
+msgstr "환경 변수, 종료 코드 및 사용 예시를 포함한 전체 도움말 레퍼런스를 표시합니다."
+
+#: src/findfmt/cli/_help_text.py:199
+msgid "Path to custom configuration file overriding defaults."
+msgstr "기본 설정을 재정의할 사용자 지정 구성 파일 경로."
+
+#: src/findfmt/cli/_help_text.py:200
+msgid "Suppress loading any configuration file."
+msgstr "모든 구성 파일 불러오기를 비활성화합니다."
+
+#: src/findfmt/cli/_help_text.py:201
+msgid "Display resolved configuration settings and exit."
+msgstr "해석된 최종 구성 설정을 표시하고 종료합니다."
+
+#: src/findfmt/cli/_help_text.py:203
+msgid "Output an annotated reference TOML configuration to stdout and exit."
+msgstr "주석이 포함된 참조용 TOML 구성을 표준 출력으로 출력하고 종료합니다."
+
+#: src/findfmt/cli/_help_text.py:206
+msgid ""
+"Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
+"'C')."
+msgstr "번역 및 표시에 사용할 로캘을 명시적으로 설정합니다(예: 'en_US', 'es', 'C')."
+
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "도움말 및 진단"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "태그 필터링"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "탐색 제어"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
+msgid "Output Formatting"
+msgstr "출력 형식 지정"
+
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"래퍼 명령어:\n"
+"  findfiles [PATHS...]          findfmt --hidden과 동일\n"
+"  findfilemime [PATHS...]       findfmt --hidden --list-tags와 동일\n"
+"  findfilefmt [TAG] [PATHS...]  findfmt --hidden --tag TAG와 동일\n"
+"  findshebang [INTERP]...       findfmt --hidden --shebang INTERPRETER와 "
+"동일\n"
+"  findfmt0 [PATHS...]           findfmt --hidden --print0과 동일\n"
+"  findsummary [PATHS...]        findfmt --hidden --summary와 동일"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"POSIX 이중 하이픈(--) 종결자:\n"
+"  '--' 뒤에 오는 인수는 모두 위치 경로 인수로만 처리됩니다:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output "
+"(https://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"환경 변수:\n"
+"  NO_COLOR                      설정 시 색상 출력을 비활성화합니다(https://no-"
+"color.org).\n"
+"  CLICOLOR                      0으로 설정 시 ANSI 색상 비활성화, 1로 설정 시 활성화합니다.\n"
+"  CLICOLOR_FORCE                0이 아닌 값으로 설정 시 파이프 출력에서도 색상을 강제 활성화합니다.\n"
+"  FINDFMT_CONFIG                기본값을 재정의할 사용자 지정 구성 파일 경로입니다."
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"종료 코드:\n"
+"  0                             성공(일치하는 파일이 없는 경우 포함, --exit-status 참조).\n"
+"  1                             런타임 오류 또는 --exit-status 지정 시 일치 항목 없음.\n"
+"  2                             잘못된 명령줄 사용법, 옵션 또는 구성 파일.\n"
+"  130                           SIGINT(Ctrl+C)로 중단됨."
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/"
+"\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden"
+" files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang"
+" scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths "
+"safely\n"
+"  $ findsummary                           # Print summary match "
+"statistics to stderr"
+msgstr ""
+"워크플로 예시:\n"
+"  $ findfmt -t python                     # 현재 저장소에서 Python 파일 찾기\n"
+"  $ findfmt --shebang bash scripts/       # scripts/ 디렉터리에서 bash 스크립트 찾기\n"
+"  $ findfmt -t python -t executable --all-tags  # 두 태그를 모두 만족하는 파일 찾기\n"
+"  $ findfiles --no-hidden                 # 숨김 파일을 제외하고 파일 탐색\n"
+"  $ findfilefmt json                      # 단축 명령: JSON 파일 찾기\n"
+"  $ findshebang python                    # 단축 명령: Python 셔뱅 스크립트 찾기\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # NUL 구분 경로를 안전하게 파이프 전달\n"
+"  $ findsummary                           # 일치 요약 통계를 stderr로 출력"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "이 메시지를 표시하고 종료합니다."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:71
+msgid "active"
+msgstr "활성"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
+#, python-brace-format
+msgid "not compiled (enable Cargo feature '{feature}')"
+msgstr "컴파일되지 않음(Cargo 기능 '{feature}' 활성화 필요)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:48
+msgid "disabled (native extension inactive)"
+msgstr "비활성화됨(네이티브 확장 비활성 상태)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:74
+msgid "active (Python magika fallback)"
+msgstr "활성(Python magika 폴백)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:84
+#, python-brace-format
+msgid "active ({path})"
+msgstr "활성({path})"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:87
+msgid "missing host shared-mime-info database"
+msgstr "호스트 shared-mime-info 데이터베이스 누락"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
+#: src/findfmt/cli/_tree_magic_diagnostics.py:154
+#, python-brace-format
+msgid "Cargo feature '{feature}' is not compiled in"
+msgstr "Cargo 기능 '{feature}'이(가) 컴파일에 포함되지 않았습니다"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:157
+msgid "native Rust extension is inactive"
+msgstr "네이티브 Rust 확장이 비활성 상태입니다"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:129
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "경고: '{backend}' 분류기를 사용할 수 없어({reason}) 'identify' 백엔드로 폴백합니다."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:135
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr "경고: '{backend}' 분류기를 사용할 수 없어({reason}) 체인의 다음 분류기로 건너뜁니다."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:153
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "호스트에서 FreeDesktop shared-mime-info 데이터베이스를 찾을 수 없습니다"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:162
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr "경고: 'tree_magic' 분류기를 사용할 수 없어({reason}) 'identify' 백엔드로 폴백합니다."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:166
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
+" classifier in chain."
+msgstr "경고: 'tree_magic' 분류기를 사용할 수 없어({reason}) 체인의 다음 분류기로 건너뜁니다."
+
+#: src/findfmt/cli/_validation.py:35
+#, python-brace-format
+msgid "Error: Gitignore file '{path}' not found."
+msgstr "오류: Gitignore 파일 '{path}'을(를) 찾을 수 없습니다."
+
+#: src/findfmt/cli/_validation.py:36
+#, python-brace-format
+msgid "Error: Ignore file '{path}' not found."
+msgstr "오류: 무시 파일 '{path}'을(를) 찾을 수 없습니다."
+
+#: src/findfmt/cli/_validation.py:37
+#, python-brace-format
+msgid "Error: Intro file '{path}' not found."
+msgstr "오류: 머리말(intro) 파일 '{path}'을(를) 찾을 수 없습니다."
+
+#: src/findfmt/cli/_validation.py:38
+#, python-brace-format
+msgid "Error: Outro file '{path}' not found."
+msgstr "오류: 꼬리말(outro) 파일 '{path}'을(를) 찾을 수 없습니다."
+
+#: src/findfmt/cli/_validation.py:71
+#, python-brace-format
+msgid "Error: Cannot read '{path}' as UTF-8: {error}"
+msgstr "오류: '{path}' 파일을 UTF-8로 읽을 수 없습니다: {error}"
+
+#: src/findfmt/cli/_validation.py:83
+#, python-brace-format
+msgid "Error: Conflicting format options: {options}."
+msgstr "오류: 서로 충돌하는 형식 옵션입니다: {options}."
+
+#: src/findfmt/cli/_validation.py:164
+#, python-brace-format
+msgid "Error: Input file '{path}' not found."
+msgstr "오류: 입력 파일 '{path}'을(를) 찾을 수 없습니다."
+
+#: src/findfmt/cli/_validation.py:207
+msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
+msgstr "오류: --dirsfirst와 --filesfirst 옵션은 동시에 지정할 수 없습니다."
+
+#: src/findfmt/cli/config_schema.py:285
+#, python-brace-format
+msgid ""
+"Error: Conflicting configuration keys '{first}' and '{second}' in "
+"'{path}'."
+msgstr "오류: '{path}' 파일에서 '{first}' 키와 '{second}' 구성 키가 서로 충돌합니다."
+
+#: src/findfmt/cli/config_template.py:24
+msgid "cli"
+msgstr "CLI"
+
+#: src/findfmt/cli/config_template.py:25
+msgid "config"
+msgstr "구성"
+
+#: src/findfmt/cli/config_template.py:26
+msgid "default"
+msgstr "기본값"
+
+#: src/findfmt/cli/config_template.py:27
+msgid "env"
+msgstr "환경 변수"
+
+#: src/findfmt/cli/config_template.py:28
+msgid "project config"
+msgstr "프로젝트 구성"
+
+#: src/findfmt/cli/config_template.py:29
+msgid "user config"
+msgstr "사용자 구성"
+
+#: src/findfmt/cli/config_template.py:71
+msgid "(none)"
+msgstr "(없음)"
+
+#: src/findfmt/cli/config_template.py:74
+#, python-brace-format
+msgid "Active configuration: {path} (using built-in defaults)"
+msgstr "활성 구성: {path}(내장 기본값 사용 중)"
+
+#: src/findfmt/cli/config_template.py:83
+#, python-brace-format
+msgid "Active configuration: {path}"
+msgstr "활성 구성: {path}"
+
+#: src/findfmt/cli/config_template.py:100
+msgid ""
+"Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+"or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml)."
+msgstr ""
+"findfmt 샘플 구성(~/.config/findfmt/config.toml 또는 .findfmt.toml에 저장하거나\n"
+"[tool.findfmt] 섹션을 pyproject.toml에 복사하세요)."
+
+#: src/findfmt/cli/config_template.py:124
+msgid "findfmt Annotated Reference Configuration"
+msgstr "findfmt 주석 참조 구성"
+
+#: src/findfmt/cli/config_template.py:126
+msgid "Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml"
+msgstr "생성 명령: findfmt --generate-config > ~/.config/findfmt/config.toml"
+
+#: src/findfmt/cli/config_template.py:127
+msgid "Precedence:    user < project < wrapper < env < CLI"
+msgstr "우선순위:      사용자 < 프로젝트 < 래퍼 < 환경 변수 < CLI"
+
+#: src/findfmt/cli/config_template.py:128
+msgid "All default entries below are commented out; uncomment to customize."
+msgstr "아래의 모든 기본 항목은 주석 처리되어 있습니다. 사용자 지정하려면 주석을 해제하세요."
+
+#: src/findfmt/cli/diagnostics.py:41 src/findfmt/cli/diagnostics.py:46
+msgid "I/O error"
+msgstr "I/O 오류"
+
+#: src/findfmt/cli/diagnostics.py:52
+msgid "<unknown>"
+msgstr "<알 수 없음>"
+
+#: src/findfmt/cli/diagnostics.py:55
+#, python-brace-format
+msgid "findfmt: cannot open '{path}': {reason}"
+msgstr "findfmt: '{path}' 경로를 열 수 없습니다: {reason}"
+
+#: src/findfmt/cli/diagnostics.py:69
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "오류: {message}"
+
+#: src/findfmt/cli/entrypoints.py:129
+msgid ""
+"Find all files and directories, including hidden files respecting "
+".gitignore."
+msgstr ".gitignore 규칙을 준수하면서 숨김 파일을 포함한 모든 파일과 디렉터리를 찾습니다."
+
+#: src/findfmt/cli/entrypoints.py:148
+msgid ""
+"Find files and list detected format and MIME tags, including hidden files"
+" respecting .gitignore."
+msgstr ".gitignore 규칙을 준수하면서 숨김 파일을 포함한 파일을 찾고 감지된 형식 및 MIME 태그를 나열합니다."
+
+#: src/findfmt/cli/entrypoints.py:175
+msgid ""
+"Find files by format tag, including hidden files respecting .gitignore.\n"
+"\n"
+"Optionally provide TAG as the first positional argument (e.g. "
+"'findfilefmt python')."
+msgstr ""
+".gitignore 규칙을 준수하면서 숨김 파일을 포함하여 형식 태그별로 파일을 찾습니다.\n"
+"\n"
+"선택적으로 첫 번째 위치 인수로 TAG를 지정할 수 있습니다(예: 'findfilefmt python')."
+
+#: src/findfmt/cli/entrypoints.py:202
+msgid ""
+"Find files by shebang interpreter pattern, including hidden files "
+"respecting .gitignore.\n"
+"\n"
+"Optionally provide INTERPRETER as the first positional argument (e.g. "
+"'findshebang bash')."
+msgstr ""
+".gitignore 규칙을 준수하면서 숨김 파일을 포함하여 셔뱅 인터프리터 패턴별로 파일을 찾습니다.\n"
+"\n"
+"선택적으로 첫 번째 위치 인수로 INTERPRETER를 지정할 수 있습니다(예: 'findshebang bash')."
+
+#: src/findfmt/cli/entrypoints.py:224
+msgid ""
+"Find files and output NUL-delimited paths (--print0), including hidden "
+"files respecting .gitignore."
+msgstr ".gitignore 규칙을 준수하면서 숨김 파일을 포함한 파일을 찾아 NUL 구분 경로(--print0)로 출력합니다."
+
+#: src/findfmt/cli/entrypoints.py:244
+msgid ""
+"Find files and print summary statistics to stderr, including hidden files"
+" respecting .gitignore."
+msgstr ".gitignore 규칙을 준수하면서 숨김 파일을 포함한 파일을 찾아 요약 통계를 stderr로 출력합니다."
+
+#: src/findfmt/cli/env_config.py:85
+msgid "environment"
+msgstr "환경 변수"
+
+#: src/findfmt/cli/env_config.py:104 src/findfmt/cli/env_config.py:109
+msgid "invalid TOML list syntax"
+msgstr "올바르지 않은 TOML 목록 구문"
+
+#: src/findfmt/cli/file_config.py:136
+msgid "Error: Configuration file path cannot be empty."
+msgstr "오류: 구성 파일 경로는 비어 있을 수 없습니다."
+
+#: src/findfmt/cli/file_config.py:212
+#, python-brace-format
+msgid "Error: Configuration file '{path}' not found."
+msgstr "오류: 구성 파일 '{path}'을(를) 찾을 수 없습니다."
+
+#: src/findfmt/cli/file_config.py:231
+#, python-brace-format
+msgid "Error: Invalid TOML in configuration file '{path}': {error}"
+msgstr "오류: 구성 파일 '{path}'의 TOML 구문이 올바르지 않습니다: {error}"
+
+#: src/findfmt/cli/file_config.py:240
+#, python-brace-format
+msgid "Error: Reading configuration file '{path}': {error}"
+msgstr "오류: 구성 파일 '{path}' 읽기 오류: {error}"
+
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <값>"
+
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (선택지: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - 전체 CLI 레퍼런스"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "사용법: {prog_name} [옵션] [경로]..."
+
+#: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
+#, python-brace-format
+msgid "Error: Opening output file '{path}': {error}"
+msgstr "오류: 출력 파일 '{path}' 열기 실패: {error}"
+
+#: src/findfmt/cli/output_sink.py:184
+msgid "Refusing to follow dangling symlink output target"
+msgstr "대상이 없는(dangling) 심볼릭 링크 출력 대상을 따라가기를 거부했습니다"
+
+#: src/findfmt/cli/output_sink.py:191
+msgid "Refusing to follow symlink output target outside destination directory"
+msgstr "대상 디렉터리 외부를 가리키는 심볼릭 링크 출력 대상을 따라가기를 거부했습니다"
+
+#: src/findfmt/cli/output_sink.py:200
+msgid "Refusing to follow symlink output target owned by another user"
+msgstr "다른 사용자가 소유한 심볼릭 링크 출력 대상을 따라가기를 거부했습니다"
+
+#: src/findfmt/formatters/_csv_table_helpers.py:48
+msgid "findfmt CSV Table"
+msgstr "findfmt CSV 표"
+
+#: src/findfmt/formatters/_html_template.py:24
+msgid "Directory Tree"
+msgstr "디렉터리 트리"
+
+#: src/findfmt/formatters/_html_template.py:144
+msgid "Invalid control character in base_href URI."
+msgstr "base_href URI에 잘못된 제어 문자가 포함되어 있습니다."
+
+#: src/findfmt/formatters/_html_template.py:151
+#, python-brace-format
+msgid ""
+"Unsupported base_href URI scheme: '{scheme}'. Allowed schemes: http, "
+"https, file, or relative path."
+msgstr ""
+"지원하지 않는 base_href URI 스키마입니다: '{scheme}'. 허용되는 스키마: http, https, file 또는 "
+"상대 경로."
+
+#: src/findfmt/formatters/_html_template.py:188
+#, python-brace-format
+msgid "Cannot read '{path}' as UTF-8: {error}"
+msgstr "'{path}' 파일을 UTF-8로 읽을 수 없습니다: {error}"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:37
+msgid "findfmt File Discovery Report"
+msgstr "findfmt 파일 검색 보고서"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:39
+msgid "Discovered files manifest generated by `findfmt`."
+msgstr "`findfmt`로 생성된 검색 파일 매니페스트입니다."
+
+#: src/findfmt/formatters/visual.py:65
+msgid "Matched file:"
+msgid_plural "Matched files:"
+msgstr[0] "일치한 파일:"
+
+#: src/findfmt/formatters/visual.py:70
+msgid "Total size:"
+msgstr "총 크기:"
+
+#: src/findfmt/formatters/visual.py:74
+msgid "Top tags:"
+msgstr "상위 태그:"
+
+#: src/findfmt/formatters/visual.py:83
+msgid "--- findfmt summary ---"
+msgstr "--- findfmt 요약 ---"
+
+#: src/findfmt/formatters/visual.py:171
+msgid "Inode"
+msgstr "아이노드"
+
+#: src/findfmt/formatters/visual.py:174
+msgid "Device"
+msgstr "장치"
+
+#: src/findfmt/formatters/visual.py:177
+msgid "Permissions"
+msgstr "권한"
+
+#: src/findfmt/formatters/visual.py:180
+msgid "User"
+msgstr "사용자"
+
+#: src/findfmt/formatters/visual.py:183
+msgid "Group"
+msgstr "그룹"
+
+#: src/findfmt/formatters/visual.py:186
+msgid "Modified"
+msgstr "수정 일시"
+
+#: src/findfmt/formatters/visual.py:188
+msgid "Status Changed"
+msgstr "상태 변경 일시"
+
+#: src/findfmt/formatters/visual.py:190
+msgid "Path"
+msgstr "경로"
+
+#: src/findfmt/formatters/visual.py:191
+msgid "Tags"
+msgstr "태그"
+
+#: src/findfmt/formatters/visual.py:192
+msgid "MIME Type"
+msgstr "MIME 유형"
+
+#: src/findfmt/formatters/visual.py:193
+msgid "Size"
+msgstr "크기"
+
+#: src/findfmt/formatters/visual.py:194
+msgid "Executable"
+msgstr "실행 가능"
+
+#: src/findfmt/formatters/visual.py:195
+msgid "Symlink"
+msgstr "심볼릭 링크"
+
+#: src/findfmt/formatters/visual.py:196
+msgid "Shebang"
+msgstr "셔뱅"
+
+#: src/findfmt/formatters/visual.py:230
+msgid "findfmt Files"
+msgstr "findfmt 파일 목록"
+
+#: src/findfmt/parsers/_bounded_io.py:33
+#, python-brace-format
+msgid "Input from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "표준 입력의 크기가 최대 허용 크기({limit}바이트)를 초과했습니다"
+
+#: src/findfmt/parsers/_bounded_io.py:39
+#, python-brace-format
+msgid "Input from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "'{path}' 파일 입력의 크기가 최대 허용 크기({limit}바이트)를 초과했습니다"
+
+#: src/findfmt/parsers/_bounded_io.py:51 src/findfmt/parsers/_bounded_io.py:61
+#: src/findfmt/parsers/_bounded_io.py:78
+#: src/findfmt/parsers/_input_reader.py:86
+#: src/findfmt/parsers/_input_reader.py:295
+#, python-brace-format
+msgid "Cannot read input from '{path}': {error}"
+msgstr "'{path}' 파일에서 입력을 읽을 수 없습니다: {error}"
+
+#: src/findfmt/parsers/_bounded_io.py:69
+#, python-brace-format
+msgid "Cannot read input from '{path}': not a regular file"
+msgstr "'{path}' 파일에서 입력을 읽을 수 없습니다: 일반 파일이 아닙니다"
+
+#: src/findfmt/parsers/_input_reader.py:37
+#, python-brace-format
+msgid "Input record from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input record from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "표준 입력 레코드의 크기가 최대 허용 크기({limit}바이트)를 초과했습니다"
+
+#: src/findfmt/parsers/_input_reader.py:43
+#, python-brace-format
+msgid "Input record from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input record from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "'{path}' 파일 입력 레코드의 크기가 최대 허용 크기({limit}바이트)를 초과했습니다"
+
+#: src/findfmt/parsers/_input_reader.py:74
+#: src/findfmt/parsers/_input_reader.py:238
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "표준 입력을 읽을 수 없습니다: {error}"
+
+#: src/findfmt/parsers/engine.py:198
+#, python-brace-format
+msgid "findfmt: warning: skipping path outside traversal root: '{path}'"
+msgstr "findfmt: 경고: 탐색 루트 외부의 경로를 건너뜁니다: '{path}'"
+
+#: src/findfmt/parsers/engine.py:241
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': embedded null character"
+msgstr "탐색 루트 '{path}' 경로를 해석할 수 없습니다: null 문자가 포함되어 있습니다"
+
+#: src/findfmt/parsers/engine.py:249
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "탐색 루트 '{path}' 경로를 해석할 수 없습니다: {error}"

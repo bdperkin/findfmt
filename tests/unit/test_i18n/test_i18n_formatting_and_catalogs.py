@@ -79,6 +79,7 @@ def test_pluralization_logic() -> None:
         ("id", "Berkas yang cocok:", "Berkas yang cocok:"),
         ("pa", "ਮੇਲ ਖਾਂਦੀ ਫਾਈਲ:", "ਮੇਲ ਖਾਂਦੀਆਂ ਫਾਈਲਾਂ:"),
         ("it", "File corrispondente:", "File corrispondenti:"),
+        ("ko", "일치한 파일:", "일치한 파일:"),
     ]
     for lang, singular_text, plural_text in cases:
         with override_locale(lang):
@@ -151,6 +152,7 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
         ("id", "ringkasan findfmt"),
         ("pa", "findfmt ਸੰਖੇਪ"),
         ("it", "riepilogo findfmt"),
+        ("ko", "findfmt 요약"),
         ("en_GB", "findfmt summary"),
         ("C", "findfmt summary"),
     ],
@@ -286,6 +288,7 @@ def test_resolve_time_format_exceptions_and_value_error(
         "id",
         "pa",
         "it",
+        "ko",
     ],
 )
 def test_catalog_entries_placeholder_parity_and_runtime_formatting(lang: str) -> None:
