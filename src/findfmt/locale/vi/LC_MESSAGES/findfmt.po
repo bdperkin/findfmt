@@ -1,0 +1,1717 @@
+# Vietnamese translations for findfmt.
+# Copyright (C) 2026 Brandon Perkins
+# This file is distributed under the same license as the findfmt project.
+# Brandon Perkins <bdperkin@gmail.com>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: findfmt 1.5.6.dev4+g20bad1d7a\n"
+"Report-Msgid-Bugs-To: https://github.com/bdperkin/findfmt/issues\n"
+"POT-Creation-Date: 2026-12-16 21:00-0500\n"
+"PO-Revision-Date: 2026-12-27 17:25-0500\n"
+"Last-Translator: Brandon Perkins <bdperkin@gmail.com>\n"
+"Language: vi\n"
+"Language-Team: vi <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/findfmt/exceptions.py:68
+#, python-brace-format
+msgid "Unsupported output format: '{format}'. Expected one of: {valid_formats}"
+msgstr ""
+"Định dạng đầu ra không được hỗ trợ: '{format}'. Giá trị hợp lệ: "
+"{valid_formats}"
+
+#: src/findfmt/exceptions.py:92
+#, python-brace-format
+msgid ""
+"Unsupported classifier backend: '{classifier}'. Expected one of: "
+"{valid_classifiers}"
+msgstr ""
+"Bộ phân loại không được hỗ trợ: '{classifier}'. Giá trị hợp lệ: "
+"{valid_classifiers}"
+
+#: src/findfmt/exceptions.py:116
+#, python-brace-format
+msgid "Unsupported ignore source: '{source}'. Expected one of: {valid_sources}"
+msgstr ""
+"Nguồn bỏ qua không được hỗ trợ: '{source}'. Giá trị hợp lệ: "
+"{valid_sources}"
+
+#: src/findfmt/exceptions.py:143
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires optional dependency "
+"'{package}'. Install it with: pip install 'findfmt[{extra}]'"
+msgstr ""
+"Bộ phân loại '{classifier}' yêu cầu gói phụ thuộc tùy chọn '{package}'. "
+"Cài đặt bằng lệnh: pip install 'findfmt[{extra}]'"
+
+#: src/findfmt/exceptions.py:178
+#, python-brace-format
+msgid ""
+"Classifier backend '{classifier}' requires Python >={min_python} (running"
+" Python {current_python}). Use 'identify', 'mimetypes', or 'filetype' "
+"instead."
+msgstr ""
+"Bộ phân loại '{classifier}' yêu cầu Python >={min_python} (đang chạy "
+"Python {current_python}). Hãy dùng 'identify', 'mimetypes' hoặc "
+"'filetype' thay thế."
+
+#: src/findfmt/exceptions.py:201
+#, python-brace-format
+msgid "Unsupported RST table style: '{style}'. Expected 'grid' or 'simple'."
+msgstr "Kiểu bảng RST không được hỗ trợ: '{style}'. Cần 'grid' hoặc 'simple'."
+
+#: src/findfmt/exceptions.py:224
+#, python-brace-format
+msgid "Unsupported table style: '{style}'. Expected one of: {valid_styles}"
+msgstr "Kiểu bảng không được hỗ trợ: '{style}'. Giá trị hợp lệ: {valid_styles}"
+
+#: src/findfmt/exceptions.py:245
+#, python-brace-format
+msgid ""
+"Invalid sort criteria '{criteria}'. Choose from: name, version, time, "
+"mtime, ctime, size, none."
+msgstr ""
+"Tiêu chí sắp xếp không hợp lệ '{criteria}'. Chọn một trong: name, "
+"version, time, mtime, ctime, size, none."
+
+#: src/findfmt/exceptions.py:274
+#, python-brace-format
+msgid "{field} must be non-negative, got {value}"
+msgstr "{field} phải là số không âm, nhận được {value}"
+
+#: src/findfmt/exceptions.py:281
+#, python-brace-format
+msgid "{field} exceeds platform limit"
+msgstr "{field} vượt quá giới hạn của nền tảng"
+
+#: src/findfmt/exceptions.py:289
+#, python-brace-format
+msgid "Invalid glob pattern: '{pattern}'"
+msgstr "Mẫu glob không hợp lệ: '{pattern}'"
+
+#: src/findfmt/models.py:317
+msgid "Cannot specify both dirs_first and files_first"
+msgstr "Không thể chỉ định đồng thời dirs_first và files_first"
+
+#: src/findfmt/sizes.py:27
+msgid "B"
+msgstr "B"
+
+#: src/findfmt/sizes.py:28
+msgid "KiB"
+msgstr "KiB"
+
+#: src/findfmt/sizes.py:29
+msgid "MiB"
+msgstr "MiB"
+
+#: src/findfmt/sizes.py:30
+msgid "GiB"
+msgstr "GiB"
+
+#: src/findfmt/sizes.py:31
+msgid "TiB"
+msgstr "TiB"
+
+#: src/findfmt/sizes.py:32
+msgid "PiB"
+msgstr "PiB"
+
+#: src/findfmt/sizes.py:33
+msgid "EiB"
+msgstr "EiB"
+
+#: src/findfmt/sizes.py:34
+msgid "kB"
+msgstr "kB"
+
+#: src/findfmt/sizes.py:35
+msgid "MB"
+msgstr "MB"
+
+#: src/findfmt/sizes.py:36
+msgid "GB"
+msgstr "GB"
+
+#: src/findfmt/sizes.py:37
+msgid "TB"
+msgstr "TB"
+
+#: src/findfmt/sizes.py:38
+msgid "PB"
+msgstr "PB"
+
+#: src/findfmt/sizes.py:39
+msgid "EB"
+msgstr "EB"
+
+#: src/findfmt/cli/_config_converters.py:34
+#, python-brace-format
+msgid "Error: Invalid value for '{key}' in '{path}': {error}"
+msgstr "Lỗi: Giá trị không hợp lệ cho '{key}' trong '{path}': {error}"
+
+#: src/findfmt/cli/_config_converters.py:47
+#, python-brace-format
+msgid ""
+"Warning: Configuration key '{key}' in '{path}' is deprecated and will be "
+"removed in v2.0.0; use 'format = \"{fmt}\"' instead."
+msgstr ""
+"Cảnh báo: Khóa cấu hình '{key}' trong '{path}' đã lỗi thời và sẽ bị xóa ở"
+" phiên bản v2.0.0; hãy dùng 'format = \"{fmt}\"' thay thế."
+
+#: src/findfmt/cli/_config_converters.py:75
+#, python-brace-format
+msgid ""
+"Error: Unknown configuration key '{key}' in '{path}'. Did you mean "
+"'{suggestion}'?"
+msgstr ""
+"Lỗi: Khóa cấu hình không xác định '{key}' trong '{path}'. Ý bạn là "
+"'{suggestion}'?"
+
+#: src/findfmt/cli/_config_converters.py:82
+#, python-brace-format
+msgid "Error: Unknown configuration key '{key}' in '{path}'."
+msgstr "Lỗi: Khóa cấu hình không xác định '{key}' trong '{path}'."
+
+#: src/findfmt/cli/_config_converters.py:94
+#, python-brace-format
+msgid "expected string format name, got {type_name}"
+msgstr "cần tên định dạng kiểu chuỗi, nhận được {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:105
+#, python-brace-format
+msgid "unsupported format '{val}'. Valid options: {valid}"
+msgstr "định dạng '{val}' không được hỗ trợ. Tùy chọn hợp lệ: {valid}"
+
+#: src/findfmt/cli/_config_converters.py:131
+#, python-brace-format
+msgid "expected 'auto', 'always', 'never', or boolean, got '{val}'"
+msgstr "cần 'auto', 'always', 'never' hoặc giá trị boolean, nhận được '{val}'"
+
+#: src/findfmt/cli/_config_converters.py:146
+#, python-brace-format
+msgid "expected boolean (true/false), got {type_name}"
+msgstr "cần giá trị boolean (true/false), nhận được {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:162
+#, python-brace-format
+msgid "expected string or list of strings, got {type_name}"
+msgstr "cần chuỗi hoặc danh sách chuỗi, nhận được {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:171
+#, python-brace-format
+msgid "expected non-negative integer, got {val}"
+msgstr "cần số nguyên không âm, nhận được {val}"
+
+#: src/findfmt/cli/_config_converters.py:182
+#, python-brace-format
+msgid "expected string, got {type_name}"
+msgstr "cần chuỗi, nhận được {type_name}"
+
+#: src/findfmt/cli/_config_converters.py:201
+#: src/findfmt/cli/_config_converters.py:213
+msgid "expected non-empty path"
+msgstr "cần đường dẫn không rỗng"
+
+#: src/findfmt/cli/_config_reference_sections.py:15
+msgid "1. Output Serialization & Styling"
+msgstr "1. Tuần tự hóa và kiểu hiển thị đầu ra"
+
+#: src/findfmt/cli/_config_reference_sections.py:21
+msgid ""
+"Output format (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, "
+"etc.)."
+msgstr ""
+"Định dạng đầu ra (text, table, tree, json, jsonl, yaml, ipynb, csv, tsv, "
+"v.v.)."
+
+#: src/findfmt/cli/_config_reference_sections.py:27
+msgid ""
+"Table border style (rounded, simple, minimal, double, heavy, markdown, "
+"ascii)."
+msgstr "Kiểu viền bảng (rounded, simple, minimal, double, heavy, markdown, ascii)."
+
+#: src/findfmt/cli/_config_reference_sections.py:33
+msgid "ANSI color policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr "Chính sách màu ANSI (\"auto\", \"always\", \"never\" hoặc boolean)."
+
+#: src/findfmt/cli/_config_reference_sections.py:39
+msgid "Terminal paging policy (\"auto\", \"always\", \"never\", or boolean)."
+msgstr ""
+"Chính sách phân trang đầu cuối (\"auto\", \"always\", \"never\" hoặc "
+"boolean)."
+
+#: src/findfmt/cli/_config_reference_sections.py:45
+msgid "Omit tree branch lines and strip whitespace in structured formats."
+msgstr ""
+"Bỏ đường nhánh cây và loại bỏ khoảng trắng thừa trong định dạng có cấu "
+"trúc."
+
+#: src/findfmt/cli/_config_reference_sections.py:51
+msgid "Use ANSI/VT100 line-drawing escapes for tree indentation lines."
+msgstr "Dùng chuỗi thoát vẽ đường ANSI/VT100 cho đường thụt lề dạng cây."
+
+#: src/findfmt/cli/_config_reference_sections.py:57
+msgid "Use CP437 console graphics characters for tree indentation lines."
+msgstr "Dùng ký tự đồ họa bảng điều khiển CP437 cho đường thụt lề dạng cây."
+
+#: src/findfmt/cli/_config_reference_sections.py:63
+msgid "Prefix formula triggers in CSV/TSV cells with a single quote."
+msgstr "Thêm dấu nháy đơn trước ký tự kích hoạt công thức trong ô CSV/TSV."
+
+#: src/findfmt/cli/_config_reference_sections.py:69
+msgid "Render HTML5 output with hyperlinks prefixed by BASEHREF."
+msgstr "Xuất HTML5 với các siêu liên kết có tiền tố BASEHREF."
+
+#: src/findfmt/cli/_config_reference_sections.py:75
+msgid "Custom <title> and <h1> heading for HTML document output."
+msgstr "Thẻ <title> và tiêu đề <h1> tùy chỉnh cho tài liệu HTML đầu ra."
+
+#: src/findfmt/cli/_config_reference_sections.py:81
+msgid "Suppress hyperlink anchors in HTML output, rendering plain paths."
+msgstr "Tắt thẻ siêu liên kết trong đầu ra HTML, chỉ hiển thị đường dẫn thuần."
+
+#: src/findfmt/cli/_config_reference_sections.py:87
+msgid "Wrap paths in OSC 8 clickable terminal hyperlink escape sequences."
+msgstr "Bọc đường dẫn trong chuỗi thoát siêu liên kết đầu cuối OSC 8 có thể nhấp."
+
+#: src/findfmt/cli/_config_reference_sections.py:93
+msgid "URI schema prefix for terminal hyperlinks (e.g. vscode://file/)."
+msgstr "Tiền tố lược đồ URI cho siêu liên kết đầu cuối (ví dụ: vscode://file/)."
+
+#: src/findfmt/cli/_config_reference_sections.py:99
+msgid "Optional authority or hostname component for terminal hyperlinks."
+msgstr "Thành phần authority hoặc tên máy chủ tùy chọn cho siêu liên kết đầu cuối."
+
+#: src/findfmt/cli/_config_reference_sections.py:104
+msgid "2. Traversal Scope & Boundaries"
+msgstr "2. Phạm vi duyệt và giới hạn"
+
+#: src/findfmt/cli/_config_reference_sections.py:110
+msgid "Include dotfiles and hidden directories in traversal."
+msgstr "Bao gồm tệp ẩn (bắt đầu bằng dấu chấm) và thư mục ẩn khi duyệt."
+
+#: src/findfmt/cli/_config_reference_sections.py:116
+msgid "Respect .gitignore and global gitignore rules (false disables)."
+msgstr "Tuân theo quy tắc .gitignore và gitignore toàn cục (false để tắt)."
+
+#: src/findfmt/cli/_config_reference_sections.py:122
+msgid "External .gitignore file path applied across the traversal scope."
+msgstr "Đường dẫn tệp .gitignore bên ngoài áp dụng cho toàn bộ phạm vi duyệt."
+
+#: src/findfmt/cli/_config_reference_sections.py:129
+msgid ""
+"Ignore source preset(s) to enable (e.g. [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+msgstr ""
+"Các bộ quy tắc bỏ qua cần bật (ví dụ: [\"docker\", \"eslint\", "
+"\"prettier\", \"npm\", \"stylelint\", \"helm\", \"terraform\", \"cf\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:138
+msgid ""
+"External ignore file path(s) applied across the traversal scope (e.g. "
+"[\".dockerignore\"])."
+msgstr ""
+"Đường dẫn tệp quy tắc bỏ qua bên ngoài áp dụng cho toàn phạm vi duyệt (ví"
+" dụ: [\".dockerignore\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:141
+#: src/findfmt/cli/_help_text.py:59
+msgid "Follow symbolic links during traversal."
+msgstr "Đi theo liên kết tượng trưng khi duyệt."
+
+#: src/findfmt/cli/_config_reference_sections.py:146
+msgid "Emit directories only and suppress regular files."
+msgstr "Chỉ xuất thư mục và bỏ qua các tệp thông thường."
+
+#: src/findfmt/cli/_config_reference_sections.py:152
+msgid "Confine traversal to the starting directory filesystem device."
+msgstr "Giới hạn việc duyệt trong cùng thiết bị hệ thống tệp của thư mục bắt đầu."
+
+#: src/findfmt/cli/_config_reference_sections.py:158
+msgid "Maximum directory descent depth limit (non-negative integer)."
+msgstr "Giới hạn độ sâu thư mục tối đa (số nguyên không âm)."
+
+#: src/findfmt/cli/_config_reference_sections.py:164
+msgid "Skip directories containing more than this number of entries."
+msgstr "Bỏ qua thư mục chứa nhiều mục hơn số lượng này."
+
+#: src/findfmt/cli/_config_reference_sections.py:166
+msgid "Omit directories containing zero matching items."
+msgstr "Bỏ qua thư mục không chứa mục nào khớp."
+
+#: src/findfmt/cli/_config_reference_sections.py:171
+msgid "Allow --from-file paths that resolve outside the traversal root."
+msgstr "Cho phép đường dẫn --from-file phân giải ra ngoài thư mục gốc."
+
+#: src/findfmt/cli/_config_reference_sections.py:176
+msgid "3. Tag, Pattern & Shebang Filtering"
+msgstr "3. Lọc theo thẻ, mẫu và shebang"
+
+#: src/findfmt/cli/_config_reference_sections.py:183
+msgid ""
+"Classification backend or priority chain (e.g. [\"mime_guess\", "
+"\"infer\", \"mimetype_detector\", \"file_format\", \"tree_magic\", "
+"\"magika\", \"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+msgstr ""
+"Bộ phân loại hoặc chuỗi ưu tiên (ví dụ: [\"mime_guess\", \"infer\", "
+"\"mimetype_detector\", \"file_format\", \"tree_magic\", \"magika\", "
+"\"mimetypes\", \"filetype\", \"puremagic\", \"identify\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:192
+msgid "Default classification tags to include (e.g. [\"python\"])."
+msgstr "Thẻ phân loại mặc định cần bao gồm (ví dụ: [\"python\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:198
+msgid "Classification tags to exclude (e.g. [\"binary\"])."
+msgstr "Thẻ phân loại cần loại trừ (ví dụ: [\"binary\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:204
+msgid "Require matching files to have ALL specified tags instead of ANY."
+msgstr ""
+"Yêu cầu tệp khớp phải có TẤT CẢ thẻ đã chỉ định thay vì chỉ MỘT thẻ bất "
+"kỳ."
+
+#: src/findfmt/cli/_config_reference_sections.py:206
+msgid "Wildcard filename include patterns (e.g. [\"*.py\"])."
+msgstr "Mẫu ký tự đại diện tên tệp cần bao gồm (ví dụ: [\"*.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:211
+msgid "Wildcard filename exclude patterns (e.g. [\"*_pb2.py\"])."
+msgstr "Mẫu ký tự đại diện tên tệp cần loại trừ (ví dụ: [\"*_pb2.py\"])."
+
+#: src/findfmt/cli/_config_reference_sections.py:213
+msgid "Apply case-insensitive glob pattern matching."
+msgstr "Áp dụng khớp mẫu glob không phân biệt chữ hoa/thường."
+
+#: src/findfmt/cli/_config_reference_sections.py:218
+msgid "Match directory names against patterns and inherit to children."
+msgstr "Khớp tên thư mục với mẫu và kế thừa xuống các mục con."
+
+#: src/findfmt/cli/_config_reference_sections.py:224
+msgid "Filter files whose #! shebang contains this interpreter pattern."
+msgstr "Lọc tệp có dòng #! shebang chứa mẫu trình thông dịch này."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:13
+msgid "4. Sorting & Entry Ordering"
+msgstr "4. Sắp xếp và thứ tự mục"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:19
+msgid ""
+"Sort criterion (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+msgstr ""
+"Tiêu chí sắp xếp (\"name\", \"size\", \"mtime\", \"ctime\", \"version\", "
+"\"none\")."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:25
+msgid "Yield entries in raw filesystem order without sorting."
+msgstr "Xuất các mục theo thứ tự gốc của hệ thống tệp mà không sắp xếp."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:27
+msgid "Reverse the active sort order."
+msgstr "Đảo ngược thứ tự sắp xếp hiện tại."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:32
+msgid "Group directories before files within each level."
+msgstr "Nhóm thư mục trước tệp ở từng cấp thư mục."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:38
+msgid "Group files before directories within each level."
+msgstr "Nhóm tệp trước thư mục ở từng cấp thư mục."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:43
+msgid "5. Path Display, Metadata & Diagnostics"
+msgstr "5. Hiển thị đường dẫn, siêu dữ liệu và chẩn đoán"
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:45
+msgid "Output absolute paths instead of relative paths."
+msgstr "Xuất đường dẫn tuyệt đối thay vì đường dẫn tương đối."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:50
+msgid "Prepend input search path prefix to relative paths."
+msgstr "Thêm tiền tố đường dẫn tìm kiếm đầu vào vào trước đường dẫn tương đối."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:52
+msgid "Delimit paths with a NUL (\\0) byte for xargs -0."
+msgstr "Phân tách đường dẫn bằng byte NUL (\\0) cho xargs -0."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:57
+msgid "Display identified classification tags alongside paths."
+msgstr "Hiển thị các thẻ phân loại đã nhận diện bên cạnh đường dẫn."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:63
+msgid "Print match count and tag frequency statistics to stderr."
+msgstr "In số lượng tệp khớp và thống kê tần suất thẻ ra stderr."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:69
+msgid "Exit with status code 1 when zero files match."
+msgstr "Thoát với mã trạng thái 1 khi không có tệp nào khớp."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:75
+msgid "Display file type and permissions in ls -l style."
+msgstr "Hiển thị loại tệp và quyền truy cập theo định dạng ls -l."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:77
+msgid "Display file owner username or numeric UID."
+msgstr "Hiển thị tên người dùng chủ sở hữu tệp hoặc UID dạng số."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:78
+msgid "Display file group name or numeric GID."
+msgstr "Hiển thị tên nhóm của tệp hoặc GID dạng số."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:79
+msgid "Display filesystem inode number (st_ino)."
+msgstr "Hiển thị số inode của hệ thống tệp (st_ino)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:80
+msgid "Display filesystem device number (st_dev)."
+msgstr "Hiển thị số thiết bị của hệ thống tệp (st_dev)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:81
+msgid "Display file size in bytes (st_size)."
+msgstr "Hiển thị kích thước tệp theo byte (st_size)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:86
+msgid "Format file sizes using binary units (KiB, MiB)."
+msgstr "Định dạng kích thước tệp bằng đơn vị nhị phân (KiB, MiB)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:88
+msgid "Format file sizes using SI metric units (kB, MB)."
+msgstr "Định dạng kích thước tệp bằng đơn vị hệ mét SI (kB, MB)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:89
+msgid "Accumulate recursive directory disk usage."
+msgstr "Cộng dồn dung lượng đĩa của thư mục theo đệ quy."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:94
+msgid "Display file last modification timestamp (st_mtime)."
+msgstr "Hiển thị dấu thời gian sửa đổi gần nhất của tệp (st_mtime)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:96
+msgid "Display file status change timestamp (st_ctime)."
+msgstr "Hiển thị dấu thời gian thay đổi trạng thái của tệp (st_ctime)."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:101
+msgid "Custom strftime format string for timestamps."
+msgstr "Chuỗi định dạng strftime tùy chỉnh cho dấu thời gian."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:107
+msgid "Append file type indicator characters (/, *, @, =, |, >)."
+msgstr "Thêm ký tự chỉ báo loại tệp (/, *, @, =, |, >) vào cuối tên."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:113
+#: src/findfmt/cli/_help_text.py:182
+msgid "Replace non-printable control characters in filenames with '?'."
+msgstr "Thay thế ký tự điều khiển không in được trong tên tệp bằng '?'."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:115
+msgid "Print non-printable control characters literally."
+msgstr "In nguyên văn các ký tự điều khiển không in được."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:116
+msgid "Enclose filenames in double quotes."
+msgstr "Đặt tên tệp trong dấu ngoặc kép."
+
+#: src/findfmt/cli/_config_reference_sections_tail.py:121
+msgid "Display and translation locale override (e.g. \"en_US\", \"de\", \"es\")."
+msgstr "Ghi đè ngôn ngữ hiển thị và bản dịch (ví dụ: \"en_US\", \"de\", \"es\")."
+
+#: src/findfmt/cli/_config_trust.py:49 src/findfmt/cli/env_config.py:93
+#, python-brace-format
+msgid "exceeds maximum size of {limit} byte"
+msgid_plural "exceeds maximum size of {limit} bytes"
+msgstr[0] "vượt quá kích thước tối đa {limit} byte"
+
+#: src/findfmt/cli/_config_trust.py:178
+#, python-brace-format
+msgid ""
+"Warning: Ignoring restricted configuration key '{key}' in auto-discovered"
+" project configuration '{path}'. Use '--config', user config, or CLI "
+"flags instead."
+msgstr ""
+"Cảnh báo: Bỏ qua khóa cấu hình bị hạn chế '{key}' trong cấu hình dự án tự"
+" động phát hiện '{path}'. Hãy dùng '--config', cấu hình người dùng hoặc "
+"cờ CLI thay thế."
+
+#: src/findfmt/cli/_diagnostics_runtime.py:54
+msgid "not installed"
+msgstr "chưa cài đặt"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:64
+#, python-brace-format
+msgid "requires Python >={min_python}"
+msgstr "yêu cầu Python >={min_python}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:86
+#, python-brace-format
+msgid "{path} (invalid)"
+msgstr "{path} (không hợp lệ)"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:88
+msgid "invalid"
+msgstr "không hợp lệ"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:91
+msgid "none"
+msgstr "không có"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:109
+#, python-brace-format
+msgid "Backend: {backend}"
+msgstr "Bộ xử lý: {backend}"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:120
+msgid "not found"
+msgstr "không tìm thấy"
+
+#: src/findfmt/cli/_diagnostics_runtime.py:121
+#, python-brace-format
+msgid "Configuration: {status}"
+msgstr "Cấu hình: {status}"
+
+#: src/findfmt/cli/_help_text.py:9
+msgid ""
+"A .gitignore-aware file discovery and classification suite that locates "
+"files by content format, shebang, and MIME tag."
+msgstr ""
+"Bộ công cụ tìm kiếm và phân loại tệp hỗ trợ .gitignore, định vị tệp theo "
+"định dạng nội dung, shebang và thẻ MIME."
+
+#: src/findfmt/cli/_help_text.py:13
+msgid ""
+"Common Examples:\n"
+"  findfmt -t python                        # Find Python files\n"
+"  findfmt --shebang bash scripts/          # Find bash scripts in "
+"scripts/\n"
+"  findfmt -t python -t executable --all-tags # Files matching both tags\n"
+"  findfiles --no-hidden                    # Wrapper: exclude hidden "
+"files\n"
+"  findfmt -- -weird-name                   # Path starting with a dash\n"
+"\n"
+"Run 'findfmt --help-all' for the comprehensive manual, environment "
+"variables, and exit codes."
+msgstr ""
+"Ví dụ thường dùng:\n"
+"  findfmt -t python                        # Tìm tệp Python\n"
+"  findfmt --shebang bash scripts/          # Tìm tập lệnh bash trong "
+"scripts/\n"
+"  findfmt -t python -t executable --all-tags # Tệp khớp cả hai thẻ\n"
+"  findfiles --no-hidden                    # Lệnh bọc: loại trừ tệp ẩn\n"
+"  findfmt -- -weird-name                   # Đường dẫn bắt đầu bằng dấu "
+"gạch ngang\n"
+"\n"
+"Chạy 'findfmt --help-all' để xem tài liệu đầy đủ, biến môi trường và mã "
+"thoát."
+
+#: src/findfmt/cli/_help_text.py:23
+msgid ""
+"One or more directory or file paths to inspect (default: current "
+"directory)."
+msgstr ""
+"Một hoặc nhiều đường dẫn thư mục hoặc tệp cần kiểm tra (mặc định: thư mục"
+" hiện tại)."
+
+#: src/findfmt/cli/_help_text.py:26
+msgid ""
+"Tag or comma-separated tags to match (e.g. 'python', 'yaml,json', "
+"'executable')."
+msgstr ""
+"Thẻ hoặc danh sách thẻ cách nhau bằng dấu phẩy cần khớp (ví dụ: 'python',"
+" 'yaml,json', 'executable')."
+
+#: src/findfmt/cli/_help_text.py:28
+msgid "Tag or comma-separated tags to exclude."
+msgstr "Thẻ hoặc danh sách thẻ cách nhau bằng dấu phẩy cần loại trừ."
+
+#: src/findfmt/cli/_help_text.py:30
+msgid "Require matching files to have ALL specified tags rather than ANY tag."
+msgstr ""
+"Yêu cầu tệp khớp phải có TẤT CẢ thẻ đã chỉ định thay vì chỉ MỘT thẻ bất "
+"kỳ."
+
+#: src/findfmt/cli/_help_text.py:33
+msgid ""
+"Classification backend or comma-separated priority chain (e.g. "
+"'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+msgstr ""
+"Bộ phân loại hoặc chuỗi ưu tiên cách nhau bằng dấu phẩy (ví dụ: "
+"'identify', 'mime_guess', 'infer', 'mimetype_detector', 'file_format', "
+"'tree_magic', 'magika', 'mimetypes', 'filetype', 'puremagic', "
+"'mime_guess,infer,identify')."
+
+#: src/findfmt/cli/_help_text.py:37
+msgid "Filter files whose shebang contains this interpreter or pattern."
+msgstr "Lọc các tệp có dòng shebang chứa trình thông dịch hoặc mẫu này."
+
+#: src/findfmt/cli/_help_text.py:38
+msgid "Do not respect .gitignore rules during traversal."
+msgstr "Không áp dụng quy tắc .gitignore trong quá trình duyệt."
+
+#: src/findfmt/cli/_help_text.py:40
+msgid "Load and enforce an external gitignore file across the traversal scope."
+msgstr "Tải và áp dụng một tệp gitignore bên ngoài cho toàn bộ phạm vi duyệt."
+
+#: src/findfmt/cli/_help_text.py:43
+msgid ""
+"Ignore source preset(s) to enable (repeatable or comma-separated: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf', or custom)."
+msgstr ""
+"Bộ quy tắc bỏ qua cần bật (có thể lặp lại hoặc cách nhau bằng dấu phẩy: "
+"'gitignore', 'docker', 'eslint', 'prettier', 'npm', 'stylelint', 'helm', "
+"'terraform', 'cf' hoặc tùy chỉnh)."
+
+#: src/findfmt/cli/_help_text.py:47
+msgid ""
+"Load and enforce an external ignore file across the traversal scope "
+"(repeatable)."
+msgstr ""
+"Tải và áp dụng tệp bỏ qua bên ngoài cho toàn bộ phạm vi duyệt (có thể lặp"
+" lại)."
+
+#: src/findfmt/cli/_help_text.py:50
+msgid ""
+"Read directory listing from a file or standard input ('-') instead of "
+"scanning filesystem."
+msgstr ""
+"Đọc danh sách thư mục từ tệp hoặc đầu vào chuẩn ('-') thay vì quét hệ "
+"thống tệp."
+
+#: src/findfmt/cli/_help_text.py:53
+msgid ""
+"Enforce offline extension- and filename-only identification without disk "
+"IO."
+msgstr ""
+"Bắt buộc nhận diện ngoại tuyến chỉ dựa trên phần mở rộng và tên tệp mà "
+"không đọc đĩa."
+
+#: src/findfmt/cli/_help_text.py:56
+msgid "Allow --from-file paths that resolve outside the traversal root directory."
+msgstr "Cho phép các đường dẫn --from-file phân giải ra ngoài thư mục gốc."
+
+#: src/findfmt/cli/_help_text.py:58
+msgid "Include hidden files and directories."
+msgstr "Bao gồm các tệp và thư mục ẩn."
+
+#: src/findfmt/cli/_help_text.py:60
+msgid "List directories only, suppressing regular file entries."
+msgstr "Chỉ liệt kê thư mục, ẩn các mục tệp thông thường."
+
+#: src/findfmt/cli/_help_text.py:61
+msgid "Confine traversal to the root filesystem device."
+msgstr "Giới hạn việc duyệt trong thiết bị hệ thống tệp gốc."
+
+#: src/findfmt/cli/_help_text.py:62
+msgid "Restrict descent to a maximum directory depth level."
+msgstr "Giới hạn việc duyệt sâu xuống một mức độ sâu thư mục tối đa."
+
+#: src/findfmt/cli/_help_text.py:63
+msgid "Skip directories exceeding this entry count threshold."
+msgstr "Bỏ qua các thư mục vượt quá ngưỡng số lượng mục này."
+
+#: src/findfmt/cli/_help_text.py:64
+msgid "Omit empty directories and directories with zero matching files."
+msgstr "Bỏ qua thư mục rỗng và thư mục không có tệp nào khớp."
+
+#: src/findfmt/cli/_help_text.py:66
+msgid ""
+"Include files matching wildcard or glob pattern (supports multiple -P and"
+" '|')."
+msgstr "Bao gồm tệp khớp mẫu ký tự đại diện hoặc glob (hỗ trợ nhiều -P và '|')."
+
+#: src/findfmt/cli/_help_text.py:69
+msgid ""
+"Exclude files matching wildcard or glob pattern (supports multiple -I and"
+" '|')."
+msgstr "Loại trừ tệp khớp mẫu ký tự đại diện hoặc glob (hỗ trợ nhiều -I và '|')."
+
+#: src/findfmt/cli/_help_text.py:71
+msgid "Apply case-insensitive matching across -P and -I patterns."
+msgstr "Áp dụng khớp không phân biệt chữ hoa/thường cho cả mẫu -P và -I."
+
+#: src/findfmt/cli/_help_text.py:73
+msgid "Match directory names against patterns; matched dirs inherit to children."
+msgstr "Khớp tên thư mục với mẫu; thư mục khớp sẽ kế thừa xuống các mục con."
+
+#: src/findfmt/cli/_help_text.py:75
+msgid "Sort files by criteria: name, version, time (mtime), ctime, size, none."
+msgstr "Sắp xếp tệp theo tiêu chí: name, version, time (mtime), ctime, size, none."
+
+#: src/findfmt/cli/_help_text.py:76
+msgid "Invert the active sort order."
+msgstr "Đảo ngược thứ tự sắp xếp hiện tại."
+
+#: src/findfmt/cli/_help_text.py:78
+msgid ""
+"Do not sort entries; yield files in raw filesystem order (equivalent to "
+"--sort=none)."
+msgstr ""
+"Không sắp xếp các mục; xuất tệp theo thứ tự gốc của hệ thống tệp (tương "
+"đương --sort=none)."
+
+#: src/findfmt/cli/_help_text.py:80
+msgid "List directories before files within each directory level."
+msgstr "Liệt kê thư mục trước tệp trong từng cấp thư mục."
+
+#: src/findfmt/cli/_help_text.py:81
+msgid "List files before directories within each directory level."
+msgstr "Liệt kê tệp trước thư mục trong từng cấp thư mục."
+
+#: src/findfmt/cli/_help_text.py:83
+msgid ""
+"Output format (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+msgstr ""
+"Định dạng đầu ra (text, json, jsonl, yaml, ipynb, csv, csv-table, tsv, "
+"markdown, md, rst, table, tree, xml, html, ndjson)."
+
+#: src/findfmt/cli/_help_text.py:87
+msgid ""
+"Output structured JSON representation of the file tree and "
+"classifications (equivalent to --format json)."
+msgstr ""
+"Xuất biểu diễn JSON có cấu trúc của cây tệp và kết quả phân loại (tương "
+"đương --format json)."
+
+#: src/findfmt/cli/_help_text.py:90
+msgid "Output directory tree as an XML document (equivalent to --format xml)."
+msgstr "Xuất cây thư mục dưới dạng tài liệu XML (tương đương --format xml)."
+
+#: src/findfmt/cli/_help_text.py:92
+msgid "Output directory tree as an HTML document with HTTP reference hyperlinks."
+msgstr ""
+"Xuất cây thư mục dưới dạng tài liệu HTML kèm siêu liên kết tham chiếu "
+"HTTP."
+
+#: src/findfmt/cli/_help_text.py:95
+msgid ""
+"Read and insert contents of specified HTML fragment file prior to "
+"directory listing."
+msgstr ""
+"Đọc và chèn nội dung tệp đoạn mã HTML đã chỉ định vào trước danh sách thư"
+" mục."
+
+#: src/findfmt/cli/_help_text.py:98
+msgid ""
+"Read and insert contents of specified HTML fragment file after directory "
+"listing."
+msgstr ""
+"Đọc và chèn nội dung tệp đoạn mã HTML đã chỉ định vào sau danh sách thư "
+"mục."
+
+#: src/findfmt/cli/_help_text.py:101
+msgid ""
+"Set title and <h1> heading for HTML document output (default: 'Directory "
+"Tree')."
+msgstr ""
+"Đặt tiêu đề và thẻ <h1> cho tài liệu HTML đầu ra (mặc định: 'Directory "
+"Tree')."
+
+#: src/findfmt/cli/_help_text.py:104
+msgid ""
+"Suppress hyperlink anchors in HTML document output, rendering plain text "
+"paths."
+msgstr ""
+"Tắt thẻ siêu liên kết trong tài liệu HTML đầu ra, chỉ hiển thị đường dẫn "
+"văn bản thuần."
+
+#: src/findfmt/cli/_help_text.py:107
+msgid ""
+"Wrap paths in standard OSC 8 clickable terminal hyperlink escape "
+"sequences."
+msgstr ""
+"Bọc đường dẫn trong chuỗi thoát siêu liên kết đầu cuối OSC 8 chuẩn có thể"
+" nhấp."
+
+#: src/findfmt/cli/_help_text.py:110
+msgid ""
+"URI schema for terminal hyperlinks (defaults to 'file://', e.g. "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+msgstr ""
+"Lược đồ URI cho siêu liên kết đầu cuối (mặc định 'file://', ví dụ: "
+"'vscode://file/', 'cursor://file/', 'subl://')."
+
+#: src/findfmt/cli/_help_text.py:114
+msgid ""
+"URI authority component for terminal hyperlinks (e.g. 'localhost' or "
+"remote hostname)."
+msgstr ""
+"Thành phần authority URI cho siêu liên kết đầu cuối (ví dụ: 'localhost' "
+"hoặc tên máy chủ từ xa)."
+
+#: src/findfmt/cli/_help_text.py:116
+msgid "Send command output directly to a file rather than standard output."
+msgstr "Ghi đầu ra lệnh trực tiếp vào tệp thay vì đầu ra chuẩn."
+
+#: src/findfmt/cli/_help_text.py:118
+msgid ""
+"Render output in a hierarchical directory tree (equivalent to --format "
+"tree)."
+msgstr ""
+"Hiển thị đầu ra dưới dạng cây thư mục phân cấp (tương đương --format "
+"tree)."
+
+#: src/findfmt/cli/_help_text.py:121
+msgid ""
+"Border style for table, csv-table, or rst output (e.g. rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+msgstr ""
+"Kiểu viền cho đầu ra table, csv-table hoặc rst (ví dụ: rounded, simple, "
+"minimal, double, heavy, markdown, ascii, cp437, square, grid)."
+
+#: src/findfmt/cli/_help_text.py:125
+msgid ""
+"Prefix formula trigger characters (=, +, -, @, TAB, CR) in CSV/TSV cells "
+"with a single quote to prevent spreadsheet formula injection."
+msgstr ""
+"Thêm dấu nháy đơn trước ký tự kích hoạt công thức (=, +, -, @, TAB, CR) "
+"trong ô CSV/TSV để ngăn chặn tấn công chèn công thức bảng tính."
+
+#: src/findfmt/cli/_help_text.py:128
+msgid "Enable or disable interactive paging (defaults to auto-paging on TTY)."
+msgstr "Bật hoặc tắt phân trang tương tác (mặc định tự động phân trang trên TTY)."
+
+#: src/findfmt/cli/_help_text.py:130
+msgid ""
+"Do not print indentation lines in tree format and strip extraneous "
+"whitespace in structured formats."
+msgstr ""
+"Không in đường thụt lề ở định dạng cây và loại bỏ khoảng trắng thừa ở "
+"định dạng có cấu trúc."
+
+#: src/findfmt/cli/_help_text.py:133
+msgid ""
+"Use ANSI/VT100 alternate character set line drawing escapes for tree "
+"indentation lines."
+msgstr ""
+"Dùng chuỗi thoát vẽ đường bộ ký tự thay thế ANSI/VT100 cho đường thụt lề "
+"dạng cây."
+
+#: src/findfmt/cli/_help_text.py:136
+msgid "Use CP437 (IBM-PC) console graphics characters for tree indentation lines."
+msgstr ""
+"Dùng ký tự đồ họa bảng điều khiển CP437 (IBM-PC) cho đường thụt lề dạng "
+"cây."
+
+#: src/findfmt/cli/_help_text.py:139
+msgid ""
+"Force enable or disable ANSI color output (defaults to auto-detection "
+"with NO_COLOR compliance)."
+msgstr ""
+"Bắt buộc bật hoặc tắt đầu ra màu ANSI (mặc định tự động nhận diện và tuân"
+" thủ NO_COLOR)."
+
+#: src/findfmt/cli/_help_text.py:142
+msgid "Output absolute paths rather than paths relative to the traversal root."
+msgstr "Xuất đường dẫn tuyệt đối thay vì đường dẫn tương đối theo thư mục gốc."
+
+#: src/findfmt/cli/_help_text.py:145
+msgid ""
+"Prepend input search path prefix to relative output paths rather than "
+"stripping the root."
+msgstr ""
+"Thêm tiền tố đường dẫn tìm kiếm đầu vào vào trước đường dẫn đầu ra tương "
+"đối thay vì cắt bỏ gốc."
+
+#: src/findfmt/cli/_help_text.py:147
+msgid "Delimit path outputs with a NUL (\\0) character instead of a newline."
+msgstr ""
+"Phân tách các đường dẫn đầu ra bằng ký tự NUL (\\0) thay vì dấu xuống "
+"dòng."
+
+#: src/findfmt/cli/_help_text.py:148
+msgid "Display identified tags alongside each matched path."
+msgstr "Hiển thị các thẻ đã nhận diện bên cạnh mỗi đường dẫn khớp."
+
+#: src/findfmt/cli/_help_text.py:149
+msgid "Print summary match statistics to stderr."
+msgstr "In thống kê tóm tắt kết quả khớp ra stderr."
+
+#: src/findfmt/cli/_help_text.py:150
+msgid "Exit with status code 1 if no matching files are found."
+msgstr "Thoát với mã trạng thái 1 nếu không tìm thấy tệp nào khớp."
+
+#: src/findfmt/cli/_help_text.py:152
+msgid ""
+"Print file type and permissions in standard ls -l format (e.g. -rw-r--"
+"r--)."
+msgstr ""
+"In loại tệp và quyền truy cập theo định dạng chuẩn ls -l (ví dụ: -rw-r--"
+"r--)."
+
+#: src/findfmt/cli/_help_text.py:155
+msgid "Print the username, or UID if username is unavailable, of the file owner."
+msgstr ""
+"In tên người dùng, hoặc UID nếu không có tên người dùng, của chủ sở hữu "
+"tệp."
+
+#: src/findfmt/cli/_help_text.py:158
+msgid ""
+"Print the group name, or GID if group name is unavailable, of the file "
+"group."
+msgstr "In tên nhóm, hoặc GID nếu không có tên nhóm, của nhóm sở hữu tệp."
+
+#: src/findfmt/cli/_help_text.py:160
+msgid "Print filesystem inode number (st_ino)."
+msgstr "In số inode của hệ thống tệp (st_ino)."
+
+#: src/findfmt/cli/_help_text.py:161
+msgid "Print filesystem device number (st_dev)."
+msgstr "In số thiết bị của hệ thống tệp (st_dev)."
+
+#: src/findfmt/cli/_help_text.py:162
+msgid "Print file size in bytes."
+msgstr "In kích thước tệp theo byte."
+
+#: src/findfmt/cli/_help_text.py:164
+msgid ""
+"Print file sizes in human-readable binary format (e.g. 1KiB, 234MiB, "
+"2GiB)."
+msgstr ""
+"In kích thước tệp theo định dạng nhị phân dễ đọc (ví dụ: 1KiB, 234MiB, "
+"2GiB)."
+
+#: src/findfmt/cli/_help_text.py:167
+msgid ""
+"Print file sizes in human-readable SI metric format (e.g. 1kB, 234MB, "
+"2GB)."
+msgstr ""
+"In kích thước tệp theo định dạng hệ mét SI dễ đọc (ví dụ: 1kB, 234MB, "
+"2GB)."
+
+#: src/findfmt/cli/_help_text.py:170
+msgid ""
+"Report directory size as the recursive sum of all child files and "
+"subdirectories."
+msgstr ""
+"Báo cáo kích thước thư mục là tổng đệ quy của tất cả tệp con và thư mục "
+"con."
+
+#: src/findfmt/cli/_help_text.py:172
+msgid "Print the date and time of the last modification (st_mtime)."
+msgstr "In ngày và giờ sửa đổi gần nhất (st_mtime)."
+
+#: src/findfmt/cli/_help_text.py:173
+msgid "Print the date and time of the last status change (st_ctime)."
+msgstr "In ngày và giờ thay đổi trạng thái gần nhất (st_ctime)."
+
+#: src/findfmt/cli/_help_text.py:175
+msgid ""
+"Specify date and time output format string (strftime syntax; implies -D "
+"unless --ctime)."
+msgstr ""
+"Chỉ định chuỗi định dạng ngày giờ đầu ra (cú pháp strftime; tự bật -D trừ"
+" khi dùng --ctime)."
+
+#: src/findfmt/cli/_help_text.py:178
+msgid ""
+"Append file type indicator to filenames (* for executable, / for "
+"directory, @ for symlink, = for socket, | for FIFO, > for door)."
+msgstr ""
+"Thêm ký tự chỉ báo loại tệp vào tên tệp (* cho tệp thực thi, / cho thư "
+"mục, @ cho liên kết tượng trưng, = cho socket, | cho FIFO, > cho door)."
+
+#: src/findfmt/cli/_help_text.py:185
+msgid ""
+"Print non-printable control characters literally as raw bytes without "
+"masking."
+msgstr ""
+"In nguyên văn các ký tự điều khiển không in được dưới dạng byte thô không"
+" che giấu."
+
+#: src/findfmt/cli/_help_text.py:188
+msgid ""
+"Enclose filenames in double quotes, escaping embedded quotes and "
+"backslashes."
+msgstr ""
+"Đặt tên tệp trong dấu ngoặc kép, thoát các dấu ngoặc kép và dấu gạch chéo"
+" ngược bên trong."
+
+#: src/findfmt/cli/_help_text.py:191
+msgid "List all known classification tags supported by the engine and exit."
+msgstr "Liệt kê tất cả các thẻ phân loại mà công cụ hỗ trợ rồi thoát."
+
+#: src/findfmt/cli/_help_text.py:193
+msgid "Include extended runtime diagnostics when used with --version."
+msgstr ""
+"Bao gồm thông tin chẩn đoán thời gian chạy mở rộng khi dùng cùng "
+"--version."
+
+#: src/findfmt/cli/_help_text.py:194
+msgid "Display runtime environment diagnostics and exit."
+msgstr "Hiển thị thông tin chẩn đoán môi trường chạy rồi thoát."
+
+#: src/findfmt/cli/_help_text.py:195
+msgid "Display the version of findfmt and exit."
+msgstr "Hiển thị phiên bản của findfmt rồi thoát."
+
+#: src/findfmt/cli/_help_text.py:197
+msgid ""
+"Display comprehensive help reference including environment variables, "
+"exit codes, and examples."
+msgstr ""
+"Hiển thị tài liệu trợ giúp đầy đủ bao gồm biến môi trường, mã thoát và ví"
+" dụ."
+
+#: src/findfmt/cli/_help_text.py:199
+msgid "Path to custom configuration file overriding defaults."
+msgstr "Đường dẫn đến tệp cấu hình tùy chỉnh ghi đè giá trị mặc định."
+
+#: src/findfmt/cli/_help_text.py:200
+msgid "Suppress loading any configuration file."
+msgstr "Không tải bất kỳ tệp cấu hình nào."
+
+#: src/findfmt/cli/_help_text.py:201
+msgid "Display resolved configuration settings and exit."
+msgstr "Hiển thị các thiết lập cấu hình đã phân giải rồi thoát."
+
+#: src/findfmt/cli/_help_text.py:203
+msgid "Output an annotated reference TOML configuration to stdout and exit."
+msgstr "Xuất tệp cấu hình TOML tham khảo có chú thích ra stdout rồi thoát."
+
+#: src/findfmt/cli/_help_text.py:206
+msgid ""
+"Explicitly set locale for translations and display (e.g. 'en_US', 'es', "
+"'C')."
+msgstr "Đặt rõ ngôn ngữ cho bản dịch và hiển thị (ví dụ: 'en_US', 'es', 'C')."
+
+#: src/findfmt/cli/_help_text.py:208
+msgid "Help & Diagnostics"
+msgstr "Trợ giúp và Chẩn đoán"
+
+#: src/findfmt/cli/_help_text.py:210 src/findfmt/cli/options.py:186
+msgid "Tag Filtering"
+msgstr "Lọc theo thẻ"
+
+#: src/findfmt/cli/_help_text.py:211 src/findfmt/cli/_options_traversal.py:39
+msgid "Traversal Controls"
+msgstr "Điều khiển duyệt"
+
+#: src/findfmt/cli/_help_text.py:212 src/findfmt/cli/_options_output.py:58
+msgid "Output Formatting"
+msgstr "Định dạng đầu ra"
+
+#: src/findfmt/cli/_help_text.py:220
+msgid ""
+"Command Wrappers:\n"
+"  findfiles [PATHS...]          Equivalent to findfmt --hidden\n"
+"  findfilemime [PATHS...]       Equivalent to findfmt --hidden --list-"
+"tags\n"
+"  findfilefmt [TAG] [PATHS...]  Equivalent to findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Equivalent to findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Equivalent to findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Equivalent to findfmt --hidden --summary"
+msgstr ""
+"Lệnh bọc tiện ích:\n"
+"  findfiles [PATHS...]          Tương đương findfmt --hidden\n"
+"  findfilemime [PATHS...]       Tương đương findfmt --hidden --list-tags\n"
+"  findfilefmt [TAG] [PATHS...]  Tương đương findfmt --hidden --tag TAG\n"
+"  findshebang [INTERP]...       Tương đương findfmt --hidden --shebang "
+"INTERPRETER\n"
+"  findfmt0 [PATHS...]           Tương đương findfmt --hidden --print0\n"
+"  findsummary [PATHS...]        Tương đương findfmt --hidden --summary"
+
+#: src/findfmt/cli/_help_text.py:229
+msgid ""
+"POSIX Double-Dash (--) Terminator:\n"
+"  Arguments following '--' are treated strictly as positional paths:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+msgstr ""
+"Dấu kết thúc gạch ngang kép POSIX (--):\n"
+"  Mọi đối số đứng sau '--' đều được xử lý như đường dẫn vị trí:\n"
+"  $ findfmt -- -hyphen-dir/\n"
+"  $ findfilefmt python -- -weird-name/"
+
+#: src/findfmt/cli/_help_text.py:235
+msgid ""
+"Environment Variables:\n"
+"  NO_COLOR                      When set, suppresses colored output "
+"(https://no-color.org).\n"
+"  CLICOLOR                      When set to 0, suppresses ANSI colors; 1 "
+"enables colors.\n"
+"  CLICOLOR_FORCE                When non-zero, forces color output even "
+"when piped.\n"
+"  FINDFMT_CONFIG                Path to custom configuration file "
+"overriding defaults."
+msgstr ""
+"Biến môi trường:\n"
+"  NO_COLOR                      Khi được đặt, tắt đầu ra có màu (https"
+"://no-color.org).\n"
+"  CLICOLOR                      Đặt 0 để tắt màu ANSI; đặt 1 để bật màu.\n"
+"  CLICOLOR_FORCE                Khi khác 0, buộc bật màu ngay cả khi "
+"chuyển hướng ống dẫn.\n"
+"  FINDFMT_CONFIG                Đường dẫn đến tệp cấu hình tùy chỉnh ghi "
+"đè mặc định."
+
+#: src/findfmt/cli/_help_text.py:242
+msgid ""
+"Exit Codes:\n"
+"  0                             Success, even when no files match (see "
+"--exit-status).\n"
+"  1                             Runtime error, or no matches with --exit-"
+"status.\n"
+"  2                             Invalid command-line usage, options, or "
+"config file.\n"
+"  130                           Interrupted by SIGINT (Ctrl+C)."
+msgstr ""
+"Mã thoát:\n"
+"  0                             Thành công, kể cả khi không có tệp khớp "
+"(xem --exit-status).\n"
+"  1                             Lỗi thời gian chạy, hoặc không khớp khi "
+"dùng --exit-status.\n"
+"  2                             Sử dụng dòng lệnh, tùy chọn hoặc tệp cấu "
+"hình không hợp lệ.\n"
+"  130                           Bị ngắt bởi SIGINT (Ctrl+C)."
+
+#: src/findfmt/cli/_help_text.py:249
+msgid ""
+"Workflow Examples:\n"
+"  $ findfmt -t python                     # Find Python files in current "
+"repository\n"
+"  $ findfmt --shebang bash scripts/       # Find bash scripts in scripts/"
+"\n"
+"  $ findfmt -t python -t executable --all-tags  # Require BOTH tags\n"
+"  $ findfiles --no-hidden                 # Traverse files without hidden"
+" files\n"
+"  $ findfilefmt json                      # Shortcut: find JSON files\n"
+"  $ findshebang python                    # Shortcut: find Python shebang"
+" scripts\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Pipe NUL-delimited paths "
+"safely\n"
+"  $ findsummary                           # Print summary match "
+"statistics to stderr"
+msgstr ""
+"Ví dụ quy trình làm việc:\n"
+"  $ findfmt -t python                     # Tìm tệp Python trong kho hiện"
+" tại\n"
+"  $ findfmt --shebang bash scripts/       # Tìm tập lệnh bash trong "
+"scripts/\n"
+"  $ findfmt -t python -t executable --all-tags  # Yêu cầu CẢ HAI thẻ\n"
+"  $ findfiles --no-hidden                 # Duyệt tệp không bao gồm tệp "
+"ẩn\n"
+"  $ findfilefmt json                      # Lệnh nhanh: tìm tệp JSON\n"
+"  $ findshebang python                    # Lệnh nhanh: tìm tập lệnh "
+"shebang Python\n"
+"  $ findfmt0 -t python | xargs -0 flake8  # Chuyển tiếp đường dẫn tách "
+"NUL an toàn\n"
+"  $ findsummary                           # In thống kê tóm tắt kết quả "
+"khớp ra stderr"
+
+#: src/findfmt/cli/_pager_helpers.py:28
+msgid "Show this message and exit."
+msgstr "Hiển thị thông báo này rồi thoát."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:41
+#: src/findfmt/cli/_tree_magic_diagnostics.py:71
+msgid "active"
+msgstr "đang hoạt động"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:44
+#, python-brace-format
+msgid "not compiled (enable Cargo feature '{feature}')"
+msgstr "chưa biên dịch (hãy bật tính năng Cargo '{feature}')"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:48
+msgid "disabled (native extension inactive)"
+msgstr "đã tắt (phần mở rộng gốc không hoạt động)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:74
+msgid "active (Python magika fallback)"
+msgstr "đang hoạt động (dự phòng Python magika)"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:84
+#, python-brace-format
+msgid "active ({path})"
+msgstr "đang hoạt động ({path})"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:87
+msgid "missing host shared-mime-info database"
+msgstr "thiếu cơ sở dữ liệu shared-mime-info trên hệ thống"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:120
+#: src/findfmt/cli/_tree_magic_diagnostics.py:154
+#, python-brace-format
+msgid "Cargo feature '{feature}' is not compiled in"
+msgstr "tính năng Cargo '{feature}' chưa được biên dịch vào"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:124
+#: src/findfmt/cli/_tree_magic_diagnostics.py:157
+msgid "native Rust extension is inactive"
+msgstr "phần mở rộng Rust gốc không hoạt động"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:129
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr ""
+"Cảnh báo: bộ phân loại '{backend}' không khả dụng ({reason}); chuyển sang"
+" 'identify'."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:135
+#, python-brace-format
+msgid ""
+"Warning: classifier '{backend}' unavailable ({reason}); skipping to next "
+"classifier in chain."
+msgstr ""
+"Cảnh báo: bộ phân loại '{backend}' không khả dụng ({reason}); chuyển sang"
+" bộ phân loại tiếp theo trong chuỗi."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:153
+msgid "no host FreeDesktop shared-mime-info database found"
+msgstr "không tìm thấy cơ sở dữ liệu FreeDesktop shared-mime-info trên hệ thống"
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:162
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); falling back to "
+"'identify'."
+msgstr ""
+"Cảnh báo: bộ phân loại 'tree_magic' không khả dụng ({reason}); chuyển "
+"sang 'identify'."
+
+#: src/findfmt/cli/_tree_magic_diagnostics.py:166
+#, python-brace-format
+msgid ""
+"Warning: classifier 'tree_magic' unavailable ({reason}); skipping to next"
+" classifier in chain."
+msgstr ""
+"Cảnh báo: bộ phân loại 'tree_magic' không khả dụng ({reason}); chuyển "
+"sang bộ phân loại tiếp theo trong chuỗi."
+
+#: src/findfmt/cli/_validation.py:35
+#, python-brace-format
+msgid "Error: Gitignore file '{path}' not found."
+msgstr "Lỗi: Không tìm thấy tệp gitignore '{path}'."
+
+#: src/findfmt/cli/_validation.py:36
+#, python-brace-format
+msgid "Error: Ignore file '{path}' not found."
+msgstr "Lỗi: Không tìm thấy tệp bỏ qua '{path}'."
+
+#: src/findfmt/cli/_validation.py:37
+#, python-brace-format
+msgid "Error: Intro file '{path}' not found."
+msgstr "Lỗi: Không tìm thấy tệp mở đầu (intro) '{path}'."
+
+#: src/findfmt/cli/_validation.py:38
+#, python-brace-format
+msgid "Error: Outro file '{path}' not found."
+msgstr "Lỗi: Không tìm thấy tệp kết thúc (outro) '{path}'."
+
+#: src/findfmt/cli/_validation.py:71
+#, python-brace-format
+msgid "Error: Cannot read '{path}' as UTF-8: {error}"
+msgstr "Lỗi: Không thể đọc '{path}' dưới dạng UTF-8: {error}"
+
+#: src/findfmt/cli/_validation.py:83
+#, python-brace-format
+msgid "Error: Conflicting format options: {options}."
+msgstr "Lỗi: Các tùy chọn định dạng xung đột nhau: {options}."
+
+#: src/findfmt/cli/_validation.py:164
+#, python-brace-format
+msgid "Error: Input file '{path}' not found."
+msgstr "Lỗi: Không tìm thấy tệp đầu vào '{path}'."
+
+#: src/findfmt/cli/_validation.py:207
+msgid "Error: Cannot specify both --dirsfirst and --filesfirst."
+msgstr "Lỗi: Không thể chỉ định đồng thời --dirsfirst và --filesfirst."
+
+#: src/findfmt/cli/config_schema.py:285
+#, python-brace-format
+msgid ""
+"Error: Conflicting configuration keys '{first}' and '{second}' in "
+"'{path}'."
+msgstr "Lỗi: Các khóa cấu hình '{first}' và '{second}' xung đột trong '{path}'."
+
+#: src/findfmt/cli/config_template.py:24
+msgid "cli"
+msgstr "CLI"
+
+#: src/findfmt/cli/config_template.py:25
+msgid "config"
+msgstr "cấu hình"
+
+#: src/findfmt/cli/config_template.py:26
+msgid "default"
+msgstr "mặc định"
+
+#: src/findfmt/cli/config_template.py:27
+msgid "env"
+msgstr "môi trường"
+
+#: src/findfmt/cli/config_template.py:28
+msgid "project config"
+msgstr "cấu hình dự án"
+
+#: src/findfmt/cli/config_template.py:29
+msgid "user config"
+msgstr "cấu hình người dùng"
+
+#: src/findfmt/cli/config_template.py:71
+msgid "(none)"
+msgstr "(không có)"
+
+#: src/findfmt/cli/config_template.py:74
+#, python-brace-format
+msgid "Active configuration: {path} (using built-in defaults)"
+msgstr "Cấu hình đang dùng: {path} (đang dùng mặc định tích hợp sẵn)"
+
+#: src/findfmt/cli/config_template.py:83
+#, python-brace-format
+msgid "Active configuration: {path}"
+msgstr "Cấu hình đang dùng: {path}"
+
+#: src/findfmt/cli/config_template.py:100
+msgid ""
+"Sample findfmt configuration (save to ~/.config/findfmt/config.toml\n"
+"or .findfmt.toml, or copy [tool.findfmt] into pyproject.toml)."
+msgstr ""
+"Cấu hình findfmt mẫu (lưu vào ~/.config/findfmt/config.toml hoặc "
+".findfmt.toml,\n"
+"hoặc sao chép mục [tool.findfmt] vào pyproject.toml)."
+
+#: src/findfmt/cli/config_template.py:124
+msgid "findfmt Annotated Reference Configuration"
+msgstr "Cấu hình tham khảo có chú thích findfmt"
+
+#: src/findfmt/cli/config_template.py:126
+msgid "Generate with: findfmt --generate-config > ~/.config/findfmt/config.toml"
+msgstr "Tạo bằng lệnh: findfmt --generate-config > ~/.config/findfmt/config.toml"
+
+#: src/findfmt/cli/config_template.py:127
+msgid "Precedence:    user < project < wrapper < env < CLI"
+msgstr "Thứ tự ưu tiên: người dùng < dự án < lệnh bọc < môi trường < CLI"
+
+#: src/findfmt/cli/config_template.py:128
+msgid "All default entries below are commented out; uncomment to customize."
+msgstr ""
+"Tất cả mục mặc định bên dưới đều được chú thích; hãy bỏ dấu chú thích để "
+"tùy chỉnh."
+
+#: src/findfmt/cli/diagnostics.py:41 src/findfmt/cli/diagnostics.py:46
+msgid "I/O error"
+msgstr "Lỗi vào/ra (I/O)"
+
+#: src/findfmt/cli/diagnostics.py:52
+msgid "<unknown>"
+msgstr "<không xác định>"
+
+#: src/findfmt/cli/diagnostics.py:55
+#, python-brace-format
+msgid "findfmt: cannot open '{path}': {reason}"
+msgstr "findfmt: không thể mở '{path}': {reason}"
+
+#: src/findfmt/cli/diagnostics.py:69
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "Lỗi: {message}"
+
+#: src/findfmt/cli/entrypoints.py:129
+msgid ""
+"Find all files and directories, including hidden files respecting "
+".gitignore."
+msgstr "Tìm tất cả tệp và thư mục, bao gồm tệp ẩn và tuân theo .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:148
+msgid ""
+"Find files and list detected format and MIME tags, including hidden files"
+" respecting .gitignore."
+msgstr ""
+"Tìm tệp và liệt kê các thẻ định dạng và MIME đã phát hiện, bao gồm tệp ẩn"
+" và tuân theo .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:175
+msgid ""
+"Find files by format tag, including hidden files respecting .gitignore.\n"
+"\n"
+"Optionally provide TAG as the first positional argument (e.g. "
+"'findfilefmt python')."
+msgstr ""
+"Tìm tệp theo thẻ định dạng, bao gồm tệp ẩn và tuân theo .gitignore.\n"
+"\n"
+"Có thể cung cấp TAG làm đối số vị trí đầu tiên (ví dụ: 'findfilefmt "
+"python')."
+
+#: src/findfmt/cli/entrypoints.py:202
+msgid ""
+"Find files by shebang interpreter pattern, including hidden files "
+"respecting .gitignore.\n"
+"\n"
+"Optionally provide INTERPRETER as the first positional argument (e.g. "
+"'findshebang bash')."
+msgstr ""
+"Tìm tệp theo mẫu trình thông dịch shebang, bao gồm tệp ẩn và tuân theo "
+".gitignore.\n"
+"\n"
+"Có thể cung cấp INTERPRETER làm đối số vị trí đầu tiên (ví dụ: "
+"'findshebang bash')."
+
+#: src/findfmt/cli/entrypoints.py:224
+msgid ""
+"Find files and output NUL-delimited paths (--print0), including hidden "
+"files respecting .gitignore."
+msgstr ""
+"Tìm tệp và xuất đường dẫn phân tách bằng NUL (--print0), bao gồm tệp ẩn "
+"và tuân theo .gitignore."
+
+#: src/findfmt/cli/entrypoints.py:244
+msgid ""
+"Find files and print summary statistics to stderr, including hidden files"
+" respecting .gitignore."
+msgstr ""
+"Tìm tệp và in thống kê tóm tắt ra stderr, bao gồm tệp ẩn và tuân theo "
+".gitignore."
+
+#: src/findfmt/cli/env_config.py:85
+msgid "environment"
+msgstr "môi trường"
+
+#: src/findfmt/cli/env_config.py:104 src/findfmt/cli/env_config.py:109
+msgid "invalid TOML list syntax"
+msgstr "cú pháp danh sách TOML không hợp lệ"
+
+#: src/findfmt/cli/file_config.py:136
+msgid "Error: Configuration file path cannot be empty."
+msgstr "Lỗi: Đường dẫn tệp cấu hình không được để trống."
+
+#: src/findfmt/cli/file_config.py:212
+#, python-brace-format
+msgid "Error: Configuration file '{path}' not found."
+msgstr "Lỗi: Không tìm thấy tệp cấu hình '{path}'."
+
+#: src/findfmt/cli/file_config.py:231
+#, python-brace-format
+msgid "Error: Invalid TOML in configuration file '{path}': {error}"
+msgstr "Lỗi: TOML không hợp lệ trong tệp cấu hình '{path}': {error}"
+
+#: src/findfmt/cli/file_config.py:240
+#, python-brace-format
+msgid "Error: Reading configuration file '{path}': {error}"
+msgstr "Lỗi: Không thể đọc tệp cấu hình '{path}': {error}"
+
+#: src/findfmt/cli/help.py:211
+#, python-brace-format
+msgid "{spec} <value>"
+msgstr "{spec} <giá trị>"
+
+#: src/findfmt/cli/help.py:228
+#, python-brace-format
+msgid "{description} (choices: {choices})"
+msgstr "{description} (lựa chọn: {choices})"
+
+#: src/findfmt/cli/help.py:260
+#, python-brace-format
+msgid "{panel}:"
+msgstr "{panel}:"
+
+#: src/findfmt/cli/help.py:262
+#, python-brace-format
+msgid "findfmt {version} - Comprehensive CLI Reference"
+msgstr "findfmt {version} - Tài liệu tham khảo CLI đầy đủ"
+
+#: src/findfmt/cli/help.py:263
+#, python-brace-format
+msgid "Usage: {prog_name} [OPTIONS] [paths]..."
+msgstr "Cách dùng: {prog_name} [TÙY CHỌN] [đường dẫn]..."
+
+#: src/findfmt/cli/output_sink.py:113 src/findfmt/cli/output_sink.py:308
+#, python-brace-format
+msgid "Error: Opening output file '{path}': {error}"
+msgstr "Lỗi: Không thể mở tệp đầu ra '{path}': {error}"
+
+#: src/findfmt/cli/output_sink.py:184
+msgid "Refusing to follow dangling symlink output target"
+msgstr "Từ chối đi theo đích đầu ra là liên kết tượng trưng bị hỏng"
+
+#: src/findfmt/cli/output_sink.py:191
+msgid "Refusing to follow symlink output target outside destination directory"
+msgstr ""
+"Từ chối đi theo đích đầu ra là liên kết tượng trưng trỏ ra ngoài thư mục "
+"đích"
+
+#: src/findfmt/cli/output_sink.py:200
+msgid "Refusing to follow symlink output target owned by another user"
+msgstr ""
+"Từ chối đi theo đích đầu ra là liên kết tượng trưng thuộc sở hữu người "
+"dùng khác"
+
+#: src/findfmt/formatters/_csv_table_helpers.py:48
+msgid "findfmt CSV Table"
+msgstr "Bảng CSV findfmt"
+
+#: src/findfmt/formatters/_html_template.py:24
+msgid "Directory Tree"
+msgstr "Cây thư mục"
+
+#: src/findfmt/formatters/_html_template.py:144
+msgid "Invalid control character in base_href URI."
+msgstr "Ký tự điều khiển không hợp lệ trong URI base_href."
+
+#: src/findfmt/formatters/_html_template.py:151
+#, python-brace-format
+msgid ""
+"Unsupported base_href URI scheme: '{scheme}'. Allowed schemes: http, "
+"https, file, or relative path."
+msgstr ""
+"Lược đồ URI base_href không được hỗ trợ: '{scheme}'. Các lược đồ được "
+"phép: http, https, file hoặc đường dẫn tương đối."
+
+#: src/findfmt/formatters/_html_template.py:188
+#, python-brace-format
+msgid "Cannot read '{path}' as UTF-8: {error}"
+msgstr "Không thể đọc '{path}' dưới dạng UTF-8: {error}"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:37
+msgid "findfmt File Discovery Report"
+msgstr "Báo cáo khám phá tệp findfmt"
+
+#: src/findfmt/formatters/_ipynb_helpers.py:39
+msgid "Discovered files manifest generated by `findfmt`."
+msgstr "Danh sách tệp được phát hiện do `findfmt` tạo."
+
+#: src/findfmt/formatters/visual.py:65
+msgid "Matched file:"
+msgid_plural "Matched files:"
+msgstr[0] "Tệp khớp:"
+
+#: src/findfmt/formatters/visual.py:70
+msgid "Total size:"
+msgstr "Tổng kích thước:"
+
+#: src/findfmt/formatters/visual.py:74
+msgid "Top tags:"
+msgstr "Thẻ phổ biến nhất:"
+
+#: src/findfmt/formatters/visual.py:83
+msgid "--- findfmt summary ---"
+msgstr "--- tóm tắt findfmt ---"
+
+#: src/findfmt/formatters/visual.py:171
+msgid "Inode"
+msgstr "Inode"
+
+#: src/findfmt/formatters/visual.py:174
+msgid "Device"
+msgstr "Thiết bị"
+
+#: src/findfmt/formatters/visual.py:177
+msgid "Permissions"
+msgstr "Quyền hạn"
+
+#: src/findfmt/formatters/visual.py:180
+msgid "User"
+msgstr "Người dùng"
+
+#: src/findfmt/formatters/visual.py:183
+msgid "Group"
+msgstr "Nhóm"
+
+#: src/findfmt/formatters/visual.py:186
+msgid "Modified"
+msgstr "Sửa đổi"
+
+#: src/findfmt/formatters/visual.py:188
+msgid "Status Changed"
+msgstr "Thay đổi trạng thái"
+
+#: src/findfmt/formatters/visual.py:190
+msgid "Path"
+msgstr "Đường dẫn"
+
+#: src/findfmt/formatters/visual.py:191
+msgid "Tags"
+msgstr "Thẻ"
+
+#: src/findfmt/formatters/visual.py:192
+msgid "MIME Type"
+msgstr "Loại MIME"
+
+#: src/findfmt/formatters/visual.py:193
+msgid "Size"
+msgstr "Kích thước"
+
+#: src/findfmt/formatters/visual.py:194
+msgid "Executable"
+msgstr "Thực thi"
+
+#: src/findfmt/formatters/visual.py:195
+msgid "Symlink"
+msgstr "Liên kết tượng trưng"
+
+#: src/findfmt/formatters/visual.py:196
+msgid "Shebang"
+msgstr "Shebang"
+
+#: src/findfmt/formatters/visual.py:230
+msgid "findfmt Files"
+msgstr "Tệp findfmt"
+
+#: src/findfmt/parsers/_bounded_io.py:33
+#, python-brace-format
+msgid "Input from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "Dữ liệu từ đầu vào chuẩn vượt quá kích thước tối đa {limit} byte"
+
+#: src/findfmt/parsers/_bounded_io.py:39
+#, python-brace-format
+msgid "Input from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "Đầu vào từ '{path}' vượt quá kích thước tối đa {limit} byte"
+
+#: src/findfmt/parsers/_bounded_io.py:51 src/findfmt/parsers/_bounded_io.py:61
+#: src/findfmt/parsers/_bounded_io.py:78
+#: src/findfmt/parsers/_input_reader.py:86
+#: src/findfmt/parsers/_input_reader.py:295
+#, python-brace-format
+msgid "Cannot read input from '{path}': {error}"
+msgstr "Không thể đọc đầu vào từ '{path}': {error}"
+
+#: src/findfmt/parsers/_bounded_io.py:69
+#, python-brace-format
+msgid "Cannot read input from '{path}': not a regular file"
+msgstr "Không thể đọc đầu vào từ '{path}': không phải là tệp thông thường"
+
+#: src/findfmt/parsers/_input_reader.py:37
+#, python-brace-format
+msgid "Input record from standard input exceeds maximum size of {limit} byte"
+msgid_plural "Input record from standard input exceeds maximum size of {limit} bytes"
+msgstr[0] "Bản ghi đầu vào từ đầu vào chuẩn vượt quá kích thước tối đa {limit} byte"
+
+#: src/findfmt/parsers/_input_reader.py:43
+#, python-brace-format
+msgid "Input record from '{path}' exceeds maximum size of {limit} byte"
+msgid_plural "Input record from '{path}' exceeds maximum size of {limit} bytes"
+msgstr[0] "Bản ghi đầu vào từ '{path}' vượt quá kích thước tối đa {limit} byte"
+
+#: src/findfmt/parsers/_input_reader.py:74
+#: src/findfmt/parsers/_input_reader.py:238
+#, python-brace-format
+msgid "Cannot read input from standard input: {error}"
+msgstr "Không thể đọc đầu vào từ đầu vào chuẩn: {error}"
+
+#: src/findfmt/parsers/engine.py:198
+#, python-brace-format
+msgid "findfmt: warning: skipping path outside traversal root: '{path}'"
+msgstr "findfmt: cảnh báo: bỏ qua đường dẫn nằm ngoài thư mục gốc: '{path}'"
+
+#: src/findfmt/parsers/engine.py:241
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': embedded null character"
+msgstr "Không thể phân giải thư mục gốc '{path}': chứa ký tự null nhúng"
+
+#: src/findfmt/parsers/engine.py:249
+#, python-brace-format
+msgid "Cannot resolve traversal root '{path}': {error}"
+msgstr "Không thể phân giải thư mục gốc '{path}': {error}"

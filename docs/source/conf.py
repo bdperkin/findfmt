@@ -78,6 +78,7 @@ html_context = {
         ("it", "Italiano", "🇮🇹"),
         ("ko", "한국어", "🇰🇷"),
         ("tr", "Türkçe", "🇹🇷"),
+        ("vi", "Tiếng Việt", "🇻🇳"),
     ],
 }
 # Man page output
