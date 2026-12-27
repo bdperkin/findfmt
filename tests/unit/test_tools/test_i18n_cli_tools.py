@@ -191,7 +191,7 @@ def test_tools_i18n_main_cli(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
-    """Verify all shipped catalogs (en..it, 18 locales) exist and translate cleanly."""
+    """Verify all shipped catalogs (en..tr, 20 locales) exist and translate cleanly."""
     src_locale_dir = PROJECT_ROOT / "src" / "findfmt" / "locale"
     assert (src_locale_dir / "findfmt.pot").is_file()
     locale_dir = tmp_path / "locale"
@@ -218,6 +218,7 @@ def test_starter_locale_catalogs_exist_and_translate(tmp_path: Path) -> None:
         "pa": ("not installed", "ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ"),
         "it": ("not installed", "non installato"),
         "ko": ("not installed", "설치되지 않음"),
+        "tr": ("not installed", "kurulu değil"),
     }
     for lang, (msgid, expected_msgstr) in expected_translations.items():
         po_path = locale_dir / lang / "LC_MESSAGES" / "findfmt.po"
@@ -252,6 +253,7 @@ def test_sphinx_intl_configuration() -> None:
         "pt_BR",
         "it",
         "ko",
+        "tr",
     ):
         lang_dir = docs_locale / lang / "LC_MESSAGES"
         assert lang_dir.is_dir(), f"Missing Sphinx docs locale for {lang}"
@@ -308,7 +310,7 @@ def test_no_absolute_paths_in_tracked_locale_catalogs() -> None:
     pot_file = locale_dir / "findfmt.pot"
     assert pot_file.is_file()
     catalogs = [pot_file, *list(locale_dir.glob("*/LC_MESSAGES/*.po"))]
-    assert len(catalogs) >= 19  # pot + 18 shipped languages
+    assert len(catalogs) >= 21  # pot + 20 shipped languages
     for catalog in catalogs:
         lines = catalog.read_text(encoding="utf-8").splitlines()
         for idx, line in enumerate(lines, start=1):
