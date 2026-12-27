@@ -277,9 +277,10 @@ impl GlobSpecU32 {
     ) -> bool {
         with_glob_scratch(|scratch| {
             let mut target = std::mem::take(&mut scratch.target);
-            let matched = if encode_normalized_rel_u32(stripped, is_dir, &mut target) {
+            let mut matched = false;
+            if encode_normalized_rel_u32(stripped, is_dir, &mut target) {
                 if let Some(decision) = self.check_slice_with_scratch(&target, scratch) {
-                    decision
+                    matched = decision;
                 } else {
                     let slash = u32::from('/');
                     let mut end = if is_dir {
@@ -287,21 +288,17 @@ impl GlobSpecU32 {
                     } else {
                         target.len()
                     };
-                    let mut anc_decision = false;
                     while let Some(pos) = target[..end].iter().rposition(|&cp| cp == slash) {
                         if let Some(decision) =
                             self.check_slice_with_scratch(&target[..=pos], scratch)
                         {
-                            anc_decision = decision;
+                            matched = decision;
                             break;
                         }
                         end = pos;
                     }
-                    anc_decision
                 }
-            } else {
-                false
-            };
+            }
             scratch.target = target;
             matched
         })
