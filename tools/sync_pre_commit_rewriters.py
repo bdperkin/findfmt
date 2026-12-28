@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any
 
 from tools.quality_parity import UVX_PACKAGE_TO_PRE_COMMIT_REPO
 
@@ -23,7 +23,11 @@ _REPO_LINE_RE = re.compile(r"^\s*-\s*repo:\s*(\S+)")
 _REV_LINE_RE = re.compile(r"^(\s*rev:\s*)(\S+)(.*)$")
 _ADD_DEP_LINE_RE = re.compile(r"^(\s*-\s*)([A-Za-z0-9_.-]+)==(\S+)(.*)$")
 _UVX_SPEC_RE = re.compile(r'"([A-Za-z0-9_.-]+)==([^"]+)"')
-_CFL_MATURIN_RE = re.compile(r"(?m)^(maturin==)([^\s\\]+)(.*)$")
+_CFL_MATURIN_REL_PATH = ".clusterfuzzlite/build-requirements.txt"
+_CFL_MATURIN_BLOCK_RE = re.compile(
+    r"(?m)^maturin==(?P<ver>[^\s\\]+)(?:[ \t]*\\\n[ \t]+--hash=[^\s\\]+)*",
+)
+_RELEASE_MATURIN_REL_PATH = ".github/workflows/_release-wheels.yml"
 _RELEASE_MATURIN_RE = re.compile(r"(?m)^(\s*maturin-version:\s*)(v?)(\S+)(.*)$")
 _HOOK_RETAG_SUFFIX_RE = re.compile(r"-\d+$")
 _HOOK_RETAG_PACKAGES: frozenset[str] = frozenset({"shellcheck-py"})
@@ -172,60 +176,92 @@ def _sync_quality_steps_uvx(
     return mismatches
 
 
-class _MaturinPinTarget(NamedTuple):
-    """File path, regex pattern, and prefix convention for a pinned maturin reference."""
+def _format_cfl_maturin_block(version: str, hashes: tuple[str, ...]) -> str:
+    """Format a hash-pinned `maturin==<ver>` requirements block for ClusterFuzzLite."""
+    lines = [f"maturin=={version} \\"]
+    for idx, digest in enumerate(hashes):
+        continuation = " \\" if idx + 1 < len(hashes) else ""
+        lines.append(f"    --hash={digest}{continuation}")
 
-    rel_path: str
-    pattern: re.Pattern[str]
-    prefix_v: bool
-
-
-_MATURIN_PIN_TARGETS: tuple[_MaturinPinTarget, ...] = (
-    _MaturinPinTarget(
-        ".clusterfuzzlite/build-requirements.txt",
-        _CFL_MATURIN_RE,
-        prefix_v=False,
-    ),
-    _MaturinPinTarget(
-        ".github/workflows/_release-wheels.yml",
-        _RELEASE_MATURIN_RE,
-        prefix_v=True,
-    ),
-)
+    return "\n".join(lines)
 
 
-def _sync_regex_maturin_file(
+def _sync_cfl_maturin_file(
     project_root: Path,
-    target: _MaturinPinTarget,
     expected_version: str,
+    expected_hashes: tuple[str, ...],
     *,
     write: bool,
 ) -> list[tuple[str, str, str]]:
-    """Find and optionally update drifted maturin pins in a single text file."""
-    target_file = project_root / target.rel_path
+    """Verify and optionally rewrite the hash-pinned `maturin` block for ClusterFuzzLite."""
+    target_file = project_root / _CFL_MATURIN_REL_PATH
     if not target_file.is_file():
         return []
 
     raw_text = target_file.read_text(encoding="utf-8")
     mismatches: list[tuple[str, str, str]] = []
-    expected_token = f"v{expected_version}" if target.prefix_v else expected_version
 
     def _replace(match: re.Match[str]) -> str:
-        """Record drifted maturin version pins and rewrite when `write` is True."""
-        if target.prefix_v:
-            lead, current_v, current_ver, suffix = match.groups()
-            current_token = f"{current_v}{current_ver}"
+        """Record drifted maturin version or hashes and rewrite when `write` is True."""
+        current_ver = match.group("ver")
+        current_block = match.group(0)
+        if expected_hashes:
+            expected_block = _format_cfl_maturin_block(expected_version, expected_hashes)
         else:
-            lead, current_token, suffix = match.groups()
+            suffix = current_block.removeprefix(f"maturin=={current_ver}")
+            expected_block = f"maturin=={expected_version}{suffix}"
 
+        if current_block != expected_block:
+            if current_ver != expected_version:
+                mismatches.append((_CFL_MATURIN_REL_PATH, current_ver, expected_version))
+            else:
+                mismatches.append(
+                    (
+                        _CFL_MATURIN_REL_PATH,
+                        f"{current_ver} (hashes)",
+                        f"{expected_version} ({len(expected_hashes)} hashes)",
+                    ),
+                )
+
+            if write:
+                return expected_block
+
+        return current_block
+
+    updated_text = _CFL_MATURIN_BLOCK_RE.sub(_replace, raw_text)
+    if write and mismatches:
+        target_file.write_text(updated_text, encoding="utf-8")
+
+    return mismatches
+
+
+def _sync_release_maturin_file(
+    project_root: Path,
+    expected_version: str,
+    *,
+    write: bool,
+) -> list[tuple[str, str, str]]:
+    """Find and optionally update drifted `maturin-version` pins in the release workflow."""
+    target_file = project_root / _RELEASE_MATURIN_REL_PATH
+    if not target_file.is_file():
+        return []
+
+    raw_text = target_file.read_text(encoding="utf-8")
+    mismatches: list[tuple[str, str, str]] = []
+    expected_token = f"v{expected_version}"
+
+    def _replace(match: re.Match[str]) -> str:
+        """Record drifted release-workflow maturin pins and rewrite when `write` is True."""
+        lead, current_v, current_ver, suffix = match.groups()
+        current_token = f"{current_v}{current_ver}"
         if current_token != expected_token:
-            mismatches.append((target.rel_path, current_token, expected_token))
+            mismatches.append((_RELEASE_MATURIN_REL_PATH, current_token, expected_token))
             if write:
                 return f"{lead}{expected_token}{suffix}"
 
         return match.group(0)
 
-    updated_text = target.pattern.sub(_replace, raw_text)
+    updated_text = _RELEASE_MATURIN_RE.sub(_replace, raw_text)
     if write and mismatches:
         target_file.write_text(updated_text, encoding="utf-8")
 
@@ -236,17 +272,22 @@ def _sync_maturin_pins(
     project_root: Path,
     locked_versions: dict[str, str],
     *,
+    locked_hashes: dict[str, tuple[str, ...]] | None = None,
     write: bool,
 ) -> list[tuple[str, str, str]]:
-    """Verify and optionally synchronize `maturin` pins across ClusterFuzzLite and release workflows."""
+    """Verify and optionally synchronize `maturin` pins and hashes across CFL and release workflows."""
     locked_maturin = locked_versions.get("maturin")
     if locked_maturin is None:
         return []
 
-    mismatches: list[tuple[str, str, str]] = []
-    for target in _MATURIN_PIN_TARGETS:
-        mismatches.extend(
-            _sync_regex_maturin_file(project_root, target, locked_maturin, write=write),
-        )
-
+    expected_hashes = locked_hashes.get("maturin", ()) if locked_hashes is not None else ()
+    mismatches = _sync_cfl_maturin_file(
+        project_root,
+        locked_maturin,
+        expected_hashes,
+        write=write,
+    )
+    mismatches.extend(
+        _sync_release_maturin_file(project_root, locked_maturin, write=write),
+    )
     return mismatches

@@ -57,19 +57,46 @@ def _repo_pkg_name(repo_url: str) -> str:
     return _normalize_pkg_name(slug.removesuffix("-pre-commit"))
 
 
-def _load_locked_versions(lock_file: Path) -> dict[str, str]:
-    """Return mapping of normalized package name to version from uv.lock."""
+def _extract_pkg_hashes(pkg: dict[str, Any]) -> tuple[str, ...]:
+    """Return sorted unique artifact hashes from a uv.lock package entry."""
+    candidates: list[Any] = [pkg.get("sdist")]
+    wheels = pkg.get("wheels")
+    if isinstance(wheels, list):
+        candidates.extend(wheels)
+
+    return tuple(
+        sorted(
+            {
+                h
+                for item in candidates
+                if isinstance(item, dict) and isinstance(h := item.get("hash"), str) and h
+            },
+        ),
+    )
+
+
+def _load_locked_packages(
+    lock_file: Path,
+) -> tuple[dict[str, str], dict[str, tuple[str, ...]]]:
+    """Return mappings of normalized package name to version and artifact hashes from uv.lock."""
     with lock_file.open("rb") as f:
         lock_data = tomllib.load(f)
 
-    locked: dict[str, str] = {}
+    locked_versions: dict[str, str] = {}
+    locked_hashes: dict[str, tuple[str, ...]] = {}
     for pkg in lock_data.get("package", []):
         name = pkg.get("name")
         version = pkg.get("version")
         if isinstance(name, str) and isinstance(version, str):
-            locked[_normalize_pkg_name(name)] = version
+            norm_name = _normalize_pkg_name(name)
+            locked_versions[norm_name] = version
+            hashes = _extract_pkg_hashes(pkg)
+            if hashes:
+                locked_hashes[norm_name] = hashes
+            else:
+                locked_hashes.pop(norm_name, None)
 
-    return locked
+    return locked_versions, locked_hashes
 
 
 def _find_hook_dep_mismatches(
@@ -238,7 +265,7 @@ def sync_deps(project_root: Path, *, write: bool = False) -> int:
         sys.stderr.write("Missing uv.lock or .pre-commit-config.yaml\n")
         return 1
 
-    locked_versions = _load_locked_versions(lock_file)
+    locked_versions, locked_hashes = _load_locked_packages(lock_file)
     pre_commit_data = _load_pre_commit_mapping(pre_commit_file)
     if pre_commit_data is None:
         return 1
@@ -264,6 +291,7 @@ def sync_deps(project_root: Path, *, write: bool = False) -> int:
     maturin_mismatches = _sync_maturin_pins(
         project_root,
         locked_versions,
+        locked_hashes=locked_hashes,
         write=write,
     )
     for pkg_name, repo_url, raw_rev in invalid_uvx_revs:
