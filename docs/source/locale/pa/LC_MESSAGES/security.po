@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 1.6.2.dev5+g74e318616\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 12:03-0500\n"
+"POT-Creation-Date: 2026-12-27 19:57-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pa\n"
@@ -42,7 +42,7 @@ msgid "Supported"
 msgstr ""
 
 #: ../../../SECURITY.md:9 f87647cb3a104a019d99bb4bf5d0e9db
-msgid "1.6.x"
+msgid "1.7.x"
 msgstr ""
 
 #: ../../../SECURITY.md:9 b5b364c602d548ed82e8044175059d7a
@@ -50,7 +50,7 @@ msgid ":white_check_mark:"
 msgstr ""
 
 #: ../../../SECURITY.md:10 62217008b255405aa7dcda990bf2c334
-msgid "< 1.6.0"
+msgid "< 1.7.0"
 msgstr ""
 
 #: ../../../SECURITY.md:10 721578f2bdbf4550b0695628c56be3f8

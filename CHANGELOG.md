@@ -7,6 +7,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-27
+
+### Added
+
+- *(i18n)* Add full **Punjabi (`pa`)** GNU `gettext` catalog (303/303 entries, Gurmukhi script, CLDR two-form
+  zero-singular `nplurals=2; plural=(n > 1);`), `DD/MM/YYYY` timestamp fallback, and Sphinx localized
+  documentation catalogs and India flag (`docs/source/_static/flags/pa.svg`) (`#220`, `#1020`).
+- *(i18n)* Add full **Brazilian Portuguese (`pt_BR`)** GNU `gettext` catalog (303/303 entries using PT-BR
+  developer terminology, `nplurals=2; plural=(n > 1);`), comma decimal / dot thousands formatting and
+  `DD/MM/YYYY` timestamp fallback, and Sphinx localized documentation catalogs and Brazil flag
+  (`docs/source/_static/flags/pt_BR.svg`) (`#224`, `#1021`).
+- *(i18n)* Add full **Italian (`it`)** GNU `gettext` catalog (303/303 entries,
+  `nplurals=2; plural=(n != 1);`), comma decimal / dot thousands formatting and `DD/MM/YYYY` timestamp
+  fallback, and Sphinx localized documentation catalogs and Italy flag (`docs/source/_static/flags/it.svg`)
+  (`#246`, `#1022`).
+- *(i18n)* Add full **Korean (`ko`)** GNU `gettext` catalog (303/303 entries, Hangul CJK double-width
+  alignment, single-form `nplurals=1; plural=0;`), `YYYY년 MM월 DD일` timestamp fallback, and Sphinx localized
+  documentation catalogs and South Korea flag (`docs/source/_static/flags/ko.svg`), closing out the Japonic &
+  Koreanic epic (`#258`, `#205`, `#1026`, `#1027`).
+- *(i18n)* Add full **Turkish (`tr`)** GNU `gettext` catalog (303/303 entries, dotted/dotless I orthography
+  with locale-independent ASCII glob matching, `nplurals=2; plural=(n != 1);`), comma decimal / dot thousands
+  formatting and `DD.MM.YYYY` timestamp fallback, and Sphinx localized documentation catalogs and Turkey flag
+  (`docs/source/_static/flags/tr.svg`) (`#261`, `#1029`).
+- *(i18n)* Add full **Vietnamese (`vi`)** GNU `gettext` catalog (303/303 entries, NFC/NFD stacked diacritic
+  width verification, single-form `nplurals=1; plural=0;`), comma decimal / dot thousands formatting and
+  `DD/MM/YYYY` timestamp fallback, and Sphinx localized documentation catalogs and Vietnam flag
+  (`docs/source/_static/flags/vi.svg`), bringing shipped localization support to **21 languages** and
+  completing the Tier 3 localizations milestone (`#267`, `#1030`).
+
+### Fixed
+
+- *(deps)* Require `docutils>=0.23.1` and scope the `docs` dependency group to Python `>=3.13`, resolving
+  `GHSA-c3cf-rq9c-2hg9` and `GHSA-v94f-35v7-v735` (`#1023`).
+- *(rust)* Simplify chained `if` condition in `findfmt_rs/src/glob_u32.rs` to satisfy Rust `1.101` Clippy
+  `ifs_as_logical_ops` (`#1026`).
+- *(ci)* Scope the `cargo-llvm-cov` GitHub Actions cache key by Python matrix version to prevent cross-Python
+  shared-library cache poisoning (`#1028`).
+
+### Maintenance
+
+- *(ci)* Switch Mergify queue update method to `merge` (`#1018`), remove deprecated `merge_queue.mode`
+  (`#1025`), update GitHub Actions (`#1013`), `pre-commit` hooks (`#1019`), lock files (`#1017`), and record
+  the `v1.6.2` release and milestone closure (`#1015`).
+
 ## [1.6.2] - 2026-12-20
 
 ### Added
@@ -1455,4 +1499,5 @@ future 1.x releases.
 [1.6.0]: https://github.com/bdperkin/findfmt/compare/v1.5.6...v1.6.0
 [1.6.1]: https://github.com/bdperkin/findfmt/compare/v1.6.0...v1.6.1
 [1.6.2]: https://github.com/bdperkin/findfmt/compare/v1.6.1...v1.6.2
-[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.6.2...HEAD
+[1.7.0]: https://github.com/bdperkin/findfmt/compare/v1.6.2...v1.7.0
+[unreleased]: https://github.com/bdperkin/findfmt/compare/v1.7.0...HEAD
