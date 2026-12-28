@@ -79,7 +79,8 @@
 > `#219` under `#199`, and `#223` under `#200` in v1.6.1, and released v1.6.1 and closed its milestone;
 > 2026-12-20 closed `#225` under `#201`, `#226` under `#202`, and `#227` under `#203` in v1.6.2, and released
 > v1.6.2 and closed its milestone; 2026-12-21 closed `#220` under `#199` and `#224` and `#246` under `#200` in
-> v1.7.0; 2026-12-27 closed `#258`, epic `#205`, `#261` under `#207`, and `#267` under `#211` in v1.7.0)
+> v1.7.0; 2026-12-27 closed `#258`, epic `#205`, `#261` under `#207`, and `#267` under `#211` in v1.7.0, and
+> released v1.7.0 and closed its milestone)
 
 ______________________________________________________________________
 
@@ -1701,7 +1702,6 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.7.0          | Tier 3 Localizations (pa, pt_BR, it, ko, tr, vi)                                              | 0           |
 | v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 7           |
 | v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |
