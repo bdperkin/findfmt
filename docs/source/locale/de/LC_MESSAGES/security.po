@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: findfmt 0.7.1.dev1+g6f1658aa7.d20261015\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:45-0500\n"
+"POT-Creation-Date: 2026-12-27 19:57-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -33,27 +33,27 @@ msgid ""
 "updates."
 msgstr ""
 
-#: ../../source/security.md:7 eb41603a108e465282b1060330fdd02d
+#: ../../../SECURITY.md:7 eb41603a108e465282b1060330fdd02d
 msgid "Version"
 msgstr ""
 
-#: ../../source/security.md:7 c4bc6ea42c984c929986fd84d3a9bdab
+#: ../../../SECURITY.md:7 c4bc6ea42c984c929986fd84d3a9bdab
 msgid "Supported"
 msgstr ""
 
-#: ../../source/security.md:7 f87647cb3a104a019d99bb4bf5d0e9db
-msgid "1.6.x"
+#: ../../../SECURITY.md:9 f87647cb3a104a019d99bb4bf5d0e9db
+msgid "1.7.x"
 msgstr ""
 
-#: ../../source/security.md:7 b5b364c602d548ed82e8044175059d7a
+#: ../../../SECURITY.md:9 b5b364c602d548ed82e8044175059d7a
 msgid ":white_check_mark:"
 msgstr ""
 
-#: ../../source/security.md:7 62217008b255405aa7dcda990bf2c334
-msgid "< 1.6.0"
+#: ../../../SECURITY.md:10 62217008b255405aa7dcda990bf2c334
+msgid "< 1.7.0"
 msgstr ""
 
-#: ../../source/security.md:7 721578f2bdbf4550b0695628c56be3f8
+#: ../../../SECURITY.md:10 721578f2bdbf4550b0695628c56be3f8
 msgid ":x:"
 msgstr ""
 
@@ -929,61 +929,61 @@ msgstr ""
 msgid "3.7.2. Trust Boundaries"
 msgstr ""
 
-#: ../../source/security.md:420 8ee1d53d567c4152937dd461fa6fc062
+#: ../../../SECURITY.md:420 8ee1d53d567c4152937dd461fa6fc062
 msgid "Untrusted Input Boundary"
 msgstr ""
 
-#: ../../source/security.md:420 0f88877491a748c0a883a0956a1130d5
+#: ../../../SECURITY.md:420 0f88877491a748c0a883a0956a1130d5
 msgid "Trust Boundary & Enforced Controls"
 msgstr ""
 
-#: ../../source/security.md:420 d07c283641314fb299394508a77b1b32
+#: ../../../SECURITY.md:422 d07c283641314fb299394508a77b1b32
 msgid "Untrusted directory trees, symlinks & special files"
 msgstr ""
 
-#: ../../source/security.md:420 76ea4069f6994080a774ebe1b6c049de
+#: ../../../SECURITY.md:422 76ea4069f6994080a774ebe1b6c049de
 msgid ""
 "Symlink cycle tracking (`DirKey`/canonical paths), `O_NONBLOCK` + "
 "`O_NOFOLLOW` + `fstat(S_ISREG)` regular-file validation, `-x` filesystem "
 "confinement, `--filelimit` & `-L` bounds (§3.1, §3.2.2)"
 msgstr ""
 
-#: ../../source/security.md:422 a3dd545c1f4e4a48a0c1d5bffdd317f3
+#: ../../../SECURITY.md:423 a3dd545c1f4e4a48a0c1d5bffdd317f3
 msgid "Crafted file contents, ignore files & `.git` pointers"
 msgstr ""
 
-#: ../../source/security.md:423 c400689b480240ce82e798333a2e12e1
+#: ../../../SECURITY.md:423 c400689b480240ce82e798333a2e12e1
 msgid ""
 "Strict byte read caps (`2–8 KiB` headers, `4 MiB` ignore files, `64 KiB` "
 "`.git` pointers, `1 MiB` TOML configs), linear-time Thompson NFA "
 "matchers, FFI panic containment (§3.1.3, §3.2.1, §3.2.3)"
 msgstr ""
 
-#: ../../source/security.md:423 e5554fba89474fa791714a6a2ea5a36d
+#: ../../../SECURITY.md:424 e5554fba89474fa791714a6a2ea5a36d
 msgid "Untrusted `--from-file` / `stdin` path streams"
 msgstr ""
 
-#: ../../source/security.md:424 b4b546a35bf5436a890d7010641f6cde
+#: ../../../SECURITY.md:424 b4b546a35bf5436a890d7010641f6cde
 msgid ""
 "`64 KiB` record bounds, NUL-byte rejection, lexical + canonical root "
 "confinement by default (`--allow-outside-root` opt-in) (§3.1.2, §3.2.1)"
 msgstr ""
 
-#: ../../source/security.md:424 b1004b51439843c393d62132c0297f1e
+#: ../../../SECURITY.md:425 b1004b51439843c393d62132c0297f1e
 msgid "Auto-discovered repo-local configs (`.findfmt.toml`, `pyproject.toml`)"
 msgstr ""
 
-#: ../../source/security.md:425 e4bd44f498484570a1439cf356573799
+#: ../../../SECURITY.md:425 e4bd44f498484570a1439cf356573799
 msgid ""
 "POSIX UID/world-writable/mount/`$HOME` traversal stops, allowlisted safe "
 "keys, blocked security-sensitive overrides and downgrades (§3.3.3)"
 msgstr ""
 
-#: ../../source/security.md:425 7393e2ddf88b4e2b9dcbf69fbf09215a
+#: ../../../SECURITY.md:426 7393e2ddf88b4e2b9dcbf69fbf09215a
 msgid "Terminal, pager, `--output`, & markup/spreadsheet sinks"
 msgstr ""
 
-#: ../../source/security.md:426 d0f13d0b3e054ae9ae837c2342a6d352
+#: ../../../SECURITY.md:426 d0f13d0b3e054ae9ae837c2342a6d352
 msgid ""
 "Fixed-point ANSI/C1/BiDi sanitization in interactive TTY and Rich visual "
 "formatters (piped/literal streams preserve raw bytes unless `-q` is set),"
@@ -1035,9 +1035,3 @@ msgid ""
 "Injection), `CWE-367` (TOCTOU), `CWE-400` / `CWE-1333` (Resource "
 "Exhaustion / ReDoS), and `CWE-1236` (Spreadsheet Formula Injection)."
 msgstr ""
-
-#~ msgid "1.5.x"
-#~ msgstr ""
-
-#~ msgid "< 1.5.0"
-#~ msgstr ""
