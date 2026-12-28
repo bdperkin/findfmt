@@ -44,6 +44,8 @@ skip = [
   { crate = "hashbrown@0.16", reason = "tract-data/string-interner pins hashbrown 0.16 alongside indexmap 2.14 (hashbrown 0.17) (#814)" },
   { crate = "rustc-hash@1", reason = "magika-rules/rowan uses rustc-hash 1 while yara-x-parser uses rustc-hash 2 (#814)" },
   { crate = "syn@2", reason = "tract/derive-new and zerocopy-derive use syn 2 while pyo3 0.30 uses syn 3 (#814)" },
+  { crate = "windows-link@0.2", reason = "parking_lot_core 0.9 and windows-sys 0.61 use windows-link 0.2 while rustix 1.1.7 pulls windows-sys 0.101 (windows-link 0.101) under classifier-magika" },
+  { crate = "windows-sys@0.61", reason = "errno 0.3 and winapi-util 0.1 pin windows-sys <=0.61 while rustix 1.1.7 resolves windows-sys 0.101 under classifier-magika" },
 ]
 
 [sources]

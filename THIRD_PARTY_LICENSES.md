@@ -8,7 +8,7 @@ This file lists the open-source licenses and copyright attributions for third-pa
 
 ## Overview
 
-- **Apache License 2.0** (`Apache-2.0`) — 127 crate(s)
+- **Apache License 2.0** (`Apache-2.0`) — 129 crate(s)
 - **MIT License** (`MIT`) — 25 crate(s)
 - **zlib License** (`Zlib`) — 2 crate(s)
 - **BSD 3-Clause "New" or "Revised" License** (`BSD-3-Clause`) — 1 crate(s)
@@ -234,7 +234,7 @@ Used by:
 Used by:
 
 - [`linux-raw-sys` `0.12.1`](https://github.com/sunfishcode/linux-raw-sys)
-- [`rustix` `1.1.6`](https://github.com/bytecodealliance/rustix)
+- [`rustix` `1.1.7`](https://github.com/bytecodealliance/rustix)
 - [`target-lexicon` `0.13.6`](https://github.com/bytecodealliance/target-lexicon)
 
 ```text
@@ -465,7 +465,9 @@ Software.
 
 Used by:
 
+- [`windows-link` `0.101.0`](https://github.com/microsoft/windows-rs)
 - [`windows-link` `0.2.1`](https://github.com/microsoft/windows-rs)
+- [`windows-sys` `0.101.0`](https://github.com/microsoft/windows-rs)
 - [`windows-sys` `0.61.2`](https://github.com/microsoft/windows-rs)
 
 ```text
@@ -2167,7 +2169,7 @@ Used by:
 - [`autocfg` `1.5.2`](https://github.com/cuviper/autocfg)
 - [`bitflags` `2.13.2`](https://github.com/bitflags/bitflags)
 - [`bstr` `1.14.0`](https://github.com/BurntSushi/bstr)
-- [`cc` `1.15.0`](https://github.com/rust-lang/cc-rs)
+- [`cc` `1.16.0`](https://github.com/rust-lang/cc-rs)
 - [`cfg-if` `1.0.5`](https://github.com/rust-lang/cfg-if)
 - [`core-foundation-sys` `0.8.7`](https://github.com/servo/core-foundation-rs)
 - [`core-foundation` `0.10.1`](https://github.com/servo/core-foundation-rs)
@@ -2215,7 +2217,7 @@ Used by:
 - [`regex-syntax` `0.8.12`](https://github.com/rust-lang/regex)
 - [`rowan` `0.17.0`](https://github.com/rust-analyzer/rowan)
 - [`rustc-hash` `1.1.0`](https://github.com/rust-lang-nursery/rustc-hash)
-- [`rustix` `1.1.6`](https://github.com/bytecodealliance/rustix)
+- [`rustix` `1.1.7`](https://github.com/bytecodealliance/rustix)
 - [`scopeguard` `1.2.0`](https://github.com/bluss/scopeguard)
 - [`smallvec` `1.16.7`](https://github.com/smallvec/smallvec)
 - [`tar` `0.4.47`](https://github.com/composefs/tar-rs)
@@ -3289,15 +3291,15 @@ Used by:
 - [`erased-serde` `0.4.12`](https://github.com/dtolnay/erased-serde)
 - [`file-format` `0.29.0`](https://github.com/mmalecot/file-format)
 - [`half` `2.7.1`](https://github.com/VoidStarKat/half-rs)
-- [`inventory` `0.3.27`](https://github.com/dtolnay/inventory)
+- [`inventory` `0.3.29`](https://github.com/dtolnay/inventory)
 - [`itoa` `1.0.19`](https://github.com/dtolnay/itoa)
 - [`libc` `0.2.192`](https://github.com/rust-lang/libc)
 - [`miniz_oxide` `0.8.9`](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide)
 - [`paste` `1.0.15`](https://github.com/dtolnay/paste)
-- [`pastey` `0.2.3`](https://github.com/as1100k/pastey)
+- [`pastey` `0.2.4`](https://github.com/as1100k/pastey)
 - [`portable-atomic-util` `0.2.8`](https://github.com/taiki-e/portable-atomic-util)
 - [`portable-atomic` `1.15.0`](https://github.com/taiki-e/portable-atomic)
-- [`proc-macro2` `1.0.107`](https://github.com/dtolnay/proc-macro2)
+- [`proc-macro2` `1.0.113`](https://github.com/dtolnay/proc-macro2)
 - [`pyo3-build-config` `0.30.1`](https://github.com/pyo3/pyo3)
 - [`pyo3-ffi` `0.30.1`](https://github.com/pyo3/pyo3)
 - [`pyo3-macros-backend` `0.30.1`](https://github.com/pyo3/pyo3)
@@ -3313,7 +3315,7 @@ Used by:
 - [`shlex` `2.0.1`](https://github.com/comex/rust-shlex)
 - [`string-interner` `0.20.0`](https://github.com/robbepop/string-interner)
 - [`syn` `2.0.119`](https://github.com/dtolnay/syn)
-- [`syn` `3.0.10`](https://github.com/dtolnay/syn)
+- [`syn` `3.0.12`](https://github.com/dtolnay/syn)
 - [`tract-gpu` `0.23.11`](https://github.com/sonos/tract)
 - [`tract-metal` `0.23.11`](https://github.com/sonos/tract)
 - [`tract-transformers` `0.23.11`](https://github.com/sonos/tract)
