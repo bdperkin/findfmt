@@ -84,6 +84,7 @@ def test_pluralization_logic() -> None:
         ("vi", "Tệp khớp:", "Tệp khớp:"),
         ("nl", "Overeenkomend bestand:", "Overeenkomende bestanden:"),
         ("sv", "Matchande fil:", "Matchande filer:"),
+        ("pl", "Dopasowany plik:", "Dopasowane pliki:"),
     ]
     for lang, singular_text, plural_text in cases:
         with override_locale(lang):
@@ -161,6 +162,7 @@ def test_non_ascii_cjk_output_formatters(tmp_path: Path) -> None:
         ("vi", "tóm tắt findfmt"),
         ("nl", "findfmt-samenvatting"),
         ("sv", "findfmt-sammanfattning"),
+        ("pl", "podsumowanie findfmt"),
         ("en_GB", "findfmt summary"),
         ("C", "findfmt summary"),
     ],
@@ -301,6 +303,7 @@ def test_resolve_time_format_exceptions_and_value_error(
         "vi",
         "nl",
         "sv",
+        "pl",
     ],
 )
 def test_catalog_entries_placeholder_parity_and_runtime_formatting(lang: str) -> None:

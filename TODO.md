@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 374 Closed Issues | 71 Actionable Open Tasks | 20 Active Umbrella Epics **Last audit:**
+> **Tracking:** 375 Closed Issues | 70 Actionable Open Tasks | 20 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -80,7 +80,8 @@
 > 2026-12-20 closed `#225` under `#201`, `#226` under `#202`, and `#227` under `#203` in v1.6.2, and released
 > v1.6.2 and closed its milestone; 2026-12-21 closed `#220` under `#199` and `#224` and `#246` under `#200` in
 > v1.7.0; 2026-12-27 closed `#258`, epic `#205`, `#261` under `#207`, and `#267` under `#211` in v1.7.0, and
-> released v1.7.0 and closed its milestone; 2026-12-29 closed `#235`, `#236`, and epic `#197` in v1.7.1)
+> released v1.7.0 and closed its milestone; 2026-12-29 closed `#235`, `#236`, epic `#197`, and `#250` under
+> `#202` in v1.7.1)
 
 ______________________________________________________________________
 
@@ -1171,6 +1172,8 @@ Note: Ordered chronologically by completion date.
   Swedish (sv) (~10 million) (Closed: 2026-12-29)
 - [x] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
   (~1.83 Billion) (Closed: 2026-12-29 via `#214`, `#215`, `#234`, `#235`, `#236`)
+- [x] **[#250](https://github.com/bdperkin/findfmt/issues/250)** - feat(i18n): add language support for Polish
+  (pl) (~40 million) (Closed: 2026-12-29)
 
 ______________________________________________________________________
 
@@ -1379,11 +1382,6 @@ when picking up work.
   [[Epic] Add Language Support: Afroasiatic (~480 Million)](https://github.com/bdperkin/findfmt/issues/201) |
   Milestone: Future Features)* - **Value:** Low | **Effort:** M - **Rationale:** Backlog localization catalog
   for Amharic (`am`, ~58 million); schedule once Tier 1-3 catalogs and AI tooling land.
-- [ ] **[#250](https://github.com/bdperkin/findfmt/issues/250)** - feat(i18n): add language support for Polish
-  (pl) (~40 million) *(Epic:
-  [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
-  Milestone: v1.7.1)* - **Value:** Low | **Effort:** M - **Rationale:** Tier 4 European developer localization
-  for Polish (`pl`, ~40 million); exercises three-form Polish plurals and helps complete Epic `#202` (Slavic).
 - [ ] **[#251](https://github.com/bdperkin/findfmt/issues/251)** - feat(i18n): add language support for
   Ukrainian (uk) (~40 million) *(Epic:
   [[Epic] Add Language Support: Slavic (~415 Million)](https://github.com/bdperkin/findfmt/issues/202) |
@@ -1564,8 +1562,7 @@ natively on GitHub.
   (~480 Million) *(Milestone: Future Features | Open sub-issues: 1)* -
   [#249](https://github.com/bdperkin/findfmt/issues/249)
 - [ ] **[#202](https://github.com/bdperkin/findfmt/issues/202)** - [Epic] Add Language Support: Slavic (~415
-  Million) *(Milestone: v1.7.1 | Open sub-issues: 3)* -
-  [#250](https://github.com/bdperkin/findfmt/issues/250),
+  Million) *(Milestone: v1.7.1 | Open sub-issues: 2)* -
   [#251](https://github.com/bdperkin/findfmt/issues/251),
   [#252](https://github.com/bdperkin/findfmt/issues/252)
 - [ ] **[#203](https://github.com/bdperkin/findfmt/issues/203)** - [Epic] Add Language Support: Austronesian
@@ -1694,7 +1691,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 4           |
+| v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 3           |
 | v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |
 | v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 10          |
