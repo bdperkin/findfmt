@@ -63,15 +63,26 @@ DEPRECATED_TOP_LEVEL_KEYS: tuple[str, ...] = (
 )
 
 
+LEGACY_CHANGE_VAR_RE: re.Pattern[str] = re.compile(
+    r"\$(?:TITLE|NUMBER|NUMBERS|AUTHOR|AUTHORS|BODY|URL)\b",
+)
+
+
 def _validate_release_drafter_config(
     cfg: dict[str, Any],
     defined_labels: set[str],
 ) -> None:
-    """Validate Release Drafter v7 category schema, semver-increment, sorting, and label taxonomy."""
+    """Validate Release Drafter v8 category schema, template variables, sorting, and label taxonomy."""
     assert cfg.get("name-template") == "v$RESOLVED_VERSION"
     assert cfg.get("tag-template") == "v$RESOLVED_VERSION"
-    assert "$TITLE" in str(cfg.get("change-template", ""))
-    assert "$NUMBER" in str(cfg.get("change-template", ""))
+    change_template = str(cfg.get("change-template", ""))
+    assert "$CHANGE_TITLE" in change_template
+    assert "$CHANGE_REFERENCE" in change_template
+    assert "$CHANGE_AUTHORS" in change_template
+    legacy_match = LEGACY_CHANGE_VAR_RE.search(change_template)
+    assert legacy_match is None, (
+        f"Legacy v7 change-template variable {legacy_match.group(0)!r} removed in Release Drafter v8"
+    )
     assert "$CHANGES" in str(cfg.get("template", ""))
     assert "$PREVIOUS_TAG...v$RESOLVED_VERSION" in str(cfg.get("template", ""))
     for deprecated_key in DEPRECATED_TOP_LEVEL_KEYS:
@@ -116,7 +127,7 @@ def _validate_release_drafter_config(
 
 
 def test_release_drafter_template_and_categories() -> None:
-    """Validate .github/release-drafter.yml v7 category schema, semver-increment, and labels (#632, #821)."""
+    """Validate .github/release-drafter.yml v8 category schema, semver-increment, and labels (#632, #821)."""
     _validate_release_drafter_config(
         _load_yaml(".github/release-drafter.yml"),
         _defined_label_names(),
@@ -126,6 +137,12 @@ def test_release_drafter_template_and_categories() -> None:
 @pytest.mark.parametrize(
     ("mutator", "expected_match"),
     [
+        (
+            lambda c: c.update(
+                {"change-template": "- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS $TITLE"},
+            ),
+            r"Legacy v7 change-template variable '\$TITLE' removed in Release Drafter v8",
+        ),
         (
             lambda c: c.update({"exclude-labels": ["release"]}),
             r"Deprecated top-level key 'exclude-labels'",
