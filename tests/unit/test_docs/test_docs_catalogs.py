@@ -192,6 +192,7 @@ def test_multilingual_sphinx_ci_and_language_switcher() -> None:
         "ko": ("한국어", "🇰🇷"),
         "tr": ("Türkçe", "🇹🇷"),
         "vi": ("Tiếng Việt", "🇻🇳"),
+        "nl": ("Nederlands", "🇳🇱"),
     }
     conf_text = (SOURCE / "conf.py").read_text(encoding="utf-8")
     assert 'templates_path = ["_templates"]' in conf_text
