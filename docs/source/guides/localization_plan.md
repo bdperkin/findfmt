@@ -106,7 +106,10 @@ ______________________________________________________________________
 ## 5. Tier 2 Tracking Matrix (10M – 120M Speakers)
 
 Each Tier 2 language has a GitHub sub-issue attached to its parent epic. Shipped canonical catalogs include
-`en_GB` (`#234`), `zh_TW` (`#238`), `it` (`#246`), and `ko` (`#258`). Together with `ja` (`#228`), `ko`
+`en_GB` (`#234`), `nl` (`#235`), `sv` (`#236`), `zh_TW` (`#238`), `it` (`#246`), `ko` (`#258`), `tr` (`#261`),
+and `vi` (`#267`). Together with `en` (`#214`) and `de` (`#215`), `en_GB` (`#234`), `nl` (`#235`), and `sv`
+(`#236`) complete [Epic #197](https://github.com/bdperkin/findfmt/issues/197) (Germanic, Tier 0–2; the six
+Tier 3 languages under 10M speakers remain unscheduled future work). Together with `ja` (`#228`), `ko`
 (`#258`) completes [Epic #205](https://github.com/bdperkin/findfmt/issues/205) (Japonic & Koreanic):
 
 | Locale Code | Language Name                  | Language Family     |                      Parent Epic                       |                       Sub-Issue                        | Speakers |          Script           |   Text Dir    |             Plural Forms (`nplurals`)              |
@@ -156,18 +159,18 @@ ______________________________________________________________________
 The 17 GitHub Epics organize all 52 active language sub-issues and subsequent phases:
 
 ```text
-[Epic #197] Germanic (~1.83B)
-├── [x] #214: en (English - ~1.46B)
-├── [x] #215: de (German - ~133M)
-├── [x] #234: en_GB (English UK - ~60M)
-├── [x] #235: nl (Dutch - ~24M)
-├── [x] #236: sv (Swedish - ~10M)
-├── [ ] af (Afrikaans - ~9M)
-├── [ ] da (Danish - ~6M)
-├── [ ] nb (Norwegian Bokmål - ~3M)
-├── [ ] yi (Yiddish - ~600k)
-├── [ ] nn (Norwegian Nynorsk - ~600k)
-└── [ ] is (Icelandic - ~370k)
+[Epic #197] Germanic (~1.83B) [Completed — Tier 0–2]
+├── [x] #214: en (English - ~1.46B) — Canonical Catalog Active
+├── [x] #215: de (German - ~133M) — Canonical Catalog Active
+├── [x] #234: en_GB (English UK - ~60M) — Canonical Catalog Active
+├── [x] #235: nl (Dutch - ~24M) — Canonical Catalog Active
+├── [x] #236: sv (Swedish - ~10M) — Canonical Catalog Active
+├── [ ] af (Afrikaans - ~9M) — Tier 3 (Deferred)
+├── [ ] da (Danish - ~6M) — Tier 3 (Deferred)
+├── [ ] nb (Norwegian Bokmål - ~3M) — Tier 3 (Deferred)
+├── [ ] yi (Yiddish - ~600k) — Tier 3 (Deferred)
+├── [ ] nn (Norwegian Nynorsk - ~600k) — Tier 3 (Deferred)
+└── [ ] is (Icelandic - ~370k) — Tier 3 (Deferred)
 
 [Epic #198] Sino-Tibetan (~1.42B)
 ├── [x] #216: zh_CN (Mandarin China - ~1.14B)
