@@ -66,6 +66,7 @@ DEFAULT_LANGUAGES = [
     "tr",
     "vi",
     "nl",
+    "sv",
 ]
 _sanitize_po_locations = sanitize_po_locations
 
