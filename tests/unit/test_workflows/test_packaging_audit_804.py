@@ -15,9 +15,14 @@ from tests.unit.conftest import REPO_ROOT
 if TYPE_CHECKING:
     from pathlib import Path
 
+    import pytest
 
-def test_maturin_version_parity_check_and_write_roundtrip(tmp_path: Path) -> None:
-    """Verify sync_pre_commit_deps enforces and repairs maturin parity across lock/CFL/release."""
+
+def test_maturin_version_parity_check_and_write_roundtrip(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Verify sync_pre_commit_deps enforces and repairs maturin versions and hashes."""
     shutil.copy2(REPO_ROOT / "uv.lock", tmp_path / "uv.lock")
     shutil.copy2(REPO_ROOT / ".pre-commit-config.yaml", tmp_path / ".pre-commit-config.yaml")
     cfl_dir = tmp_path / ".clusterfuzzlite"
@@ -36,27 +41,47 @@ def test_maturin_version_parity_check_and_write_roundtrip(tmp_path: Path) -> Non
     assert sync_deps(tmp_path, write=False) == 0
     assert _sync_maturin_pins(tmp_path, {}, write=False) == []
 
-    # Introduce drift in both ClusterFuzzLite requirements and release wheels workflow.
+    # Introduce both version and hash drift in ClusterFuzzLite requirements and release workflow.
     locked_maturin = next(
         pkg["version"]
         for pkg in tomllib.loads((REPO_ROOT / "uv.lock").read_text(encoding="utf-8"))["package"]
         if pkg.get("name") == "maturin"
     )
     cfl_file.write_text(
-        orig_cfl.replace(f"maturin=={locked_maturin}", "maturin==0.0.1", 1),
+        "# Header comment\nmaturin==0.0.1 \\\n    --hash=sha256:" + ("0" * 64) + "\n",
         encoding="utf-8",
     )
     wf_file.write_text(
         orig_wf.replace(f"maturin-version: v{locked_maturin}", "maturin-version: v0.0.1", 1),
         encoding="utf-8",
     )
-    assert cfl_file.read_text(encoding="utf-8") != orig_cfl
-    assert wf_file.read_text(encoding="utf-8") != orig_wf
     assert sync_deps(tmp_path, write=False) == 1
     assert sync_deps(tmp_path, write=True) == 0
     assert sync_deps(tmp_path, write=False) == 0
-    assert cfl_file.read_text(encoding="utf-8") == orig_cfl
+    assert cfl_file.read_text(encoding="utf-8") == (
+        "# Header comment\n" + orig_cfl[orig_cfl.index("maturin==") :]
+    )
     assert wf_file.read_text(encoding="utf-8") == orig_wf
+
+    # Restore exact repo file, then introduce hash-only drift (matching version, stale hashes).
+    cfl_file.write_text(
+        orig_cfl.replace("--hash=sha256:", "--hash=sha256:0", 1),
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert sync_deps(tmp_path, write=False) == 1
+    assert f"{locked_maturin} (hashes)" in capsys.readouterr().err
+    assert sync_deps(tmp_path, write=True) == 0
+    assert cfl_file.read_text(encoding="utf-8") == orig_cfl
+    assert sync_deps(tmp_path, write=False) == 0
+
+    # Calling _sync_maturin_pins without locked_hashes updates version while preserving existing hashes.
+    drifted_ver_only = orig_cfl.replace(f"maturin=={locked_maturin}", "maturin==0.0.1", 1)
+    cfl_file.write_text(drifted_ver_only, encoding="utf-8")
+    assert _sync_maturin_pins(tmp_path, {"maturin": locked_maturin}, write=True) == [
+        (".clusterfuzzlite/build-requirements.txt", "0.0.1", locked_maturin),
+    ]
+    assert cfl_file.read_text(encoding="utf-8") == orig_cfl
 
 
 def test_dependabot_monitors_fuzz_cargo_directory_and_security_policy() -> None:
