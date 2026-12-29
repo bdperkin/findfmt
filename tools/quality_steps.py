@@ -97,7 +97,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "djlint==1.54.9",
+            "djlint==1.54.22",
             "djlint",
             "--profile=jinja",
             "--check",
@@ -109,7 +109,7 @@ QUALITY_STEPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "uvx",
             "--from",
-            "djlint==1.54.9",
+            "djlint==1.54.22",
             "djlint",
             "--profile=jinja",
             "--lint",
