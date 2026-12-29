@@ -3,7 +3,7 @@
 # Project TODO & Implementation Roadmap
 
 > **Repository:** [bdperkin/findfmt](https://github.com/bdperkin/findfmt) **Generated:** 2026-10-22
-> **Tracking:** 373 Closed Issues | 71 Actionable Open Tasks | 21 Active Umbrella Epics **Last audit:**
+> **Tracking:** 374 Closed Issues | 71 Actionable Open Tasks | 20 Active Umbrella Epics **Last audit:**
 > 2026-10-21 (full open-issue triage: closures, corrections, decomposition, epic and milestone re-balancing);
 > 2026-10-22 (triaged `#468`-`#476` and added milestone v1.2.2); 2026-10-24 (renumbered milestones for the
 > 1.1.0 release); 2026-10-24 (released v1.1.0 and closed its milestone); 2026-10-26 (closed `#351`, `#454`,
@@ -80,7 +80,7 @@
 > 2026-12-20 closed `#225` under `#201`, `#226` under `#202`, and `#227` under `#203` in v1.6.2, and released
 > v1.6.2 and closed its milestone; 2026-12-21 closed `#220` under `#199` and `#224` and `#246` under `#200` in
 > v1.7.0; 2026-12-27 closed `#258`, epic `#205`, `#261` under `#207`, and `#267` under `#211` in v1.7.0, and
-> released v1.7.0 and closed its milestone; 2026-12-29 closed `#235` and `#236` under `#197` in v1.7.1)
+> released v1.7.0 and closed its milestone; 2026-12-29 closed `#235`, `#236`, and epic `#197` in v1.7.1)
 
 ______________________________________________________________________
 
@@ -1169,6 +1169,8 @@ Note: Ordered chronologically by completion date.
   (nl) (~24 million) (Closed: 2026-12-29)
 - [x] **[#236](https://github.com/bdperkin/findfmt/issues/236)** - feat(i18n): add language support for
   Swedish (sv) (~10 million) (Closed: 2026-12-29)
+- [x] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
+  (~1.83 Billion) (Closed: 2026-12-29 via `#214`, `#215`, `#234`, `#235`, `#236`)
 
 ______________________________________________________________________
 
@@ -1542,8 +1544,6 @@ natively on GitHub.
   [#845](https://github.com/bdperkin/findfmt/issues/845),
   [#951](https://github.com/bdperkin/findfmt/issues/951),
   [#952](https://github.com/bdperkin/findfmt/issues/952)
-- [ ] **[#197](https://github.com/bdperkin/findfmt/issues/197)** - [Epic] Add Language Support: Germanic
-  (~1.83 Billion) *(Milestone: v1.7.1 | Open sub-issues: 0 — ready for epic closure)*
 - [ ] **[#198](https://github.com/bdperkin/findfmt/issues/198)** - [Epic] Add Language Support: Sino-Tibetan
   (~1.42 Billion) *(Milestone: Future Features | Open sub-issues: 1)* -
   [#237](https://github.com/bdperkin/findfmt/issues/237)
@@ -1694,7 +1694,7 @@ Epic `#785` in `v1.5.4`, closed `#923`, `#924`, `#925`, `#926`, `#787`, and epic
 
 | Milestone       | Theme                                                                                         | Open Issues |
 | --------------- | --------------------------------------------------------------------------------------------- | ----------- |
-| v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 5           |
+| v1.7.1          | Tier 4 Localizations: European Developer & Slavic/Germanic Completion (nl, sv, pl, uk, cs)    | 4           |
 | v1.7.2          | Tier 4 Localizations: High-Reach South/Southeast Asian & Persian (mr, te, ta, fa, th)         | 5           |
 | v1.8.0          | Native Standalone Binary Distribution Evaluation (BeeWare Briefcase) — gated on #300 decision | 5           |
 | v1.8.1          | v2.0 Transition Prep: 1.x Deprecation Warnings & Option Aliases                               | 10          |
