@@ -72,6 +72,7 @@ COMPLETE_LOCALES: tuple[str, ...] = (
     "pt",
     "pt_BR",
     "ru",
+    "sv",
     "tr",
     "ur",
     "vi",

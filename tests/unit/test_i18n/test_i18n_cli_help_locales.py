@@ -60,6 +60,7 @@ if TYPE_CHECKING:
         ("tr", "Etiket Filtreleme", "iletiyi göster ve ç\u0131k.", "Kapsaml\u0131 CLI Başvurusu"),
         ("vi", "Lọc theo thẻ", "Hiển thị thông báo này rồi thoát.", "khảo CLI đầy đủ"),
         ("nl", "Tagfiltering", "Toon dit bericht en sluit af.", "Volledige CLI-referentie"),
+        ("sv", "Taggfiltrering", "Visa detta meddelande och avsluta.", "Fullständig CLI-referens"),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(
