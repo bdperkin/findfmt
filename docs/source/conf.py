@@ -79,6 +79,7 @@ html_context = {
         ("ko", "한국어", "🇰🇷"),
         ("tr", "Türkçe", "🇹🇷"),
         ("vi", "Tiếng Việt", "🇻🇳"),
+        ("nl", "Nederlands", "🇳🇱"),
     ],
 }
 # Man page output
