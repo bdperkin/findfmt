@@ -4,7 +4,7 @@
 #   1. Pre-built native platform wheel in dist/ (e.g. findfmt-*-abi3-*linux*.whl from release matrices).
 #   2. Release sdist in dist/findfmt-*.tar.gz, compiled inside builder with exact release version metadata.
 #   3. Workspace sources (pyproject.toml, src/, findfmt_rs/), compiled inside builder via uv + cargo.
-FROM rust:1.100-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6defdc3d19a0e291951b7a37 AS rust_toolchain
+FROM rust:1.100-slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a AS rust_toolchain
 
 FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim@sha256:7cf77f594be8042dab6daa9fe326f90962252268b4f120a7f5dccce4d947e6c1 AS builder
 
