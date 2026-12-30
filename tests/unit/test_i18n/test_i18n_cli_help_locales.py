@@ -61,6 +61,7 @@ if TYPE_CHECKING:
         ("vi", "Lọc theo thẻ", "Hiển thị thông báo này rồi thoát.", "khảo CLI đầy đủ"),
         ("nl", "Tagfiltering", "Toon dit bericht en sluit af.", "Volledige CLI-referentie"),
         ("sv", "Taggfiltrering", "Visa detta meddelande och avsluta.", "Fullständig CLI-referens"),
+        ("pl", "Filtrowanie tagów", "Wyświetl tę wiadomość i zakończ.", "Pełna dokumentacja CLI"),
     ],
 )
 def test_cli_help_and_help_all_localized_across_locales(

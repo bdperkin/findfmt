@@ -39,7 +39,7 @@
 [![Security Policy](https://img.shields.io/badge/security-policy-blue?logo=github&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/SECURITY.md)
 
 [![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue?logo=sphinx&logoColor=white)](https://bdperkin.github.io/findfmt/)
-[![i18n Languages](https://img.shields.io/badge/i18n-23%20languages-blue)](https://bdperkin.github.io/findfmt/)
+[![i18n Languages](https://img.shields.io/badge/i18n-24%20languages-blue)](https://bdperkin.github.io/findfmt/)
 [![License: MIT](https://img.shields.io/github/license/bdperkin/findfmt?color=blue&logo=opensourceinitiative&logoColor=white)](https://github.com/bdperkin/findfmt/blob/main/LICENSE)
 [![Semantic Versioning](https://img.shields.io/badge/semver-2.0.0-blue?logo=semver&logoColor=white)](https://semver.org/spec/v2.0.0.html)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
@@ -73,9 +73,9 @@ Unlike traditional `find` or globbing tools that rely strictly on file extension
   `tsv`, `markdown`, `rst`, `table`, `tree`, `xml`, `html`), atomic `--output`, and interactive TTY ANSI/BiDi
   safety.
 - **Runtime localization**: Ships GNU `gettext` translations (`en`, `en_GB`, `es`, `fr`, `de`, `ja`, `zh_CN`,
-  `zh_TW`, `hi`, `bn`, `ur`, `pt`, `pt_BR`, `ar`, `ru`, `id`, `pa`, `it`, `ko`, `tr`, `vi`, `nl`, `sv`) with
-  runtime `--locale <lang> --help` / `--help-all` rendering and active BCP-47 `<html lang="..." dir="...">`
-  output.
+  `zh_TW`, `hi`, `bn`, `ur`, `pt`, `pt_BR`, `ar`, `ru`, `id`, `pa`, `it`, `ko`, `tr`, `vi`, `nl`, `sv`, `pl`)
+  with runtime `--locale <lang> --help` / `--help-all` rendering and active BCP-47
+  `<html lang="..." dir="...">` output.
 
 ______________________________________________________________________
 

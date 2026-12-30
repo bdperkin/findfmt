@@ -106,11 +106,12 @@ ______________________________________________________________________
 ## 5. Tier 2 Tracking Matrix (10M – 120M Speakers)
 
 Each Tier 2 language has a GitHub sub-issue attached to its parent epic. Shipped canonical catalogs include
-`en_GB` (`#234`), `nl` (`#235`), `sv` (`#236`), `zh_TW` (`#238`), `it` (`#246`), `ko` (`#258`), `tr` (`#261`),
-and `vi` (`#267`). Together with `en` (`#214`) and `de` (`#215`), `en_GB` (`#234`), `nl` (`#235`), and `sv`
-(`#236`) complete [Epic #197](https://github.com/bdperkin/findfmt/issues/197) (Germanic, Tier 0–2; the six
-Tier 3 languages under 10M speakers remain unscheduled future work). Together with `ja` (`#228`), `ko`
-(`#258`) completes [Epic #205](https://github.com/bdperkin/findfmt/issues/205) (Japonic & Koreanic):
+`en_GB` (`#234`), `nl` (`#235`), `sv` (`#236`), `zh_TW` (`#238`), `it` (`#246`), `pl` (`#250`), `ko` (`#258`),
+`tr` (`#261`), and `vi` (`#267`). Together with `en` (`#214`) and `de` (`#215`), `en_GB` (`#234`), `nl`
+(`#235`), and `sv` (`#236`) complete [Epic #197](https://github.com/bdperkin/findfmt/issues/197) (Germanic,
+Tier 0–2; the six Tier 3 languages under 10M speakers remain unscheduled future work). Together with `ja`
+(`#228`), `ko` (`#258`) completes [Epic #205](https://github.com/bdperkin/findfmt/issues/205) (Japonic &
+Koreanic):
 
 | Locale Code | Language Name                  | Language Family     |                      Parent Epic                       |                       Sub-Issue                        | Speakers |          Script           |   Text Dir    |             Plural Forms (`nplurals`)              |
 | :---------: | ------------------------------ | ------------------- | :----------------------------------------------------: | :----------------------------------------------------: | -------: | :-----------------------: | :-----------: | :------------------------------------------------: |
@@ -215,8 +216,8 @@ The 17 GitHub Epics organize all 52 active language sub-issues and subsequent ph
 └── [ ] syr (Syriac - ~300k)
 
 [Epic #202] Slavic (~415M)
-├── [x] #226: ru (Russian - ~255M)
-├── [x] #250: pl (Polish - ~40M)
+├── [x] #226: ru (Russian - ~255M) — Canonical Catalog Active
+├── [x] #250: pl (Polish - ~40M) — Canonical Catalog Active
 ├── [x] #251: uk (Ukrainian - ~40M)
 ├── [x] #252: cs (Czech - ~10.7M)
 ├── [ ] sr (Serbian - ~9M)

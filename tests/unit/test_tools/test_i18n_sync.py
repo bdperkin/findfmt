@@ -81,6 +81,7 @@ def test_shipped_catalogs_pass_completeness_and_sync() -> None:
         "ko",
         "nl",
         "pa",
+        "pl",
         "pt",
         "pt_BR",
         "ru",

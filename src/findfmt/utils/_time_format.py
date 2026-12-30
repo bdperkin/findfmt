@@ -34,6 +34,7 @@ _FALLBACK_TIME_FORMATS: dict[str, str] = {
     "ko": "%Y년 %m월 %d일 %H:%M:%S",
     "nl": "%d-%m-%Y %H:%M:%S",
     "pa": "%d/%m/%Y %H:%M:%S",
+    "pl": "%d.%m.%Y %H:%M:%S",
     "pt": "%d/%m/%Y %H:%M:%S",
     "ru": "%d.%m.%Y %H:%M:%S",
     "sv": "%Y-%m-%d %H:%M:%S",
